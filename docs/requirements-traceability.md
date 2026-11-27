@@ -1,8 +1,8 @@
 # InstantQuote requirements and acceptance traceability
 
-**Planning baseline for founder review · 28 November 2026.** The Master Blueprint v1.0 supplies the functional criteria (§§04–06), rule behavior (§07), quality targets (§10) and phase exits (§11). The Implementation Guide v1.0 supplies work packages (§§07–08), suites (§09) and pricing fixtures (§05). Source columns preserve the original wording. Work and verification columns describe proposed checks.
+**Planning baseline for founder review · 28 November 2026.** The Master Blueprint v1.0 supplies the functional criteria (§§04–06), rule behavior (§07), quality targets (§10) and phase exits (§11). The Implementation Guide v1.0 supplies work packages (§§07–08), suites (§09) and pricing fixtures (§05). Source columns preserve the original wording. Work and verification columns describe proposed checks. The [scope amendment](sources/scope-amendment-v1.1.md) governs updated milestone targets and adds F41–F47.
 
-**Reading the gates.** B means required for beta, L means required for paid launch, and B+L applies at both gates. P1 and P2 in F25–F40 are feature priorities for conditional Phase 7 increments. Those labels have a different meaning from Phase 1 Design and Phase 2 Foundation. Beta criteria continue to apply to paid releases. Each growth increment requires customer demand or distribution evidence and founder approval.
+**Reading the gates.** B means required for beta, L means required for paid launch, and B+L applies at both gates. P1 and P2 in F25–F40 are historical feature priorities. The amended release map below supersedes their original scheduling. Those labels have a different meaning from Phase 1 Design and Phase 2 Foundation. Beta criteria continue to apply to paid releases. Each growth increment requires customer demand or distribution evidence and founder approval.
 
 **Initial tracking state for every row.** Status = **Not started**. Actual evidence = **none**. Blocker = **none recorded**. Founder approval = **pending**. D04 and other named decisions are dependencies; an unapproved future item stays in the backlog. The founder owns scope and sign-off. Only the task explicitly approved can enter In progress.
 
@@ -44,26 +44,51 @@
 | F23 / B+L | Security, privacy, backup, deletion and restore controls. | Beta before real data; paid launch review and restore drill passed; see section 10. | P4-04, P6-03 · T07/T08 | Before real beta data, verify notice, retention, export, deletion, access, backups and incident handling. Before paid release attach timed restore, security and legal reviews. |
 | F24 / B | Basic analytics: views, estimates, leads and owner-marked wins. | Event definition/dedup tested; no PII in analytics; conversion denominator explicit. | P4-03 · T05 | Replay views, estimates, leads and owner-marked wins. Reconcile deduped counts/denominator against fictional events and inspect payloads for personal data. |
 
-### Conditional growth backlog
+### Original backlog with amended assignments
 
 | ID / gate or priority | Source requirement or capability | Source acceptance criteria or trigger | Planned task and suite | Planned evidence |
 | --- | --- | --- | --- | --- |
-| F25 / P1 | WordPress connector | Review directory rules; approved listing, compatible embed, consent for credits. | P7-01 · manual + embed regression | Record demand or channel evidence, dated directory-rule review, package compatibility and consent for credits. Attach the listing approval when obtained. |
-| F26 / P1 | QR code | Correct hosted link; downloadable; no tracking without notice. | P7-02 · download and scan | Download the QR code and scan it on two devices. Compare destination with the current hosted link and verify tracking disclosure if applicable. |
-| F27 / P1 | PDF quote | Branded, immutable estimate snapshot; accessible text. | P7-02 · document regression | Generate the branded PDF from an old immutable snapshot after republishing. Compare amounts and check readable selectable text and accessibility. |
-| F28 / P1 | Advanced conditional logic | No cyclic dependency; hidden fields ignored in price. | P7-02 · pricing regression | Run advanced dependency fixtures with hidden, nested, missing and cyclic references. Compare preview and server totals. |
-| F29 / P1 | Automated follow-ups | Consent/legal basis, suppression, unsubscribe; stop on won/lost. | P7-02 · delivery simulation | Test recorded consent/legal basis, suppression, unsubscribe and automatic stop on won/lost with a fake mail provider. |
-| F30 / P1 | Service-area / postcode validation | Owner-defined coverage; clear unsupported-area fallback. | P7-02 · coverage cases | Check owner-defined supported and unsupported postcodes, including boundary and invalid input. Review the unsupported-area message. |
-| F31 / P1 | Agency accounts | Separate client workspaces and roles; isolated billing scope. | P7-02 · workspace isolation | Exercise an agency with two clients, role limits and independent billing scope. Check access and invoicing across accounts. |
-| F32 / P1 | Custom email templates | Escaped substitutions, preview and safe sender settings. | P7-02 · template regression | Preview and render escaped sample variables, reject unsafe sender settings and inspect sandbox email output. |
-| F33 / P2 | Wix marketplace app | Platform requirements, review and approved listing. | P7-02 · marketplace evidence | Review Wix requirements, run an installation on a supported plan and attach external review and listing approval when obtained. |
-| F34 / P2 | Custom domains | Verified ownership, TLS and routing isolation. | P7-02 · domain verification | Validate ownership challenge, TLS and host-to-workspace routing, including a claim for a domain already assigned. |
-| F35 / P2 | Multilingual forms | Owner translations; localized validation and formatting. | P7-02 · localization cases | Publish owner translations and inspect fallback, localized validation and currency/date formatting per supported locale. |
-| F36 / P2 | CRM / webhooks | Signed events, retry, idempotency and delivery logs. | P7-02 · webhook delivery | Verify signatures with a test receiver, exercise retries and duplicate processing, and inspect redacted delivery logs. |
-| F37 / P2 | Calendar integration | Timezone and availability conflicts handled. | P7-02 · availability cases | Exercise conflicting availability and timezone/DST boundaries in a sandbox calendar, using the approved reservation semantics. |
-| F38 / P2 | Conversion experiments | Controlled allocation, sample size, meaningful metrics. | P7-02 · experiment review | Check stable allocation, metric definition and analysis against an approved sample-size plan with a synthetic cohort. |
-| F39 / P2 | End-customer deposits | Separate legal/payment review; merchant receives own funds. | P7-02 · payment review | Obtain separate legal/provider approval, then use provider sandbox records to verify that the designated merchant receives its own deposit. |
-| F40 / P2 | Advanced white-label | Agency branding, domain and permission controls. | P7-02 · white-label regression | Exercise permitted branding and verified domain changes by agency role. Test that another client cannot change or display those settings. |
+| F25 / P1 | WordPress connector | Review directory rules; approved listing, compatible embed, consent for credits. | P6-07 / V1.0 · manual + embed regression | Record demand or channel evidence, dated directory-rule review, package compatibility and consent for credits. Attach the listing approval when obtained. |
+| F26 / P1 | QR code | Correct hosted link; downloadable; no tracking without notice. | P6-05 / V1.0 · download and scan | Download the QR code and scan it on two devices. Compare destination with the current hosted link and verify tracking disclosure if applicable. |
+| F27 / P1 | PDF quote | Branded, immutable estimate snapshot; accessible text. | P5-04 / V0.3 · document regression | Generate the branded PDF from an old immutable snapshot after republishing. Compare amounts and check readable selectable text and accessibility. |
+| F28 / P1 | Advanced conditional logic | No cyclic dependency; hidden fields ignored in price. | P7-04 / V1.1 · pricing regression | Run advanced dependency fixtures with hidden, nested, missing and cyclic references. Compare preview and server totals. |
+| F29 / P1 | Automated follow-ups | Consent/legal basis, suppression, unsubscribe; stop on won/lost. | P6-04 / V1.0 · delivery simulation | Test recorded consent/legal basis, suppression, unsubscribe and automatic stop on won/lost with a fake mail provider. |
+| F30 / P1 | Service-area / postcode validation | Owner-defined coverage; clear unsupported-area fallback. | P6-06 / V1.0 · coverage cases | Check owner-defined supported and unsupported postcodes, including boundary and invalid input. Review the unsupported-area message. |
+| F31 / P1 | Agency accounts | Separate client workspaces and roles; isolated billing scope. | P7-03 / V1.1 · workspace isolation | Exercise an agency with two clients, role limits and independent billing scope. Check access and invoicing across accounts. |
+| F32 / P1 | Custom email templates | Escaped substitutions, preview and safe sender settings. | P6-04 / V1.0 · template regression | Preview and render escaped sample variables, reject unsafe sender settings and inspect sandbox email output. |
+| F33 / P2 | Wix marketplace app | Platform requirements, review and approved listing. | P7-02 / V2.0 · marketplace evidence | Review Wix requirements, run an installation on a supported plan and attach external review and listing approval when obtained. |
+| F34 / P2 | Custom domains | Verified ownership, TLS and routing isolation. | P7-02 / V2.0 · domain verification | Validate ownership challenge, TLS and host-to-workspace routing, including a claim for a domain already assigned. |
+| F35 / P2 | Multilingual forms | Owner translations; localized validation and formatting. | P7-02 / V2.0 · localization cases | Publish owner translations and inspect fallback, localized validation and currency/date formatting per supported locale. |
+| F36 / P2 | CRM / webhooks | Signed events, retry, idempotency and delivery logs. | P7-02 / V2.0 · webhook delivery | Verify signatures with a test receiver, exercise retries and duplicate processing, and inspect redacted delivery logs. |
+| F37 / P2 | Calendar integration | Timezone and availability conflicts handled. | P7-02 / V2.0 · availability cases | Exercise conflicting availability and timezone/DST boundaries in a sandbox calendar, using the approved reservation semantics. |
+| F38 / P2 | Conversion experiments | Controlled allocation, sample size, meaningful metrics. | P7-02 / V2.0 · experiment review | Check stable allocation, metric definition and analysis against an approved sample-size plan with a synthetic cohort. |
+| F39 / P2 | End-customer deposits | Separate legal/payment review; merchant receives own funds. | P7-02 / V2.0 · payment review | Obtain separate legal/provider approval, then use provider sandbox records to verify that the designated merchant receives its own deposit. |
+| F40 / P2 | Advanced white-label | Agency branding, domain and permission controls. | P7-02 / V2.0 · white-label regression | Exercise permitted branding and verified domain changes by agency role. Test that another client cannot change or display those settings. |
+
+### Added requirements
+
+| ID and target | Requirement and acceptance criteria | Task and suites | Positive test | Negative test | Regression test |
+| --- | --- | --- | --- | --- | --- |
+| F41 · V0.2 | Popup embed. An explicit accessible trigger opens the published form. Escape and close restore focus. Provide a working direct-link fallback when embedding is unavailable. | P4-05 · T04/T07 | Navigate open, complete and close by keyboard and touch at 320px and desktop widths. | Exercise a blocked iframe and rejected messages from a wrong origin, with a usable direct link. | Compare pricing, styles, lead idempotency and current-version behavior in hosted, inline and popup modes. Check widget budget. |
+| F42 · V0.3 | Quotation management. An owner can list, issue and revise a quotation from a lead. Issued versions retain their amount, terms, currency, engine version and status history. Superseding a version adds a revision. | P5-03 · T03/T05/T07 | Issue and revise a quote and view both original and revised versions in order. | Deny cross-workspace reads and writes and attempts to overwrite an issued version. Retry a concurrent issue and assert one effective transition. | Republish the source form and change branding. Historical quotation and F18 lead snapshot stay intact, subject to approved privacy retention. |
+| F43 · V0.3 | Share individual quotations using recipient links scoped to one issued revision with expiry and revocation. Expose only the authorized customer view. | P5-03 · T04/T07 | Open a valid shared link in a signed-out browser and see the intended quote. | Reject expired, revoked, altered and wrong-revision tokens. Verify secrets do not enter logs, analytics or referrer data. | The public F16 form and F26 QR remain usable, and old links cannot gain access to a newly issued revision. |
+| F44 · V0.3 | Digital acceptance requires an explicit customer action on a valid issued revision. Record server timestamp, accepted terms/revision and approved attribution evidence. Owner sees an audit trail and retries have one effect. | P5-05 · T04/T05/T07 | Review and accept a fictional quote, reload its status and inspect the dated audit entry. | Deny expired, revoked, superseded and tampered requests. Race two accepts and verify one effective acceptance. | Issue a replacement and confirm old evidence remains bound to the accepted revision and F24 owner-marked wins remain independent. |
+| F45 · V0.3 | Booking request and manual confirmation. A customer can request a booking; only an authorized owner can confirm or decline. Show pending and final statuses accurately and retain a dated history. | P5-06 · T04/T05/T07 | Request from an eligible quote, see pending, then verify owner confirmation and configured notification. | Verify duplicate requests, invalid state transitions and a wrong-workspace confirmation cannot change status. | Save/accept a quote without changing booking status. Verify the F14 experience promises no appointment before an owner confirms. |
+| F46 · V0.3 | Conversion analytics extend F24 with issued quote, accepted quote, booking request and confirmed booking events. Label denominators and definitions. Deduplicate event retries and exclude customer identifiers from analytics output. | P5-07 · T05/T07 | Reconcile the expanded funnel against a seeded dataset with known counts and denominators. | Retry events, mix workspaces and check that cross-tenant counts and personal fields are absent. | Verify views, estimates, leads and owner-marked wins still reconcile independently of acceptance and bookings. |
+| F47 · V1.1 | Expand the editable template catalog with at least one founder-selected industry template built from existing fields and rules. Version the seed and support copy, edit, preview and publish. | P7-05 · T02/T03/T04 | Create a form from the new versioned seed and customize, preview and publish it. | Reject an invalid rule seed before release and verify edits to a tenant copy cannot alter catalog or other tenant data. | Re-run all three F06 template flows and compare pre-existing quotes and published forms after the catalog update. |
+
+### Release coverage
+
+| Target | Functional requirements |
+| --- | --- |
+| V0.1 | F04–F06, F08–F10, F12–F14 |
+| V0.2 | F01–F03, F07, F11, F15–F20, F41 |
+| V0.3 | F24 baseline begins in Phase 4. F27, F42–F46 complete the new workflow. F23 gates real data. |
+| V1.0 | F21–F23, F25–F26, F29–F30, F32 |
+| V1.1 | F28, F31, F47 |
+| V2.0 | F33–F40, with conversion experiments conditional. |
+
+Isolation, accuracy, privacy, accessibility, reliability and all other N01–N10 criteria apply at the earliest relevant implementation stage, including V0.1 where measurable. R01–R13 retain the D04 scope decision. The original phase exits below remain source minimums. Added dependencies are the V0.2 popup before MVP handoff, the V0.3 workflow and F23 gate before real beta use, and commercial features plus full production readiness before V1.0.
 
 ## Pricing rules
 
@@ -104,7 +129,7 @@ The Blueprint’s calculation contract places the nonnegative floor after the pe
 
 ## Verification suites
 
-The Guide’s suite mapping and minimum evidence appear below. Cross-references in individual rows extend those suites when a check spans work packages. P7-01 and P7-02 use the targeted checks recorded for F25–F40.
+The Guide’s suite mapping and minimum evidence appear below. Cross-references in individual rows extend those suites when a check spans work packages. F25–F47 use the targeted checks in their rows. Extend T04, T05, T06 and T07 where indicated below.
 
 | Test suite / mapping | Minimum release evidence |
 | --- | --- |
