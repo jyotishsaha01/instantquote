@@ -10,3 +10,7 @@
 | P0-03 Decisions and Phase 0 exit | Not started | Depends on P0-02 handoff and founder review of D01–D08, business evidence and budget. All subsequent phases await their gates. |
 
 Research establishes public and demo evidence only. The common fixture, actual email delivery, authenticated publishing and broader mobile compatibility remain unverified. Product acceptance tests await implementation. The handoff changes documentation only and carries no migration or production rollback. Review the scope decisions in D08 before approving design.
+
+### Founder-authorized prototype exception
+
+The founder accepted P0-01 as preliminary research with the evidence gaps above. P0-02 demand validation remains open as a parallel business activity. The local prototype is a separate, limited implementation exception for founder review. Its guided setup, pricing, quote publication, iframe and enquiry flows use fictional data and browser-local storage. No production requirement, phase gate or future work package was closed by the prototype.

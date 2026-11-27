@@ -1,0 +1,21 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, FileQuestion } from "lucide-react";
+import { Wordmark } from "../components/ui";
+import { QuoteForm } from "./quote-form";
+import { addLead, useWorkspace } from "./workspace";
+
+export default function PublicQuote({ slug, embed = false }: { slug: string; embed?: boolean }) {
+  const { publications } = useWorkspace();
+  const published = Object.hasOwn(publications, slug) ? publications[slug] : undefined;
+  return <main className={embed ? "public-embed" : "public-page"}>
+    {!embed && <div className="public-header"><Wordmark /><Link href="/app/integration" className="text-link"><ArrowLeft size={16} /> Workspace</Link></div>}
+    {published ? <QuoteForm key={published.date} quote={published.quote} onEnquiry={(enquiry) => addLead({
+      ...enquiry, currency: published.quote.currency, service: published.quote.title,
+    })} /> :
+    <div className="panel public-empty"><FileQuestion size={32} /><h1>Quote unavailable</h1><p>Publish a local quote from this browser to open it here.</p>
+      {!embed && <Link href="/app/builder" className="button button-primary">Open quote builder</Link>}
+    </div>}
+  </main>;
+}

@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { ArrowUpRight, CarFront, Droplets, Sparkles, Zap } from "lucide-react";
+import type { CSSProperties } from "react";
+import { templates } from "../domain/templates";
+
+export function Wordmark({ dark = false }: { dark?: boolean }) {
+  return <Link href="/" className={`wordmark ${dark ? "wordmark-light" : ""}`} aria-label="InstantQuote home">
+    <span className="mark"><Zap size={17} strokeWidth={2.7} fill="currentColor" /></span><span>Instant<span className="wordmark-accent">Quote</span></span>
+  </Link>;
+}
+
+export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
+  const Icon = id === "cleaning" ? Sparkles : id === "detailing" ? CarFront : Droplets;
+  return <Icon size={size} strokeWidth={1.75} />;
+}
+
+export function TemplateCards({ selected, onSelect }: { selected?: string; onSelect?: (id: string) => void }) {
+  return <div className="template-grid">
+    {templates.map((template) => {
+      const body = <>
+        <span className={`template-icon ${template.id}`}><TemplateIcon id={template.id} /></span>
+        <span className="template-text"><strong>{template.name}</strong><span>{template.description}</span></span>
+        {onSelect ? <span className="radio-mark" /> : <ArrowUpRight size={17} className="template-arrow" />}
+      </>;
+      return onSelect
+        ? <button key={template.id} type="button" aria-pressed={selected === template.id} className={`template-card ${selected === template.id ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
+        : <Link className="template-card" key={template.id} href={`/app/onboarding?industry=${template.id}`}>{body}</Link>;
+    })}
+  </div>;
+}
+
+export function BrandIcon({ logo, color, business }: { logo: string; color: string; business: string }) {
+  return <span className="brand-icon" style={{ "--brand-color": color } as CSSProperties}>
+    {logo ? <img src={logo} alt="" /> : business.trim().slice(0, 1).toUpperCase() || "Q"}
+  </span>;
+}
