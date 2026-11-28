@@ -14,24 +14,24 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 - Phase 5.4 at `45c9f80` (`M13-R02`). Branded PDFs use the immutable issued snapshot and retained logo. Repeat downloads leave the issuance allowance unchanged.
 - Phase 5.5 at `780fde6`. Customer links grant access to the issued snapshot and PDF until replacement, revocation, supersession, or expiry.
 - Internal quotation outcomes. Workspace managers can record open, won, declined and lost with revision-linked history and stale-edit protection. Customer acceptance remains independent.
-
 - Phase 5.1 (`M13-R01`, `P1.8-C02`). The Quotations workspace supports standalone draft save/resume and issues server-priced documents with lines, fixed discounts/taxes, terms, validity, PDF and optional sharing. Manual and enquiry issuance share the Free allowance.
-
 - Customer quotation options under the approved refinement (5.7–5.8). Customer view, PDF, optional acceptance and enabled WhatsApp, email and telephone links verified.
 - P4-03 (`M14-R01`, `F20`). Saved enquiry filters, notes, versioned status and recent status history verified.
 - Phase 5.9 (`M13-R01`, `QP07–QP09`). Workspace managers can issue a revised price, validity date or terms. Prior versions, PDFs and acceptance receipts stay available privately. Superseded customer links stop working.
 
+- Phase 5.15 (`M17-R01/R02`, `CA08`). Conversion reports deduplicated form views, estimates, saved enquiries, distinct issued quotations, acceptance and owner-reported won value by currency in the workspace time zone. Private preview and signed-in workspace-member traffic are excluded.
+
 ## Current task
 
-Phase 5.15. Report conversion from recorded quotations and enquiry outcomes.
+Phase 5.3. Reuse saved services when preparing manual quotations.
 
 ## Next tasks
 
-1. Phase 5.3. Reuse saved services when preparing manual quotations.
-2. Phase 5.6. Issue eligible exact quotations automatically when enabled.
-3. Phase 5.10. Add quotation email templates.
-4. Phase 5.11. Schedule configurable quotation follow-ups.
-5. Phase 5.12. Complete quotation email retry and suppression.
+1. Phase 5.6. Issue eligible exact quotations automatically when enabled.
+2. Phase 5.10. Add quotation email templates.
+3. Phase 5.11. Schedule configurable quotation follow-ups.
+4. Phase 5.12. Complete quotation email retry and suppression.
+5. Phase 5.13. Add booking requests and business-managed booking status.
 
 ## Blockers and latest checks
 
@@ -43,3 +43,4 @@ Phase 5.15. Report conversion from recorded quotations and enquiry outcomes.
 - Migration `20261128234500`, the outcome unit test, 23 scoped integration scenarios including `TC-M13-OUTCOME-01`, type checking, build, local security advisors and the mobile Chrome outcome check passed.
 - Migration `20261128235000`, 14 unit tests, 24 scoped integration scenarios including `TC-M13-R01-02`, type checking, local security advisors and the manual quotation flow on mobile Chrome passed. The Next.js production build passed with `--webpack` after the sandbox blocked Turbopack's internal port.
 - Migration `20261128235500`, 16 unit tests, 24 scoped integration scenarios, type checking, the Webpack build and local security advisors passed. The mobile Chrome flow verified revised pricing, old link supersession and historical PDF downloads at 320px.
+- Migration `20261129000000`, 18 unit tests, 25 scoped integration scenarios including `TC-M17-R01-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified deduplication on reload, saved conversion counts and date selection. Paid reporting and production traffic validation remain open.

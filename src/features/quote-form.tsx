@@ -7,6 +7,8 @@ import { BrandIcon } from "../components/ui";
 import { calculate, defaultAnswers, money } from "../domain/quote";
 import type { Answers, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
+import { enquiryEstimate } from "../domain/quote-enquiry";
+import { useQuoteTraffic } from "./use-quote-traffic";
 import type { QuoteEnquiryReceipt, QuoteEnquirySubmission } from "../domain/quote-enquiry";
 
 type SampleEnquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
@@ -43,6 +45,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
   }));
   const { total, lines } = calculate(quote, answers);
   const set = (id: string, value: string | boolean) => setChanged((current) => ({ ...current, [id]: value }));
+  const personalized = publication && Object.keys(changed).length > 0 && Boolean(enquiryEstimate(quote, answers));
+  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
   const Title = onEnquiry || publication ? "h1" : "h2";
 
   async function sendEnquiry(submission: QuoteEnquirySubmission) {

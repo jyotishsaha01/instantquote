@@ -25,7 +25,7 @@ export default async function Page(props: OwnerRoute) {
   const workspace = await initialWorkspace(account, preferred);
   const profile = workspace?.profile ?? null;
   if (!profile && route.active !== "onboarding") redirect("/app/onboarding");
-  if (route.active === "quotations" && !workspace?.canEditProfile) notFound();
+  if (["quotations", "conversion"].includes(route.active) && !workspace?.canEditProfile) notFound();
   if (route.active === "team" && !workspace?.canManageTeam) notFound();
   const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
   const tracksForms = !route.publicDemo && ["overview", "builder", "integration"].includes(route.active);

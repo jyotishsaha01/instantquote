@@ -1838,4 +1838,67 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual(await (await owner.actor.tab.request(capped)).json(), { draft, version: 1 });
   });
 
+  await t.test("TC-M17-R01-01 reports deduplicated published activity and scoped, currency-specific quotation outcomes", async () => {
+    const reportPath = owner.base + "/conversion?days=7";
+    const traffic = `/api/public-quotes/${form.slug}/traffic`;
+    const archived = await currentForm();
+    assert.equal((await guest.save(traffic, "POST", { version: 2, visitId: randomUUID(), estimated: false })).status, 404);
+    assert.equal((await owner.actor.tab.save(formsUrl, "POST", {
+      action: "restore", form: form.id, lastVersion: archived.lastVersion, publishedVersion: null, restoreVersion: 2,
+    })).status, 200);
+    const live = await currentForm();
+    const record = { version: live.publishedVersion, visitId: randomUUID(), estimated: false };
+    for (const value of [{ ...record, version: live.publishedVersion + 100 }, { ...record, visitId: "invalid" }]) {
+      const failed = await guest.save(traffic, "POST", value);
+      assert.equal(failed.status, value.visitId === "invalid" ? 400 : 404);
+    }
+    assert.equal((await guest.save(traffic, "POST", { ...record, email: "private@example.com" })).status, 400);
+    assert.equal((await guest.request(traffic, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.actor.tab.save(traffic, "POST", { ...record, visitId: randomUUID(), estimated: true })).status, 204);
+    const events = await Promise.all([
+      record, record, { ...record, estimated: true }, { ...record, visitId: randomUUID() },
+    ].map((event) => guest.save(traffic, "POST", event)));
+    assert.deepEqual(events.map(({ status }) => status), [204, 204, 204, 204]);
+
+    const outcomePath = `${owner.base}/quotations/${issuedQuotation.id}/outcome`;
+    assert.equal((await owner.actor.tab.save(outcomePath, "PATCH", { status: "won", revision: 2, version: 2 })).status, 200);
+    assert.equal((await owner.actor.tab.save(`${inboxUrl}/${receipt.reference}/follow-up`, "PATCH",
+      { status: "won", notes: "", version: 3 })).status, 200);
+
+    assert.equal((await owner.actor.tab.request("/app/conversion")).status, 200);
+    assert.equal((await guest.request(reportPath)).status, 401);
+    assert.equal((await other.actor.tab.request(reportPath)).status, 404);
+    assert.equal((await teammate.tab.request(reportPath)).status, 403);
+    assert.equal((await owner.actor.tab.request(owner.base + "/conversion?days=1000")).status, 400);
+    for (const client of [anonymousClient(), owner.actor.client, other.actor.client]) {
+      assert.ok((await client.from("workspace_quote_form_visits").select("visit_digest")).error);
+      assert.ok((await client.rpc("workspace_conversion_report", {
+        p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_days: 7,
+      })).error);
+      assert.ok((await client.rpc("record_quote_form_visit", {
+        p_slug: form.slug, p_version: record.version, p_visit_id: record.visitId, p_estimated: true, p_actor_id: null,
+      })).error);
+    }
+    const response = await owner.actor.tab.request(reportPath);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const report = await response.json();
+    assert.equal(report.views, 2);
+    assert.equal(report.estimates, 1);
+    assert.equal(report.enquiries, Number(count("workspace_quote_enquiries")));
+    assert.equal(report.enquiriesWon, 1);
+    assert.equal(report.quotations, 5);
+    assert.equal(report.accepted, 1);
+    assert.equal(report.won, 1);
+    assert.deepEqual(report.estimatedRevenue, [{ currency: "GBP", cents: "17500" }]);
+    assert.equal(report.timeZone, "UTC");
+    assert.equal((Date.parse(report.lastDate) - Date.parse(report.firstDate)) / 86400000, 6);
+    assert.doesNotMatch(JSON.stringify(report), /example[.]com|customerEmail|visitId/);
+    const foreign = await (await other.actor.tab.request(other.base + "/conversion?days=90")).json();
+    assert.equal(foreign.timeZone, "America/New_York");
+    assert.equal(foreign.views, 0);
+    assert.equal(foreign.accepted, 0);
+    assert.deepEqual(foreign.estimatedRevenue, []);
+  });
+
 });

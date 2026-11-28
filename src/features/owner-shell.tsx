@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UsersRound } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
+import { WorkspaceConversionReport } from "./conversion-report";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
 
@@ -63,6 +64,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
         {profile && canEditProfile && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
+        {profile && canEditProfile && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
@@ -83,6 +85,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "quotations" && profile && canEditProfile && <ManualQuotations key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
+        {section === "conversion" && profile && canEditProfile && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "settings" && <Settings />}
         {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}
       </main>
