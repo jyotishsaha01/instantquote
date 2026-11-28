@@ -3,6 +3,8 @@
 ## Mission and authority
 Build one lightweight, configurable, multi-tenant, no-code quotation-to-conversion SaaS for global service businesses. Use the [resource index](resources/README.md) and the [v2.2 master](resources/product/InstantQuote_Master_Knowledge_v2.2.md) for current product requirements. Preserve M01–M20, Mxx-Rxx, F01–F47, N01–N10 and the PESR crosswalk. Follow direct founder approvals for scope, development, spending and release. Use the [decision and conflict log](resources/CHANGELOG.md) when sources disagree. Founder-approved development can proceed alongside planning.
 
+**Active development priority.** Follow the [Phase 2 Implementation Addendum](resources/product/InstantQuote_Phase_2_Implementation_Addendum.md) and work only on the founder-authorized stage identified in [STATUS.md](docs/STATUS.md). Obtain explicit approval before advancing through stages 2.1–2.10. Preserve the later-phase checkpoint and keep later-phase work paused through Phase 2 technical sign-off.
+
 ## Non-negotiable constraints
 - Inspect existing files, git status, instructions, dependencies and repo conventions before changes. Preserve working code and user changes; no reinitialization, deletion, destructive migration, force push or auto merge.
 - One bounded task per run. Plan and identify requirement IDs, dependencies and acceptance tests first; implement only authorized scope. No full CRM, ERP, payroll, native apps, mandatory AI or separate tenant codebases. Shared components/config and deterministic pricing; no arbitrary eval/HTML/CSS.

@@ -2,6 +2,8 @@
 
 [InstantQuote Master Knowledge v2.2](product/InstantQuote_Master_Knowledge_v2.2.md) is the product baseline. The approved [Phase 1 Architecture Addendum](product/InstantQuote_Phase_1_Architecture_Addendum.md) supplements it. PESR stands for Product Excellence & Strategic Enhancement Register. The [decision and conflict log](CHANGELOG.md) records how to apply earlier decisions in this repository.
 
+[Phase 2 Implementation Addendum, revision 1.1](product/InstantQuote_Phase_2_Implementation_Addendum.md) governs the active foundation stages. Read only the authorized stage and its applicable acceptance conditions.
+
 ## Reading order for a development task
 
 1. Follow the shared [engineering and token efficiency policy](../AGENTS.md). Codex, [Gemini](../GEMINI.md), Claude and other agents use the same policy and evidence.

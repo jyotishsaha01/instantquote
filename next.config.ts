@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { readAppEnvironment } from "./src/config/environment.ts";
 
 const config: NextConfig = {
   agentRules: false,
@@ -20,4 +21,7 @@ const config: NextConfig = {
   },
 };
 
-export default config;
+export default function nextConfig() {
+  readAppEnvironment(process.env);
+  return config;
+}

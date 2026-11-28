@@ -1,23 +1,24 @@
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
+import { readAppEnvironment } from "../config/environment.ts";
 
-export const appOrigin = "http://127.0.0.1:3014";
+const environment = readAppEnvironment(process.env);
+export const appOrigin = environment.appOrigin;
+export const secureCookies = environment.mode === "production";
+
+function backendConfig() {
+  if (!environment.supabase) throw new Error("Configure the isolated local Supabase stack.");
+  return environment.supabase;
+}
 
 export function supabaseConfig() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) {
-    throw new Error("Configure the isolated local Supabase stack.");
-  }
-  return { url, key };
+  const { url, publishableKey } = backendConfig();
+  return { url, key: publishableKey };
 }
 
 export function privilegedKey() {
-  supabaseConfig();
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!key) throw new Error("Configure the isolated local Supabase key.");
-  return key;
+  return backendConfig().secretKey;
 }
 
 export function privilegedSupabase() {

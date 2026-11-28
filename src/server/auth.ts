@@ -3,11 +3,11 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { appOrigin, privilegedKey, serverSupabase } from "./supabase";
+import { appOrigin, privilegedKey, secureCookies, serverSupabase } from "./supabase";
 
 const recoveryCookie = "instantquote-recovery";
 const nextCookie = "instantquote-next";
-const cookieSettings = { httpOnly: true, sameSite: "lax", path: "/" } as const;
+const cookieSettings = { httpOnly: true, sameSite: "lax", secure: secureCookies, path: "/" } as const;
 const maxRecoverySeconds = 900;
 
 export function formValue(form: FormData, name: string) {

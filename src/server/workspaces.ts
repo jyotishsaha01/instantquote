@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { BusinessProfile, BusinessValues } from "../domain/business-profile";
-import { serverSupabase } from "./supabase";
+import { secureCookies, serverSupabase } from "./supabase";
 
 export const logoBucket = "workspace-logos";
 export const maxLogoBytes = 256_000;
@@ -94,7 +94,7 @@ export function json(body: unknown, status = 200) {
 
 export function selectWorkspace(id: string) {
   const response = json({ workspaceId: id });
-  response.cookies.set(activeWorkspaceCookie, id, { httpOnly: true, sameSite: "lax", path: "/app" });
+  response.cookies.set(activeWorkspaceCookie, id, { httpOnly: true, sameSite: "lax", secure: secureCookies, path: "/app" });
   return response;
 }
 
