@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { validEmail } from "../../../../../../../../src/server/auth";
 import { issuedEnquiryQuotation } from "../../../../../../../../src/server/formal-quotations";
 import { quotationShareDigest, quotationShareStatus } from "../../../../../../../../src/server/quotation-share";
 import { readJsonObject } from "../../../../../../../../src/server/request-json";
@@ -22,6 +23,43 @@ export async function GET(_request: Request, context: Context) {
     const { access, status, quotation } = await quotationAccess(context);
     if (!access || !quotation) return failed(status);
     return json(await quotationShareStatus(access.row.id, quotation));
+  } catch {
+    return failed(503);
+  }
+}
+
+export async function PATCH(request: Request, context: Context) {
+  if (!sameOrigin(request)) return failed(403);
+  try {
+    const { access, status, quotation } = await quotationAccess(context);
+    if (!access || !quotation) return failed(status);
+    const input = await readJsonObject(request, 2048);
+    const { generation, acceptanceEnabled, email, phone, whatsapp } = input ?? {};
+    const invalid = () => json({ error: "Enter a valid email and international phone numbers for the enabled contact options." }, 400);
+    if (typeof generation !== "string" || !workspaceIdFormat.test(generation) || typeof acceptanceEnabled !== "boolean"
+      || Object.keys(input ?? {}).some((key) => !["generation", "acceptanceEnabled", "email", "phone", "whatsapp"].includes(key))) {
+      return invalid();
+    }
+    const normalizedEmail = typeof email === "string" ? email.trim() : email;
+    const normalizedPhone = typeof phone === "string" ? phone.replace(/[ ()-]/g, "") : phone;
+    const normalizedWhatsApp = typeof whatsapp === "string" ? whatsapp.replace(/[ ()-]/g, "") : whatsapp;
+    const internationalNumber = (value: unknown): value is string | null =>
+      value === null || (typeof value === "string" && /^\+[1-9][0-9]{6,14}$/.test(value));
+    if ((normalizedEmail !== null && (typeof normalizedEmail !== "string" || !validEmail(normalizedEmail)
+      || /[<>,;:()"\\]/u.test(normalizedEmail) || !normalizedEmail.isWellFormed()))
+      || !internationalNumber(normalizedPhone) || !internationalNumber(normalizedWhatsApp)) return invalid();
+
+    const { data, error } = await privilegedSupabase().rpc("configure_quotation_share", {
+      p_workspace_id: access.row.id, p_actor_id: access.user.id, p_quotation_id: quotation.id,
+      p_revision: quotation.revision, p_generation: generation, p_acceptance_enabled: acceptanceEnabled,
+      p_email: normalizedEmail, p_phone: normalizedPhone, p_whatsapp: normalizedWhatsApp,
+    });
+    if (error) return failed(503);
+    if (!data) return json({ error: "Link settings changed. Reload the link status before saving." }, 409);
+    return json({
+      generation: data,
+      options: { acceptanceEnabled, email: normalizedEmail, phone: normalizedPhone, whatsapp: normalizedWhatsApp },
+    });
   } catch {
     return failed(503);
   }

@@ -3,7 +3,7 @@ import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 
 export function IssuedQuotationDetails({ quotation, logoSrc }: {
-  quotation: CustomerQuotation & { customerEmail?: string }; logoSrc?: string;
+  quotation: CustomerQuotation & { customerEmail?: string; businessEmail?: string }; logoSrc?: string;
 }) {
   const validity = new Intl.DateTimeFormat(quotation.locale, { dateStyle: "medium", timeZone: "UTC" })
     .format(new Date(quotation.validUntil));

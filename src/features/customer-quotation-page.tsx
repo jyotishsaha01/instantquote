@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download } from "lucide-react";
-import { quotationShareToken, type CustomerQuotation } from "../domain/quotation-share";
+import { Check, Download } from "lucide-react";
+import { quotationShareToken, type CustomerQuotation, type QuotationCustomerOptions } from "../domain/quotation-share";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { IssuedQuotationDetails } from "./issued-quotation-details";
 import { saveQuotationPdf } from "./quotation-file";
 
-type SharedDocument = { quotation: CustomerQuotation; expiresAt: string };
+type SharedDocument = { quotation: CustomerQuotation; expiresAt: string; acceptedAt: string | null; options: QuotationCustomerOptions };
 type ViewState = { status: "loading" | "unavailable" | "error" } |
   { status: "ready"; document: SharedDocument; token: string; logoSrc?: string };
 
-function fetchQuotation(token: string, action: "view" | "logo" | "pdf", signal?: AbortSignal) {
+function fetchQuotation(token: string, action: "view" | "logo" | "pdf" | "accept", signal?: AbortSignal) {
   return fetch("/api/public-quotations/access", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, action }), credentials: "omit", cache: "no-store", signal,
@@ -21,7 +21,7 @@ function fetchQuotation(token: string, action: "view" | "logo" | "pdf", signal?:
 export function CustomerQuotationPage() {
   const [view, setView] = useState<ViewState>({ status: "loading" });
   const [retry, setRetry] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"pdf" | "accept" | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function CustomerQuotationPage() {
             const image = await logo.blob().catch(() => null);
             if (!image || controller.signal.aborted) return;
             logoSrc = URL.createObjectURL(image);
-            setView({ status: "ready", document, token, logoSrc });
+            setView((current) => current.status === "ready" && current.token === token ? { ...current, logoSrc } : current);
           }
         }
       } catch {
@@ -87,22 +87,30 @@ export function CustomerQuotationPage() {
     };
   }, [retry]);
 
-  async function download() {
+  async function act(action: "pdf" | "accept") {
     if (view.status !== "ready" || busy) return;
+    if (action === "accept" && !window.confirm("Accept this quotation and its stated terms?")) return;
     const { token, document: { quotation } } = view;
-    setBusy(true);
+    setBusy(action);
     setError("");
     try {
-      const response = await fetchQuotation(token, "pdf");
+      const response = await fetchQuotation(token, action);
       if (response.status === 404) {
-        setView({ status: "unavailable" });
+        setView((current) => current.status === "ready" && current.token === token ? { status: "unavailable" } : current);
         return;
       }
-      await saveQuotationPdf(response, `quotation-${quotation.id}-r${quotation.revision}.pdf`);
+      if (action === "pdf") {
+        await saveQuotationPdf(response, `quotation-${quotation.id}-r${quotation.revision}.pdf`);
+      } else {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "The quotation could not be accepted. Try again.");
+        setView((current) => current.status === "ready" && current.token === token
+          ? { ...current, document: { ...current.document, acceptedAt: result.acceptedAt } } : current);
+      }
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "The PDF could not be downloaded.");
+      setError(problem instanceof Error ? problem.message : "The request could not be completed. Try again.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -120,9 +128,29 @@ export function CustomerQuotationPage() {
         <p className="muted">Booking requires confirmation from the business.</p>
         <p className="muted">Link expires <time dateTime={view.document.expiresAt}>
           {formatWorkspaceTimestamp(view.document.expiresAt, view.document.quotation)}</time>.</p>
-        <button type="button" className="button button-primary" disabled={busy} onClick={() => void download()}>
-          <Download size={15} /> {busy ? "Preparing PDF…" : "Download PDF"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {view.document.options.acceptanceEnabled && !view.document.acceptedAt &&
+            <button type="button" className="button button-primary" disabled={busy !== null} onClick={() => void act("accept")}>
+              <Check size={15} /> {busy === "accept" ? "Recording acceptance…" : "Accept quotation"}
+            </button>}
+          <button type="button" className="button button-outline" disabled={busy !== null} onClick={() => void act("pdf")}>
+            <Download size={15} /> {busy === "pdf" ? "Preparing PDF…" : "Download PDF"}
+          </button>
+        </div>
+        {view.document.acceptedAt && <p role="status"><strong>Quotation accepted</strong> · <time dateTime={view.document.acceptedAt}>
+          {formatWorkspaceTimestamp(view.document.acceptedAt, view.document.quotation)}</time></p>}
+        {(view.document.options.whatsapp || view.document.options.email || view.document.options.phone) &&
+          <div className="space-y-2">
+            <p className="font-semibold">Contact the business</p>
+            <div className="flex flex-wrap gap-2">
+              {view.document.options.whatsapp && <a className="button button-outline" target="_blank" rel="noreferrer"
+                href={`https://wa.me/${view.document.options.whatsapp.slice(1)}`}>WhatsApp</a>}
+              {view.document.options.email && <a className="button button-outline"
+                href={`mailto:${view.document.options.email.split("@").map(encodeURIComponent).join("@")}`}>Email</a>}
+              {view.document.options.phone && <a className="button button-outline"
+                href={`tel:${view.document.options.phone}`}>Call</a>}
+            </div>
+          </div>}
         {error && <p role="alert" className="notice error-notice">{error}</p>}
       </>}
     </section>

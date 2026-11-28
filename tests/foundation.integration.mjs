@@ -1474,7 +1474,9 @@ test("published quote enquiries", async (t) => {
   const customerPath = "/api/public-quotations/access";
   const linkAction = (action, generation) => owner.actor.tab.save(sharePath, "POST", { action, generation });
   const openQuotation = (token, action = "view") => guest.save(customerPath, "POST", { token, action });
+  const disabledOptions = { acceptanceEnabled: false, email: null, phone: null, whatsapp: null };
   let share;
+  let acceptedAt;
 
   await t.test("TC-M13-R03-01 stores a digest and returns only the immutable customer view", async () => {
     const shell = await guest.request("/quotation");
@@ -1483,7 +1485,9 @@ test("published quote enquiries", async (t) => {
     assert.match(shell.headers.get("x-robots-tag"), /noindex/);
     assert.equal(shell.headers.get("x-frame-options"), "DENY");
     assert.equal((await guest.request(customerPath)).status, 405);
-    assert.deepEqual(await (await owner.actor.tab.request(sharePath)).json(), { generation: null, expiresAt: null });
+    assert.deepEqual(await (await owner.actor.tab.request(sharePath)).json(), {
+      generation: null, expiresAt: null, acceptedAt: null, options: disabledOptions,
+    });
     const competing = await Promise.all([linkAction("create", null), linkAction("create", null)]);
     assert.deepEqual(competing.map(({ status }) => status).sort(), [200, 409]);
     share = await competing.find(({ status }) => status === 200).json();
@@ -1494,18 +1498,19 @@ test("published quote enquiries", async (t) => {
     assert.equal(stored.error, null);
     assert.equal(stored.data.token_digest, createHash("sha256").update(share.token).digest("hex"));
     assert.deepEqual(await (await owner.actor.tab.request(sharePath)).json(), {
-      generation: share.generation, expiresAt: share.expiresAt,
+      generation: share.generation, expiresAt: share.expiresAt, acceptedAt: null, options: disabledOptions,
     });
     const viewed = await openQuotation(share.token);
     assert.equal(viewed.status, 200);
     assert.equal(viewed.headers.get("cache-control"), "private, no-store");
     assert.equal(viewed.headers.get("referrer-policy"), "no-referrer");
-    const { quotation, expiresAt } = await viewed.json();
+    const { quotation, expiresAt, options } = await viewed.json();
+    assert.deepEqual(options, disabledOptions);
     assert.equal(expiresAt, share.expiresAt);
     for (const key of ["id", "revision", "totalCents", "lines", "businessName", "terms"]) {
       assert.deepEqual(quotation[key], issuedQuotation[key]);
     }
-    assert.ok(!("customerEmail" in quotation) && !("workspace_id" in quotation) && !("formId" in quotation));
+    assert.ok(!("customerEmail" in quotation) && !("businessEmail" in quotation) && !("workspace_id" in quotation) && !("formId" in quotation));
     const pdf = await openQuotation(share.token, "pdf");
     assert.equal(pdf.status, 200);
     assert.equal(pdf.headers.get("content-type"), "application/pdf");
@@ -1515,16 +1520,65 @@ test("published quote enquiries", async (t) => {
     assert.equal((await guest.request(customerPath, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
   });
 
+  await t.test("TC-M13-R03-03 opts into acceptance and contact options and records one timestamp on concurrent retries", async () => {
+    assert.equal((await openQuotation(share.token, "accept")).status, 409);
+    for (const action of ["decline", "reject", "revision-request"]) {
+      assert.equal((await openQuotation(share.token, action)).status, 404);
+    }
+    const settings = { acceptanceEnabled: true, email: "quotes@example.com", phone: "+1 (202) 555-0123", whatsapp: "+12025550124" };
+    const patch = { generation: share.generation, ...settings };
+    for (const change of [{ email: "javascript:alert(1)" }, { phone: "911" }, { whatsapp: "+12025550124?text=hello" }]) {
+      assert.equal((await owner.actor.tab.save(sharePath, "PATCH", { ...patch, ...change })).status, 400);
+    }
+    assert.equal((await other.actor.tab.save(sharePath, "PATCH", patch)).status, 404);
+    assert.equal((await teammate.tab.save(sharePath, "PATCH", patch)).status, 403);
+    assert.equal((await owner.actor.tab.request(sharePath, { method: "PATCH", headers: { Origin: "https://example.com" } })).status, 403);
+    const saved = await owner.actor.tab.save(sharePath, "PATCH", patch);
+    assert.equal(saved.status, 200);
+    const configured = await saved.json();
+    assert.equal((await owner.actor.tab.save(sharePath, "PATCH", patch)).status, 409);
+    share.generation = configured.generation;
+    const open = await (await openQuotation(share.token)).json();
+    assert.deepEqual(open.options, { ...settings, phone: "+12025550123" });
+    assert.equal(open.acceptedAt, null);
+    assert.equal((await guest.save(customerPath, "POST", { token: share.token, action: "accept", totalCents: 1 })).status, 404);
+
+    const responses = await Promise.all([openQuotation(share.token, "accept"), openQuotation(share.token, "accept")]);
+    assert.deepEqual(responses.map(({ status }) => status), [200, 200]);
+    const [first, second] = await Promise.all(responses.map((response) => response.json()));
+    assert.deepEqual(first, second);
+    acceptedAt = first.acceptedAt;
+    assert.ok(Date.parse(acceptedAt) > 0);
+    const manager = await (await owner.actor.tab.request(sharePath)).json();
+    assert.equal(manager.acceptedAt, acceptedAt);
+    assert.equal((await (await openQuotation(share.token)).json()).acceptedAt, acceptedAt);
+    const row = await fixtures.from("workspace_quotation_acceptances").select("revision,accepted_at")
+      .eq("workspace_id", owner.id).eq("quotation_id", issuedQuotation.id).single();
+    assert.equal(row.error, null);
+    assert.equal(row.data.revision, issuedQuotation.revision);
+    assert.equal(row.data.accepted_at, acceptedAt);
+    assert.ok((await fixtures.from("workspace_quotation_acceptances").update({ accepted_at: "2000-01-01T00:00:00Z" })
+      .eq("workspace_id", owner.id)).error);
+
+    const cleared = await owner.actor.tab.save(sharePath, "PATCH", { generation: share.generation, ...disabledOptions });
+    assert.equal(cleared.status, 200);
+    share.generation = (await cleared.json()).generation;
+    const after = await (await openQuotation(share.token)).json();
+    assert.deepEqual(after.options, disabledOptions);
+    assert.equal(after.acceptedAt, acceptedAt);
+    assert.deepEqual((await (await owner.actor.tab.request(quotationPath(owner, receipt.reference))).json()).quotation, issuedQuotation);
+  });
+
   await t.test("TC-M13-R03-02 rotation, revocation, expiry and supersession block reads and downloads", async () => {
     const rotated = await linkAction("create", share.generation);
     assert.equal(rotated.status, 200);
     const replacement = await rotated.json();
     assert.notEqual(replacement.token, share.token);
     const assertUnavailable = async (token) => {
-      for (const action of ["view", "logo", "pdf"]) assert.equal((await openQuotation(token, action)).status, 404);
+      for (const action of ["view", "logo", "pdf", "accept"]) assert.equal((await openQuotation(token, action)).status, 404);
     };
     await assertUnavailable(share.token);
-    assert.equal((await openQuotation(replacement.token)).status, 200);
+    assert.equal((await (await openQuotation(replacement.token)).json()).acceptedAt, acceptedAt);
     assert.equal((await linkAction("revoke", share.generation)).status, 409);
     const revocation = await linkAction("revoke", replacement.generation);
     assert.equal(revocation.status, 200);
@@ -1553,6 +1607,8 @@ test("published quote enquiries", async (t) => {
     for (const client of [anonymousClient(), owner.actor.client, other.actor.client]) {
       assert.ok((await client.from("workspace_quotation_share_links").select("token_digest")).error);
       assert.ok((await client.rpc("read_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex") })).error);
+      assert.ok((await client.from("workspace_quotation_acceptances").select("accepted_at")).error);
+      assert.ok((await client.rpc("accept_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex") })).error);
     }
   });
 

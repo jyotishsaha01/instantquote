@@ -12,22 +12,23 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 - Workspace time zones at `f3f0199`. Country picker, saved IANA zone, DST and immutable publication timestamp tests passed.
 - Phase 5.2 at `909bc16` (`M13-R01`, `P1.8-C02`). Owners and admins can issue one initial formal quotation per saved exact estimate. The server verifies pricing and enforces five distinct Free issues per workspace per UTC month.
 - Phase 5.4 at `45c9f80` (`M13-R02`). Branded PDFs use the immutable issued snapshot and retained logo. Repeat downloads leave the issuance allowance unchanged.
+- Phase 5.5 at `780fde6`. Customer links grant access to the issued snapshot and PDF until replacement, revocation, supersession, or expiry.
 
 ## Current task
 
-**Phase 5.5 customer quotation links** (`M13-R03` access, `M13-R04`, `M20-R01`, `QP07`, `CUS06/CUS09`) is complete locally. Owners and admins can create, replace or revoke a link to the current issued quotation. Customers can view and download the snapshot without signing in. The server stores the token digest only. Links expire after 30 days or at the end of the quotation's validity date in the workspace time zone, whichever comes first. [Integration tests](../tests/foundation.integration.mjs)
+**Phase 5.7 and 5.8 customer quotation options** (`M13-R03`, `M13-R04`, `QP08`, `CUS06/CUS07`) are complete locally under the approved refinement. Customer actions are viewing, PDF download, optional online acceptance, and enabled WhatsApp, email or telephone links. Acceptance records one timestamp per issued version. Questions, negotiation and revision discussions use the enabled contact channels. Declined and lost outcomes and quotation revisions belong to the workspace workflow. [Integration tests](../tests/foundation.integration.mjs)
 
 ## Next tasks
 
-1. Phase 5.7. Record one version-scoped customer acceptance or decline.
-2. P4-03. Persist enquiry statuses and notes with scoped search and status history.
+1. P4-03. Persist enquiry statuses and notes with scoped search and status history.
+2. Add business-managed quotation outcomes, including declined and lost, with an audit trail for reporting.
 3. Phase 5.1. Create standalone manual quotations with server-verified pricing.
 4. Phase 5.9. Issue immutable revisions and supersede prior quotation links.
-5. Phase 5.8. Add customer contact and revision requests using the revision workflow.
+5. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
 
 ## Blockers and latest checks
 
 - Local workspace issuance uses the Free allowance. Direct manual quotations and repricing, persistent formal drafts, revisions, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
-- Migration `20261128230000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 47 scenarios, including `TC-M13-R03-01/02`, `TC-M13-R04-01` and `TC-M20-R01-08`. Type checking, build and local Supabase security advisors passed.
-- Chrome at 320px verified creating a link, opening it without cookies or a referrer, viewing the retained logo, downloading the PDF and denying access after revocation.
+- Migration `20261128233000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 48 scenarios, including `TC-M13-R03-03` for optional acceptance, validated contact settings, concurrent retries and preserved records. Type checking, build and local Supabase security advisors passed.
+- Chrome at 320px verified enabling and disabling contact links, customer acceptance, the business receipt, PDF access and invalidation after revocation.
