@@ -9,16 +9,17 @@
 | Local foundation | Complete and verified locally at `9fdade5`. | Verified auth, persistent workspace profiles, branding and private logos. Recorded eight unit tests, seven integration scenarios, typecheck, build and browser walkthrough. |
 | P2-02A workspace role enforcement | Complete and verified locally at `f12d637`. | Owner/admin/member enforcement and tenant isolation. Recorded four security cases and six affected regressions, typecheck and build. |
 | P2-02B invitations and owner-managed roles | Complete and verified locally at `ce96517`. | Local migration `20261128143000`. Five new integration cases and eleven regressions passed. Typecheck, build and desktop-to-mobile Chrome flow passed. Includes owner-only changes, one-use acceptance, immediate removal and concurrent last-owner protection. |
-| Knowledge integration | v2.2 master, archive, module map and shared AI instructions adopted. | [Documentation decisions](../resources/CHANGELOG.md). The application tree, migration and tests match the recorded P2-02B verification commit. |
+| Knowledge integration | v2.2 master, archive, module map and shared AI instructions adopted. | [Documentation decisions](../resources/CHANGELOG.md). At integration, the application tree, migrations and tests matched the P2-02B verification commit. |
+| P3-02 workspace quote drafts | Complete for the approved draft-persistence task. Verified locally. | M08-R03, M20-R01/R02, PESR MA10 and BC12. Migration `20261128160000` adds one private draft per workspace. `npm run test:integration` passed five new cases and sixteen regressions. `npm test` passed eight unit tests. Typecheck, build and Chrome save, refresh, conflict recovery and failed-save retry passed. [Integration evidence](../tests/foundation.integration.mjs) |
 
 [Detailed progress](progress.md) · [Requirement-to-test evidence](requirements-traceability.md#evidence-and-approval-register)
 
 ## Next bounded task
 
-**Workspace-scoped quotation draft persistence with revision protection**, within P3-02. Start after founder approval. Read M08-R03 for autosave, M20-R01 for tenant isolation, and the applicable MA10 and BC12 entries through the [module map](../resources/requirements/MODULE_MAP.md). Verify refresh restores the saved revision, stale writes return a visible conflict, failed saves are visible, and separate workspaces cannot read or change each other’s drafts.
+**Server-validated publishing and immutable quote versions** under P3-03, after founder approval. See M10-R01, M10-R03 and M20-R01 in the [module map](../resources/requirements/MODULE_MAP.md).
 
 ## Open work
 
-- Quote drafts, publication, enquiries and lead handling use the simulated browser workflow. The next task covers persistent drafts.
+- The builder saves the current draft to Supabase with revision protection. Each workspace has one saved draft, editable by owners and admins. Hosted publishing, embeds, enquiries and leads remain browser-local demonstrations.
 - Invitation delivery uses local Mailpit. Provider eligibility, production email, release verification, and commercial and real-data gates remain open.
 - [Open documentation decisions and conflicts](../resources/CHANGELOG.md) supplement the existing [implementation plan](implementation-plan.md). Customer demand validation can continue alongside approved development.

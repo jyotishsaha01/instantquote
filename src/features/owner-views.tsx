@@ -8,15 +8,18 @@ import { useRouter } from "next/navigation";
 import { BrandIcon, TemplateCards, TemplateIcon } from "../components/ui";
 import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
+import { quoteDraft } from "../domain/quote-draft";
 import { fromTemplate, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { createDemoStore, quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
 import { BusinessForm } from "./business-form";
+import { writeDraft } from "./quote-draft-editor";
 import type { Lead, Status } from "./workspace";
 
 export function Onboarding({ industry }: { industry?: string }) {
   const router = useRouter();
-  const { root, profile, store } = useWorkspaceContext();
+  const { root, profile, canEditProfile, store } = useWorkspaceContext();
+  const { saved } = useWorkspace();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
   const step = quote ? 2 : 1;
@@ -33,10 +36,14 @@ export function Onboarding({ industry }: { industry?: string }) {
         <h2>Make it yours</h2><p>These details appear at the top of the customer quote.</p>
         {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
           next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
-          onSaved={(saved) => {
-            createDemoStore(saved.id).saveDraft(quote);
-            router.push("/app/builder?tab=pricing");
-            router.refresh();
+          onSaved={async (business) => {
+            if (!canEditProfile) {
+              createDemoStore().saveDraft(quote);
+              router.push("/demo/builder?tab=pricing");
+              return;
+            }
+            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(quote) });
+            window.location.assign("/app/builder?tab=pricing");
           }} /> :
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
@@ -45,11 +52,17 @@ export function Onboarding({ industry }: { industry?: string }) {
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
-        <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected} onClick={() => {
-          if (!quote) setQuote(fromTemplate(selected));
+        <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected || saved?.status === "unavailable"} onClick={() => {
+          if (!quote) {
+            if (canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
+            setQuote(fromTemplate(selected));
+          }
           else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
         }}>{quote ? "Continue to pricing" : "Continue to branding"} <ArrowRight size={17} /></button>
       </div>}
+      {!quote && saved?.status === "unavailable" && <p className="notice error-notice" role="alert">
+        The saved draft couldn’t be loaded. <Link href="/app/builder">Open the quote builder to retry</Link>.
+      </p>}
     </section>
   </>;
 }

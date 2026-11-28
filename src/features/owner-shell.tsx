@@ -72,7 +72,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
-        {authenticated && !["onboarding", "settings", "team"].includes(section) && <p className="simulation-note">Quotes and enquiries are simulated with fictional data in this browser.</p>}
+        {authenticated && !["onboarding", "settings", "team"].includes(section) && <p className="simulation-note">Hosted quote demos, embeds and enquiries are simulated in this browser.</p>}
         {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} />}
         {section === "overview" && <Overview />}

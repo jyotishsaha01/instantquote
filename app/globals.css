@@ -201,6 +201,8 @@ h1, h2, h3, p { margin: 0; }
 .builder-tabs button[aria-pressed="true"] { background: #fff; color: #1f5035; box-shadow: 0 1px 4px #203c2817; }
 .builder-content { padding: 19px; }
 .builder-fields, .pricing-editor { display: grid; gap: 14px; }
+.draft-fields { min-width: 0; }
+.draft-status { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
 .input-field { display: grid; align-content: start; gap: 5px; min-width: 0; font-size: 12px; color: #304b3b; font-weight: 660; }
 .input-field small, .pricing-editor > small { color: var(--muted); font-weight: 450; font-size: 11px; }
 .input-field input:not([type="file"], [type="color"]), .input-field select, .input-field textarea, .option-editor input { width: 100%; min-width: 0; border: 1px solid #dbe5d9; border-radius: 8px; color: var(--ink); background: white; padding: 8px 10px; min-height: 39px; font-size: 14px; font-weight: 470; }

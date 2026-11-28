@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { logoAdmin, sameOrigin } from "../../../../../src/server/supabase";
+import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
 import { asProfile, failed, json, logoBucket, maxLogoBytes, workspaceAccess } from "../../../../../src/server/workspaces";
 
 export const runtime = "nodejs";
@@ -46,7 +46,7 @@ async function replace(request: Request, { params }: Context, uploading: boolean
 
     let newPath: string | null = null;
     const previous = access.row.logo_path;
-    const admin = logoAdmin();
+    const admin = privilegedSupabase();
     const bucket = admin.storage.from(logoBucket);
     if (uploading) {
       if (Number(request.headers.get("content-length")) > maxLogoBytes + 8192) return failed(413);

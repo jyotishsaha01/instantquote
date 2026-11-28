@@ -631,3 +631,154 @@ test("workspace invitations and owner-managed team changes", async (t) => {
     assert.equal(localSql(`select count(*) from public.workspace_memberships where workspace_id = '${first.id}' and role = 'owner';`), "1");
   });
 });
+
+test("persistent workspace quote drafts", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret);
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of users) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function actor(label) {
+    const email = `draft-${label}-${nonce}@example.com`;
+    const password = `D-${randomUUID()}`;
+    const created = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(created.error, null);
+    users.push(created.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { ...await userClient(email, password), email, password, tab };
+  }
+
+  async function workspace(owner, values) {
+    const response = await owner.tab.save("/api/workspaces", "POST", { ...values, contactEmail: owner.email });
+    assert.equal(response.status, 200);
+    const { id } = await response.json();
+    workspaces.push(id);
+    return { id, url: `/api/workspaces/${id}/draft` };
+  }
+
+  const owner = await actor("owner");
+  const outsider = await actor("other-tenant");
+  const member = await actor("teammate");
+  const first = await workspace(owner, businessA);
+  const second = await workspace(outsider, businessB);
+  const configuration = { schemaVersion: 1, industry: "fictional-services", title: "Workshop private draft", currencyOverride: "EUR",
+    fields: [{ id: "hours", label: "Hours", kind: "quantity", required: true, rate: 2500, options: [] }],
+    pricing: { base: 3000, minimum: 6000, surcharge: 1000, discount: 0 } };
+  const write = (actor, target, revision, configuration) => actor.tab.save(target.url, "PUT", { revision, configuration });
+  const get = async (actor, target) => {
+    const response = await actor.tab.request(target.url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    return response.json();
+  };
+  let current;
+
+  await t.test("TC-M08-R03-01 confirmed edits survive a fresh session and never appear on the public demo", async () => {
+    assert.equal(await get(owner, first), null);
+    const response = await write(owner, first, 0, configuration);
+    assert.equal(response.status, 200);
+    current = await response.json();
+    assert.deepEqual(current, { revision: 1, configuration });
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email: owner.email, password: owner.password })).pathname, "/app");
+    assert.deepEqual(await get({ tab }, first), current);
+    const builder = await tab.request("/app/builder");
+    assert.equal(builder.status, 200);
+    assert.match(await builder.text(), /Workshop private draft/);
+    for (const path of ["/quote/sample-quote", "/demo/builder", "/app/quote/sample-quote"]) {
+      const page = await tab.request(path);
+      assert.equal(page.status, 200);
+      assert.doesNotMatch(await page.text(), /Workshop private draft/);
+    }
+  });
+
+  await t.test("TC-M08-R03-02 concurrent creation and edits reject the stale writer", async () => {
+    const edited = { ...configuration, title: "Workspace revision A" };
+    const competing = { ...configuration, title: "Workspace revision B" };
+    const outcomes = await Promise.all([write(owner, first, 1, edited), write(owner, first, 1, competing)]);
+    assert.deepEqual(outcomes.map((response) => response.status).sort(), [200, 409]);
+    current = await outcomes.find((response) => response.ok).json();
+    assert.equal(current.revision, 2);
+    assert.deepEqual(await get(owner, first), current);
+
+    const creation = await Promise.all([write(outsider, second, 0, edited), write(outsider, second, 0, competing)]);
+    assert.deepEqual(creation.map((response) => response.status).sort(), [200, 409]);
+    assert.equal((await get(outsider, second)).revision, 1);
+    assert.equal((await write(owner, first, 0, configuration)).status, 409);
+  });
+
+  await t.test("TC-M08-R03-03 validates draft structure, revisions and scope without changing a saved draft", async () => {
+    const invalid = [
+      { ...configuration, schemaVersion: 2 },
+      { ...configuration, currencyOverride: "NOT" },
+      { ...configuration, logo: "https://example.com/asset" },
+      { ...configuration, pricing: { ...configuration.pricing, discount: 10001 } },
+      { ...configuration, fields: [...configuration.fields, ...configuration.fields] },
+      { ...configuration, fields: [{ ...configuration.fields[0], rate: 0.5 }] },
+      { ...configuration, fields: [{ ...configuration.fields[0], kind: "executable" }] },
+      { ...configuration, title: "x".repeat(66_000) },
+    ];
+    for (const item of invalid) assert.equal((await write(owner, first, 2, item)).status, 400);
+    for (const revision of [-1, "2", 2.1, 2_147_483_647]) {
+      assert.equal((await write(owner, first, revision, configuration)).status, 400);
+    }
+    assert.equal((await owner.tab.save(first.url, "PUT", { ...current, workspace_id: second.id })).status, 400);
+    assert.equal((await owner.tab.request(first.url, { method: "PUT", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.deepEqual(await get(owner, first), current);
+    const partial = { ...configuration, title: "", currencyOverride: null,
+      fields: [{ ...configuration.fields[0], label: "", kind: "select" }] };
+    const saved = await write(owner, first, 2, partial);
+    assert.equal(saved.status, 200);
+    current = await saved.json();
+    assert.deepEqual(current.configuration, partial);
+  });
+
+  await t.test("TC-M20-R01-03 isolates drafts through the API, RLS and direct database grants", async () => {
+    const anonymous = browser();
+    assert.equal((await anonymous.request(first.url)).status, 401);
+    assert.equal((await anonymous.save(first.url, "PUT", current)).status, 401);
+    for (const [actor, foreign] of [[owner, second], [outsider, first]]) {
+      assert.equal((await actor.tab.request(foreign.url)).status, 404);
+      assert.equal((await write(actor, foreign, 1, configuration)).status, 404);
+      assert.deepEqual((await actor.client.from("workspace_quote_drafts").select("workspace_id,configuration")
+        .eq("workspace_id", foreign.id)).data, []);
+      assert.equal(transaction("authenticated", actor.userId, `
+        select count(*) from public.workspace_quote_drafts where workspace_id = '${foreign.id}';
+      `), "0");
+    }
+    assert.ok((await owner.client.from("workspace_quote_drafts").update({ revision: 50 }).eq("workspace_id", first.id)).error);
+    assert.ok((await owner.client.rpc("save_workspace_quote_draft", {
+      p_workspace_id: first.id, p_actor_id: owner.userId, p_revision: current.revision, p_configuration: configuration,
+    })).error);
+    const denied = await fixtures.rpc("save_workspace_quote_draft", {
+      p_workspace_id: first.id, p_actor_id: outsider.userId, p_revision: current.revision, p_configuration: configuration,
+    });
+    assert.equal(denied.error, null);
+    assert.equal(denied.data, "forbidden");
+    assert.deepEqual(await get(owner, first), current);
+  });
+
+  await t.test("workspace members can preview, admins can save, and removed sessions lose access", async () => {
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${first.id}','${member.userId}','member');`);
+    assert.deepEqual(await get(member, first), current);
+    assert.equal((await write(member, first, current.revision, configuration)).status, 403);
+    const html = await (await member.tab.request("/app/builder")).text();
+    assert.match(html, /You can preview this draft/);
+    assert.match(html, /<fieldset class="draft-fields" disabled/);
+    const team = `/api/workspaces/${first.id}/team`;
+    assert.equal((await owner.tab.save(team, "POST", { action: "role", id: member.userId, role: "admin" })).status, 200);
+    const response = await write(member, first, current.revision, configuration);
+    assert.equal(response.status, 200);
+    current = await response.json();
+    assert.equal((await owner.tab.save(team, "POST", { action: "remove", id: member.userId })).status, 200);
+    assert.equal((await member.tab.request(first.url)).status, 404);
+    assert.equal((await write(member, first, current.revision, configuration)).status, 404);
+    assert.deepEqual(await get(owner, first), current);
+  });
+});

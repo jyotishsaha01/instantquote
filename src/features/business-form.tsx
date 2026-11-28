@@ -10,7 +10,7 @@ import { useWorkspaceContext } from "./workspace";
 
 type Props = {
   profile: BusinessProfile | null; initialQuote: Quote; next?: ReactNode;
-  onSaved: (profile: BusinessProfile) => void;
+  onSaved: (profile: BusinessProfile) => void | Promise<void>;
 };
 
 async function saveProfile(url: string, init: RequestInit) {
@@ -50,8 +50,8 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
         setFile(undefined);
       }
       setLogo(saved.logoUrl);
+      await onSaved(saved);
       setMessage("Business profile saved.");
-      onSaved(saved);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn’t save the business profile.");
     } finally {

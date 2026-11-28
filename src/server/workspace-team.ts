@@ -3,33 +3,12 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { invitationRoles, workspaceRoles } from "../domain/workspace-team";
 import { validEmail } from "./auth";
+import { readJsonObject } from "./request-json";
 import { appOrigin } from "./supabase";
 import { workspaceIdFormat } from "./workspaces";
 
-export async function teamBody(request: Request): Promise<Record<string, unknown> | null> {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return null;
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const buffer = new Uint8Array(2048);
-  let length = 0;
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (length + value.length > buffer.length) {
-        await reader.cancel();
-        return null;
-      }
-      buffer.set(value, length);
-      length += value.length;
-    }
-    const input: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, length)));
-    return input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : null;
-  } catch {
-    return null;
-  } finally {
-    reader.releaseLock();
-  }
+export function teamBody(request: Request) {
+  return readJsonObject(request, 2048);
 }
 
 export function teamChange(body: Record<string, unknown> | null) {

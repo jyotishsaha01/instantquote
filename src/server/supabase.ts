@@ -40,7 +40,7 @@ export async function serverSupabase() {
   });
 }
 
-export function logoAdmin() {
+export function privilegedSupabase() {
   return createClient(supabaseConfig().url, privilegedKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });

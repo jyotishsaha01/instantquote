@@ -23,7 +23,7 @@ export type Quote = {
 };
 export type Line = { label: string; cents: number };
 
-const maxCents = 100_000_000;
+export const maxCents = 100_000_000;
 
 export function amount(raw: string, max = maxCents) {
   if (!/^\d{1,7}(\.\d{0,2})?$/.test(raw)) return 0;
