@@ -13,6 +13,8 @@ Build one lightweight, configurable, multi-tenant, no-code quotation-to-conversi
 - Keep costs within prototype INR 5,000 and target fixed INR 6,000/month; flag projected increases. No ads initially. Measure usage and protect public endpoints. Do not represent targets as achieved metrics.
 
 ## Required workflow
-1. Read the requirements and status applicable to the approved task. Reuse verified repository knowledge and test evidence. Cover scope, dependencies, targeted tests and risks, and stop at gates that still require approval.
-2. Make the smallest coherent change on an approved branch. Use existing test conventions. Add positive and negative cases and evidence IDs. Run relevant tests/lint/typecheck/build; report exact commands and actual outputs. Do not invent success or hide failures; if blocked report why and next action.
-3. Update `docs/STATUS.md`, decision log and evidence with files changed, acceptance IDs, test results, budget effect, unresolved risks and next task. No phase automatically signed off. Ask founder for review/sign-off before advancing, deploying, or spending. Never overwrite earlier approved documentation without recording change.
+1. Use the private GitHub repository as the source of truth. Fetch and synchronize the current development branch before starting an approved task.
+2. Read the applicable requirements and status. Reuse verified repository knowledge and test evidence. Cover scope, dependencies, targeted tests and risks, and stop at gates that still require approval.
+3. Make the smallest coherent change and use existing test conventions. Target 85% application development, 10% essential testing and 5% documentation. Run the security checks the change requires. Record acceptance IDs, the exact verification commands and the actual results.
+4. Keep progress and evidence updates concise. Review the outgoing changes for credentials, secrets and sensitive data, then commit and push the task's code, migrations, essential tests and progress updates to the corresponding development branch.
+5. Obtain founder approval to advance to a new task, merge into `main`, deploy or spend. Record approved documentation changes in Git so Codex, Gemini and other tools can resume from the branch.
