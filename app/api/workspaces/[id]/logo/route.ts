@@ -68,9 +68,15 @@ async function replace(request: Request, { params }: Context, uploading: boolean
       return failed(409);
     }
     if (previous) {
-      const retained = await admin.from("workspace_quote_versions").select("version").eq("logo_path", previous).limit(1);
-      if (retained.error) console.warn("Workspace logo reference check needs a retry.");
-      else if (!retained.data.length && (await bucket.remove([previous])).error) console.warn("Workspace logo cleanup needs a retry.");
+      const [forms, quotations] = await Promise.all([
+        admin.from("workspace_quote_versions").select("version").eq("workspace_id", id).eq("logo_path", previous).limit(1),
+        admin.from("workspace_quotation_versions").select("id").eq("workspace_id", id)
+          .eq("snapshot->>logoPath", previous).limit(1),
+      ]);
+      if (forms.error || quotations.error) console.warn("Workspace logo reference check needs a retry.");
+      else if (!forms.data.length && !quotations.data.length && (await bucket.remove([previous])).error) {
+        console.warn("Workspace logo cleanup needs a retry.");
+      }
     }
     return json(asProfile({ ...access.row, logo_path: newPath }));
   } catch {

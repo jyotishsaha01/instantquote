@@ -2,7 +2,7 @@ import "server-only";
 
 import type { FormalQuotation, QuotationSnapshot, QuotationUsage } from "../domain/formal-quotation";
 import { privilegedSupabase, type serverSupabase } from "./supabase";
-import { logoBucket, maxLogoBytes, workspaceIdFormat } from "./workspaces";
+import { logoBucket, maxLogoBytes, workspaceAccess, workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
@@ -20,13 +20,29 @@ export function quotationDocument(row: QuotationVersionRow) {
   return { quotation, logoPath };
 }
 
-export async function issuedEnquiryQuotation(client: Client, workspaceId: string, enquiryId: string) {
+async function issuedQuotation(client: Client, workspaceId: string, column: "id" | "enquiry_id", value: string) {
   const { data, error } = await client.from("workspace_quotation_versions")
     .select("id,revision,issued_at,valid_until,terms,total_cents,currency,snapshot")
-    .eq("workspace_id", workspaceId).eq("enquiry_id", enquiryId)
+    .eq("workspace_id", workspaceId).eq(column, value)
     .order("revision", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   return data ? quotationDocument(data) : null;
+}
+
+export function issuedEnquiryQuotation(client: Client, workspaceId: string, enquiryId: string) {
+  return issuedQuotation(client, workspaceId, "enquiry_id", enquiryId);
+}
+
+export function issuedWorkspaceQuotation(client: Client, workspaceId: string, quotationId: string) {
+  return issuedQuotation(client, workspaceId, "id", quotationId);
+}
+
+export async function managedIssuedQuotation(id: string, reference: string, source: "quotation" | "enquiry") {
+  const access = await workspaceAccess(id, "editProfile");
+  if (access.status !== 200) return { status: access.status } as const;
+  if (!workspaceIdFormat.test(reference)) return { status: 404 } as const;
+  const issued = await issuedQuotation(access.supabase, id, source === "enquiry" ? "enquiry_id" : "id", reference);
+  return issued ? { status: 200, access, issued } as const : { status: 404 } as const;
 }
 
 export async function quotationUsage(client: Client, workspaceId: string): Promise<QuotationUsage> {
@@ -42,4 +58,11 @@ export async function downloadQuotationLogo(workspaceId: string, path: string) {
     || !workspaceIdFormat.test(filename.slice(0, -5))) return null;
   const { data } = await privilegedSupabase().storage.from(logoBucket).download(path);
   return data && data.size <= maxLogoBytes ? data : null;
+}
+
+export async function quotationLogoResponse(workspaceId: string, path: string | null | undefined) {
+  const data = path ? await downloadQuotationLogo(workspaceId, path) : null;
+  return data ? new Response(data, { headers: {
+    "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+  } }) : null;
 }

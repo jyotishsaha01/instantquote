@@ -8,6 +8,7 @@ import type { QuoteFormSummary } from "../domain/quote-publication";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
+import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
 
 const links = [
@@ -52,7 +53,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number;
 }) {
   const { draft } = useWorkspace();
-  const { root, profile } = useWorkspaceContext();
+  const { root, profile, canEditProfile } = useWorkspaceContext();
   const authenticated = root === "/app";
   return <div className="owner-shell">
     <aside className="owner-sidebar">
@@ -61,6 +62,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
       <nav aria-label="Workspace navigation">{links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
+        {profile && canEditProfile && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
@@ -78,6 +80,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
         {section === "overview" && <Overview enquiryCount={enquiryCount} liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
         {section === "leads" && <Leads />}
+        {section === "quotations" && profile && canEditProfile && <ManualQuotations key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
         {section === "settings" && <Settings />}

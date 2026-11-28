@@ -1,9 +1,9 @@
 import "server-only";
 
-import { downloadQuotationLogo, type quotationDocument } from "./formal-quotations";
+import { downloadQuotationLogo, managedIssuedQuotation, type quotationDocument } from "./formal-quotations";
 import { reserveQuotationPdf } from "./quotation-pdf-limit";
 import { renderQuotationPdf, UnsupportedQuotationGlyphs } from "./quotation-pdf";
-import { json } from "./workspaces";
+import { failed, json } from "./workspaces";
 
 export async function quotationPdfResponse(workspaceId: string, issued: ReturnType<typeof quotationDocument>, requester: string) {
   const capacity = reserveQuotationPdf(requester);
@@ -29,5 +29,16 @@ export async function quotationPdfResponse(workspaceId: string, issued: ReturnTy
     return json({ error: "The quotation PDF could not be prepared. Try again." }, 503);
   } finally {
     capacity.release();
+  }
+}
+
+export async function managedQuotationPdf(id: string, reference: string, source: "quotation" | "enquiry") {
+  try {
+    const result = await managedIssuedQuotation(id, reference, source);
+    if (result.status === 404) return json({ error: "Issue a formal quotation before downloading it." }, 404);
+    if (result.status !== 200) return failed(result.status);
+    return await quotationPdfResponse(id, result.issued, result.access.user.id);
+  } catch {
+    return json({ error: "The quotation PDF could not be prepared. Try again." }, 503);
   }
 }

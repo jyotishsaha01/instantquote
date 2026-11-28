@@ -13,28 +13,31 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 - Phase 5.2 at `909bc16` (`M13-R01`, `P1.8-C02`). Owners and admins can issue one initial formal quotation per saved exact estimate. The server verifies pricing and enforces five distinct Free issues per workspace per UTC month.
 - Phase 5.4 at `45c9f80` (`M13-R02`). Branded PDFs use the immutable issued snapshot and retained logo. Repeat downloads leave the issuance allowance unchanged.
 - Phase 5.5 at `780fde6`. Customer links grant access to the issued snapshot and PDF until replacement, revocation, supersession, or expiry.
-
 - Internal quotation outcomes. Workspace managers can record open, won, declined and lost with revision-linked history and stale-edit protection. Customer acceptance remains independent.
+
+- Phase 5.1 (`M13-R01`, `P1.8-C02`). The Quotations workspace supports standalone draft save/resume and issues server-priced documents with lines, fixed discounts/taxes, terms, validity, PDF and optional sharing. Manual and enquiry issuance share the Free allowance.
+
+- Customer quotation options under the approved refinement (5.7–5.8). Customer view, PDF, optional acceptance and enabled WhatsApp, email and telephone links verified.
+- P4-03 (`M14-R01`, `F20`). Saved enquiry filters, notes, versioned status and recent status history verified.
 
 ## Current task
 
-**Phase 5.7 and 5.8 customer quotation options** (`M13-R03`, `M13-R04`, `QP08`, `CUS06/CUS07`) are complete locally under the approved refinement. Customer actions are viewing, PDF download, optional online acceptance, and enabled WhatsApp, email or telephone links. Acceptance records one timestamp per issued version. Questions, negotiation and revision discussions use the enabled contact channels. Declined and lost outcomes and quotation revisions belong to the workspace workflow. [Integration tests](../tests/foundation.integration.mjs)
-
-**P4-03 enquiry follow-up** (`M14-R01`, `F20`) is complete locally. Workspace managers can search and filter saved enquiries, update notes and status, and view recent status changes. Version checks protect against stale edits.
+Phase 5.9. Add business-managed quotation revisions and private access to historical documents.
 
 ## Next tasks
 
-1. Phase 5.1. Create standalone manual quotations with server-verified pricing.
-2. Phase 5.9. Issue immutable revisions and supersede prior quotation links.
-3. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
-4. Phase 5.3. Reuse saved services when preparing manual quotations.
-5. Phase 5.6. Issue eligible exact quotations automatically when enabled.
+1. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
+2. Phase 5.3. Reuse saved services when preparing manual quotations.
+3. Phase 5.6. Issue eligible exact quotations automatically when enabled.
+4. Phase 5.10. Add quotation email templates.
+5. Phase 5.11. Schedule configurable quotation follow-ups.
 
 ## Blockers and latest checks
 
-- Local workspace issuance uses the Free allowance. Direct manual quotations and repricing, persistent formal drafts, revisions, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
+- Local workspace issuance uses the Free allowance. Enquiry repricing, revisions, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
 - Migration `20261128233000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 48 scenarios, including `TC-M13-R03-03` for optional acceptance, validated contact settings, concurrent retries and preserved records. Type checking, build and local Supabase security advisors passed.
 - Chrome at 320px verified enabling and disabling contact links, customer acceptance, the business receipt, PDF access and invalidation after revocation.
 - Migration `20261128234000` passed local security checks. Twelve unit tests and 22 scoped enquiry integration scenarios passed, including `TC-M14-R01-01`. Type checking, build and mobile Chrome search and follow-up persistence passed.
 - Migration `20261128234500`, the outcome unit test, 23 scoped integration scenarios including `TC-M13-OUTCOME-01`, type checking, build, local security advisors and the mobile Chrome outcome check passed.
+- Migration `20261128235000`, 14 unit tests, 24 scoped integration scenarios including `TC-M13-R01-02`, type checking, local security advisors and the manual quotation flow on mobile Chrome passed. The Next.js production build passed with `--webpack` after the sandbox blocked Turbopack's internal port.

@@ -1692,4 +1692,93 @@ test("published quote enquiries", async (t) => {
       .eq("workspace_id", owner.id)).error);
   });
 
+  await t.test("TC-M13-R01-02 saves and issues standalone manual quotations with secure document access and a shared allowance", async (scenario) => {
+    const business = await workspace(await actor("manual"), businessB);
+    const logo = await sharp({ create: { width: 24, height: 24, channels: 3, background: "#256c52" } }).png().toBuffer();
+    const upload = new FormData();
+    upload.set("logo", new Blob([logo], { type: "image/png" }), "studio.png");
+    assert.equal((await business.actor.tab.request(business.base + "/logo", { method: "POST", body: upload })).status, 200);
+    const savedLogo = (await fixtures.from("workspaces").select("logo_path").eq("id", business.id).single()).data.logo_path;
+    scenario.after(async () => { assert.equal((await fixtures.storage.from(bucket).remove([savedLogo])).error, null); });
+    const list = business.base + "/quotations";
+    const quoteId = randomUUID();
+    const path = list + "/" + quoteId;
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${business.id}','${teammate.userId}','member');`);
+    assert.equal((await business.actor.tab.request("/app/quotations")).status, 200);
+    assert.equal((await other.actor.tab.request(path)).status, 404);
+    assert.equal((await guest.request(list)).status, 401);
+    assert.equal((await teammate.tab.request(list)).status, 403);
+
+    const draft = {
+      title: "Manual service quote", customerName: "Casey Example", customerEmail: "casey@example.com",
+      validUntil: quotationInput.validUntil, terms: "30 days", currency: "EUR", taxCents: 35, discountCents: 62,
+      items: [{ label: "Service session", quantity: 2, unitCents: 141 }, { label: "Parts", quantity: 1, unitCents: 5000 }],
+    };
+    assert.equal((await teammate.tab.save(path, "PUT", { version: 0, draft })).status, 403);
+    assert.equal((await business.actor.tab.request(path, { method: "PUT", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await business.actor.tab.save(path, "PUT", { version: 0, draft: { ...draft, totalCents: 1 } })).status, 400);
+    assert.equal((await business.actor.tab.save(path, "PUT", { version: 0, draft: { ...draft, title: "" } })).status, 201);
+    assert.equal((await business.actor.tab.save(path, "POST", { version: 1 })).status, 422);
+    const updated = await business.actor.tab.save(path, "PUT", { version: 1, draft });
+    assert.equal(updated.status, 200);
+    assert.equal((await updated.json()).version, 2);
+    assert.equal((await business.actor.tab.save(path, "PUT", { version: 1, draft: { ...draft, taxCents: 0 } })).status, 409);
+    assert.deepEqual(await (await business.actor.tab.request(path)).json(), { draft, version: 2 });
+    const before = await (await business.actor.tab.request(list)).json();
+    assert.equal(before.quotations[0].title, draft.title);
+    assert.equal(before.quotations[0].issuedAt, null);
+    assert.equal(before.usage.used, 0);
+    assert.equal((await business.actor.tab.save(path, "POST", { version: 1 })).status, 409);
+    assert.equal((await business.actor.tab.save(path, "POST", { version: 2, totalCents: 1 })).status, 400);
+    assert.equal((await other.actor.tab.save(path, "POST", { version: 2 })).status, 404);
+    assert.equal((await other.actor.tab.request(other.base + "/quotations/" + quoteId)).status, 404);
+    assert.deepEqual((await other.actor.client.from("workspace_manual_quotation_drafts").select("draft")
+      .eq("workspace_id", business.id)).data, []);
+    assert.deepEqual((await teammate.client.from("workspace_manual_quotation_drafts").select("draft")
+      .eq("workspace_id", business.id)).data, []);
+    assert.ok((await business.actor.client.from("workspace_manual_quotation_drafts").update({ version: 7 })
+      .eq("workspace_id", business.id).eq("id", quoteId)).error);
+    assert.ok((await business.actor.client.rpc("issue_manual_quotation", {
+      p_workspace_id: business.id, p_actor_id: business.actor.userId, p_quotation_id: quoteId, p_version: 2,
+    })).error);
+    const issued = await Promise.all([0, 1].map(() => business.actor.tab.save(path, "POST", { version: 2 })));
+    assert.deepEqual(issued.map(({ status }) => status).sort(), [200, 201]);
+    const quote = (await issued[0].json()).quotation;
+    assert.deepEqual(quote, (await issued[1].json()).quotation);
+    assert.equal(quote.id, quoteId);
+    assert.equal(quote.totalCents, 5255);
+    assert.deepEqual(quote.lines.map((line) => line.cents), [282, 5000, -62, 35]);
+    assert.equal(quote.sourceVersion, null);
+    assert.equal(quote.currency, "EUR");
+    assert.equal(quote.hasLogo, true);
+    assert.equal((await business.actor.tab.save(path, "PUT", { draft, version: 2 })).status, 409);
+    assert.equal((await business.actor.tab.request(business.base + "/logo", { method: "DELETE" })).status, 200);
+    assert.equal((await business.actor.tab.request(path + "?asset=logo")).status, 200);
+    assert.equal((await other.actor.tab.request(path + "?asset=logo")).status, 404);
+    assert.equal((await teammate.tab.request(path + "/pdf")).status, 403);
+    const pdf = await business.actor.tab.request(path + "/pdf");
+    assert.equal(pdf.status, 200);
+    assert.match(Buffer.from(await pdf.arrayBuffer()).toString("ascii", 0, 8), /^%PDF-/);
+    const shared = await business.actor.tab.save(path + "/share", "POST", { action: "create", generation: null });
+    assert.equal(shared.status, 200);
+    const token = (await shared.json()).token;
+    const publicView = await guest.save("/api/public-quotations/access", "POST", { token, action: "view" });
+    assert.equal(publicView.status, 200);
+    const customerQuote = (await publicView.json()).quotation;
+    assert.equal(customerQuote.totalCents, 5255);
+    assert.equal("customerEmail" in customerQuote, false);
+    assert.deepEqual((await (await business.actor.tab.request(path)).json()).quotation, quote);
+    const after = await (await business.actor.tab.request(list)).json();
+    assert.equal(after.usage.used, 1);
+    assert.equal(after.quotations[0].issuedAt, quote.issuedAt);
+
+    const capped = owner.base + "/quotations/" + randomUUID();
+    assert.equal((await owner.actor.tab.save(capped, "PUT", { draft, version: 0 })).status, 201);
+    const result = await owner.actor.tab.save(capped, "POST", { version: 1 });
+    assert.equal(result.status, 409);
+    assert.equal((await result.json()).code, "quotation-limit");
+    assert.deepEqual(await (await owner.actor.tab.request(capped)).json(), { draft, version: 1 });
+  });
+
 });
