@@ -1,6 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import type { Currency } from "../domain/quote";
+import { CatalogueItemPicker } from "./service-catalogue";
 import { manualQuotationPrice, maxManualQuotationItems, parseManualPrice, type ManualQuotationPrice } from "../domain/manual-quotation";
 
 export type QuotationPriceFields = {
@@ -29,7 +31,10 @@ export function quotationPriceFields({ items, discountCents, taxCents }: ManualQ
     discount: priceText(discountCents), tax: priceText(taxCents) };
 }
 
-export function QuotationPriceEditor({ value, onChange }: { value: QuotationPriceFields; onChange: (value: QuotationPriceFields) => void }) {
+export function QuotationPriceEditor({ value, onChange, catalogue }: {
+  value: QuotationPriceFields; onChange: (value: QuotationPriceFields) => void;
+  catalogue?: { url: string; currency: Currency };
+}) {
   const setItems = (items: QuotationPriceFields["items"]) => onChange({ ...value, items });
   return <>
       <div className="space-y-3">
@@ -48,8 +53,15 @@ export function QuotationPriceEditor({ value, onChange }: { value: QuotationPric
               onClick={() => setItems(value.items.filter((line) => line.key !== key))}><Trash2 size={16} /></button>
           </div>;
         })}
-        <button type="button" className="button button-outline" disabled={value.items.length >= maxManualQuotationItems}
-          onClick={() => setItems([...value.items, itemFields()])}><Plus size={16} /> Add line item</button>
+        <div className="space-y-2">
+          <button type="button" className="button button-outline" disabled={value.items.length >= maxManualQuotationItems}
+            onClick={() => setItems([...value.items, itemFields()])}><Plus size={16} /> Add line item</button>
+          {catalogue && value.items.length < maxManualQuotationItems && <CatalogueItemPicker {...catalogue} onPick={(service) => {
+            const item = itemFields(service.name, 1, service.unitCents);
+            const first = value.items[0];
+            setItems(value.items.length === 1 && !first.label && !first.unitPrice ? [item] : [...value.items, item]);
+          }} />}
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="input-field"><span>Discount amount</span><input inputMode="decimal" value={value.discount}

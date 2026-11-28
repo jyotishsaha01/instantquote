@@ -21,17 +21,19 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 - Phase 5.15 (`M17-R01/R02`, `CA08`). Conversion reports deduplicated form views, estimates, saved enquiries, distinct issued quotations, acceptance and owner-reported won value by currency in the workspace time zone. Private preview and signed-in workspace-member traffic are excluded.
 
+- Phase 5.3 (`OWN17`, `M13-R01`). Workspace managers can create, find, archive and restore saved services. Manual quotations copy price and description in the selected currency so later catalogue edits preserve issued records.
+
 ## Current task
 
-Phase 5.3. Reuse saved services when preparing manual quotations.
+Phase 5.6. Issue eligible server-verified exact quotations automatically on opted-in forms.
 
 ## Next tasks
 
-1. Phase 5.6. Issue eligible exact quotations automatically when enabled.
-2. Phase 5.10. Add quotation email templates.
-3. Phase 5.11. Schedule configurable quotation follow-ups.
-4. Phase 5.12. Complete quotation email retry and suppression.
-5. Phase 5.13. Add booking requests and business-managed booking status.
+1. Phase 5.10. Add quotation email templates.
+2. Phase 5.11. Schedule configurable quotation follow-ups.
+3. Phase 5.12. Complete quotation email retry and suppression.
+4. Phase 5.13. Add booking requests and business-managed booking status.
+5. Phase 5.16. Add no-code popup integration alongside the existing hosted links and embeds.
 
 ## Blockers and latest checks
 
@@ -44,3 +46,4 @@ Phase 5.3. Reuse saved services when preparing manual quotations.
 - Migration `20261128235000`, 14 unit tests, 24 scoped integration scenarios including `TC-M13-R01-02`, type checking, local security advisors and the manual quotation flow on mobile Chrome passed. The Next.js production build passed with `--webpack` after the sandbox blocked Turbopack's internal port.
 - Migration `20261128235500`, 16 unit tests, 24 scoped integration scenarios, type checking, the Webpack build and local security advisors passed. The mobile Chrome flow verified revised pricing, old link supersession and historical PDF downloads at 320px.
 - Migration `20261129000000`, 18 unit tests, 25 scoped integration scenarios including `TC-M17-R01-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified deduplication on reload, saved conversion counts and date selection. Paid reporting and production traffic validation remain open.
+- Migration `20261129000500`, 19 unit tests, 26 scoped integration scenarios including `TC-OWN17-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified service search, reuse, issuance and PDF at 320px.

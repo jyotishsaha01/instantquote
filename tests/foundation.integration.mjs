@@ -1901,4 +1901,59 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual(foreign.estimatedRevenue, []);
   });
 
+  await t.test("TC-OWN17-01 reuses same-currency services in manual quotations and preserves issued prices when the catalogue changes", async () => {
+    const list = owner.base + "/services";
+    const serviceId = randomUUID();
+    const path = list + "/" + serviceId;
+    const input = { action: "save", version: 0, name: "Seasonal clean 100%", currency: "GBP", unitCents: 1250 };
+    assert.equal((await guest.request(list)).status, 401);
+    assert.equal((await teammate.tab.save(path, "PUT", input)).status, 403);
+    assert.equal((await other.actor.tab.save(path, "PUT", input)).status, 404);
+    assert.equal((await owner.actor.tab.request(path, { method: "PUT", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.actor.tab.save(path, "PUT", { ...input, unitCents: -1 })).status, 400);
+    assert.equal((await owner.actor.tab.save(path, "PUT", input)).status, 201);
+    assert.equal((await owner.actor.tab.save(path, "PUT", input)).status, 200);
+    assert.equal((await other.actor.tab.save(other.base + "/services/" + serviceId, "PUT", { ...input, version: 1 })).status, 404);
+    assert.deepEqual((await other.actor.client.from("workspace_catalogue_services").select("name").eq("workspace_id", owner.id)).data, []);
+    assert.deepEqual((await teammate.client.from("workspace_catalogue_services").select("unit_cents").eq("workspace_id", owner.id)).data, []);
+    assert.ok((await owner.actor.client.from("workspace_catalogue_services").update({ unit_cents: 1 })
+      .eq("workspace_id", owner.id).eq("id", serviceId)).error);
+    assert.ok((await owner.actor.client.rpc("save_catalogue_service", {
+      p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_service_id: serviceId, p_version: 1, p_action: "archive",
+      p_name: null, p_currency: null, p_unit_cents: null,
+    })).error);
+    async function services(base = "", actor = owner.actor) {
+      const result = await actor.tab.request(list + base);
+      assert.equal(result.status, 200);
+      return (await result.json()).services;
+    }
+    const [{ name, currency, unitCents, version }] = await services("?currency=GBP&q=clean");
+    assert.equal(name, input.name);
+    assert.equal(unitCents, 1250);
+    assert.deepEqual(await services("?currency=USD"), []);
+    assert.deepEqual(await services("?q=cleanA"), []);
+    assert.equal((await services("?q=%25")).length, 1);
+    assert.deepEqual(await services("?q=_"), []);
+
+    const otherService = other.base + "/services/" + serviceId;
+    assert.equal((await other.actor.tab.save(otherService, "PUT", input)).status, 201);
+    const quotePath = other.base + "/quotations/" + randomUUID();
+    const draft = { title: "Seasonal visit", customerName: "Fictional Casey", customerEmail: "",
+      terms: "", validUntil: quotationInput.validUntil, currency, items: [{ label: name, unitCents, quantity: 2 }],
+      discountCents: 0, taxCents: 0 };
+    assert.equal((await other.actor.tab.save(quotePath, "PUT", { draft, version: 0 })).status, 201);
+    const quote = await other.actor.tab.save(quotePath, "POST", { version: 1 });
+    assert.equal(quote.status, 201);
+    assert.equal((await quote.json()).quotation.totalCents, 2500);
+    assert.equal((await other.actor.tab.save(otherService, "PUT", { ...input, version, unitCents: 1500 })).status, 200);
+    assert.equal((await owner.actor.tab.save(path, "PUT", { ...input, version, unitCents: 2000 })).status, 200);
+    assert.equal((await owner.actor.tab.save(path, "PUT", { action: "archive", version })).status, 409);
+    assert.equal((await owner.actor.tab.save(path, "PUT", { action: "archive", version: 2 })).status, 200);
+    assert.deepEqual(await services(), []);
+    assert.equal((await services("?status=archived"))[0].archived, true);
+    assert.equal((await owner.actor.tab.save(path, "PUT", { action: "restore", version: 3 })).status, 200);
+    assert.equal((await services())[0].unitCents, 2000);
+    assert.equal((await (await other.actor.tab.request(quotePath)).json()).quotation.totalCents, 2500);
+  });
+
 });

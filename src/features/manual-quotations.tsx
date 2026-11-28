@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Library, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { currencies, type BusinessProfile } from "../domain/business-profile";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
@@ -9,6 +9,7 @@ import {
 } from "../domain/manual-quotation";
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import { ServiceCatalogue } from "./service-catalogue";
 import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
@@ -26,8 +27,8 @@ async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POS
   return result;
 }
 
-function ManualQuotationEditor({ url, record, usage, onSave, onIssue, onClose }: {
-  url: string; record: ManualQuotationRecord; usage?: QuotationUsage;
+function ManualQuotationEditor({ url, catalogueUrl, record, usage, onSave, onIssue, onClose }: {
+  url: string; catalogueUrl: string; record: ManualQuotationRecord; usage?: QuotationUsage;
   onSave: (record: ManualQuotationRecord) => void; onIssue: (quotation: FormalQuotation) => void; onClose: () => void;
 }) {
   const [fields, setFields] = useState<DraftFields>(() => {
@@ -97,7 +98,7 @@ function ManualQuotationEditor({ url, record, usage, onSave, onIssue, onClose }:
           {currencies.map((currency) => <option key={currency}>{currency}</option>)}
         </select></label>
       </div>
-      <QuotationPriceEditor value={fields.pricing} onChange={(pricing) => setField("pricing", pricing)} />
+      <QuotationPriceEditor catalogue={{ url: catalogueUrl, currency: fields.currency }} value={fields.pricing} onChange={(pricing) => setField("pricing", pricing)} />
       <div>
         <label className="input-field"><span>Valid through</span><input type="date" value={fields.validUntil}
           onChange={(event) => setField("validUntil", event.target.value)} /></label>
@@ -120,6 +121,8 @@ function ManualQuotationEditor({ url, record, usage, onSave, onIssue, onClose }:
 
 export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
   const url = `/api/workspaces/${profile.id}/quotations`;
+  const catalogueUrl = `/api/workspaces/${profile.id}/services`;
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [list, setList] = useState<QuotationList>();
   const [selected, setSelected] = useState<OpenQuotation>();
   const [busy, setBusy] = useState(false);
@@ -158,23 +161,25 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
   return <div className="view-stack">
     <div className="view-heading"><div><h1>Quotations</h1>
       <p>Create a formal quotation for a customer without setting up a public form.</p></div>
-      {!selected && <button type="button" className="button button-primary" disabled={busy} onClick={() => {
+      {!selected && !catalogueOpen && <div className="inline-actions flex-wrap">
+        <button type="button" className="button button-outline" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={17} /> Saved services</button>
+        <button type="button" className="button button-primary" disabled={busy} onClick={() => {
         setError("");
         setSelected({ id: crypto.randomUUID(), record: { draft: manualQuotationDefaults(profile.currency), version: 0 } });
-      }}><Plus size={17} /> New quotation</button>}
+      }}><Plus size={17} /> New quotation</button></div>}
     </div>
     {usage && <p>{usage.used} of {usage.allowance} Free quotations used. Resets {new Intl.DateTimeFormat(profile.locale, {
       dateStyle: "medium", timeZone: "UTC",
     }).format(new Date(usage.resetsAt))} at 00:00 UTC.</p>}
     {error && <div className="notice error-notice" role="alert">{error} <button type="button" className="text-link"
       onClick={() => { setError(""); setRefresh((value) => value + 1); }}>Reload list</button></div>}
-    {selected ? <>
+    {catalogueOpen ? <ServiceCatalogue url={catalogueUrl} currency={profile.currency} onClose={() => setCatalogueOpen(false)} /> : selected ? <>
       {selected.quotation ? <>
         <div><button type="button" className="text-link" onClick={() => setSelected(undefined)}><ArrowLeft size={16} /> All manual quotations</button></div>
         <section className="panel">
           <IssuedQuotation quotation={selected.quotation} workspaceId={profile.id} />
         </section>
-      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} record={selected.record} usage={usage}
+      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record} usage={usage}
         onClose={() => setSelected(undefined)}
         onSave={(record) => {
           setSelected({ id: selected.id, record });
