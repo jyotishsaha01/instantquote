@@ -19,7 +19,8 @@ export async function proxy(request: NextRequest) {
   });
   await supabase.auth.getClaims();
   response.headers.set("Cache-Control", "private, no-store");
+  if (request.nextUrl.pathname === "/invite") response.headers.set("Referrer-Policy", "same-origin");
   return response;
 }
 
-export const config = { matcher: ["/app/:path*", "/api/workspaces/:path*", "/reset-password"] };
+export const config = { matcher: ["/app/:path*", "/api/workspaces/:path*", "/reset-password", "/invite"] };

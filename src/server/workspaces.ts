@@ -6,6 +6,7 @@ import { serverSupabase } from "./supabase";
 
 export const logoBucket = "workspace-logos";
 export const maxLogoBytes = 256_000;
+export const activeWorkspaceCookie = "instantquote-workspace";
 export const workspaceIdFormat = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const columns = "id,name,contact_email,locale,time_zone,currency,brand_color,logo_path";
 
@@ -43,7 +44,7 @@ function membershipAccess(row: WorkspaceWithMembership | null) {
   if (!row) return null;
   const role = row.workspace_memberships[0]?.role;
   if (role !== "owner" && role !== "admin" && role !== "member") return null;
-  return { row, canEditProfile: role === "owner" || role === "admin" };
+  return { row, canEditProfile: role === "owner" || role === "admin", canManageTeam: role === "owner" };
 }
 
 export async function workspaceById(supabase: Supabase, id: string): Promise<WorkspaceRow | null> {
@@ -53,15 +54,19 @@ export async function workspaceById(supabase: Supabase, id: string): Promise<Wor
   return data as WorkspaceRow | null;
 }
 
-export async function initialWorkspace(account: Account) {
+export async function initialWorkspace(account: Account, preferredId?: string) {
   const { data, error } = await workspacesForAccount(account)
-    .order("created_at").order("id").limit(1).maybeSingle<WorkspaceWithMembership>();
+    .order("created_at").order("id");
   if (error) throw error;
-  const access = membershipAccess(data);
-  return access ? { profile: asProfile(access.row), canEditProfile: access.canEditProfile } : null;
+  const rows = data as WorkspaceWithMembership[];
+  const access = membershipAccess(rows.find(({ id }) => id === preferredId) ?? rows[0] ?? null);
+  return access ? {
+    profile: asProfile(access.row), canEditProfile: access.canEditProfile, canManageTeam: access.canManageTeam,
+    choices: rows.map(({ id, name }) => ({ id, name })),
+  } : null;
 }
 
-export async function workspaceAccess(id: string, permission: "read" | "editProfile") {
+export async function workspaceAccess(id: string, permission: "read" | "editProfile" | "manageTeam") {
   const account = await currentAccount();
   if (!account) return { status: 401 } as const;
   if (!workspaceIdFormat.test(id)) return { status: 404 } as const;
@@ -69,7 +74,10 @@ export async function workspaceAccess(id: string, permission: "read" | "editProf
   if (error) throw error;
   const access = membershipAccess(data);
   if (!access) return { status: 404 } as const;
-  if (permission === "editProfile" && !access.canEditProfile) return { status: 403 } as const;
+  const allowed = permission === "read"
+    || (permission === "editProfile" && access.canEditProfile)
+    || (permission === "manageTeam" && access.canManageTeam);
+  if (!allowed) return { status: 403 } as const;
   return { status: 200, ...account, row: access.row } as const;
 }
 
@@ -82,6 +90,12 @@ export function updateWorkspaceProfile(supabase: Supabase, id: string, values: B
 
 export function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+}
+
+export function selectWorkspace(id: string) {
+  const response = json({ workspaceId: id });
+  response.cookies.set(activeWorkspaceCookie, id, { httpOnly: true, sameSite: "lax", path: "/app" });
+  return response;
 }
 
 export function failed(status: number) {

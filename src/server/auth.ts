@@ -16,6 +16,7 @@ export function formValue(form: FormData, name: string) {
 }
 
 export function safeNext(value: string | undefined, fallback = "/app") {
+  if (value === "/invite") return value;
   if (typeof value !== "string" || !value || value.length > 256 || !/^\/app(?:\/|\?|$)/.test(value) || /[\\\x00-\x20]/.test(value)) return fallback;
   const target = new URL(value, appOrigin);
   return target.origin === appOrigin && /^\/app(?:\/|$)/.test(target.pathname) ? target.pathname + target.search : fallback;

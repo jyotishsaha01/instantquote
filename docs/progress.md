@@ -32,3 +32,11 @@ node --env-file=.env.local --test --test-name-pattern='workspace role enforcemen
 ```
 
 Recommended next task after founder review is workspace invitations and owner-managed membership changes.
+
+### P2-02B · Workspace invitations and owner-managed role changes
+
+28 November 2026. Implemented locally for founder review under M05-R03, M20-R01, M20-R02 and PESR-008 QE10. Owners can invite admins and members, revoke pending invitations, change existing roles and remove members from Team. A recipient joins with the invited verified email and can switch between their workspaces. Invitations expire after seven days and store only a token hash. PostgreSQL serializes team writes and keeps at least one owner.
+
+Applied migration `20261128143000` to local Supabase. `npm run test:integration` passed 16 cases, including five new invitation and team cases. The fresh local build passed `npm run build` and a Chrome walkthrough of desktop invitation, mobile sign-in and acceptance, role changes and removal. Mailpit captures invitation email locally, with a copyable link when mail is unavailable. Cost was ₹0. Production email delivery remains open.
+
+Recommended next task is workspace-scoped quote draft persistence with revision protection (M08-R03).

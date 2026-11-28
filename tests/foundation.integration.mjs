@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import sharp from "sharp";
@@ -440,5 +440,194 @@ test("workspace role enforcement and tenant isolation", async (t) => {
     const settings = await admin.tab.request("/app/settings").then((response) => response.text());
     assert.match(settings, /QA Clearwater Services/);
     assert.doesNotMatch(settings, /QA Juniper Auto|Save business profile/);
+  });
+});
+
+test("workspace invitations and owner-managed team changes", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret);
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of users) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function actor(label, verified = true) {
+    const email = `team-${label}-${nonce}@example.com`;
+    const password = `F-${randomUUID()}`;
+    const tab = browser();
+    if (!verified) return { tab, email, password };
+    const { data, error } = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(error, null);
+    users.push(data.user.id);
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { ...await userClient(email, password), tab, email, password };
+  }
+
+  async function createWorkspace(owner, values) {
+    const response = await owner.tab.save("/api/workspaces", "POST", { ...values, contactEmail: owner.email });
+    assert.equal(response.status, 200);
+    const { id } = await response.json();
+    assert.match(id, /^[\da-f-]{36}$/);
+    workspaces.push(id);
+    const url = `/api/workspaces/${id}`;
+    return { id, url, team: `${url}/team`, values };
+  }
+
+  async function invite(owner, workspace, email, role = "member") {
+    const response = await owner.tab.save(workspace.team, "POST", { action: "invite", email, role });
+    assert.equal(response.status, 201);
+    const result = await response.json();
+    assert.equal(result.delivered, true, "Mailpit should capture every local invitation.");
+    const link = new URL(result.link);
+    assert.equal(link.origin, app);
+    assert.equal(link.pathname, "/invite");
+    assert.equal(link.search, "");
+    assert.match(link.hash, /^#[A-Za-z0-9_-]{43}$/);
+    return link;
+  }
+
+  const acceptPath = "/api/workspaces/invitations/accept";
+  const accept = (account, link) => account.tab.save(acceptPath, "POST", { token: link.hash.slice(1) });
+  const roster = async (owner, workspace) => {
+    const response = await owner.tab.request(workspace.team);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    return response.json();
+  };
+  const owner = await actor("owner");
+  const otherOwner = await actor("other");
+  const invitee = await actor("new", false);
+  const candidate = await actor("candidate");
+  const first = await createWorkspace(owner, businessA);
+  const second = await createWorkspace(otherOwner, businessB);
+  let invitation, joined;
+
+  await t.test("TC-M05-R03-03 owners issue private, email-bound invitations through Team", async () => {
+    const page = await owner.tab.request("/app/team");
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Workspace team/);
+    assert.equal((await browser().request(first.team)).status, 401);
+    assert.equal((await otherOwner.tab.request(first.team)).status, 404);
+    assert.equal((await otherOwner.tab.save(first.team, "POST", { action: "invite", email: invitee.email, role: "member" })).status, 404);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: invitee.email, role: "owner" })).status, 400);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: "x".repeat(3000), role: "admin" })).status, 400);
+    assert.equal((await owner.tab.request(first.team, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    invitation = await invite(owner, first, invitee.email.toUpperCase());
+    const team = await roster(owner, first);
+    assert.equal(team.invitations.length, 1);
+    assert.equal(team.invitations[0].email, invitee.email);
+    assert.deepEqual(Object.keys(team.invitations[0]).sort(), ["email", "expiresAt", "id", "role"]);
+    const hash = createHash("sha256").update(invitation.hash.slice(1)).digest("hex");
+    assert.equal(localSql(`select encode(token_hash, 'hex') from public.workspace_invitations where workspace_id = '${first.id}';`), hash);
+    assert.ok((await owner.client.from("workspace_invitations").select("token_hash")).error);
+    assert.ok((await anonymousClient().rpc("workspace_team", { p_workspace_id: first.id })).error);
+    const directRead = await otherOwner.client.rpc("workspace_team", { p_workspace_id: first.id });
+    assert.equal(directRead.error, null);
+    assert.equal(directRead.data, null);
+    const messages = await fetch(`${mail}/api/v1/messages`).then((response) => response.json());
+    const message = messages.messages.find((item) => item.Subject === "Your InstantQuote workspace invitation" &&
+      item.To.some(({ Address }) => Address === invitee.email));
+    assert.ok(message, "Expected the fictional invitation in the local inbox.");
+    const body = await fetch(`${mail}/api/v1/message/${message.ID}`).then((response) => response.json());
+    assert.ok(body.Text.includes(invitation.href), "The inbox should contain the copyable link.");
+  });
+
+  await t.test("TC-M05-R03-04 a newly verified user can accept once without leaking the token", async () => {
+    const landing = await invitee.tab.request(invitation.href);
+    assert.equal(landing.status, 200);
+    assert.equal(landing.headers.get("referrer-policy"), "same-origin");
+    assert.match(await landing.text(), /Join a workspace/);
+    assert.equal((await accept(candidate, invitation)).status, 404);
+    assert.equal((await accept(invitee, invitation)).status, 401);
+    assert.equal((await candidate.client.rpc("accept_workspace_invitation", { p_token: invitation.hash.slice(1) })).data, null);
+
+    const signUp = location(await invitee.tab.auth("signup", { email: invitee.email, password: invitee.password, next: "/invite" }));
+    assert.equal(signUp.searchParams.get("notice"), "check-email");
+    assert.equal(signUp.searchParams.get("next"), "/invite");
+    assert.equal((await accept(invitee, invitation)).status, 401);
+    const verification = await mailbox(invitee.email, "email");
+    assert.equal(location(await invitee.tab.request(verification.href)).pathname, "/invite");
+    joined = { ...await userClient(invitee.email, invitee.password), tab: invitee.tab };
+    users.push(joined.userId);
+    const outcomes = await Promise.all([accept(joined, invitation), accept(joined, invitation)]);
+    assert.deepEqual(outcomes.map((response) => response.status).sort(), [200, 404]);
+    assert.equal((await accept(joined, invitation)).status, 404);
+    const settings = await (await joined.tab.request("/app/settings")).text();
+    assert.match(settings, /QA Juniper Auto/);
+    assert.doesNotMatch(settings, /Save business profile/);
+    assert.equal((await joined.tab.request("/app/team")).status, 404);
+    assert.equal((await joined.tab.request(first.team)).status, 403);
+    const team = await roster(owner, first);
+    assert.deepEqual(team.invitations, []);
+    assert.equal(team.members.find(({ id }) => id === joined.userId).role, "member");
+  });
+
+  await t.test("TC-M20-R01-02 revocation, expiry, replacement and rate limits apply in the database", async () => {
+    const olderLink = await invite(owner, first, candidate.email, "admin");
+    const pending = (await roster(owner, first)).invitations[0];
+    assert.equal((await otherOwner.tab.save(second.team, "POST", { action: "revoke", id: pending.id })).status, 404);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: candidate.email, role: "member" })).status, 429);
+    localSql(`update public.workspace_invitations set issued_at = now() - interval '61 seconds' where id = '${pending.id}';`);
+    const renewed = await invite(owner, first, candidate.email);
+    assert.ok(renewed.hash !== olderLink.hash);
+    assert.equal((await accept(candidate, olderLink)).status, 404);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "revoke", id: pending.id })).status, 200);
+    assert.equal((await accept(candidate, renewed)).status, 404);
+    localSql(`update public.workspace_invitations set issued_at = now() - interval '61 seconds' where id = '${pending.id}';`);
+    const expired = await invite(owner, first, candidate.email);
+    localSql(`update public.workspace_invitations set expires_at = now() - interval '1 second' where id = '${pending.id}';`);
+    assert.equal((await accept(candidate, expired)).status, 404);
+    assert.equal((await candidate.tab.request(first.url)).status, 404);
+    assert.deepEqual((await roster(owner, first)).invitations, []);
+  });
+
+  await t.test("TC-M05-R03-05 only owners change roles and removal revokes access in active sessions", async () => {
+    const setRole = (role) => owner.tab.save(first.team, "POST", { action: "role", id: joined.userId, role });
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: invitee.email, role: "admin" })).status, 409);
+    assert.equal((await setRole("admin")).status, 200);
+    const edit = await joined.client.from("workspaces").update({ name: first.values.name }).eq("id", first.id).select("id");
+    assert.equal(edit.error, null);
+    assert.deepEqual(edit.data, [{ id: first.id }]);
+    assert.equal((await joined.tab.save(first.url, "PATCH", first.values)).status, 200);
+    assert.equal((await joined.tab.request(first.team)).status, 403);
+    assert.equal((await joined.tab.save(first.team, "POST", { action: "role", id: joined.userId, role: "owner" })).status, 403);
+    const forged = await joined.client.rpc("change_workspace_team", {
+      p_workspace_id: first.id, p_action: "role", p_target_id: joined.userId, p_role: "owner", p_email: null, p_token_hash: null,
+    });
+    assert.equal(forged.error, null);
+    assert.equal(forged.data, "forbidden");
+    transaction("authenticated", owner.userId, `delete from public.workspace_memberships where workspace_id = '${first.id}';`, true);
+    assert.equal((await setRole("member")).status, 200);
+    assert.equal((await joined.tab.save(first.url, "PATCH", first.values)).status, 403);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "remove", id: otherOwner.userId })).status, 404);
+
+    const secondMembership = await invite(owner, first, otherOwner.email, "admin");
+    assert.equal((await accept(otherOwner, secondMembership)).status, 200);
+    assert.equal((await roster(owner, first)).members.find(({ id }) => id === otherOwner.userId).role, "admin");
+    assert.match(await (await otherOwner.tab.request("/app")).text(), /Switch workspace/);
+    assert.equal((await otherOwner.tab.request(`${second.url}/active`, { method: "POST" })).status, 200);
+    assert.equal((await otherOwner.tab.request("/app/team")).status, 200);
+    assert.equal((await otherOwner.tab.request(`${first.url}/active`, { method: "POST" })).status, 200);
+    assert.equal((await otherOwner.tab.request("/app/team")).status, 404);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "remove", id: otherOwner.userId })).status, 200);
+    assert.equal((await otherOwner.tab.request(`${first.url}/active`, { method: "POST" })).status, 404);
+    const fallback = await (await otherOwner.tab.request("/app/settings")).text();
+    assert.match(fallback, /QA Clearwater Services/);
+    assert.doesNotMatch(fallback, /QA Juniper Auto/);
+  });
+
+  await t.test("TC-M05-R03-06 simultaneous removal and demotion preserve the last owner", async () => {
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "role", id: owner.userId, role: "admin" })).status, 409);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "remove", id: owner.userId })).status, 409);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "role", id: joined.userId, role: "owner" })).status, 200);
+    const writes = await Promise.all([
+      owner.tab.save(first.team, "POST", { action: "remove", id: owner.userId }),
+      joined.tab.save(first.team, "POST", { action: "role", id: joined.userId, role: "admin" }),
+    ]);
+    assert.deepEqual(writes.map(({ status }) => status).sort(), [200, 409]);
+    assert.equal(localSql(`select count(*) from public.workspace_memberships where workspace_id = '${first.id}' and role = 'owner';`), "1");
   });
 });

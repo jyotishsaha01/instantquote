@@ -184,3 +184,11 @@ The shared initial state above applies until a dated entry supersedes it. Use on
 | M20-R02 / F01, F23 / PESR-008 QE10 · Secure input and sessions | P2-02A · targeted security regression | Partial | 28 Nov 2026. Passed verified-session, same-origin, input validation and safe image checks. A downgrade blocks later writes in the same session. The logo write rechecks the role and previous object path in PostgreSQL. | Broader CSP, rate limiting and dependency checks need separate acceptance evidence. PESR-009 FS10 retains its recorded approval status. | Local task approved. Review pending. |
 
 P2-02A evidence is in [foundation.integration.mjs](../tests/foundation.integration.mjs). See the [progress entry](progress.md#p2-02a--workspace-role-enforcement-and-tenant-security) for the executed command and results.
+
+| Requirement / source clause | Task / test IDs | Status | Actual evidence | Remaining scope |
+| --- | --- | --- | --- | --- |
+| M05-R03 / F03 · Membership lifecycle | P2-02B · TC-M05-R03-03–06 | Verified locally | Owner-only roster and writes, admin and member invites, one-use acceptance with verified email, role changes, removed access and concurrent last-owner protection. | Production invite email delivery. |
+| M20-R01 / F03, F23 / N04 / PESR-008 QE10 · Tenant isolation | P2-02B · TC-M20-R01-02 and TC-M05-R03-05 | Verified for current rows | Cross-workspace invite and member actions denied through the app and scoped RPCs. Invitation rows have RLS with no direct client grants. Removing a membership blocks subsequent access from the same session. | Repeat coverage as persistent quote and lead data are added. |
+| M20-R02 / F01, F23 / PESR-008 QE10 · Secure input and sessions | P2-02B · TC-M05-R03-03/04, TC-M20-R01-02 | Partial | Verified same-origin and payload checks, per-recipient throttling, token hashing, expiry, rotation, revocation and replay denial. Chrome completed the sign-in and acceptance UI. | Broader application security criteria remain tracked under M20-R02. |
+
+See [integration tests](../tests/foundation.integration.mjs) and the [P2-02B progress entry](progress.md#p2-02b--workspace-invitations-and-owner-managed-role-changes).
