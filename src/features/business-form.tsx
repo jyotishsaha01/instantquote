@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, Save } from "lucide-react";
 import { businessDefaults, currencies, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import { countryForTimeZone, timeZoneCountries, timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import type { Quote } from "../domain/quote";
 import { BrandEditor } from "./brand-editor";
 import { useWorkspaceContext } from "./workspace";
@@ -23,12 +24,26 @@ async function saveProfile(url: string, init: RequestInit) {
 export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
   const { canEditProfile } = useWorkspaceContext();
   const [values, setValues] = useState<BusinessValues>(() => profile ?? { ...businessDefaults, name: initialQuote.business });
+  const [country, setCountry] = useState(() => countryForTimeZone(values.timeZone));
   const [logo, setLogo] = useState(profile?.logoUrl ?? "");
   const [file, setFile] = useState<File | null>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const workspace = useRef(profile?.id);
+  const choseTimeZone = useRef(false);
+  const timeZones = timeZonesForCountry(country);
+  const countryId = useId();
+  const timeZoneId = useId();
+
+  useEffect(() => {
+    if (workspace.current || choseTimeZone.current) return;
+    const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const browserCountry = countryForTimeZone(browserZone);
+    if (!browserCountry) return;
+    setCountry(browserCountry);
+    setValues((current) => ({ ...current, timeZone: browserZone }));
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,6 +78,13 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  function changeCountry(nextCountry: string) {
+    choseTimeZone.current = true;
+    setCountry(nextCountry);
+    const nextTimeZones = timeZonesForCountry(nextCountry);
+    change("timeZone", !nextCountry ? "UTC" : nextTimeZones.length === 1 ? nextTimeZones[0] : "");
+  }
+
   return <form className="business-form" onSubmit={submit}>
     {!canEditProfile && <p className="notice">Only workspace owners and admins can edit these details.</p>}
     <fieldset disabled={busy || !canEditProfile}>
@@ -77,8 +99,26 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
         <label className="input-field"><span>Default currency</span><select value={values.currency} onChange={(event) => change("currency", event.target.value as BusinessValues["currency"])}>
           {currencies.map((code) => <option key={code}>{code}</option>)}
         </select></label>
+        <div className="input-field">
+          <label htmlFor={countryId}>Country or territory</label>
+          <select id={countryId} value={country} onChange={(event) => changeCountry(event.target.value)}>
+            <option value="">Select a country or territory</option>
+            {timeZoneCountries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </div>
+        <div className="input-field">
+          <label htmlFor={timeZoneId}>Time zone</label>
+          <select id={timeZoneId} value={values.timeZone} onChange={(event) => {
+            choseTimeZone.current = true;
+            change("timeZone", event.target.value);
+          }} required>
+            {country ? <option value="" disabled>Select a time zone</option> : <option value="UTC">UTC</option>}
+            {values.timeZone && !timeZones.includes(values.timeZone) && values.timeZone !== "UTC" &&
+              <option value={values.timeZone}>{timeZoneLabel(values.timeZone)}</option>}
+            {timeZones.map((zone) => <option key={zone} value={zone}>{timeZoneLabel(zone)}</option>)}
+          </select>
+        </div>
         <label className="input-field"><span>Locale</span><input value={values.locale} maxLength={40} onChange={(event) => change("locale", event.target.value)} placeholder="en-US" required /></label>
-        <label className="input-field"><span>Time zone</span><input value={values.timeZone} maxLength={64} onChange={(event) => change("timeZone", event.target.value)} placeholder="America/New_York" required /></label>
       </div>
     </fieldset>
     {message && <p className="notice" role="status">{message}</p>}

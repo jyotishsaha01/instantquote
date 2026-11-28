@@ -182,7 +182,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
             {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
       </div>}
-    {profile && <QuotePublicationControls workspaceId={profile.id} forms={forms} selectedForm={selectedForm}
+    {profile && <QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
       revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} />}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}

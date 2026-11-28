@@ -19,10 +19,12 @@ export async function quoteForms(client: Client, workspaceId: string): Promise<Q
 
 export async function quoteHistory(client: Client, workspaceId: string, formId: string, before = 2_147_483_647): Promise<QuoteVersionSummary[]> {
   const { data, error } = await client.from("workspace_quote_versions")
-    .select("version,title:configuration->>title,created_at,restored_from")
+    .select("version,title:configuration->>title,created_at,time_zone,restored_from")
     .eq("workspace_id", workspaceId).eq("form_id", formId).lt("version", before).order("version", { ascending: false }).limit(20);
   if (error) throw error;
-  return data.map((row) => ({ version: row.version, title: row.title, createdAt: row.created_at, restoredFrom: row.restored_from }));
+  return data.map((row) => ({
+    version: row.version, title: row.title, createdAt: row.created_at, timeZone: row.time_zone, restoredFrom: row.restored_from,
+  }));
 }
 
 export async function readPublishedQuote(slug: string): Promise<(PublicQuote & { logoPath: string | null }) | null> {

@@ -4,7 +4,7 @@ import type { Quote } from "./quote.ts";
 
 export const publishedSlug = /^q-[0-9a-f]{32}$/;
 export type QuoteFormSummary = { id: string; title: string; slug: string; lastVersion: number; publishedVersion: number | null };
-export type QuoteVersionSummary = { version: number; title: string; createdAt: string; restoredFrom: number | null };
+export type QuoteVersionSummary = { version: number; title: string; createdAt: string; timeZone: string | null; restoredFrom: number | null };
 export type PublicQuote = { quote: Quote; version: number };
 
 export function publicationError(configuration: DraftConfiguration) {

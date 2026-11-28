@@ -911,6 +911,17 @@ test("versioned quote forms and publication", async (t) => {
       .eq("workspace_id", one.id).eq("form_id", first.id).eq("version", 1)).error);
   });
 
+  await t.test("TC-GM05-02 workspace time zones persist and are validated at API and database boundaries", async () => {
+    const profile = { ...businessA, contactEmail: one.actor.email, timeZone: "Asia/Kolkata" };
+    assert.equal((await one.actor.tab.save(one.base, "PATCH", { ...profile, timeZone: "Invalid/Zone" })).status, 400);
+    const direct = await one.actor.client.from("workspaces").update({ time_zone: "Invalid/Zone" }).eq("id", one.id);
+    assert.equal(direct.error?.code, "23514");
+    assert.equal((await two.actor.tab.save(one.base, "PATCH", profile)).status, 404);
+    assert.equal((await one.actor.tab.save(one.base, "PATCH", profile)).status, 200);
+    assert.equal((await (await one.actor.tab.request(one.base)).json()).timeZone, profile.timeZone);
+    assert.equal((await (await two.actor.tab.request(two.base)).json()).timeZone, businessB.timeZone);
+  });
+
   await t.test("TC-M10-R03-02 archive removes public access and restore creates a new version without replacing drafts", async () => {
     assert.equal((await publication(one, first, "archive")).status, 200);
     await refreshFirst();
@@ -929,6 +940,10 @@ test("versioned quote forms and publication", async (t) => {
     assert.deepEqual(history.map(({ version, restoredFrom, title }) => [version, restoredFrom, title]), [
       [3, 1, "Public original version"], [2, null, "New draft only until published"], [1, null, "Public original version"],
     ]);
+    assert.deepEqual(history.map(({ timeZone }) => timeZone), ["Asia/Kolkata", businessA.timeZone, businessA.timeZone]);
+    assert.ok(history.every(({ createdAt }) => Date.parse(createdAt) > 0 && /(?:Z|\+00:00)$/.test(createdAt)));
+    assert.ok((await one.actor.client.from("workspace_quote_versions").update({ time_zone: "UTC" })
+      .eq("workspace_id", one.id).eq("form_id", first.id).eq("version", 1)).error);
   });
 
   await t.test("TC-M18-R01-01 configured active form limits serialize concurrent publishes and preserve drafts", async () => {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Inbox } from "lucide-react";
 import { money } from "../domain/quote";
 import type { WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
 type EnquiryPage = { enquiries: WorkspaceEnquiry[]; nextCursor: string | null };
 
@@ -13,7 +14,7 @@ async function loadEnquiries(workspaceId: string, before?: string, signal?: Abor
   return response.json();
 }
 
-export function WorkspaceEnquiryInbox({ workspaceId }: { workspaceId: string }) {
+export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspaceId: string; timeSettings: WorkspaceTimeSettings }) {
   const [page, setPage] = useState<EnquiryPage>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,7 @@ export function WorkspaceEnquiryInbox({ workspaceId }: { workspaceId: string }) 
     {page?.enquiries.map((item) => <details className="enquiry-inbox-item" key={item.reference}>
       <summary><span><strong>{item.name}</strong><small>{item.quoteTitle}</small></span>
         <span><strong>{money(item.totalCents, item.currency)}</strong>
-          <small><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString()}</time></small></span></summary>
+          <small><time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, timeSettings)}</time></small></span></summary>
       <div className="enquiry-inbox-details">
         <p><a href={`mailto:${item.email.split("@").map(encodeURIComponent).join("@")}`}>{item.email}</a></p>
         <p>Quotation version {item.quoteVersion} · Reference <span className="enquiry-reference">{item.reference}</span></p>

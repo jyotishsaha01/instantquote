@@ -7,9 +7,11 @@ import type { FormEvent } from "react";
 import { Globe, Plus } from "lucide-react";
 import type { QuoteFormSummary, QuoteVersionSummary } from "../domain/quote-publication";
 import { templates } from "../domain/templates";
+import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, forms, selectedForm, revision, canPublish, canEdit }: {
-  workspaceId: string; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; revision: number; canPublish: boolean; canEdit: boolean;
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit }: {
+  workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
+  revision: number; canPublish: boolean; canEdit: boolean;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
@@ -117,7 +119,9 @@ export function QuotePublicationControls({ workspaceId, forms, selectedForm, rev
       {history.map((item) => <li key={item.version} className="team-row">
         <div className="team-identity"><strong>Version {item.version} · {item.title}</strong>
           <small>{item.version === active ? "Live · " : ""}{item.restoredFrom ? `Restored from version ${item.restoredFrom} · ` : ""}
-            {new Date(item.createdAt).toLocaleDateString()}</small></div>
+            <time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, {
+              locale: timeSettings.locale, timeZone: item.timeZone ?? timeSettings.timeZone,
+            })}</time></small></div>
         <button type="button" className="button button-outline" disabled={busy || active === item.version}
           onClick={() => void change("restore", item.version)}>Restore as new version</button>
       </li>)}
