@@ -1,6 +1,6 @@
 # InstantQuote resource index
 
-[InstantQuote Master Knowledge v2.2](product/InstantQuote_Master_Knowledge_v2.2.md) is the authoritative product knowledge base. PESR stands for Product Excellence & Strategic Enhancement Register. The master includes current decisions, requirements and preserved source text. The [decision and conflict log](CHANGELOG.md) records how to apply them in this repository.
+[InstantQuote Master Knowledge v2.2](product/InstantQuote_Master_Knowledge_v2.2.md) is the product baseline. The approved [Phase 1 Architecture Addendum](product/InstantQuote_Phase_1_Architecture_Addendum.md) supplements it. PESR stands for Product Excellence & Strategic Enhancement Register. The [decision and conflict log](CHANGELOG.md) records how to apply earlier decisions in this repository.
 
 ## Reading order for a development task
 
@@ -16,7 +16,7 @@
 | Current product and commercial decisions | [Latest decisions](product/InstantQuote_Master_Knowledge_v2.2.md#latest-decisions-and-conflict-resolution) |
 | Functional requirements and acceptance | [M01–M20 catalog](product/InstantQuote_Master_Knowledge_v2.2.md#1-requirement-catalog) and [module map](requirements/MODULE_MAP.md) |
 | Strategic enhancements | [PESR-001–009](product/InstantQuote_Master_Knowledge_v2.2.md#original-pesr-001009-verbatim-baseline-status-superseded-by-latest-decisions), [009 legal and financial extension](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-009-extension--mandatory-legal-and-financial-readiness), and [PESR-010–016](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-010--email-automation-and-cost-optimization) |
-| Architecture and data contracts | [Architecture baseline](product/InstantQuote_Master_Knowledge_v2.2.md#5-architecture-baseline-proposed-confirm-in-phase-1), with implemented scope in [status](../docs/STATUS.md) |
+| Architecture and data contracts | [Phase 1 Architecture Addendum](product/InstantQuote_Phase_1_Architecture_Addendum.md), with implemented scope in [status](../docs/STATUS.md) |
 | Industry templates and quality | [Template catalog](product/InstantQuote_Master_Knowledge_v2.2.md#1-catalogue) and [release checklist](product/InstantQuote_Master_Knowledge_v2.2.md#4-release-checklist-all-templates-free-and-premium) |
 | Business strategy | [Commercial baseline](product/InstantQuote_Master_Knowledge_v2.2.md#9-commercial-baseline), [validation and investment](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-012--organic-commercial-validation-and-revenue-based-investment), and [launch and organic growth](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-016--product-launch-and-organic-growth-engine) |
 | Security, privacy and legal | [M20](product/InstantQuote_Master_Knowledge_v2.2.md#m20--security-and-reliability), [FS/LD/QP requirements](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-009-extension--mandatory-legal-and-financial-readiness), and [continuity controls](product/InstantQuote_Master_Knowledge_v2.2.md#pesr-015--business-risk-security-and-continuity) |
@@ -25,7 +25,7 @@
 
 ## Authority and change control
 
-- Follow direct founder decisions for task scope, development authority, spending and release approvals. Use v2.2 for product requirements. Within v2.2, the latest decisions take precedence on the subjects they name. Retain the original requirements and acceptance criteria for other subjects.
+- Follow direct founder decisions for task scope, development authority, spending and release approvals. Apply explicit Phase 1 decisions to their named scope, including P1.8-C01/C02. Preserve all v2.2 requirements and acceptance criteria outside those decisions, including F41–F47. Use `STATUS.md` for current implementation evidence.
 - Treat older prompts and copies of status files as historical. Use the live status and test evidence for implementation facts. Distinguish proposed settings and commercial targets from approved requirements and permissions.
 - Record material conflicts in the [changelog](CHANGELOG.md) or a linked decision. Preserve the original IDs and qualify them by version or PESR group when needed. Escalate only when a conflict affects the current task or an applicable approval gate.
 - For a new approved requirement, update the current master at its canonical location and add its existing or newly assigned ID, acceptance criteria, and status. Record the approval, date, affected IDs and evidence in the changelog or a linked decision under [docs/decisions](../docs/decisions/). Keep module and traceability entries as pointers. Archive the superseded version when adopting a new master.

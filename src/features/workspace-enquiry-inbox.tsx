@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Inbox, RefreshCw } from "lucide-react";
+import { EnquiryQuotation } from "./enquiry-quotation";
 import { money } from "../domain/quote";
 import type { EnquiryNotificationStatus, WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
@@ -76,6 +77,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspace
           <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}</dl>}
         <dl className="lead-answers">{item.lineItems.map((line, index) =>
           <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency)}</dd></div>)}</dl>
+        <EnquiryQuotation workspaceId={workspaceId} enquiry={item} />
       </div>
     </details>)}
     {page?.nextCursor && <div className="enquiry-inbox-details"><button type="button" className="button button-outline" disabled={busy}

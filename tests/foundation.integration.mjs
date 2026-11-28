@@ -1329,4 +1329,93 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual(await notificationStatus(reference), { status: "missing-recipient", sentAt: null });
     assert.equal((await capturedNotifications(reference)).length, 0);
   });
+
+  const quotationPath = (workspace, reference) => `${workspace.base}/enquiries/${reference}/quotation`;
+  const quotationInput = { validUntil: "2099-12-31", terms: "Payment after service." };
+  let issuedQuotation;
+
+  await t.test("TC-M13-R01-01 issues the exact archived estimate once and retains the immutable snapshot", async () => {
+    const path = quotationPath(owner, receipt.reference);
+    assert.equal((await owner.actor.tab.save(path, "POST", { ...quotationInput, totalCents: 1 })).status, 400);
+    assert.equal((await owner.actor.tab.save(path, "POST", { ...quotationInput, validUntil: "2099-02-30" })).status, 400);
+    assert.equal((await owner.actor.tab.save(path, "POST", { ...quotationInput, validUntil: "2000-01-01" })).status, 400);
+    const initial = await (await owner.actor.tab.request(path)).json();
+    assert.equal(initial.quotation, null);
+    assert.equal(initial.usage.used, 0);
+    assert.equal(initial.usage.allowance, 5);
+    assert.match(initial.usage.resetsAt, /-01T00:00:00(?:Z|\+00:00)$/);
+
+    assert.equal((await owner.actor.tab.save(owner.base, "PATCH", {
+      ...businessA, name: "Fictional updated business", contactEmail: owner.actor.email, timeZone: "Asia/Kolkata",
+    })).status, 200);
+    const race = await Promise.all([0, 1].map(() => owner.actor.tab.save(path, "POST", quotationInput)));
+    assert.deepEqual(race.map(({ status }) => status).sort(), [200, 201]);
+    const [first, second] = await Promise.all(race.map((response) => response.json()));
+    assert.deepEqual(first, second);
+    issuedQuotation = first.quotation;
+    assert.equal(issuedQuotation.revision, 1);
+    assert.equal(issuedQuotation.totalCents, 17500);
+    assert.equal(issuedQuotation.currency, "GBP");
+    assert.equal(issuedQuotation.sourceVersion, 1);
+    assert.equal(issuedQuotation.pricingEngineVersion, 1);
+    assert.equal(issuedQuotation.businessName, businessA.name);
+    assert.equal(issuedQuotation.timeZone, "Asia/Kolkata");
+    assert.equal(issuedQuotation.customerEmail, submitted.email);
+    assert.equal(issuedQuotation.lines.reduce((total, line) => total + line.cents, 0), 17500);
+    assert.equal(issuedQuotation.validUntil, quotationInput.validUntil);
+    assert.equal((await owner.actor.tab.save(path, "POST", { ...quotationInput, terms: "Different terms" })).status, 409);
+    assert.equal((await owner.actor.tab.save(owner.base, "PATCH", { ...businessA, contactEmail: owner.actor.email })).status, 200);
+    assert.deepEqual((await (await owner.actor.tab.request(path)).json()).quotation, issuedQuotation);
+  });
+
+  await t.test("TC-P1.8-C02-01 parallel issuance counts five distinct quotations per UTC month", async () => {
+    const { enquiries } = await readInbox();
+    const paths = enquiries.filter(({ reference }) => reference !== receipt.reference).slice(0, 6)
+      .map(({ reference }) => quotationPath(owner, reference));
+    const results = await Promise.all(paths.map((path) => owner.actor.tab.save(path, "POST", quotationInput)));
+    assert.deepEqual(results.map(({ status }) => status).sort(), [201, 201, 201, 201, 409, 409]);
+    for (const response of results.filter(({ status }) => status === 409)) {
+      const limited = await response.json();
+      assert.equal(limited.code, "quotation-limit");
+      assert.equal(limited.usage.used, 5);
+    }
+    const path = quotationPath(owner, receipt.reference);
+    assert.equal((await owner.actor.tab.save(path, "POST", quotationInput)).status, 200);
+    const { usage, quotation } = await (await owner.actor.tab.request(path)).json();
+    assert.equal(usage.used, 5);
+    assert.deepEqual(quotation, issuedQuotation);
+    const next = await owner.actor.client.rpc("workspace_quotation_usage", {
+      p_workspace_id: owner.id, p_now: usage.resetsAt,
+    }).single();
+    assert.equal(next.error, null);
+    assert.equal(next.data.used, 0);
+    assert.equal((await readInbox()).enquiries.length, enquiries.length);
+  });
+
+  await t.test("TC-M20-R01-07 protects formal quotation data and issuance at API, RLS and RPC boundaries", async () => {
+    const path = quotationPath(owner, receipt.reference);
+    const foreignReference = quotationPath(other, receipt.reference);
+    assert.equal((await guest.request(path)).status, 401);
+    assert.equal((await other.actor.tab.request(path)).status, 404);
+    assert.equal((await other.actor.tab.request(foreignReference)).status, 404);
+    assert.equal((await other.actor.tab.save(foreignReference, "POST", quotationInput)).status, 404);
+    assert.equal((await other.actor.tab.request(path + "?asset=logo")).status, 404);
+    assert.equal((await owner.actor.tab.request(path, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${owner.id}','${teammate.userId}','member');`);
+    assert.equal((await teammate.tab.request(path)).status, 403);
+    assert.equal((await teammate.tab.save(path, "POST", quotationInput)).status, 403);
+    for (const client of [other.actor.client, teammate.client]) {
+      assert.deepEqual((await client.from("workspace_quotation_versions").select("snapshot").eq("workspace_id", owner.id)).data, []);
+    }
+    assert.ok((await owner.actor.client.rpc("issue_enquiry_quotation", {
+      p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_enquiry_id: receipt.reference,
+      p_valid_until: quotationInput.validUntil, p_terms: quotationInput.terms,
+    })).error);
+    for (const client of [owner.actor.client, fixtures]) {
+      assert.ok((await client.from("workspace_quotation_versions").update({ total_cents: 1 })
+        .eq("workspace_id", owner.id).eq("id", issuedQuotation.id)).error);
+    }
+  });
+
 });

@@ -1,32 +1,28 @@
 # InstantQuote implementation status
 
-**28 November 2026.** Phase 0 strategic planning is finalized. The [v2.2 resource index](../resources/README.md) provides the task-level reading paths. This status records verified implementation separately from approved planning.
+## Current checkpoint
 
-| Work | State | Evidence |
-| --- | --- | --- |
-| Phase 0 research | Preliminary competitor work accepted. Customer demand validation remains open. | [P0-01 benchmark and evidence gaps](research/P0-01-competitor-benchmark.md) |
-| Local prototype | Complete as a demonstration. | Browser-local quotation builder, hosted quote, embed and enquiry flows. |
-| Local foundation | Complete and verified locally at `9fdade5`. | Verified auth, persistent workspace profiles, branding and private logos. Recorded eight unit tests, seven integration scenarios, typecheck, build and browser walkthrough. |
-| P2-02A workspace role enforcement | Complete and verified locally at `f12d637`. | Owner/admin/member enforcement and tenant isolation. Recorded four security cases and six affected regressions, typecheck and build. |
-| P2-02B invitations and owner-managed roles | Complete and verified locally at `ce96517`. | Local migration `20261128143000`. Five new integration cases and eleven regressions passed. Typecheck, build and desktop-to-mobile Chrome flow passed. Includes owner-only changes, one-use acceptance, immediate removal and concurrent last-owner protection. |
-| Knowledge integration | v2.2 master, archive, module map and shared AI instructions adopted. | [Documentation decisions](../resources/CHANGELOG.md). At integration, the application tree, migrations and tests matched the P2-02B verification commit. |
-| P3-02 workspace quote drafts | Complete for the approved draft-persistence task. Verified locally. | M08-R03, M20-R01/R02, PESR MA10 and BC12. Migration `20261128160000` adds one private draft per workspace. `npm run test:integration` passed five new cases and sixteen regressions. `npm test` passed eight unit tests. Typecheck, build and Chrome save, refresh, conflict recovery and failed-save retry passed. [Integration evidence](../tests/foundation.integration.mjs) |
-| P3-03 versioned quote publishing | Complete for the approved publishing task. Verified locally. | Migration `20261128180000` preserves existing drafts and adds independent forms and immutable versions. M10-R01/R03, M20-R01, PESR CD07, MA10 and BC12. `npm run test:integration` passed five new cases and twenty-one regressions, including concurrent publication, configured form quotas, archive/restore and tenant isolation. `npm test` passed eight unit tests. Typecheck, build and Chrome hosted/mobile/embed flow passed. |
-| P4-02 published quotation enquiries | Complete for enquiry capture, snapshots and queued notification events. Verified locally. | Migration `20261128200000`. M11-R02/R03, M20-R01/R02, QP03/QP07/QP09, BC07/BC12 and EA02. `npm run test:integration` passed six new cases and twenty-six regressions. Eight unit tests, TypeScript and the build passed. Chrome passed mobile stale-quote review, lost-response retry, embed submission and the private inbox. |
-| Workspace time zones | Country-based selection and workspace-local timestamps verified locally. | M05-R02, GM04/GM05/GM06/GM30/GM31/GM34. Migration `20261128203000` validates saved zones and captures the zone on new quotation versions. `npm test` passed 11 tests and `npm run test:integration` passed 33 scenarios. Type checking, build, mobile onboarding, settings persistence and timestamp display passed. |
-| P4-02 enquiry notification delivery | Local worker, retries and inbox delivery status complete and verified. | Migration `20261128210000`. M15-R01 and PESR-010 EA02/EA04 with local coverage of EA06–EA08. `npm run test:integration` passed 38 scenarios including five new notification cases. `npm test` passed 11 tests. Type checking, build, Supabase security advisors and the mobile Chrome receipt-to-Mailpit flow passed. |
+Phase 5 conversion has started on `milestone-2/foundation` from verified checkpoint `c5daec9`. Follow [Master Knowledge v2.2 and the Phase 1 addendum](../resources/README.md) for task requirements and Git for the latest committed revision. Phase 0 competitor evidence is [preliminary](research/P0-01-competitor-benchmark.md). Customer demand validation stays open.
 
-[Detailed progress](progress.md) · [Requirement-to-test evidence](requirements-traceability.md#evidence-and-approval-register)
+## Completed
 
-## Next bounded task
+- Foundation at `9fdade5`, role enforcement at `f12d637`, and invitations at `ce96517`. Local auth, workspace profiles, branding and tenant roles verified. [Historical verification](progress.md)
+- P3-02 and P3-03. Persistent drafts, independent forms, immutable published versions, archive, restore, hosted links and inline embeds verified.
+- P4-02 at `c5daec9`. Server-recomputed enquiry snapshots, stale reconfirmation, duplicate prevention and isolated Mailpit retries verified. [Requirement-to-test evidence](requirements-traceability.md#evidence-and-approval-register)
+- Workspace time zones at `f3f0199`. Country picker, saved IANA zone, DST and immutable publication timestamp tests passed.
 
-**P4-03 persistent enquiry management** after founder approval. Persist owner and admin follow-up status and notes, with workspace-scoped search and status history. See M14-R01 in the [module map](../resources/requirements/MODULE_MAP.md).
+## Current task
 
-## Open work
+**Phase 5.2 enquiry-to-formal quotation** (`M13-R01`, `P1.8-C02`, `M20-R01`). Owners and admins can issue one initial formal quotation from a saved exact estimate and reopen its private immutable record. The server checks the breakdown and enforces five distinct Free issues per workspace per UTC month. [Integration tests](../tests/foundation.integration.mjs)
 
-- Hosted and embedded quotations persist enquiries with consent, the exact quote version, validated answers and a server-calculated estimate. Owners and admins can review these in the private workspace inbox. Follow-up status and notes remain part of the sample workflow.
-- Earlier quotation versions without a recorded time zone display in the current workspace zone. Future invoice issuance must capture the saved workspace time zone alongside its UTC issuance timestamp and use the shared formatter for display.
-- Run `npm run notifications:worker` alongside the local app to capture workspace notifications in Mailpit. Production email provider approval, bounce handling and delivery quotas remain open. Use fictional data until the approved real-data gates are met.
-- Publishing enforces a configured workspace active-form limit atomically. Plan assignments and billing integration await approved subscription entitlements. Local workspaces with no configured limit can publish multiple forms.
-- Invitation delivery uses local Mailpit. Provider eligibility, production email, release verification, and commercial and real-data gates remain open.
-- [Open documentation decisions and conflicts](../resources/CHANGELOG.md) supplement the existing [implementation plan](implementation-plan.md). Customer demand validation can continue alongside approved development.
+## Next tasks
+
+1. Phase 5.4. Generate a branded PDF from the issued snapshot.
+2. Phases 5.5 and 5.7. Add secure customer links with expiry and version-scoped acceptance or decline.
+3. P4-03. Persist enquiry statuses and notes with scoped search and status history.
+
+## Blockers and latest checks
+
+- Local workspace issuance uses the Free allowance. Direct manual quotations and repricing, persistent formal drafts, revisions, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
+- Migration `20261128220000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 41 scenarios, including `TC-M13-R01-01`, `TC-P1.8-C02-01` and `TC-M20-R01-07`. `npm run typecheck`, `npm run build` and local Supabase security advisors passed.
+- Mobile Chrome at 320px verified hosted enquiry to issuance, the same reference after reload, retained branding after a logo change, and denial of public logo access.
