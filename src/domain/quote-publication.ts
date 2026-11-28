@@ -9,6 +9,9 @@ export type PublicQuote = { quote: Quote; version: number };
 
 export function publicationError(configuration: DraftConfiguration) {
   if (!draftConfiguration(configuration)) return "Check the form structure and prices before publishing.";
+  if (configuration.automaticIssuance && !configuration.automaticIssuance.terms.trim()) {
+    return "Add the terms customers will receive with an automatically issued quotation.";
+  }
   if (!configuration.title.trim()) return "Give the quote a title before publishing.";
   for (const field of configuration.fields) {
     if (!field.label.trim() || (field.kind === "select" && (!field.options.length || field.options.some((item) => !item.label.trim())))) {

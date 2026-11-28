@@ -7,6 +7,7 @@ import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Eye, Globe, ListChecks, Pa
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
+import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
 import { BrandEditor } from "./brand-editor";
 import { QuoteForm } from "./quote-form";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
@@ -193,7 +194,13 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
         </div>
         <div className="builder-content">
           {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><Fields quote={draft} editDraft={editDraft} /></fieldset>}
-          {tab === "pricing" && <fieldset className="draft-fields" disabled={!canEdit}><PricingEditor quote={draft} editDraft={editDraft} /></fieldset>}
+          {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
+            <PricingEditor quote={draft} editDraft={editDraft} />
+            {profile && <AutomaticQuotationEditor currency={draft.currency} settings={configuration.automaticIssuance} onChange={(automaticIssuance) => {
+              const { automaticIssuance: _previous, ...fresh } = draftEditor?.snapshot().configuration ?? configuration;
+              draftEditor?.replace(automaticIssuance ? { ...fresh, automaticIssuance } : fresh);
+            }} />}
+          </fieldset>}
           {tab === "branding" && (profile ? <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} /> : <BrandEditor quote={draft} onChange={editDraft} />)}
         </div>
       </section>

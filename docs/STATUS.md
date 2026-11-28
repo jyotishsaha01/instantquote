@@ -23,27 +23,23 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 - Phase 5.3 (`OWN17`, `M13-R01`). Workspace managers can create, find, archive and restore saved services. Manual quotations copy price and description in the selected currency so later catalogue edits preserve issued records.
 
+- Phase 5.6 (`P1.8-C02`, `OWN19`). Opted-in published forms issue eligible server-priced quotations with workspace-local validity, business terms and optional acceptance. Duplicate submissions reuse the link. Amount, allowance or issuance failures leave the enquiry in the inbox for review.
+
 ## Current task
 
-Phase 5.6. Issue eligible server-verified exact quotations automatically on opted-in forms.
+Phase 5.10. Add configurable quotation email templates with safe previews and local delivery checks.
 
 ## Next tasks
 
-1. Phase 5.10. Add quotation email templates.
-2. Phase 5.11. Schedule configurable quotation follow-ups.
-3. Phase 5.12. Complete quotation email retry and suppression.
-4. Phase 5.13. Add booking requests and business-managed booking status.
-5. Phase 5.16. Add no-code popup integration alongside the existing hosted links and embeds.
+1. Phase 5.11. Schedule configurable quotation follow-ups.
+2. Phase 5.12. Complete quotation email retry and suppression.
+3. Phase 5.13. Add booking requests and business-managed booking status.
+4. Phase 5.16. Add no-code popup integration.
+5. Phase 5.17. Add downloadable QR codes for published forms.
 
 ## Blockers and latest checks
 
 - Local workspace issuance uses the Free allowance. Initial enquiry repricing, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
-- Migration `20261128233000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 48 scenarios, including `TC-M13-R03-03` for optional acceptance, validated contact settings, concurrent retries and preserved records. Type checking, build and local Supabase security advisors passed.
-- Chrome at 320px verified enabling and disabling contact links, customer acceptance, the business receipt, PDF access and invalidation after revocation.
-- Migration `20261128234000` passed local security checks. Twelve unit tests and 22 scoped enquiry integration scenarios passed, including `TC-M14-R01-01`. Type checking, build and mobile Chrome search and follow-up persistence passed.
-- Migration `20261128234500`, the outcome unit test, 23 scoped integration scenarios including `TC-M13-OUTCOME-01`, type checking, build, local security advisors and the mobile Chrome outcome check passed.
-- Migration `20261128235000`, 14 unit tests, 24 scoped integration scenarios including `TC-M13-R01-02`, type checking, local security advisors and the manual quotation flow on mobile Chrome passed. The Next.js production build passed with `--webpack` after the sandbox blocked Turbopack's internal port.
-- Migration `20261128235500`, 16 unit tests, 24 scoped integration scenarios, type checking, the Webpack build and local security advisors passed. The mobile Chrome flow verified revised pricing, old link supersession and historical PDF downloads at 320px.
-- Migration `20261129000000`, 18 unit tests, 25 scoped integration scenarios including `TC-M17-R01-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified deduplication on reload, saved conversion counts and date selection. Paid reporting and production traffic validation remain open.
-- Migration `20261129000500`, 19 unit tests, 26 scoped integration scenarios including `TC-OWN17-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified service search, reuse, issuance and PDF at 320px.
+- Earlier Phase 5 verification remains in commits `5685a2c`–`be8c800` and [the integration suite](../tests/foundation.integration.mjs). Paid reporting and production traffic validation remain open.
+- Migration `20261129001000`, 20 unit tests, 27 scoped integration scenarios including `TC-M13-AUTO-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified publishing, opening the secure quotation from an embedded form and recording acceptance.

@@ -21,12 +21,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       snapshot = enquiryEstimate(publication.quote, submission.answers);
       if (!snapshot) return json({ error: "Check your answers before sending this enquiry." }, 422);
     }
-    const { data, error } = await submitQuoteEnquiry(slug, submission, snapshot);
+    const { data, error, formalQuotationUrl } = await submitQuoteEnquiry(slug, submission, snapshot);
     if (error || !data) return failed(503);
     switch (data.status) {
       case "saved":
       case "duplicate":
-        return json({ receipt: { reference: data.reference, totalCents: data.totalCents, currency: data.currency } },
+        return json({ receipt: { reference: data.reference, totalCents: data.totalCents, currency: data.currency,
+          ...(formalQuotationUrl && { formalQuotationUrl }) } },
           data.status === "saved" ? 201 : 200);
       case "unavailable":
         return unavailable();

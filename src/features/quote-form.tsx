@@ -21,7 +21,7 @@ function readableInk(hex: string) {
 }
 
 export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
-  quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number };
+  quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
 }) {
   const [changed, setChanged] = useState<Answers>({});
   const [activePublication, setActivePublication] = useState<PublicQuote>();
@@ -115,7 +115,11 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
     <div className="customer-brand"><BrandIcon logo={quote.logo} color={quote.color} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
     {receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
-      <p>{quote.business} can review your enquiry. Your saved estimate is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>
+      {receipt.formalQuotationUrl ? <>
+        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>
+        <a className="button brand-button" href={receipt.formalQuotationUrl}
+          target={publication?.embed ? "_blank" : undefined} rel={publication?.embed ? "noopener noreferrer" : undefined}>View formal quotation <ArrowRight size={17} /></a>
+      </> : <p>{quote.business} can review your enquiry. Your saved estimate is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>}
       <p className="enquiry-reference">Reference {receipt.reference}</p>
     </div> : sampleSaved ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry saved</h1><p>Your sample enquiry is now in the local workspace.</p>

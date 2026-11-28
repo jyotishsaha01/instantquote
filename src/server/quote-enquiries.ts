@@ -1,10 +1,11 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { enquiryText, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import type { Answers } from "../domain/quote";
+import { quotationShareDigest } from "./quotation-share";
 import { validEmail } from "./auth";
-import { privilegedSupabase, type serverSupabase } from "./supabase";
+import { privilegedKey, privilegedSupabase, type serverSupabase } from "./supabase";
 import { workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
@@ -28,14 +29,17 @@ export function enquirySubmission(input: Record<string, unknown> | null): QuoteE
   return { version, submissionKey, name, email, answers: Object.fromEntries(entries) as Answers, consent };
 }
 
-export function submitQuoteEnquiry(slug: string, submission: QuoteEnquirySubmission, snapshot: object | null) {
+export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquirySubmission, snapshot: object | null) {
   const { version, submissionKey, name, email, answers, consent } = submission;
   const answerEntries = Object.entries(answers).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
   const requestHash = createHash("sha256").update(JSON.stringify([version, name, email, answerEntries, consent])).digest("hex");
-  return privilegedSupabase().rpc("submit_quote_enquiry", {
+  // A stable, server-secret token lets a confirmed retry recover the same link without storing raw credentials.
+  const linkToken = createHmac("sha256", privilegedKey()).update(`instantquote-auto-link-v1:${slug}:${submissionKey}`).digest("base64url");
+  const result = await privilegedSupabase().rpc("submit_quote_enquiry", {
     p_slug: slug, p_version: version, p_submission_key: submissionKey, p_request_hash: requestHash,
-    p_customer_name: name, p_customer_email: email, p_snapshot: snapshot,
+    p_customer_name: name, p_customer_email: email, p_snapshot: snapshot, p_link_digest: quotationShareDigest(linkToken),
   });
+  return { ...result, formalQuotationUrl: result.data?.formalQuotationAvailable ? "/quotation#" + linkToken : undefined };
 }
 
 export async function workspaceEnquiryCount(client: Client, workspaceId: string) {

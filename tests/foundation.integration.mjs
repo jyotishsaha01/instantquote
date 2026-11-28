@@ -1956,4 +1956,95 @@ test("published quote enquiries", async (t) => {
     assert.equal((await (await other.actor.tab.request(quotePath)).json()).quotation.totalCents, 2500);
   });
 
+  await t.test("TC-M13-AUTO-01 issues opted-in exact quotations once, shares a secure link, and keeps enquiries above the threshold or quota", async () => {
+    const acct = await workspace(await actor("automatic"), { ...businessA, timeZone: "Asia/Kolkata" });
+    const forms = acct.base + "/forms";
+    assert.equal((await acct.actor.tab.save(forms, "POST", { action: "create", template: "cleaning" })).status, 201);
+    const [form] = await (await acct.actor.tab.request(forms)).json();
+    const formDraft = acct.base + "/draft?form=" + form.id;
+    const endpoint = `/api/public-quotes/${form.slug}/enquiries`;
+    const initial = await (await acct.actor.tab.request(formDraft)).json();
+    const automatic = { validityDays: 5, maxTotalCents: 10000, terms: "", acceptanceEnabled: true };
+    const submit = (input) => guest.save(endpoint, "POST", input);
+    const publish = (lastVersion, publishedVersion, revision) => acct.actor.tab.save(forms, "POST", {
+      action: "publish", form: form.id, lastVersion, publishedVersion, revision, pricingChecked: true,
+    });
+    assert.equal((await other.actor.tab.save(formDraft, "PUT", { ...initial })).status, 404);
+    const configure = (revision, options) => acct.actor.tab.save(formDraft, "PUT", {
+      revision, configuration: { ...initial.configuration, automaticIssuance: options },
+    });
+    assert.equal((await configure(initial.revision, automatic)).status, 200);
+    assert.equal((await publish(0, null, 2)).status, 422);
+    automatic.terms = "Fictional terms for automatic quotations.";
+    assert.equal((await configure(2, automatic)).status, 200);
+    assert.equal((await publish(0, null, 3)).status, 200);
+    const payload = (version) => ({ ...submitted, version, email: `auto-${randomUUID()}@example.com`, submissionKey: randomUUID() });
+    const above = await submit(payload(1));
+    assert.equal(above.status, 201);
+    const aboveReceipt = (await above.json()).receipt;
+    assert.equal(aboveReceipt.totalCents, 17500);
+    assert.equal(aboveReceipt.formalQuotationUrl, undefined);
+    const aboveQuote = await (await acct.actor.tab.request(quotationPath(acct, aboveReceipt.reference))).json();
+    assert.equal(aboveQuote.quotation, null);
+    assert.equal(aboveQuote.usage.used, 0);
+
+    const enabled = { ...automatic, maxTotalCents: 25000 };
+    assert.equal((await configure(3, enabled)).status, 200);
+    assert.equal((await publish(1, 1, 4)).status, 200);
+    assert.equal((await submit(payload(1))).status, 409);
+    const first = payload(2);
+    const attempts = await Promise.all([submit(first), submit(first)]);
+    assert.deepEqual(attempts.map(({ status }) => status).sort(), [200, 201]);
+    const [a, b] = await Promise.all(attempts.map((response) => response.json()));
+    assert.deepEqual(a, b);
+    assert.match(a.receipt.formalQuotationUrl, /^[/]quotation#[0-9A-Za-z_-]{43}$/);
+    const token = a.receipt.formalQuotationUrl.split("#")[1];
+    const publicResult = await openQuotation(token);
+    assert.equal(publicResult.status, 200);
+    const issued = await publicResult.json();
+    assert.equal(issued.quotation.terms, enabled.terms);
+    assert.equal(issued.quotation.totalCents, 17500);
+    assert.equal(issued.quotation.validUntil, localSql("select (statement_timestamp() at time zone 'Asia/Kolkata')::date + 4;"));
+    assert.equal(issued.options.acceptanceEnabled, true);
+    assert.equal("customerEmail" in issued.quotation, false);
+    assert.equal((await openQuotation(token, "accept")).status, 200);
+    const digest = createHash("sha256").update(token).digest("hex");
+    assert.equal((await fixtures.from("workspace_quotation_share_links").select("token_digest")
+      .eq("workspace_id", acct.id).single()).data.token_digest, digest);
+    assert.equal((await submit({ ...first, name: "Mismatched fictional user" })).status, 409);
+    const ownerView = await (await acct.actor.tab.request(quotationPath(acct, a.receipt.reference))).json();
+    assert.equal(ownerView.quotation.sourceVersion, 2);
+    assert.equal(ownerView.usage.used, 1);
+    assert.equal((await other.actor.tab.request(quotationPath(acct, a.receipt.reference))).status, 404);
+    assert.ok((await acct.actor.client.rpc("persist_quote_enquiry", {
+      p_slug: form.slug, p_version: 2, p_submission_key: first.submissionKey, p_request_hash: digest,
+      p_customer_name: first.name, p_customer_email: first.email, p_snapshot: null,
+    })).error);
+    const manual = acct.base + "/quotations/" + randomUUID();
+    const draft = { title: "Manual service", customerName: "Fictional Consultant", customerEmail: "",
+      terms: "", validUntil: quotationInput.validUntil, currency: "GBP", items: [{ label: "Work", unitCents: 100, quantity: 1 }],
+      taxCents: 0, discountCents: 0 };
+    assert.equal((await acct.actor.tab.save(manual, "PUT", { version: 0, draft })).status, 201);
+    const results = await Promise.all([
+      acct.actor.tab.save(manual, "POST", { version: 1 }),
+      ...Array.from({ length: 5 }, () => submit(payload(2))),
+    ]);
+    assert.ok([201, 409].includes(results[0].status));
+    assert.ok(results.slice(1).every(({ status }) => status === 201));
+    const automaticReceipts = await Promise.all(results.slice(1).map((response) => response.json()));
+    const autoCount = automaticReceipts.filter(({ receipt }) => receipt.formalQuotationUrl).length;
+    assert.equal(autoCount + Number(results[0].status === 201), 4);
+    assert.equal((await (await acct.actor.tab.request(acct.base + "/quotations")).json()).usage.used, 5);
+    assert.equal((await (await acct.actor.tab.request(acct.base + "/enquiries")).json()).enquiries.length, 7);
+    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '${acct.id}';`), "7");
+
+    const issuedShare = `${acct.base}/quotations/${issued.quotation.id}/share`;
+    const settings = await (await acct.actor.tab.request(issuedShare)).json();
+    assert.equal((await acct.actor.tab.save(issuedShare, "POST", { action: "revoke", generation: settings.generation })).status, 200);
+    assert.equal((await openQuotation(token)).status, 404);
+    const retried = await (await submit(first)).json();
+    assert.equal(retried.receipt.reference, a.receipt.reference);
+    assert.equal(retried.receipt.formalQuotationUrl, undefined);
+  });
+
 });

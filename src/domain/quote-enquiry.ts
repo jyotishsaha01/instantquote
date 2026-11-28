@@ -4,7 +4,7 @@ import type { Answers, Currency, Line, Quote } from "./quote.ts";
 export type QuoteEnquirySubmission = {
   version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string;
 };
-export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency };
+export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency; formalQuotationUrl?: string };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
 export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
