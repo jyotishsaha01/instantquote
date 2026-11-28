@@ -23,7 +23,7 @@ Targets remain five minutes to publish a first template and two minutes to embed
 
 ## Inputs and environment
 
-The Master Blueprint v1.0 sets product scope, acceptance criteria and phase gates. The Codex Implementation Guide v1.0 proposes engineering contracts and task IDs. Both are drafts. The founder's Phase 0.2 amendment changes release targets and authorizes P0-01 research. The guide's sample prompts describe later work.
+The [Master Blueprint v2.0](01_Master_Blueprint_v2.0.md) and [PESR](02_Product_Excellence_PESR.md) govern current work. This plan preserves the v1.0 requirement IDs, acceptance criteria and work packages. The founder's Phase 0.2 amendment changes release targets and authorizes P0-01 research. Approved implementation proceeds in parallel with planning.
 
 | Item inspected | Finding |
 | --- | --- |
@@ -67,7 +67,7 @@ The amended sequence includes **35 work packages** (22 original and 13 added). P
 | --- | --- | --- |
 | 0 Research | P0-01 Research | A dated five-tool benchmark, comparable observations, access gaps and a product-gap hypothesis. See the research handoff. |
 | 0 | P0-02 Demand | Founder-led interviews with 10–15 target owners/agencies. Seek five explicit willingness-to-pay commitments. Record objections and the offered price. |
-| 0 | P0-03 Decisions | Record D01–D08, cost assumptions and employment/IP status. Resolve or assign a later decision date and gate for outstanding items with founder agreement. Founder reviews evidence and scope before design. |
+| 0 | P0-03 Decisions | Record the open decisions, scope amendment and cost assumptions. Resolve or assign a later decision date and gate for outstanding items with founder agreement. Founder reviews the Phase 0 evidence and scope. |
 | 1 Design | P1-01 UX / architecture | Route map, responsive wireframes, entity relationships, access matrix, threat model, API schemas, vendor/region choices and an itemized cost forecast. Include customer-facing estimate terms and empty/error/confirmation states. |
 | 1 | P1-02 Pricing spec | Resolve D04, sign off rule order, precision, bounds, fixtures and security/test plan. Founder approves design and budget with critical risks resolved before scaffolding. |
 | 2 Foundation | P2-01 Repo / CI | Establish version control, local and staging configuration as authorized, a lockfile, CI and isolated test tooling. Prove a clean install, check and build. |
@@ -105,13 +105,12 @@ The v1.0 estimate was 33–57 working days. The estimate excluded several new wo
 
 ## Decision register and technical risks
 
-D01–D07 remain **open**. [D08](decisions/D08-scope-amendment.md) records the founder-directed amendment and pending implementation choices. P0-03 should give each open decision an owner, evidence, due gate and founder disposition. Phase 1 finalizes technical selections and resolves critical design risk. A deferred decision needs a named dependency so it cannot slip past real-data or commercial gates.
+The decisions below remain **open**. [D08](decisions/D08-scope-amendment.md) records the founder-directed amendment and pending implementation choices. P0-03 should give each open decision an owner, evidence, due gate and founder disposition. Phase 1 finalizes technical selections and resolves critical design risk. A deferred decision needs a named dependency so it cannot slip past real-data or commercial gates.
 
 | ID | Decision and evidence needed | Latest relevant dependency |
 | --- | --- | --- |
 | D01 | Temporary InstantQuote name. Founder checks candidate name, trademark and domain and records clearance or a replacement. | Before a brand or domain commitment and commercial launch. |
 | D02 | US/UK cleaning niche and provisional Free/$9/$19 plans, with $79 Agency later. Use comparable benchmarks, interview commitments and beta behavior. | Phase 0 scope, revisit in beta before paid pricing. |
-| D03 | Employment/IP clearance pending. The founder authorizes local prototype development on personal equipment and accounts. [D03 decision](decisions/D03-local-development-gate.md) | Founder review and recorded outcome before commercial deployment, public launch or monetization. |
 | D04 | Approve the rule schema, order, precision and beta scope. R11 whole-volume tiers are conditional. Basic R12 visibility/applicability supports beta. Advanced dependency logic belongs to F28. | P1-02 fixtures before P3-01. |
 | D05 | Choose hosting region, providers, retention periods, deletion/export procedures and cross-border safeguards. Obtain appropriate privacy and processor review. | Vendor/region selection in P1-01, F23 before real data, paid-launch review in P6-03. |
 | D06 | Verify billing merchant eligibility, Indian tax/FEMA and remittance implications, fees and commercial terms with qualified reviewers/providers. | Feasibility and costs in design, verified before billing commitment or paid launch. |
@@ -145,7 +144,7 @@ The following is the proposed body of the root `AGENTS.md`. It can be adopted wh
 
 **Tracking files.** Use this plan's sequence as the task register. Record task ID, requirements, owner, dependencies, acceptance criteria, status, changes, commands and results, manual evidence, outstanding checks, rollback, implications and next task in the progress log. Use the guide's states **Not started / In progress / Blocked / Done** and record founder approval separately with date and scope. Keep phase sign-offs separate from task state. [Progress record](progress.md)
 
-Use `docs/decisions/` for dated decision records. Each record should name the applicable D/F/R/N IDs, context, alternatives, trade-offs, cost and security impact, proposed choice, status, owner, approval date, evidence and superseded decision, if any. The first architectural record should compare the proposed monolith, managed services, region and recovery costs under P1-01. Keep D01–D08 as the founder's decision IDs. Store sensitive supporting documents privately and reference a dated outcome in the project log.
+Use `docs/decisions/` for dated decision records. Each record should name the applicable D/F/R/N IDs, context, alternatives, trade-offs, cost and security impact, proposed choice, status, owner, approval date, evidence and superseded decision, if any. The first architectural record should compare the proposed monolith, managed services, region and recovery costs under P1-01. Preserve the existing IDs for the decisions that remain. Store sensitive supporting documents privately and reference a dated outcome in the project log.
 
 **Verification and handoff.** The appendix assigns planned evidence to every requirement and preserves T01–T09 and PR-01–PR-06. For future code tasks, propose `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:integration`, `npm run build` and `npm run test:e2e`. P2-01 must define and verify those scripts first. For each subsequent task keep exact commands and outputs, version/commit, environment, fixtures, manual steps, failures and redacted evidence. Before a release, review code, security, test coverage, cost and rollback, demonstrate acceptance, and record the founder's decision. Document any exception to a failed gate before proceeding.
 
