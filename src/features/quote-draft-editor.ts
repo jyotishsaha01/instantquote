@@ -27,6 +27,7 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
   };
   let state = initial;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let inFlight: Promise<void> | undefined;
   const listeners = new Set<() => void>();
 
   function update(next: DraftState) {
@@ -34,7 +35,7 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
     listeners.forEach((listen) => listen());
   }
 
-  async function save() {
+  async function persist() {
     clearTimeout(timer);
     if (!state.configuration || (state.status !== "pending" && state.status !== "error")) return;
     const configuration = state.configuration;
@@ -45,13 +46,20 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
       if (state.configuration === configuration) update({ ...confirmed, status: "saved" });
       else {
         update({ ...state, revision: confirmed.revision, status: "pending" });
-        void save();
       }
     } catch (issue) {
       const conflict = issue instanceof DraftRequestError && issue.status === 409;
       update({ ...state, status: conflict ? "conflict" : "error",
         error: issue instanceof DraftRequestError ? issue.message : "The draft couldn’t be saved. Check your connection and retry." });
     }
+  }
+
+  function save(): Promise<void> {
+    inFlight ??= persist().finally(() => {
+      inFlight = undefined;
+      if (state.status === "pending") void save();
+    });
+    return inFlight;
   }
 
   return {
@@ -72,6 +80,11 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
       timer = setTimeout(save, 450);
     },
     save,
+    async flush() {
+      if (state.status === "error" || state.status === "pending") void save();
+      while (inFlight) await inFlight;
+      return state.status !== "error" && state.status !== "conflict";
+    },
     async loadLatest() {
       if (!["conflict", "unavailable"].includes(state.status)) return;
       const previous = state;

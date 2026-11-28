@@ -1,4 +1,5 @@
-import { businessValues } from "../../../../src/domain/business-profile";
+import { businessDetails, businessValues } from "../../../../src/domain/business-profile";
+import { readJsonObject } from "../../../../src/server/request-json";
 import { sameOrigin } from "../../../../src/server/supabase";
 import { asProfile, failed, json, updateWorkspaceProfile, workspaceAccess } from "../../../../src/server/workspaces";
 
@@ -20,9 +21,12 @@ export async function PATCH(request: Request, { params }: Context) {
     const { id } = await params;
     const access = await workspaceAccess(id, "editProfile");
     if (access.status !== 200) return failed(access.status);
-    const values = businessValues(await request.json().catch(() => null));
-    if (!values) return failed(400);
-    const { data: row, error } = await updateWorkspaceProfile(access.supabase, access.row.id, values);
+    const body = await readJsonObject(request, 4096);
+    if (!body) return failed(400);
+    const values = businessValues(body);
+    const details = businessDetails(body);
+    if (!values || !details) return failed(400);
+    const { data: row, error } = await updateWorkspaceProfile(access.supabase, access.row.id, { ...values, ...details });
     if (error) return failed(error.code === "23514" ? 400 : 503);
     return row ? json(asProfile(row)) : failed(404);
   } catch {

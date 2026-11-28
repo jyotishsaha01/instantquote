@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
+import type { WorkspaceChoice } from "../domain/workspace-team";
 import { AccountSettings, type AccountSettingsValues } from "./account-settings";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
@@ -13,6 +14,7 @@ import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
+import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
 
 const links = [
   { id: "overview", path: "", label: "Overview", icon: LayoutDashboard },
@@ -22,45 +24,25 @@ const links = [
   { id: "integration", path: "/integration", label: "Website", icon: CodeXml },
 ] as const;
 
-type WorkspaceChoice = { id: string; name: string };
-
-function WorkspacePicker({ selected, choices }: { selected: string; choices: WorkspaceChoice[] }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function switchTo(id: string) {
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch(`/api/workspaces/${id}/active`, { method: "POST" });
-      if (!response.ok) throw new Error();
-      window.location.assign("/app");
-    } catch {
-      setError("Couldn’t switch workspaces.");
-      setBusy(false);
-    }
-  }
-
-  return <div className="workspace-picker">
-    <label className="input-field"><span>Switch workspace</span>
-      <select value={selected} disabled={busy} onChange={(event) => void switchTo(event.target.value)}>
-        {choices.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-      </select>
-    </label>
-    {error && <small role="alert">{error}</small>}
-  </div>;
-}
-
-export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings }: {
+export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings, management }: {
   section: string; industry?: string; initialTab?: string; canManageTeam?: boolean; workspaceChoices?: WorkspaceChoice[];
-  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number; accountSettings?: AccountSettingsValues;
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile, canEditProfile } = useWorkspaceContext();
   const authenticated = root === "/app";
+  useEffect(() => {
+    if (!authenticated) return;
+    function revalidateRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", revalidateRestoredPage);
+    return () => window.removeEventListener("pageshow", revalidateRestoredPage);
+  }, [authenticated]);
   return <div className="owner-shell">
     <aside className="owner-sidebar">
       <div className="sidebar-top"><Wordmark /><Link href={`${root}/onboarding`} className="sidebar-new"><Plus size={17} /> Guided setup</Link></div>
+      {authenticated && <WorkspacePicker choices={workspaceChoices} />}
       <p className="sidebar-label">WORKSPACE</p>
       <nav aria-label="Workspace navigation">{links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
@@ -72,7 +54,6 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
       <div className="sidebar-bottom">
-        {profile && workspaceChoices.length > 1 && <WorkspacePicker selected={profile.id} choices={workspaceChoices} />}
         <div className="sidebar-profile"><BrandIcon {...draft} /><div><strong>{draft.business.trim() || "Your business"}</strong><small>{authenticated ? "Development workspace" : "Local prototype"}</small></div></div>
       </div>
     </aside>
@@ -91,6 +72,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "quotation-emails" && profile && canEditProfile && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canEditProfile && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}
+        {section === "workspaces" && management && <WorkspaceManagement {...management} />}
         {section === "settings" && <Settings />}
         {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}
       </main>

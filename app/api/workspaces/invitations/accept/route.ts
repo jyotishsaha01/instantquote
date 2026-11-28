@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     if (typeof data !== "string") {
       return json({ error: "This invitation is unavailable. Check that you’re using the invited email or ask an owner for a new link." }, 404);
     }
-    return selectWorkspace(data);
+    return await selectWorkspace(account, data);
   } catch {
     return failed(503);
   }

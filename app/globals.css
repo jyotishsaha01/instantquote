@@ -375,14 +375,15 @@ h1, h2, h3, p { margin: 0; }
 .team-list { display: grid; margin-top: 15px; }
 .team-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 15px; padding: 11px 0; border-top: 1px solid var(--line); }
 .team-identity { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; font-size: 13px; }
-.team-identity small, .workspace-picker small { color: var(--muted); font-size: 12px; }
+.team-identity small { color: var(--muted); font-size: 12px; }
 .team-remove { color: #923c30; }
-.workspace-picker { margin-bottom: 8px; }
-.workspace-picker select { min-width: 0; width: 100%; }
+.workspace-picker { display: grid; gap: 7px; min-width: 0; margin-top: 15px; padding: 0 6px; }
+.workspace-picker select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+.workspace-picker .text-link { justify-self: start; }
 .invitation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 15px; }
 .auth-panel .invitation-actions form { margin: 0; }
 @media (max-width: 720px) {
-  .workspace-picker { margin: 7px 0; }
+  .workspace-picker { margin: 4px 0 8px; padding: 0; }
 }
 .business-form .setup-actions { margin-top: 0; }
 @media (max-width: 430px) {

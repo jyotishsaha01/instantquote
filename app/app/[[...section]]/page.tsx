@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import type { WorkspaceTeam } from "../../../src/domain/workspace-team";
 import { personalName } from "../../../src/server/auth";
 import OwnerShell from "../../../src/features/owner-shell";
 import PublicQuote from "../../../src/features/public-quote";
@@ -8,7 +8,7 @@ import { WorkspaceProvider } from "../../../src/features/workspace";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { workspaceEnquiryCount } from "../../../src/server/quote-enquiries";
 import { quoteForms } from "../../../src/server/quote-publications";
-import { activeWorkspaceCookie, currentAccount, initialWorkspace } from "../../../src/server/workspaces";
+import { currentAccount, initialWorkspace } from "../../../src/server/workspaces";
 
 export default async function Page(props: OwnerRoute) {
   const route = await ownerRoute(props, true);
@@ -22,10 +22,9 @@ export default async function Page(props: OwnerRoute) {
     const destination = ["/app", ...route.section].join("/") + (query.size ? `?${query}` : "");
     redirect(`/login?next=${encodeURIComponent(destination)}`);
   }
-  const preferred = (await cookies()).get(activeWorkspaceCookie)?.value;
-  const workspace = await initialWorkspace(account, preferred);
+  const workspace = await initialWorkspace(account);
   const profile = workspace?.profile ?? null;
-  if (!profile && route.active !== "onboarding" && route.active !== "account") redirect("/app/onboarding");
+  if (!profile && !["onboarding", "account", "workspaces"].includes(route.active)) redirect("/app/onboarding");
   if (["quotations", "conversion", "quotation-emails"].includes(route.active) && !workspace?.canEditProfile) notFound();
   if (route.active === "team" && !workspace?.canManageTeam) notFound();
   const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
@@ -40,6 +39,16 @@ export default async function Page(props: OwnerRoute) {
   const formId = route.active === "onboarding" ? profile?.id : selected?.id ?? profile?.id;
   const result = profile && tracksDraft ? await readQuoteDraft(account.supabase, profile.id, formId)
     .then((record) => ({ record, failed: false })).catch(() => ({ record: null, failed: true })) : undefined;
+  const management = route.active === "workspaces" ? await Promise.all([
+    account.supabase.rpc("can_create_workspace"),
+    workspace?.canManageTeam && profile ? account.supabase.rpc("workspace_team", { p_workspace_id: profile.id }) : null,
+  ]).then(([creation, team]) => {
+    if (creation.error || team?.error) throw creation.error ?? team?.error;
+    return {
+      canCreate: creation.data === true, role: workspace?.role,
+      otherMembers: (team?.data as WorkspaceTeam | null | undefined)?.members.filter((member) => !member.isSelf) ?? [],
+    };
+  }) : undefined;
   const scope = profile?.id ?? `pending-${account.user.id}`;
   return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${formId ?? ""}`} root="/app" profile={profile}
     canEditProfile={workspace?.canEditProfile ?? true} scope={scope} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
@@ -48,6 +57,7 @@ export default async function Page(props: OwnerRoute) {
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} enquiryCount={enquiryCount} />}
+        canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected}
+        enquiryCount={enquiryCount} management={management} />}
   </WorkspaceProvider>;
 }

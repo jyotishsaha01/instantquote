@@ -644,7 +644,7 @@ test("workspace invitations and owner-managed team changes", async (t) => {
     const secondMembership = await invite(owner, first, otherOwner.email, "admin");
     assert.equal((await accept(otherOwner, secondMembership)).status, 200);
     assert.equal((await roster(owner, first)).members.find(({ id }) => id === otherOwner.userId).role, "admin");
-    assert.match(await (await otherOwner.tab.request("/app")).text(), /Switch workspace/);
+    assert.match(await (await otherOwner.tab.request("/app")).text(), /Active workspace/);
     assert.equal((await otherOwner.tab.request(`${second.url}/active`, { method: "POST" })).status, 200);
     assert.equal((await otherOwner.tab.request("/app/team")).status, 200);
     assert.equal((await otherOwner.tab.request(`${first.url}/active`, { method: "POST" })).status, 200);
@@ -666,6 +666,151 @@ test("workspace invitations and owner-managed team changes", async (t) => {
     ]);
     assert.deepEqual(writes.map(({ status }) => status).sort(), [200, 409]);
     assert.equal(localSql(`select count(*) from public.workspace_memberships where workspace_id = '${first.id}' and role = 'owner';`), "1");
+  });
+});
+
+test("business workspace management", async (t) => {
+  const fixtures = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  t.after(async () => {
+    localSql(`delete from public.workspaces where id in ('${ids.join("','")}');`);
+    for (const id of users) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function actor(label, allowance) {
+    const email = `workspace-${label}-${nonce}@example.com`;
+    const password = `W-${randomUUID()}`;
+    const created = await fixtures.auth.admin.createUser({
+      email, password, email_confirm: true,
+      ...(allowance ? { app_metadata: { workspace_creation_allowance: allowance } } : {}),
+    });
+    assert.equal(created.error, null);
+    users.push(created.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { ...await userClient(email, password), email, password, tab };
+  }
+
+  const owner = await actor("owner", 2);
+  const guest = await actor("guest");
+  const [firstId, secondId, thirdId, guestId, invalidId] = ids;
+  const first = { ...businessA, name: "QA North Workshop", industry: "Restoration", countryCode: "GB", website: "https://north.example.com" };
+  const second = { ...businessB, name: "QA Southern Workshop", industry: "Gardening", countryCode: "AU",
+    locale: "en-AU", timeZone: "Australia/Sydney", currency: "AUD" };
+  const guestBusiness = { ...businessB, name: "QA Guest Workshop", industry: "Repair", countryCode: "US" };
+  const create = (actor, id, values) => actor.tab.save("/api/workspaces", "POST", { ...values, contactEmail: actor.email, requestId: id });
+  const endpoint = (id, suffix = "") => `/api/workspaces/${id}${suffix}`;
+  const activate = (actor, id) => actor.tab.request(endpoint(id, "/active"), { method: "POST" });
+  const membership = (actor, id, action, targetId) => actor.tab.save(endpoint(id, "/membership"), "POST", { action, targetId });
+  const legacy = (actor, values) => actor.tab.save("/api/workspaces", "POST", { ...values, contactEmail: actor.email });
+  const sqlWorkspaceCount = (id) => localSql(`select count(*) from public.workspaces where id = '${id}';`);
+
+  await t.test("F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance", async () => {
+    assert.equal((await browser().save("/api/workspaces", "POST", { ...first, requestId: firstId })).status, 401);
+    const initial = await create(owner, firstId, first);
+    assert.equal(initial.status, 201);
+    assert.equal((await initial.json()).website, "https://north.example.com/");
+    assert.equal((await create(owner, invalidId, { ...first, countryCode: "ZZ" })).status, 400);
+    const invalidRpc = await owner.client.rpc("create_workspace", { p_id: invalidId, p_name: first.name, p_contact_email: "",
+      p_locale: "en-GB", p_time_zone: "Invalid/Zone", p_currency: "GBP", p_brand_color: "#225642",
+      p_industry: first.industry, p_country_code: "GB", p_website_url: "" });
+    assert.equal(invalidRpc.error?.code, "23514");
+    assert.equal(sqlWorkspaceCount(invalidId), "0");
+
+    const retries = await Promise.all([create(owner, secondId, second), create(owner, secondId, second)]);
+    assert.deepEqual(retries.map(({ status }) => status), [201, 201]);
+    for (const response of retries) assert.equal((await response.json()).id, secondId);
+    assert.equal((await create(owner, thirdId, second)).status, 403);
+    assert.equal(sqlWorkspaceCount(thirdId), "0");
+    assert.equal(localSql(`select count(*) from public.workspace_memberships where user_id = '${owner.userId}' and role = 'owner';`), "2");
+
+    const noAllowance = await owner.client.auth.updateUser({ data: { workspace_creation_allowance: 20 } });
+    assert.equal(noAllowance.error, null);
+    assert.equal((await create(owner, thirdId, second)).status, 403);
+    const patches = [firstId, secondId].map((id) => sqlWorkspaceCount(id));
+    assert.deepEqual(patches, ["1", "1"]);
+    assert.ok((await anonymousClient().rpc("can_create_workspace")).error);
+  });
+
+  await t.test("F24-01/F24-04/F24-05 isolates settings, drafts and permissions and restores selection on another login", async () => {
+    assert.equal((await create(guest, guestId, guestBusiness)).status, 201);
+    assert.equal((await create(guest, thirdId, second)).status, 403);
+    assert.equal((await legacy(guest, guestBusiness).then((response) => response.json())).id, guestId);
+    const configuration = { schemaVersion: 1, industry: "fictional-services", title: "Private North draft", currencyOverride: null,
+      fields: [{ id: "hours", label: "Hours", kind: "quantity", required: true, rate: 2500, options: [] }],
+      pricing: { base: 3000, minimum: 6000, surcharge: 1000, discount: 0 } };
+    assert.equal((await owner.tab.save(endpoint(firstId, "/draft"), "PUT", { revision: 0, configuration })).status, 200);
+    assert.equal((await activate(owner, firstId)).status, 200);
+    assert.match(await (await owner.tab.request("/app/builder")).text(), /Private North draft/);
+    assert.equal((await activate(owner, secondId)).status, 200);
+    const builder = await owner.tab.request("/app/builder");
+    assert.match(builder.headers.get("cache-control"), /private.*no-store/);
+    assert.doesNotMatch(await builder.text(), /Private North draft/);
+    const profile = await owner.tab.request(endpoint(secondId)).then((response) => response.json());
+    assert.deepEqual([profile.industry, profile.countryCode, profile.website, profile.currency, profile.timeZone],
+      [second.industry, second.countryCode, "", "AUD", "Australia/Sydney"]);
+    assert.equal((await owner.tab.save(endpoint(secondId), "PATCH", { ...second, website: "https://southern.example.com" })).status, 200);
+    assert.equal((await owner.tab.request(endpoint(firstId)).then((response) => response.json())).website, "https://north.example.com/");
+    assert.equal(location(await owner.tab.auth("logout")).searchParams.get("notice"), "logged-out");
+    assert.equal(location(await owner.tab.request("/app/workspaces")).pathname, "/login");
+    const credentials = { email: owner.email, password: owner.password };
+    const fresh = browser();
+    assert.equal(location(await fresh.auth("login", credentials)).pathname, "/app");
+    assert.equal(location(await owner.tab.auth("login", credentials)).pathname, "/app");
+    assert.match(await (await fresh.request("/app")).text(), /Manage QA Southern Workshop/);
+    assert.ok((await (await fresh.request("/app")).text()).includes("QA North Workshop · Owner"));
+    assert.match(await (await guest.tab.request("/app")).text(), /Manage QA Guest Workshop/);
+    assert.doesNotMatch(await (await guest.tab.request("/app")).text(), /QA Southern Workshop/);
+  });
+
+  await t.test("F24-04/F24-05 denies cross-workspace selection and protects per-account preference rows", async () => {
+    assert.equal((await activate(guest, firstId)).status, 404);
+    for (const suffix of ["", "/draft", "/enquiries", "/quotations"]) {
+      assert.equal((await guest.tab.request(endpoint(firstId, suffix))).status, 404);
+    }
+    assert.equal((await owner.tab.request(endpoint(firstId, "/active"), { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    const preference = await guest.client.from("workspace_preferences").select("workspace_id").eq("user_id", owner.userId);
+    assert.equal(preference.error, null);
+    assert.deepEqual(preference.data, []);
+    assert.equal((await guest.client.from("workspace_preferences").update({ workspace_id: firstId }).eq("user_id", guest.userId)).error?.code, "42501");
+    assert.ok((await anonymousClient().from("workspace_preferences").select("workspace_id")).error);
+    assert.match(await (await owner.tab.request("/app")).text(), /Manage QA Southern Workshop/);
+  });
+
+  await t.test("F24-06 transfers ownership or leaves with current membership checks and an authorized fallback", async () => {
+    assert.equal((await membership(owner, secondId, "leave")).status, 409);
+    assert.equal((await membership(owner, secondId, "transfer", guest.userId)).status, 404);
+    assert.equal((await membership(owner, secondId, "transfer", owner.userId)).status, 400);
+    assert.equal((await membership(guest, secondId, "leave")).status, 404);
+    const foreignRpc = await guest.client.rpc("change_workspace_membership", {
+      p_workspace_id: secondId, p_action: "transfer", p_target_id: guest.userId,
+    });
+    assert.equal(foreignRpc.data, "not-found");
+    const invitation = await owner.tab.save(endpoint(secondId, "/team"), "POST", { action: "invite", email: guest.email, role: "member" });
+    assert.equal(invitation.status, 201);
+    const token = new URL((await invitation.json()).link).hash.slice(1);
+    assert.equal((await guest.tab.save("/api/workspaces/invitations/accept", "POST", { token })).status, 200);
+    assert.ok((await (await guest.tab.request("/app")).text()).includes("QA Southern Workshop · Member"));
+    assert.equal((await membership(guest, secondId, "transfer", owner.userId)).status, 403);
+    assert.equal((await guest.tab.request("/app/team")).status, 404);
+
+    const transfer = await membership(owner, secondId, "transfer", guest.userId);
+    assert.equal(transfer.status, 200);
+    assert.equal((await owner.tab.request(endpoint(secondId, "/team"))).status, 403);
+    assert.equal((await guest.tab.request(endpoint(secondId, "/team"))).status, 200);
+    const accountRemoval = await fixtures.auth.admin.deleteUser(guest.userId);
+    assert.ok(accountRemoval.error, "An account with memberships cannot delete a shared workspace by deleting its identity.");
+    assert.equal(sqlWorkspaceCount(secondId), "1");
+    assert.equal((await membership(guest, secondId, "leave")).status, 409);
+    assert.equal((await membership(owner, secondId, "leave")).status, 200);
+    assert.equal((await owner.tab.request(endpoint(secondId))).status, 404);
+    assert.equal((await activate(owner, secondId)).status, 404);
+    assert.equal((await create(owner, thirdId, second)).status, 403);
+    const fallback = await (await owner.tab.request("/app")).text();
+    assert.match(fallback, /Manage QA North Workshop/);
+    assert.doesNotMatch(fallback, /QA Southern Workshop/);
+    assert.equal(localSql(`select count(*) from public.workspace_preferences where user_id = '${owner.userId}';`), "0");
   });
 });
 

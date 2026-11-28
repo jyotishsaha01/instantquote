@@ -1,25 +1,27 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
-import type { BusinessProfile, BusinessValues } from "../domain/business-profile";
-import { secureCookies, serverSupabase } from "./supabase";
+import type { BusinessDetails, BusinessProfile, BusinessValues } from "../domain/business-profile";
+import { workspaceRoles, type WorkspaceRole } from "../domain/workspace-team";
+import { serverSupabase } from "./supabase";
 
 export const logoBucket = "workspace-logos";
 export const maxLogoBytes = 256_000;
-export const activeWorkspaceCookie = "instantquote-workspace";
 export const workspaceIdFormat = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const columns = "id,name,contact_email,locale,time_zone,currency,brand_color,logo_path";
+const columns = "id,name,contact_email,locale,time_zone,currency,brand_color,logo_path,industry,country_code,website_url";
 
 type WorkspaceRow = {
   id: string; name: string; contact_email: string; locale: string; time_zone: string;
   currency: BusinessProfile["currency"]; brand_color: string; logo_path: string | null;
+  industry: string; country_code: string; website_url: string;
 };
-type WorkspaceWithMembership = WorkspaceRow & { workspace_memberships: { role: string }[] };
+type WorkspaceWithMembership = WorkspaceRow & { workspace_memberships: { role: WorkspaceRole }[] };
 
 export function asProfile(row: WorkspaceRow): BusinessProfile {
   return {
     id: row.id, name: row.name, contactEmail: row.contact_email, locale: row.locale,
     timeZone: row.time_zone, currency: row.currency, color: row.brand_color,
+    industry: row.industry, countryCode: row.country_code, website: row.website_url,
     logoUrl: row.logo_path ? `/api/workspaces/${row.id}/logo?v=${encodeURIComponent(row.logo_path.split("/")[1])}` : "",
   };
 }
@@ -43,8 +45,8 @@ function workspacesForAccount({ supabase, user }: Account) {
 function membershipAccess(row: WorkspaceWithMembership | null) {
   if (!row) return null;
   const role = row.workspace_memberships[0]?.role;
-  if (role !== "owner" && role !== "admin" && role !== "member") return null;
-  return { row, canEditProfile: role === "owner" || role === "admin", canManageTeam: role === "owner" };
+  if (!workspaceRoles.includes(role)) return null;
+  return { row, role, canEditProfile: role === "owner" || role === "admin", canManageTeam: role === "owner" };
 }
 
 export async function workspaceById(supabase: Supabase, id: string): Promise<WorkspaceRow | null> {
@@ -54,15 +56,17 @@ export async function workspaceById(supabase: Supabase, id: string): Promise<Wor
   return data as WorkspaceRow | null;
 }
 
-export async function initialWorkspace(account: Account, preferredId?: string) {
-  const { data, error } = await workspacesForAccount(account)
-    .order("created_at").order("id");
-  if (error) throw error;
+export async function initialWorkspace(account: Account) {
+  const [{ data, error }, preferred] = await Promise.all([
+    workspacesForAccount(account).order("created_at").order("id"),
+    account.supabase.from("workspace_preferences").select("workspace_id").eq("user_id", account.user.id).maybeSingle(),
+  ]);
+  if (error || preferred.error) throw error ?? preferred.error;
   const rows = data as WorkspaceWithMembership[];
-  const access = membershipAccess(rows.find(({ id }) => id === preferredId) ?? rows[0] ?? null);
+  const access = membershipAccess(rows.find(({ id }) => id === preferred.data?.workspace_id) ?? rows[0] ?? null);
   return access ? {
-    profile: asProfile(access.row), canEditProfile: access.canEditProfile, canManageTeam: access.canManageTeam,
-    choices: rows.map(({ id, name }) => ({ id, name })),
+    profile: asProfile(access.row), role: access.role, canEditProfile: access.canEditProfile, canManageTeam: access.canManageTeam,
+    choices: rows.map(({ id, name, workspace_memberships }) => ({ id, name, role: workspace_memberships[0].role })),
   } : null;
 }
 
@@ -81,10 +85,11 @@ export async function workspaceAccess(id: string, permission: "read" | "editProf
   return { status: 200, ...account, row: access.row } as const;
 }
 
-export function updateWorkspaceProfile(supabase: Supabase, id: string, values: BusinessValues) {
+export function updateWorkspaceProfile(supabase: Supabase, id: string, values: BusinessValues & Partial<BusinessDetails>) {
   return supabase.from("workspaces").update({
     name: values.name, contact_email: values.contactEmail, locale: values.locale,
     time_zone: values.timeZone, currency: values.currency, brand_color: values.color,
+    industry: values.industry, country_code: values.countryCode, website_url: values.website,
   }).eq("id", id).select(columns).maybeSingle<WorkspaceRow>();
 }
 
@@ -92,10 +97,11 @@ export function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
-export function selectWorkspace(id: string) {
-  const response = json({ workspaceId: id });
-  response.cookies.set(activeWorkspaceCookie, id, { httpOnly: true, sameSite: "lax", secure: secureCookies, path: "/app" });
-  return response;
+export async function selectWorkspace(account: Account, id: string) {
+  const { error } = await account.supabase.from("workspace_preferences")
+    .upsert({ workspace_id: id }, { onConflict: "user_id", defaultToNull: false });
+  if (error) return failed(["23503", "42501"].includes(error.code) ? 404 : 503);
+  return json({ workspaceId: id });
 }
 
 export function failed(status: number) {

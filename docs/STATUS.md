@@ -10,23 +10,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off · 2.2 Supabase Backend Integration.** Founder approved the [verification at `91fa339`](https://github.com/jyotishsaha01/instantquote/blob/91fa339cb25fd26c8b5d38e32ec3bd7e1e0db59b/docs/STATUS.md).
 
-**Current · 2.3 Authentication and Account Management.** Implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.3 Authentication and Account Management.** The [verification at `77fdce2`](https://github.com/jyotishsaha01/instantquote/blob/77fdce28af138be3bf30be4be222988422c17857/docs/STATUS.md) records the production email and account security release gates.
 
-**Next · 2.4 Workspace Management.** Begin only after explicit approval. Stages 2.4–2.10 remain queued.
+**Current · 2.4 Business Workspace Management.** Implementation and targeted verification are complete. Founder sign-off is pending.
 
-## Stage 2.3 progress
+**Next · 2.5 Team Invitations, Roles and Permissions.** Begin only after explicit approval. Broader tenant security verification remains scheduled for 2.6.
+
+## Stage 2.4 progress
 
 | Requirement | Result |
 | --- | --- |
-| F23-01 | Verified email/password signup, email verification, sign-in and sign-out. Added accessible password visibility controls. |
-| F23-02 | Verified neutral signup and recovery responses, session renewal and protected routes. Recovery links are purpose-bound, expire and can only be used once. |
-| F23-03 | Added **My account** for personal name, sign-in email and password. Sensitive updates verify the current password. Both addresses confirm an email change. Password changes revoke previous refresh sessions. Business profile data stays separate. |
-| F23-04 | Verified safe redirects, same-origin account changes, server-side identity and recovery email throttling. Workspace authorization continues to use current membership. Confirmation URLs are omitted from Next.js development request logs. |
-| F23-05 | Commercial release still requires verified external signup, reset and invitation delivery, production SMTP settings, founder admin MFA and privacy export/deletion with last-owner protections. |
-| F23-06 | Social sign-in remains deferred. Public quotation access remains account-free. |
+| F24-01–F24-03 | Created a responsive workspace setup with transactional owner assignment and idempotent retries. Each workspace has independent industry, country, optional website, branding, currency and time zone. Setup suggests editable regional defaults. |
+| F24-04–F24-05 | The switcher shows authorized workspaces and roles. The database remembers each account’s selection, removes it with revoked membership and falls back to an authorized workspace. Switching saves pending quotation edits and reloads workspace data and permissions. |
+| F24-06 | Owners can transfer ownership to an existing teammate. Members can leave with confirmation. Database locks and last-owner checks protect both actions alongside the existing team controls. |
+| F24-07 | The existing default creation guard is enforced server-side and supports trusted per-account allowances. Invitations are independent of creation, and transferring ownership leaves the original creation counted. The migration attributes legacy workspaces to their earliest surviving owner. |
 
 ## Latest checks and blockers
 
-- `npm run typecheck`, `npm run build -- --webpack` and all four focused Supabase integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^account management and secure auth changes$' tests/foundation.integration.mjs` against the isolated stack.
-- Chrome at a 320 px viewport passed signup and verification, password visibility, persisted name, dual email confirmation in a separate browser session, password change, logout and recovery/reset. The scripted signup reached the check-email notice in 0.5 seconds, excluding delivery.
-- No local Phase 2.3 blockers. Reused Phase 2.2 database evidence. Comprehensive regression remains scheduled for 2.10.
+- `npm run typecheck`, `npm run build -- --webpack` and 7 targeted profile and time zone unit tests passed. Both migrations applied locally. Supabase security advisors reported no warnings.
+- 16 integration scenarios passed across workspace management, legacy onboarding, invitations and draft isolation. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|workspace invitations and owner-managed team changes|persistent workspace quote drafts|foundation works against two isolated fictional accounts)$' --test-skip-pattern='valid logos|F22-05|both tenants|logo replacement|password recovery requires|anonymous landing' tests/foundation.integration.mjs`.
+- Chrome at 360 px passed setup, regional defaults and overrides, pending-draft saves during switching, refresh and re-login, outsider denial, invitation acceptance, ownership transfer and leave fallback with two accounts and three workspaces.
+- No open local Phase 2.4 blockers. Commercial creation limits remain deferred to billing approval. Comprehensive regression remains scheduled for 2.10.

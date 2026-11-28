@@ -5,7 +5,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!sameOrigin(request)) return failed(403);
   try {
     const access = await workspaceAccess((await params).id, "read");
-    return access.status === 200 ? selectWorkspace(access.row.id) : failed(access.status);
+    return access.status === 200 ? await selectWorkspace(access, access.row.id) : failed(access.status);
   } catch {
     return failed(503);
   }

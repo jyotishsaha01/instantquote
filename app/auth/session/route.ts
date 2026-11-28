@@ -1,6 +1,5 @@
 import { canRecover, clearRecovery, formValue, go, rememberSignupDestination, safeNext, validEmail, validPassword } from "../../../src/server/auth";
 import { sameOrigin, serverSupabase } from "../../../src/server/supabase";
-import { activeWorkspaceCookie } from "../../../src/server/workspaces";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return new Response(null, { status: 403 });
@@ -16,9 +15,7 @@ export async function POST(request: Request) {
   if (intent === "logout") {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     await clearRecovery();
-    const response = go("/login", error ? "logout-failed" : "logged-out", next === "/invite" ? next : undefined);
-    response.cookies.set(activeWorkspaceCookie, "", { path: "/app", maxAge: 0 });
-    return response;
+    return go("/login", error ? "logout-failed" : "logged-out", next === "/invite" ? next : undefined);
   }
   if (intent === "signup") {
     if (!validEmail(email) || !validPassword(password)) return go("/signup", "invalid", next);
