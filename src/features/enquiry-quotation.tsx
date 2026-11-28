@@ -42,7 +42,7 @@ export function IssuedQuotation({ quotation: initial, workspaceId }: { quotation
       onClick={() => void download()}><Download size={15} /> {downloading ? "Preparing PDF…" : "Download PDF"}</button></div>
     {downloadError && <p className="notice error-notice" role="alert">{downloadError}</p>}
     {revised && <p role="status">Revision {quotation.revision} issued. A new customer link can now be created.</p>}
-    <QuotationSharing key={quotation.revision} url={url + "/share?" + revision} quotation={quotation} />
+    <QuotationSharing key={quotation.revision} workspaceId={workspaceId} url={url + "/share?" + revision} quotation={quotation} />
     <QuotationOutcomeEditor key={quotation.revision} workspaceId={workspaceId} quotation={quotation} />
     <QuotationRevisions key={quotation.revision} url={url} quotation={quotation}
       onIssued={(latest) => { setQuotation(latest); setRevised(true); }} />

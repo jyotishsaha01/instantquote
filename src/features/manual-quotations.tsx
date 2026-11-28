@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, Library, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Library, Mail, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { currencies, type BusinessProfile } from "../domain/business-profile";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
@@ -10,7 +11,6 @@ import {
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { ServiceCatalogue } from "./service-catalogue";
-import { QuotationEmailPreview } from "./quotation-email-preview";
 import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
@@ -163,13 +163,13 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
     <div className="view-heading"><div><h1>Quotations</h1>
       <p>Create a formal quotation for a customer without setting up a public form.</p></div>
       {!selected && !catalogueOpen && <div className="inline-actions flex-wrap">
+        <Link href="/app/quotation-emails" className="button button-outline"><Mail size={17} /> Quotation emails</Link>
         <button type="button" className="button button-outline" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={17} /> Saved services</button>
         <button type="button" className="button button-primary" disabled={busy} onClick={() => {
         setError("");
         setSelected({ id: crypto.randomUUID(), record: { draft: manualQuotationDefaults(profile.currency), version: 0 } });
       }}><Plus size={17} /> New quotation</button></div>}
     </div>
-    {!selected && !catalogueOpen && <QuotationEmailPreview key={profile.id} businessName={profile.name} />}
     {usage && <p>{usage.used} of {usage.allowance} Free quotations used. Resets {new Intl.DateTimeFormat(profile.locale, {
       dateStyle: "medium", timeZone: "UTC",
     }).format(new Date(usage.resetsAt))} at 00:00 UTC.</p>}

@@ -9,6 +9,7 @@ import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
 import { WorkspaceConversionReport } from "./conversion-report";
+import { QuotationEmailEditor } from "./quotation-email";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
 
@@ -85,6 +86,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "quotations" && profile && canEditProfile && <ManualQuotations key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
+        {section === "quotation-emails" && profile && canEditProfile && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canEditProfile && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "settings" && <Settings />}
         {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}

@@ -1,7 +1,11 @@
+import type { FormalQuotation } from "./formal-quotation.ts";
+import type { Currency } from "./quote.ts";
+
 export const quotationEmailPlaceholders = ["customer_name", "business_name", "quotation_title", "quotation_total", "valid_until", "quotation_link"] as const;
 type Placeholder = typeof quotationEmailPlaceholders[number];
 export type QuotationEmailTemplate = { subject: string; body: string };
 export type QuotationEmailValues = Record<Placeholder, string>;
+export type QuotationEmailSettings = QuotationEmailTemplate & { version: number; email: string };
 export const defaultQuotationEmailTemplate: QuotationEmailTemplate = {
   subject: "Your quotation from {{business_name}}",
   body: "Hi {{customer_name}},\n\nYour quotation for {{quotation_title}} is ready. Total: {{quotation_total}}. Valid until {{valid_until}}.\n\nView your quotation: {{quotation_link}}\n\nThank you,\n{{business_name}}",
@@ -44,4 +48,26 @@ export function renderQuotationEmail(input: unknown, values: QuotationEmailValue
   const body = substitute(template.body);
   if (subject.length > 200 || body.length > 12000) return null;
   return { subject, body };
+}
+
+function formattedTotal(cents: number, currency: Currency, locale: string) {
+  return new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code" }).format(cents / 100);
+}
+
+export function sampleQuotationEmailValues(businessName: string, currency: Currency, locale: string, origin = "https://example.test"): QuotationEmailValues {
+  return {
+    customer_name: "Alex Taylor", business_name: businessName, quotation_title: "Example service",
+    quotation_total: formattedTotal(12500, currency, locale), valid_until: "December 15, 2026",
+    quotation_link: origin + "/quotation#" + "A".repeat(43),
+  };
+}
+
+export function issuedQuotationEmailValues(quotation: FormalQuotation, url: string): QuotationEmailValues {
+  const { customerName, businessName, title, totalCents, currency, locale, validUntil } = quotation;
+  return {
+    customer_name: customerName, business_name: businessName, quotation_title: title,
+    quotation_total: formattedTotal(totalCents, currency, locale),
+    valid_until: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(validUntil)),
+    quotation_link: url,
+  };
 }

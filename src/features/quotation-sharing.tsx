@@ -2,8 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Copy, Link2 } from "lucide-react";
+import type { FormalQuotation } from "../domain/formal-quotation";
+import { QuotationEmailComposer } from "./quotation-email";
 import type { QuotationCustomerOptions, QuotationShare } from "../domain/quotation-share";
-import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
+import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 
 const contactOptions = [
   { key: "whatsapp", label: "WhatsApp", type: "tel" },
@@ -11,7 +13,7 @@ const contactOptions = [
   { key: "phone", label: "Telephone", type: "tel" },
 ] as const;
 
-export function QuotationSharing({ url, quotation }: { url: string; quotation: WorkspaceTimeSettings & { businessEmail: string } }) {
+export function QuotationSharing({ url, quotation, workspaceId }: { url: string; quotation: FormalQuotation; workspaceId: string }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<QuotationShare>();
@@ -124,6 +126,7 @@ export function QuotationSharing({ url, quotation }: { url: string; quotation: W
           {share.expiresAt && <button type="button" className="button button-outline" disabled={busy}
             onClick={() => void change("revoke")}>Revoke link</button>}
         </div>
+        {link && <QuotationEmailComposer key={link} workspaceId={workspaceId} quotation={quotation} link={link} />}
         {share.acceptedAt && <p role="status"><strong>Customer accepted</strong> · <time dateTime={share.acceptedAt}>
           {formatWorkspaceTimestamp(share.acceptedAt, quotation)}</time></p>}
         {share.generation && options && <form className="space-y-3" onSubmit={saveOptions}>

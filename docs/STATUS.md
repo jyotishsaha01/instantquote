@@ -25,9 +25,11 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 - Phase 5.6 (`P1.8-C02`, `OWN19`). Opted-in published forms issue eligible server-priced quotations with workspace-local validity, business terms and optional acceptance. Duplicate submissions reuse the link. Amount, allowance or issuance failures leave the enquiry in the inbox for review.
 
+- Phase 5.10 (`M15-R03`, `F32`, `EA06`). Workspace managers can edit and preview a reusable quotation email, prepare a message from an issued quotation, and send a local test to their verified sign-in address.
+
 ## Current task
 
-Phase 5.10 — in progress (`M15-R03`, `F32`, `EA06`). Native plain-text template validation, safe substitution and sample preview implemented; four focused renderer tests passed in isolated Node 22.16 (`node --experimental-strip-types --test tests/quotation-email-template.test.ts`). Workspace persistence, server-authorized delivery/verified sender, app typecheck and Mailpit checks remain pending. Continue 5.10 before 5.11.
+Phase 5.10 complete. Development is paused pending the Phase 2 review. The approved task queue remains below.
 
 ## Next tasks
 
@@ -43,3 +45,4 @@ Phase 5.10 — in progress (`M15-R03`, `F32`, `EA06`). Native plain-text templat
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
 - Earlier Phase 5 verification remains in commits `5685a2c`–`be8c800` and [the integration suite](../tests/foundation.integration.mjs). Paid reporting and production traffic validation remain open.
 - Migration `20261129001000`, 20 unit tests, 27 scoped integration scenarios including `TC-M13-AUTO-01`, type checking, the Webpack build and local security advisors passed. Mobile Chrome verified publishing, opening the secure quotation from an embedded form and recording acceptance.
+- Migration `20261129001500`, five focused unit tests, `TC-M15-R03-01` and `TC-M15-R03-02`, type checking, the Webpack build and local Supabase security advisors passed. Chrome at 320px verified saving and reopening the template, Mailpit capture, preparing an email for an issued quotation and PDF download. Production sender verification and customer email delivery remain pending. Full regression and end-to-end testing are reserved for phase review.

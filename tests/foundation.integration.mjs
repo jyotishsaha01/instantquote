@@ -2048,3 +2048,117 @@ test("published quote enquiries", async (t) => {
   });
 
 });
+
+test("quotation email templates", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret);
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  const captures = new Set();
+  t.after(async () => {
+    if (captures.size) {
+      const removed = await fetch(`${mail}/api/v1/messages`, {
+        method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ IDs: [...captures] }),
+      });
+      assert.equal(removed.status, 200);
+    }
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of users) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function manager(label, workspace) {
+    const email = `template-${label}-${nonce}@example.com`;
+    const password = `Q-${randomUUID()}`;
+    const created = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(created.error, null);
+    users.push(created.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const user = await userClient(email, password);
+    if (!workspace) return { ...user, tab, email };
+    const response = await tab.save("/api/workspaces", "POST", { ...businessA, contactEmail: "workspace-contact@example.com" });
+    assert.equal(response.status, 200);
+    const { id } = await response.json();
+    workspaces.push(id);
+    return { ...user, tab, email, id, path: `/api/workspaces/${id}/quotation-email-template` };
+  }
+
+  const owner = await manager("owner", true);
+  const outsider = await manager("outsider", true);
+  const member = await manager("member", false);
+  const guest = browser();
+  localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+    values ('${owner.id}','${member.userId}','member');`);
+
+  await t.test("TC-M15-R03-01 persists validated email templates and rejects stale edits and tenant access", async () => {
+    const defaults = await owner.tab.request(owner.path);
+    assert.equal(defaults.status, 200);
+    assert.equal(defaults.headers.get("cache-control"), "private, no-store");
+    const original = await defaults.json();
+    assert.equal(original.version, 0);
+    assert.equal(original.email, owner.email);
+    assert.match(original.body, /\{\{quotation_link\}\}/);
+    const input = { subject: "Quotation from {{business_name}}", body: "Hi {{customer_name}}. <b>Your quotation</b>\n{{quotation_link}}", version: 0 };
+
+    assert.equal((await guest.request(owner.path)).status, 401);
+    assert.equal((await outsider.tab.request(owner.path)).status, 404);
+    assert.equal((await outsider.tab.save(owner.path, "PUT", input)).status, 404);
+    assert.equal((await member.tab.save(owner.path, "PUT", input)).status, 403);
+    assert.equal((await owner.tab.request(owner.path, { method: "PUT", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.tab.save(owner.path, "PUT", { ...input, subject: "A\r\nBcc: private@example.com" })).status, 400);
+    assert.equal((await owner.tab.save(owner.path, "PUT", { ...input, body: "{{secret}}" })).status, 400);
+    assert.equal((await owner.tab.save(owner.path, "PUT", { ...input, sender: "private@example.com" })).status, 400);
+    const created = await owner.tab.save(owner.path, "PUT", input);
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { ...input, version: 1, email: owner.email });
+    assert.equal((await owner.tab.save(owner.path, "PUT", { ...input, subject: "Stale edit" })).status, 409);
+    assert.deepEqual(await (await owner.tab.request(owner.path)).json(), { ...input, version: 1, email: owner.email });
+    assert.equal((await (await outsider.tab.request(outsider.path)).json()).version, 0);
+
+    const read = (client) => client.from("workspace_quotation_email_templates").select("subject").eq("workspace_id", owner.id);
+    assert.equal((await read(owner.client)).data.length, 1);
+    assert.deepEqual((await read(outsider.client)).data, []);
+    assert.deepEqual((await read(member.client)).data, []);
+    assert.ok((await read(anonymousClient())).error);
+    assert.ok((await owner.client.from("workspace_quotation_email_templates").select("last_preview_id")).error);
+    assert.ok((await owner.client.from("workspace_quotation_email_templates").update({ subject: "Override" })
+      .eq("workspace_id", owner.id)).error);
+    assert.ok((await owner.client.rpc("save_quotation_email_template", {
+      p_workspace_id: owner.id, p_actor_id: owner.userId, p_version: 1, p_subject: "Override", p_body: "Unexpected",
+    })).error);
+  });
+
+  await t.test("TC-M15-R03-02 delivers one plain-text preview to the verified account and keeps delivery inside local Mailpit", async () => {
+    const input = { version: 1, requestId: randomUUID() };
+    assert.equal((await guest.save(owner.path, "POST", input)).status, 401);
+    assert.equal((await member.tab.save(owner.path, "POST", input)).status, 403);
+    assert.equal((await outsider.tab.save(owner.path, "POST", input)).status, 404);
+    assert.equal((await owner.tab.request(owner.path, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.tab.save(owner.path, "POST", { ...input, to: "arbitrary@example.com" })).status, 400);
+    assert.equal((await owner.tab.save(owner.path, "POST", { ...input, version: 3 })).status, 409);
+    assert.ok((await owner.client.rpc("reserve_quotation_email_preview", {
+      p_workspace_id: owner.id, p_actor_id: owner.userId, p_version: 1, p_preview_id: input.requestId,
+    })).error);
+
+    const [first, concurrent] = await Promise.all([owner.tab.save(owner.path, "POST", input), owner.tab.save(owner.path, "POST", input)]);
+    const codes = [first.status, concurrent.status].sort();
+    assert.ok([200, 409].includes(codes.find((code) => code !== 201)), `Unexpected statuses: ${codes}`);
+    assert.equal(codes.filter((code) => code === 201).length, 1);
+    assert.equal((await owner.tab.save(owner.path, "POST", input)).status, 200);
+    assert.equal((await owner.tab.save(owner.path, "POST", { ...input, requestId: randomUUID() })).status, 429);
+
+    const digest = createHash("sha256").update(`quotation-email-preview:${owner.id}:${owner.userId}:${input.version}:${input.requestId}`).digest("hex");
+    const query = new URLSearchParams({ query: `message-id:${digest}@notifications.instantquote.local` });
+    const { messages } = await fetch(`${mail}/api/v1/search?${query}`).then((response) => response.json());
+    for (const item of messages) captures.add(item.ID);
+    assert.equal(messages.length, 1);
+    const capture = await fetch(`${mail}/api/v1/message/${messages[0].ID}`).then((response) => response.json());
+    assert.deepEqual(capture.To.map(({ Address }) => Address), [owner.email]);
+    assert.equal(capture.From.Address, "notifications@instantquote.local");
+    assert.equal(capture.Subject, `[Test] Quotation from ${businessA.name}`);
+    assert.match(capture.Text, /Hi Alex Taylor[.] <b>Your quotation<\/b>/);
+    assert.ok(!capture.HTML);
+    assert.match(capture.Text, /127[.]0[.]0[.]1:3014\/quotation/);
+  });
+});
