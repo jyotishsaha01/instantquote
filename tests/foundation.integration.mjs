@@ -97,12 +97,10 @@ async function userClient(email, password) {
   return { client, userId: data.user.id };
 }
 
-function transaction(role, userId, statements, allowFailure = false) {
+function localSql(sql, allowFailure = false) {
   const database = new URL(dbUrl);
   const env = { ...process.env, PGHOST: database.hostname, PGPORT: database.port, PGDATABASE: database.pathname.slice(1),
     PGUSER: decodeURIComponent(database.username), PGPASSWORD: decodeURIComponent(database.password) };
-  const claims = JSON.stringify({ role, sub: userId });
-  const sql = `begin; set local role ${role}; set local request.jwt.claims = '${claims}'; ${statements} rollback;`;
   const result = spawnSync("psql", ["--no-psqlrc", "-Atq", "-v", "ON_ERROR_STOP=1"], { input: sql, encoding: "utf8", env });
   assert.equal(result.error?.message, undefined);
   if (allowFailure) {
@@ -112,6 +110,11 @@ function transaction(role, userId, statements, allowFailure = false) {
     assert.equal(result.status, 0, result.stderr);
   }
   return result.stdout.trim();
+}
+
+function transaction(role, userId, statements, allowFailure = false) {
+  const claims = JSON.stringify({ role, sub: userId });
+  return localSql(`begin; set local role ${role}; set local request.jwt.claims = '${claims}'; ${statements} rollback;`, allowFailure);
 }
 
 function logoBody(buffer, type = "image/png") {
@@ -246,5 +249,196 @@ test("foundation works against two isolated fictional accounts", async (t) => {
       assert.equal(response.status, 200);
       assert.match(await response.text(), text);
     }
+  });
+});
+
+test("workspace role enforcement and tenant isolation", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret, "The isolated Supabase test environment needs its fixture key.");
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const objects = fixtures.storage.from(bucket);
+  const userIds = [];
+  const workspaceIds = [];
+  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: "#69448d" } }).png().toBuffer();
+
+  t.after(async () => {
+    for (const id of workspaceIds) {
+      const { data, error } = await objects.list(id);
+      assert.equal(error, null);
+      if (data.length) assert.equal((await objects.remove(data.map(({ name }) => `${id}/${name}`))).error, null);
+      localSql(`delete from public.workspaces where id = '${id}';`);
+    }
+    for (const id of userIds) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function actor(label) {
+    const email = `role-${label}-${nonce}@example.com`;
+    const password = `T-${randomUUID()}`;
+    const { data, error } = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(error, null);
+    userIds.push(data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { ...await userClient(email, password), tab };
+  }
+
+  async function workspace(owner, values) {
+    const created = await owner.tab.save("/api/workspaces", "POST", { ...values, role: "member" });
+    assert.equal(created.status, 200);
+    const { id } = await created.json();
+    assert.match(id, /^[\da-f-]{36}$/);
+    workspaceIds.push(id);
+    const url = `/api/workspaces/${id}`;
+    const upload = await owner.tab.request(`${url}/logo`, { method: "POST", body: logoBody(image) });
+    assert.equal(upload.status, 200);
+    const { data, error } = await owner.client.from("workspaces").select("logo_path").eq("id", id).single();
+    assert.equal(error, null);
+    return { id, url, path: data.logo_path, profile: await upload.json(), values };
+  }
+
+  const ownerA = await actor("owner-a");
+  const ownerB = await actor("owner-b");
+  const admin = await actor("admin");
+  const member = await actor("member");
+  const a = await workspace(ownerA, businessA);
+  const b = await workspace(ownerB, businessB);
+  localSql(`insert into public.workspace_memberships (workspace_id, user_id, role) values
+    ('${a.id}', '${admin.userId}', 'admin'), ('${a.id}', '${member.userId}', 'member');`);
+
+  await t.test("TC-M05-R03-01 owners and admins can edit, members can read", async () => {
+    for (const [account, expectedRole] of [[ownerA, "owner"], [admin, "admin"], [member, "member"]]) {
+      const roles = await account.client.from("workspace_memberships").select("workspace_id,role");
+      assert.equal(roles.error, null);
+      assert.deepEqual(roles.data, [{ workspace_id: a.id, role: expectedRole }]);
+      assert.equal((await account.tab.request(a.url)).status, 200);
+      assert.equal((await account.tab.request(a.profile.logoUrl)).status, 200);
+      assert.equal((await account.client.storage.from(bucket).download(a.path)).error, null);
+    }
+
+    const ownerSettings = await (await ownerA.tab.request("/app/settings")).text();
+    assert.match(ownerSettings, /Save business profile/);
+    const adminSettings = await (await admin.tab.request("/app/settings")).text();
+    assert.match(adminSettings, /Save business profile/);
+    const memberSettings = await (await member.tab.request("/app/settings")).text();
+    assert.match(memberSettings, /QA Juniper Auto/);
+    assert.doesNotMatch(memberSettings, /QA Clearwater Services|Save business profile/);
+    assert.match(memberSettings, /<fieldset disabled=""|<fieldset disabled>/);
+    assert.match(memberSettings, /Only workspace owners and admins can edit these details/);
+
+    const name = "QA Juniper Admin Edit";
+    const edited = await admin.tab.save(a.url, "PATCH", { ...businessA, name, role: "owner", id: b.id });
+    assert.equal(edited.status, 200);
+    assert.equal((await edited.json()).id, a.id);
+    assert.equal((await ownerA.tab.request(a.url).then((response) => response.json())).name, name);
+    assert.equal((await ownerB.tab.request(b.url).then((response) => response.json())).name, businessB.name);
+    const updated = await admin.client.from("workspaces").update({ name: businessA.name }).eq("id", a.id).select("id");
+    assert.equal(updated.error, null);
+    assert.deepEqual(updated.data, [{ id: a.id }]);
+    assert.equal((await admin.tab.request(`${a.url}/logo`, { method: "POST", body: logoBody("fake") })).status, 422);
+    assert.equal((await admin.tab.request(`${a.url}/logo`, { method: "DELETE" })).status, 200);
+    assert.ok((await member.client.storage.from(bucket).download(a.path)).error);
+    const upload = await admin.tab.request(`${a.url}/logo`, { method: "POST", body: logoBody(image) });
+    assert.equal(upload.status, 200);
+    a.profile = await upload.json();
+    a.path = (await ownerA.client.from("workspaces").select("logo_path").single()).data.logo_path;
+    assert.equal((await member.tab.request(a.profile.logoUrl)).status, 200);
+  });
+
+  await t.test("TC-M05-R03-02 client input, account metadata and direct writes cannot grant a role", async () => {
+    const forged = { ...businessA, name: "Forbidden change", role: "owner", workspace_id: a.id };
+    assert.equal((await member.client.auth.updateUser({ data: { role: "owner", workspace_id: a.id } })).error, null);
+    assert.equal((await member.client.auth.refreshSession()).error, null);
+    assert.equal((await member.tab.save(a.url, "PATCH", forged)).status, 403);
+    assert.equal((await member.tab.request(`${a.url}/logo`, { method: "POST", body: logoBody(image) })).status, 403);
+    assert.equal((await member.tab.request(`${a.url}/logo`, { method: "DELETE" })).status, 403);
+    assert.equal((await admin.tab.request(a.url, { method: "PATCH", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await admin.tab.save(a.url, "PATCH", { ...businessA, name: "" })).status, 400);
+
+    const repeat = await member.tab.save("/api/workspaces", "POST", forged);
+    assert.equal(repeat.status, 200);
+    const current = await repeat.json();
+    assert.equal(current.id, a.id);
+    assert.equal(current.name, businessA.name);
+    const direct = await member.client.from("workspaces").update({ name: forged.name }).eq("id", a.id).select("id");
+    assert.equal(direct.error, null);
+    assert.deepEqual(direct.data, []);
+    for (const account of [ownerA, admin, member]) {
+      assert.ok((await account.client.from("workspace_memberships").update({ role: "owner" }).eq("user_id", member.userId)).error);
+      assert.ok((await account.client.from("workspace_memberships").insert({ workspace_id: b.id, user_id: account.userId, role: "owner" })).error);
+      const params = { p_workspace_id: a.id, p_actor_id: ownerA.userId, p_previous_path: a.path, p_new_path: null };
+      assert.ok((await account.client.rpc("replace_workspace_logo", params)).error);
+      assert.ok((await account.client.storage.from(bucket).createSignedUrl(a.path, 60)).error);
+      assert.ok((await account.client.storage.from(bucket).upload(`${a.id}/${randomUUID()}.webp`, new Blob([image], { type: "image/webp" }))).error);
+      transaction("authenticated", account.userId, `update public.workspaces set logo_path = null where id = '${a.id}';`, true);
+    }
+    const blocked = await fixtures.rpc("replace_workspace_logo", {
+      p_workspace_id: a.id, p_actor_id: member.userId, p_previous_path: a.path, p_new_path: null,
+    });
+    assert.equal(blocked.error, null);
+    assert.equal(blocked.data, false);
+    const staged = `${a.id}/${randomUUID()}.webp`;
+    const webp = await sharp(image).webp().toBuffer();
+    assert.equal((await objects.upload(staged, webp, { contentType: "image/webp" })).error, null);
+    assert.ok((await ownerA.client.storage.from(bucket).download(staged)).error);
+    const stale = await fixtures.rpc("replace_workspace_logo", {
+      p_workspace_id: a.id, p_actor_id: ownerA.userId, p_previous_path: staged, p_new_path: null,
+    });
+    assert.equal(stale.error, null);
+    assert.equal(stale.data, false);
+    assert.equal((await ownerA.tab.request(a.profile.logoUrl)).status, 200);
+  });
+
+  await t.test("TC-M20-R01-01 absent memberships deny reads and writes across both tenants", async () => {
+    for (const [account, foreign] of [[ownerA, b], [admin, b], [member, b], [ownerB, a]]) {
+      assert.equal((await account.tab.request(foreign.url)).status, 404);
+      assert.equal((await account.tab.save(foreign.url, "PATCH", foreign.values)).status, 404);
+      assert.equal((await account.tab.request(foreign.profile.logoUrl)).status, 404);
+      assert.equal((await account.tab.request(`${foreign.url}/logo`, { method: "POST", body: logoBody(image) })).status, 404);
+      assert.equal((await account.tab.request(`${foreign.url}/logo`, { method: "DELETE" })).status, 404);
+      const table = account.client.from("workspaces");
+      assert.deepEqual((await table.select("id").eq("id", foreign.id)).data, []);
+      assert.deepEqual((await table.update({ name: "Forbidden tenant edit" }).eq("id", foreign.id).select("id")).data, []);
+      assert.equal(transaction("authenticated", account.userId, `
+        select count(*) from public.workspaces where id = '${foreign.id}';
+        select count(*) from public.workspace_memberships where workspace_id = '${foreign.id}';
+        with changed as (update public.workspaces set name = 'Forbidden tenant edit'
+          where id = '${foreign.id}' returning id) select count(*) from changed;
+      `), "0\n0\n0");
+      const storage = account.client.storage.from(bucket);
+      assert.ok((await storage.download(foreign.path)).error);
+      assert.ok((await storage.upload(`${foreign.id}/${randomUUID()}.webp`, new Blob([image], { type: "image/webp" }))).error);
+      const removed = await storage.remove([foreign.path]);
+      assert.ok(removed.error || removed.data.length === 0);
+    }
+    assert.equal((await browser().request(a.profile.logoUrl)).status, 401);
+    assert.ok((await anonymousClient().storage.from(bucket).download(a.path)).error);
+    for (const [account, own] of [[ownerA, a], [ownerB, b]]) {
+      assert.equal((await account.tab.request(own.url).then((response) => response.json())).name, own.values.name);
+      assert.equal((await account.tab.request(own.profile.logoUrl)).status, 200);
+    }
+  });
+
+  await t.test("downgrading or removing a membership takes effect in existing sessions", async () => {
+    localSql(`insert into public.workspace_memberships (workspace_id, user_id, role) values ('${b.id}', '${admin.userId}', 'member');`);
+    assert.equal((await admin.tab.request(b.url)).status, 200);
+    assert.equal((await admin.tab.save(b.url, "PATCH", businessB)).status, 403);
+    assert.equal((await admin.tab.save(a.url, "PATCH", businessA)).status, 200);
+    localSql(`update public.workspace_memberships set role = 'member' where workspace_id = '${a.id}' and user_id = '${admin.userId}';`);
+    assert.equal((await admin.tab.request(a.url)).status, 200);
+    assert.equal((await admin.tab.save(a.url, "PATCH", businessA)).status, 403);
+    assert.equal((await admin.tab.request(`${a.url}/logo`, { method: "DELETE" })).status, 403);
+    assert.equal(transaction("authenticated", admin.userId, `
+      with changed as (update public.workspaces set name = 'Forbidden after downgrade'
+        where id = '${a.id}' returning id) select count(*) from changed;
+    `), "0");
+
+    localSql(`delete from public.workspace_memberships where workspace_id = '${a.id}' and user_id = '${admin.userId}';`);
+    assert.equal((await admin.tab.request(a.url)).status, 404);
+    assert.equal((await admin.tab.request(a.profile.logoUrl)).status, 404);
+    assert.ok((await admin.client.storage.from(bucket).download(a.path)).error);
+    assert.deepEqual((await admin.client.from("workspaces").select("id")).data, [{ id: b.id }]);
+    const settings = await admin.tab.request("/app/settings").then((response) => response.text());
+    assert.match(settings, /QA Clearwater Services/);
+    assert.doesNotMatch(settings, /QA Juniper Auto|Save business profile/);
   });
 });

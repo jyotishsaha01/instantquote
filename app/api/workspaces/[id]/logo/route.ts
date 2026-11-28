@@ -9,7 +9,7 @@ type Context = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Context) {
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id);
+    const access = await workspaceAccess(id, "read");
     if (access.status !== 200) return failed(access.status);
     if (!access.row.logo_path) return failed(404);
     const { data } = await access.supabase.storage.from(logoBucket).download(access.row.logo_path);
@@ -41,7 +41,7 @@ async function replace(request: Request, { params }: Context, uploading: boolean
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, true);
+    const access = await workspaceAccess(id, "editProfile");
     if (access.status !== 200) return failed(access.status);
 
     let newPath: string | null = null;
@@ -59,12 +59,13 @@ async function replace(request: Request, { params }: Context, uploading: boolean
       return json(asProfile(access.row));
     }
 
-    const update = admin.from("workspaces").update({ logo_path: newPath }).eq("id", access.row.id);
-    const compare = previous ? update.eq("logo_path", previous) : update.is("logo_path", null);
-    const { data, error } = await compare.select("id").maybeSingle();
-    if (error || !data) {
-      if (newPath) await bucket.remove([newPath]);
-      return failed(error ? 503 : 409);
+    const { data: updated, error } = await admin.rpc("replace_workspace_logo", {
+      p_workspace_id: access.row.id, p_actor_id: access.user.id, p_previous_path: previous, p_new_path: newPath,
+    });
+    if (error) return failed(503); // Keep the staged object if the write outcome is unknown.
+    if (!updated) {
+      if (newPath && (await bucket.remove([newPath])).error) console.warn("Staged workspace logo cleanup needs a retry.");
+      return failed(409);
     }
     if (previous) {
       const cleanup = await bucket.remove([previous]);

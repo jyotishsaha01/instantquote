@@ -103,12 +103,18 @@ export function createDemoStore(scope?: string) {
   };
 }
 
-type WorkspaceContext = { root: "/app" | "/demo"; profile: BusinessProfile | null; store: ReturnType<typeof createDemoStore> };
-const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, store: createDemoStore() });
+type WorkspaceContext = {
+  root: "/app" | "/demo"; profile: BusinessProfile | null; canEditProfile: boolean; store: ReturnType<typeof createDemoStore>;
+};
+const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore() });
 
-export function WorkspaceProvider({ root, profile, scope, children }: Omit<WorkspaceContext, "store"> & { scope?: string; children: ReactNode }) {
+type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile"> & {
+  scope?: string; canEditProfile?: boolean; children: ReactNode;
+};
+
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
-  return createElement(Context.Provider, { value: { root, profile, store } }, children);
+  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store } }, children);
 }
 
 export function useWorkspaceContext() {

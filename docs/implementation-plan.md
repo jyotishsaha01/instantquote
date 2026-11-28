@@ -111,7 +111,7 @@ D01–D07 remain **open**. [D08](decisions/D08-scope-amendment.md) records the f
 | --- | --- | --- |
 | D01 | Temporary InstantQuote name. Founder checks candidate name, trademark and domain and records clearance or a replacement. | Before a brand or domain commitment and commercial launch. |
 | D02 | US/UK cleaning niche and provisional Free/$9/$19 plans, with $79 Agency later. Use comparable benchmarks, interview commitments and beta behavior. | Phase 0 scope, revisit in beta before paid pricing. |
-| D03 | Founder establishes employment/IP clearance and ownership, recording a dated outcome and license obligations. | Phase 0 risk review and before any commercial commitment. |
+| D03 | Employment/IP clearance pending. The founder authorizes local prototype development on personal equipment and accounts. [D03 decision](decisions/D03-local-development-gate.md) | Founder review and recorded outcome before commercial deployment, public launch or monetization. |
 | D04 | Approve the rule schema, order, precision and beta scope. R11 whole-volume tiers are conditional. Basic R12 visibility/applicability supports beta. Advanced dependency logic belongs to F28. | P1-02 fixtures before P3-01. |
 | D05 | Choose hosting region, providers, retention periods, deletion/export procedures and cross-border safeguards. Obtain appropriate privacy and processor review. | Vendor/region selection in P1-01, F23 before real data, paid-launch review in P6-03. |
 | D06 | Verify billing merchant eligibility, Indian tax/FEMA and remittance implications, fees and commercial terms with qualified reviewers/providers. | Feasibility and costs in design, verified before billing commitment or paid launch. |

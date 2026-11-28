@@ -18,3 +18,17 @@ The founder accepted P0-01 as preliminary research with the evidence gaps above.
 ### Milestone 2 local foundation
 
 The founder approved the two-table foundation after the visual prototype checkpoint `e6d19fa`. Implemented local authentication, persistent businesses and private logos for the F01–F05 foundation. Verified eight unit tests, seven integration scenarios using two fictional businesses, TypeScript checks, the application build and a browser walkthrough. Quote and enquiry data remain simulated. Production release and the next milestone await separate approval.
+
+### P2-02A · Workspace role enforcement and tenant security
+
+28 November 2026. Implemented and verified locally for founder review. The founder authorized local prototype development on personal equipment and accounts. D03 clearance remains pending and must be reviewed before commercial deployment, public launch or monetization. [D03 decision](decisions/D03-local-development-gate.md)
+
+Workspace owners and admins can edit business settings and logos. Members can view them and continue guided setup in the simulated quote workflow. Authorization uses workspace membership rows. RLS applies to direct profile access and private logo downloads. The server-only logo change checks the role and previous logo path at the write. Membership assignment and invitations remain a separate task.
+
+Applied migration `20261128120000` to the isolated local Supabase CLI 3.4.0 stack. The command below passed four role and security scenarios and six affected regressions. `npm run typecheck`, `npm run build` and `git diff --check` passed. The earlier `9fdade5` evidence remains applicable to unchanged password recovery and pricing unit tests. Cost was ₹0. [Requirement evidence register](requirements-traceability.md#evidence-and-approval-register)
+
+```sh
+node --env-file=.env.local --test --test-name-pattern='workspace role enforcement|foundation works against two isolated fictional accounts' --test-skip-pattern='password recovery' tests/foundation.integration.mjs
+```
+
+Recommended next task after founder review is workspace invitations and owner-managed membership changes.

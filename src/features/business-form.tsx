@@ -6,6 +6,7 @@ import { ArrowRight, Save } from "lucide-react";
 import { businessDefaults, currencies, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
 import type { Quote } from "../domain/quote";
 import { BrandEditor } from "./brand-editor";
+import { useWorkspaceContext } from "./workspace";
 
 type Props = {
   profile: BusinessProfile | null; initialQuote: Quote; next?: ReactNode;
@@ -20,6 +21,7 @@ async function saveProfile(url: string, init: RequestInit) {
 }
 
 export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
+  const { canEditProfile } = useWorkspaceContext();
   const [values, setValues] = useState<BusinessValues>(() => profile ?? { ...businessDefaults, name: initialQuote.business });
   const [logo, setLogo] = useState(profile?.logoUrl ?? "");
   const [file, setFile] = useState<File | null>();
@@ -30,6 +32,7 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canEditProfile) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -61,7 +64,8 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
   }
 
   return <form className="business-form" onSubmit={submit}>
-    <fieldset disabled={busy}>
+    {!canEditProfile && <p className="notice">Only workspace owners and admins can edit these details.</p>}
+    <fieldset disabled={busy || !canEditProfile}>
       <BrandEditor quote={{ ...initialQuote, business: values.name, color: values.color, logo }}
         onLogoFile={setFile} onChange={(patch) => {
           if (patch.business !== undefined) change("name", patch.business);
@@ -79,9 +83,10 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
     </fieldset>
     {message && <p className="notice" role="status">{message}</p>}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
-    <div className={next ? "setup-actions" : "inline-actions"}>
+    {(canEditProfile || next) && <div className={next ? "setup-actions" : "inline-actions"}>
       {next}
-      <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : next ? "Continue to pricing" : "Save business profile"}{next ? <ArrowRight size={16} /> : <Save size={16} />}</button>
-    </div>
+      {canEditProfile ? <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : next ? "Continue to pricing" : "Save business profile"}{next ? <ArrowRight size={16} /> : <Save size={16} />}</button>
+        : next && profile && <button className="button button-primary" type="button" onClick={() => onSaved(profile)}>Continue to pricing <ArrowRight size={16} /></button>}
+    </div>}
   </form>;
 }
