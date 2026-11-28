@@ -32,9 +32,9 @@ export async function quotationPdfResponse(workspaceId: string, issued: ReturnTy
   }
 }
 
-export async function managedQuotationPdf(id: string, reference: string, source: "quotation" | "enquiry") {
+export async function managedQuotationPdf(id: string, reference: string, source: "quotation" | "enquiry", revision?: number) {
   try {
-    const result = await managedIssuedQuotation(id, reference, source);
+    const result = await managedIssuedQuotation(id, reference, source, revision);
     if (result.status === 404) return json({ error: "Issue a formal quotation before downloading it." }, 404);
     if (result.status !== 200) return failed(result.status);
     return await quotationPdfResponse(id, result.issued, result.access.user.id);

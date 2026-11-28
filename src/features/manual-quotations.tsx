@@ -1,41 +1,20 @@
 "use client";
 
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { currencies, type BusinessProfile } from "../domain/business-profile";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
 import {
-  manualQuotationDefaults, manualQuotationDraft, manualQuotationReady, manualQuotationTotal, maxManualQuotationItems,
-  parseManualPrice, type ManualQuotationDraft, type ManualQuotationRecord, type ManualQuotationSummary,
+  manualQuotationDefaults, manualQuotationDraft, manualQuotationReady, manualQuotationTotal, type ManualQuotationDraft, type ManualQuotationRecord, type ManualQuotationSummary,
 } from "../domain/manual-quotation";
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { IssuedQuotation } from "./enquiry-quotation";
+import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
-type DraftFields = Omit<ManualQuotationDraft, "items" | "discountCents" | "taxCents"> & {
-  items: { key: string; label: string; quantity: string; unitPrice: string }[];
-  discount: string; tax: string;
-};
+type DraftFields = Omit<ManualQuotationDraft, "items" | "discountCents" | "taxCents"> & { pricing: QuotationPriceFields };
 type QuotationList = { quotations: ManualQuotationSummary[]; usage: QuotationUsage; hasMore: boolean };
 type OpenQuotation = { id: string; record: ManualQuotationRecord; quotation?: never } | { id: string; quotation: FormalQuotation };
-
-function priceText(cents: number) {
-  return cents ? (cents / 100).toFixed(2) : "";
-}
-
-function itemFields(label = "", quantity = 1, unitCents = 0) {
-  return { key: crypto.randomUUID(), label, quantity: String(quantity), unitPrice: priceText(unitCents) };
-}
-
-function inputDraft({ items, discount, tax, ...fields }: DraftFields) {
-  return manualQuotationDraft({
-    ...fields,
-    items: items.map(({ label, quantity, unitPrice }) => ({
-      label, quantity: /^\d{1,4}$/.test(quantity) ? Number(quantity) : null, unitCents: parseManualPrice(unitPrice),
-    })),
-    discountCents: parseManualPrice(discount), taxCents: parseManualPrice(tax),
-  });
-}
 
 async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POST"; body: unknown }, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
@@ -53,13 +32,14 @@ function ManualQuotationEditor({ url, record, usage, onSave, onIssue, onClose }:
 }) {
   const [fields, setFields] = useState<DraftFields>(() => {
     const { items, discountCents, taxCents, ...saved } = record.draft;
-    return { ...saved, items: items.map(({ label, quantity, unitCents }) => itemFields(label, quantity, unitCents)),
-      discount: priceText(discountCents), tax: priceText(taxCents) };
+    return { ...saved, pricing: quotationPriceFields({ items, discountCents, taxCents }) };
   });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const draft = inputDraft(fields);
+  const { pricing, ...details } = fields;
+  const price = readQuotationPriceFields(pricing);
+  const draft = price ? manualQuotationDraft({ ...details, ...price }) : null;
   const atLimit = usage && usage.used >= usage.allowance;
 
   function setField<K extends keyof DraftFields>(key: K, value: DraftFields[K]) {
@@ -117,30 +97,8 @@ function ManualQuotationEditor({ url, record, usage, onSave, onIssue, onClose }:
           {currencies.map((currency) => <option key={currency}>{currency}</option>)}
         </select></label>
       </div>
-      <div className="space-y-3">
-        <h3 className="font-semibold">Line items</h3>
-        {fields.items.map(({ key, ...item }, index) => {
-          const update = (change: Partial<typeof item>) => setField("items", fields.items.map((line) =>
-            line.key === key ? { ...line, ...change } : line));
-          return <div key={key} className="grid items-end gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,0.65fr)_minmax(0,1fr)_auto]">
-            <label className="input-field"><span>Description</span><input aria-label={`Item ${index + 1} description`} maxLength={120}
-              value={item.label} onChange={(event) => update({ label: event.target.value })} /></label>
-            <label className="input-field"><span>Quantity</span><input aria-label={`Item ${index + 1} quantity`} inputMode="numeric"
-              value={item.quantity} onChange={(event) => update({ quantity: event.target.value })} /></label>
-            <label className="input-field"><span>Unit price</span><input aria-label={`Item ${index + 1} unit price`} inputMode="decimal"
-              value={item.unitPrice} onChange={(event) => update({ unitPrice: event.target.value })} /></label>
-            <button type="button" className="button button-quiet" aria-label={`Remove item ${index + 1}`}
-              onClick={() => setField("items", fields.items.filter((line) => line.key !== key))}><Trash2 size={16} /></button>
-          </div>;
-        })}
-        <button type="button" className="button button-outline" disabled={fields.items.length >= maxManualQuotationItems}
-          onClick={() => setField("items", [...fields.items, itemFields()])}><Plus size={16} /> Add line item</button>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="input-field"><span>Discount amount</span><input inputMode="decimal" value={fields.discount}
-          onChange={(event) => setField("discount", event.target.value)} /></label>
-        <label className="input-field"><span>Tax amount</span><input inputMode="decimal" value={fields.tax}
-          onChange={(event) => setField("tax", event.target.value)} /></label>
+      <QuotationPriceEditor value={fields.pricing} onChange={(pricing) => setField("pricing", pricing)} />
+      <div>
         <label className="input-field"><span>Valid through</span><input type="date" value={fields.validUntil}
           onChange={(event) => setField("validUntil", event.target.value)} /></label>
       </div>
@@ -214,7 +172,7 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
       {selected.quotation ? <>
         <div><button type="button" className="text-link" onClick={() => setSelected(undefined)}><ArrowLeft size={16} /> All manual quotations</button></div>
         <section className="panel">
-          <IssuedQuotation quotation={selected.quotation} url={`${url}/${selected.id}`} workspaceId={profile.id} />
+          <IssuedQuotation quotation={selected.quotation} workspaceId={profile.id} />
         </section>
       </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} record={selected.record} usage={usage}
         onClose={() => setSelected(undefined)}

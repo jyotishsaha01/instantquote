@@ -11,7 +11,7 @@ export type QuotationSnapshot = {
   timeZone: string;
   sourceVersion: number | null;
   pricingEngineVersion: number;
-  lines: Line[];
+  lines: (Line & { itemLabel?: string; quantity?: number; unitCents?: number; kind?: "tax" | "discount" })[];
 };
 
 export type FormalQuotation = QuotationSnapshot & {

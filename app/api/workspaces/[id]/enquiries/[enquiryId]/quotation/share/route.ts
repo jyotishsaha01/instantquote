@@ -2,9 +2,9 @@ import { changeQuotationSharing, configureQuotationSharing, readQuotationSharing
 
 type Context = { params: Promise<{ id: string; enquiryId: string }> };
 
-export async function GET(_request: Request, { params }: Context) {
+export async function GET(request: Request, { params }: Context) {
   const { id, enquiryId } = await params;
-  return readQuotationSharing(id, enquiryId, "enquiry");
+  return readQuotationSharing(request, id, enquiryId, "enquiry");
 }
 
 export async function PATCH(request: Request, { params }: Context) {

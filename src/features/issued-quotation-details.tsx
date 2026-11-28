@@ -17,7 +17,7 @@ export function IssuedQuotationDetails({ quotation, logoSrc }: {
       </div>
       {logoSrc && <img src={logoSrc} alt="" width={56} height={56} className="shrink-0 rounded-lg object-contain" />}
     </div>
-    <p><strong>Quotation reference</strong> · {quotation.id}</p>
+    <p><strong>Quotation reference</strong> · {quotation.id} · Revision {quotation.revision}</p>
     <p><strong>Prepared for</strong> · {quotation.customerName}{quotation.customerEmail && ` · ${quotation.customerEmail}`}</p>
     <p><strong>Issued</strong> · <time dateTime={quotation.issuedAt}>{formatWorkspaceTimestamp(quotation.issuedAt, quotation)}</time></p>
     <p><strong>Valid through</strong> · <time dateTime={quotation.validUntil}>{validity}</time></p>

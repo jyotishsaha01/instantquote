@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import { requestedQuotationRevision } from "../domain/quotation-revision";
 import { validEmail } from "./auth";
 import { managedIssuedQuotation } from "./formal-quotations";
 import { quotationShareDigest, quotationShareStatus } from "./quotation-share";
@@ -10,11 +11,16 @@ import { failed, json, workspaceIdFormat } from "./workspaces";
 
 type QuotationSource = "quotation" | "enquiry";
 
-export async function readQuotationSharing(id: string, reference: string, source: QuotationSource) {
+export async function readQuotationSharing(request: Request, id: string, reference: string, source: QuotationSource) {
   try {
     const result = await managedIssuedQuotation(id, reference, source);
     if (result.status !== 200) return failed(result.status);
     const { access, issued: { quotation } } = result;
+    const expected = requestedQuotationRevision(new URL(request.url).searchParams.get("revision"));
+    if (expected === null) return failed(400);
+    if (expected !== undefined && quotation.revision !== expected) {
+      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
+    }
     return json(await quotationShareStatus(access.row.id, quotation));
   } catch {
     return failed(503);
@@ -27,6 +33,11 @@ export async function configureQuotationSharing(request: Request, id: string, re
     const result = await managedIssuedQuotation(id, reference, source);
     if (result.status !== 200) return failed(result.status);
     const { access, issued: { quotation } } = result;
+    const expected = requestedQuotationRevision(new URL(request.url).searchParams.get("revision"));
+    if (expected === null) return failed(400);
+    if (expected !== undefined && quotation.revision !== expected) {
+      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
+    }
     const input = await readJsonObject(request, 2048);
     const { generation, acceptanceEnabled, email, phone, whatsapp } = input ?? {};
     const invalid = () => json({ error: "Enter a valid email and international phone numbers for the enabled contact options." }, 400);
@@ -65,6 +76,11 @@ export async function changeQuotationSharing(request: Request, id: string, refer
     const result = await managedIssuedQuotation(id, reference, source);
     if (result.status !== 200) return failed(result.status);
     const { access, issued: { quotation } } = result;
+    const expected = requestedQuotationRevision(new URL(request.url).searchParams.get("revision"));
+    if (expected === null) return failed(400);
+    if (expected !== undefined && quotation.revision !== expected) {
+      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
+    }
     const input = await readJsonObject(request, 256);
     const action = input?.action;
     const generation = input?.generation;

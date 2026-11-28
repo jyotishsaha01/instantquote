@@ -8,13 +8,18 @@ import { money } from "../domain/quote";
 import type { WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { IssuedQuotationDetails } from "./issued-quotation-details";
 import { QuotationOutcomeEditor } from "./quotation-outcome";
+import { QuotationRevisions } from "./quotation-revisions";
 import { QuotationSharing } from "./quotation-sharing";
 import { saveQuotationPdf } from "./quotation-file";
 
 type QuotationState = { quotation: FormalQuotation | null; usage: QuotationUsage };
 const dateLabel = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
-export function IssuedQuotation({ quotation, url, workspaceId }: { quotation: FormalQuotation; url: string; workspaceId: string }) {
+export function IssuedQuotation({ quotation: initial, workspaceId }: { quotation: FormalQuotation; workspaceId: string }) {
+  const [quotation, setQuotation] = useState(initial);
+  const url = `/api/workspaces/${workspaceId}/quotations/${quotation.id}`;
+  const revision = `revision=${quotation.revision}`;
+  const [revised, setRevised] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
 
@@ -22,7 +27,7 @@ export function IssuedQuotation({ quotation, url, workspaceId }: { quotation: Fo
     setDownloading(true);
     setDownloadError("");
     try {
-      const response = await fetch(url + "/pdf", { cache: "no-store" });
+      const response = await fetch(url + "/pdf?" + revision, { cache: "no-store" });
       await saveQuotationPdf(response, `quotation-${quotation.id}-r${quotation.revision}.pdf`);
     } catch (problem) {
       setDownloadError(problem instanceof Error ? problem.message : "The PDF could not be downloaded. Try again.");
@@ -32,12 +37,15 @@ export function IssuedQuotation({ quotation, url, workspaceId }: { quotation: Fo
   }
 
   return <section className="enquiry-inbox-details" aria-label="Issued quotation">
-    <IssuedQuotationDetails quotation={quotation} logoSrc={quotation.hasLogo ? url + "?asset=logo" : undefined} />
+    <IssuedQuotationDetails quotation={quotation} logoSrc={quotation.hasLogo ? url + "?asset=logo&" + revision : undefined} />
     <div className="inline-actions"><button type="button" className="button button-primary" disabled={downloading}
       onClick={() => void download()}><Download size={15} /> {downloading ? "Preparing PDF…" : "Download PDF"}</button></div>
     {downloadError && <p className="notice error-notice" role="alert">{downloadError}</p>}
-    <QuotationSharing url={url + "/share"} quotation={quotation} />
-    <QuotationOutcomeEditor workspaceId={workspaceId} quotation={quotation} />
+    {revised && <p role="status">Revision {quotation.revision} issued. A new customer link can now be created.</p>}
+    <QuotationSharing key={quotation.revision} url={url + "/share?" + revision} quotation={quotation} />
+    <QuotationOutcomeEditor key={quotation.revision} workspaceId={workspaceId} quotation={quotation} />
+    <QuotationRevisions key={quotation.revision} url={url} quotation={quotation}
+      onIssued={(latest) => { setQuotation(latest); setRevised(true); }} />
   </section>;
 }
 
@@ -99,7 +107,7 @@ export function EnquiryQuotation({ workspaceId, enquiry }: { workspaceId: string
     {open && <>
       {error && <p className="notice error-notice" role="alert">{error}</p>}
       {busy && !state && <p role="status">Loading quotation…</p>}
-      {state?.quotation ? <IssuedQuotation quotation={state.quotation} url={url} workspaceId={workspaceId} /> :
+      {state?.quotation ? <IssuedQuotation key={state.quotation.revision} quotation={state.quotation} workspaceId={workspaceId} /> :
         usage && <form className="space-y-3" onSubmit={issue}>
           <p>Review the saved estimate for {enquiry.name}. Issuing fixes the price and terms for this quotation.</p>
           <p><strong>{money(enquiry.totalCents, enquiry.currency)} {enquiry.currency}</strong></p>

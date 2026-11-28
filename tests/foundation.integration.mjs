@@ -1591,11 +1591,58 @@ test("published quote enquiries", async (t) => {
     await assertUnavailable(active.token);
     const latest = await (await linkAction("create", active.generation)).json();
     assert.equal((await openQuotation(latest.token)).status, 200);
-    localSql(`insert into public.workspace_quotation_versions
-      (workspace_id,id,revision,enquiry_id,issued_by,issued_at,valid_until,terms,total_cents,currency,snapshot)
-      select workspace_id,id,2,enquiry_id,issued_by,issued_at,valid_until,terms,total_cents,currency,snapshot
-      from public.workspace_quotation_versions where workspace_id = '${owner.id}' and id = '${issuedQuotation.id}' and revision = 1;`);
+    const quotePath = `${owner.base}/quotations/${issuedQuotation.id}`;
+    const revisions = quotePath + "/revisions";
+    const change = { revision: 1, terms: "Revised terms only", validUntil: quotationInput.validUntil,
+      requestId: randomUUID(), pricing: null };
+    assert.equal((await guest.request(revisions)).status, 401);
+    assert.equal((await other.actor.tab.request(revisions)).status, 404);
+    assert.equal((await other.actor.tab.request(other.base + "/quotations/" + issuedQuotation.id + "/revisions")).status, 404);
+    assert.equal((await teammate.tab.save(revisions, "POST", change)).status, 403);
+    assert.equal((await owner.actor.tab.request(revisions, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.actor.tab.save(revisions, "POST", { ...change, validUntil: "2026-02-30" })).status, 422);
+    assert.equal((await owner.actor.tab.save(revisions, "POST", { ...change, terms: issuedQuotation.terms })).status, 422);
+    assert.ok((await owner.actor.client.rpc("revise_workspace_quotation", {
+      p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_quotation_id: issuedQuotation.id,
+      p_revision: 1, p_request_id: change.requestId, p_changes: change,
+    })).error);
+    const responses = await Promise.all([change, change, { ...change, requestId: randomUUID(), terms: "Different terms" }]
+      .map((input) => owner.actor.tab.save(revisions, "POST", input)));
+    const winner = responses.find((response) => response.status === 201);
+    assert.ok(winner);
+    const revised = (await winner.json()).quotation;
+    if (revised.terms === change.terms) {
+      assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 201, 409]);
+      assert.deepEqual((await responses.find((response) => response.status === 200).json()).quotation, revised);
+    } else {
+      assert.deepEqual(responses.map(({ status }) => status).sort(), [201, 409, 409]);
+    }
+    assert.equal(revised.revision, 2);
+    assert.equal(revised.id, issuedQuotation.id);
+    assert.equal(revised.totalCents, 17500);
+    assert.equal(revised.sourceVersion, 1);
+    assert.deepEqual(revised.lines, issuedQuotation.lines);
+    assert.equal((await owner.actor.tab.save(revisions, "POST", { ...change, terms: "Changed retry" })).status, 409);
     await assertUnavailable(latest.token);
+    const history = await (await owner.actor.tab.request(revisions)).json();
+    assert.deepEqual(history.revisions.map(({ revision, acceptedAt }) => [revision, acceptedAt]), [[2, null], [1, acceptedAt]]);
+    assert.deepEqual((await (await owner.actor.tab.request(quotePath + "?revision=1")).json()).quotation, issuedQuotation);
+    assert.equal((await other.actor.tab.request(quotePath + "/pdf?revision=1")).status, 404);
+    const reviewer = await actor("revision-reviewer");
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${owner.id}','${reviewer.userId}','admin');`);
+    const historicPdf = await reviewer.tab.request(quotePath + "/pdf?revision=1");
+    assert.equal(historicPdf.status, 200);
+    assert.match(historicPdf.headers.get("content-disposition"), /-r1[.]pdf/);
+    assert.equal((await owner.actor.tab.save(quotePath + "/share?revision=1", "POST",
+      { action: "create", generation: null })).status, 409);
+    const updatedShare = await owner.actor.tab.save(quotePath + "/share?revision=2", "POST",
+      { action: "create", generation: null });
+    assert.equal(updatedShare.status, 200);
+    const customer = await (await openQuotation((await updatedShare.json()).token)).json();
+    assert.equal(customer.quotation.revision, 2);
+    assert.equal(customer.acceptedAt, null);
+    assert.equal((await (await owner.actor.tab.request(quotationPath(owner, receipt.reference))).json()).usage.used, 5);
   });
 
   await t.test("TC-M20-R01-08 keeps link administration and digests within the service boundary", async () => {
@@ -1772,6 +1819,16 @@ test("published quote enquiries", async (t) => {
     const after = await (await business.actor.tab.request(list)).json();
     assert.equal(after.usage.used, 1);
     assert.equal(after.quotations[0].issuedAt, quote.issuedAt);
+
+    const pricedRevision = await business.actor.tab.save(path + "/revisions", "POST", {
+      revision: 1, requestId: randomUUID(), validUntil: quote.validUntil, terms: quote.terms,
+      pricing: { items: [{ label: "Revised service", quantity: 2, unitCents: 9703 }], discountCents: 32, taxCents: 18 },
+    });
+    assert.equal(pricedRevision.status, 201);
+    assert.equal((await pricedRevision.json()).quotation.totalCents, 19392);
+    assert.equal((await (await business.actor.tab.request(list)).json()).usage.used, 1);
+    assert.equal((await (await business.actor.tab.request(path + "?revision=1")).json()).quotation.totalCents, 5255);
+    assert.equal((await guest.save("/api/public-quotations/access", "POST", { token, action: "view" })).status, 404);
 
     const capped = owner.base + "/quotations/" + randomUUID();
     assert.equal((await owner.actor.tab.save(capped, "PUT", { draft, version: 0 })).status, 201);

@@ -19,25 +19,27 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 - Customer quotation options under the approved refinement (5.7–5.8). Customer view, PDF, optional acceptance and enabled WhatsApp, email and telephone links verified.
 - P4-03 (`M14-R01`, `F20`). Saved enquiry filters, notes, versioned status and recent status history verified.
+- Phase 5.9 (`M13-R01`, `QP07–QP09`). Workspace managers can issue a revised price, validity date or terms. Prior versions, PDFs and acceptance receipts stay available privately. Superseded customer links stop working.
 
 ## Current task
 
-Phase 5.9. Add business-managed quotation revisions and private access to historical documents.
+Phase 5.15. Report conversion from recorded quotations and enquiry outcomes.
 
 ## Next tasks
 
-1. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
-2. Phase 5.3. Reuse saved services when preparing manual quotations.
-3. Phase 5.6. Issue eligible exact quotations automatically when enabled.
-4. Phase 5.10. Add quotation email templates.
-5. Phase 5.11. Schedule configurable quotation follow-ups.
+1. Phase 5.3. Reuse saved services when preparing manual quotations.
+2. Phase 5.6. Issue eligible exact quotations automatically when enabled.
+3. Phase 5.10. Add quotation email templates.
+4. Phase 5.11. Schedule configurable quotation follow-ups.
+5. Phase 5.12. Complete quotation email retry and suppression.
 
 ## Blockers and latest checks
 
-- Local workspace issuance uses the Free allowance. Enquiry repricing, revisions, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
+- Local workspace issuance uses the Free allowance. Initial enquiry repricing, paid entitlements and production provider approvals remain open. Run `npm run notifications:worker` alongside the local app for Mailpit delivery.
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
 - Migration `20261128233000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 48 scenarios, including `TC-M13-R03-03` for optional acceptance, validated contact settings, concurrent retries and preserved records. Type checking, build and local Supabase security advisors passed.
 - Chrome at 320px verified enabling and disabling contact links, customer acceptance, the business receipt, PDF access and invalidation after revocation.
 - Migration `20261128234000` passed local security checks. Twelve unit tests and 22 scoped enquiry integration scenarios passed, including `TC-M14-R01-01`. Type checking, build and mobile Chrome search and follow-up persistence passed.
 - Migration `20261128234500`, the outcome unit test, 23 scoped integration scenarios including `TC-M13-OUTCOME-01`, type checking, build, local security advisors and the mobile Chrome outcome check passed.
 - Migration `20261128235000`, 14 unit tests, 24 scoped integration scenarios including `TC-M13-R01-02`, type checking, local security advisors and the manual quotation flow on mobile Chrome passed. The Next.js production build passed with `--webpack` after the sandbox blocked Turbopack's internal port.
+- Migration `20261128235500`, 16 unit tests, 24 scoped integration scenarios, type checking, the Webpack build and local security advisors passed. The mobile Chrome flow verified revised pricing, old link supersession and historical PDF downloads at 320px.

@@ -20,11 +20,12 @@ export function quotationDocument(row: QuotationVersionRow) {
   return { quotation, logoPath };
 }
 
-async function issuedQuotation(client: Client, workspaceId: string, column: "id" | "enquiry_id", value: string) {
-  const { data, error } = await client.from("workspace_quotation_versions")
+async function issuedQuotation(client: Client, workspaceId: string, column: "id" | "enquiry_id", value: string, revision?: number) {
+  const query = client.from("workspace_quotation_versions")
     .select("id,revision,issued_at,valid_until,terms,total_cents,currency,snapshot")
-    .eq("workspace_id", workspaceId).eq(column, value)
-    .order("revision", { ascending: false }).limit(1).maybeSingle();
+    .eq("workspace_id", workspaceId).eq(column, value);
+  if (revision) query.eq("revision", revision);
+  const { data, error } = await query.order("revision", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   return data ? quotationDocument(data) : null;
 }
@@ -33,15 +34,15 @@ export function issuedEnquiryQuotation(client: Client, workspaceId: string, enqu
   return issuedQuotation(client, workspaceId, "enquiry_id", enquiryId);
 }
 
-export function issuedWorkspaceQuotation(client: Client, workspaceId: string, quotationId: string) {
-  return issuedQuotation(client, workspaceId, "id", quotationId);
+export function issuedWorkspaceQuotation(client: Client, workspaceId: string, quotationId: string, revision?: number) {
+  return issuedQuotation(client, workspaceId, "id", quotationId, revision);
 }
 
-export async function managedIssuedQuotation(id: string, reference: string, source: "quotation" | "enquiry") {
+export async function managedIssuedQuotation(id: string, reference: string, source: "quotation" | "enquiry", revision?: number) {
   const access = await workspaceAccess(id, "editProfile");
   if (access.status !== 200) return { status: access.status } as const;
   if (!workspaceIdFormat.test(reference)) return { status: 404 } as const;
-  const issued = await issuedQuotation(access.supabase, id, source === "enquiry" ? "enquiry_id" : "id", reference);
+  const issued = await issuedQuotation(access.supabase, id, source === "enquiry" ? "enquiry_id" : "id", reference, revision);
   return issued ? { status: 200, access, issued } as const : { status: 404 } as const;
 }
 
