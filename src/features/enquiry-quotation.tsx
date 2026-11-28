@@ -7,13 +7,14 @@ import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation
 import { money } from "../domain/quote";
 import type { WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { IssuedQuotationDetails } from "./issued-quotation-details";
+import { QuotationOutcomeEditor } from "./quotation-outcome";
 import { QuotationSharing } from "./quotation-sharing";
 import { saveQuotationPdf } from "./quotation-file";
 
 type QuotationState = { quotation: FormalQuotation | null; usage: QuotationUsage };
 const dateLabel = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
-function IssuedQuotation({ quotation, url }: { quotation: FormalQuotation; url: string }) {
+export function IssuedQuotation({ quotation, url, workspaceId }: { quotation: FormalQuotation; url: string; workspaceId: string }) {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
 
@@ -36,6 +37,7 @@ function IssuedQuotation({ quotation, url }: { quotation: FormalQuotation; url: 
       onClick={() => void download()}><Download size={15} /> {downloading ? "Preparing PDF…" : "Download PDF"}</button></div>
     {downloadError && <p className="notice error-notice" role="alert">{downloadError}</p>}
     <QuotationSharing url={url + "/share"} quotation={quotation} />
+    <QuotationOutcomeEditor workspaceId={workspaceId} quotation={quotation} />
   </section>;
 }
 
@@ -97,7 +99,7 @@ export function EnquiryQuotation({ workspaceId, enquiry }: { workspaceId: string
     {open && <>
       {error && <p className="notice error-notice" role="alert">{error}</p>}
       {busy && !state && <p role="status">Loading quotation…</p>}
-      {state?.quotation ? <IssuedQuotation quotation={state.quotation} url={url} /> :
+      {state?.quotation ? <IssuedQuotation quotation={state.quotation} url={url} workspaceId={workspaceId} /> :
         usage && <form className="space-y-3" onSubmit={issue}>
           <p>Review the saved estimate for {enquiry.name}. Issuing fixes the price and terms for this quotation.</p>
           <p><strong>{money(enquiry.totalCents, enquiry.currency)} {enquiry.currency}</strong></p>

@@ -1662,4 +1662,34 @@ test("published quote enquiries", async (t) => {
     })).error);
   });
 
+  await t.test("TC-M13-OUTCOME-01 records scoped declined and lost outcomes without rewriting quotations or customer acceptance", async () => {
+    const path = `${owner.base}/quotations/${issuedQuotation.id}/outcome`;
+    assert.equal((await guest.request(path)).status, 401);
+    assert.equal((await other.actor.tab.request(path)).status, 404);
+    assert.equal((await teammate.tab.save(path, "PATCH", { status: "lost", version: 0, revision: 2 })).status, 403);
+    assert.deepEqual(await (await owner.actor.tab.request(path)).json(), { status: "open", version: 0, history: [] });
+    assert.equal((await owner.actor.tab.save(path, "PATCH", { status: "declined", version: 0, revision: 1 })).status, 409);
+    const draft = { status: "declined", version: 0, revision: 2 };
+    const duplicate = await Promise.all([0, 1].map(() => owner.actor.tab.save(path, "PATCH", draft)));
+    assert.deepEqual(duplicate.map(({ status }) => status).sort(), [200, 409]);
+    const update = await owner.actor.tab.save(path, "PATCH", { status: "lost", version: 1, revision: 2 });
+    assert.equal(update.status, 200);
+    const outcome = await update.json();
+    assert.equal(outcome.status, "lost");
+    assert.deepEqual(outcome.history.map(({ previousStatus, status, revision, recordedByYou }) =>
+      [previousStatus, status, revision, recordedByYou]), [
+      ["declined", "lost", 2, true], ["open", "declined", 2, true],
+    ]);
+    assert.ok(outcome.history.every(({ recordedAt }) => Date.parse(recordedAt) > 0));
+    const stored = await (await owner.actor.tab.request(quotationPath(owner, receipt.reference))).json();
+    assert.equal(stored.quotation.revision, 2);
+    assert.equal(stored.quotation.totalCents, issuedQuotation.totalCents);
+    const acceptance = await fixtures.from("workspace_quotation_acceptances").select("accepted_at")
+      .eq("workspace_id", owner.id).eq("quotation_id", issuedQuotation.id).eq("revision", 1).single();
+    assert.equal(acceptance.data.accepted_at, acceptedAt);
+    assert.ok((await owner.actor.client.from("workspace_quotation_outcome_events").select("status")).error);
+    assert.ok((await fixtures.from("workspace_quotation_outcome_events").update({ status: "open" })
+      .eq("workspace_id", owner.id)).error);
+  });
+
 });
