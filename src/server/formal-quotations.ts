@@ -6,18 +6,27 @@ import { logoBucket, maxLogoBytes, workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
+export type QuotationVersionRow = {
+  id: string; revision: number; issued_at: string; valid_until: string; terms: string; total_cents: number;
+  currency: FormalQuotation["currency"]; snapshot: QuotationSnapshot & { logoPath: string | null };
+};
+
+export function quotationDocument(row: QuotationVersionRow) {
+  const { logoPath, ...snapshot } = row.snapshot;
+  const quotation: FormalQuotation = {
+    ...snapshot, id: row.id, revision: row.revision, issuedAt: row.issued_at, validUntil: row.valid_until,
+    terms: row.terms, totalCents: row.total_cents, currency: row.currency, hasLogo: Boolean(logoPath),
+  };
+  return { quotation, logoPath };
+}
+
 export async function issuedEnquiryQuotation(client: Client, workspaceId: string, enquiryId: string) {
   const { data, error } = await client.from("workspace_quotation_versions")
     .select("id,revision,issued_at,valid_until,terms,total_cents,currency,snapshot")
-    .eq("workspace_id", workspaceId).eq("enquiry_id", enquiryId).eq("revision", 1).maybeSingle();
+    .eq("workspace_id", workspaceId).eq("enquiry_id", enquiryId)
+    .order("revision", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
-  if (!data) return null;
-  const { logoPath, ...snapshot } = data.snapshot as QuotationSnapshot & { logoPath: string | null };
-  const quotation: FormalQuotation = {
-    ...snapshot, id: data.id, revision: data.revision, issuedAt: data.issued_at, validUntil: data.valid_until,
-    terms: data.terms, totalCents: data.total_cents, currency: data.currency, hasLogo: Boolean(logoPath),
-  };
-  return { quotation, logoPath };
+  return data ? quotationDocument(data) : null;
 }
 
 export async function quotationUsage(client: Client, workspaceId: string): Promise<QuotationUsage> {

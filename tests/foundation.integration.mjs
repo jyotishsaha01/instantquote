@@ -1470,4 +1470,103 @@ test("published quote enquiries", async (t) => {
   });
 
 
+  const sharePath = quotationPath(owner, receipt.reference) + "/share";
+  const customerPath = "/api/public-quotations/access";
+  const linkAction = (action, generation) => owner.actor.tab.save(sharePath, "POST", { action, generation });
+  const openQuotation = (token, action = "view") => guest.save(customerPath, "POST", { token, action });
+  let share;
+
+  await t.test("TC-M13-R03-01 stores a digest and returns only the immutable customer view", async () => {
+    const shell = await guest.request("/quotation");
+    assert.equal(shell.status, 200);
+    assert.equal(shell.headers.get("referrer-policy"), "no-referrer");
+    assert.match(shell.headers.get("x-robots-tag"), /noindex/);
+    assert.equal(shell.headers.get("x-frame-options"), "DENY");
+    assert.equal((await guest.request(customerPath)).status, 405);
+    assert.deepEqual(await (await owner.actor.tab.request(sharePath)).json(), { generation: null, expiresAt: null });
+    const competing = await Promise.all([linkAction("create", null), linkAction("create", null)]);
+    assert.deepEqual(competing.map(({ status }) => status).sort(), [200, 409]);
+    share = await competing.find(({ status }) => status === 200).json();
+    assert.match(share.token, /^[A-Za-z0-9_-]{43}$/);
+    assert.ok(Date.parse(share.expiresAt) <= Date.now() + 30 * 86400_000);
+    const stored = await fixtures.from("workspace_quotation_share_links").select("token_digest")
+      .eq("workspace_id", owner.id).eq("quotation_id", issuedQuotation.id).single();
+    assert.equal(stored.error, null);
+    assert.equal(stored.data.token_digest, createHash("sha256").update(share.token).digest("hex"));
+    assert.deepEqual(await (await owner.actor.tab.request(sharePath)).json(), {
+      generation: share.generation, expiresAt: share.expiresAt,
+    });
+    const viewed = await openQuotation(share.token);
+    assert.equal(viewed.status, 200);
+    assert.equal(viewed.headers.get("cache-control"), "private, no-store");
+    assert.equal(viewed.headers.get("referrer-policy"), "no-referrer");
+    const { quotation, expiresAt } = await viewed.json();
+    assert.equal(expiresAt, share.expiresAt);
+    for (const key of ["id", "revision", "totalCents", "lines", "businessName", "terms"]) {
+      assert.deepEqual(quotation[key], issuedQuotation[key]);
+    }
+    assert.ok(!("customerEmail" in quotation) && !("workspace_id" in quotation) && !("formId" in quotation));
+    const pdf = await openQuotation(share.token, "pdf");
+    assert.equal(pdf.status, 200);
+    assert.equal(pdf.headers.get("content-type"), "application/pdf");
+    assert.equal(pdf.headers.get("cache-control"), "private, no-store");
+    assert.equal((await openQuotation(share.token, "logo")).status, 404);
+    assert.equal((await openQuotation("A".repeat(43))).status, 404);
+    assert.equal((await guest.request(customerPath, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+  });
+
+  await t.test("TC-M13-R03-02 rotation, revocation, expiry and supersession block reads and downloads", async () => {
+    const rotated = await linkAction("create", share.generation);
+    assert.equal(rotated.status, 200);
+    const replacement = await rotated.json();
+    assert.notEqual(replacement.token, share.token);
+    const assertUnavailable = async (token) => {
+      for (const action of ["view", "logo", "pdf"]) assert.equal((await openQuotation(token, action)).status, 404);
+    };
+    await assertUnavailable(share.token);
+    assert.equal((await openQuotation(replacement.token)).status, 200);
+    assert.equal((await linkAction("revoke", share.generation)).status, 409);
+    const revocation = await linkAction("revoke", replacement.generation);
+    assert.equal(revocation.status, 200);
+    const revoked = await revocation.json();
+    assert.equal(revoked.expiresAt, null);
+    await assertUnavailable(replacement.token);
+    const active = await (await linkAction("create", revoked.generation)).json();
+    localSql(`update public.workspace_quotation_share_links set expires_at = statement_timestamp() - interval '1 second'
+      where workspace_id = '${owner.id}' and quotation_id = '${issuedQuotation.id}';`);
+    await assertUnavailable(active.token);
+    const latest = await (await linkAction("create", active.generation)).json();
+    assert.equal((await openQuotation(latest.token)).status, 200);
+    localSql(`insert into public.workspace_quotation_versions
+      (workspace_id,id,revision,enquiry_id,issued_by,issued_at,valid_until,terms,total_cents,currency,snapshot)
+      select workspace_id,id,2,enquiry_id,issued_by,issued_at,valid_until,terms,total_cents,currency,snapshot
+      from public.workspace_quotation_versions where workspace_id = '${owner.id}' and id = '${issuedQuotation.id}' and revision = 1;`);
+    await assertUnavailable(latest.token);
+  });
+
+  await t.test("TC-M20-R01-08 keeps link administration and digests within the service boundary", async () => {
+    assert.equal((await guest.request(sharePath)).status, 401);
+    assert.equal((await other.actor.tab.request(sharePath)).status, 404);
+    assert.equal((await teammate.tab.request(sharePath)).status, 403);
+    assert.equal((await other.actor.tab.save(sharePath, "POST", { action: "create", generation: null })).status, 404);
+    assert.equal((await owner.actor.tab.request(sharePath, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    for (const client of [anonymousClient(), owner.actor.client, other.actor.client]) {
+      assert.ok((await client.from("workspace_quotation_share_links").select("token_digest")).error);
+      assert.ok((await client.rpc("read_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex") })).error);
+    }
+  });
+
+  await t.test("TC-M13-R04-01 sharing ends at midnight after the workspace validity date", async () => {
+    const { enquiries } = await readInbox(other.actor, other.base + "/enquiries");
+    const record = enquiries.find((item) => item.reference !== enquiries[0].reference);
+    assert.ok(record);
+    const path = quotationPath(other, record.reference);
+    const validUntil = localSql("select (statement_timestamp() at time zone 'America/New_York')::date;");
+    const expiry = localSql("select floor(extract(epoch from ((statement_timestamp() at time zone 'America/New_York')::date + 1)::timestamp at time zone 'America/New_York'))::bigint;");
+    assert.equal((await other.actor.tab.save(path, "POST", { validUntil, terms: "" })).status, 201);
+    const shared = await other.actor.tab.save(path + "/share", "POST", { action: "create", generation: null });
+    assert.equal(shared.status, 200);
+    assert.equal(Date.parse((await shared.json()).expiresAt), Number(expiry) * 1000);
+  });
+
 });

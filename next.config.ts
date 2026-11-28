@@ -6,6 +6,16 @@ const config: NextConfig = {
   serverExternalPackages: ["pdfkit", "fontkit"],
   outputFileTracingIncludes: {
     "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf"],
+    "/api/public-quotations/access": ["./src/server/assets/geist-regular.ttf"],
+  },
+  async headers() {
+    const privateQuotationHeaders = [
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; connect-src 'self'; img-src 'self' blob: data:" },
+    ];
+    return ["/quotation", "/api/public-quotations/access"].map((source) => ({ source, headers: privateQuotationHeaders }));
   },
 };
 
