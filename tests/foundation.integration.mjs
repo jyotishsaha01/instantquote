@@ -1418,4 +1418,56 @@ test("published quote enquiries", async (t) => {
     }
   });
 
+  await t.test("TC-M13-R02-01 downloads the issued PDF at the Free limit without changing the saved quotation", async () => {
+    const path = quotationPath(owner, receipt.reference);
+    const first = await owner.actor.tab.request(path + "/pdf");
+    assert.equal(first.status, 200);
+    assert.equal(first.headers.get("content-type"), "application/pdf");
+    assert.equal(first.headers.get("content-disposition"), `attachment; filename="quotation-${issuedQuotation.id}-r1.pdf"`);
+    assert.equal(first.headers.get("cache-control"), "private, no-store");
+    assert.equal(first.headers.get("x-content-type-options"), "nosniff");
+    const pdf = Buffer.from(await first.arrayBuffer());
+    assert.match(pdf.toString("ascii", 0, 8), /^%PDF-/);
+    assert.match(pdf.toString("ascii", -32), /%%EOF/);
+
+    assert.equal((await owner.actor.tab.save(owner.base, "PATCH", {
+      ...businessA, name: "Fictional changed branding", contactEmail: owner.actor.email, locale: "en-US", timeZone: "UTC",
+    })).status, 200);
+    const second = await owner.actor.tab.request(path + "/pdf?logoUrl=https%3A%2F%2Fexample.com%2Flogo");
+    assert.equal(second.status, 200);
+    assert.deepEqual(Buffer.from(await second.arrayBuffer()), pdf);
+    const { usage, quotation } = await (await owner.actor.tab.request(path)).json();
+    assert.equal(usage.used, 5);
+    assert.deepEqual(quotation, issuedQuotation);
+  });
+
+  await t.test("TC-M13-R02-02 authorizes PDF downloads and bounds repeated local rendering", async () => {
+    const path = quotationPath(owner, receipt.reference) + "/pdf";
+    assert.equal((await guest.request(path)).status, 401);
+    assert.equal((await other.actor.tab.request(path)).status, 404);
+    assert.equal((await other.actor.tab.request(quotationPath(other, receipt.reference) + "/pdf")).status, 404);
+    assert.equal((await teammate.tab.request(path)).status, 403);
+    const { enquiries } = await readInbox(other.actor, other.base + "/enquiries");
+    assert.ok(enquiries.length);
+    const otherQuotation = quotationPath(other, enquiries[0].reference);
+    assert.equal((await other.actor.tab.request(otherQuotation + "/pdf")).status, 404);
+    assert.equal((await other.actor.tab.save(otherQuotation, "POST", { ...quotationInput, terms: "नमस्ते" })).status, 201);
+    const unsupported = await other.actor.tab.request(otherQuotation + "/pdf");
+    assert.equal(unsupported.status, 422);
+    assert.match((await unsupported.json()).error, /cannot display some characters/);
+
+    for (let attempt = 0; attempt < 26; attempt++) {
+      const response = await owner.actor.tab.request(path);
+      if (response.status === 429) {
+        assert.match(response.headers.get("retry-after"), /^\d+$/);
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+        return;
+      }
+      assert.equal(response.status, 200);
+      await response.arrayBuffer();
+    }
+    assert.fail("Repeated downloads should trigger the PDF render limit.");
+  });
+
+
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Download } from "lucide-react";
 import type { FormEvent } from "react";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
 import { money } from "../domain/quote";
@@ -11,6 +12,34 @@ type QuotationState = { quotation: FormalQuotation | null; usage: QuotationUsage
 const dateLabel = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
 function IssuedQuotation({ quotation, url }: { quotation: FormalQuotation; url: string }) {
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState("");
+
+  async function download() {
+    setDownloading(true);
+    setDownloadError("");
+    try {
+      const response = await fetch(url + "/pdf", { cache: "no-store" });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.error ?? "The PDF could not be downloaded. Try again.");
+      }
+      if (response.headers.get("content-type") !== "application/pdf") throw new Error("Sign in again to download this PDF.");
+      const href = URL.createObjectURL(await response.blob());
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.download = `quotation-${quotation.id}-r${quotation.revision}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch (problem) {
+      setDownloadError(problem instanceof Error ? problem.message : "The PDF could not be downloaded. Try again.");
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return <section className="enquiry-inbox-details" aria-label="Issued quotation">
     {quotation.hasLogo && <img src={url + "?asset=logo"} alt="" width={56} height={56} className="rounded-lg object-contain" />}
     <div style={{ borderInlineStart: "3px solid " + quotation.brandColor, paddingInlineStart: 10 }}>
@@ -26,6 +55,9 @@ function IssuedQuotation({ quotation, url }: { quotation: FormalQuotation; url: 
       <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, quotation.currency)}</dd></div>)}</dl>
     <p><strong>Total · {money(quotation.totalCents, quotation.currency)} {quotation.currency}</strong></p>
     {quotation.terms && <p className="whitespace-pre-wrap"><strong>Terms</strong><br />{quotation.terms}</p>}
+    <div className="inline-actions"><button type="button" className="button button-primary" disabled={downloading}
+      onClick={() => void download()}><Download size={15} /> {downloading ? "Preparing PDF…" : "Download PDF"}</button></div>
+    {downloadError && <p className="notice error-notice" role="alert">{downloadError}</p>}
   </section>;
 }
 

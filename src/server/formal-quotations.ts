@@ -1,7 +1,8 @@
 import "server-only";
 
 import type { FormalQuotation, QuotationSnapshot, QuotationUsage } from "../domain/formal-quotation";
-import type { serverSupabase } from "./supabase";
+import { privilegedSupabase, type serverSupabase } from "./supabase";
+import { logoBucket, maxLogoBytes, workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
@@ -24,4 +25,12 @@ export async function quotationUsage(client: Client, workspaceId: string): Promi
   if (error || !data) throw error ?? new Error("Quotation usage is unavailable.");
   const row = data as { used: number; allowance: number; resets_at: string };
   return { used: row.used, allowance: row.allowance, resetsAt: row.resets_at };
+}
+
+export async function downloadQuotationLogo(workspaceId: string, path: string) {
+  const [owner, filename, ...extra] = path.split("/");
+  if (owner !== workspaceId || extra.length || !filename?.endsWith(".webp")
+    || !workspaceIdFormat.test(filename.slice(0, -5))) return null;
+  const { data } = await privilegedSupabase().storage.from(logoBucket).download(path);
+  return data && data.size <= maxLogoBytes ? data : null;
 }

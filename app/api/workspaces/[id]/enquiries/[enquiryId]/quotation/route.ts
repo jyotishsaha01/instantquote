@@ -1,8 +1,8 @@
 import { quotationTerms } from "../../../../../../../src/domain/formal-quotation";
-import { issuedEnquiryQuotation, quotationUsage } from "../../../../../../../src/server/formal-quotations";
+import { downloadQuotationLogo, issuedEnquiryQuotation, quotationUsage } from "../../../../../../../src/server/formal-quotations";
 import { readJsonObject } from "../../../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../../../src/server/supabase";
-import { failed, json, logoBucket, workspaceAccess, workspaceIdFormat } from "../../../../../../../src/server/workspaces";
+import { failed, json, workspaceAccess, workspaceIdFormat } from "../../../../../../../src/server/workspaces";
 
 type Context = { params: Promise<{ id: string; enquiryId: string }> };
 
@@ -14,8 +14,8 @@ export async function GET(request: Request, { params }: Context) {
     if (!workspaceIdFormat.test(enquiryId)) return failed(404);
     const issued = await issuedEnquiryQuotation(access.supabase, id, enquiryId);
     if (new URL(request.url).searchParams.get("asset") === "logo") {
-      if (!issued?.logoPath?.startsWith(id + "/")) return failed(404);
-      const { data } = await privilegedSupabase().storage.from(logoBucket).download(issued.logoPath);
+      if (!issued?.logoPath) return failed(404);
+      const data = await downloadQuotationLogo(access.row.id, issued.logoPath);
       return data ? new Response(data, { headers: {
         "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
       } }) : failed(404);
