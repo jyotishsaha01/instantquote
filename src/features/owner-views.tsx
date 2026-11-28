@@ -14,6 +14,7 @@ import { fromTemplate, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { createDemoStore, quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
 import { BusinessForm } from "./business-form";
+import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
 import { writeDraft } from "./quote-draft-editor";
 import type { Lead, Status } from "./workspace";
 
@@ -88,15 +89,17 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
   </table></div>;
 }
 
-export function Overview({ liveCount = 0 }: { liveCount?: number }) {
+export function Overview({ liveCount = 0, enquiryCount }: { liveCount?: number; enquiryCount?: number }) {
   const { draft, activeSlug, leads } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
   const industry = templates.find((item) => item.id === draft.industry);
   const metrics = [
     { label: "Published quote pages", value: liveCount || (activeSlug ? 1 : 0), icon: Globe,
       caption: liveCount ? "Public quotation links" : activeSlug ? "Available in this browser" : "Publish from the quote builder" },
-    { label: "Enquiries", value: leads.length, icon: UsersRound, caption: "Includes sample enquiries" },
-    { label: "New enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "Ready for follow-up" },
+    { label: "Sample enquiries", value: leads.length, icon: UsersRound, caption: "For the local demonstration" },
+    enquiryCount === undefined
+      ? { label: "New sample enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "For the local demonstration" }
+      : { label: "Customer enquiries", value: enquiryCount, icon: Inbox, caption: "Received from published quotations" },
   ];
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / OVERVIEW</p><h1>Business overview</h1><p>{profile ? `Manage ${profile.name} and try the sample quote workflow.` : "Everything you need to set up quotes and keep track of enquiries."}</p></div><Link href={`${root}/onboarding`} className="button button-primary"><Plus size={17} /> Start guided setup</Link></div>
@@ -106,13 +109,14 @@ export function Overview({ liveCount = 0 }: { liveCount?: number }) {
     <section className="draft-banner"><span className="draft-icon"><TemplateIcon id={draft.industry} size={26} /></span><div>
       <span>{industry?.name ?? "Quote template"}</span><h2>{draft.title || "Untitled quote"}</h2><p>Customize your draft and test your prices before sharing.</p>
     </div><Link href={`${root}/builder`} className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
-    <section className="panel"><header className="panel-heading"><div><h2>Recent enquiries</h2><p>Sample activity and new enquiries from your published demo.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
+    <section className="panel"><header className="panel-heading"><div><h2>Recent sample enquiries</h2><p>Sample activity from the browser demonstration.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
   </>;
 }
 
 export function Leads() {
   const { leads } = useWorkspace();
-  const { store: { updateLead } } = useWorkspaceContext();
+  const { profile, canEditProfile, store: { updateLead } } = useWorkspaceContext();
+  const workspaceId = canEditProfile ? profile?.id : undefined;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status | "All">("All");
   const [selected, setSelected] = useState<Lead>();
@@ -128,11 +132,14 @@ export function Leads() {
   }
 
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>Find a sample enquiry, record a follow-up, or change its status.</p></div></div>
-    <section className="panel"><header className="lead-filters">
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>{workspaceId
+      ? "Review requests submitted from your published quotations."
+      : "Find a sample enquiry, record a follow-up, or change its status."}</p></div></div>
+    {workspaceId && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} />}
+    <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
       <label className="search-field"><Search size={17} /><input aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as Status | "All")}><option value="All">All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select>
-    </header><LeadTable leads={visible} onOpen={setSelected} /></section>
+    </div><LeadTable leads={visible} onOpen={setSelected} /></section>
     {selected && <section className="panel lead-detail" aria-label="Enquiry detail">
       <header className="panel-heading"><div><h2>{selected.name}</h2><p>{selected.email} · {selected.service}</p></div><StatusPill status={selected.status} /></header>
       {selected.answers && selected.answers.length > 0 && <dl className="lead-answers">

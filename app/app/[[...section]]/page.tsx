@@ -5,6 +5,7 @@ import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
 import { WorkspaceProvider } from "../../../src/features/workspace";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
+import { workspaceEnquiryCount } from "../../../src/server/quote-enquiries";
 import { quoteForms } from "../../../src/server/quote-publications";
 import { activeWorkspaceCookie, currentAccount, initialWorkspace } from "../../../src/server/workspaces";
 
@@ -28,6 +29,8 @@ export default async function Page(props: OwnerRoute) {
   const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
   const tracksForms = !route.publicDemo && ["overview", "builder", "integration"].includes(route.active);
   const forms = profile && tracksForms ? await quoteForms(account.supabase, profile.id) : [];
+  const enquiryCount = profile && workspace?.canEditProfile && route.active === "overview"
+    ? await workspaceEnquiryCount(account.supabase, profile.id).catch(() => undefined) : undefined;
   const selectable = route.active === "integration" ? forms.filter((form) => form.publishedVersion !== null) : forms;
   if (tracksForms && route.form && !selectable.some((form) => form.id === route.form)) notFound();
   const selected = selectable.find((form) => form.id === route.form)
@@ -40,6 +43,6 @@ export default async function Page(props: OwnerRoute) {
     canEditProfile={workspace?.canEditProfile ?? true} scope={scope} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
-        canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} />}
+        canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} enquiryCount={enquiryCount} />}
   </WorkspaceProvider>;
 }

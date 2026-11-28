@@ -47,9 +47,9 @@ function WorkspacePicker({ selected, choices }: { selected: string; choices: Wor
   </div>;
 }
 
-export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm }: {
+export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount }: {
   section: string; industry?: string; initialTab?: string; canManageTeam?: boolean; workspaceChoices?: WorkspaceChoice[];
-  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number;
 }) {
   const { draft } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
@@ -74,10 +74,9 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
-        {authenticated && section === "leads" && <p className="simulation-note">Enquiries are simulated in this browser.</p>}
         {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
-        {section === "overview" && <Overview liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
+        {section === "overview" && <Overview enquiryCount={enquiryCount} liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
         {section === "leads" && <Leads />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}

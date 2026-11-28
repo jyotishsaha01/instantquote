@@ -208,6 +208,17 @@ h1, h2, h3, p { margin: 0; }
 .quote-forms-actions .input-field { flex: 1 1 185px; max-width: 320px; min-width: 0; }
 .quote-publication-actions { display: grid; gap: 8px; }
 .quote-forms-panel .notice { margin-bottom: 0; }
+.enquiry-website { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.enquiry-reference { overflow-wrap: anywhere; }
+.enquiry-inbox { margin-bottom: 16px; }
+.enquiry-inbox > .notice { margin: 0 14px 12px; }
+.enquiry-inbox-item { border-top: 1px solid var(--line); }
+.enquiry-inbox-item summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 15px; cursor: pointer; }
+.enquiry-inbox-item summary span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.enquiry-inbox-item summary span:last-child { text-align: right; }
+.enquiry-inbox-item summary small { color: var(--muted); }
+.enquiry-inbox-details { display: grid; gap: 8px; padding: 8px 15px 14px; font-size: 13px; overflow-wrap: anywhere; }
+.enquiry-inbox-details a { color: var(--green); text-decoration: underline; }
 .input-field { display: grid; align-content: start; gap: 5px; min-width: 0; font-size: 12px; color: #304b3b; font-weight: 660; }
 .input-field small, .pricing-editor > small { color: var(--muted); font-weight: 450; font-size: 11px; }
 .input-field input:not([type="file"], [type="color"]), .input-field select, .input-field textarea, .option-editor input { width: 100%; min-width: 0; border: 1px solid #dbe5d9; border-radius: 8px; color: var(--ink); background: white; padding: 8px 10px; min-height: 39px; font-size: 14px; font-weight: 470; }

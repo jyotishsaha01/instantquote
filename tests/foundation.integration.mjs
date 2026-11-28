@@ -972,3 +972,205 @@ test("versioned quote forms and publication", async (t) => {
     assert.equal((await member.tab.save(`${one.base}/forms`, "POST", { action: "create", template: "cleaning" })).status, 403);
   });
 });
+
+test("published quote enquiries", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret);
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of users) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  async function actor(label) {
+    const email = `enquiry-${label}-${nonce}@example.com`;
+    const password = `Q-${randomUUID()}`;
+    const created = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(created.error, null);
+    users.push(created.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { ...await userClient(email, password), tab, email };
+  }
+
+  async function workspace(actor, values) {
+    const response = await actor.tab.save("/api/workspaces", "POST", { ...values, contactEmail: actor.email });
+    assert.equal(response.status, 200);
+    const { id } = await response.json();
+    workspaces.push(id);
+    return { id, actor, base: `/api/workspaces/${id}` };
+  }
+
+  const owner = await workspace(await actor("owner"), businessA);
+  const other = await workspace(await actor("outsider"), businessB);
+  const teammate = await actor("teammate");
+  const guest = browser();
+  const formsUrl = `${owner.base}/forms`;
+  assert.equal((await owner.actor.tab.save(formsUrl, "POST", { action: "create", template: "cleaning" })).status, 201);
+  async function currentForm() {
+    const response = await owner.actor.tab.request(formsUrl);
+    assert.equal(response.status, 200);
+    return (await response.json())[0];
+  }
+  const form = await currentForm();
+  const publicEndpoint = `/api/public-quotes/${form.slug}/enquiries`;
+  const inboxUrl = `${owner.base}/enquiries`;
+  const formDraft = `${owner.base}/draft?form=${form.id}`;
+  const submitted = {
+    version: 1, submissionKey: randomUUID(), name: "Fictional Customer", email: `customer-${nonce}@example.com`,
+    answers: { rooms: "2", service: "deep", oven: true }, consent: true,
+  };
+  const send = (input, session = guest) => session.save(publicEndpoint, "POST", input);
+  const publish = (sequence, active, revision) => owner.actor.tab.save(formsUrl, "POST", {
+    action: "publish", form: form.id, lastVersion: sequence, publishedVersion: active, revision, pricingChecked: true,
+  });
+  const count = (table) => localSql(`select count(*) from public.${table} where workspace_id = '${owner.id}';`);
+  async function readInbox(actor = owner.actor, url = inboxUrl) {
+    const response = await actor.tab.request(url);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    return response.json();
+  }
+  let receipt;
+
+  await t.test("TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together", async () => {
+    assert.equal((await send(submitted)).status, 404);
+    assert.equal((await publish(0, null, 1)).status, 200);
+    for (const pathname of [`/quote/${form.slug}`, `/embed/${form.slug}`]) {
+      const page = await guest.request(pathname);
+      assert.equal(page.status, 200);
+      assert.match(await page.text(), /Send enquiry/);
+    }
+    const response = await send(submitted);
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    receipt = body.receipt;
+    assert.deepEqual(Object.keys(receipt).sort(), ["currency", "reference", "totalCents"]);
+    assert.equal(receipt.totalCents, 17500);
+    assert.equal(receipt.currency, "GBP");
+    const { enquiries } = await readInbox();
+    assert.equal(enquiries.length, 1);
+    const [item] = enquiries;
+    assert.equal(item.reference, receipt.reference);
+    assert.equal(item.quoteTitle, "Home cleaning estimate");
+    assert.equal(item.quoteVersion, 1);
+    assert.equal(item.email, submitted.email);
+    assert.equal(item.answers.find(({ fieldId }) => fieldId === "service").displayValue, "Deep clean");
+    assert.equal(item.lineItems.reduce((total, line) => total + line.cents, 0), receipt.totalCents);
+    assert.equal(localSql(`select consent_version || ':' || pricing_engine_version
+      from public.workspace_quote_enquiries where workspace_id = '${owner.id}';`), "enquiry-contact-v1:1");
+    assert.equal(count("workspace_quote_enquiry_outbox"), "1");
+  });
+
+  await t.test("TC-M11-R02-02 rejects tampered estimates, invalid answers, forged origins and missing consent", async () => {
+    for (const changes of [{ totalCents: 1 }, { currency: "USD" }, { consent: false }, { email: "invalid" },
+      { website: "filled" }, { name: "x".repeat(17_000) }]) {
+      assert.equal((await send({ ...submitted, submissionKey: randomUUID(), ...changes })).status, 400);
+    }
+    for (const answers of [{ ...submitted.answers, service: "missing" }, { ...submitted.answers, rooms: "-1" },
+      { service: "deep" }, { ...submitted.answers, invented: "value" }]) {
+      assert.equal((await send({ ...submitted, submissionKey: randomUUID(), answers })).status, 422);
+    }
+    assert.equal((await guest.request(publicEndpoint, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal(count("workspace_quote_enquiries"), "1");
+    assert.equal(count("workspace_quote_enquiry_outbox"), "1");
+  });
+
+  await t.test("TC-M11-R02-03 simultaneous retries return one receipt and one queued notification", async () => {
+    const input = { ...submitted, submissionKey: randomUUID(), email: `retry-${nonce}@example.com` };
+    const responses = await Promise.all([send(input), send(input, browser())]);
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 201]);
+    const outcomes = await Promise.all(responses.map((response) => response.json()));
+    assert.deepEqual(outcomes[0], outcomes[1]);
+    const reused = await send({ ...input, name: "Different fictional customer" });
+    assert.equal(reused.status, 409);
+    assert.deepEqual(Object.keys(await reused.json()).sort(), ["code", "error"]);
+    assert.equal(count("workspace_quote_enquiries"), "2");
+    assert.equal(count("workspace_quote_enquiry_outbox"), "2");
+  });
+
+  await t.test("TC-M11-R02-04 stale submissions require review and preserve earlier receipts after republishing", async () => {
+    const original = await (await owner.actor.tab.request(formDraft)).json();
+    const revised = await owner.actor.tab.save(formDraft, "PUT", {
+      revision: original.revision,
+      configuration: { ...original.configuration, title: "Revised cleaning estimate",
+        pricing: { ...original.configuration.pricing, base: 9000 } },
+    });
+    assert.equal(revised.status, 200);
+    assert.equal((await publish(1, 1, 2)).status, 200);
+    const retry = await send(submitted);
+    assert.equal(retry.status, 200);
+    assert.deepEqual((await retry.json()).receipt, receipt);
+    const newSubmission = { ...submitted, submissionKey: randomUUID(), email: `reviewed-${nonce}@example.com` };
+    const outdated = await send(newSubmission);
+    assert.equal(outdated.status, 409);
+    const stale = await outdated.json();
+    assert.equal(stale.code, "stale");
+    assert.equal(stale.publication.version, 2);
+    assert.equal(stale.publication.quote.title, "Revised cleaning estimate");
+    assert.ok(!JSON.stringify(stale).includes(submitted.email));
+    assert.equal(count("workspace_quote_enquiries"), "2");
+    const confirmed = await send({ ...newSubmission, version: 2 });
+    assert.equal(confirmed.status, 201);
+    assert.equal((await confirmed.json()).receipt.totalCents, 21500);
+    const { enquiries } = await readInbox();
+    assert.equal(enquiries.find((item) => item.reference === receipt.reference).totalCents, 17500);
+    assert.equal(enquiries[0].quoteVersion, 2);
+    assert.equal(enquiries[0].totalCents, 21500);
+  });
+
+  await t.test("TC-M20-R01-05 protects private contact and snapshot data across workspace roles and database access", async () => {
+    assert.equal((await guest.request(inboxUrl)).status, 401);
+    assert.equal((await other.actor.tab.request(inboxUrl)).status, 404);
+    assert.equal((await other.actor.tab.request(`${other.base}/enquiries?before=${receipt.reference}`)).status, 404);
+    assert.deepEqual((await readInbox(other.actor, `${other.base}/enquiries`)).enquiries, []);
+    assert.deepEqual((await other.actor.client.from("workspace_quote_enquiries").select("id,customer_email")
+      .eq("workspace_id", owner.id)).data, []);
+    assert.ok((await anonymousClient().from("workspace_quote_enquiries").select("customer_email")).error);
+    assert.ok((await owner.actor.client.from("workspace_quote_enquiries").select("submission_key,request_hash")).error);
+    assert.ok((await owner.actor.client.from("workspace_quote_enquiry_outbox").select("enquiry_id")).error);
+    assert.ok((await owner.actor.client.from("workspace_quote_enquiries").update({ total_cents: 1 })
+      .eq("id", receipt.reference)).error);
+    assert.ok((await anonymousClient().rpc("submit_quote_enquiry", {
+      p_slug: form.slug, p_version: 2, p_submission_key: randomUUID(), p_request_hash: "0".repeat(64),
+      p_customer_name: "Fictional", p_customer_email: submitted.email, p_snapshot: null,
+    })).error);
+    assert.equal(transaction("authenticated", other.actor.userId, `
+      select count(id) from public.workspace_quote_enquiries where workspace_id = '${owner.id}';
+    `), "0");
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${owner.id}','${teammate.userId}','member');`);
+    assert.equal((await teammate.tab.request(inboxUrl)).status, 403);
+    assert.deepEqual((await teammate.client.from("workspace_quote_enquiries").select("id")).data, []);
+    const team = `${owner.base}/team`;
+    assert.equal((await owner.actor.tab.save(team, "POST", { action: "role", id: teammate.userId, role: "admin" })).status, 200);
+    assert.equal((await readInbox(teammate)).enquiries.length, 3);
+    assert.equal((await owner.actor.tab.save(team, "POST", { action: "remove", id: teammate.userId })).status, 200);
+    assert.equal((await teammate.tab.request(inboxUrl)).status, 404);
+  });
+
+  await t.test("bounds rapid submissions, pages the private inbox and recovers receipts after archive", async () => {
+    const active = (await currentForm()).publishedVersion;
+    const frequent = { ...submitted, version: active, email: `limit-${nonce}@example.com` };
+    const bursts = await Promise.all(Array.from({ length: 6 }, () => send({ ...frequent, submissionKey: randomUUID() })));
+    assert.deepEqual(bursts.map(({ status }) => status).sort(), [201, 201, 201, 201, 201, 429]);
+    const extra = await Promise.all(Array.from({ length: 17 }, (_, index) =>
+      send({ ...frequent, submissionKey: randomUUID(), email: `more-${index}-${nonce}@example.com` })));
+    assert.ok(extra.every(({ status }) => status === 201));
+    const first = await readInbox();
+    assert.equal(first.enquiries.length, 24);
+    assert.ok(first.nextCursor);
+    const rest = await readInbox(owner.actor, `${inboxUrl}?before=${first.nextCursor}`);
+    assert.equal(rest.enquiries.length, 1);
+    assert.equal(rest.nextCursor, null);
+    assert.ok(!first.enquiries.some((item) => item.reference === rest.enquiries[0].reference));
+    assert.equal(count("workspace_quote_enquiry_outbox"), "25");
+    assert.equal((await owner.actor.tab.save(formsUrl, "POST", {
+      action: "archive", form: form.id, lastVersion: 2, publishedVersion: 2,
+    })).status, 200);
+    assert.equal((await send({ ...frequent, submissionKey: randomUUID() })).status, 404);
+    assert.deepEqual((await (await send(submitted)).json()).receipt, receipt);
+    assert.equal(count("workspace_quote_enquiries"), "25");
+  });
+});

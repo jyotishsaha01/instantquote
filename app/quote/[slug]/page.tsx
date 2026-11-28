@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   if (publishedSlug.test(slug)) {
     const publication = await readPublishedQuote(slug).catch(() => null);
-    return <PublishedQuote publication={publication && { quote: publication.quote, version: publication.version }} />;
+    return <PublishedQuote slug={slug} publication={publication && { quote: publication.quote, version: publication.version }} />;
   }
   return <PublicQuote slug={slug} />;
 }
