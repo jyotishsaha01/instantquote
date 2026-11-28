@@ -27,7 +27,7 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 ## Current task
 
-Phase 5.10. Add configurable quotation email templates with safe previews and local delivery checks.
+Phase 5.10 — in progress (`M15-R03`, `F32`, `EA06`). Native plain-text template validation, safe substitution and sample preview implemented; four focused renderer tests passed in isolated Node 22.16 (`node --experimental-strip-types --test tests/quotation-email-template.test.ts`). Workspace persistence, server-authorized delivery/verified sender, app typecheck and Mailpit checks remain pending. Continue 5.10 before 5.11.
 
 ## Next tasks
 

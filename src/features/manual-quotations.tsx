@@ -10,6 +10,7 @@ import {
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { ServiceCatalogue } from "./service-catalogue";
+import { QuotationEmailPreview } from "./quotation-email-preview";
 import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
@@ -168,6 +169,7 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
         setSelected({ id: crypto.randomUUID(), record: { draft: manualQuotationDefaults(profile.currency), version: 0 } });
       }}><Plus size={17} /> New quotation</button></div>}
     </div>
+    {!selected && !catalogueOpen && <QuotationEmailPreview key={profile.id} businessName={profile.name} />}
     {usage && <p>{usage.used} of {usage.allowance} Free quotations used. Resets {new Intl.DateTimeFormat(profile.locale, {
       dateStyle: "medium", timeZone: "UTC",
     }).format(new Date(usage.resetsAt))} at 00:00 UTC.</p>}
