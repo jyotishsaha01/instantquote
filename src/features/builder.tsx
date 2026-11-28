@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Eye, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
+import type { QuoteFormSummary } from "../domain/quote-publication";
 import { BrandEditor } from "./brand-editor";
 import { QuoteForm } from "./quote-form";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
 import { BusinessForm } from "./business-form";
+import { QuotePublicationControls } from "./quote-publication-controls";
 
 const tabs = [
   { id: "fields", title: "Form fields", icon: ListChecks },
@@ -122,7 +124,9 @@ function PricingEditor({ quote, editDraft }: { quote: Quote; editDraft: (patch: 
   </div>;
 }
 
-export function Builder({ initialTab }: { initialTab?: string }) {
+export function Builder({ initialTab, forms = [], selectedForm }: {
+  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
+}) {
   const { draft, saved, editDraft, configuration } = useWorkspace();
   const router = useRouter();
   const { root, profile, canEditProfile, draftEditor, store: { publishDraft } } = useWorkspaceContext();
@@ -178,6 +182,8 @@ export function Builder({ initialTab }: { initialTab?: string }) {
           : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
             {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
       </div>}
+    {profile && <QuotePublicationControls workspaceId={profile.id} forms={forms} selectedForm={selectedForm}
+      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} />}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
     <div className="builder-grid">

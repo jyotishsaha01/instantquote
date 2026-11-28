@@ -68,8 +68,9 @@ async function replace(request: Request, { params }: Context, uploading: boolean
       return failed(409);
     }
     if (previous) {
-      const cleanup = await bucket.remove([previous]);
-      if (cleanup.error) console.warn("Workspace logo cleanup needs a retry.");
+      const retained = await admin.from("workspace_quote_versions").select("version").eq("logo_path", previous).limit(1);
+      if (retained.error) console.warn("Workspace logo reference check needs a retry.");
+      else if (!retained.data.length && (await bucket.remove([previous])).error) console.warn("Workspace logo cleanup needs a retry.");
     }
     return json(asProfile({ ...access.row, logo_path: newPath }));
   } catch {

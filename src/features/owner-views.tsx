@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { BrandIcon, TemplateCards, TemplateIcon } from "../components/ui";
 import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
+import type { QuoteFormSummary } from "../domain/quote-publication";
 import { quoteDraft } from "../domain/quote-draft";
 import { fromTemplate, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
@@ -87,12 +88,13 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
   </table></div>;
 }
 
-export function Overview() {
+export function Overview({ liveCount = 0 }: { liveCount?: number }) {
   const { draft, activeSlug, leads } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
   const industry = templates.find((item) => item.id === draft.industry);
   const metrics = [
-    { label: "Published quote pages", value: activeSlug ? 1 : 0, icon: Globe, caption: activeSlug ? "Available in this browser" : "Publish from the quote builder" },
+    { label: "Published quote pages", value: liveCount || (activeSlug ? 1 : 0), icon: Globe,
+      caption: liveCount ? "Public quotation links" : activeSlug ? "Available in this browser" : "Publish from the quote builder" },
     { label: "Enquiries", value: leads.length, icon: UsersRound, caption: "Includes sample enquiries" },
     { label: "New enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "Ready for follow-up" },
   ];
@@ -144,15 +146,18 @@ export function Leads() {
   </>;
 }
 
-export function Integration() {
+export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary }) {
   const { activeSlug, publications } = useWorkspace();
   const { root } = useWorkspaceContext();
   const [feedback, setFeedback] = useState("");
   const [mode, setMode] = useState<"link" | "inline">("inline");
-  const publication = activeSlug ? publications[activeSlug] : undefined;
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const hostedPath = quotePath(root, activeSlug);
-  const embedPath = quotePath(root, activeSlug, true);
+  const demonstration = activeSlug ? publications[activeSlug] : undefined;
+  const live = selectedForm?.publishedVersion ? selectedForm : undefined;
+  const publication = live || demonstration;
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const hostedPath = live ? `/quote/${live.slug}` : quotePath(root, activeSlug);
+  const embedPath = live ? `/embed/${live.slug}` : quotePath(root, activeSlug, true);
   const code = mode === "inline"
     ? `<iframe src="${origin}${embedPath}"\n  title="Service quotation" width="100%" height="760"\n  loading="lazy" style="border:0"></iframe>`
     : `${origin}${hostedPath}`;
@@ -171,12 +176,17 @@ export function Integration() {
       {publication && <Link className="button button-primary" href={hostedPath} target="_blank">Open quote page <ArrowUpRight size={17} /></Link>}
     </div>
     {!publication ? <section className="panel integration-empty">
-      <span className="template-icon"><CodeXml size={25} /></span><h2>Publish a quote to get your embed code</h2><p>The builder creates a local page and an example snippet for it.</p>
+      <span className="template-icon"><CodeXml size={25} /></span><h2>Publish a quote to get your embed code</h2><p>Open the builder to publish a quotation and share it on your website.</p>
       <Link className="button button-primary" href={`${root}/builder`}>Open quote builder <ArrowRight size={17} /></Link>
     </section> : <>
       <div className="integration-grid">
         <section className="panel integration-panel">
-          <div className="published-name"><BrandIcon {...publication.quote} /><div><h2>{publication.quote.title}</h2><p>Published local demo</p></div></div>
+          {live ? <label className="input-field"><span>Published quotation</span>
+            <select value={live.id} onChange={(event) => window.location.assign(`/app/integration?form=${event.target.value}`)}>
+              {forms.filter((form) => form.publishedVersion !== null).map((form) => <option key={form.id} value={form.id}>{form.title}</option>)}
+            </select>
+          </label> : demonstration && <div className="published-name"><BrandIcon {...demonstration.quote} />
+            <div><h2>{demonstration.quote.title}</h2><p>Published local demo</p></div></div>}
           <div className="builder-tabs" aria-label="Integration method">
             <button type="button" aria-pressed={mode === "inline"} onClick={() => { setMode("inline"); setFeedback(""); }}><CodeXml size={17} /> Inline embed</button>
             <button type="button" aria-pressed={mode === "link"} onClick={() => { setMode("link"); setFeedback(""); }}><Link2 size={17} /> Hosted link</button>
@@ -186,7 +196,7 @@ export function Integration() {
           </label>
           <div className="inline-actions"><button className="button button-primary" type="button" onClick={copy}><Copy size={17} /> {mode === "inline" ? "Copy embed code" : "Copy quote link"}</button><span role="status">{feedback}</span></div>
           <div className="embed-instructions"><h3>Try it on your site</h3><ol><li>Copy the iframe example.</li><li>Paste it into an HTML block where the quote should appear.</li><li>Preview the page and include a direct link as a fallback.</li></ol></div>
-          <p className="muted">This simulated preview uses a loopback URL and browser-local sample data.</p>
+          <p className="muted">{live ? "The embed and hosted link show the same published version." : "This simulated preview uses a loopback URL and browser-local sample data."}</p>
         </section>
         <section className="panel embed-panel"><header className="panel-heading"><div><h2>Inline preview</h2><p>Try it inside the same iframe used by the example.</p></div><Link aria-label="Open iframe separately" className="icon-button" href={embedPath} target="_blank"><ExternalLink size={17} /></Link></header>
           <iframe title="Inline quote demo" src={embedPath} />

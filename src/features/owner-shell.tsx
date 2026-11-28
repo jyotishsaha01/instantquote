@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
+import type { QuoteFormSummary } from "../domain/quote-publication";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
@@ -46,8 +47,9 @@ function WorkspacePicker({ selected, choices }: { selected: string; choices: Wor
   </div>;
 }
 
-export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [] }: {
+export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm }: {
   section: string; industry?: string; initialTab?: string; canManageTeam?: boolean; workspaceChoices?: WorkspaceChoice[];
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
 }) {
   const { draft } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
@@ -72,12 +74,12 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
-        {authenticated && !["onboarding", "settings", "team"].includes(section) && <p className="simulation-note">Hosted quote demos, embeds and enquiries are simulated in this browser.</p>}
+        {authenticated && section === "leads" && <p className="simulation-note">Enquiries are simulated in this browser.</p>}
         {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
-        {section === "builder" && <Builder key={initialTab} initialTab={initialTab} />}
-        {section === "overview" && <Overview />}
+        {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
+        {section === "overview" && <Overview liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
         {section === "leads" && <Leads />}
-        {section === "integration" && <Integration />}
+        {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
         {section === "settings" && <Settings />}
         {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}

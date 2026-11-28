@@ -16,7 +16,7 @@ function readableInk(hex: string) {
   return luminance > 0.179 ? "#111111" : "#ffffff";
 }
 
-export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enquiry: Enquiry) => void }) {
+export function QuoteForm({ quote, onEnquiry, published = false }: { quote: Quote; onEnquiry?: (enquiry: Enquiry) => void; published?: boolean }) {
   const [changed, setChanged] = useState<Answers>({});
   const [submitted, setSubmitted] = useState(false);
   const defaults = defaultAnswers(quote.fields);
@@ -28,7 +28,7 @@ export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enq
   }));
   const { total, lines } = calculate(quote, answers);
   const set = (id: string, value: string | boolean) => setChanged((current) => ({ ...current, [id]: value }));
-  const Title = onEnquiry ? "h1" : "h2";
+  const Title = onEnquiry || published ? "h1" : "h2";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,7 +82,9 @@ export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enq
           <button className="button brand-button" type="submit">Send sample enquiry <ArrowRight size={17} /></button>
         </div>}
       </form>
-      <p className="estimate-note"><ShieldCheck size={14} /> This estimate is for demonstration.</p>
+      <p className="estimate-note"><ShieldCheck size={14} /> {published
+        ? "This is an estimate. The business confirms the final price and any booking."
+        : "This estimate is for demonstration."}</p>
     </>}
   </section>;
 }

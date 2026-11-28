@@ -7,10 +7,11 @@ class DraftRequestError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
-const draftUrl = (workspaceId: string) => `/api/workspaces/${workspaceId}/draft`;
+const draftUrl = (workspaceId: string, formId?: string) =>
+  `/api/workspaces/${workspaceId}/draft${formId ? `?form=${encodeURIComponent(formId)}` : ""}`;
 
-export async function writeDraft(workspaceId: string, draft: SavedDraft): Promise<SavedDraft> {
-  const response = await fetch(draftUrl(workspaceId), {
+export async function writeDraft(workspaceId: string, draft: SavedDraft, formId?: string): Promise<SavedDraft> {
+  const response = await fetch(draftUrl(workspaceId, formId), {
     method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft), keepalive: true,
   });
   if (response.ok) return response.json();
@@ -19,7 +20,7 @@ export async function writeDraft(workspaceId: string, draft: SavedDraft): Promis
   throw new DraftRequestError(message, response.status);
 }
 
-export function createDraftEditor(workspaceId: string, draft: SavedDraft | null, unavailable: boolean) {
+export function createDraftEditor(workspaceId: string, draft: SavedDraft | null, unavailable: boolean, formId?: string) {
   const initial: DraftState = {
     configuration: draft?.configuration ?? null, revision: draft?.revision ?? 0,
     status: unavailable ? "unavailable" : draft ? "saved" : "idle",
@@ -40,7 +41,7 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
     const revision = state.revision;
     update({ ...state, status: "saving", error: undefined });
     try {
-      const confirmed = await writeDraft(workspaceId, { revision, configuration });
+      const confirmed = await writeDraft(workspaceId, { revision, configuration }, formId);
       if (state.configuration === configuration) update({ ...confirmed, status: "saved" });
       else {
         update({ ...state, revision: confirmed.revision, status: "pending" });
@@ -76,7 +77,7 @@ export function createDraftEditor(workspaceId: string, draft: SavedDraft | null,
       const previous = state;
       update({ ...state, status: "loading", error: undefined });
       try {
-        const response = await fetch(draftUrl(workspaceId), { cache: "no-store" });
+        const response = await fetch(draftUrl(workspaceId, formId), { cache: "no-store" });
         if (!response.ok) throw new Error();
         const latest = await response.json() as SavedDraft | null;
         update({ configuration: latest?.configuration ?? null, revision: latest?.revision ?? 0, status: latest ? "saved" : "idle" });

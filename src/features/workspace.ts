@@ -112,13 +112,13 @@ type WorkspaceContext = {
 const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore() });
 
 type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor"> & {
-  scope?: string; canEditProfile?: boolean; children: ReactNode; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean;
+  scope?: string; canEditProfile?: boolean; children: ReactNode; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string;
 };
 
-export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false }: WorkspaceProviderProps) {
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
   const [draftEditor] = useState(() => profile && initialDraft !== undefined
-    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed) : undefined);
+    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId) : undefined);
   return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor } }, children);
 }
 
