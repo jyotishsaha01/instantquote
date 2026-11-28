@@ -1,6 +1,6 @@
 # InstantQuote technical implementation plan
 
-**28 November 2026 · Amended planning baseline.** The founder conditionally approved the earlier plan, directed the [scope amendment](sources/scope-amendment-v1.1.md) and authorized P0-01. These milestones are planning targets. Scope and costs still require founder confirmation before Phase 1.
+**28 November 2026 · Amended planning baseline.** The founder conditionally approved the earlier plan, directed the [scope amendment](../resources/archive/v1/scope-amendment-v1.1.md) and authorized P0-01. Use [current status](STATUS.md) for active work and approvals.
 
 ## Product and release scope
 
@@ -23,7 +23,7 @@ Targets remain five minutes to publish a first template and two minutes to embed
 
 ## Inputs and environment
 
-The [Master Blueprint v2.0](01_Master_Blueprint_v2.0.md) and [PESR](02_Product_Excellence_PESR.md) govern current work. This plan preserves the v1.0 requirement IDs, acceptance criteria and work packages. The founder's Phase 0.2 amendment changes release targets and authorizes P0-01 research. Approved implementation proceeds in parallel with planning.
+The [v2.2 master and PESR](../resources/README.md) govern current product requirements. This plan preserves the v1.x requirements and work packages. Follow the current implementation status and founder approvals when applying the sequence. Approved development proceeds in parallel with planning.
 
 | Item inspected | Finding |
 | --- | --- |
@@ -61,7 +61,7 @@ Use a **modular monolith** with Next.js, strict TypeScript, Tailwind and Postgre
 
 ## Development sequence and tracking
 
-The amended sequence includes **35 work packages** (22 original and 13 added). P0-01 has a research handoff. All later packages await authorization. Each row follows the preceding row unless a stricter dependency is stated. A task requires completion and founder approval before the next starts. At a phase boundary record the founder's phase decision against the original exit criteria and amended milestone dependency. The IDs remain stable when packages run out of numerical order.
+The amended baseline lists **35 work packages** (22 original and 13 added). Use [current status](STATUS.md) to see which packages have been authorized or completed. The listed dependencies guide sequencing. At a phase boundary record the founder's decision against the applicable exit criteria. Retain the task IDs when approved work runs out of numerical order.
 
 | Phase | Task | Deliverable to review before proceeding |
 | --- | --- | --- |

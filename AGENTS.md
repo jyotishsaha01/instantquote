@@ -1,7 +1,7 @@
 # AGENTS.md — InstantQuote development rules
 
 ## Mission and authority
-Build one lightweight, configurable, multi-tenant, no-code quotation-to-conversion SaaS for global service businesses. Follow `docs/01_Master_Blueprint_v2.0.md`, `docs/02_Product_Excellence_PESR.md`, `docs/03_Functional_Requirements_and_Acceptance.md`, `docs/04_Industry_and_Template_Specification.md`, `docs/05_Codex_Development_Instructions.md`, `docs/06_Phase_0_Completion_and_Signoff.md`. M01–M20/Mxx-Rxx are canonical; keep F01–F40, N01–N10 and PESR crosswalk. Latest explicitly approved founder decisions override proposals; if conflict, report it and record an ADR, do not silently alter scope. Founder-approved implementation can proceed in parallel with planning. Follow the applicable task and release approvals.
+Build one lightweight, configurable, multi-tenant, no-code quotation-to-conversion SaaS for global service businesses. Use the [resource index](resources/README.md) and the [v2.2 master](resources/product/InstantQuote_Master_Knowledge_v2.2.md) for current product requirements. Preserve M01–M20, Mxx-Rxx, F01–F47, N01–N10 and the PESR crosswalk. Follow direct founder approvals for scope, development, spending and release. Use the [decision and conflict log](resources/CHANGELOG.md) when sources disagree. Founder-approved development can proceed alongside planning.
 
 ## Non-negotiable constraints
 - Inspect existing files, git status, instructions, dependencies and repo conventions before changes. Preserve working code and user changes; no reinitialization, deletion, destructive migration, force push or auto merge.
@@ -18,3 +18,12 @@ Build one lightweight, configurable, multi-tenant, no-code quotation-to-conversi
 3. Make the smallest coherent change and use existing test conventions. Target 85% application development, 10% essential testing and 5% documentation. Run the security checks the change requires. Record acceptance IDs, the exact verification commands and the actual results.
 4. Keep progress and evidence updates concise. Review the outgoing changes for credentials, secrets and sensitive data, then commit and push the task's code, migrations, essential tests and progress updates to the corresponding development branch.
 5. Obtain founder approval to advance to a new task, merge into `main`, deploy or spend. Record approved documentation changes in Git so Codex, Gemini and other tools can resume from the branch.
+
+## Token Efficiency & Development Execution Policy
+
+- Start with the [resource index](resources/README.md), [current status](docs/STATUS.md) and the assigned task. Use the [module map](resources/requirements/MODULE_MAP.md) to open only the requirements, PESR entries, source files and dependencies the task needs.
+- Use the library as a reference. Reserve comprehensive reading, summarizing, auditing, reorganization and reconciliation for initial onboarding, significant requirement changes, major architecture decisions or an explicit request.
+- Reuse approved plans, completed work and verified evidence. Repeat work or verification only for a technical reason such as a changed dependency, a regression risk or missing evidence.
+- Prioritize working software, security, essential tests and defect resolution. Keep updates concise and change the docs when requirements, decisions, progress or evidence materially change.
+- Preserve all approved requirements and mandatory security, legal and quality standards. Choose verification based on the change and its risks.
+- Proceed directly when context and authority are sufficient. Ask only for decisions or approvals that are still required.

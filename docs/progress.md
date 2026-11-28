@@ -4,7 +4,7 @@
 
 | Work | Status | Evidence and approval |
 | --- | --- | --- |
-| Amended planning baseline and traceability | Done for handoff | Founder directed documentation changes under conditional approval. [Scope amendment](sources/scope-amendment-v1.1.md) · [Decision D08](decisions/D08-scope-amendment.md) · [Cost impact](cost-impact.md) |
+| Amended planning baseline and traceability | Done for handoff | Founder directed documentation changes under conditional approval. [Scope amendment](../resources/archive/v1/scope-amendment-v1.1.md) · [Decision D08](decisions/D08-scope-amendment.md) · [Cost impact](cost-impact.md) |
 | P0-01 Research | Done for handoff | Completed the authorized public benchmark of five tools and recorded the fictional scenario, browser observations, source types, access gaps and hypothesis. ₹0 spent. Founder acceptance pending. [Benchmark](research/P0-01-competitor-benchmark.md) |
 | P0-02 Demand | Not started | Requires founder approval of the task and any direct outreach. Target 10–15 approved interviews and seek five explicit willingness-to-pay commitments. |
 | P0-03 Decisions and Phase 0 exit | Not started | Depends on P0-02 handoff and founder review of the open decisions, business evidence and budget. Approved development proceeds in parallel. |

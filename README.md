@@ -1,3 +1,7 @@
-# InstantQuote development pack v2.0
+# InstantQuote
 
-Six numbered documents define the v2.0 baseline. Start with 01 and 06. `AGENTS.md` contains repository guidance, `START_PHASE_1_PROMPT.md` is the Phase 1.1 planning reference, and `docs/STATUS.md` points to implementation evidence and decisions. Founder-approved development runs alongside planning. Demand validation, provider eligibility and legal review retain their own gates. Keep credentials out of Git. Markdown is canonical for Codex, with Word copies for reference.
+InstantQuote is a multi-tenant quotation and lead-capture application for service businesses. The private GitHub repository is the shared workspace for development.
+
+- [Resource index](resources/README.md) for the v2.2 product knowledge base and historical specifications.
+- [Implementation status](docs/STATUS.md) for completed work, verification and the next task.
+- [Engineering instructions](AGENTS.md) for the shared execution and Git workflow.

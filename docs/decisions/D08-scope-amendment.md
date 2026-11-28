@@ -4,7 +4,7 @@ The founder owns this decision, dated 28 November 2026.
 
 **Status** Founder-directed amendment. Revised planning targets documented under conditional approval. Final scope, budget and delivery sequencing await founder confirmation before Phase 1.
 
-The founder expanded InstantQuote from estimation and lead capture to an editable quotation and conversion workflow. Adopt the six target releases in the [scope amendment](../sources/scope-amendment-v1.1.md) and [implementation plan](../implementation-plan.md). Preserve all v1.0 requirements and phase gates. P0-01 and these documentation changes are authorized. P0-02 requires separate approval.
+The founder expanded InstantQuote from estimation and lead capture to an editable quotation and conversion workflow. Adopt the six target releases in the [scope amendment](../../resources/archive/v1/scope-amendment-v1.1.md) and [implementation plan](../implementation-plan.md). Preserve all v1.0 requirements and phase gates. P0-01 and these documentation changes are authorized. P0-02 requires separate approval.
 
 | Decision still open | Review before |
 | --- | --- |
