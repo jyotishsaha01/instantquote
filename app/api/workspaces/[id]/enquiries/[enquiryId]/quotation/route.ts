@@ -9,7 +9,7 @@ type Context = { params: Promise<{ id: string; enquiryId: string }> };
 export async function GET(request: Request, { params }: Context) {
   try {
     const { id, enquiryId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(enquiryId)) return failed(404);
     const issued = await issuedEnquiryQuotation(access.supabase, id, enquiryId);
@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, enquiryId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(enquiryId)) return failed(404);
     const input = quotationTerms(await readJsonObject(request, 16 * 1024));

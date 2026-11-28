@@ -342,7 +342,7 @@ test("workspace role enforcement and tenant isolation", async (t) => {
   localSql(`insert into public.workspace_memberships (workspace_id, user_id, role) values
     ('${a.id}', '${admin.userId}', 'admin'), ('${a.id}', '${member.userId}', 'member');`);
 
-  await t.test("TC-M05-R03-01 owners and admins can edit, members can read", async () => {
+  await t.test("TC-M05-R03-01 Owners and Managers can edit, Members can read", async () => {
     for (const [account, expectedRole] of [[ownerA, "owner"], [admin, "admin"], [member, "member"]]) {
       const roles = await account.client.from("workspace_memberships").select("workspace_id,role");
       assert.equal(roles.error, null);
@@ -360,7 +360,7 @@ test("workspace role enforcement and tenant isolation", async (t) => {
     assert.match(memberSettings, /QA Juniper Auto/);
     assert.doesNotMatch(memberSettings, /QA Clearwater Services|Save business profile/);
     assert.match(memberSettings, /<fieldset disabled=""|<fieldset disabled>/);
-    assert.match(memberSettings, /Only workspace owners and admins can edit these details/);
+    assert.match(memberSettings, /Only workspace owners and managers can edit these details/);
 
     const name = "QA Juniper Admin Edit";
     const edited = await admin.tab.save(a.url, "PATCH", { ...businessA, name, role: "owner", id: b.id });
@@ -602,23 +602,42 @@ test("workspace invitations and owner-managed team changes", async (t) => {
     assert.equal(team.members.find(({ id }) => id === joined.userId).role, "member");
   });
 
-  await t.test("TC-M20-R01-02 revocation, expiry, replacement and rate limits apply in the database", async () => {
-    const olderLink = await invite(owner, first, candidate.email, "admin");
+  await t.test("TC-M20-R01-02/F25-02/F25-03 rotates invitation links by ID and applies expiry, cancellation and rate limits in the database", async () => {
+    const olderLink = await invite(owner, first, candidate.email, "manager");
     const pending = (await roster(owner, first)).invitations[0];
     assert.equal((await otherOwner.tab.save(second.team, "POST", { action: "revoke", id: pending.id })).status, 404);
+    assert.equal((await otherOwner.tab.save(second.team, "POST", { action: "resend", id: pending.id })).status, 404);
+    assert.equal((await otherOwner.tab.save(first.team, "POST", { action: "resend", id: pending.id })).status, 404);
     assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: candidate.email, role: "member" })).status, 429);
+    const renew = (account) => account.tab.save(first.team, "POST", { action: "resend", id: pending.id, email: otherOwner.email, role: "owner" });
+    assert.equal((await renew(owner)).status, 429);
+    assert.equal((await renew(joined)).status, 403);
     localSql(`update public.workspace_invitations set issued_at = now() - interval '61 seconds' where id = '${pending.id}';`);
-    const renewed = await invite(owner, first, candidate.email);
+    assert.equal((await owner.tab.save(first.team, "POST", { action: "invite", email: candidate.email, role: "member" })).status, 409);
+    const rotations = await Promise.all([renew(owner), renew(owner)]);
+    assert.deepEqual(rotations.map(({ status }) => status).sort(), [201, 429]);
+    const reissued = await rotations.find(({ status }) => status === 201).json();
+    assert.equal(reissued.delivered, true);
+    const renewed = new URL(reissued.link);
     assert.ok(renewed.hash !== olderLink.hash);
+    const current = (await roster(owner, first)).invitations;
+    assert.equal(current.length, 1);
+    assert.equal(current[0].role, "admin");
+    assert.equal(current[0].email, candidate.email);
     assert.equal((await accept(candidate, olderLink)).status, 404);
     assert.equal((await owner.tab.save(first.team, "POST", { action: "revoke", id: pending.id })).status, 200);
     assert.equal((await accept(candidate, renewed)).status, 404);
+    assert.equal((await renew(owner)).status, 404);
     localSql(`update public.workspace_invitations set issued_at = now() - interval '61 seconds' where id = '${pending.id}';`);
     const expired = await invite(owner, first, candidate.email);
     localSql(`update public.workspace_invitations set expires_at = now() - interval '1 second' where id = '${pending.id}';`);
     assert.equal((await accept(candidate, expired)).status, 404);
     assert.equal((await candidate.tab.request(first.url)).status, 404);
     assert.deepEqual((await roster(owner, first)).invitations, []);
+    assert.equal((await renew(owner)).status, 404);
+    assert.ok((await anonymousClient().rpc("resend_workspace_invitation", {
+      p_workspace_id: first.id, p_invitation_id: pending.id, p_token_hash: "0".repeat(64),
+    })).error);
   });
 
   await t.test("TC-M05-R03-05 only owners change roles and removal revokes access in active sessions", async () => {
@@ -654,6 +673,24 @@ test("workspace invitations and owner-managed team changes", async (t) => {
     const fallback = await (await otherOwner.tab.request("/app/settings")).text();
     assert.match(fallback, /QA Clearwater Services/);
     assert.doesNotMatch(fallback, /QA Juniper Auto/);
+  });
+
+  await t.test("F25-05/F25-07 protects membership history, records effective changes and omits invitation secrets", async () => {
+    const activities = (await roster(owner, first)).activity;
+    for (const action of ["owner_assigned", "invited", "resent", "cancelled", "accepted", "role_changed", "removed"]) {
+      assert.ok(activities.some((entry) => entry.action === action), `Missing ${action} activity`);
+    }
+    assert.equal(activities.filter(({ action }) => action === "resent").length, 1);
+    assert.ok(activities.some((entry) => entry.action === "role_changed" && entry.subjectEmail === invitee.email
+      && entry.previousRole === "member" && entry.newRole === "admin"));
+    assert.doesNotMatch(JSON.stringify(activities), /token|digest|link/i);
+    const otherActivity = (await roster(otherOwner, second)).activity;
+    assert.deepEqual(otherActivity.map(({ action }) => action), ["owner_assigned"]);
+    assert.equal((await joined.tab.request(first.team)).status, 403);
+    assert.equal((await otherOwner.tab.request(first.team)).status, 404);
+    assert.equal((await joined.client.rpc("workspace_team", { p_workspace_id: first.id })).data, null);
+    transaction("authenticated", owner.userId, "select * from private.workspace_team_activity;", true);
+    transaction("authenticated", owner.userId, "delete from private.workspace_team_activity;", true);
   });
 
   await t.test("TC-M05-R03-06 simultaneous removal and demotion preserve the last owner", async () => {
@@ -778,6 +815,49 @@ test("business workspace management", async (t) => {
     assert.match(await (await owner.tab.request("/app")).text(), /Manage QA Southern Workshop/);
   });
 
+  await t.test("F24-05 keeps actual enquiries, issued quotations and dashboard counts isolated when switching", async () => {
+    const formUrl = endpoint(firstId, "/forms");
+    const response = await owner.tab.save(formUrl, "POST", { action: "create", template: "cleaning" });
+    assert.equal(response.status, 201);
+    const { id: formId } = await response.json();
+    const forms = await (await owner.tab.request(formUrl)).json();
+    const { slug } = forms.find(({ id }) => id === formId);
+    assert.equal((await owner.tab.save(formUrl, "POST", {
+      action: "publish", form: formId, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true,
+    })).status, 200);
+    const submitted = await browser().save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), name: "Fictional North Enquiry", email: "north-customer@example.com",
+      answers: { rooms: "2", service: "deep", oven: true }, consent: true,
+    });
+    assert.equal(submitted.status, 201);
+    const { receipt: { reference } } = await submitted.json();
+    const suffix = `/enquiries/${reference}/quotation`;
+    assert.equal((await owner.tab.save(endpoint(firstId, suffix), "POST", { validUntil: "2099-12-31", terms: "Fictional workspace test" })).status, 201);
+
+    for (const [actor, id, expected] of [[owner, firstId, 1], [owner, secondId, 0], [guest, guestId, 0], [owner, firstId, 1]]) {
+      assert.equal((await activate(actor, id)).status, 200);
+      const dashboard = await (await actor.tab.request("/app")).text();
+      assert.ok(dashboard.includes("Recent sample enquiries") && dashboard.includes("Olivia Martin"));
+      assert.ok(dashboard.includes(`<span>Customer enquiries</span>`));
+      for (const metric of ["Customer enquiries", "Published quote pages"]) {
+        const html = dashboard.split(`<span>${metric}</span>`)[1]?.split("</article>")[0];
+        assert.ok(html?.includes(`<strong>${expected}</strong>`), `Expected ${expected} for ${metric}`);
+      }
+      const inbox = await actor.tab.request(endpoint(id, "/enquiries"));
+      assert.equal(inbox.status, 200);
+      const { enquiries } = await inbox.json();
+      assert.deepEqual(enquiries.map(({ reference }) => reference), expected ? [reference] : []);
+      const issued = await actor.tab.request(endpoint(id, suffix));
+      assert.equal(issued.status, expected ? 200 : 404);
+      if (expected) assert.equal((await issued.json()).quotation.customerName, "Fictional North Enquiry");
+      const quotations = await actor.tab.request(endpoint(id, "/quotations"));
+      assert.equal(quotations.status, 200);
+      assert.equal((await quotations.json()).usage.used, expected);
+    }
+    assert.equal((await guest.tab.request(endpoint(firstId, suffix))).status, 404);
+    assert.equal((await activate(owner, secondId)).status, 200);
+  });
+
   await t.test("F24-06 transfers ownership or leaves with current membership checks and an authorized fallback", async () => {
     assert.equal((await membership(owner, secondId, "leave")).status, 409);
     assert.equal((await membership(owner, secondId, "transfer", guest.userId)).status, 404);
@@ -804,6 +884,9 @@ test("business workspace management", async (t) => {
     assert.equal(sqlWorkspaceCount(secondId), "1");
     assert.equal((await membership(guest, secondId, "leave")).status, 409);
     assert.equal((await membership(owner, secondId, "leave")).status, 200);
+    const activity = (await (await guest.tab.request(endpoint(secondId, "/team"))).json()).activity;
+    assert.ok(activity.some((entry) => entry.action === "role_changed" && entry.subjectEmail === guest.email && entry.newRole === "owner"));
+    assert.ok(activity.some((entry) => entry.action === "left" && entry.subjectEmail === owner.email));
     assert.equal((await owner.tab.request(endpoint(secondId))).status, 404);
     assert.equal((await activate(owner, secondId)).status, 404);
     assert.equal((await create(owner, thirdId, second)).status, 403);

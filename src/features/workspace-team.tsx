@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { Copy, MailPlus } from "lucide-react";
 import { invitationRoles, roleLabels, workspaceRoles } from "../domain/workspace-team";
-import type { TeamMember, WorkspaceRole, WorkspaceTeam } from "../domain/workspace-team";
+import type { TeamActivity, TeamMember, WorkspaceRole, WorkspaceTeam } from "../domain/workspace-team";
+import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
 type Change =
   | { action: "invite"; email: string; role: string }
   | { action: "role"; id: string; role: WorkspaceRole }
-  | { action: "remove" | "revoke"; id: string };
+  | { action: "remove" | "revoke" | "resend"; id: string };
 
 async function loadTeam(url: string, signal?: AbortSignal): Promise<WorkspaceTeam> {
   const response = await fetch(url, { signal });
@@ -24,11 +25,11 @@ function MemberRow({ member, lastOwner, busy, change }: {
   return <li className="team-row">
     <div className="team-identity"><strong>{member.email}</strong><small>{roleLabels[member.role]}{member.isSelf && " · You"}</small></div>
     <div className="inline-actions">
-      <label className="input-field"><span className="sr-only">Role for {member.email}</span>
-        <select value={role} onChange={(event) => setRole(event.target.value as WorkspaceRole)} disabled={busy || lastOwner}>
+      <div className="input-field">
+        <select aria-label={`Role for ${member.email}`} value={role} onChange={(event) => setRole(event.target.value as WorkspaceRole)} disabled={busy || lastOwner}>
           {workspaceRoles.map((item) => <option key={item} value={item}>{roleLabels[item]}</option>)}
         </select>
-      </label>
+      </div>
       <button className="button button-outline" type="button" disabled={busy || lastOwner || role === member.role}
         onClick={() => {
           if (role === "owner" && !window.confirm("Owners can manage the team. Make this member an owner?")) return;
@@ -43,9 +44,12 @@ function MemberRow({ member, lastOwner, busy, change }: {
   </li>;
 }
 
-const expiryDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+const activityLabels: Record<TeamActivity["action"], string> = {
+  invited: "Invitation sent", resent: "Invitation resent", cancelled: "Invitation cancelled", accepted: "Invitation accepted",
+  owner_assigned: "Owner assigned", role_changed: "Role changed", removed: "Member removed", left: "Member left",
+};
 
-export function Team({ workspaceId }: { workspaceId: string }) {
+export function Team({ workspaceId, timeSettings }: { workspaceId: string; timeSettings: WorkspaceTimeSettings }) {
   const url = `/api/workspaces/${workspaceId}/team`;
   const [team, setTeam] = useState<WorkspaceTeam | null>(null);
   const [busy, setBusy] = useState(false);
@@ -54,6 +58,7 @@ export function Team({ workspaceId }: { workspaceId: string }) {
   const [link, setLink] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<string>("member");
+  const invitationRoleId = useId();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,12 +83,17 @@ export function Team({ workspaceId }: { workspaceId: string }) {
         window.location.assign("/app");
         return;
       }
-      if (update.action === "invite") {
+      if (update.action === "invite" || update.action === "resend") {
         setLink(result.link);
-        setEmail("");
-        setMessage(result.delivered ? "Invitation sent to the local inbox." : "Invitation created. Share the link with the recipient.");
+        if (update.action === "invite") {
+          setEmail("");
+          setMessage(result.delivered ? "Invitation sent to the local inbox." : "Invitation created. Share the link with the recipient.");
+        } else {
+          setMessage(result.delivered ? "New link sent to the local inbox. The previous link no longer works."
+            : "Share the new link with the recipient. The previous link no longer works.");
+        }
       } else {
-        setMessage(update.action === "role" ? "Role updated." : update.action === "remove" ? "Member removed." : "Invitation revoked.");
+        setMessage(update.action === "role" ? "Role updated." : update.action === "remove" ? "Member removed." : "Invitation cancelled.");
       }
       setTeam(await loadTeam(url));
     } catch (issue) {
@@ -121,11 +131,11 @@ export function Team({ workspaceId }: { workspaceId: string }) {
             <input type="email" autoComplete="off" maxLength={160} required value={email}
               onChange={(event) => setEmail(event.target.value)} disabled={busy} />
           </label>
-          <label className="input-field"><span>Invitation role</span>
-            <select value={role} onChange={(event) => setRole(event.target.value)} disabled={busy}>
+          <div className="input-field"><label htmlFor={invitationRoleId}>Invitation role</label>
+            <select id={invitationRoleId} value={role} onChange={(event) => setRole(event.target.value)} disabled={busy}>
               {invitationRoles.map((item) => <option key={item} value={item}>{roleLabels[item]}</option>)}
             </select>
-          </label>
+          </div>
           <button className="button button-primary" type="submit" disabled={busy}><MailPlus size={16} /> Send invitation</button>
         </form>
         {link && <div className="team-invite">
@@ -135,7 +145,7 @@ export function Team({ workspaceId }: { workspaceId: string }) {
       </section>
       <section className="panel setup-card">
         <h2>Members</h2>
-        <p>Owners manage the team. Admins can edit business settings and branding. Members can view them.</p>
+        <p>Owners manage the team. Managers can edit business settings and manage live quotes and enquiries. Members can view business settings and preview quote drafts.</p>
         {owners === 1 && <p>Assign another owner before removing or changing the role of the current owner.</p>}
         {team ? <ul className="team-list">{team.members.map((member) => <MemberRow key={`${member.id}:${member.role}`}
           member={member} lastOwner={owners === 1 && member.role === "owner"} busy={busy} change={change} />)}</ul>
@@ -144,9 +154,31 @@ export function Team({ workspaceId }: { workspaceId: string }) {
       {team && <section className="panel setup-card">
         <h2>Pending invitations</h2>
         {team.invitations.length ? <ul className="team-list">{team.invitations.map((item) => <li className="team-row" key={item.id}>
-          <div className="team-identity"><strong>{item.email}</strong><small>{roleLabels[item.role]} · Expires {expiryDate.format(new Date(item.expiresAt))}</small></div>
-          <button className="button button-quiet team-remove" type="button" disabled={busy} onClick={() => void change({ action: "revoke", id: item.id })}>Revoke</button>
+          <div className="team-identity"><strong>{item.email}</strong>
+            <small>{roleLabels[item.role]} · Expires {formatWorkspaceTimestamp(item.expiresAt, timeSettings)}</small></div>
+          <div className="inline-actions">
+            <button className="button button-outline" type="button" disabled={busy} aria-label={`Resend invitation to ${item.email}`}
+              onClick={() => void change({ action: "resend", id: item.id })}>Resend</button>
+            <button className="button button-quiet team-remove" type="button" disabled={busy} aria-label={`Cancel invitation to ${item.email}`}
+              onClick={() => {
+                if (window.confirm(`Cancel the invitation for ${item.email}? The link will stop working.`)) {
+                  void change({ action: "revoke", id: item.id });
+                }
+              }}>Cancel</button>
+          </div>
         </li>)}</ul> : <p>No pending invitations.</p>}
+      </section>}
+      {team && <section className="panel setup-card">
+        <h2>Recent team activity</h2>
+        {team.activity.length ? <ul className="team-list">{team.activity.map((item) => <li className="team-row" key={item.id}>
+          <div className="team-identity"><strong>{activityLabels[item.action]}</strong>
+            <small>{item.subjectEmail ?? "Former account"}{item.previousRole && item.newRole
+              ? ` · ${roleLabels[item.previousRole]} → ${roleLabels[item.newRole]}`
+              : item.newRole ? ` · ${roleLabels[item.newRole]}` : ""}</small>
+            <small>By {item.actorEmail ?? "former account"}</small>
+          </div>
+          <time className="muted" dateTime={item.occurredAt}>{formatWorkspaceTimestamp(item.occurredAt, timeSettings)}</time>
+        </li>)}</ul> : <p>No team changes have been recorded yet.</p>}
       </section>}
     </div>
   </>;

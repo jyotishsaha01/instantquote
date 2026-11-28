@@ -7,7 +7,7 @@ type Context = { params: Promise<{ id: string; enquiryId: string }> };
 
 async function followUpAccess({ params }: Context) {
   const { id, enquiryId } = await params;
-  const access = await workspaceAccess(id, "editProfile");
+  const access = await workspaceAccess(id, "manageEnquiries");
   if (access.status !== 200) return { status: access.status };
   if (!workspaceIdFormat.test(enquiryId)) return { status: 404 };
   return { status: 200, access, enquiryId } as const;

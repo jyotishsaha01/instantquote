@@ -39,7 +39,7 @@ export async function GET(request: Request, { params }: Context) {
 export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
-    const access = await workspaceAccess((await params).id, "editProfile");
+    const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
     const input = await readJsonObject(request, 2048);
     if (!input) return invalid();

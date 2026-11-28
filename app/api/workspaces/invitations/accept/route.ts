@@ -1,7 +1,7 @@
 import { invitationTokenFormat } from "../../../../../src/domain/workspace-team";
 import { sameOrigin } from "../../../../../src/server/supabase";
 import { teamBody } from "../../../../../src/server/workspace-team";
-import { currentAccount, failed, json, selectWorkspace } from "../../../../../src/server/workspaces";
+import { currentAccount, failed, json } from "../../../../../src/server/workspaces";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return failed(403);
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     if (typeof data !== "string") {
       return json({ error: "This invitation is unavailable. Check that you’re using the invited email or ask an owner for a new link." }, 404);
     }
-    return await selectWorkspace(account, data);
+    return json({ workspaceId: data });
   } catch {
     return failed(503);
   }

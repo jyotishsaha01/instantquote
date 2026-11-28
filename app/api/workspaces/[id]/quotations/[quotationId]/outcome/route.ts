@@ -7,7 +7,7 @@ type Context = { params: Promise<{ id: string; quotationId: string }> };
 
 async function outcomeAccess({ params }: Context) {
   const { id, quotationId } = await params;
-  const access = await workspaceAccess(id, "editProfile");
+  const access = await workspaceAccess(id, "manageQuotations");
   if (access.status !== 200) return { status: access.status };
   if (!workspaceIdFormat.test(quotationId)) return { status: 404 };
   return { status: 200, access, quotationId } as const;

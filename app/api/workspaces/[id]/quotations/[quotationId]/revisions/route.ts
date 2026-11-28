@@ -10,7 +10,7 @@ const pageSize = 20;
 export async function GET(request: Request, { params }: Context) {
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const before = requestedQuotationRevision(new URL(request.url).searchParams.get("before"));
@@ -41,7 +41,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const input = await readJsonObject(request, 32768);

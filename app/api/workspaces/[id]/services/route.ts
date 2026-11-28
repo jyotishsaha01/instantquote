@@ -4,7 +4,7 @@ import { failed, json, workspaceAccess } from "../../../../../src/server/workspa
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageServices");
     if (access.status !== 200) return failed(access.status);
     const filters = serviceCatalogueFilters(new URL(request.url).searchParams);
     if (!filters) return failed(400);

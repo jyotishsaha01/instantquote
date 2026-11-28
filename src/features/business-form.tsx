@@ -114,7 +114,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   }
 
   return <form className="business-form" onSubmit={submit}>
-    {!canSave && <p className="notice">Only workspace owners and admins can edit these details.</p>}
+    {!canSave && <p className="notice">Only workspace owners and managers can edit these details.</p>}
     <fieldset disabled={busy || !canSave}>
       {workspaceSetup ? <label className="input-field"><span>Business name</span><input required maxLength={70}
         autoComplete="organization" value={values.name} onChange={(event) => change("name", event.target.value)} /></label> :

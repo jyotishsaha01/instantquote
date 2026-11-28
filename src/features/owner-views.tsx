@@ -93,9 +93,10 @@ export function Overview({ liveCount = 0, enquiryCount }: { liveCount?: number; 
   const { draft, activeSlug, leads } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
   const industry = templates.find((item) => item.id === draft.industry);
+  const demoPublication = root === "/demo" && Boolean(activeSlug);
   const metrics = [
-    { label: "Published quote pages", value: liveCount || (activeSlug ? 1 : 0), icon: Globe,
-      caption: liveCount ? "Public quotation links" : activeSlug ? "Available in this browser" : "Publish from the quote builder" },
+    { label: "Published quote pages", value: demoPublication ? 1 : liveCount, icon: Globe,
+      caption: liveCount ? "Public quotation links" : demoPublication ? "Available in this browser" : "Publish from the quote builder" },
     { label: "Sample enquiries", value: leads.length, icon: UsersRound, caption: "For the local demonstration" },
     enquiryCount === undefined
       ? { label: "New sample enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "For the local demonstration" }
@@ -113,10 +114,10 @@ export function Overview({ liveCount = 0, enquiryCount }: { liveCount?: number; 
   </>;
 }
 
-export function Leads() {
+export function Leads({ canManageEnquiries }: { canManageEnquiries?: boolean }) {
   const { leads } = useWorkspace();
-  const { profile, canEditProfile, store: { updateLead } } = useWorkspaceContext();
-  const workspaceId = canEditProfile ? profile?.id : undefined;
+  const { profile, store: { updateLead } } = useWorkspaceContext();
+  const workspaceId = canManageEnquiries ? profile?.id : undefined;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status | "All">("All");
   const [selected, setSelected] = useState<Lead>();

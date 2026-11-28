@@ -11,16 +11,21 @@ export function teamBody(request: Request) {
   return readJsonObject(request, 2048);
 }
 
+function invitationLink() {
+  const token = randomBytes(32).toString("base64url");
+  return { hash: createHash("sha256").update(token).digest("hex"), link: `${appOrigin}/invite#${token}` };
+}
+
 export function teamChange(body: Record<string, unknown> | null) {
-  const { action, id, role, email } = body ?? {};
+  const { action, id, role: requestedRole, email } = body ?? {};
+  const role = requestedRole === "manager" ? "admin" : requestedRole;
   if (action === "invite") {
     const address = typeof email === "string" ? email.trim().toLowerCase() : "";
     if (!validEmail(address) || /[<>,;:()"]/u.test(address) || !invitationRoles.some((item) => item === role)) return null;
-    const token = randomBytes(32).toString("base64url");
-    return { action, target: null, role: String(role), email: address,
-      hash: createHash("sha256").update(token).digest("hex"), link: `${appOrigin}/invite#${token}` };
+    return { action, target: null, role: String(role), email: address, ...invitationLink() };
   }
   if (typeof id !== "string" || !workspaceIdFormat.test(id)) return null;
+  if (action === "resend") return { action, target: id, role: null, email: null, ...invitationLink() };
   if (action === "role" && workspaceRoles.some((item) => item === role)) {
     return { action, target: id, role: String(role), email: null, hash: null, link: null };
   }

@@ -56,7 +56,7 @@ export function WorkspaceManagement({ canCreate, role, otherMembers }: Workspace
     if (!profile || busy || (action === "transfer" && !target)) return;
     const prompt = action === "leave"
       ? `Leave ${profile.name}? You’ll need a new invitation to regain access.`
-      : `Transfer ownership of ${profile.name} to ${target?.email}? You’ll become an admin.`;
+      : `Transfer ownership of ${profile.name} to ${target?.email}? You’ll become a manager.`;
     if (!window.confirm(prompt)) return;
     setBusy(true);
     setError("");
@@ -95,7 +95,7 @@ export function WorkspaceManagement({ canCreate, role, otherMembers }: Workspace
         <h2 id="membership-heading">{profile.name}</h2>
         <p>Your role is {roleLabels[role].toLowerCase()}.</p>
         {role === "owner" && <>
-          <p>Transfer ownership to a current teammate to become an admin of this workspace.</p>
+          <p>Transfer ownership to a current teammate to become a manager of this workspace.</p>
           {otherMembers.length ? <form className="team-invite" onSubmit={transfer}>
             <div className="input-field"><label htmlFor={newOwnerId}>New owner</label><select id={newOwnerId} disabled={busy} required value={targetId}
               onChange={(event) => setTargetId(event.target.value)}>

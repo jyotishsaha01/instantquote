@@ -7,7 +7,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, serviceId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageServices");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(serviceId)) return failed(404);
     const change = catalogueServiceChange(await readJsonObject(request, 2048));

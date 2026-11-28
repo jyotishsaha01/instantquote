@@ -39,7 +39,7 @@ export function issuedWorkspaceQuotation(client: Client, workspaceId: string, qu
 }
 
 export async function managedIssuedQuotation(id: string, reference: string, source: "quotation" | "enquiry", revision?: number) {
-  const access = await workspaceAccess(id, "editProfile");
+  const access = await workspaceAccess(id, "manageQuotations");
   if (access.status !== 200) return { status: access.status } as const;
   if (!workspaceIdFormat.test(reference)) return { status: 404 } as const;
   const issued = await issuedQuotation(access.supabase, id, source === "enquiry" ? "enquiry_id" : "id", reference, revision);

@@ -12,7 +12,7 @@ type Context = { params: Promise<{ id: string }> };
 export async function GET(_request: Request, { params }: Context) {
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageAutomation");
     if (access.status !== 200) return failed(access.status);
     const { data, error } = await access.supabase.from("workspace_quotation_email_templates")
       .select("subject,body,version").eq("workspace_id", id).maybeSingle();
@@ -27,7 +27,7 @@ export async function PUT(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageAutomation");
     if (access.status !== 200) return failed(access.status);
     const input = await readJsonObject(request, 18432);
     if (!input || !manualQuotationVersion(input.version, 0)) return failed(400);
@@ -56,7 +56,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageAutomation");
     if (access.status !== 200) return failed(access.status);
     const input = await readJsonObject(request, 256);
     const { requestId, version } = input ?? {};

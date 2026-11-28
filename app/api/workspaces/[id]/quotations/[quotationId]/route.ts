@@ -11,7 +11,7 @@ type Context = { params: Promise<{ id: string; quotationId: string }> };
 export async function GET(request: Request, { params }: Context) {
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const search = new URL(request.url).searchParams;
@@ -34,7 +34,7 @@ export async function PUT(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const input = await readJsonObject(request, 32768);
@@ -66,7 +66,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const input = await readJsonObject(request, 256);

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
-import type { WorkspaceChoice } from "../domain/workspace-team";
+import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
 import { AccountSettings, type AccountSettingsValues } from "./account-settings";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
@@ -24,13 +24,16 @@ const links = [
   { id: "integration", path: "/integration", label: "Website", icon: CodeXml },
 ] as const;
 
-export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings, management }: {
-  section: string; industry?: string; initialTab?: string; canManageTeam?: boolean; workspaceChoices?: WorkspaceChoice[];
+export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings, management }: {
+  section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
-  const { root, profile, canEditProfile } = useWorkspaceContext();
+  const { root, profile } = useWorkspaceContext();
   const authenticated = root === "/app";
+  const canManageTeam = role && hasWorkspacePermission(role, "manageTeam");
+  const canManageQuotations = role && hasWorkspacePermission(role, "manageQuotations");
+  const canViewAnalytics = role && hasWorkspacePermission(role, "viewAnalytics");
   useEffect(() => {
     if (!authenticated) return;
     function revalidateRestoredPage(event: PageTransitionEvent) {
@@ -47,8 +50,8 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
       <nav aria-label="Workspace navigation">{links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
-        {profile && canEditProfile && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
-        {profile && canEditProfile && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
+        {profile && canManageQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
+        {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
@@ -65,16 +68,16 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
         {section === "overview" && <Overview enquiryCount={enquiryCount} liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
-        {section === "leads" && <Leads />}
-        {section === "quotations" && profile && canEditProfile && <ManualQuotations key={profile.id} profile={profile} />}
+        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} />}
+        {section === "quotations" && profile && canManageQuotations && <ManualQuotations key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
-        {section === "quotation-emails" && profile && canEditProfile && <QuotationEmailEditor key={profile.id} profile={profile} />}
-        {section === "conversion" && profile && canEditProfile && <WorkspaceConversionReport key={profile.id} profile={profile} />}
+        {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}
+        {section === "conversion" && profile && canViewAnalytics && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}
         {section === "workspaces" && management && <WorkspaceManagement {...management} />}
         {section === "settings" && <Settings />}
-        {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}
+        {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} timeSettings={profile} />}
       </main>
     </div>
   </div>;

@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import type { WorkspaceTeam } from "../../../src/domain/workspace-team";
+import { hasWorkspacePermission, type WorkspacePermission, type WorkspaceTeam } from "../../../src/domain/workspace-team";
 import { personalName } from "../../../src/server/auth";
 import OwnerShell from "../../../src/features/owner-shell";
 import PublicQuote from "../../../src/features/public-quote";
@@ -9,6 +9,10 @@ import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { workspaceEnquiryCount } from "../../../src/server/quote-enquiries";
 import { quoteForms } from "../../../src/server/quote-publications";
 import { currentAccount, initialWorkspace } from "../../../src/server/workspaces";
+
+const protectedSections: Partial<Record<string, WorkspacePermission>> = {
+  quotations: "manageQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+};
 
 export default async function Page(props: OwnerRoute) {
   const route = await ownerRoute(props, true);
@@ -25,12 +29,12 @@ export default async function Page(props: OwnerRoute) {
   const workspace = await initialWorkspace(account);
   const profile = workspace?.profile ?? null;
   if (!profile && !["onboarding", "account", "workspaces"].includes(route.active)) redirect("/app/onboarding");
-  if (["quotations", "conversion", "quotation-emails"].includes(route.active) && !workspace?.canEditProfile) notFound();
-  if (route.active === "team" && !workspace?.canManageTeam) notFound();
+  const permission = protectedSections[route.active];
+  if (permission && (!workspace || !hasWorkspacePermission(workspace.role, permission))) notFound();
   const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
   const tracksForms = !route.publicDemo && ["overview", "builder", "integration"].includes(route.active);
   const forms = profile && tracksForms ? await quoteForms(account.supabase, profile.id) : [];
-  const enquiryCount = profile && workspace?.canEditProfile && route.active === "overview"
+  const enquiryCount = profile && workspace && hasWorkspacePermission(workspace.role, "manageEnquiries") && route.active === "overview"
     ? await workspaceEnquiryCount(account.supabase, profile.id).catch(() => undefined) : undefined;
   const selectable = route.active === "integration" ? forms.filter((form) => form.publishedVersion !== null) : forms;
   if (tracksForms && route.form && !selectable.some((form) => form.id === route.form)) notFound();
@@ -57,7 +61,7 @@ export default async function Page(props: OwnerRoute) {
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected}
+        role={workspace?.role} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected}
         enquiryCount={enquiryCount} management={management} />}
   </WorkspaceProvider>;
 }

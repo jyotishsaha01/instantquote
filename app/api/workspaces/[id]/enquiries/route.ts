@@ -4,7 +4,7 @@ import { failed, json, workspaceAccess, workspaceIdFormat } from "../../../../..
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const access = await workspaceAccess((await params).id, "editProfile");
+    const access = await workspaceAccess((await params).id, "manageEnquiries");
     if (access.status !== 200) return failed(access.status);
     const query = new URL(request.url).searchParams;
     const before = query.get("before");

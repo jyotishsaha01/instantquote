@@ -12,22 +12,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.3 Authentication and Account Management.** The [verification at `77fdce2`](https://github.com/jyotishsaha01/instantquote/blob/77fdce28af138be3bf30be4be222988422c17857/docs/STATUS.md) records the production email and account security release gates.
 
-**Current · 2.4 Business Workspace Management.** Implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.4 Business Workspace Management.** The [workspace checkpoint at `cafc403`](https://github.com/jyotishsaha01/instantquote/blob/cafc4038c915469601e038f23f220096e33b1c30/docs/STATUS.md) and F24-05 acceptance check confirm live enquiries, issued quotations, usage and dashboard counts stay scoped during switching. Repeated sample enquiries are browser fixtures. Local demo publications are excluded from the live published-page count.
 
-**Next · 2.5 Team Invitations, Roles and Permissions.** Begin only after explicit approval. Broader tenant security verification remains scheduled for 2.6.
+**Current · 2.5 Team Invitations, Roles and Permissions.** Local implementation and verification are complete for the existing role boundaries. Founder sign-off is pending.
 
-## Stage 2.4 progress
+**Next · 2.6 Multi-tenant Security and Isolation.** Begin only after explicit approval.
+
+## Stage 2.5 progress
 
 | Requirement | Result |
 | --- | --- |
-| F24-01–F24-03 | Created a responsive workspace setup with transactional owner assignment and idempotent retries. Each workspace has independent industry, country, optional website, branding, currency and time zone. Setup suggests editable regional defaults. |
-| F24-04–F24-05 | The switcher shows authorized workspaces and roles. The database remembers each account’s selection, removes it with revoked membership and falls back to an authorized workspace. Switching saves pending quotation edits and reloads workspace data and permissions. |
-| F24-06 | Owners can transfer ownership to an existing teammate. Members can leave with confirmation. Database locks and last-owner checks protect both actions alongside the existing team controls. |
-| F24-07 | The existing default creation guard is enforced server-side and supports trusted per-account allowances. Invitations are independent of creation, and transferring ownership leaves the original creation counted. The migration attributes legacy workspaces to their earliest surviving owner. |
+| F25-01, F25-05–F25-06 | The UI uses Owner, Manager and Member. Existing stored roles and RLS remain compatible. Server permissions now identify the specific feature. Membership changes take effect on the next protected request, and concurrent team changes preserve the last owner. |
+| F25-02–F25-04 | Owners can send, resend and cancel pending invitations. Resend rotates the seven-day link with the existing recipient and role. Acceptance verifies the email and updates membership and active workspace in one transaction. |
+| F25-07 | Owner-only recent activity records invitation events, role changes, removals and departures without recording invitation secrets. The latest 25 events are shown in workspace time. |
+| F25-08 | Subscription seat limits and allowance visibility remain deferred to billing. |
 
 ## Latest checks and blockers
 
-- `npm run typecheck`, `npm run build -- --webpack` and 7 targeted profile and time zone unit tests passed. Both migrations applied locally. Supabase security advisors reported no warnings.
-- 16 integration scenarios passed across workspace management, legacy onboarding, invitations and draft isolation. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|workspace invitations and owner-managed team changes|persistent workspace quote drafts|foundation works against two isolated fictional accounts)$' --test-skip-pattern='valid logos|F22-05|both tenants|logo replacement|password recovery requires|anonymous landing' tests/foundation.integration.mjs`.
-- Chrome at 360 px passed setup, regional defaults and overrides, pending-draft saves during switching, refresh and re-login, outsider denial, invitation acceptance, ownership transfer and leave fallback with two accounts and three workspaces.
-- No open local Phase 2.4 blockers. Commercial creation limits remain deferred to billing approval. Comprehensive regression remains scheduled for 2.10.
+- `npm run typecheck`, `npm run build -- --webpack` and 7 targeted unit tests passed. Migration `20261129003000` applied locally. Supabase security advisors reported no warnings.
+- 15 targeted integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|workspace invitations and owner-managed team changes|workspace role enforcement and tenant isolation)$' tests/foundation.integration.mjs`.
+- Chrome desktop and 360 px passed the live versus demo count check and separate-account tests for Owner, Manager, Member and outsider access, invitation rotation and cancellation, role changes, history and revoked access.
+- The proposed Member access to live enquiries and formal quotation issuance conflicts with existing verified permissions and the Phase 1 restriction on issuing. The current Owner and Manager boundary remains in effect pending founder approval of a precise Member scope. Production email delivery remains subject to the existing release gate.

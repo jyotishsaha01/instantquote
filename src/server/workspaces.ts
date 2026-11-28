@@ -2,7 +2,7 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import type { BusinessDetails, BusinessProfile, BusinessValues } from "../domain/business-profile";
-import { workspaceRoles, type WorkspaceRole } from "../domain/workspace-team";
+import { hasWorkspacePermission, workspaceRoles, type WorkspacePermission, type WorkspaceRole } from "../domain/workspace-team";
 import { serverSupabase } from "./supabase";
 
 export const logoBucket = "workspace-logos";
@@ -46,7 +46,7 @@ function membershipAccess(row: WorkspaceWithMembership | null) {
   if (!row) return null;
   const role = row.workspace_memberships[0]?.role;
   if (!workspaceRoles.includes(role)) return null;
-  return { row, role, canEditProfile: role === "owner" || role === "admin", canManageTeam: role === "owner" };
+  return { row, role };
 }
 
 export async function workspaceById(supabase: Supabase, id: string): Promise<WorkspaceRow | null> {
@@ -65,12 +65,13 @@ export async function initialWorkspace(account: Account) {
   const rows = data as WorkspaceWithMembership[];
   const access = membershipAccess(rows.find(({ id }) => id === preferred.data?.workspace_id) ?? rows[0] ?? null);
   return access ? {
-    profile: asProfile(access.row), role: access.role, canEditProfile: access.canEditProfile, canManageTeam: access.canManageTeam,
+    profile: asProfile(access.row), role: access.role,
+    canEditProfile: hasWorkspacePermission(access.role, "editProfile"), canManageTeam: hasWorkspacePermission(access.role, "manageTeam"),
     choices: rows.map(({ id, name, workspace_memberships }) => ({ id, name, role: workspace_memberships[0].role })),
   } : null;
 }
 
-export async function workspaceAccess(id: string, permission: "read" | "editProfile" | "manageTeam") {
+export async function workspaceAccess(id: string, permission: WorkspacePermission) {
   const account = await currentAccount();
   if (!account) return { status: 401 } as const;
   if (!workspaceIdFormat.test(id)) return { status: 404 } as const;
@@ -78,10 +79,7 @@ export async function workspaceAccess(id: string, permission: "read" | "editProf
   if (error) throw error;
   const access = membershipAccess(data);
   if (!access) return { status: 404 } as const;
-  const allowed = permission === "read"
-    || (permission === "editProfile" && access.canEditProfile)
-    || (permission === "manageTeam" && access.canManageTeam);
-  if (!allowed) return { status: 403 } as const;
+  if (!hasWorkspacePermission(access.role, permission)) return { status: 403 } as const;
   return { status: 200, ...account, row: access.row } as const;
 }
 

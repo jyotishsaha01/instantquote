@@ -5,7 +5,7 @@ import { failed, json, workspaceAccess } from "../../../../../src/server/workspa
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const access = await workspaceAccess(id, "editProfile");
+    const access = await workspaceAccess(id, "manageQuotations");
     if (access.status !== 200) return failed(access.status);
     const page = new URL(request.url).searchParams.get("page") ?? "1";
     if (!/^[1-9][0-9]{0,3}$/.test(page)) return failed(400);

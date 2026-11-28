@@ -22,7 +22,7 @@ export async function GET(request: Request, { params }: Context) {
 export async function PUT(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
-    const access = await workspaceAccess((await params).id, "editProfile");
+    const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
     const form = new URL(request.url).searchParams.get("form") ?? access.row.id;
     if (!workspaceIdFormat.test(form)) return failed(404);
