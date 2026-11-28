@@ -7,18 +7,25 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev --hostname 127.0.0.1 --port 3014",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1",
+    "start": "next start --hostname 127.0.0.1 --port 3014",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts"
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "backend:start": "node scripts/local-supabase.mjs start",
+    "backend:stop": "node scripts/local-supabase.mjs stop",
+    "test:integration": "node --env-file=.env.local --test tests/*.integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.2.9",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
     "lucide-react": "1.82.0",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
@@ -26,6 +33,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "postcss": "8.5.31",
+    "supabase": "3.4.0",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3"
   }

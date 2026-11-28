@@ -14,7 +14,7 @@ export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
   return <Icon size={size} strokeWidth={1.75} />;
 }
 
-export function TemplateCards({ selected, onSelect }: { selected?: string; onSelect?: (id: string) => void }) {
+export function TemplateCards({ selected, onSelect, root = "/app" }: { selected?: string; onSelect?: (id: string) => void; root?: string }) {
   return <div className="template-grid">
     {templates.map((template) => {
       const body = <>
@@ -24,7 +24,7 @@ export function TemplateCards({ selected, onSelect }: { selected?: string; onSel
       </>;
       return onSelect
         ? <button key={template.id} type="button" aria-pressed={selected === template.id} className={`template-card ${selected === template.id ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
-        : <Link className="template-card" key={template.id} href={`/app/onboarding?industry=${template.id}`}>{body}</Link>;
+        : <Link className="template-card" key={template.id} href={`${root}/onboarding?industry=${template.id}`}>{body}</Link>;
     })}
   </div>;
 }

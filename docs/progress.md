@@ -14,3 +14,7 @@ Research establishes public and demo evidence only. The common fixture, actual e
 ### Founder-authorized prototype exception
 
 The founder accepted P0-01 as preliminary research with the evidence gaps above. P0-02 demand validation remains open as a parallel business activity. The local prototype is a separate, limited implementation exception for founder review. Its guided setup, pricing, quote publication, iframe and enquiry flows use fictional data and browser-local storage. No production requirement, phase gate or future work package was closed by the prototype.
+
+### Milestone 2 local foundation
+
+The founder approved the two-table foundation after the visual prototype checkpoint `e6d19fa`. Implemented local authentication, persistent businesses and private logos for the F01–F05 foundation. Verified eight unit tests, seven integration scenarios using two fictional businesses, TypeScript checks, the application build and a browser walkthrough. Quote and enquiry data remain simulated. Production release and the next milestone await separate approval.

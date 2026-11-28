@@ -10,11 +10,13 @@ import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
 import { fromTemplate, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
-import { saveDraft, statuses, updateLead, useWorkspace } from "./workspace";
+import { createDemoStore, quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
+import { BusinessForm } from "./business-form";
 import type { Lead, Status } from "./workspace";
 
 export function Onboarding({ industry }: { industry?: string }) {
   const router = useRouter();
+  const { root, profile, store } = useWorkspaceContext();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
   const step = quote ? 2 : 1;
@@ -29,18 +31,25 @@ export function Onboarding({ industry }: { industry?: string }) {
     <section className="panel setup-card">
       {quote ? <>
         <h2>Make it yours</h2><p>These details appear at the top of the customer quote.</p>
-        <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />
+        {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
+          next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
+          onSaved={(saved) => {
+            createDemoStore(saved.id).saveDraft(quote);
+            router.push("/app/builder?tab=pricing");
+            router.refresh();
+          }} /> :
+          <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
         <TemplateCards selected={selected} onSelect={setSelected} />
       </>}
-      <div className="setup-actions">
-        {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href="/app" className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
+      {(!quote || root === "/demo") && <div className="setup-actions">
+        {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
         <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected} onClick={() => {
           if (!quote) setQuote(fromTemplate(selected));
-          else { saveDraft(quote); router.push("/app/builder?tab=pricing"); }
+          else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
         }}>{quote ? "Continue to pricing" : "Continue to branding"} <ArrowRight size={17} /></button>
-      </div>
+      </div>}
     </section>
   </>;
 }
@@ -67,6 +76,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
 
 export function Overview() {
   const { draft, activeSlug, leads } = useWorkspace();
+  const { root, profile } = useWorkspaceContext();
   const industry = templates.find((item) => item.id === draft.industry);
   const metrics = [
     { label: "Published quote pages", value: activeSlug ? 1 : 0, icon: Globe, caption: activeSlug ? "Available in this browser" : "Publish from the quote builder" },
@@ -74,19 +84,20 @@ export function Overview() {
     { label: "New enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "Ready for follow-up" },
   ];
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / OVERVIEW</p><h1>Business overview</h1><p>Everything you need to set up quotes and keep track of enquiries.</p></div><Link href="/app/onboarding" className="button button-primary"><Plus size={17} /> Start guided setup</Link></div>
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / OVERVIEW</p><h1>Business overview</h1><p>{profile ? `Manage ${profile.name} and try the sample quote workflow.` : "Everything you need to set up quotes and keep track of enquiries."}</p></div><Link href={`${root}/onboarding`} className="button button-primary"><Plus size={17} /> Start guided setup</Link></div>
     <div className="metrics-grid">{metrics.map(({ label, value, icon: Icon, caption }) => <article className="panel metric" key={label}>
       <div><span>{label}</span><span className="metric-icon"><Icon size={19} /></span></div><strong>{value}</strong><small>{caption}</small>
     </article>)}</div>
     <section className="draft-banner"><span className="draft-icon"><TemplateIcon id={draft.industry} size={26} /></span><div>
       <span>{industry?.name ?? "Quote template"}</span><h2>{draft.title || "Untitled quote"}</h2><p>Customize your draft and test your prices before sharing.</p>
-    </div><Link href="/app/builder" className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
-    <section className="panel"><header className="panel-heading"><div><h2>Recent enquiries</h2><p>Sample activity and new enquiries from your published demo.</p></div><Link href="/app/leads" className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
+    </div><Link href={`${root}/builder`} className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
+    <section className="panel"><header className="panel-heading"><div><h2>Recent enquiries</h2><p>Sample activity and new enquiries from your published demo.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
   </>;
 }
 
 export function Leads() {
   const { leads } = useWorkspace();
+  const { store: { updateLead } } = useWorkspaceContext();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status | "All">("All");
   const [selected, setSelected] = useState<Lead>();
@@ -122,15 +133,16 @@ export function Leads() {
 
 export function Integration() {
   const { activeSlug, publications } = useWorkspace();
+  const { root } = useWorkspaceContext();
   const [feedback, setFeedback] = useState("");
   const [mode, setMode] = useState<"link" | "inline">("inline");
   const publication = activeSlug ? publications[activeSlug] : undefined;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const quotePath = `/quote/${activeSlug}`;
-  const embedPath = `/embed/${activeSlug}`;
+  const hostedPath = quotePath(root, activeSlug);
+  const embedPath = quotePath(root, activeSlug, true);
   const code = mode === "inline"
     ? `<iframe src="${origin}${embedPath}"\n  title="Service quotation" width="100%" height="760"\n  loading="lazy" style="border:0"></iframe>`
-    : `${origin}${quotePath}`;
+    : `${origin}${hostedPath}`;
 
   async function copy() {
     try {
@@ -143,11 +155,11 @@ export function Integration() {
 
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / WEBSITE</p><h1>Website integration</h1><p>Try a hosted page or preview the quote inside an inline iframe.</p></div>
-      {publication && <Link className="button button-primary" href={quotePath} target="_blank">Open quote page <ArrowUpRight size={17} /></Link>}
+      {publication && <Link className="button button-primary" href={hostedPath} target="_blank">Open quote page <ArrowUpRight size={17} /></Link>}
     </div>
     {!publication ? <section className="panel integration-empty">
       <span className="template-icon"><CodeXml size={25} /></span><h2>Publish a quote to get your embed code</h2><p>The builder creates a local page and an example snippet for it.</p>
-      <Link className="button button-primary" href="/app/builder">Open quote builder <ArrowRight size={17} /></Link>
+      <Link className="button button-primary" href={`${root}/builder`}>Open quote builder <ArrowRight size={17} /></Link>
     </section> : <>
       <div className="integration-grid">
         <section className="panel integration-panel">
@@ -161,7 +173,7 @@ export function Integration() {
           </label>
           <div className="inline-actions"><button className="button button-primary" type="button" onClick={copy}><Copy size={17} /> {mode === "inline" ? "Copy embed code" : "Copy quote link"}</button><span role="status">{feedback}</span></div>
           <div className="embed-instructions"><h3>Try it on your site</h3><ol><li>Copy the iframe example.</li><li>Paste it into an HTML block where the quote should appear.</li><li>Preview the page and include a direct link as a fallback.</li></ol></div>
-          <p className="muted">This preview uses a loopback URL and the draft published in this browser.</p>
+          <p className="muted">This simulated preview uses a loopback URL and browser-local sample data.</p>
         </section>
         <section className="panel embed-panel"><header className="panel-heading"><div><h2>Inline preview</h2><p>Try it inside the same iframe used by the example.</p></div><Link aria-label="Open iframe separately" className="icon-button" href={embedPath} target="_blank"><ExternalLink size={17} /></Link></header>
           <iframe title="Inline quote demo" src={embedPath} />
@@ -172,5 +184,20 @@ export function Integration() {
 }
 
 export function Templates() {
-  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>Pick a starting point for guided setup.</p></div></div><TemplateCards /></>;
+  const { root } = useWorkspaceContext();
+  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>Pick a starting point for guided setup.</p></div></div><TemplateCards root={root} /></>;
+}
+
+export function Settings() {
+  const { profile } = useWorkspaceContext();
+  const { draft } = useWorkspace();
+  const router = useRouter();
+  if (!profile) return null;
+  return <>
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / SETTINGS</p><h1>Business settings</h1>
+      <p>Save your business identity, logo and default currency.</p></div></div>
+    <section className="panel setup-card settings-card">
+      <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} />
+    </section>
+  </>;
 }

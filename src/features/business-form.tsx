@@ -1,0 +1,87 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { ArrowRight, Save } from "lucide-react";
+import { businessDefaults, currencies, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import type { Quote } from "../domain/quote";
+import { BrandEditor } from "./brand-editor";
+
+type Props = {
+  profile: BusinessProfile | null; initialQuote: Quote; next?: ReactNode;
+  onSaved: (profile: BusinessProfile) => void;
+};
+
+async function saveProfile(url: string, init: RequestInit) {
+  const response = await fetch(url, init);
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error ?? "Couldn’t save the business profile.");
+  return data as BusinessProfile;
+}
+
+export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
+  const [values, setValues] = useState<BusinessValues>(() => profile ?? { ...businessDefaults, name: initialQuote.business });
+  const [logo, setLogo] = useState(profile?.logoUrl ?? "");
+  const [file, setFile] = useState<File | null>();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const workspace = useRef(profile?.id);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const path = workspace.current ? `/api/workspaces/${workspace.current}` : "/api/workspaces";
+      let saved = await saveProfile(path, {
+        method: workspace.current ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(values),
+      });
+      workspace.current = saved.id;
+      if (file !== undefined) {
+        const body = new FormData();
+        if (file) body.set("logo", file);
+        saved = await saveProfile(`/api/workspaces/${saved.id}/logo`, file ? { method: "POST", body } : { method: "DELETE" });
+        setFile(undefined);
+      }
+      setLogo(saved.logoUrl);
+      setMessage("Business profile saved.");
+      onSaved(saved);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn’t save the business profile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function change<K extends keyof BusinessValues>(key: K, value: BusinessValues[K]) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  return <form className="business-form" onSubmit={submit}>
+    <fieldset disabled={busy}>
+      <BrandEditor quote={{ ...initialQuote, business: values.name, color: values.color, logo }}
+        onLogoFile={setFile} onChange={(patch) => {
+          if (patch.business !== undefined) change("name", patch.business);
+          if (patch.color !== undefined) change("color", patch.color);
+          if (patch.logo !== undefined) setLogo(patch.logo);
+        }} />
+      <div className="input-grid">
+        <label className="input-field"><span>Contact email</span><input type="email" value={values.contactEmail} maxLength={160} onChange={(event) => change("contactEmail", event.target.value)} /></label>
+        <label className="input-field"><span>Default currency</span><select value={values.currency} onChange={(event) => change("currency", event.target.value as BusinessValues["currency"])}>
+          {currencies.map((code) => <option key={code}>{code}</option>)}
+        </select></label>
+        <label className="input-field"><span>Locale</span><input value={values.locale} maxLength={40} onChange={(event) => change("locale", event.target.value)} placeholder="en-US" required /></label>
+        <label className="input-field"><span>Time zone</span><input value={values.timeZone} maxLength={64} onChange={(event) => change("timeZone", event.target.value)} placeholder="America/New_York" required /></label>
+      </div>
+    </fieldset>
+    {message && <p className="notice" role="status">{message}</p>}
+    {error && <p className="notice error-notice" role="alert">{error}</p>}
+    <div className={next ? "setup-actions" : "inline-actions"}>
+      {next}
+      <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : next ? "Continue to pricing" : "Save business profile"}{next ? <ArrowRight size={16} /> : <Save size={16} />}</button>
+    </div>
+  </form>;
+}

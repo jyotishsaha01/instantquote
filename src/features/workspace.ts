@@ -1,6 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { createContext, createElement, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
 
@@ -12,9 +13,8 @@ export type Lead = {
   answers?: { label: string; value: string }[];
 };
 export type Publication = { quote: Quote; slug: string; date: string };
-type Workspace = { draft: Quote; activeSlug: string; publications: Record<string, Publication>; leads: Lead[] };
+type Workspace = { draft: Quote; quoteCurrencyOverride?: Currency; activeSlug: string; publications: Record<string, Publication>; leads: Lead[] };
 
-const key = "instantquote.prototype.v1";
 const initial: Workspace = {
   draft: fromTemplate("cleaning"), activeSlug: "", publications: {},
   leads: [
@@ -24,74 +24,104 @@ const initial: Workspace = {
   ],
 };
 
-let cachedRaw: string | null | undefined;
-let cached = initial;
-const eventName = "instantquote:workspace";
+export function createDemoStore(scope?: string) {
+  const key = scope ? `instantquote.prototype.v1.${scope}` : "instantquote.prototype.v1";
+  const eventName = `instantquote:workspace:${key}`;
+  let cachedRaw: string | null | undefined;
+  let cached = initial;
 
-function snapshot() {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw !== cachedRaw) {
-      cached = raw ? JSON.parse(raw) as Workspace : initial;
-      cachedRaw = raw;
+  function snapshot() {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== cachedRaw) {
+        cached = raw ? JSON.parse(raw) as Workspace : initial;
+        cachedRaw = raw;
+      }
+    } catch {
+      // An unavailable browser store keeps fictional data in memory.
     }
-  } catch {
-    // An unavailable browser store keeps the prototype in memory for this session.
+    return cached;
   }
-  return cached;
-}
 
-function subscribe(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(eventName, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(eventName, callback);
+  function subscribe(callback: () => void) {
+    function onStorage(event: StorageEvent) {
+      if (event.key === key || event.key === null) callback();
+    }
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(eventName, callback);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(eventName, callback);
+    };
+  }
+
+  function update(change: (state: Workspace) => Workspace) {
+    cached = change(snapshot());
+    const serialized = JSON.stringify(cached);
+    try {
+      localStorage.setItem(key, serialized);
+      cachedRaw = serialized;
+    } catch {
+      // Preserve the in-memory demo when the browser cannot persist it.
+    }
+    window.dispatchEvent(new Event(eventName));
+  }
+
+  function sampleOnly(draft: Quote): Quote {
+    if (!scope) return draft;
+    const { business, logo, color, currency } = fromTemplate(draft.industry);
+    return { ...draft, business, logo, color, currency };
+  }
+
+  return {
+    snapshot,
+    subscribe,
+    saveDraft(draft: Quote) {
+      update((state) => ({ ...state, draft: sampleOnly(draft), quoteCurrencyOverride: undefined }));
+    },
+    editDraft(patch: Partial<Quote>) {
+      update((state) => ({ ...state, draft: sampleOnly({ ...state.draft, ...patch }), quoteCurrencyOverride: patch.currency ?? state.quoteCurrencyOverride }));
+    },
+    publishDraft(currency: Currency) {
+      const { draft, activeSlug } = snapshot();
+      const slug = activeSlug || (scope ? "sample-quote" : draft.business.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55)) || "demo-quote";
+      update((state) => ({
+        ...state, activeSlug: slug,
+        publications: { ...state.publications, [slug]: { slug, quote: structuredClone({ ...draft, currency }), date: new Date().toISOString() } },
+      }));
+      return slug;
+    },
+    addLead(lead: Omit<Lead, "id" | "date" | "status" | "notes" | "sample">) {
+      update((state) => ({
+        ...state,
+        leads: [{ ...lead, id: crypto.randomUUID(), date: new Date().toISOString(), status: "New", notes: "", sample: false }, ...state.leads],
+      }));
+    },
+    updateLead(id: string, patch: Pick<Lead, "status" | "notes">) {
+      update((state) => ({ ...state, leads: state.leads.map((lead) => lead.id === id ? { ...lead, ...patch } : lead) }));
+    },
   };
 }
 
+type WorkspaceContext = { root: "/app" | "/demo"; profile: BusinessProfile | null; store: ReturnType<typeof createDemoStore> };
+const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, store: createDemoStore() });
+
+export function WorkspaceProvider({ root, profile, scope, children }: Omit<WorkspaceContext, "store"> & { scope?: string; children: ReactNode }) {
+  const store = useMemo(() => createDemoStore(scope), [scope]);
+  return createElement(Context.Provider, { value: { root, profile, store } }, children);
+}
+
+export function useWorkspaceContext() {
+  return useContext(Context);
+}
+
 export function useWorkspace() {
-  return useSyncExternalStore(subscribe, snapshot, () => initial);
+  const { store, profile } = useWorkspaceContext();
+  const state = useSyncExternalStore(store.subscribe, store.snapshot, () => initial);
+  return profile ? { ...state, draft: applyBusiness({ ...state.draft, currency: state.quoteCurrencyOverride ?? profile.currency }, profile) } : state;
 }
 
-function update(change: (state: Workspace) => Workspace) {
-  cached = change(snapshot());
-  const serialized = JSON.stringify(cached);
-  try {
-    localStorage.setItem(key, serialized);
-    cachedRaw = serialized;
-  } catch {
-    cachedRaw = undefined;
-    try { cachedRaw = localStorage.getItem(key); } catch { /* in-memory fallback */ }
-  }
-  window.dispatchEvent(new Event(eventName));
-}
-
-export function saveDraft(draft: Quote) {
-  update((state) => ({ ...state, draft }));
-}
-
-export function editDraft(patch: Partial<Quote>) {
-  update((state) => ({ ...state, draft: { ...state.draft, ...patch } }));
-}
-
-export function publishDraft() {
-  const { draft, activeSlug } = snapshot();
-  const slug = activeSlug || draft.business.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55) || "demo-quote";
-  update((state) => ({
-    ...state, activeSlug: slug,
-    publications: { ...state.publications, [slug]: { slug, quote: structuredClone(draft), date: new Date().toISOString() } },
-  }));
-  return slug;
-}
-
-export function addLead(lead: Omit<Lead, "id" | "date" | "status" | "notes" | "sample">) {
-  update((state) => ({
-    ...state,
-    leads: [{ ...lead, id: crypto.randomUUID(), date: new Date().toISOString(), status: "New", notes: "", sample: false }, ...state.leads],
-  }));
-}
-
-export function updateLead(id: string, patch: Pick<Lead, "status" | "notes">) {
-  update((state) => ({ ...state, leads: state.leads.map((lead) => lead.id === id ? { ...lead, ...patch } : lead) }));
+export function quotePath(root: WorkspaceContext["root"], slug: string, embed = false) {
+  if (root === "/app") return `/app/${embed ? "embed" : "quote"}/${slug}`;
+  return `/${embed ? "embed" : "quote"}/${slug}`;
 }

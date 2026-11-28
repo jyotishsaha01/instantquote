@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Eye, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
 import { BrandEditor } from "./brand-editor";
 import { QuoteForm } from "./quote-form";
-import { publishDraft, editDraft, useWorkspace } from "./workspace";
+import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
+import { BusinessForm } from "./business-form";
 
 const tabs = [
   { id: "fields", title: "Form fields", icon: ListChecks },
@@ -36,6 +38,7 @@ const kinds: Record<FieldKind, string> = {
 };
 
 function Fields({ quote, onFields }: { quote: Quote; onFields: (fields: Field[]) => void }) {
+  const { store: { editDraft } } = useWorkspaceContext();
   const [expanded, setExpanded] = useState<string | null>(quote.fields[0]?.id ?? null);
   function changeField(id: string, patch: Partial<Field>) {
     onFields(quote.fields.map((field) => field.id === id ? { ...field, ...patch } : field));
@@ -87,6 +90,7 @@ function Fields({ quote, onFields }: { quote: Quote; onFields: (fields: Field[])
 }
 
 function PricingEditor({ quote }: { quote: Quote }) {
+  const { store: { editDraft } } = useWorkspaceContext();
   function setPricing(key: keyof Pricing, value: number) {
     editDraft({ pricing: { ...quote.pricing, [key]: value } });
   }
@@ -121,6 +125,8 @@ function PricingEditor({ quote }: { quote: Quote }) {
 
 export function Builder({ initialTab }: { initialTab?: string }) {
   const { draft } = useWorkspace();
+  const router = useRouter();
+  const { root, profile, store: { publishDraft, editDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
@@ -134,14 +140,14 @@ export function Builder({ initialTab }: { initialTab?: string }) {
       return;
     }
     setError("");
-    setPublished(publishDraft());
+    setPublished(publishDraft(draft.currency));
   }
 
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>Quote builder</h1><p>Make the form yours and try the estimate as a customer.</p></div>
       <button className="button button-primary" type="button" onClick={publish}><Globe size={17} /> Publish local demo</button></div>
     {error && <p className="notice error-notice" role="alert">{error}</p>}
-    {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={`/quote/${published}`}>Open quote page <ArrowRight size={15} /></Link><Link href="/app/integration">Website integration <ArrowRight size={15} /></Link></div>}
+    {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
     <div className="builder-grid">
       <section className="panel builder-panel">
         <div className="builder-tabs" aria-label="Editing section">
@@ -150,7 +156,7 @@ export function Builder({ initialTab }: { initialTab?: string }) {
         <div className="builder-content">
           {tab === "fields" && <Fields quote={draft} onFields={(fields) => editDraft({ fields })} />}
           {tab === "pricing" && <PricingEditor quote={draft} />}
-          {tab === "branding" && <BrandEditor quote={draft} onChange={editDraft} />}
+          {tab === "branding" && (profile ? <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} /> : <BrandEditor quote={draft} onChange={editDraft} />)}
         </div>
       </section>
       <div className="preview-panel">

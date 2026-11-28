@@ -1,0 +1,250 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { setTimeout } from "node:timers/promises";
+import sharp from "sharp";
+import { createClient } from "@supabase/supabase-js";
+
+const app = "http://127.0.0.1:3014";
+const endpoints = [process.env.SUPABASE_URL, process.env.INSTANTQUOTE_MAILPIT_URL, process.env.INSTANTQUOTE_TEST_DB_URL];
+for (const endpoint of endpoints) {
+  const url = new URL(endpoint);
+  assert.equal(url.hostname, "127.0.0.1", "Integration tests require the isolated loopback stack.");
+  assert.ok(Number(url.port) >= 20000 && Number(url.port) <= 32767);
+}
+const [api, mail, dbUrl] = endpoints;
+const publishable = process.env.SUPABASE_PUBLISHABLE_KEY;
+assert.ok(publishable);
+const nonce = randomUUID().slice(0, 12);
+const bucket = "workspace-logos";
+const emailA = `studio-a-${nonce}@example.com`;
+const emailB = `studio-b-${nonce}@example.com`;
+const passwordA = `A-${randomUUID()}`;
+const passwordB = `B-${randomUUID()}`;
+const resetPassword = `R-${randomUUID()}`;
+const businessA = { name: "QA Juniper Auto", contactEmail: emailA, locale: "en-GB", timeZone: "Europe/London", currency: "GBP", color: "#214e75" };
+const businessB = { name: "QA Clearwater Services", contactEmail: emailB, locale: "en-US", timeZone: "America/New_York", currency: "USD", color: "#69448d" };
+
+function browser() {
+  const cookies = new Map();
+  async function request(path, init = {}) {
+    const url = new URL(path, app);
+    assert.equal(url.origin, app);
+    const headers = new Headers(init.headers);
+    if (cookies.size) headers.set("Cookie", [...cookies].map(([key, value]) => `${key}=${value}`).join("; "));
+    if (init.method && init.method !== "GET" && !headers.has("Origin")) headers.set("Origin", app);
+    const response = await fetch(url, { ...init, headers, redirect: "manual" });
+    for (const cookie of response.headers.getSetCookie()) {
+      const pair = cookie.split(";", 1)[0];
+      const split = pair.indexOf("=");
+      if (/;\s*max-age=0(?:;|$)/i.test(cookie) || !pair.slice(split + 1)) cookies.delete(pair.slice(0, split));
+      else cookies.set(pair.slice(0, split), pair.slice(split + 1));
+    }
+    return response;
+  }
+  return {
+    request,
+    auth: (intent, form = {}) => request("/auth/session", { method: "POST", body: new URLSearchParams({ intent, ...form }) }),
+    save: (path, method, body) => request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  };
+}
+
+function location(response) {
+  assert.ok(response.status === 303 || response.status === 307, `Expected a redirect, got ${response.status}`);
+  return new URL(response.headers.get("location"), app);
+}
+
+async function mailbox(email, type) {
+  const waitingFor = type === "email" ? "Verify your InstantQuote email" : "Reset your InstantQuote password";
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const list = await fetch(`${mail}/api/v1/messages`).then((response) => response.json());
+    const hit = list.messages.find((message) => message.Subject === waitingFor && message.To.some(({ Address }) => Address === email));
+    if (hit) {
+      const detail = await fetch(`${mail}/api/v1/message/${hit.ID}`).then((response) => response.json());
+      const path = detail.HTML.match(/href="([^"]+)"/)?.[1]?.replaceAll("&amp;", "&");
+      assert.ok(path, "Expected a confirmation link in captured mail.");
+      const link = new URL(path);
+      assert.equal(link.origin, app);
+      assert.equal(link.searchParams.get("type"), type);
+      return link;
+    }
+    await setTimeout(150);
+  }
+  assert.fail("Mailpit did not receive the expected message.");
+}
+
+async function register(tab, email, password) {
+  assert.equal(location(await tab.auth("signup", { email, password, next: "/app/onboarding?industry=cleaning" })).searchParams.get("notice"), "check-email");
+  assert.equal(location(await tab.auth("login", { email, password })).searchParams.get("notice"), "login-failed");
+  assert.equal(location(await tab.request("/app")).pathname, "/login");
+  const link = await mailbox(email, "email");
+  const verified = location(await tab.request(link.href));
+  assert.equal(verified.pathname, "/app/onboarding");
+  assert.equal(verified.searchParams.get("industry"), "cleaning");
+  assert.equal(location(await tab.request(link.href)).searchParams.get("notice"), "invalid-link");
+  assert.match(await (await tab.request("/app/onboarding")).text(), /Set up your first quote/);
+}
+
+function anonymousClient() {
+  return createClient(api, publishable, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+async function userClient(email, password) {
+  const client = anonymousClient();
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  assert.equal(error?.message, undefined);
+  return { client, userId: data.user.id };
+}
+
+function transaction(role, userId, statements, allowFailure = false) {
+  const database = new URL(dbUrl);
+  const env = { ...process.env, PGHOST: database.hostname, PGPORT: database.port, PGDATABASE: database.pathname.slice(1),
+    PGUSER: decodeURIComponent(database.username), PGPASSWORD: decodeURIComponent(database.password) };
+  const claims = JSON.stringify({ role, sub: userId });
+  const sql = `begin; set local role ${role}; set local request.jwt.claims = '${claims}'; ${statements} rollback;`;
+  const result = spawnSync("psql", ["--no-psqlrc", "-Atq", "-v", "ON_ERROR_STOP=1"], { input: sql, encoding: "utf8", env });
+  assert.equal(result.error?.message, undefined);
+  if (allowFailure) {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /permission denied|row-level security/);
+  } else {
+    assert.equal(result.status, 0, result.stderr);
+  }
+  return result.stdout.trim();
+}
+
+function logoBody(buffer, type = "image/png") {
+  const form = new FormData();
+  form.set("logo", new File([buffer], "fictional-logo.png", { type }));
+  return form;
+}
+
+test("foundation works against two isolated fictional accounts", async (t) => {
+  const a = browser();
+  const b = browser();
+  let profileA, profileB, userA, userB, pathA, pathB;
+  const logoA = await sharp({ create: { width: 32, height: 32, channels: 3, background: "#214e75" } }).png().toBuffer();
+  const logoB = await sharp({ create: { width: 32, height: 32, channels: 3, background: "#a94533" } }).png().toBuffer();
+
+  await t.test("unverified and signed-out users are blocked, verification links are one-use", async () => {
+    const anonymous = browser();
+    assert.equal(location(await anonymous.request("/app/settings")).pathname, "/login");
+    assert.equal((await anonymous.save("/api/workspaces", "POST", businessA)).status, 401);
+    await register(a, emailA, passwordA);
+    await register(b, emailB, passwordB);
+  });
+
+  await t.test("concurrent onboarding is idempotent and profiles survive a new login", async () => {
+    const responses = await Promise.all([
+      a.save("/api/workspaces", "POST", businessA), a.save("/api/workspaces", "POST", businessA),
+    ]);
+    assert.deepEqual(responses.map(({ status }) => status), [200, 200]);
+    [profileA] = await Promise.all(responses.map((response) => response.json()));
+    const profileAgain = await a.save("/api/workspaces", "POST", businessA).then((response) => response.json());
+    assert.equal(profileAgain.id, profileA.id);
+    const createB = await b.save("/api/workspaces", "POST", businessB);
+    assert.equal(createB.status, 200);
+    profileB = await createB.json();
+    assert.notEqual(profileA.id, profileB.id);
+    const [first, second] = await Promise.all([userClient(emailA, passwordA), userClient(emailB, passwordB)]);
+    userA = first;
+    userB = second;
+    assert.equal(transaction("authenticated", userA.userId, "select count(*) from public.workspaces; select count(*) from public.workspace_memberships;"), "1\n1");
+    assert.equal(transaction("authenticated", userB.userId, "select count(*) from public.workspaces; select count(*) from public.workspace_memberships;"), "1\n1");
+    const edited = await a.save(`/api/workspaces/${profileA.id}`, "PATCH", { ...businessA, name: "QA Juniper Updated" });
+    assert.equal(edited.status, 200);
+    assert.equal(location(await a.auth("logout")).searchParams.get("notice"), "logged-out");
+    assert.equal(location(await a.request("/app/settings")).pathname, "/login");
+    assert.equal(location(await a.auth("login", { email: emailA, password: passwordA })).pathname, "/app");
+    const loaded = await a.request(`/api/workspaces/${profileA.id}`).then((response) => response.json());
+    assert.equal(loaded.name, "QA Juniper Updated");
+    assert.equal(loaded.currency, "GBP");
+    assert.match(await (await a.request("/app/settings")).text(), /QA Juniper Updated/);
+    const settingsB = await (await b.request("/app/settings")).text();
+    assert.match(settingsB, /QA Clearwater Services/);
+    assert.doesNotMatch(settingsB, /QA Juniper Updated/);
+  });
+
+  await t.test("valid logos are separate, while invalid images and forged origins are rejected", async () => {
+    const logos = await Promise.all([
+      a.request(`/api/workspaces/${profileA.id}/logo`, { method: "POST", body: logoBody(logoA) }),
+      b.request(`/api/workspaces/${profileB.id}/logo`, { method: "POST", body: logoBody(logoB) }),
+    ]);
+    assert.deepEqual(logos.map(({ status }) => status), [200, 200]);
+    [profileA, profileB] = await Promise.all(logos.map((response) => response.json()));
+    assert.notEqual(profileA.logoUrl, profileB.logoUrl);
+    const imageA = await a.request(profileA.logoUrl);
+    const imageB = await b.request(profileB.logoUrl);
+    assert.equal(imageA.headers.get("content-type"), "image/webp");
+    assert.equal(imageB.headers.get("content-type"), "image/webp");
+    assert.notDeepEqual(Buffer.from(await imageA.arrayBuffer()), Buffer.from(await imageB.arrayBuffer()));
+    assert.equal((await a.request(`/api/workspaces/${profileA.id}/logo`, { method: "POST", body: logoBody("fake") })).status, 422);
+    assert.equal((await a.request(`/api/workspaces/${profileA.id}`, { method: "PATCH", headers: { Origin: "http://example.com" } })).status, 403);
+    pathA = (await userA.client.from("workspaces").select("logo_path").single()).data.logo_path;
+    pathB = (await userB.client.from("workspaces").select("logo_path").single()).data.logo_path;
+  });
+
+  await t.test("both tenants deny cross-workspace reads and writes through app API, REST, SQL and Storage", async () => {
+    for (const [tab, actor, ownPath, other, otherPath] of [[a, userA, pathA, profileB, pathB], [b, userB, pathB, profileA, pathA]]) {
+      assert.equal((await tab.request(`/api/workspaces/${other.id}`)).status, 404);
+      assert.equal((await tab.save(`/api/workspaces/${other.id}`, "PATCH", businessA)).status, 404);
+      assert.equal((await tab.request(other.logoUrl)).status, 404);
+      assert.equal((await tab.request(`/api/workspaces/${other.id}/logo`, { method: "DELETE" })).status, 404);
+      const exposed = await actor.client.from("workspaces").select("id").eq("id", other.id);
+      assert.equal(exposed.error?.message, undefined);
+      assert.deepEqual(exposed.data, []);
+      const updated = await actor.client.from("workspaces").update({ name: "Forbidden edit" }).eq("id", other.id).select("id");
+      assert.equal(updated.error?.message, undefined);
+      assert.deepEqual(updated.data, []);
+      assert.equal(transaction("authenticated", actor.userId, `select count(*) from public.workspaces where id = '${other.id}'; with changed as (update public.workspaces set name = 'Forbidden SQL edit' where id = '${other.id}' returning id) select count(*) from changed; select count(*) from storage.objects where name = '${otherPath}';`), "0\n0\n0");
+      transaction("authenticated", actor.userId, `insert into public.workspace_memberships (workspace_id,user_id,role) values ('${other.id}','${actor.userId}','owner');`, true);
+      transaction("authenticated", actor.userId, `update public.workspaces set logo_path = '${otherPath}';`, true);
+      const storage = actor.client.storage.from(bucket);
+      assert.ok((await storage.download(otherPath)).error);
+      assert.ok((await storage.upload(`${other.id}/${randomUUID()}.webp`, new Blob(["fake"], { type: "image/webp" }))).error);
+      const directDelete = await storage.remove([otherPath]);
+      assert.ok(directDelete.error || directDelete.data.length === 0);
+      assert.equal((await storage.download(ownPath)).error, null);
+    }
+    assert.equal((await browser().request(profileA.logoUrl)).status, 401);
+    assert.ok((await anonymousClient().from("workspaces").select("id")).error);
+    assert.equal((await a.request(`/api/workspaces/${profileA.id}`).then((response) => response.json())).name, "QA Juniper Updated");
+    assert.equal((await b.request(`/api/workspaces/${profileB.id}`).then((response) => response.json())).name, "QA Clearwater Services");
+  });
+
+  await t.test("logo replacement removes the previous object and can be removed independently", async () => {
+    const response = await a.request(`/api/workspaces/${profileA.id}/logo`, { method: "POST", body: logoBody(logoB) });
+    assert.equal(response.status, 200);
+    const replacement = await response.json();
+    assert.notEqual(replacement.logoUrl, profileA.logoUrl);
+    assert.ok((await userA.client.storage.from(bucket).download(pathA)).error);
+    assert.equal((await a.request(replacement.logoUrl)).status, 200);
+    assert.equal((await a.request(`/api/workspaces/${profileA.id}/logo`, { method: "DELETE" }).then((item) => item.json())).logoUrl, "");
+    assert.equal((await b.request(profileB.logoUrl)).status, 200);
+  });
+
+  await t.test("password recovery requires the captured link and the replacement password works", async () => {
+    assert.equal(location(await a.auth("reset-password", { password: resetPassword, confirm: resetPassword })).pathname, "/forgot-password");
+    assert.equal(location(await a.auth("logout")).pathname, "/login");
+    assert.equal(location(await a.auth("forgot-password", { email: emailA })).searchParams.get("notice"), "check-reset");
+    const link = await mailbox(emailA, "recovery");
+    assert.equal(location(await a.request(link.href)).pathname, "/reset-password");
+    assert.match(await (await a.request("/reset-password")).text(), /Choose a new password/);
+    const changed = await a.auth("reset-password", { password: resetPassword, confirm: resetPassword });
+    assert.equal(location(changed).searchParams.get("notice"), "password-updated");
+    assert.equal(location(await a.auth("login", { email: emailA, password: passwordA })).searchParams.get("notice"), "login-failed");
+    assert.equal(location(await a.auth("login", { email: emailA, password: resetPassword })).pathname, "/app");
+    assert.equal(location(await a.request(link.href)).searchParams.get("notice"), "invalid-link");
+    assert.match(await (await a.request("/app")).text(), /QA Juniper Updated/);
+  });
+
+  await t.test("anonymous landing, original demo builder and browser-only sample route remain available", async () => {
+    const guest = browser();
+    for (const [path, text] of [["/", /Build my first quote/], ["/demo/builder", /Quote builder/], ["/quote/example", /Quote unavailable/]]) {
+      const response = await guest.request(path);
+      assert.equal(response.status, 200);
+      assert.match(await response.text(), text);
+    }
+  });
+});

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "instantquote-foundation",
+  "experimental": { "stack": true },
+  "api": { "enabled": true, "schemas": ["public"] },
+  "db": {
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  "studio": { "enabled": false },
+  "realtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "local_smtp": { "enabled": true },
+  "storage": { "enabled": true, "file_size_limit": "250KB" },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3014",
+    "jwt_expiry": 900,
+    "enable_signup": true,
+    "minimum_password_length": 12,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "secure_password_change": true,
+      "otp_expiry": 900,
+      "template": {
+        "confirmation": { "subject": "Verify your InstantQuote email", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Reset your InstantQuote password", "content_path": "./supabase/templates/recovery.html" }
+      }
+    }
+  }
+}

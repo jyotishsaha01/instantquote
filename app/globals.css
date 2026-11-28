@@ -336,3 +336,24 @@ h1, h2, h3, p { margin: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+.auth-page { min-height: 100dvh; display: grid; justify-items: center; align-content: start; gap: 20px; padding: clamp(32px, 9vw, 84px) 16px 36px; background: #edf3e9; }
+.auth-panel { width: min(100%, 430px); padding: clamp(18px, 5vw, 30px); }
+.auth-panel h1 { font-size: 32px; font-weight: 690; line-height: 1.15; letter-spacing: -.06em; }
+.auth-panel > p { margin-top: 7px; color: var(--muted); font-size: 14px; }
+.auth-panel > .notice { margin: 15px 0; font-size: 13px; }
+.auth-panel form { display: grid; gap: 13px; margin-top: 21px; }
+.auth-links { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-top: 15px; color: var(--green); font-size: 13px; font-weight: 640; }
+.auth-links a:hover { text-decoration: underline; }
+.owner-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.simulation-note { margin-bottom: 15px; color: #536a5a; font-size: 12px; }
+.settings-card { max-width: 630px; }
+.business-form { display: grid; gap: 15px; margin-top: 10px; }
+.business-form fieldset { display: grid; gap: 16px; min-width: 0; }
+.business-form .notice { margin: 0; }
+.business-form .setup-actions { margin-top: 0; }
+@media (max-width: 430px) {
+  .owner-header-actions { gap: 4px 8px; }
+  .owner-header-actions .text-link, .owner-topbar > span { font-size: 11px; }
+  .owner-header-actions svg { width: 13px; height: 13px; }
+}

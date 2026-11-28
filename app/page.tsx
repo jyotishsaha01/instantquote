@@ -19,7 +19,7 @@ export default function Home() {
           <p>Give customers an instant estimate, capture the enquiry, and follow up from one workspace. Your brand. Your prices.</p>
           <div className="hero-actions">
             <Link className="button button-primary button-large" href="/app/onboarding">Build my first quote <ArrowRight size={18} /></Link>
-            <Link className="button button-quiet button-large" href="/app"><CirclePlay size={19} /> Explore the demo</Link>
+            <Link className="button button-quiet button-large" href="/demo"><CirclePlay size={19} /> Explore the demo</Link>
           </div>
           <div className="hero-promise"><Check size={15} /> No code required <span /> <Check size={15} /> Work with sample data</div>
         </div>
