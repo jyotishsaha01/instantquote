@@ -14,18 +14,19 @@
 | P3-03 versioned quote publishing | Complete for the approved publishing task. Verified locally. | Migration `20261128180000` preserves existing drafts and adds independent forms and immutable versions. M10-R01/R03, M20-R01, PESR CD07, MA10 and BC12. `npm run test:integration` passed five new cases and twenty-one regressions, including concurrent publication, configured form quotas, archive/restore and tenant isolation. `npm test` passed eight unit tests. Typecheck, build and Chrome hosted/mobile/embed flow passed. |
 | P4-02 published quotation enquiries | Complete for enquiry capture, snapshots and queued notification events. Verified locally. | Migration `20261128200000`. M11-R02/R03, M20-R01/R02, QP03/QP07/QP09, BC07/BC12 and EA02. `npm run test:integration` passed six new cases and twenty-six regressions. Eight unit tests, TypeScript and the build passed. Chrome passed mobile stale-quote review, lost-response retry, embed submission and the private inbox. |
 | Workspace time zones | Country-based selection and workspace-local timestamps verified locally. | M05-R02, GM04/GM05/GM06/GM30/GM31/GM34. Migration `20261128203000` validates saved zones and captures the zone on new quotation versions. `npm test` passed 11 tests and `npm run test:integration` passed 33 scenarios. Type checking, build, mobile onboarding, settings persistence and timestamp display passed. |
+| P4-02 enquiry notification delivery | Local worker, retries and inbox delivery status complete and verified. | Migration `20261128210000`. M15-R01 and PESR-010 EA02/EA04 with local coverage of EA06–EA08. `npm run test:integration` passed 38 scenarios including five new notification cases. `npm test` passed 11 tests. Type checking, build, Supabase security advisors and the mobile Chrome receipt-to-Mailpit flow passed. |
 
 [Detailed progress](progress.md) · [Requirement-to-test evidence](requirements-traceability.md#evidence-and-approval-register)
 
 ## Next bounded task
 
-**Deliver queued enquiry notifications with independent retries**, within P4-02 after founder approval. Verify local delivery, duplicate event handling and failure isolation from accepted enquiries. See M15-R01 and PESR-010 in the [module map](../resources/requirements/MODULE_MAP.md).
+**P4-03 persistent enquiry management** after founder approval. Persist owner and admin follow-up status and notes, with workspace-scoped search and status history. See M14-R01 in the [module map](../resources/requirements/MODULE_MAP.md).
 
 ## Open work
 
 - Hosted and embedded quotations persist enquiries with consent, the exact quote version, validated answers and a server-calculated estimate. Owners and admins can review these in the private workspace inbox. Follow-up status and notes remain part of the sample workflow.
 - Earlier quotation versions without a recorded time zone display in the current workspace zone. Future invoice issuance must capture the saved workspace time zone alongside its UTC issuance timestamp and use the shared formatter for display.
-- Notification events are queued in the same transaction as enquiries. Email delivery and retry handling remain open. Use fictional data until the approved real-data gates are met.
+- Run `npm run notifications:worker` alongside the local app to capture workspace notifications in Mailpit. Production email provider approval, bounce handling and delivery quotas remain open. Use fictional data until the approved real-data gates are met.
 - Publishing enforces a configured workspace active-form limit atomically. Plan assignments and billing integration await approved subscription entitlements. Local workspaces with no configured limit can publish multiple forms.
 - Invitation delivery uses local Mailpit. Provider eligibility, production email, release verification, and commercial and real-data gates remain open.
 - [Open documentation decisions and conflicts](../resources/CHANGELOG.md) supplement the existing [implementation plan](implementation-plan.md). Customer demand validation can continue alongside approved development.

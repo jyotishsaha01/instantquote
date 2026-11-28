@@ -33,6 +33,7 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
   const workspace = useRef(profile?.id);
   const choseTimeZone = useRef(false);
   const timeZones = timeZonesForCountry(country);
+  const contactEmailId = useId();
   const countryId = useId();
   const timeZoneId = useId();
 
@@ -95,7 +96,12 @@ export function BusinessForm({ profile, initialQuote, next, onSaved }: Props) {
           if (patch.logo !== undefined) setLogo(patch.logo);
         }} />
       <div className="input-grid">
-        <label className="input-field"><span>Contact email</span><input type="email" value={values.contactEmail} maxLength={160} onChange={(event) => change("contactEmail", event.target.value)} /></label>
+        <div className="input-field">
+          <label htmlFor={contactEmailId}>Contact email</label>
+          <input id={contactEmailId} type="email" value={values.contactEmail} maxLength={160}
+            aria-describedby={`${contactEmailId}-hint`} onChange={(event) => change("contactEmail", event.target.value)} />
+          <small id={`${contactEmailId}-hint`}>Receives new quotation enquiry alerts.</small>
+        </div>
         <label className="input-field"><span>Default currency</span><select value={values.currency} onChange={(event) => change("currency", event.target.value as BusinessValues["currency"])}>
           {currencies.map((code) => <option key={code}>{code}</option>)}
         </select></label>

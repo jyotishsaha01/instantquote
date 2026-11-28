@@ -6,9 +6,11 @@ export type QuoteEnquirySubmission = {
 };
 export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
+export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
 export type WorkspaceEnquiry = QuoteEnquiryReceipt & {
   quoteVersion: number; quoteTitle: string; name: string; email: string; createdAt: string;
   answers: QuoteEnquiryAnswer[]; lineItems: Line[];
+  notification: { status: EnquiryNotificationStatus; sentAt: string | null } | null;
 };
 
 export function enquiryText(value: unknown, length: number): value is string {

@@ -1,12 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Inbox } from "lucide-react";
+import Link from "next/link";
+import { Inbox, RefreshCw } from "lucide-react";
 import { money } from "../domain/quote";
-import type { WorkspaceEnquiry } from "../domain/quote-enquiry";
+import type { EnquiryNotificationStatus, WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
 type EnquiryPage = { enquiries: WorkspaceEnquiry[]; nextCursor: string | null };
+const notificationLabels: Record<EnquiryNotificationStatus, string> = {
+  queued: "Queued",
+  retrying: "Retry scheduled",
+  sent: "Captured in local Mailpit",
+  failed: "Delivery unconfirmed after retries",
+  "missing-recipient": "Business contact email required",
+};
 
 async function loadEnquiries(workspaceId: string, before?: string, signal?: AbortSignal): Promise<EnquiryPage> {
   const response = await fetch(`/api/workspaces/${workspaceId}/enquiries${before ? `?before=${encodeURIComponent(before)}` : ""}`, { signal });
@@ -41,7 +49,11 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspace
   }
 
   return <section className="panel enquiry-inbox">
-    <header className="panel-heading"><div><h2>Customer enquiries</h2><p>Saved from your published quotations.</p></div></header>
+    <header className="panel-heading"><div><h2>Customer enquiries</h2><p>Saved from your published quotations.</p></div>
+      {page && <button type="button" className="button button-outline" disabled={busy} onClick={() => void load()}>
+        <RefreshCw size={15} /> Refresh
+      </button>}
+    </header>
     {error && <div className="notice error-notice" role="alert">{error}
       <button type="button" className="button button-outline" disabled={busy} onClick={() => void load(page?.nextCursor ?? undefined)}>Retry loading</button>
     </div>}
@@ -55,6 +67,11 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspace
       <div className="enquiry-inbox-details">
         <p><a href={`mailto:${item.email.split("@").map(encodeURIComponent).join("@")}`}>{item.email}</a></p>
         <p>Quotation version {item.quoteVersion} · Reference <span className="enquiry-reference">{item.reference}</span></p>
+        <p><strong>Email notification</strong> · {item.notification ? notificationLabels[item.notification.status] : "Status unavailable"}
+          {item.notification?.sentAt && <> · <time dateTime={item.notification.sentAt}>
+            {formatWorkspaceTimestamp(item.notification.sentAt, timeSettings)}</time></>}
+          {item.notification?.status === "missing-recipient" && <> · <Link href="/app/settings">Set business contact email for future alerts</Link></>}
+        </p>
         {item.answers.length > 0 && <dl className="lead-answers">{item.answers.map((answer) =>
           <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}</dl>}
         <dl className="lead-answers">{item.lineItems.map((line, index) =>

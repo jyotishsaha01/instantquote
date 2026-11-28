@@ -5,6 +5,8 @@ import { spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { mailpitEnquiryNotificationDelivery } from "../src/server/enquiry-notification-delivery.ts";
+import { enquiryNotificationMessageId, processEnquiryNotificationBatch } from "../src/server/quote-enquiry-notifications.ts";
 
 const app = "http://127.0.0.1:3014";
 const endpoints = [process.env.SUPABASE_URL, process.env.INSTANTQUOTE_MAILPIT_URL, process.env.INSTANTQUOTE_TEST_DB_URL];
@@ -1187,5 +1189,144 @@ test("published quote enquiries", async (t) => {
     assert.equal((await send({ ...frequent, submissionKey: randomUUID() })).status, 404);
     assert.deepEqual((await (await send(submitted)).json()).receipt, receipt);
     assert.equal(count("workspace_quote_enquiries"), "25");
+  });
+
+  const delivery = mailpitEnquiryNotificationDelivery(mail);
+  const runBatch = (transport = delivery) => processEnquiryNotificationBatch(fixtures, transport, other.id);
+  const captured = new Set();
+  t.after(async () => {
+    if (!captured.size) return;
+    const response = await fetch(`${mail}/api/v1/messages`, {
+      method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ IDs: [...captured] }),
+    });
+    assert.equal(response.status, 200);
+  });
+  let notificationEndpoint;
+  const notificationInput = () => ({
+    ...submitted, submissionKey: randomUUID(), email: `notification-${randomUUID()}@example.com`,
+  });
+  async function submitForNotification() {
+    const response = await guest.save(notificationEndpoint, "POST", notificationInput());
+    assert.equal(response.status, 201);
+    return (await response.json()).receipt.reference;
+  }
+  async function notificationStatus(reference) {
+    const { enquiries } = await readInbox(other.actor, `${other.base}/enquiries`);
+    return enquiries.find((item) => item.reference === reference)?.notification;
+  }
+  async function capturedNotifications(reference) {
+    const id = enquiryNotificationMessageId(other.id, reference);
+    const query = new URLSearchParams({ query: `message-id:${id}` });
+    const response = await fetch(`${mail}/api/v1/search?${query}`);
+    assert.equal(response.status, 200);
+    const { messages } = await response.json();
+    const matches = messages.filter(({ MessageID }) => MessageID === id);
+    for (const message of matches) captured.add(message.ID);
+    return matches;
+  }
+  const makeDue = (reference) => localSql(`update public.workspace_quote_enquiry_outbox
+    set next_attempt_at = statement_timestamp() - interval '1 second'
+    where workspace_id = '${other.id}' and enquiry_id = '${reference}';`);
+
+  await t.test("TC-M15-R01-01 duplicate submissions and concurrent workers produce one private notification", async () => {
+    const url = `${other.base}/forms`;
+    assert.equal((await other.actor.tab.save(url, "POST", { action: "create", template: "cleaning" })).status, 201);
+    const [publishedForm] = await (await other.actor.tab.request(url)).json();
+    assert.equal((await other.actor.tab.save(url, "POST", {
+      action: "publish", form: publishedForm.id, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true,
+    })).status, 200);
+    notificationEndpoint = `/api/public-quotes/${publishedForm.slug}/enquiries`;
+    const input = notificationInput();
+    const responses = await Promise.all([guest.save(notificationEndpoint, "POST", input), guest.save(notificationEndpoint, "POST", input)]);
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 201]);
+    const [first, second] = await Promise.all(responses.map((response) => response.json()));
+    assert.deepEqual(first, second);
+    const { reference } = first.receipt;
+    assert.deepEqual(await notificationStatus(reference), { status: "queued", sentAt: null });
+    assert.deepEqual((await Promise.all([runBatch(), runBatch()])).sort(), [0, 1]);
+    const status = await notificationStatus(reference);
+    assert.equal(status.status, "sent");
+    assert.ok(Date.parse(status.sentAt) > 0);
+    const messages = await capturedNotifications(reference);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0].Subject, "New quotation enquiry");
+    assert.deepEqual(messages[0].To.map(({ Address }) => Address), [other.actor.email]);
+    const detail = await fetch(`${mail}/api/v1/message/${messages[0].ID}`).then((response) => response.json());
+    assert.match(detail.Text, /QA Clearwater Services.*new quotation enquiry/);
+    assert.match(detail.Text, /\/app\/leads/);
+    assert.ok(!detail.Text.includes(input.email) && !detail.Text.includes(input.name));
+  });
+
+  await t.test("TC-EA04-01 a lost Mailpit response retries independently and reconciles the existing capture", async () => {
+    const reference = await submitForNotification();
+    let sends = 0;
+    const uncertain = { ...delivery, async send(message) {
+      sends++;
+      await delivery.send(message);
+      throw new Error("Simulated lost response");
+    } };
+    assert.equal(await runBatch(uncertain), 1);
+    assert.deepEqual(await notificationStatus(reference), { status: "retrying", sentAt: null });
+    assert.equal(await runBatch(uncertain), 0);
+    assert.equal((await capturedNotifications(reference)).length, 1);
+    makeDue(reference);
+    assert.equal(await runBatch(uncertain), 1);
+    assert.equal((await notificationStatus(reference)).status, "sent");
+    assert.equal(sends, 1);
+    assert.equal((await capturedNotifications(reference)).length, 1);
+  });
+
+  await t.test("TC-EA04-02 sustained provider failures leave the enquiry available and stop sending after five attempts", async () => {
+    const reference = await submitForNotification();
+    let sends = 0;
+    const offline = {
+      hasDelivered: async () => false,
+      async send() { sends++; throw new Error("Simulated provider outage"); },
+    };
+    for (const delay of [15, 30, 60, 120, 240]) {
+      assert.equal(await runBatch(offline), 1);
+      assert.equal((await notificationStatus(reference)).status, "retrying");
+      const remaining = Number(localSql(`select extract(epoch from (next_attempt_at - statement_timestamp()))
+        from public.workspace_quote_enquiry_outbox where workspace_id = '${other.id}' and enquiry_id = '${reference}';`));
+      assert.ok(remaining > delay - 5 && remaining <= delay);
+      makeDue(reference);
+    }
+    assert.equal(await runBatch(offline), 1);
+    assert.deepEqual(await notificationStatus(reference), { status: "failed", sentAt: null });
+    assert.equal(sends, 5);
+    assert.equal(await runBatch(offline), 0);
+  });
+
+  await t.test("TC-M20-R01-06 stale leases and unauthenticated or tenant credentials cannot change notification state", async () => {
+    const reference = await submitForNotification();
+    const claim = await fixtures.rpc("claim_quote_enquiry_notifications", { p_workspace_id: other.id });
+    assert.equal(claim.error, null);
+    assert.equal(claim.data.length, 1);
+    const [job] = claim.data;
+    const completion = {
+      p_workspace_id: other.id, p_enquiry_id: reference, p_claim_token: job.claim_token, p_outcome: "sent",
+    };
+    assert.equal(await runBatch(), 0);
+    for (const client of [anonymousClient(), other.actor.client, owner.actor.client]) {
+      assert.ok((await client.rpc("claim_quote_enquiry_notifications", { p_workspace_id: other.id })).error);
+      assert.ok((await client.rpc("complete_quote_enquiry_notification", completion)).error);
+      assert.ok((await client.from("workspace_quote_enquiry_outbox").select("delivery_status")).error);
+    }
+    assert.equal((await guest.request(`${other.base}/enquiries`)).status, 401);
+    assert.equal((await owner.actor.tab.request(`${other.base}/enquiries`)).status, 404);
+    assert.equal((await fixtures.rpc("complete_quote_enquiry_notification", { ...completion, p_workspace_id: owner.id })).data, false);
+    makeDue(reference);
+    assert.equal(await runBatch(), 1);
+    assert.equal((await fixtures.rpc("complete_quote_enquiry_notification", completion)).data, false);
+    assert.equal((await notificationStatus(reference)).status, "sent");
+    assert.equal((await capturedNotifications(reference)).length, 1);
+  });
+
+  await t.test("TC-M15-R01-02 missing contact email is visible and the customer still receives a saved enquiry receipt", async () => {
+    assert.equal((await other.actor.tab.save(other.base, "PATCH", { ...businessB, contactEmail: "" })).status, 200);
+    const reference = await submitForNotification();
+    assert.equal(await runBatch(), 1);
+    assert.deepEqual(await notificationStatus(reference), { status: "missing-recipient", sentAt: null });
+    assert.equal((await capturedNotifications(reference)).length, 0);
   });
 });

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { enquiryText, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { enquiryText, type EnquiryNotificationStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import type { Answers } from "../domain/quote";
 import { validEmail } from "./auth";
 import { privilegedSupabase, type serverSupabase } from "./supabase";
@@ -58,10 +58,19 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, be
   }
   const { data, error } = await query;
   if (error) throw error;
+  const notifications = new Map<string, NonNullable<WorkspaceEnquiry["notification"]>>();
+  if (data.length) {
+    // Queue internals stay private. Only attach status for enquiries already authorized by RLS.
+    const { data: jobs } = await privilegedSupabase().from("workspace_quote_enquiry_outbox")
+      .select("enquiry_id,delivery_status,sent_at").eq("workspace_id", workspaceId).in("enquiry_id", data.map(({ id }) => id));
+    for (const job of jobs ?? []) {
+      notifications.set(job.enquiry_id, { status: job.delivery_status as EnquiryNotificationStatus, sentAt: job.sent_at });
+    }
+  }
   const enquiries: WorkspaceEnquiry[] = data.map((row) => ({
     reference: row.id, quoteVersion: row.quote_version, quoteTitle: row.quote_title, name: row.customer_name,
     email: row.customer_email, createdAt: row.created_at, answers: row.answers, lineItems: row.line_items,
-    totalCents: row.total_cents, currency: row.currency,
+    totalCents: row.total_cents, currency: row.currency, notification: notifications.get(row.id) ?? null,
   }));
   return { enquiries, nextCursor: enquiries.length === pageSize ? enquiries.at(-1)?.reference ?? null : null };
 }

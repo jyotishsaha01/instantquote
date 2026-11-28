@@ -14,7 +14,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "backend:start": "node scripts/local-supabase.mjs start",
     "backend:stop": "node scripts/local-supabase.mjs stop",
-    "test:integration": "node --env-file=.env.local --test tests/*.integration.mjs"
+    "notifications:worker": "node --conditions=react-server --env-file=.env.local scripts/enquiry-notification-worker.mjs",
+    "test:integration": "node --conditions=react-server --env-file=.env.local --test tests/*.integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.2.9",
