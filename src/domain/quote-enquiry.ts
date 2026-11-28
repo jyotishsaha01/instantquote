@@ -7,11 +7,30 @@ export type QuoteEnquirySubmission = {
 export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
+export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
+export type EnquiryStatus = typeof enquiryStatuses[number];
+export const enquiryStatusLabels: Record<EnquiryStatus, string> = { new: "New", contacted: "Contacted", won: "Won", lost: "Lost" };
+export type EnquiryFollowUp = { status: EnquiryStatus; notes: string; version: number };
+export type EnquiryStatusEvent = { version: number; previousStatus: EnquiryStatus; status: EnquiryStatus; changedAt: string; changedByYou: boolean };
 export type WorkspaceEnquiry = QuoteEnquiryReceipt & {
   quoteVersion: number; quoteTitle: string; name: string; email: string; createdAt: string;
   answers: QuoteEnquiryAnswer[]; lineItems: Line[];
+  followUp: EnquiryFollowUp;
   notification: { status: EnquiryNotificationStatus; sentAt: string | null } | null;
 };
+
+export function isEnquiryStatus(value: unknown): value is EnquiryStatus {
+  return enquiryStatuses.some((status) => status === value);
+}
+
+export function enquiryFollowUpInput(value: Record<string, unknown> | null): EnquiryFollowUp | null {
+  if (!value || Object.keys(value).some((key) => key !== "status" && key !== "notes" && key !== "version")) return null;
+  const { status, notes, version } = value;
+  if (!isEnquiryStatus(status) || typeof version !== "number" || !Number.isInteger(version)
+    || version < 1 || version >= 2_147_483_647 || typeof notes !== "string" || notes.length > 2000
+    || !notes.isWellFormed() || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(notes)) return null;
+  return { status, version, notes: notes.replaceAll("\r\n", "\n").trim() };
+}
 
 export function enquiryText(value: unknown, length: number): value is string {
   return typeof value === "string" && value.length <= length && value.isWellFormed() && !/[\u0000-\u001f\u007f]/u.test(value);

@@ -18,13 +18,15 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 
 **Phase 5.7 and 5.8 customer quotation options** (`M13-R03`, `M13-R04`, `QP08`, `CUS06/CUS07`) are complete locally under the approved refinement. Customer actions are viewing, PDF download, optional online acceptance, and enabled WhatsApp, email or telephone links. Acceptance records one timestamp per issued version. Questions, negotiation and revision discussions use the enabled contact channels. Declined and lost outcomes and quotation revisions belong to the workspace workflow. [Integration tests](../tests/foundation.integration.mjs)
 
+**P4-03 enquiry follow-up** (`M14-R01`, `F20`) is complete locally. Workspace managers can search and filter saved enquiries, update notes and status, and view recent status changes. Version checks protect against stale edits.
+
 ## Next tasks
 
-1. P4-03. Persist enquiry statuses and notes with scoped search and status history.
-2. Add business-managed quotation outcomes, including declined and lost, with an audit trail for reporting.
-3. Phase 5.1. Create standalone manual quotations with server-verified pricing.
-4. Phase 5.9. Issue immutable revisions and supersede prior quotation links.
-5. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
+1. Add business-managed quotation outcomes, including declined and lost, with an audit trail for reporting.
+2. Phase 5.1. Create standalone manual quotations with server-verified pricing.
+3. Phase 5.9. Issue immutable revisions and supersede prior quotation links.
+4. Phase 5.15. Add conversion reporting from recorded quotation and enquiry outcomes.
+5. Phase 5.3. Reuse saved services when preparing manual quotations.
 
 ## Blockers and latest checks
 
@@ -32,3 +34,4 @@ Phase 5 conversion continues on `milestone-2/foundation`. Follow [Master Knowled
 - PDF export rejects characters outside the embedded font's coverage to preserve document fidelity. Additional script coverage remains open.
 - Migration `20261128233000` applied locally. `npm test` passed 11 tests. `npm run test:integration` passed 48 scenarios, including `TC-M13-R03-03` for optional acceptance, validated contact settings, concurrent retries and preserved records. Type checking, build and local Supabase security advisors passed.
 - Chrome at 320px verified enabling and disabling contact links, customer acceptance, the business receipt, PDF access and invalidation after revocation.
+- Migration `20261128234000` passed local security checks. Twelve unit tests and 22 scoped enquiry integration scenarios passed, including `TC-M14-R01-01`. Type checking, build and mobile Chrome search and follow-up persistence passed.

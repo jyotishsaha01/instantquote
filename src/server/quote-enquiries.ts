@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { enquiryText, type EnquiryNotificationStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { enquiryText, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import type { Answers } from "../domain/quote";
 import { validEmail } from "./auth";
 import { privilegedSupabase, type serverSupabase } from "./supabase";
@@ -45,32 +45,38 @@ export async function workspaceEnquiryCount(client: Client, workspaceId: string)
   return count ?? 0;
 }
 
-export async function workspaceEnquiries(client: Client, workspaceId: string, before?: string) {
-  let query = client.from("workspace_quote_enquiries")
-    .select("id,quote_version,quote_title,customer_name,customer_email,created_at,answers,line_items,total_cents,currency")
-    .eq("workspace_id", workspaceId).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(pageSize);
+export async function workspaceEnquiries(client: Client, workspaceId: string, search: string, status: EnquiryStatus | null, before?: string) {
+  let beforeAt: string | null = null;
   if (before) {
     const { data: cursor, error } = await client.from("workspace_quote_enquiries").select("created_at")
       .eq("workspace_id", workspaceId).eq("id", before).maybeSingle();
     if (error) throw error;
     if (!cursor) return null;
-    query = query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${before})`);
+    beforeAt = cursor.created_at;
   }
-  const { data, error } = await query;
+  const { data, error } = await client.rpc("search_workspace_enquiries", {
+    p_workspace_id: workspaceId, p_search: search, p_status: status, p_before_at: beforeAt, p_before_id: before ?? null,
+  });
   if (error) throw error;
+  const rows: { id: string; quote_version: number; quote_title: string; customer_name: string; customer_email: string;
+    created_at: string; answers: WorkspaceEnquiry["answers"]; line_items: WorkspaceEnquiry["lineItems"];
+    total_cents: number; currency: WorkspaceEnquiry["currency"]; follow_up_status: EnquiryStatus;
+    follow_up_notes: string; follow_up_version: number }[] = data;
+  const visible = rows.slice(0, pageSize);
   const notifications = new Map<string, NonNullable<WorkspaceEnquiry["notification"]>>();
-  if (data.length) {
+  if (visible.length) {
     // Queue internals stay private. Only attach status for enquiries already authorized by RLS.
     const { data: jobs } = await privilegedSupabase().from("workspace_quote_enquiry_outbox")
-      .select("enquiry_id,delivery_status,sent_at").eq("workspace_id", workspaceId).in("enquiry_id", data.map(({ id }) => id));
+      .select("enquiry_id,delivery_status,sent_at").eq("workspace_id", workspaceId).in("enquiry_id", visible.map(({ id }) => id));
     for (const job of jobs ?? []) {
       notifications.set(job.enquiry_id, { status: job.delivery_status as EnquiryNotificationStatus, sentAt: job.sent_at });
     }
   }
-  const enquiries: WorkspaceEnquiry[] = data.map((row) => ({
+  const enquiries: WorkspaceEnquiry[] = visible.map((row) => ({
     reference: row.id, quoteVersion: row.quote_version, quoteTitle: row.quote_title, name: row.customer_name,
     email: row.customer_email, createdAt: row.created_at, answers: row.answers, lineItems: row.line_items,
     totalCents: row.total_cents, currency: row.currency, notification: notifications.get(row.id) ?? null,
+    followUp: { status: row.follow_up_status, notes: row.follow_up_notes, version: row.follow_up_version },
   }));
-  return { enquiries, nextCursor: enquiries.length === pageSize ? enquiries.at(-1)?.reference ?? null : null };
+  return { enquiries, nextCursor: rows.length > pageSize ? enquiries.at(-1)?.reference ?? null : null };
 }

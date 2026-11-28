@@ -1625,4 +1625,41 @@ test("published quote enquiries", async (t) => {
     assert.equal(Date.parse((await shared.json()).expiresAt), Number(expiry) * 1000);
   });
 
+  await t.test("TC-M14-R01-01 persists notes and audited statuses with scoped search, stale-edit protection and immutable pricing", async () => {
+    const followUp = `${inboxUrl}/${receipt.reference}/follow-up`;
+    const first = await (await owner.actor.tab.request(followUp)).json();
+    assert.deepEqual(first, { followUp: { status: "new", notes: "", version: 1 }, history: [] });
+    const draft = { status: "contacted", notes: "Arrange a visit.", version: 1 };
+    assert.equal((await guest.request(followUp)).status, 401);
+    assert.equal((await other.actor.tab.request(followUp)).status, 404);
+    assert.equal((await other.actor.tab.save(followUp, "PATCH", draft)).status, 404);
+    assert.equal((await teammate.tab.save(followUp, "PATCH", draft)).status, 403);
+    assert.equal((await owner.actor.tab.request(followUp, { method: "PATCH", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.actor.tab.save(followUp, "PATCH", { ...draft, totalCents: 1 })).status, 400);
+    const saved = await Promise.all([0, 1].map(() => owner.actor.tab.save(followUp, "PATCH", draft)));
+    assert.deepEqual(saved.map(({ status }) => status).sort(), [200, 409]);
+    const current = await (await owner.actor.tab.request(followUp)).json();
+    assert.deepEqual(current.followUp, { ...draft, version: 2 });
+    assert.equal(current.history.length, 1);
+    assert.equal(current.history[0].previousStatus, "new");
+    assert.equal(current.history[0].status, "contacted");
+    assert.equal(current.history[0].changedByYou, true);
+    assert.ok(Date.parse(current.history[0].changedAt) > 0);
+    const notesOnly = { status: "contacted", notes: "Call on Tuesday.", version: 2 };
+    assert.equal((await owner.actor.tab.save(followUp, "PATCH", notesOnly)).status, 200);
+    assert.equal((await (await owner.actor.tab.request(followUp)).json()).history.length, 1);
+    const q = encodeURIComponent(submitted.email.toUpperCase());
+    const matched = await readInbox(owner.actor, `${inboxUrl}?status=contacted&q=${q}`);
+    assert.deepEqual(matched.enquiries.map(({ reference }) => reference), [receipt.reference]);
+    assert.equal(matched.enquiries[0].totalCents, receipt.totalCents);
+    assert.equal(matched.enquiries[0].followUp.notes, notesOnly.notes);
+    assert.equal((await readInbox(owner.actor, `${inboxUrl}?q=%25`)).enquiries.length, 0);
+    assert.equal((await readInbox(other.actor, `${other.base}/enquiries?q=${q}`)).enquiries.length, 0);
+    assert.ok((await owner.actor.client.from("workspace_enquiry_status_events").select("status")).error);
+    assert.ok((await owner.actor.client.rpc("save_enquiry_follow_up", {
+      p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_enquiry_id: receipt.reference,
+      p_version: 3, p_status: "lost", p_notes: "",
+    })).error);
+  });
+
 });
