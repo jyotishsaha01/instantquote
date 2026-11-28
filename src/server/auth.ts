@@ -1,9 +1,10 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { appOrigin, privilegedKey, secureCookies, serverSupabase } from "./supabase";
+import { appOrigin, privilegedKey, secureCookies, serverSupabase, supabaseConfig } from "./supabase";
 
 const recoveryCookie = "instantquote-recovery";
 const nextCookie = "instantquote-next";
@@ -35,6 +36,16 @@ export function validEmail(value: string) {
 
 export function validPassword(value: string) {
   return value.length >= 12 && Buffer.byteLength(value) <= 72;
+}
+
+export function personalName(value: unknown) {
+  return typeof value === "string" && value.length <= 100 && value.isWellFormed() && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value)
+    ? value.trim() : null;
+}
+
+export function temporaryAuthClient() {
+  const { url, key } = supabaseConfig();
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
 }
 
 export async function rememberSignupDestination(next: string) {

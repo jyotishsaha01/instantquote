@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UsersRound } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
+import { AccountSettings, type AccountSettingsValues } from "./account-settings";
 import { Builder } from "./builder";
 import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
@@ -50,9 +51,9 @@ function WorkspacePicker({ selected, choices }: { selected: string; choices: Wor
   </div>;
 }
 
-export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount }: {
+export default function OwnerShell({ section, industry, initialTab, canManageTeam, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings }: {
   section: string; industry?: string; initialTab?: string; canManageTeam?: boolean; workspaceChoices?: WorkspaceChoice[];
-  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number;
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number; accountSettings?: AccountSettingsValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile, canEditProfile } = useWorkspaceContext();
@@ -67,6 +68,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {profile && canEditProfile && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canEditProfile && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
+        {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
       <div className="sidebar-bottom">
@@ -88,6 +90,7 @@ export default function OwnerShell({ section, industry, initialTab, canManageTea
         {section === "templates" && <Templates />}
         {section === "quotation-emails" && profile && canEditProfile && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canEditProfile && <WorkspaceConversionReport key={profile.id} profile={profile} />}
+        {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}
         {section === "settings" && <Settings />}
         {section === "team" && profile && canManageTeam && <Team key={profile.id} workspaceId={profile.id} />}
       </main>

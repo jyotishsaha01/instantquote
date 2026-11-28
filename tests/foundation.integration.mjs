@@ -58,7 +58,11 @@ function location(response) {
 }
 
 async function mailbox(email, type) {
-  const waitingFor = type === "email" ? "Verify your InstantQuote email" : "Reset your InstantQuote password";
+  const waitingFor = {
+    email: "Verify your InstantQuote email",
+    recovery: "Reset your InstantQuote password",
+    email_change: "Confirm your InstantQuote email change",
+  }[type];
   for (let attempt = 0; attempt < 40; attempt++) {
     const list = await fetch(`${mail}/api/v1/messages`).then((response) => response.json());
     const hit = list.messages.find((message) => message.Subject === waitingFor && message.To.some(({ Address }) => Address === email));
@@ -2191,5 +2195,149 @@ test("quotation email templates", async (t) => {
     assert.match(capture.Text, /Hi Alex Taylor[.] <b>Your quotation<\/b>/);
     assert.ok(!capture.HTML);
     assert.match(capture.Text, /127[.]0[.]0[.]1:3014\/quotation/);
+  });
+});
+
+test("account management and secure auth changes", async (t) => {
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  assert.ok(secret);
+  const fixtures = createClient(api, secret, { auth: { persistSession: false, autoRefreshToken: false } });
+  const ownerEmail = `account-original-${nonce}@example.com`;
+  const newEmail = `account-updated-${nonce}@example.com`;
+  const otherEmail = `account-other-${nonce}@example.com`;
+  const originalPassword = `P-${randomUUID()}`;
+  const newPassword = `P-${randomUUID()}`;
+  const recoveredPassword = `P-${randomUUID()}`;
+  const a = browser();
+  const b = browser();
+  let ownerId, otherId, workspaceId;
+  const post = (tab, intent, fields = {}) => tab.request("/auth/account", {
+    method: "POST", body: new URLSearchParams({ intent, ...fields }),
+  });
+  const notice = (response) => location(response).searchParams.get("notice");
+  const login = (tab, email, password) => tab.auth("login", { email, password, next: "/app/account" });
+  const provider = async (id) => {
+    const result = await fixtures.auth.admin.getUserById(id);
+    assert.equal(result.error, null);
+    return result.data.user;
+  };
+  t.after(async () => {
+    if (workspaceId) localSql(`delete from public.workspaces where id = '${workspaceId}';`);
+    for (const id of [ownerId, otherId].filter(Boolean)) assert.equal((await fixtures.auth.admin.deleteUser(id)).error, null);
+  });
+
+  await t.test("F23-01/F23-03 verifies registration, neutral duplicate response and a personal profile independent of business details", async () => {
+    assert.equal(location(await a.request("/app/account")).searchParams.get("next"), "/app/account");
+    assert.equal(location(await post(a, "name", { name: "Anonymous" })).pathname, "/login");
+    await register(a, ownerEmail, originalPassword);
+    ownerId = (await userClient(ownerEmail, originalPassword)).userId;
+    const duplicate = await browser().auth("signup", { email: ownerEmail, password: newPassword });
+    assert.equal(notice(duplicate), "check-email");
+    assert.equal(notice(await login(browser(), ownerEmail, newPassword)), "login-failed");
+
+    const second = await fixtures.auth.admin.createUser({ email: otherEmail, password: originalPassword, email_confirm: true });
+    assert.equal(second.error, null);
+    otherId = second.data.user.id;
+    assert.equal(location(await login(b, otherEmail, originalPassword)).pathname, "/app/account");
+
+    assert.equal((await a.request("/app/account")).status, 200);
+    const workspace = await a.save("/api/workspaces", "POST", { ...businessA, contactEmail: ownerEmail });
+    assert.equal(workspace.status, 200);
+    workspaceId = (await workspace.json()).id;
+    assert.equal((await a.request("/auth/account", { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal(notice(await post(a, "name", { name: "Invalid\nname" })), "invalid-name");
+    const saved = await post(a, "name", { name: "  Casey Example  ", userId: otherId, role: "owner" });
+    assert.equal(notice(saved), "name-saved");
+    assert.equal(saved.headers.get("cache-control"), "private, no-store");
+    const profile = await provider(ownerId);
+    assert.equal(profile.user_metadata.display_name, "Casey Example");
+    assert.equal(profile.user_metadata.role, undefined);
+    assert.equal((await provider(otherId)).user_metadata.display_name, undefined);
+    assert.match(await (await a.request("/app/account")).text(), /Casey Example/);
+    const business = await (await a.request(`/api/workspaces/${workspaceId}`)).json();
+    assert.equal(business.name, businessA.name);
+    assert.equal(business.contactEmail, ownerEmail);
+  });
+
+  await t.test("F23-03 requires the current password and confirms both addresses without replacing the receiving browser's session", async () => {
+    assert.equal(notice(await post(a, "email", { email: newEmail, currentPassword: newPassword })), "reauth-failed");
+    assert.equal(notice(await post(a, "email", { email: ownerEmail, currentPassword: originalPassword })), "invalid-email");
+    assert.equal(notice(await post(a, "email", { email: otherEmail, currentPassword: originalPassword })), "account-update-failed");
+    assert.equal(notice(await post(a, "email", { email: newEmail, currentPassword: originalPassword })), "email-change-requested");
+    const [current, updated] = await Promise.all([mailbox(ownerEmail, "email_change"), mailbox(newEmail, "email_change")]);
+    assert.notEqual(current.href, updated.href);
+    const first = await b.request(updated.href);
+    assert.equal(notice(first), "email-change-pending");
+    assert.equal(first.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(first.headers.getSetCookie().length, 0);
+    assert.equal((await provider(ownerId)).email, ownerEmail);
+    assert.equal(notice(await b.request(updated.href)), "invalid-link");
+    const second = await b.request(current.href);
+    assert.equal(notice(second), "email-changed");
+    assert.equal(second.headers.getSetCookie().length, 0);
+    assert.equal((await provider(ownerId)).email, newEmail);
+    assert.equal(notice(await b.request(current.href)), "invalid-link");
+    const otherAccount = await (await b.request("/app/account")).text();
+    assert.ok(otherAccount.includes(otherEmail) && !otherAccount.includes(newEmail));
+    assert.match(await (await a.request("/app/account")).text(), /Casey Example/);
+    assert.equal(notice(await login(browser(), ownerEmail, originalPassword)), "login-failed");
+    assert.equal(location(await login(a, newEmail, originalPassword)).pathname, "/app/account");
+    assert.equal((await (await a.request(`/api/workspaces/${workspaceId}`)).json()).contactEmail, ownerEmail);
+  });
+
+  await t.test("F23-03 changes passwords with reauthentication and revokes earlier refresh sessions", async () => {
+    const { client } = await userClient(newEmail, originalPassword);
+    assert.equal((await client.auth.refreshSession()).error, null);
+    const bypass = await client.auth.updateUser({ password: newPassword });
+    assert.equal(bypass.error?.code, "current_password_required");
+    const badPassword = await client.auth.updateUser({ password: newPassword, current_password: recoveredPassword });
+    assert.match(badPassword.error?.code ?? "", /^current_password_(invalid|mismatch)$/);
+    assert.equal(notice(await post(a, "password", {
+      currentPassword: originalPassword, password: newPassword, confirm: recoveredPassword,
+    })), "invalid-password");
+    assert.equal(notice(await post(a, "password", {
+      currentPassword: recoveredPassword, password: newPassword, confirm: newPassword,
+    })), "reauth-failed");
+    localSql(`update auth.sessions set created_at = now() - interval '25 hours' where user_id = '${ownerId}';`);
+    assert.equal(notice(await post(a, "password", {
+      currentPassword: originalPassword, password: newPassword, confirm: newPassword,
+    })), "password-updated");
+    assert.equal(location(await a.request("/app/account")).pathname, "/login");
+    assert.ok((await client.auth.refreshSession()).error);
+    assert.equal(notice(await login(a, newEmail, originalPassword)), "login-failed");
+    assert.equal(location(await login(a, newEmail, newPassword)).pathname, "/app/account");
+  });
+
+  await t.test("F23-02/F23-04 keeps recovery one-use, typed, expiry-bound and generic while protecting session routes", async () => {
+    const external = await a.auth("login", { email: newEmail, password: newPassword, next: "https://example.com" });
+    assert.equal(location(external).origin, app);
+    assert.equal(location(external).pathname, "/app");
+    assert.equal(location(await a.auth("reset-password", { password: recoveredPassword, confirm: recoveredPassword })).pathname, "/forgot-password");
+    assert.equal(notice(await a.auth("logout")), "logged-out");
+    assert.equal(location(await a.request("/app/account")).pathname, "/login");
+    const missing = await a.auth("forgot-password", { email: `absent-${nonce}@example.com` });
+    const requested = await a.auth("forgot-password", { email: newEmail });
+    assert.equal(notice(missing), "check-reset");
+    assert.equal(notice(requested), "check-reset");
+    assert.equal(notice(await a.auth("forgot-password", { email: newEmail })), "check-reset");
+    const recovery = await mailbox(newEmail, "recovery");
+    const captured = await fetch(`${mail}/api/v1/messages`).then((response) => response.json());
+    assert.equal(captured.messages.filter((message) => message.Subject === "Reset your InstantQuote password"
+      && message.To.some(({ Address }) => Address === newEmail)).length, 1);
+    const wrongType = new URL(recovery);
+    wrongType.searchParams.set("type", "email");
+    assert.equal(notice(await a.request(wrongType.href)), "invalid-link");
+    assert.equal(location(await a.request(recovery.href)).pathname, "/reset-password");
+    assert.equal(notice(await a.auth("reset-password", { password: recoveredPassword, confirm: recoveredPassword })), "password-updated");
+    assert.equal(notice(await a.request(recovery.href)), "invalid-link");
+    assert.equal(notice(await login(a, newEmail, newPassword)), "login-failed");
+    assert.equal(location(await login(a, newEmail, recoveredPassword)).pathname, "/app/account");
+
+    assert.equal(notice(await b.auth("forgot-password", { email: otherEmail })), "check-reset");
+    const expired = await mailbox(otherEmail, "recovery");
+    localSql(`update auth.users set recovery_sent_at = now() - interval '16 minutes' where id = '${otherId}';
+      update auth.one_time_tokens set created_at = now() - interval '16 minutes' where user_id = '${otherId}' and token_type = 'recovery_token';`);
+    assert.equal(notice(await b.request(expired.href)), "invalid-link");
+    assert.equal(notice(await b.auth("reset-password", { password: newPassword, confirm: newPassword })), "invalid-link");
   });
 });

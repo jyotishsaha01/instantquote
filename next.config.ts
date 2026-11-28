@@ -4,6 +4,7 @@ import { readAppEnvironment } from "./src/config/environment.ts";
 const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
+  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/] } },
   serverExternalPackages: ["pdfkit", "fontkit"],
   outputFileTracingIncludes: {
     "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf"],

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { PasswordField } from "../../../src/components/password-field";
 import { Wordmark } from "../../../src/components/ui";
 import { canRecover, safeNext } from "../../../src/server/auth";
 import { serverSupabase } from "../../../src/server/supabase";
@@ -14,7 +15,9 @@ const pages = {
 
 const messages: Record<string, string> = {
   invalid: "Check your email or password. Use at least 12 characters and confirm your new password where prompted.",
-  "check-email": "Check your email for a verification link. Local development messages appear in Mailpit.",
+  "check-email": "If this address can be registered, a verification link will arrive. Local development messages appear in Mailpit.",
+  "email-change-pending": "One address is confirmed. Open the link sent to the other address to complete the change.",
+  "email-changed": "Email address updated. Sign in with your new email address.",
   "check-reset": "If this email has an account, a reset link will arrive shortly. Check Mailpit in local development.",
   "login-failed": "We couldn’t sign you in. Check your credentials and verify your email.",
   "signup-failed": "We couldn’t create your account right now. Check the email or try again in a moment.",
@@ -49,10 +52,9 @@ export default async function AuthPage({ params, searchParams }: {
         <input type="hidden" name="intent" value={mode} />
         <input type="hidden" name="next" value={next} />
         {mode !== "reset-password" && <label className="input-field"><span>Email address</span><input name="email" type="email" autoComplete="email" maxLength={160} required /></label>}
-        {mode !== "forgot-password" && <label className="input-field"><span>{mode === "reset-password" ? "New password" : "Password"}</span>
-          <input name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={12} maxLength={72} required />
-          {mode === "signup" && <small>Use at least 12 characters.</small>}</label>}
-        {mode === "reset-password" && <label className="input-field"><span>Confirm new password</span><input name="confirm" type="password" autoComplete="new-password" minLength={12} maxLength={72} required /></label>}
+        {mode !== "forgot-password" && <PasswordField name="password" label={mode === "reset-password" ? "New password" : "Password"}
+          autoComplete={mode === "login" ? "current-password" : "new-password"} help={mode === "signup" ? "Use at least 12 characters." : undefined} />}
+        {mode === "reset-password" && <PasswordField name="confirm" label="Confirm new password" autoComplete="new-password" />}
         <button className="button button-primary" type="submit">{page.action} <ArrowRight size={16} /></button>
       </form>
       <div className="auth-links">

@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { personalName } from "../../../src/server/auth";
 import OwnerShell from "../../../src/features/owner-shell";
 import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
@@ -24,7 +25,7 @@ export default async function Page(props: OwnerRoute) {
   const preferred = (await cookies()).get(activeWorkspaceCookie)?.value;
   const workspace = await initialWorkspace(account, preferred);
   const profile = workspace?.profile ?? null;
-  if (!profile && route.active !== "onboarding") redirect("/app/onboarding");
+  if (!profile && route.active !== "onboarding" && route.active !== "account") redirect("/app/onboarding");
   if (["quotations", "conversion", "quotation-emails"].includes(route.active) && !workspace?.canEditProfile) notFound();
   if (route.active === "team" && !workspace?.canManageTeam) notFound();
   const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
@@ -44,6 +45,9 @@ export default async function Page(props: OwnerRoute) {
     canEditProfile={workspace?.canEditProfile ?? true} scope={scope} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
+        accountSettings={route.active === "account" ? {
+          name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
+        } : undefined}
         canManageTeam={workspace?.canManageTeam} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} enquiryCount={enquiryCount} />}
   </WorkspaceProvider>;
 }

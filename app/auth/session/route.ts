@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (intent === "signup") {
     if (!validEmail(email) || !validPassword(password)) return go("/signup", "invalid", next);
     const { error } = await supabase.auth.signUp({ email, password });
-    if (error) return go("/signup", "signup-failed", next);
+    if (error && (!error.status || error.status >= 500)) return go("/signup", "signup-failed", next);
     await rememberSignupDestination(next === "/app" ? "/app/onboarding" : next);
     return go("/signup", "check-email", next);
   }

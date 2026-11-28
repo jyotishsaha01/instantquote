@@ -8,24 +8,25 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
-**Current · 2.2 Supabase Backend Integration.** Implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off · 2.2 Supabase Backend Integration.** Founder approved the [verification at `91fa339`](https://github.com/jyotishsaha01/instantquote/blob/91fa339cb25fd26c8b5d38e32ec3bd7e1e0db59b/docs/STATUS.md).
 
-**Next · 2.3 Authentication and Account Management.** Begin only after explicit approval. Stages 2.3–2.10 remain queued.
+**Current · 2.3 Authentication and Account Management.** Implementation and targeted verification are complete. Founder sign-off is pending.
 
-## Stage 2.2 progress
+**Next · 2.4 Workspace Management.** Begin only after explicit approval. Stages 2.4–2.10 remain queued.
+
+## Stage 2.3 progress
 
 | Requirement | Result |
 | --- | --- |
-| F22-01 | Existing local Auth, PostgreSQL, workspace persistence and Storage verified through the application and scoped API access. |
-| F22-02 | Reused the 19 applied migrations from 2.1. Live tenant and versioning constraints were validated, and all 40 public-schema indexes were ready and valid. Schema and migration files were unchanged. |
-| F22-03 | All 17 public application tables and Storage objects have RLS enabled. The local catalog has no anonymous table or column grants, security advisors reported no issues, and cross-tenant denial tests passed. Reused the 2.1 browser credential check. |
-| F22-04 | Verified the private 256,000-byte WebP storage bucket, workspace-scoped downloads and published logo versioning. Added a body limit for streamed logo uploads while retaining image validation and existing asset references. |
-| F22-05 | Verified tenant lookup indexes and bounded history reads. Published logo responses keep revalidation immediate with `no-store`. Added the read-only `npm run backend:usage` command for stored logo counts, bytes and missing size metadata. |
-| F22-06 | Deferred commercial release gate. Confirm database and object-byte backups, tested restore, provider retention and recovery targets, and budget alerts before launch or scaling. |
+| F23-01 | Verified email/password signup, email verification, sign-in and sign-out. Added accessible password visibility controls. |
+| F23-02 | Verified neutral signup and recovery responses, session renewal and protected routes. Recovery links are purpose-bound, expire and can only be used once. |
+| F23-03 | Added **My account** for personal name, sign-in email and password. Sensitive updates verify the current password. Both addresses confirm an email change. Password changes revoke previous refresh sessions. Business profile data stays separate. |
+| F23-04 | Verified safe redirects, same-origin account changes, server-side identity and recovery email throttling. Workspace authorization continues to use current membership. Confirmation URLs are omitted from Next.js development request logs. |
+| F23-05 | Commercial release still requires verified external signup, reset and invitation delivery, production SMTP settings, founder admin MFA and privacy export/deletion with last-owner protections. |
+| F23-06 | Social sign-in remains deferred. Public quotation access remains account-free. |
 
 ## Latest checks and blockers
 
-- Type checking, `npm run build -- --webpack`, and 12 targeted integration scenarios passed. Tests covered oversized uploads with and without a declared length, storage metering, cross-tenant access, and published logos after replacement and archive.
-- Integration command used `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(foundation works against two isolated fictional accounts|versioned quote forms and publication)$' --test-skip-pattern='password recovery requires|anonymous landing' tests/foundation.integration.mjs`.
-- `supabase db advisors --type security --level warn` found no issues on the isolated local database. `npm run backend:usage` measured 18 local logo objects and 24,762 bytes, with sizes available for all objects.
-- No open Phase 2.2 implementation blockers. Production recovery, provider and budget controls remain release gates. Comprehensive regression remains scheduled for 2.10.
+- `npm run typecheck`, `npm run build -- --webpack` and all four focused Supabase integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^account management and secure auth changes$' tests/foundation.integration.mjs` against the isolated stack.
+- Chrome at a 320 px viewport passed signup and verification, password visibility, persisted name, dual email confirmation in a separate browser session, password change, logout and recovery/reset. The scripted signup reached the check-email notice in 0.5 seconds, excluding delivery.
+- No local Phase 2.3 blockers. Reused Phase 2.2 database evidence. Comprehensive regression remains scheduled for 2.10.
