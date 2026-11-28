@@ -4,6 +4,7 @@ import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supaba
 import { asProfile, failed, json, logoBucket, maxLogoBytes, workspaceAccess } from "../../../../../src/server/workspaces";
 
 export const runtime = "nodejs";
+const maxLogoRequestBytes = maxLogoBytes + 8192;
 type Context = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Context) {
@@ -23,7 +24,25 @@ export async function GET(_request: Request, { params }: Context) {
 }
 
 async function logoImage(request: Request) {
-  const file = (await request.formData().catch(() => null))?.get("logo");
+  const contentType = request.headers.get("content-type");
+  if (!request.body || !contentType || !/^multipart\/form-data\s*;/i.test(contentType)) return;
+
+  let received = 0;
+  let tooLarge = false;
+  const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      received += chunk.byteLength;
+      if (received > maxLogoRequestBytes) {
+        tooLarge = true;
+        controller.error(new Error("Logo request exceeds the upload limit."));
+        return;
+      }
+      controller.enqueue(chunk);
+    },
+  }));
+  const form = await new Response(body, { headers: { "Content-Type": contentType } }).formData().catch(() => null);
+  if (tooLarge) return "too-large" as const;
+  const file = form?.get("logo");
   if (!(file instanceof File) || file.size === 0 || file.size > maxLogoBytes) return;
   const mime: Record<string, string> = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp" };
   try {
@@ -49,8 +68,9 @@ async function replace(request: Request, { params }: Context, uploading: boolean
     const admin = privilegedSupabase();
     const bucket = admin.storage.from(logoBucket);
     if (uploading) {
-      if (Number(request.headers.get("content-length")) > maxLogoBytes + 8192) return failed(413);
+      if (Number(request.headers.get("content-length")) > maxLogoRequestBytes) return failed(413);
       const image = await logoImage(request);
+      if (image === "too-large") return failed(413);
       if (!image) return failed(422);
       newPath = `${access.row.id}/${randomUUID()}.webp`;
       const { error } = await bucket.upload(newPath, image, { contentType: "image/webp", upsert: false });

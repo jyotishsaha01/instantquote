@@ -34,3 +34,5 @@ npm run start
 ```
 
 Stop the development server before `npm run start` because both use port 3014. If a restricted environment blocks Turbopack's local compiler port, use `npm run dev -- --webpack` or `npm run build -- --webpack` as applicable. With the application and isolated backend running, use `npm run test:integration` for the integration suite. For focused verification, use Node's `--test-name-pattern` with the same flags from the script in [package.json](package.json). Use `npm run backend:stop` to stop the native stack.
+
+Run `npm run backend:usage` with `psql` on your path to measure local stored logo bytes and object counts. The command includes historical assets still in the private bucket and reports objects with missing size metadata. [Supabase Storage metadata](https://supabase.com/docs/guides/storage/schema/design)

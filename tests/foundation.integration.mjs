@@ -125,6 +125,11 @@ function logoBody(buffer, type = "image/png") {
   return form;
 }
 
+function streamedLogo(buffer) {
+  const form = new Response(logoBody(buffer));
+  return { method: "POST", headers: { "Content-Type": form.headers.get("content-type") }, body: form.body, duplex: "half" };
+}
+
 test("foundation works against two isolated fictional accounts", async (t) => {
   const a = browser();
   const b = browser();
@@ -174,7 +179,7 @@ test("foundation works against two isolated fictional accounts", async (t) => {
   await t.test("valid logos are separate, while invalid images and forged origins are rejected", async () => {
     const logos = await Promise.all([
       a.request(`/api/workspaces/${profileA.id}/logo`, { method: "POST", body: logoBody(logoA) }),
-      b.request(`/api/workspaces/${profileB.id}/logo`, { method: "POST", body: logoBody(logoB) }),
+      b.request(`/api/workspaces/${profileB.id}/logo`, streamedLogo(logoB)),
     ]);
     assert.deepEqual(logos.map(({ status }) => status), [200, 200]);
     [profileA, profileB] = await Promise.all(logos.map((response) => response.json()));
@@ -185,9 +190,35 @@ test("foundation works against two isolated fictional accounts", async (t) => {
     assert.equal(imageB.headers.get("content-type"), "image/webp");
     assert.notDeepEqual(Buffer.from(await imageA.arrayBuffer()), Buffer.from(await imageB.arrayBuffer()));
     assert.equal((await a.request(`/api/workspaces/${profileA.id}/logo`, { method: "POST", body: logoBody("fake") })).status, 422);
+    const oversized = new Uint8Array(272_000);
+    for (const upload of [{ method: "POST", body: logoBody(oversized) }, streamedLogo(oversized)]) {
+      assert.equal((await a.request(`/api/workspaces/${profileA.id}/logo`, upload)).status, 413);
+    }
+    const unchanged = await a.request(`/api/workspaces/${profileA.id}`);
+    assert.equal((await unchanged.json()).logoUrl, profileA.logoUrl);
     assert.equal((await a.request(`/api/workspaces/${profileA.id}`, { method: "PATCH", headers: { Origin: "http://example.com" } })).status, 403);
     pathA = (await userA.client.from("workspaces").select("logo_path").single()).data.logo_path;
     pathB = (await userB.client.from("workspaces").select("logo_path").single()).data.logo_path;
+  });
+
+  await t.test("F22-05 local usage reports stored logo metadata and refuses production mode", async () => {
+    const result = spawnSync(process.execPath, ["scripts/local-storage-usage.mjs"], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const usage = JSON.parse(result.stdout);
+    const expectedBytes = Number(localSql(`select sum((metadata ->> 'size')::bigint) from storage.objects
+      where bucket_id = '${bucket}' and name in ('${pathA}', '${pathB}');`));
+    assert.ok(expectedBytes > 0);
+    assert.ok(usage.logoObjects >= 2);
+    assert.ok(usage.storedLogoBytes >= expectedBytes);
+    assert.ok(Number.isSafeInteger(usage.objectsWithoutSize));
+    assert.doesNotMatch(result.stdout, /example[.]com|[a-f0-9-]{36}/);
+
+    const production = spawnSync(process.execPath, ["scripts/local-storage-usage.mjs"], {
+      encoding: "utf8", env: { ...process.env, INSTANTQUOTE_ENV: "production" },
+    });
+    assert.equal(production.status, 1);
+    assert.equal(production.stdout, "");
+    assert.match(production.stderr, /isolated local PostgreSQL/);
   });
 
   await t.test("both tenants deny cross-workspace reads and writes through app API, REST, SQL and Storage", async () => {
