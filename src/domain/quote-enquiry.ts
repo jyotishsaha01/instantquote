@@ -1,3 +1,4 @@
+import { groupPrefix, groupSummary } from "./pricing-library.ts";
 import { minorDecimal } from "./currency.ts";
 import { pricingDate, quantityValue, tipAnswer, visibleQuoteFields, type EstimateDetails } from "./pricing-model.ts";
 import { priceEstimate } from "./quote.ts";
@@ -40,8 +41,10 @@ export function enquiryText(value: unknown, length: number): value is string {
 
 export function enquiryEstimate(quote: Quote, answers: Answers) {
   const fields = new Map(quote.fields.map((field) => [field.id, field]));
-  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && quote.pricingModel?.tip))) return null;
-  const visible = visibleQuoteFields(quote.fields, answers);
+  const groups = quote.pricingModel?.library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
+  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && quote.pricingModel?.tip)
+    && !groups.some((rule) => id === groupPrefix + rule.id))) return null;
+  const visible = visibleQuoteFields(quote.fields, answers, quote.pricingModel?.library);
   const snapshot: QuoteEnquiryAnswer[] = [];
   for (const field of visible) {
     const answer = Object.hasOwn(answers, field.id) ? answers[field.id] : undefined;
@@ -78,6 +81,13 @@ export function enquiryEstimate(quote: Quote, answers: Answers) {
     snapshot.push({ fieldId: field.id, label: field.label, value, displayValue });
   }
   const normalized = Object.fromEntries(snapshot.map(({ fieldId, value }) => [fieldId, value]));
+  for (const group of groups) {
+    const fieldId = groupPrefix + group.id;
+    const summary = groupSummary(group, answers[fieldId]);
+    if (summary === null) return null;
+    if (Object.hasOwn(answers, fieldId)) normalized[fieldId] = answers[fieldId];
+    if (summary) snapshot.push({ fieldId, label: group.name, value: summary, displayValue: summary });
+  }
   if (Object.hasOwn(answers, tipAnswer)) normalized[tipAnswer] = answers[tipAnswer];
   const result = priceEstimate(quote, normalized, visible);
   if (!result) return null;

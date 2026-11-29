@@ -3202,3 +3202,174 @@ test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
     assert.deepEqual(historical, legacyIssued);
   });
 });
+
+test("Phase 3.2 pricing library policies and restricted data", async (t) => {
+  const admin = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  const industry = "pricing-fixture-" + nonce;
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of users) assert.equal((await admin.auth.admin.deleteUser(id)).error, null);
+  });
+  async function createOwner(label) {
+    const email = `library-${label}-${nonce}@example.com`;
+    const password = "Q-" + randomUUID();
+    const created = await admin.auth.admin.createUser({ email,password,email_confirm:true });
+    assert.equal(created.error,null);
+    users.push(created.data.user.id);
+    const tab = browser();
+    await tab.auth("login",{ email,password });
+    const setup = await tab.save("/api/workspaces","POST",{ ...businessA,name:"Fictional pricing " + label,contactEmail:"" });
+    assert.equal(setup.status,200);
+    const { id } = await setup.json();
+    workspaces.push(id);
+    return { id,tab,...await userClient(email,password) };
+  }
+  const owner = await createOwner("owner");
+  const other = await createOwner("other");
+  const path = `/api/workspaces/${owner.id}`;
+  const forms = path + "/forms";
+  const projection = path + "/pricing-projection";
+  const usage = path + "/pricing-usage";
+  const customer = browser();
+  const assign = (plan) => localSql(`insert into public.workspace_pricing_assignments
+    (workspace_id,industry_key,plan_key,decision_reference) values ('${owner.id}','${industry}','${plan}','Local synthetic policy');`);
+  const form = await owner.tab.save(forms,"POST",{ action:"create",template:"cleaning" });
+  assert.equal(form.status,201);
+  const first = (await form.json()).id;
+  const created = await owner.tab.save(forms,"POST",{ action:"create",template:"detailing" });
+  assert.equal(created.status,201);
+  const otherOrigin = (await created.json()).id;
+  const draft = (id) => path + "/draft?form=" + id;
+  const publicForm = (await (await owner.tab.request(forms)).json()).find((entry) => entry.id === first);
+  const publicPath = `/api/public-quotes/${publicForm.slug}/enquiries`;
+  const baseRule = { revision:1,enabled:true,taxable:true };
+  const rules = [
+    { ...baseRule,id:"derived",capability:"PC25",name:"Derived selling charge",sellingRate:13000 },
+    { ...baseRule,id:"rooms",capability:"PC28",name:"Measured rooms",inputUnit:"ft",rateUnit:"ft",rate:200,min:1,max:3 },
+    { ...baseRule,id:"setup",capability:"PC32",name:"Setup fee",field:"",price:5000 },
+    { ...baseRule,id:"disabled",capability:"PC26",name:"Fictional disabled private label",sellingRate:8888,enabled:false },
+  ];
+  const configuration = {
+    schemaVersion:1,industry:"cleaning",title:"Fictional policy estimate",currencyOverride:"GBP",
+    pricing:{base:10000,minimum:0,surcharge:0,discount:0}, fields:[],
+    pricingModel:{version:2,outcome:"exact",rangeAllowance:0,rules:[],taxes:[],deposit:0,tip:null,
+      library:{version:1,rules,composition:{name:"Fictional internal composition"}}},
+  };
+  const publish = (id,active,revision,more = {}) => owner.tab.save(forms,"POST",{
+    action:"publish", form:id, lastVersion:active,publishedVersion:active || null,revision,pricingChecked:true,...more,
+  });
+  const input = {
+    version:1,submissionKey:randomUUID(),name:"Fictional estimate request",email:"pricing-library-customer@example.com",consent:true,
+    answers:{"__group-rooms": JSON.stringify([{id:"first",length:"15",width:"12"},{id:"second",length:"12",width:"10"}])},
+  };
+  let original;
+  let priorToken;
+
+  await t.test("F32-09/F32-15/F32-19 unconfigured previews save without a live commercial grant", async () => {
+    assert.equal((await customer.save(projection,"POST",{capability:"PC25",cost:10000,rate:3000})).status,401);
+    assert.equal((await other.tab.save(projection,"POST",{capability:"PC25",cost:10000,rate:3000})).status,404);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${owner.id}','${other.userId}','member');`);
+    assert.equal((await other.tab.save(projection,"POST",{capability:"PC25",cost:10000,rate:3000})).status,403);
+    assert.equal((await other.tab.request(usage)).status,403);
+    localSql(`update public.workspace_memberships set role = 'admin'
+      where workspace_id = '${owner.id}' and user_id = '${other.userId}';`);
+    assert.equal((await other.tab.save(projection,"POST",{capability:"PC25",cost:10000,rate:3000})).status,200);
+    localSql(`delete from public.workspace_memberships
+      where workspace_id = '${owner.id}' and user_id = '${other.userId}';`);
+    const projected = await owner.tab.save(projection,"POST",{capability:"PC25",cost:10000,rate:3000});
+    assert.equal(projected.status,200);
+    assert.deepEqual(await projected.json(),{ sellingRate:13000 });
+    assert.equal((await owner.tab.save(projection,"POST",{capability:"PC26",cost:10000,rate:10000})).status,422);
+    const bad = structuredClone(configuration);
+    bad.pricingModel.library.rules[0].privateCost = 10000;
+    assert.equal((await owner.tab.save(draft(first),"PUT",{revision:1,configuration:bad})).status,400);
+    assert.equal((await owner.tab.save(draft(first),"PUT",{revision:1,configuration})).status,200);
+    assert.equal((await publish(first,0,2,{tier:"premium"})).status,400);
+    assert.equal((await publish(first,0,2)).status,403);
+    assert.equal((await (await owner.tab.request(draft(first))).json()).configuration.pricingModel.library.composition.name,
+      "Fictional internal composition");
+    assert.match(await (await customer.request("/quote/" + publicForm.slug)).text(), /Quote unavailable/);
+    assert.ok((await owner.client.from("pricing_capability_policies").select("id")).error);
+    assert.ok((await owner.client.rpc("workspace_pricing_policy",{p_workspace_id:owner.id})).error);
+    assert.ok((await admin.from("workspace_pricing_assignments").insert({
+      workspace_id:owner.id,industry_key:industry,plan_key:"premium-test",decision_reference:"Denied fixture",
+    })).error);
+    assert.equal((await owner.tab.request(usage)).status,200);
+    assert.equal((await other.tab.request(usage)).status,404);
+  });
+
+  await t.test("F32-25/F32-28 approved policy publishes exact customer pricing and verifies template provenance", async () => {
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allow_compositions,allowed_capabilities,allowed_templates,decision_reference)
+      values ('${industry}','free-test',1,false,false,array['PC01','PC22'],array['cleaning'],'Fictional free fixture'),
+             ('${industry}','premium-test',1,true,true,array['PC01','PC25','PC28','PC32'],array['cleaning'],'Fictional premium fixture');`);
+    assign("premium-test");
+    priorToken = (await admin.rpc("workspace_pricing_policy",{p_workspace_id:owner.id})).data.token;
+    const legacyBypass = await admin.rpc("change_quote_publication", {
+      p_workspace_id:owner.id,p_actor_id:owner.userId,p_form_id:first,p_action:"publish",p_last_version:0,
+      p_published_version:null,p_revision:2,p_restore_version:null,
+    });
+    assert.equal(legacyBypass.error?.code,"42501");
+    assert.equal((await owner.tab.save(draft(otherOrigin),"PUT",{revision:1,configuration})).status,200);
+    const renamed = await publish(otherOrigin,0,2);
+    assert.equal(renamed.status,403);
+    assert.match((await renamed.json()).error,/template/);
+    assert.equal((await publish(first,0,2)).status,200);
+    const page = await customer.request("/quote/" + publicForm.slug);
+    assert.equal(page.status,200);
+    const html = await page.text();
+    assert.match(html,/Measured rooms/);
+    assert.doesNotMatch(html,/Fictional internal composition|Fictional disabled private label|privateCost|premium-test/);
+    assert.equal((await customer.save(publicPath,"POST",{...input,cost:10000})).status,400);
+    const duplicates = '[{"id":"repeat","length":"9","width":"9"},{"id":"repeat","length":"1","width":"1"}]';
+    assert.equal((await customer.save(publicPath,"POST",{...input,answers:{"__group-rooms":duplicates}})).status,422);
+    const enquiry = await customer.save(publicPath,"POST",input);
+    assert.equal(enquiry.status,201);
+    original = (await enquiry.json()).receipt;
+    assert.equal(original.totalCents,88000);
+    assert.equal(original.estimate.libraryVersion,1);
+    const aggregated = (await (await owner.tab.request(usage)).json()).capabilities;
+    assert.deepEqual(aggregated.map(({capability}) => capability).sort(),["PC25","PC28","PC32"]);
+    assert.ok(aggregated.every(({published_forms}) => published_forms === 1));
+    assert.equal((await other.tab.request(draft(first))).status,404);
+    assert.deepEqual((await other.client.from("workspace_quote_drafts").select("configuration").eq("workspace_id",owner.id)).data,[]);
+  });
+
+  await t.test("F32-14/F32-18/F32-30 downgrade, stale policy and restore preserve drafts and issued history", async () => {
+    const quotation = path + "/enquiries/" + original.reference + "/quotation";
+    const issue = await owner.tab.save(quotation,"POST",{validUntil:"2099-05-01",terms:"Fictional issued terms"});
+    assert.equal(issue.status,201);
+    const issued = (await issue.json()).quotation;
+    assert.equal(issued.totalCents,88000);
+    assert.equal(issued.estimateDetails.libraryVersion,1);
+    assign("free-test");
+    const mismatched = await admin.rpc("change_entitled_quote_publication",{
+      p_workspace_id:owner.id,p_actor_id:owner.userId,p_form_id:first,p_action:"publish",p_last_version:1,
+      p_published_version:1,p_revision:2,p_restore_version:null,p_policy_token:priorToken,
+    });
+    assert.equal(mismatched.data,"policy-conflict");
+    assert.equal((await publish(first,1,2)).status,403);
+    const retry = await customer.save(publicPath,"POST",input);
+    assert.equal(retry.status,200);
+    assert.deepEqual((await retry.json()).receipt,original);
+    assert.deepEqual((await (await owner.tab.request(quotation)).json()).quotation,issued);
+    const restore = await owner.tab.save(forms,"POST",{ action:"restore",form:first,lastVersion:1,publishedVersion:1,restoreVersion:1 });
+    assert.equal(restore.status,403);
+    const retained = (await (await owner.tab.request(draft(first))).json()).configuration;
+    assert.deepEqual(retained.pricingModel.library,configuration.pricingModel.library);
+
+    const unavailable = await owner.tab.save(draft(first),"PUT",{revision:2,configuration:{...configuration,industry:"detailing"}});
+    assert.equal(unavailable.status,200);
+    assert.equal((await publish(first,1,3)).status,403);
+    const approvedFree = {...configuration, pricingModel:{...configuration.pricingModel,library:{version:1,rules:[
+      {...baseRule,id:"cap",capability:"PC22",name:"Maximum",cap:10000},
+    ]}}};
+    assert.equal((await owner.tab.save(draft(first),"PUT",{revision:3,configuration:approvedFree})).status,200);
+    assert.equal((await publish(first,1,4)).status,200);
+    assert.deepEqual((await (await owner.tab.request(quotation)).json()).quotation,issued);
+  });
+});

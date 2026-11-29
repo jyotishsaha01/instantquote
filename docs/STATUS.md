@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.1 is the only active development priority. Use [Section 2 of the Phase 3 Implementation Addendum](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#2-stage-31--shared-universal-pricing-engine). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.2 is the only active development priority. Use [Section 3 of the Phase 3 Implementation Addendum](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#3-stage-32--versioned-pricing-capability-library). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -26,22 +26,23 @@ Phase 3.1 is the only active development priority. Use [Section 2 of the Phase 3
 
 **Phase 2 closure checkpoint · 2.10.** Founder authorized Phase 3.1 after the [local closure evidence at `6ba6ea5`](https://github.com/jyotishsaha01/instantquote/blob/6ba6ea5ed63516b3ebc4c0e3f13a9c3df786f5fa/docs/STATUS.md).
 
-**Current · 3.1 Shared Universal Pricing Engine.** Implementation and focused local verification are complete. Awaiting founder review.
+**Completed · 3.1 Shared Universal Pricing Engine.** The [Phase 3.1 checkpoint at `064028e`](https://github.com/jyotishsaha01/instantquote/blob/064028eef3081338079b8b01b3f81a607b711cc2/docs/STATUS.md) retains functional requirements and verification evidence.
 
-**Next · 3.2 Versioned Pricing Capability Library.** Begin only after explicit approval.
+**Current · 3.2 Versioned Pricing Capability Library.** Implemented for local development. Awaiting founder review.
 
-## Stage 3.1 progress
+**Next · 3.3 No-Code Fields.** Await explicit approval.
+
+## Stage 3.2 progress
 
 | Requirements | Result |
 | --- | --- |
-| F31-01–08, F31-11, F31-14–15, F31-20 · PC01–19 | Shared pricing uses the original calculation for legacy publications and a versioned selling configuration for new rules. Verified quantities, packages, conditions, whole-volume tiers, seasonal dates, discounts, deposits and exact, range and manual outcomes. The preview and submission use the same calculation. |
-| F31-09–10, F31-27–31 · PC20 | Ten currencies, owner-controlled regional suggestions, named included, added and fixed taxes, taxable charge scopes and optional tips. Multiple percentage taxes share the taxable net base. The deposit uses the tax-inclusive total before tips. Range allowance is added before tax. |
-| F31-12–18 | Validated published inputs are recalculated server-side. Scoped replay, stale-version, currency-precision and immutable issued-history checks passed. Range and manual enquiries cannot issue automatically or reuse an estimate as a firm price. |
-| F31-22–26 | Existing template pricing, eligible recommendations, searchable controls and owner-selected outcomes. Full capability and premium entitlement work remains in 3.2. Richer builder, conditions and template catalogue remain in their approved stages. |
+| F32-01–08, F32-11–13, F32-20–24, F32-26 · PC01–32 | Versioned registry, compatibility checks, searchable library and progressive industry suggestions in the existing builder. PC21–32 support editable graduated tiers, caps, visit rates, bundles, markup and margin, matrices, repeatable measurements, labour and materials, guest categories, measured rates and one-time fees. Caps apply before tax. Missing matrix pairs are unavailable. |
+| F32-14–15, F32-18–19, F32-25, F32-31 | Saved drafts retain disabled and restricted rules. Active publications and issued history remain valid after a policy change. New publishing and restore check the current workspace policy. Only the selling rate is persisted for cost and margin calculations. |
+| F32-09–10, F32-16–17, F32-27–30, F32-32 | Protected, versioned industry and plan policy with trusted template provenance, premium named compositions and aggregate active usage. Unconfigured workspaces retain Phase 3.1 access and can preview and save PC21–32. Exact Free and premium allocations, commercial activation and founder management UI remain pending. |
 
 ## Latest checks and blockers
 
-- F31-19/F31-21 · 23 focused unit tests passed, including the cleaning and wedding golden fixtures. Slowest of 200 bounded local calculations was 0.27 ms. Run `node --test tests/universal-pricing.test.ts tests/pricing.test.ts tests/business-profile.test.ts tests/manual-quotation.test.ts tests/quotation-revision.test.ts tests/quotation-email-template.test.ts tests/conversion-report.test.ts`.
-- 48 focused integration tests passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|published quote enquiries|business workspace management)$' tests/foundation.integration.mjs`.
-- Chrome at 1180 px and 360 px verified regional suggestions, progressive owner configuration, autosave, publication and matching preview and server totals. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migrations `20261129070438` and `20261129072126` applied locally without a reset.
-- No local implementation blockers. Exact free and premium capability allocations and existing production release gates remain open.
+- 18 targeted pricing unit tests passed, including PC21–32, combined calculations, legacy fixtures and validation. The slowest of 200 bounded library calculations was 0.83 ms in the final local run.
+- 43 focused local integration tests passed across publication, enquiries and both pricing stages. They verified role and tenant permissions, private data protection, policy changes, stale publication checks, quote replay and immutable issued history.
+- Chrome verified rule search, owner preview, private rate projection, entitled publication and a 360 px enquiry whose preview and server receipt both totalled $445.00. Type checking, production build and diff checks passed.
+- Migrations `20261129073531` and `20261129075908` applied to the existing local database without a reset. Supabase security advisors reported no warning-level or higher findings. No local blockers. Section 3.4 approval is required before activating commercial allocations. Existing production release gates remain open.

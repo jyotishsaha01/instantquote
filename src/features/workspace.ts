@@ -4,6 +4,7 @@ import { createContext, createElement, useContext, useMemo, useState, useSyncExt
 import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
 import { pricedDraft, quoteDraft, type SavedDraft } from "../domain/quote-draft";
 import { currencyDigits } from "../domain/currency";
+import { existingPricingAccess, type PricingAccess } from "../domain/pricing-entitlements";
 import { standardPricing } from "../domain/pricing-model";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
@@ -110,19 +111,19 @@ export function createDemoStore(scope?: string) {
 
 type WorkspaceContext = {
   root: "/app" | "/demo"; profile: BusinessProfile | null; canEditProfile: boolean; store: ReturnType<typeof createDemoStore>;
-  draftEditor?: ReturnType<typeof createDraftEditor>;
+  draftEditor?: ReturnType<typeof createDraftEditor>; pricingAccess: PricingAccess;
 };
-const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore() });
+const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore(), pricingAccess: existingPricingAccess });
 
-type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor"> & {
-  scope?: string; canEditProfile?: boolean; children: ReactNode; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string;
+type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor" | "pricingAccess"> & {
+  scope?: string; canEditProfile?: boolean; children: ReactNode; pricingAccess?: PricingAccess; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string;
 };
 
-export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId }: WorkspaceProviderProps) {
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId, pricingAccess = existingPricingAccess }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
   const [draftEditor] = useState(() => profile && initialDraft !== undefined
     ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId) : undefined);
-  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor } }, children);
+  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor, pricingAccess } }, children);
 }
 
 export function useWorkspaceContext() {

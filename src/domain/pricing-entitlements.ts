@@ -1,0 +1,67 @@
+import { isPricingCapability, pricingCapabilities, type PricingCapabilityId } from "./pricing-capabilities.ts";
+import type { DraftConfiguration } from "./quote-draft.ts";
+
+export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[] };
+export const existingPricingAccess: PricingAccess = {
+  allowed: pricingCapabilities.filter(({ entitlement }) => entitlement === "existing").map(({ id }) => id),
+  compositions: false, templates: [],
+};
+
+export function configuredPricingAccess(policy: unknown): PricingAccess {
+  if (policy === null) return existingPricingAccess;
+  if (!policy || typeof policy !== "object") throw new Error("Pricing policy is unavailable.");
+  const { allowed, premium, allowCompositions, templates } = policy as Record<string, unknown>;
+  if (!Array.isArray(allowed) || !allowed.every(isPricingCapability) || !Array.isArray(templates)
+    || !templates.every((template) => typeof template === "string") || typeof premium !== "boolean"
+    || typeof allowCompositions !== "boolean") throw new Error("Pricing policy is unavailable.");
+  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates };
+}
+
+function usedPricing(configuration: DraftConfiguration) {
+  const used = new Set<PricingCapabilityId>();
+  const { pricing, pricingModel, fields } = configuration;
+  if (pricing.base) used.add("PC01");
+  if (pricing.minimum) used.add("PC11");
+  if (pricing.surcharge) used.add("PC08");
+  if (pricing.discount) used.add("PC10");
+
+  for (const field of fields) {
+    if (field.when) used.add("PC12");
+    if (field.kind === "select" && field.options.some(({ cents }) => cents > 0)) used.add("PC05");
+    if (field.kind === "checkbox" && field.rate) used.add("PC06");
+    if (field.kind === "quantity" && (field.rate || field.measure?.tiers?.length)) {
+      const unit = field.measure?.unit;
+      used.add(unit === "hours" ? "PC03" : unit === "sq ft" || unit === "m²" ? "PC04" :
+        unit === "days" ? "PC15" : unit === "miles" || unit === "km" ? "PC16" : "PC02");
+      if (field.measure?.tiers?.length) used.add("PC13");
+    }
+  }
+  if (pricingModel) {
+    for (const rule of pricingModel.rules) {
+      if (rule.when) used.add("PC12");
+      if (rule.season) used.add("PC17");
+      if (rule.direction === "discount") used.add(rule.mode === "percent" ? "PC10" : "PC09");
+      else used.add(rule.mode === "percent" ? "PC08" : "PC07");
+      if (rule.quantityField) used.add("PC02");
+    }
+    if (pricingModel.deposit) used.add("PC18");
+    if (pricingModel.outcome === "range") used.add("PC14");
+    if (pricingModel.outcome === "manual") used.add("PC19");
+    if (pricingModel.taxes.length || pricingModel.tip) used.add("PC20");
+    for (const rule of pricingModel.library?.rules ?? []) if (rule.enabled) used.add(rule.capability);
+  }
+  return used;
+}
+
+export function pricingRestriction(configuration: DraftConfiguration, access: PricingAccess, origin = "custom") {
+  if (access.templates.length && (!access.templates.includes(origin) ||
+    (origin !== "custom" && !access.templates.includes(configuration.industry)))) {
+    return "This form’s template is outside the workspace’s approved pricing policy. Your draft is saved.";
+  }
+  if (configuration.pricingModel?.library?.composition && !access.compositions) {
+    return "Publishing a named advanced composition requires an approved premium policy. Your draft is saved.";
+  }
+  const allowed = new Set(access.allowed);
+  const restricted = [...usedPricing(configuration)].filter((id) => !allowed.has(id));
+  return restricted.length ? `Publishing ${restricted.join(", ")} requires an approved workspace pricing policy. Your draft is saved.` : null;
+}

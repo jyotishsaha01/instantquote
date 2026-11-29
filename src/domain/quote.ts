@@ -2,6 +2,7 @@ import { currencyDigits, formatMoney, minorDecimal, parseDecimal, type Currency 
 import { calculateConfiguredPrice, pricingLimit, visibleQuoteFields,
   type EvaluatedPrice, type PriceCondition, type PricingModel, type QuantityPricing } from "./pricing-model.ts";
 export type { Currency } from "./currency.ts";
+import { redenominateLibrary } from "./pricing-library.ts";
 import type { BrandTheme } from "./branding.ts";
 
 export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date";
@@ -35,7 +36,7 @@ export type Quote = {
   locale?: string;
   timeZone?: string;
 };
-export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "tax" | "tip" };
+export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "cap" | "tax" | "tip" };
 
 export const maxCents = pricingLimit;
 
@@ -47,7 +48,7 @@ export function amount(raw: string, max = maxCents) {
 
 export const money = formatMoney;
 
-export function priceEstimate(quote: Quote, answers: Answers, visible = visibleQuoteFields(quote.fields, answers)): EvaluatedPrice | null {
+export function priceEstimate(quote: Quote, answers: Answers, visible = visibleQuoteFields(quote.fields, answers, quote.pricingModel?.library)): EvaluatedPrice | null {
   if (quote.pricingModel) return calculateConfiguredPrice(quote, quote.pricingModel, answers, visible);
   const { total, lines } = calculate(quote, answers);
   return { outcome: "exact", total, lines };
@@ -125,6 +126,7 @@ export function quoteCurrencyChange(quote: Quote, currency: Currency) {
     ...(pricingModel && { pricingModel: { ...pricingModel, rangeAllowance: minor(pricingModel.rangeAllowance),
       rules: pricingModel.rules.map((rule) => ({ ...rule, value: rule.mode === "percent" ? rule.value : minor(rule.value) })),
       taxes: pricingModel.taxes.map((tax) => ({ ...tax, value: tax.mode === "fixed" ? minor(tax.value) : tax.value })),
+      ...(pricingModel.library && { library: redenominateLibrary(pricingModel.library, minor) }),
       tip: pricingModel.tip && { ...pricingModel.tip, fixed: pricingModel.tip.fixed.map(minor), customMaximum: minor(pricingModel.tip.customMaximum) },
     } }),
   };

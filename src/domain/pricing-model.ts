@@ -1,3 +1,4 @@
+import { bundleExtras, evaluateLibrary, libraryConfiguration, type PricingLibrary } from "./pricing-library.ts";
 import { parseDecimal } from "./currency.ts";
 import type { Answers, Field, Line, Quote } from "./quote.ts";
 
@@ -20,9 +21,9 @@ export type PriceTax = { id: string; name: string; mode: "inclusive" | "exclusiv
 export type PriceTip = { fixed: number[]; percentages: number[]; customMaximum: number };
 export type PricingModel = {
   version: 2; outcome: "exact" | "range" | "manual"; rangeAllowance: number;
-  rules: PriceRule[]; taxes: PriceTax[]; deposit: number; tip: PriceTip | null;
+  rules: PriceRule[]; taxes: PriceTax[]; deposit: number; tip: PriceTip | null; library?: PricingLibrary;
 };
-export type EstimateDetails = { outcome: "exact" | "range" | "manual"; upperCents?: number; depositCents?: number; tipCents?: number };
+export type EstimateDetails = { outcome: "exact" | "range" | "manual"; upperCents?: number; depositCents?: number; tipCents?: number; libraryVersion?: number };
 export type EvaluatedPrice = EstimateDetails & { total: number | null; lines: Line[] };
 
 export function standardPricing(): PricingModel {
@@ -76,12 +77,13 @@ function priceRule(value: unknown): value is PriceRule {
 }
 
 export function pricingModel(value: unknown, fields: Field[]): value is PricingModel {
-  if (!records(value, ["version","outcome","rangeAllowance","rules","taxes","deposit","tip"]) || value.version !== 2
+  if (!records(value, ["version","outcome","rangeAllowance","rules","taxes","deposit","tip","library"]) || value.version !== 2
     || (value.outcome !== "exact" && value.outcome !== "range" && value.outcome !== "manual")
     || !bounded(value.rangeAllowance, pricingLimit, value.outcome === "range" ? 1 : 0)
     || !bounded(value.deposit, Number(bps)) || !Array.isArray(value.rules) || value.rules.length > 16
     || !value.rules.every(priceRule) || !Array.isArray(value.taxes) || value.taxes.length > 6
-    || !unique(value.rules.map((rule) => rule.id))) return false;
+    || !unique(value.rules.map((rule) => rule.id))
+    || (value.library !== undefined && !libraryConfiguration(value.library))) return false;
 
   const taxes = value.taxes as PriceTax[];
   if (!taxes.every((tax) => records(tax, ["id","name","mode","value"]) && identifier(tax.id) && named(tax.name)
@@ -122,7 +124,7 @@ export function pricingModel(value: unknown, fields: Field[]): value is PricingM
   });
 }
 
-export function visibleQuoteFields(fields: Field[], answers: Answers) {
+export function visibleQuoteFields(fields: Field[], answers: Answers, library?: PricingLibrary) {
   const byId = new Map(fields.map((field) => [field.id, field]));
   const memo = new Map<string, boolean>();
   function visible(field: Field): boolean {
@@ -135,7 +137,11 @@ export function visibleQuoteFields(fields: Field[], answers: Answers) {
     memo.set(field.id, result);
     return result;
   }
-  return fields.filter(visible);
+  const initiallyVisible = fields.filter(visible);
+  const included = bundleExtras(library, answers, initiallyVisible);
+  if (!included.size) return initiallyVisible;
+  const adjusted = Object.fromEntries(Object.entries(answers).filter(([id]) => !included.has(id)));
+  return visibleQuoteFields(fields.filter(({ id }) => !included.has(id)), adjusted);
 }
 
 export function quantityValue(answer: string | boolean, field: Field): number | null {
@@ -166,18 +172,20 @@ function tipAmount(config: PriceTip | null, input: string | boolean | undefined,
 }
 
 export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answers: Answers, visible: Field[]): EvaluatedPrice | null {
+  const advanced = evaluateLibrary(quote, model, answers, visible);
+  if (!advanced) return null;
   const visibleIds = new Set(visible.map(({ id }) => id));
   const quantities = new Map<string, bigint>();
-  const lines: Line[] = [];
+  const amounts: { label: string; cents: bigint; kind: Line["kind"] }[] = [];
   let gross = 0n;
   let taxable = 0n;
   function add(label: string, amount: bigint, kind: NonNullable<Line["kind"]>, taxableAmount = 0n) {
     gross += amount;
     taxable += taxableAmount;
-    if (amount) lines.push({ label, cents: Number(amount), kind });
+    if (amount) amounts.push({ label, cents: amount, kind });
   }
 
-  const base = BigInt(quote.pricing.base);
+  const base = advanced.base ?? BigInt(quote.pricing.base);
   add("Base price", base, "charge", base);
   for (const field of visible) {
     if (!Object.hasOwn(answers, field.id)) continue;
@@ -197,7 +205,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
       const option = field.options.find(({ id }) => answer === id);
       if (option) { charge = BigInt(option.cents); label = option.label; }
     }
-    add(label, charge, "charge", field.taxable === false ? 0n : charge);
+    if (!advanced.replace.has(field.id)) add(label, charge, "charge", field.taxable === false ? 0n : charge);
   }
 
   const rules = model.rules.filter(({ when, season, quantityField }) =>
@@ -211,6 +219,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
     const charge = rule.quantityField ? round(value * quantities.get(rule.quantityField)!, thousand) : value;
     add(rule.name, charge, "charge", rule.taxable ? charge : 0n);
   }
+  for (const charge of advanced.charges) add(charge.name, charge.cents, "charge", charge.taxable ? charge.cents : 0n);
   const subtotal = gross;
   const baseSurcharge = round(subtotal * BigInt(quote.pricing.surcharge), bps);
   add("Surcharge", baseSurcharge, "charge", baseSurcharge);
@@ -232,8 +241,14 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
       discount(rule.name, gross - round(gross * (bps - BigInt(rule.value)), bps));
     }
   }
+  if (advanced.rateDiscount > 0) discount("Frequency discount", gross - round(gross * (bps - BigInt(advanced.rateDiscount)), bps));
   const minimum = BigInt(quote.pricing.minimum);
   if (minimum > gross) add("Minimum charge adjustment", minimum - gross, "minimum", minimum - gross);
+
+  if (advanced.cap !== undefined && gross > advanced.cap) {
+    const reduction = gross - advanced.cap;
+    add("Maximum charge adjustment", -reduction, "cap", -round(taxable * reduction, gross));
+  }
 
   function taxesFor(base: bigint) {
     const inclusive = model.taxes.filter(({ mode }) => mode === "inclusive");
@@ -258,9 +273,12 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
     }
     return { included, added, namedTaxes };
   }
-  if (model.outcome === "manual") return answers[tipAnswer] === undefined ? { outcome: "manual", total: null, lines: [] } : null;
+  const libraryVersion = model.library?.version;
+  if (model.outcome === "manual") return answers[tipAnswer] === undefined
+    ? { outcome: "manual", total: null, lines: [], ...(libraryVersion && { libraryVersion }) } : null;
 
-  const allowance = BigInt(model.rangeAllowance);
+  const requestedAllowance = BigInt(model.rangeAllowance);
+  const allowance = advanced.cap !== undefined && gross + requestedAllowance > advanced.cap ? advanced.cap - gross : requestedAllowance;
   const upper = model.outcome === "range" ? gross + allowance + taxesFor(taxable + allowance).added : undefined;
   const taxes = taxesFor(taxable);
   const net = gross - taxes.included;
@@ -270,8 +288,10 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   const tip = tipAmount(model.tip, Object.hasOwn(answers, tipAnswer) ? answers[tipAnswer] : undefined, net);
   if (tip === null) return null;
   add("Voluntary tip", tip, "tip");
-  if (gross > BigInt(Number.MAX_SAFE_INTEGER) || (upper !== undefined && upper > BigInt(Number.MAX_SAFE_INTEGER))) return null;
-  return { outcome: model.outcome, total: Number(gross), lines,
+  const safe = BigInt(Number.MAX_SAFE_INTEGER);
+  if (gross > safe || (upper !== undefined && upper > safe) || amounts.some(({ cents }) => cents > safe || cents < -safe)) return null;
+  return { outcome: model.outcome, total: Number(gross), lines: amounts.map((line) => ({ ...line, cents: Number(line.cents) })),
+    ...(libraryVersion && { libraryVersion }),
     ...(upper !== undefined && { upperCents: Number(upper) }),
     ...(model.deposit > 0 && { depositCents: Number(deposit) }), ...(tip > 0n && { tipCents: Number(tip) }) };
 }

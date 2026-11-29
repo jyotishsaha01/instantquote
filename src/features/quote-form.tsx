@@ -6,6 +6,8 @@ import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
+import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
+import { RepeatableMeasurements } from "./repeatable-measurements";
 import { tipAnswer, visibleQuoteFields } from "../domain/pricing-model";
 import { defaultAnswers, estimateLabel, money, priceEstimate } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
@@ -49,11 +51,23 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       : typeof answer === "string" && (field.kind !== "select" || field.options.some((option) => option.id === answer));
     return [field.id, valid ? answer : defaults[field.id]];
   }));
-  const shownFields = visibleQuoteFields(quote.fields, answers);
+  const library = quote.pricingModel?.library;
+  const shownFields = visibleQuoteFields(quote.fields, answers, library);
+  const groupRules = library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
+  const recurring = library?.rules.some((rule) => rule.enabled && rule.capability === "PC23");
+  const measurementUnit = (id: string) => {
+    const rule = library?.rules.find((entry) =>
+      entry.enabled && entry.capability === "PC31" && (entry.length === id || entry.width === id));
+    return rule?.capability === "PC31" ? rule.inputUnit : undefined;
+  };
   const options = quote.pricingModel?.tip;
   const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
   const invalidTip = Boolean(options && tip === "custom" && customAmount === null);
   const visibleAnswers = Object.fromEntries(shownFields.map(({ id }) => [id, answers[id]]));
+  for (const group of groupRules) {
+    const key = groupPrefix + group.id;
+    if (Object.hasOwn(changed, key)) visibleAnswers[key] = changed[key];
+  }
   if (options && tip !== "none" && !invalidTip) visibleAnswers[tipAnswer] = tip === "custom" ? `custom:${customAmount}` : tip;
   const verified = quote.pricingModel && !invalidTip ? enquiryEstimate(quote, visibleAnswers) : null;
   const previewPrice = quote.pricingModel ? verified ? {
@@ -64,7 +78,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     setChanged((current) => ({ ...current, [id]: value }));
     if (setupTest) setVerifiedEstimate(undefined);
   };
-  const personalized = publication && Object.keys(changed).length > 0 && Boolean(enquiryEstimate(quote, answers));
+  const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified ?? enquiryEstimate(quote, visibleAnswers));
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
   const Title = onEnquiry || publication ? "h1" : "h2";
 
@@ -175,7 +189,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
             <input type="checkbox" checked={answers[field.id] === true} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.checked)} />
             <span>{field.label || "Optional extra"}</span><span>{label(field.rate)}</span>
           </> : <>
-            <span>{field.label || "Untitled field"}{field.measure && ` (${field.measure.unit})`}</span>
+            <span>{field.label || "Untitled field"}{(measurementUnit(field.id) || field.measure?.unit) && ` (${measurementUnit(field.id) ?? field.measure?.unit})`}</span>
             {field.kind === "date" && <small>Service date in {quote.timeZone ?? "the business time zone"}</small>}
             {field.kind === "select"
               ? <select value={String(answers[field.id] ?? "")} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)}>
@@ -186,6 +200,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
                 value={String(answers[field.id] ?? "")} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)} />}
           </>}
         </label>)}
+        {groupRules.map((group) => <RepeatableMeasurements key={group.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
+          rule={group} disabled={inputLocked} onChange={(value) => set(groupPrefix + group.id, value)} />)}
         {options && <div className="input-grid">
           <label className="input-field"><span>Voluntary tip</span><select disabled={inputLocked} value={tip} onChange={(event) => { setTip(event.target.value); setVerifiedEstimate(undefined); }}>
             <option value="none">No tip</option>
@@ -200,8 +216,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         </div>}
         <div className="estimate" aria-live="polite">
           <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
-            <strong>{previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale) : "Complete the required details"}</strong></div>
+            <strong>{previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale) : unavailableMatrixChoice(library, visibleAnswers) ? "This combination is unavailable" : "Complete the required details"}</strong></div>
           {previewPrice && previewPrice.total !== null && <>
+            {recurring && <p>Price per visit.</p>}
             <details><summary>{previewPrice.outcome === "range" ? "View lower estimate breakdown" : "View breakdown"}</summary>
               {previewPrice.lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{label(line.cents)}</span></div>)}
             </details>

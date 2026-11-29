@@ -1,5 +1,7 @@
+import { pricingRestriction } from "../../../../../src/domain/pricing-entitlements";
+import { workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
 import { randomUUID } from "node:crypto";
-import { quoteDraft } from "../../../../../src/domain/quote-draft";
+import { draftConfiguration, quoteDraft } from "../../../../../src/domain/quote-draft";
 import { publicationError } from "../../../../../src/domain/quote-publication";
 import { fromTemplate, templates } from "../../../../../src/domain/templates";
 import { readQuoteDraft } from "../../../../../src/server/quote-drafts";
@@ -15,6 +17,12 @@ const conflict = () => json({ error: "The form changed in another tab or session
 function version(value: unknown, minimum = 1): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= minimum && value < 2_147_483_647;
 }
+
+// Older clients can still send configuration, but publication always uses the saved draft.
+const publicationRequestFields = new Set([
+  "action", "template", "form", "lastVersion", "publishedVersion", "revision", "restoreVersion",
+  "pricingChecked", "configuration",
+]);
 
 export async function GET(request: Request, { params }: Context) {
   try {
@@ -42,7 +50,7 @@ export async function POST(request: Request, { params }: Context) {
     const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
     const input = await readJsonObject(request, 2048);
-    if (!input) return invalid();
+    if (!input || Object.keys(input).some((key) => !publicationRequestFields.has(key))) return invalid();
     const workspace = access.row.id;
     const client = privilegedSupabase();
     if (input.action === "create") {
@@ -59,17 +67,41 @@ export async function POST(request: Request, { params }: Context) {
     if (action !== "publish" && action !== "archive" && action !== "restore") return invalid();
     if (typeof form !== "string" || !workspaceIdFormat.test(form) || !version(lastVersion, 0)
       || (publishedVersion !== null && !version(publishedVersion))) return invalid();
-    if (action === "publish") {
-      if (!version(revision) || input.pricingChecked !== true) return invalid();
-      const draft = await readQuoteDraft(access.supabase, workspace, form);
-      if (!draft) return failed(404);
-      if (draft.revision !== revision) return conflict();
-      const issue = publicationError(draft.configuration, access.row.currency);
-      if (issue) return json({ error: issue }, 422);
+    let policyToken: string | null = null;
+    if (action !== "archive") {
+      const policy = await workspacePricingAccess(workspace);
+      policyToken = policy.token;
+      let pricingOrigin = "custom";
+      if (policy.access.templates.length) {
+        const { data: sourceForm, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+          .eq("workspace_id", workspace).eq("id", form).maybeSingle();
+        if (error) return failed(503);
+        if (!sourceForm) return failed(404);
+        pricingOrigin = sourceForm.pricing_origin;
+      }
+      if (action === "publish") {
+        if (!version(revision) || input.pricingChecked !== true) return invalid();
+        const draft = await readQuoteDraft(access.supabase, workspace, form);
+        if (!draft) return failed(404);
+        if (draft.revision !== revision) return conflict();
+        const issue = publicationError(draft.configuration, access.row.currency);
+        if (issue) return json({ error: issue }, 422);
+        const restriction = pricingRestriction(draft.configuration, policy.access, pricingOrigin);
+        if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
+      } else {
+        if (!version(restoreVersion)) return invalid();
+        const { data: source, error } = await access.supabase.from("workspace_quote_versions").select("configuration,currency")
+          .eq("workspace_id", workspace).eq("form_id", form).eq("version", restoreVersion).maybeSingle();
+        if (error) return failed(503);
+        if (!source) return failed(404);
+        if (!draftConfiguration(source.configuration)) return failed(422);
+        const restriction = pricingRestriction(source.configuration, policy.access, pricingOrigin);
+        if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
+      }
     }
-    if (action === "restore" && !version(restoreVersion)) return invalid();
 
-    const { data, error } = await client.rpc("change_quote_publication", {
+    const { data, error } = await client.rpc("change_entitled_quote_publication", {
+      p_policy_token: policyToken,
       p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: form, p_action: action,
       p_last_version: lastVersion, p_published_version: publishedVersion,
       p_revision: action === "publish" ? revision : null,
@@ -82,6 +114,7 @@ export async function POST(request: Request, { params }: Context) {
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);
     if (data === "conflict") return conflict();
+    if (data === "policy-conflict") return json({ error: "The workspace pricing policy changed. Reload before publishing." }, 409);
     if (data === "limit") return json({ error: "This workspace has reached its active form limit. Archive a published form to free a slot. Your draft is saved." }, 409);
     return data === "saved" ? json({ updated: true }) : failed(503);
   } catch {

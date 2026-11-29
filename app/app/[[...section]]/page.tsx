@@ -5,6 +5,7 @@ import OwnerShell from "../../../src/features/owner-shell";
 import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
 import { WorkspaceProvider } from "../../../src/features/workspace";
+import { workspacePricingAccess } from "../../../src/server/pricing-entitlements";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { quoteSetupProgress } from "../../../src/domain/quote-setup";
 import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
@@ -52,11 +53,14 @@ export default async function Page(props: OwnerRoute) {
     ?? ((isOnboarding || isOverview) && !route.industry ? selectable.find((form) => form.publishedVersion !== null) : undefined)
     ?? selectable.find((form) => form.id === profile?.id) ?? selectable[0];
   const formId = isOnboarding && route.industry && !route.form ? profile?.id : selected?.id ?? profile?.id;
-  const [result, checks] = await Promise.all([
+  const [result, checks, pricing] = await Promise.all([
     profile && tracksDraft ? readQuoteDraft(account.supabase, profile.id, formId)
       .then((record) => ({ record, failed: false })).catch(() => ({ record: null, failed: true })) : undefined,
     profile && formId && selected && canManageForms && (isOverview || isOnboarding)
       ? readQuoteSetupChecks(account.supabase, profile.id, formId).catch(() => null) : {},
+    profile && canManageForms && route.active === "builder"
+      ? workspacePricingAccess(profile.id).then(({ access }) => access).catch(() => ({ allowed: [], compositions: false, templates: [] }))
+      : undefined,
   ]);
   const progress = canManageForms && formResult && !result?.failed && checks
     ? quoteSetupProgress(result?.record?.revision ?? 0, selected?.publishedVersion ?? null, checks) : null;
@@ -82,7 +86,7 @@ export default async function Page(props: OwnerRoute) {
   }) : undefined;
   const scope = profile?.id ?? `pending-${account.user.id}`;
   return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${formId ?? ""}`} root="/app" profile={profile}
-    canEditProfile={workspace?.canEditProfile ?? true} scope={scope} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
+    canEditProfile={workspace?.canEditProfile ?? true} scope={scope} pricingAccess={pricing} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
         accountSettings={route.active === "account" ? {

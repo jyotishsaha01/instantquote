@@ -6,17 +6,18 @@ import { defaultQuotationValidity } from "../domain/business-profile";
 import { fallingTierTotal, pricingModel, pricingUnits, quantityLimit, standardPricing, type PriceCondition,
   type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
 import type { Field, Quote } from "../domain/quote";
+import { isLibraryCapability, pricingCapabilities, recommendedCapabilities, type PricingCapabilityId } from "../domain/pricing-capabilities";
+import type { PricingLibrary } from "../domain/pricing-library";
+import { newLibraryRule, PricingLibraryEditor } from "./pricing-library-editor";
+import { useWorkspaceContext } from "./workspace";
 import { AmountInput } from "./pricing-amount";
 
-const capabilities = [
-  ["PC01", "Fixed base price"], ["PC02", "Quantity"], ["PC03", "Hourly"], ["PC04", "Area"],
-  ["PC05", "Packages"], ["PC06", "Optional add-ons"], ["PC07", "Fixed charge"], ["PC08", "Percentage surcharge"],
-  ["PC09", "Fixed discount"], ["PC10", "Percentage discount"], ["PC11", "Minimum charge"], ["PC12", "Conditional pricing"],
-  ["PC13", "Whole-volume tiers"], ["PC14", "Estimated range"], ["PC15", "Duration"], ["PC16", "Distance"],
-  ["PC17", "Seasonal adjustment"], ["PC18", "Indicative deposit"], ["PC19", "Manual review"], ["PC20", "Named tax"],
-  ["tip", "Voluntary tips"], ["unit-charge", "Quantity or distance charge"],
-] as const;
-type Capability = typeof capabilities[number][0];
+type Capability = PricingCapabilityId | "tip" | "unit-charge";
+const capabilities: [Capability, string, string][] = [
+  ...pricingCapabilities.map(({ id, label, help }): [Capability,string,string] => [id,label,help]),
+  ["tip", "Voluntary tips", "Offer optional fixed, percentage or custom tips."],
+  ["unit-charge", "Quantity or distance charge", "Add a selling charge for each measured unit."],
+];
 const basics = new Set<Capability>(["PC01","PC02","PC05","PC06","PC11"]);
 
 const presets: Record<string, { outcome: PricingModel["outcome"]; suggestions: Capability[] }> = {
@@ -83,6 +84,7 @@ function MeasureEditor({ field, digits, change }: { field: Field; digits: number
 export function PricingOptions({ quote, industry, taxName, change }: {
   quote: Quote; industry?: string; taxName: string; change: (patch: Partial<Quote>) => void;
 }) {
+  const { pricingAccess } = useWorkspaceContext();
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const model = quote.pricingModel ?? standardPricing();
@@ -105,6 +107,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     }
     update({ ...model, outcome, rangeAllowance: outcome === "range" ? Math.max(1, model.rangeAllowance) : 0 });
   };
+  const saveLibrary = (library: PricingLibrary) => update({ ...model, library });
   const setField = (field: Field) => update(model, quote.fields.map((other) => other.id === field.id ? field : other));
 
   function addRule(capability: Capability, name: string) {
@@ -134,6 +137,12 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   }
 
   function activate(capability: Capability, name: string) {
+    if (isLibraryCapability(capability)) {
+      const library = model.library ?? { version: 1, rules: [] };
+      if (library.rules.length >= 12) { setError("This form already has twelve versioned rules."); return; }
+      saveLibrary({ ...library, rules: [...library.rules, newLibraryRule(capability, quote.fields)] });
+      return;
+    }
     if (capability === "PC14" || capability === "PC19") { setOutcome(capability === "PC14" ? "range" : "manual"); return; }
     if (capability === "PC18" || capability === "tip") {
       if (model.outcome !== "exact") { setError("Choose an exact estimate to offer a deposit or tip."); return; }
@@ -158,6 +167,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   }
 
   function inUse(id: Capability) {
+    if (isLibraryCapability(id)) return model.library?.rules.some((rule) => rule.capability === id) ?? false;
     const unit = ({ PC03: "hours", PC04: "sq ft", PC15: "days", PC16: "miles" } as Partial<Record<Capability, PricingUnit>>)[id];
     if (unit) return quote.fields.some((field) => field.measure?.unit === unit);
     if (id === "PC13") return quote.fields.some((field) => field.measure?.tiers);
@@ -169,8 +179,12 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     return model.rules.some((rule) => rule.id.startsWith(id + "-"));
   }
 
-  const recommended = [...new Set([...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
-    .filter((id) => !inUse(id)).slice(0, 2);
+  const available = (id: Capability) => id === "unit-charge"
+    ? pricingAccess.allowed.includes("PC02") && pricingAccess.allowed.includes("PC07")
+    : pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
+  const recommended = [...new Set([...recommendedCapabilities(industry ?? "", quote.industry),
+    ...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
+    .filter((id) => available(id) && !inUse(id)).slice(0, 2);
   const taxChange = (tax: PriceTax) => update({ ...model, taxes: model.taxes.map((item) => item.id === tax.id ? tax : item) });
   const ruleChange = (rule: PriceRule) => update({ ...model, rules: model.rules.map((item) => item.id === rule.id ? rule : item) });
   const tip = model.tip;
@@ -192,12 +206,16 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     </div></div>}
     <details className="space-y-2"><summary>Browse all pricing options</summary>
       <label className="input-field"><span>Search pricing options</span><input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <ul className="space-y-2">{capabilities.filter(([id,name]) => (id + " " + name).toLowerCase().includes(search.trim().toLowerCase()))
-        .map(([id,name]) => <li key={id} className="inline-actions flex-wrap"><span>{name}</span>
-          {basics.has(id) ? <small>Available in the basic field and pricing controls</small> : inUse(id)
-            ? <small>Configured below or in the form fields</small>
-            : <button type="button" className="text-link" onClick={() => activate(id,name)}>Add {name.toLowerCase()}</button>}</li>)}</ul>
-      <p className="muted">Premium preview · Advanced custom compositions will use the separate capability library.</p>
+      <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id + " " + name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))
+        .map(([id,name,help]) => <li key={id} className="space-y-1">
+          <div className="inline-actions flex-wrap"><strong>{name}</strong><small>{available(id) ? "Available" : "Preview only"}</small>
+            {basics.has(id) ? <small>Use the basic field and pricing controls</small> : inUse(id)
+              ? <small>Configured in this draft</small>
+              : <button type="button" className="text-link" onClick={() => activate(id,name)}>
+                {available(id) ? "Add" : "Preview"} {name.toLowerCase()}</button>}</div>
+          <p className="muted">{help}</p>
+        </li>)}</ul>
+      <p className="muted">Preview-only options can be saved in a draft. Publishing requires an approved workspace pricing policy.</p>
     </details>
     {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits} change={setField} />)}
     {quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
@@ -254,6 +272,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         <label key={field.id} className="check-field"><input type="checkbox" checked={field.taxable === false}
           onChange={(event) => setField({ ...field, taxable: !event.target.checked })} /> Exempt {field.label}</label>)}</details>
     </div>}
+    <PricingLibraryEditor quote={quote} library={model.library} change={saveLibrary} />
     {model.deposit > 0 && <AmountInput label="Indicative deposit (%)" value={model.deposit} max={10000}
       change={(deposit) => update({ ...model, deposit })} hint="Based on the tax-inclusive total before tips. Set to zero to turn it off." />}
     {tip && <div className="space-y-2"><h3>Voluntary tips</h3><p>Starts at zero. Tips are excluded from tax and the deposit.</p>

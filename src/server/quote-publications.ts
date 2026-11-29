@@ -1,5 +1,6 @@
 import "server-only";
 
+import { publicPricingLibrary } from "../domain/pricing-library";
 import { legacyCurrencyPrices } from "../domain/quote";
 import { draftConfiguration } from "../domain/quote-draft";
 import { resolveBrandTheme } from "../domain/branding";
@@ -36,7 +37,9 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
   const { industry, title, fields, pricing, pricingModel } = legacyCurrencyPrices(data.configuration, data.currency);
-  const quote = { industry, title, fields, pricing, pricingModel, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined, business: data.business, color: data.color, currency: data.currency,
+  const publicPricing = pricingModel?.library
+    ? { ...pricingModel, library: publicPricingLibrary(pricingModel.library) } : pricingModel;
+  const quote = { industry, title, fields, pricing, pricingModel: publicPricing, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined, business: data.business, color: data.color, currency: data.currency,
     logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
     ...(data.branding && { branding: resolveBrandTheme(data.color, data.branding) }),
     ...(data.coverPath && { cover: `/api/public-quotes/${slug}/cover?v=${data.version}` }),
