@@ -73,11 +73,18 @@ jobs:
         if: always()
         run: npm run backend:stop
 
+      - name: Ensure fallback dashboard report exists on early failure
+        if: failure()
+        run: |
+          if [ ! -f reports/dashboard.html ]; then
+            npm run qa:dashboard
+          fi
+
       - name: Upload QA dashboard and test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qa-reports-${{ github.run_id }}
-          path: reports/
+          path: reports
           if-no-files-found: warn
           retention-days: 14
