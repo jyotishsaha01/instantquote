@@ -1,5 +1,5 @@
-import { bundleExtras, evaluateLibrary, libraryConfiguration, type PricingLibrary } from "./pricing-library.ts";
-import { activeField, activeOptions, multipleChoices, quantityBounds, sellingField } from "./field-library.ts";
+import { evaluateLibrary, libraryConfiguration, type PricingLibrary } from "./pricing-library.ts";
+import { activeOptions, multipleChoices, quantityBounds, sellingField } from "./field-library.ts";
 import { parseDecimal } from "./currency.ts";
 import type { Answers, Field, Line, Quote } from "./quote.ts";
 
@@ -25,7 +25,7 @@ export type PricingModel = {
   version: 2; outcome: "exact" | "range" | "manual"; rangeAllowance: number;
   rules: PriceRule[]; taxes: PriceTax[]; deposit: number; tip: PriceTip | null; library?: PricingLibrary;
 };
-export type EstimateDetails = { outcome: "exact" | "range" | "manual"; upperCents?: number; depositCents?: number; tipCents?: number; libraryVersion?: number };
+export type EstimateDetails = { conditionVersion?: 1; outcome: "exact" | "range" | "manual"; upperCents?: number; depositCents?: number; tipCents?: number; libraryVersion?: number };
 export type EvaluatedPrice = EstimateDetails & { total: number | null; lines: Line[] };
 
 export function standardPricing(): PricingModel {
@@ -124,27 +124,6 @@ export function pricingModel(value: unknown, fields: Field[]): value is PricingM
     return !season || (byId.get(season.field)?.kind === "date" && !rules.slice(0, index).some(({ season: other }) =>
       other && other.field === season.field && other.from <= season.through && season.from <= other.through));
   });
-}
-
-export function visibleQuoteFields(fields: Field[], answers: Answers, library?: PricingLibrary) {
-  const byId = new Map(fields.map((field) => [field.id, field]));
-  const memo = new Map<string, boolean>();
-  function visible(field: Field): boolean {
-    if (memo.has(field.id)) return memo.get(field.id)!;
-    memo.set(field.id, false);
-    const condition = field.when;
-    const source = condition ? byId.get(condition.field) : undefined;
-    const result = activeField(field) && (!condition || Boolean(source && visible(source) && Object.hasOwn(answers, condition.field)
-      && answers[condition.field] === condition.equals
-      && (source.kind !== "select" || activeOptions(source).some(({ id }) => id === condition.equals))));
-    memo.set(field.id, result);
-    return result;
-  }
-  const initiallyVisible = fields.filter(visible);
-  const included = bundleExtras(library, answers, initiallyVisible);
-  if (!included.size) return initiallyVisible;
-  const adjusted = Object.fromEntries(Object.entries(answers).filter(([id]) => !included.has(id)));
-  return visibleQuoteFields(fields.filter(({ id }) => !included.has(id)), adjusted);
 }
 
 export function quantityValue(answer: string | boolean, field: Field): number | null {

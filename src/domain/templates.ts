@@ -43,3 +43,21 @@ export function fromTemplate(industry: string): Quote {
     pricing: { base: template.base, minimum: template.minimum, surcharge: 0, discount: 0 },
   };
 }
+
+export function fromTemplateWithConditions(industry: string): Quote {
+  const quote = fromTemplate(industry);
+  const id = quote.industry as "cleaning" | "detailing" | "washing";
+  const followUps: Record<typeof id, Field> = {
+    cleaning: { id: "oven-details", label: "Oven details (optional)", kind: "text", required: false, rate: 0, options: [],
+      settings: { preset: "shortText", placeholder: "For example, double oven" } },
+    detailing: { id: "finish-option", label: "Finish preference (optional)", kind: "select", required: false, rate: 0,
+      settings: { preset: "dropdown", informationOnly: true }, options: [
+        { id: "no-preference", label: "No preference", cents: 0 },
+        { id: "compact", label: "Compact vehicle finish", cents: 0 },
+        { id: "large-fit", label: "Large vehicle finish", cents: 0 },
+      ] },
+    washing: { id: "paver-details", label: "Paver details (optional)", kind: "text", required: false, rate: 0, options: [],
+      settings: { preset: "shortText", placeholder: "For example, sealed stone" } },
+  };
+  return { ...quote, fields: [...quote.fields, followUps[id]], conditions: { version: 1, template: { id, followUps: true }, rules: [] } };
+}

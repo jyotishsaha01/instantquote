@@ -40,6 +40,16 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
           next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
           onSaved={async (business) => {
+            if (!formId && !saved?.revision) {
+              const response = await fetch(`/api/workspaces/${business.id}/forms`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "create", template: quote.industry }),
+              });
+              const created = await response.json();
+              if (!response.ok || !created.id) throw new Error(created.error ?? "The template draft couldn’t be saved.");
+              window.location.assign(`/app/builder?tab=pricing&form=${created.id}`);
+              return;
+            }
             await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(quote) }, formId);
             window.location.assign(`/app/builder?tab=pricing${formId ? `&form=${formId}` : ""}`);
           }} /> :

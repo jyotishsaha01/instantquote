@@ -41,6 +41,11 @@ function usedPricing(configuration: DraftConfiguration) {
       if (field.measure?.tiers?.length) used.add("PC13");
     }
   }
+  for (const { then } of configuration.conditions?.rules ?? []) {
+    used.add("PC12");
+    if (then.action === "outcome" && then.outcome === "range") used.add("PC14");
+    if (then.action === "outcome" && then.outcome === "manual") used.add("PC19");
+  }
   if (pricingModel) {
     for (const rule of pricingModel.rules) {
       if (rule.when) used.add("PC12");

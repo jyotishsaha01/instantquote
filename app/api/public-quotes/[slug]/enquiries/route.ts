@@ -1,4 +1,7 @@
 import { enquiryEstimate } from "../../../../../src/domain/quote-enquiry";
+import { groupPrefix } from "../../../../../src/domain/pricing-library";
+import { tipAnswer } from "../../../../../src/domain/pricing-model";
+import { resolveQuoteConditions } from "../../../../../src/domain/quote-conditions";
 import { publishedSlug } from "../../../../../src/domain/quote-publication";
 import { enquirySubmission, submitQuoteEnquiry } from "../../../../../src/server/quote-enquiries";
 import { readPublishedQuote } from "../../../../../src/server/quote-publications";
@@ -19,11 +22,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     let snapshot = null;
     if (publication?.version === submission.version) {
       if (submission.marketingConsent && !publication.quote.experience?.marketingOptIn) return json({ error: "Marketing consent is unavailable on this form." }, 422);
+      const quote = publication.quote;
+      const resolved = resolveQuoteConditions(quote, submission.answers);
+      if (quote.conditions) {
+        const available = new Set(resolved.fields.filter(({ kind }) => kind !== "content").map(({ id }) => id));
+        for (const rule of quote.pricingModel?.library?.rules ?? []) {
+          if (rule.enabled && rule.capability === "PC28" && resolved.allowsRule(rule.id)) available.add(groupPrefix + rule.id);
+        }
+        if (quote.pricingModel?.tip && (!resolved.outcomes || resolved.outcomes.outcome === "exact")) available.add(tipAnswer);
+        if (Object.keys(submission.answers).some((id) => !available.has(id))) {
+          return json({ error: "Some answers are no longer applicable. Check the current form and try again." }, 422);
+        }
+      }
       let issue: { fieldId: string; error: string } | undefined;
-      snapshot = enquiryEstimate(publication.quote, submission.answers, (fieldId, message) => {
-        const label = publication.quote.fields.find((field) => field.id === fieldId)?.label;
+      snapshot = enquiryEstimate(quote, submission.answers, (fieldId, message) => {
+        const label = quote.fields.find((field) => field.id === fieldId)?.label;
         issue = { fieldId, error: label ? label + ". " + message : message };
-      });
+      }, resolved);
       if (!snapshot) return json(issue ?? { error: "Check your answers before sending this enquiry." }, 422);
       if (submission.marketingConsent) snapshot.answers.push({ fieldId: "__marketing", label: "Optional marketing consent", value: true, displayValue: "Yes" });
     }

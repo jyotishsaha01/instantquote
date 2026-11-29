@@ -497,3 +497,7 @@ h1, h2, h3, p { margin: 0; }
   .builder-grid[data-mobile-panel] { grid-template-columns: minmax(0, 1fr); }
   .field-grip { display: none; }
 }
+
+.condition-group { display: grid; gap: 10px; min-width: 0; border: 1px solid #dbe5d9; border-radius: 10px; padding: 10px; }
+.condition-group legend { font-weight: 650; padding-inline: 6px; }
+.condition-term { display: grid; gap: 8px; min-width: 0; }

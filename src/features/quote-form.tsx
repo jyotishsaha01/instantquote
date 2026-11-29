@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
@@ -10,7 +10,8 @@ import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library"
 import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
 import { QuoteFieldInput } from "./quote-field-input";
 import { RepeatableMeasurements } from "./repeatable-measurements";
-import { tipAnswer, visibleQuoteFields } from "../domain/pricing-model";
+import { previewConditionAnswers, retainConditionAnswers } from "../domain/quote-conditions";
+import { tipAnswer } from "../domain/pricing-model";
 import { defaultAnswers, estimateLabel, money } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
@@ -48,7 +49,6 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
   const experience = quote.experience;
-  const stepFlow = (publication || preview) && !setupTest && experience?.layout === "steps";
   const theme = resolveBrandTheme(quote.color, quote.branding);
   function toContact() {
     setContactStep(true);
@@ -56,22 +56,29 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   }
   const inputLocked = sending || Boolean(retrySubmission);
   const defaults = defaultAnswers(quote.fields);
-  const answers = Object.fromEntries(quote.fields.map((field) => {
+  const rawAnswers = Object.fromEntries(quote.fields.flatMap((field) => {
     const answer = changed[field.id];
     const valid = field.kind === "checkbox" ? typeof answer === "boolean" || (fieldPreset(field) === "yesNo" && answer === "")
       : typeof answer === "string" && (field.kind !== "select" || answer === "" || activeOptions(field).some((option) => option.id === answer));
-    return [field.id, valid ? answer : defaults[field.id]];
+    const value = valid ? answer : defaults[field.id];
+    return value === undefined ? [] : [[field.id, value]];
   }));
   const library = quote.pricingModel?.library;
-  const shownFields = visibleQuoteFields(quote.fields, answers, library);
-  const groupRules = library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
-  const recurring = library?.rules.some((rule) => rule.enabled && rule.capability === "PC23");
+  const { answers, resolution } = previewConditionAnswers(quote, rawAnswers);
+  const shownFields = resolution.fields;
+  useEffect(() => {
+    setChanged((current) => retainConditionAnswers(quote, defaultAnswers(quote.fields), current));
+  }, [quote]);
+  const groupRules = library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" && resolution.allowsRule(rule.id) ? [rule] : []) ?? [];
+  const recurring = library?.rules.some((rule) => rule.enabled && rule.capability === "PC23" && resolution.allowsRule(rule.id));
   const measurementUnit = (id: string) => {
     const rule = library?.rules.find((entry) =>
-      entry.enabled && entry.capability === "PC31" && (entry.length === id || entry.width === id));
+      entry.enabled && entry.capability === "PC31" && resolution.allowsRule(entry.id) && (entry.length === id || entry.width === id));
     return rule?.capability === "PC31" ? rule.inputUnit : undefined;
   };
-  const options = quote.pricingModel?.tip;
+  const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? quote.pricingModel?.tip : null;
+  const stepFlow = (publication || preview) && !setupTest && experience?.layout === "steps"
+    && (Boolean(options) || groupRules.length > 0 || shownFields.some(({ kind }) => kind !== "content"));
   const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
   const invalidTip = Boolean(options && tip === "custom" && customAmount === null);
   const visibleAnswers = Object.fromEntries(shownFields.filter((field) => field.kind !== "content").map(({ id }) => [id, answers[id] ?? ""]));
@@ -80,13 +87,13 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     if (Object.hasOwn(changed, key)) visibleAnswers[key] = changed[key];
   }
   if (options && tip !== "none" && !invalidTip) visibleAnswers[tipAnswer] = tip === "custom" ? `custom:${customAmount}` : tip;
-  const verified = !invalidTip ? enquiryEstimate(quote, visibleAnswers) : null;
+  const verified = !invalidTip ? enquiryEstimate(quote, visibleAnswers, undefined, resolution) : null;
   const previewPrice = verified ? {
     total: verified.totalCents, lines: verified.lineItems, outcome: "exact" as const, ...verified.estimate,
   } : null;
   const label = (cents: number) => money(cents, quote.currency, quote.locale);
   const set = (id: string, value: string | boolean) => {
-    setChanged((current) => ({ ...current, [id]: value }));
+    setChanged((current) => retainConditionAnswers(quote, defaults, { ...current, [id]: value }));
     if (setupTest) setVerifiedEstimate(undefined);
   };
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
@@ -218,6 +225,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
             <small>{invalidTip ? `Use an amount from 0 to ${label(options.customMaximum)}.` : `Up to ${label(options.customMaximum)}.`}</small></label>}
         </div>}
         </div>
+        {resolution.messages.length > 0 && <div className="space-y-1" aria-live="polite">
+          {resolution.messages.map((message) => <p className="customer-disclaimer" key={message}>{message}</p>)}
+        </div>}
         <div className="estimate" aria-live="polite">
           <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
             <strong>{previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale) : unavailableMatrixChoice(library, visibleAnswers) ? "This combination is unavailable" : "Complete the required details"}</strong></div>

@@ -1,3 +1,4 @@
+import { conditionProblem } from "../../../../../src/domain/quote-conditions";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { builderConditionPolicy } from "../../../../../src/server/pricing-entitlements";
 import { draftUpdate } from "../../../../../src/domain/quote-draft";
@@ -31,14 +32,19 @@ export async function PUT(request: Request, { params }: Context) {
     const draft = draftUpdate(await readJsonObject(request, 64 * 1024));
     if (!draft) return json({ error: "Some draft settings are invalid. Check the form fields and prices." }, 400);
     let policyToken: string | undefined;
-    if (addsCustomConditions(draft.configuration)) {
-      const before = await readQuoteDraft(access.supabase, access.row.id, form);
-      if ((before?.revision ?? 0) !== draft.revision) return json({ error: "This draft changed in another tab or session." }, 409);
-      if (addsCustomConditions(draft.configuration, before?.configuration ?? null)) {
-        const policy = await builderConditionPolicy(access.row.id, access);
-        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
-        policyToken = policy.token;
-      }
+    const before = await readQuoteDraft(access.supabase, access.row.id, form);
+    const previous = before?.configuration ?? null;
+    const rulesChanged = addsCustomConditions(draft.configuration, previous)
+      || (previous !== null && addsCustomConditions(previous, draft.configuration));
+    if (rulesChanged) {
+      if (before && before.revision !== draft.revision) return json({ error: "This draft changed in another tab or session." }, 409);
+      const policy = await builderConditionPolicy(access.row.id, access);
+      if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
+      policyToken = policy.token;
+    }
+    if (draft.configuration.conditions && rulesChanged) {
+      const problem = conditionProblem({ ...draft.configuration, timeZone: access.row.time_zone });
+      if (problem) return json({ error: problem }, 422);
     }
     const { data, error } = await saveQuoteDraft(access.row.id, access.user.id, draft, form, policyToken);
     if (error) return failed(503);

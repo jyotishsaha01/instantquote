@@ -1,7 +1,9 @@
 import { currencyDigits, formatMoney, minorDecimal, parseDecimal, type Currency } from "./currency.ts";
-import { calculateConfiguredPrice, pricingLimit, visibleQuoteFields,
+import { calculateConfiguredPrice, pricingLimit,
   type EvaluatedPrice, type PriceCondition, type PricingModel, type QuantityPricing } from "./pricing-model.ts";
 export type { Currency } from "./currency.ts";
+import type { Conditions } from "./condition-rules.ts";
+import { resolveQuoteConditions, type ConditionResolution } from "./quote-conditions.ts";
 import { redenominateLibrary } from "./pricing-library.ts";
 import { activeField, activeOptions, fieldDefault, multipleChoices, sellingField, type FieldRegion, type FieldSettings } from "./field-library.ts";
 import type { CustomerExperience } from "./quote-experience.ts";
@@ -41,6 +43,7 @@ export type Quote = {
   countryCode?: string;
   fieldRegion?: FieldRegion;
   experience?: CustomerExperience;
+  conditions?: Conditions;
 };
 export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "cap" | "tax" | "tip" };
 
@@ -54,10 +57,24 @@ export function amount(raw: string, max = maxCents) {
 
 export const money = formatMoney;
 
-export function priceEstimate(quote: Quote, answers: Answers, visible = visibleQuoteFields(quote.fields, answers, quote.pricingModel?.library)): EvaluatedPrice | null {
-  if (quote.pricingModel) return calculateConfiguredPrice(quote, quote.pricingModel, answers, visible);
-  const { total, lines } = calculate(quote, answers);
-  return { outcome: "exact", total, lines };
+export function priceEstimate(quote: Quote, answers: Answers, resolved: ConditionResolution = resolveQuoteConditions(quote, answers)): EvaluatedPrice | null {
+  if (resolved.conflict) return null;
+  const override = resolved.outcomes;
+  if (override?.outcome === "manual") return { outcome: "manual", total: null, lines: [], conditionVersion: 1 };
+  if (quote.pricingModel) {
+    const baseline = quote.pricingModel;
+    const model = {
+      ...baseline,
+      rules: baseline.rules.filter(({ id }) => resolved.allowsRule(id)),
+      ...(baseline.library && { library: { ...baseline.library, rules: baseline.library.rules.filter(({ id }) => resolved.allowsRule(id)) } }),
+      ...(override && { outcome: override.outcome, rangeAllowance: override.allowance ?? 0,
+        ...(override.outcome !== "exact" && { deposit: 0, tip: null }) }),
+    };
+    const estimate = calculateConfiguredPrice(quote, model, answers, resolved.fields);
+    return estimate && { ...estimate, ...(quote.conditions && { conditionVersion: quote.conditions.version }) };
+  }
+  const { total, lines } = calculate({ ...quote, fields: resolved.fields }, answers);
+  return { outcome: "exact", total, lines, ...(override && { conditionVersion: 1 }) };
 }
 
 export function legacyMinorAmount(cents: number, currency: Currency) {
@@ -129,6 +146,9 @@ export function quoteCurrencyChange(quote: Quote, currency: Currency) {
       options: field.options.map((option) => ({ ...option, cents: minor(option.cents) })),
       ...(field.measure?.tiers && { measure: { ...field.measure, tiers: field.measure.tiers.map((tier) => ({ ...tier, rate: minor(tier.rate) })) } }),
     })),
+    ...(quote.conditions && { conditions: { ...quote.conditions, rules: quote.conditions.rules.map((rule) =>
+      rule.then.action === "outcome" && rule.then.allowance !== undefined
+        ? { ...rule, then: { ...rule.then, allowance: minor(rule.then.allowance) } } : rule) } }),
     ...(pricingModel && { pricingModel: { ...pricingModel, rangeAllowance: minor(pricingModel.rangeAllowance),
       rules: pricingModel.rules.map((rule) => ({ ...rule, value: rule.mode === "percent" ? rule.value : minor(rule.value) })),
       taxes: pricingModel.taxes.map((tax) => ({ ...tax, value: tax.mode === "fixed" ? minor(tax.value) : tax.value })),

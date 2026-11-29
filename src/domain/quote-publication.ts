@@ -1,3 +1,4 @@
+import { conditionProblem } from "./quote-conditions.ts";
 import { draftConfiguration, type DraftConfiguration } from "./quote-draft.ts";
 import { activeField, activeOptions, fieldConfigurationProblem, sellingField } from "./field-library.ts";
 import { defaultAnswers, legacyCurrencyPrices, priceEstimate } from "./quote.ts";
@@ -39,6 +40,8 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
     if ((rule.when && (!conditionAvailable(rule.when) || fields.get(rule.when.field)?.settings?.informationOnly)) || (rule.quantityField && (!quantity || !sellingField(quantity)))
       || (rule.season && (!serviceDate || !activeField(serviceDate)))) return `Review the unavailable field linked to ${rule.name}.`;
   }
+  const conditionIssue = conditionProblem({ ...configuration, timeZone });
+  if (conditionIssue) return conditionIssue;
   const library = configuration.pricingModel?.library;
   if (library) {
     const problem = libraryProblem(library, configuration.fields, configuration.pricing.minimum, "publish", configuration.pricingModel?.rules);
@@ -47,7 +50,7 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
     if (problem) return problem;
     return null;
   }
-  if (configuration.fields.some((field) => field.settings)) return null;
+  if (configuration.conditions || configuration.fields.some((field) => field.settings)) return null;
   const quote = { ...configuration, currency, business: "", color: "#225642", logo: "" } as const;
   const priced = legacyCurrencyPrices(quote, quote.currency);
   return priceEstimate(priced, defaultAnswers(priced.fields)) ? null : "The preview price is out of range.";

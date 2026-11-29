@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CircleCheck, Eye, Globe, ListChecks, Mail, Paintbrush, Redo2, Settings2, Undo2 } from "lucide-react";
+import { ArrowRight, CircleCheck, Eye, Globe, GitBranch, ListChecks, Mail, Paintbrush, Redo2, Settings2, Undo2 } from "lucide-react";
 import { currencies, currencyDigits, regionalPricing } from "../domain/currency";
 import { pricedDraft, quoteDraft, type DraftConfiguration } from "../domain/quote-draft";
 import { standardPricing } from "../domain/pricing-model";
@@ -12,6 +12,7 @@ import { PricingOptions } from "./pricing-options";
 import { money, quoteCurrencyChange } from "../domain/quote";
 import { choiceField, sellingField } from "../domain/field-library";
 import { QuoteFieldsEditor } from "./quote-fields-editor";
+import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-conditions-editor";
 import { QuoteCustomerSettings } from "./quote-customer-settings";
 import { saveSetupCheck } from "./guided-setup";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
@@ -33,6 +34,7 @@ const tabs = [
   { id: "pricing", title: "Pricing", icon: Settings2 },
   { id: "branding", title: "Branding", icon: Paintbrush },
   { id: "customer", title: "Customer settings", icon: Mail },
+  { id: "conditions", title: "Conditions", icon: GitBranch },
 ] as const;
 type Tab = typeof tabs[number]["id"];
 
@@ -88,7 +90,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
-  const { root, profile, canEditProfile, draftEditor, store: { publishDraft } } = useWorkspaceContext();
+  const { root, profile, canEditProfile, draftEditor, pricingAccess, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
@@ -200,11 +202,12 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           <button type="button" className="button button-outline" disabled={!canEdit || !history.redo.length} onClick={() => travel("redo")}><Redo2 size={15} /> Redo</button>
         </div>}
         <div className="builder-tabs" aria-label="Editing section">
-          {tabs.map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={16} /> {title}</button>)}
+          {tabs.filter(({ id }) => id !== "conditions" || pricingAccess.authorConditions).map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={16} /> {title}</button>)}
         </div>
         <div className="builder-content">
           {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><QuoteFieldsEditor quote={draft} editDraft={editDraft} /></fieldset>}
           {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
+            <TemplateConditionSettings quote={draft} change={editDraft} />
             <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents} />
             {profile && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {
               const current = draftEditor?.snapshot().configuration ?? configuration;
@@ -213,6 +216,9 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
               if (!next.pricingModel && currencyDigits[draft.currency] !== 2) next.pricingModel = standardPricing();
               replaceDraft(quoteDraft(next, next.pricingModel ? draft.currency : next.currencyOverride));
             }} />}
+          </fieldset>}
+          {tab === "conditions" && pricingAccess.authorConditions && profile && <fieldset className="draft-fields" disabled={!canEdit}>
+            <QuoteConditionsEditor quote={draft} forms={forms} formId={selectedForm?.id} workspaceId={profile.id} change={editDraft} />
           </fieldset>}
           {tab === "customer" && <fieldset className="draft-fields space-y-4" disabled={!canEdit}>
             <QuoteCustomerSettings quote={draft} change={editDraft} />

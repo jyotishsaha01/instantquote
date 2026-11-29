@@ -4,7 +4,7 @@ import { builderPricingAccess, workspacePricingAccess } from "../../../../../src
 import { randomUUID } from "node:crypto";
 import { draftConfiguration, quoteDraft } from "../../../../../src/domain/quote-draft";
 import { publicationError } from "../../../../../src/domain/quote-publication";
-import { fromTemplate, templates } from "../../../../../src/domain/templates";
+import { fromTemplate, fromTemplateWithConditions, templates } from "../../../../../src/domain/templates";
 import { readQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { quoteForms, quoteHistory } from "../../../../../src/server/quote-publications";
 import { readJsonObject } from "../../../../../src/server/request-json";
@@ -57,7 +57,7 @@ export async function POST(request: Request, { params }: Context) {
     if (input.action === "create") {
       if (typeof input.template !== "string" || (input.template !== "blank" && !templates.some(({ id }) => id === input.template))) return invalid();
       const start = input.template === "blank" ? { industry: "custom", title: "Service estimate", fields: [],
-        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplate(input.template);
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template);
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
@@ -109,6 +109,9 @@ export async function POST(request: Request, { params }: Context) {
         const draft = await readQuoteDraft(access.supabase, workspace, form);
         if (!draft) return failed(404);
         if (draft.revision !== revision) return conflict();
+        if (draft.configuration.conditions?.template && draft.configuration.conditions.template.id !== pricingOrigin) {
+          return json({ error: "Reset industry conditions or use a form created from the matching template." }, 422);
+        }
         const issue = publicationError(draft.configuration, access.row.currency, access.row.time_zone);
         if (issue) return json({ error: issue }, 422);
         if (addsCustomConditions(draft.configuration) && !(await builderPricingAccess(workspace, access)).authorConditions) {
@@ -129,7 +132,7 @@ export async function POST(request: Request, { params }: Context) {
         if (!source) return failed(404);
         if (!draftConfiguration(source.configuration)) return failed(422);
         const issue = publicationError(source.configuration, source.currency, access.row.time_zone);
-        if (issue && source.configuration.fields.some((field) => field.settings)) return json({ error: issue }, 422);
+        if (issue && (source.configuration.conditions || source.configuration.fields.some((field) => field.settings))) return json({ error: issue }, 422);
         const restriction = pricingRestriction(source.configuration, policy.access, pricingOrigin);
         if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
       }

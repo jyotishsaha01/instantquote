@@ -2,7 +2,7 @@ import { launchCountry, marketTimeZone, regionalSettings, suggestedLocale } from
 import { safeFieldText } from "./field-library.ts";
 import { quoteDraft } from "./quote-draft.ts";
 import { legacyCurrencyPrices, maxCents } from "./quote.ts";
-import { fromTemplate, templates } from "./templates.ts";
+import { fromTemplateWithConditions, templates } from "./templates.ts";
 
 export type QuickSample = { template: string; country: string; timeZone: string; business: string; base?: number; colour?: string };
 export const sampleExpirySeconds = 24 * 3600;
@@ -23,7 +23,7 @@ export function quickSample(value: unknown): QuickSample | null {
 
 export function sampleQuote(sample: QuickSample) {
   const currency = regionalSettings(sample.country).currency ?? "USD";
-  const template = legacyCurrencyPrices(fromTemplate(sample.template), currency);
+  const template = legacyCurrencyPrices(fromTemplateWithConditions(sample.template), currency);
   return {
     ...template, currency, business: sample.business || template.business, color: sample.colour ?? template.color,
     locale: suggestedLocale(sample.country, "en"), timeZone: sample.timeZone, countryCode: sample.country,

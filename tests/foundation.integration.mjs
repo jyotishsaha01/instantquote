@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
 import { mailpitEnquiryNotificationDelivery } from "../src/server/enquiry-notification-delivery.ts";
 import { enquiryNotificationMessageId, processEnquiryNotificationBatch } from "../src/server/quote-enquiry-notifications.ts";
 
@@ -3456,7 +3457,8 @@ test("Phase 3.3 no-code fields and launch markets", async (t) => {
   const draft = path + "/draft?form=" + form;
   const { slug } = (await (await owner.tab.request(forms)).json()).find((entry) => entry.id === form);
   const url = `/api/public-quotes/${slug}/enquiries`;
-  const { configuration: original } = await (await owner.tab.request(draft)).json();
+  // This legacy custom fixture replaces the template fields and their linked presets.
+  const { configuration: { conditions: _templateConditions, ...original } } = await (await owner.tab.request(draft)).json();
   const configuration = { ...original, fields: [
     { id: "bedrooms", kind: "quantity", label: "Bedrooms", required: true, rate: 2500, options: [],
       settings: { preset: "quantity", minimum: 0, maximum: 10000, defaultValue: "1" } },
@@ -3734,5 +3736,214 @@ test("Phase 3.4 dynamic builder, sample handoff and Agency access", async (t) =>
     assert.equal(stale.data, "policy-conflict");
     assert.equal((await owner.save(draft, "PUT", { revision: 2, configuration: { ...conditional, title: "Fictional edit retaining condition" } })).status, 200);
     assert.equal((await guest.request("/quote/" + slug)).status, 200);
+  });
+});
+
+test("Phase 3.5 conditions, plans and immutable outcomes", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const usedUsers = [];
+  const usedWorkspaces = [];
+  const industry = "condition-fixture-" + nonce;
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  t.after(async () => {
+    for (const id of usedWorkspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of usedUsers) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  function assign(workspace, plan) {
+    localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${workspace}','${industry}','${plan}','Synthetic condition assignment');`);
+  }
+  for (const plan of ["free", "starter", "growth", "agency"]) {
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${industry}','${plan}',1,${plan !== "free"},array[${capabilities}],'Synthetic Phase 3.5 test');`);
+  }
+
+  async function actor(tag, plan, founder = false) {
+    const email = `conditions-${tag}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true,
+      ...(founder ? { app_metadata: { instantquote_founder: true } } : { user_metadata: { plan: "agency", instantquote_founder: true } }),
+    });
+    assert.equal(account.error, null);
+    const userId = account.data.user.id;
+    usedUsers.push(userId);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const id = randomUUID();
+    const workspace = await tab.save("/api/workspaces", "POST", {
+      ...businessB, requestId: id, countryCode: "US", industry: "Home cleaning", name: "Fictional Conditions " + tag, contactEmail: "",
+    });
+    assert.equal(workspace.status, 201);
+    usedWorkspaces.push(id);
+    assign(id, plan);
+    return { userId, id, tab, email, password, path: `/api/workspaces/${id}` };
+  }
+  async function create(owner, template) {
+    const response = await owner.tab.save(owner.path + "/forms", "POST", { action: "create", template });
+    assert.equal(response.status, 201);
+    const { id } = await response.json();
+    const draft = owner.path + "/draft?form=" + id;
+    return { id, draft, ...(await (await owner.tab.request(draft)).json()) };
+  }
+
+  const free = await actor("free", "free");
+  const starter = await actor("starter", "starter");
+  const growth = await actor("growth", "growth");
+  const agency = await actor("agency", "agency");
+  const founder = await actor("founder", "free", true);
+  const secondClient = await actor("second-client", "agency");
+  const regular = await create(free, "cleaning");
+  const form = await create(agency, "blank");
+  const otherForm = await create(secondClient, "blank");
+
+  const customRule = (id, when, then) => ({ id, name: id, when, then });
+  const eq = (field, value) => ({ field, operator: "eq", value });
+  const inputField = (id, label, kind, options = []) => ({ id, label, kind, required: false, rate: 0,
+    options: options.map((id) => ({ id, label: id, cents: 0 })) });
+  const delivery = eq("method", "delivery");
+  const configuration = {
+    ...form.configuration, title: "Fictional delivery estimate",
+    fields: [inputField("method", "Fulfilment", "select", ["pickup","delivery"]),
+      inputField("size", "Area", "quantity"), inputField("mode", "Handling", "select", ["standard","review","range"]),
+      { ...inputField("details", "Delivery details", "content"), settings: { preset: "heading" } },
+      { ...inputField("address", "Delivery address", "text"), settings: { preset: "address", informationOnly: true } },
+      { ...inputField("finish", "Delivery option", "select", ["standard","priority"]), required: false }],
+    pricing: { base: 10000, minimum: 0, surcharge: 0, discount: 0 },
+    pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, taxes: [], tip: null, deposit: 0,
+      rules: [{ id: "transport", name: "Delivery fee", mode: "fixed", direction: "charge", value: 3000, taxable: true }] },
+    conditions: { version: 1, rules: [
+      customRule("show-details", delivery, { action: "show", target: "details" }),
+      customRule("require-address", delivery, { action: "require", target: "address" }),
+      customRule("priority-only", eq("mode","review"), { action: "filter", target: "finish", options: ["priority"] }),
+      { ...customRule("delivery-charge", delivery, { action: "enable", target: "transport" }), name: "Fictional private staff rule title" },
+      customRule("apply-once", { match: "all", terms: [delivery, eq("mode","standard")] }, { action: "enable", target: "transport" }),
+      customRule("manual-scope", { match: "all", terms: [eq("mode","review"), { match: "any", terms: [
+        { field: "size", operator: "gte", value: "50" }, delivery,
+      ] }] }, { action: "outcome", outcome: "manual" }),
+      customRule("range", eq("mode","range"), { action: "outcome", outcome: "range", allowance: 5000 }),
+      customRule("customer-notice", eq("mode","review"), { action: "message", text: "We will check the service area first." }),
+    ] },
+    automaticIssuance: { validityDays: 30, terms: "Fictional conditional quotation terms", acceptanceEnabled: false, maxTotalCents: 20000 },
+  };
+  const save = (owner, record, next, revision = record.revision) => owner.tab.save(record.draft, "PUT", { configuration: next, revision });
+  const publish = (owner, record, previous, revision) => owner.tab.save(owner.path + "/forms", "POST", {
+    action: "publish", form: record.id, lastVersion: previous, publishedVersion: previous || null, revision, pricingChecked: true,
+  });
+  const slug = async (owner, record) => (await (await owner.tab.request(owner.path + "/forms")).json()).find(({ id }) => id === record.id).slug;
+  const guest = browser();
+
+  await t.test("F35-02/F35-17–20/F35-39–47 · Free, Starter and Growth use templates and cannot author compound rules", async () => {
+    assert.equal(regular.configuration.conditions.template.followUps, true);
+    const preset = { ...regular.configuration, conditions: { ...regular.configuration.conditions,
+      template: { ...regular.configuration.conditions.template, reviewAbove: 4000 } } };
+    assert.equal((await save(free, regular, preset)).status, 200);
+    assert.equal((await publish(free, regular, 0, 2)).status, 200);
+    const freeSlug = await slug(free, regular);
+    const reviewing = await guest.save(`/api/public-quotes/${freeSlug}/enquiries`, "POST", {
+      version: 1, name: "Fictional Free customer", email: "conditions-free-visitor@example.com", submissionKey: randomUUID(),
+      consent: true, answers: { rooms: "5", service: "regular", oven: false },
+    });
+    assert.equal(reviewing.status, 201);
+    assert.equal((await reviewing.json()).receipt.estimate.outcome, "manual");
+    for (const owner of [free,starter,growth]) {
+      const blank = await create(owner, "blank");
+      assert.equal((await save(owner, blank, configuration)).status, 403);
+      const page = await owner.tab.request("/app/builder?form=" + blank.id);
+      assert.equal(page.status, 200);
+      assert.doesNotMatch(await page.text(), />Conditions<\/button>/);
+    }
+  });
+
+  await t.test("F35-03/F35-24–31/F35-42–46 · Agency and founders need workspace roles and verified policy", async () => {
+    assert.equal((await agency.tab.request(otherForm.draft)).status, 404);
+    assert.equal((await agency.tab.save(secondClient.path + "/active", "POST", {})).status, 404);
+    assert.equal((await save(secondClient, form, configuration)).status, 404);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${agency.id}','${growth.userId}','member'), ('${secondClient.id}','${agency.userId}','admin');`);
+    assert.equal((await save(growth, form, configuration)).status, 403);
+    assert.equal((await agency.tab.save(secondClient.path + "/active", "POST", {})).status, 200);
+    assert.equal((await agency.tab.request("/app/builder?form=" + form.id)).status, 404);
+    assert.equal((await save(agency, otherForm, { ...configuration, title: "Second client estimate" })).status, 200);
+    assert.equal((await agency.tab.save(agency.path + "/active", "POST", {})).status, 200);
+    const invalid = { ...configuration, conditions: { version: 1, rules: [
+      customRule("self-loop", eq("method","pickup"), { action: "hide", target: "method" }),
+    ] } };
+    const rejected = await save(agency, form, invalid);
+    assert.equal(rejected.status, 422);
+    assert.match((await rejected.json()).error, /form a loop/);
+    assert.equal((await save(agency, form, configuration)).status, 200);
+
+    const own = await create(founder, "blank");
+    assert.equal((await save(founder, own, configuration)).status, 403);
+    const jar = new Map();
+    const authenticatedFounder = createServerClient(api, publishable, {
+      cookies: { getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+        setAll: (entries) => entries.forEach(({ name, value }) => jar.set(name, value)) },
+    });
+    assert.equal((await authenticatedFounder.auth.signInWithPassword({ email: founder.email, password: founder.password })).error, null);
+    const factor = await authenticatedFounder.auth.mfa.enroll({ factorType: "totp", friendlyName: "Fictional test authenticator" });
+    assert.equal(factor.error?.code, undefined);
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    const bits = [...factor.data.totp.secret].map((letter) => alphabet.indexOf(letter).toString(2).padStart(5, "0")).join("");
+    const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const hash = createHmac("sha1", key).update(counter).digest();
+    const code = ((hash.readUInt32BE(hash.at(-1) & 15) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
+    const challenged = await authenticatedFounder.auth.mfa.challengeAndVerify({ factorId: factor.data.id, code });
+    assert.equal(challenged.error?.code, undefined);
+    assert.equal((await authenticatedFounder.auth.getClaims()).data.claims.aal, "aal2");
+    const founderTab = browser([...jar]);
+    assert.equal((await save({ ...founder, tab: founderTab }, own, configuration)).status, 200);
+    assert.equal((await save({ ...founder, tab: founderTab }, form, configuration)).status, 404);
+  });
+
+  await t.test("F35-09–14/F35-21–33/F35-48 · scoped pricing, persistence, review and history agree", async () => {
+    const published = await publish(agency, form, 0, 2);
+    assert.equal(published.status, 200);
+    const formSlug = await slug(agency, form);
+    const endpoint = `/api/public-quotes/${formSlug}/enquiries`;
+    const page = await (await guest.request("/quote/" + formSlug)).text();
+    assert.doesNotMatch(page, /Fictional private staff rule title/);
+    const submit = (answers, version = 1) => guest.save(endpoint, "POST", {
+      version, name: "Fictional conditions enquiry", email: "conditions-customer@example.com",
+      submissionKey: randomUUID(), consent: true, answers,
+    });
+    assert.equal((await submit({ method: "pickup", size: "2", mode: "standard", address: "Hidden fiction" })).status, 422);
+    assert.equal((await submit({ method: "delivery", size: "2", mode: "standard" })).status, 422);
+    assert.equal((await submit({ method: "delivery", size: "52", mode: "review", address: "123 Fictional Lane", finish: "standard" })).status, 422);
+    const delivery = await submit({ method: "delivery", size: "2", mode: "standard", address: "123 Fictional Lane" });
+    assert.equal(delivery.status, 201);
+    const exact = (await delivery.json()).receipt;
+    assert.equal(exact.totalCents, 13000);
+    assert.ok(exact.formalQuotationUrl);
+    const exactPath = agency.path + "/enquiries/" + exact.reference + "/quotation";
+    const issued = (await (await agency.tab.request(exactPath)).json()).quotation;
+    assert.equal(issued.totalCents, 13000);
+    const manual = await submit({ method: "pickup", size: "50", mode: "review" });
+    assert.equal(manual.status, 201);
+    assert.deepEqual((await manual.json()).receipt.estimate, { outcome: "manual", conditionVersion: 1 });
+    const range = await submit({ method: "pickup", size: "2", mode: "range" });
+    assert.equal(range.status, 201);
+    const ranged = (await range.json()).receipt;
+    assert.equal(ranged.totalCents, 10000);
+    assert.equal(ranged.estimate.upperCents, 15000);
+    assert.equal(ranged.formalQuotationUrl, undefined);
+    const list = (await (await agency.tab.request(agency.path + "/enquiries")).json()).enquiries;
+    assert.ok(!list.find((row) => row.reference === ranged.reference).answers.some(({ fieldId }) => fieldId === "address"));
+    const changed = { ...configuration, conditions: { ...configuration.conditions, rules: configuration.conditions.rules.map((rule) =>
+      rule.id === "range" ? { ...rule, then: { ...rule.then, allowance: 6000 } } : rule) } };
+    assign(agency.id, "growth");
+    assert.equal((await save(agency, form, changed, 2)).status, 403);
+    assert.equal((await save(agency, form, { ...configuration, conditions: { version: 1, rules: [] } }, 2)).status, 403);
+    assert.deepEqual((await (await agency.tab.request(form.draft)).json()).configuration.conditions, configuration.conditions);
+    assert.equal((await guest.request("/quote/" + formSlug)).status, 200);
+    assign(agency.id, "agency");
+    assert.equal((await save(agency, form, changed, 2)).status, 200);
+    assert.equal((await publish(agency, form, 1, 3)).status, 200);
+    assert.equal((await submit({ method: "pickup", size: "2", mode: "standard" })).status, 409);
+    assert.deepEqual((await (await agency.tab.request(exactPath)).json()).quotation, issued);
   });
 });
