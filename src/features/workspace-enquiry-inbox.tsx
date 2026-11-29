@@ -6,7 +6,7 @@ import { Inbox, RefreshCw, Search } from "lucide-react";
 import { EnquiryFollowUpEditor } from "./enquiry-follow-up";
 import type { BusinessProfile } from "../domain/business-profile";
 import { EnquiryQuotation } from "./enquiry-quotation";
-import { money } from "../domain/quote";
+import { estimateLabel, money } from "../domain/quote";
 import { enquiryStatusLabels, enquiryStatuses, type EnquiryFollowUp, type EnquiryNotificationStatus, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 
@@ -100,7 +100,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
       <span>{filters.search || filters.status ? "Try a different search or status." : "New submissions from your hosted or embedded quotations appear here."}</span></div>}
     {page?.enquiries.map((item) => <details className="enquiry-inbox-item" key={item.reference}>
       <summary><span><strong>{item.name}</strong><small>{item.quoteTitle}</small></span>
-        <span><strong>{money(item.totalCents, item.currency)}</strong>
+        <span><strong>{estimateLabel(item.totalCents, item.currency, item.estimate, timeSettings.locale)}</strong>
           <small>{enquiryStatusLabels[item.followUp.status]}</small>
           <small><time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, timeSettings)}</time></small></span></summary>
       <div className="enquiry-inbox-details">
@@ -114,7 +114,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
         {item.answers.length > 0 && <dl className="lead-answers">{item.answers.map((answer) =>
           <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}</dl>}
         <dl className="lead-answers">{item.lineItems.map((line, index) =>
-          <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency)}</dd></div>)}</dl>
+          <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency, timeSettings.locale)}</dd></div>)}</dl>
         <EnquiryFollowUpEditor url={`/api/workspaces/${workspaceId}/enquiries/${item.reference}/follow-up`}
           initial={item.followUp} timeSettings={timeSettings} onSaved={(details) => saved(item.reference, details)} />
         {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} defaults={timeSettings} />

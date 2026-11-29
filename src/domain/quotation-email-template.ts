@@ -1,3 +1,4 @@
+import { formatMoney } from "./currency.ts";
 import type { FormalQuotation } from "./formal-quotation.ts";
 import type { Currency } from "./quote.ts";
 import { brandPresentation, type BrandTheme } from "./branding.ts";
@@ -52,7 +53,7 @@ export function renderQuotationEmail(input: unknown, values: QuotationEmailValue
 }
 
 function formattedTotal(cents: number, currency: Currency, locale: string) {
-  return new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code" }).format(cents / 100);
+  return formatMoney(cents, currency, locale, "code");
 }
 
 export function sampleQuotationEmailValues(businessName: string, currency: Currency, locale: string, origin = "https://example.test"): QuotationEmailValues {

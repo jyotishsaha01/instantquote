@@ -27,6 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       case "saved":
       case "duplicate":
         return json({ receipt: { reference: data.reference, totalCents: data.totalCents, currency: data.currency,
+          ...(data.estimate && { estimate: data.estimate }),
           ...(formalQuotationUrl && { formalQuotationUrl }) } },
           data.status === "saved" ? 201 : 200);
       case "unavailable":

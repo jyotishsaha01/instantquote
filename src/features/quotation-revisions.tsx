@@ -21,7 +21,7 @@ function RevisionEditor({ url, quotation, onIssued, close }: {
   const [request, setRequest] = useState<{ key: string; body: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const price = replacePricing && pricing ? readQuotationPriceFields(pricing) : null;
+  const price = replacePricing && pricing ? readQuotationPriceFields(pricing, quotation.currency) : null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +61,7 @@ function RevisionEditor({ url, quotation, onIssued, close }: {
         onChange={(event) => setTerms(event.target.value)} /></label>
       <label className="check-field"><input type="checkbox" checked={replacePricing} onChange={(event) => {
         setReplacePricing(event.target.checked);
-        if (event.target.checked && !pricing) setPricing(quotationPriceFields(quotationRevisionPricing(quotation)));
+        if (event.target.checked && !pricing) setPricing(quotationPriceFields(quotationRevisionPricing(quotation), quotation.currency));
       }} /> Revise line items, discount or tax</label>
       {replacePricing && pricing && <QuotationPriceEditor value={pricing} onChange={setPricing} />}
       <p><strong>Total · {replacePricing ? price ? money(manualQuotationTotal(price), quotation.currency) : "—"

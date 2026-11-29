@@ -5,7 +5,9 @@ import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
-import { calculate, defaultAnswers, money } from "../domain/quote";
+import { currencyDigits, parseDecimal } from "../domain/currency";
+import { tipAnswer, visibleQuoteFields } from "../domain/pricing-model";
+import { defaultAnswers, estimateLabel, money, priceEstimate } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
 import { enquiryEstimate } from "../domain/quote-enquiry";
@@ -16,7 +18,7 @@ type SampleEnquiry = { name: string; email: string; total: number; answers: { la
 
 type SetupTest = {
   action: "pricing" | "enquiry";
-  run: (answers: Answers) => Promise<{ totalCents: number; currency: Currency }>;
+  run: (answers: Answers) => Promise<Pick<QuoteEnquiryReceipt, "totalCents" | "currency" | "estimate">>;
 };
 
 export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false, setupTest }: {
@@ -24,6 +26,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   preview?: boolean; setupTest?: SetupTest;
 }) {
   const [changed, setChanged] = useState<Answers>({});
+  const [tip, setTip] = useState("none");
+  const [customTip, setCustomTip] = useState("");
   const [activePublication, setActivePublication] = useState<PublicQuote>();
   const [sampleSaved, setSampleSaved] = useState(false);
   const [receipt, setReceipt] = useState<QuoteEnquiryReceipt>();
@@ -45,7 +49,17 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       : typeof answer === "string" && (field.kind !== "select" || field.options.some((option) => option.id === answer));
     return [field.id, valid ? answer : defaults[field.id]];
   }));
-  const { total, lines } = calculate(quote, answers);
+  const shownFields = visibleQuoteFields(quote.fields, answers);
+  const options = quote.pricingModel?.tip;
+  const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
+  const invalidTip = Boolean(options && tip === "custom" && customAmount === null);
+  const visibleAnswers = Object.fromEntries(shownFields.map(({ id }) => [id, answers[id]]));
+  if (options && tip !== "none" && !invalidTip) visibleAnswers[tipAnswer] = tip === "custom" ? `custom:${customAmount}` : tip;
+  const verified = quote.pricingModel && !invalidTip ? enquiryEstimate(quote, visibleAnswers) : null;
+  const previewPrice = quote.pricingModel ? verified ? {
+    total: verified.totalCents, lines: verified.lineItems, ...verified.estimate,
+  } : null : priceEstimate(quote, visibleAnswers);
+  const label = (cents: number) => money(cents, quote.currency, quote.locale);
   const set = (id: string, value: string | boolean) => {
     setChanged((current) => ({ ...current, [id]: value }));
     if (setupTest) setVerifiedEstimate(undefined);
@@ -79,6 +93,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
           return [[field.id, answer]];
         })));
         setActivePublication(latest);
+        setTip("none");
+        setCustomTip("");
         setConsent(false);
         setError(result.error);
       } else if (response.status >= 500 || response.ok) {
@@ -102,7 +118,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     setError("");
     setVerifiedEstimate(undefined);
     try {
-      setVerifiedEstimate(await test.run(answers));
+      setVerifiedEstimate(await test.run(visibleAnswers));
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "The test couldn’t be completed.");
     } finally {
@@ -113,23 +129,24 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (invalidTip || !previewPrice) return;
     if (setupTest) { void testQuote(setupTest); return; }
     if (inputLocked || receipt || sampleSaved || !name.trim() || !email.trim()) return;
     const customer = new FormData(event.currentTarget);
     if (publication) {
       if (!consent || inFlight.current) return;
       void sendEnquiry({ version: activePublication?.version ?? publication.version, submissionKey: crypto.randomUUID(),
-        name, email, answers, consent: true, website: String(customer.get("website") ?? "") });
+        name, email, answers: visibleAnswers, consent: true, website: String(customer.get("website") ?? "") });
       return;
     }
     if (!onEnquiry) return;
-    const details = quote.fields.map((field) => {
+    const details = shownFields.map((field) => {
       const answer = answers[field.id];
       const value = field.kind === "select" ? field.options.find((option) => option.id === answer)?.label ?? ""
         : typeof answer === "boolean" ? (answer ? "Yes" : "No") : String(answer ?? "").trim();
       return { label: field.label, value };
     }).filter(({ value }) => value !== "");
-    onEnquiry({ name: name.trim(), email: email.trim(), total, answers: details });
+    onEnquiry({ name: name.trim(), email: email.trim(), total: previewPrice.total ?? 0, answers: details });
     setSampleSaved(true);
   }
 
@@ -139,10 +156,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     {receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
       {receipt.formalQuotationUrl ? <>
-        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>
+        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{estimateLabel(receipt.totalCents, receipt.currency, receipt.estimate, quote.locale)}</strong>.</p>
         <a className="button brand-button" href={receipt.formalQuotationUrl}
           target={publication?.embed ? "_blank" : undefined} rel={publication?.embed ? "noopener noreferrer" : undefined}>View formal quotation <ArrowRight size={17} /></a>
-      </> : <p>{quote.business} can review your enquiry. Your saved estimate is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>}
+      </> : <p>{quote.business} can review your enquiry.{receipt.totalCents !== null && <> Your saved estimate is <strong>{estimateLabel(receipt.totalCents, receipt.currency, receipt.estimate, quote.locale)}</strong>.</>}</p>}
       <p className="enquiry-reference">Reference {receipt.reference}</p>
     </div> : sampleSaved ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry saved</h1><p>Your sample enquiry is now in the local workspace.</p>
@@ -153,32 +170,52 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       <Title>{quote.title.trim() || "Your service estimate"}</Title>
       <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
       <form onSubmit={submit} className="customer-form">
-        {quote.fields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
+        {shownFields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
           {field.kind === "checkbox" ? <>
             <input type="checkbox" checked={answers[field.id] === true} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.checked)} />
-            <span>{field.label || "Optional extra"}</span><span>{money(field.rate, quote.currency)}</span>
+            <span>{field.label || "Optional extra"}</span><span>{label(field.rate)}</span>
           </> : <>
-            <span>{field.label || "Untitled field"}</span>
+            <span>{field.label || "Untitled field"}{field.measure && ` (${field.measure.unit})`}</span>
+            {field.kind === "date" && <small>Service date in {quote.timeZone ?? "the business time zone"}</small>}
             {field.kind === "select"
               ? <select value={String(answers[field.id] ?? "")} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)}>
                 {field.options.length === 0 && <option value="">No options yet</option>}
                 {field.options.map((option) => <option key={option.id} value={option.id}>{option.label || "Untitled option"}</option>)}
               </select>
-              : <input type={field.kind === "quantity" ? "number" : "text"} min={field.kind === "quantity" ? 0 : undefined} max={field.kind === "quantity" ? 999 : undefined} step={field.kind === "quantity" ? 1 : undefined} maxLength={field.kind === "text" ? 160 : undefined} required={field.required}
+              : <input type={field.kind === "quantity" ? "number" : field.kind === "date" ? "date" : "text"} min={field.kind === "quantity" ? 0 : undefined} max={field.kind === "quantity" ? 999 : undefined} step={field.kind === "quantity" ? (field.measure?.step ?? 1000) / 1000 : undefined} maxLength={field.kind === "text" ? 160 : undefined} required={field.required}
                 value={String(answers[field.id] ?? "")} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)} />}
           </>}
         </label>)}
-        <div className="estimate" aria-live="polite"><div><span>Estimated total</span><strong>{money(total, quote.currency)}</strong></div>
-          <details><summary>View breakdown</summary>
-            {lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{money(line.cents, quote.currency)}</span></div>)}
-          </details>
+        {options && <div className="input-grid">
+          <label className="input-field"><span>Voluntary tip</span><select disabled={inputLocked} value={tip} onChange={(event) => { setTip(event.target.value); setVerifiedEstimate(undefined); }}>
+            <option value="none">No tip</option>
+            {options.fixed.map((value) => <option key={value} value={`fixed:${value}`}>{label(value)}</option>)}
+            {options.percentages.map((value) => <option key={value} value={`percent:${value}`}>{value / 100}% of pre-tax amount</option>)}
+            {options.customMaximum > 0 && <option value="custom">Custom tip</option>}
+          </select></label>
+          {tip === "custom" && <label className="input-field"><span>Custom tip ({quote.currency})</span>
+            <input inputMode="decimal" value={customTip} maxLength={13} disabled={inputLocked} aria-invalid={invalidTip}
+              onChange={(event) => { setCustomTip(event.target.value); setVerifiedEstimate(undefined); }} />
+            <small>{invalidTip ? `Use an amount from 0 to ${label(options.customMaximum)}.` : `Up to ${label(options.customMaximum)}.`}</small></label>}
+        </div>}
+        <div className="estimate" aria-live="polite">
+          <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
+            <strong>{previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale) : "Complete the required details"}</strong></div>
+          {previewPrice && previewPrice.total !== null && <>
+            <details><summary>{previewPrice.outcome === "range" ? "View lower estimate breakdown" : "View breakdown"}</summary>
+              {previewPrice.lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{label(line.cents)}</span></div>)}
+            </details>
+            {previewPrice.depositCents !== undefined && <p><strong>Indicative deposit {label(previewPrice.depositCents)}</strong> · Included in the total. No payment is collected here.</p>}
+            {previewPrice.tipCents !== undefined && <p>Voluntary tip {label(previewPrice.tipCents)} · Included in the total and excluded from tax and deposit.</p>}
+          </>}
+          {previewPrice?.outcome === "manual" && <p>The business will confirm the price after reviewing your enquiry.</p>}
         </div>
         {setupTest && <div className="enquiry-fields">
           {error && <p className="notice error-notice" role="alert">{error}</p>}
           {verifiedEstimate && <p className="notice" role="status">
-            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified estimate {money(verifiedEstimate.totalCents, verifiedEstimate.currency)}.
+            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified result {estimateLabel(verifiedEstimate.totalCents, verifiedEstimate.currency, verifiedEstimate.estimate, quote.locale)}.
           </p>}
-          <button className="button brand-button" type="submit" disabled={sending}>
+          <button className="button brand-button" type="submit" disabled={sending || !previewPrice}>
             {sending ? "Checking…" : setupTest.action === "pricing" ? "Verify estimate" : "Send test enquiry"} <ArrowRight size={17} />
           </button>
         </div>}
@@ -196,7 +233,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
             <label className="check-field"><input type="checkbox" checked={consent} required disabled={inputLocked}
               onChange={(event) => setConsent(event.target.checked)} /> I agree to share my details for this enquiry</label>
           </>}
-          <button className="button brand-button" type={preview ? "button" : "submit"} disabled={inputLocked}>{sending ? "Sending…" : publication || preview ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
+          <button className="button brand-button" type={preview ? "button" : "submit"} disabled={inputLocked || !previewPrice}>{sending ? "Sending…" : publication || preview ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
         </div>}
       </form>
       <p className="estimate-note"><ShieldCheck size={14} /> {publication || preview

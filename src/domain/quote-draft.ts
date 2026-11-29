@@ -1,18 +1,19 @@
+import { priceCondition, pricingModel, quantityPricing } from "./pricing-model.ts";
 import { automaticQuotationSettings, type AutomaticQuotationSettings } from "./automatic-quotation.ts";
 import { brandOverrides, type BrandOverrides } from "./branding.ts";
 import { currencies } from "./business-profile.ts";
-import { maxCents } from "./quote.ts";
+import { legacyCurrencyPrices, legacyMinorAmount, maxCents } from "./quote.ts";
 import type { Currency, Field, Option, Pricing, Quote } from "./quote.ts";
 
-type QuoteConfiguration = Pick<Quote, "industry" | "title" | "fields" | "pricing">;
+type QuoteConfiguration = Pick<Quote, "industry" | "title" | "fields" | "pricing" | "pricingModel">;
 export type DraftConfiguration = QuoteConfiguration & { schemaVersion: 1; currencyOverride: Currency | null;
   automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides };
 export type SavedDraft = { configuration: DraftConfiguration; revision: number };
 
 export function quoteDraft(quote: QuoteConfiguration & { automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides }, currencyOverride: Currency | null = null): DraftConfiguration {
-  const { industry, title, fields, pricing, automaticIssuance, appearance } = quote;
+  const { industry, title, fields, pricing, pricingModel, automaticIssuance, appearance } = quote;
   return { schemaVersion: 1, industry, title, fields, pricing, currencyOverride,
-    ...(automaticIssuance && { automaticIssuance }), ...(appearance && { appearance }) };
+    ...(pricingModel && { pricingModel }), ...(automaticIssuance && { automaticIssuance }), ...(appearance && { appearance }) };
 }
 
 function objectWith(value: unknown, keys: string[]): value is Record<string, unknown> {
@@ -41,12 +42,21 @@ function uniqueIds<T extends { id: string }>(values: T[]) {
 }
 
 function field(value: unknown): value is Field {
-  return objectWith(value, ["id", "label", "kind", "required", "rate", "options"])
+  const keys = ["id", "label", "kind", "required", "rate", "options"];
+  if (value && typeof value === "object") {
+    for (const key of ["measure", "when", "taxable"]) {
+      if (Object.hasOwn(value, key)) keys.push(key);
+    }
+  }
+  return objectWith(value, keys)
     && id(value.id) && text(value.label, 60) && typeof value.required === "boolean"
-    && ["quantity", "select", "checkbox", "text"].some((kind) => kind === value.kind)
+    && ["quantity", "select", "checkbox", "text", "date"].some((kind) => kind === value.kind)
     && integer(value.rate, maxCents)
     && Array.isArray(value.options) && value.options.length <= 12
-    && value.options.every(option) && uniqueIds(value.options);
+    && value.options.every(option) && uniqueIds(value.options)
+    && (!keys.includes("measure") || (value.kind === "quantity" && quantityPricing(value.measure)))
+    && (!keys.includes("when") || priceCondition(value.when))
+    && (!keys.includes("taxable") || typeof value.taxable === "boolean");
 }
 
 function pricing(value: unknown): value is Pricing {
@@ -59,17 +69,29 @@ export function draftConfiguration(value: unknown): value is DraftConfiguration 
   const keys = ["schemaVersion", "industry", "title", "fields", "pricing", "currencyOverride"];
   if (value && typeof value === "object" && Object.hasOwn(value, "automaticIssuance")) keys.push("automaticIssuance");
   if (value && typeof value === "object" && Object.hasOwn(value, "appearance")) keys.push("appearance");
+  if (value && typeof value === "object" && Object.hasOwn(value, "pricingModel")) keys.push("pricingModel");
   return objectWith(value, keys)
     && (!keys.includes("automaticIssuance") || automaticQuotationSettings(value.automaticIssuance))
     && (!keys.includes("appearance") || brandOverrides(value.appearance) !== null)
     && value.schemaVersion === 1 && id(value.industry) && text(value.title, 80)
     && (value.currencyOverride === null || currencies.some((currency) => currency === value.currencyOverride))
     && Array.isArray(value.fields) && value.fields.length <= 12 && value.fields.every(field) && uniqueIds(value.fields)
-    && pricing(value.pricing);
+    && pricing(value.pricing)
+    && (keys.includes("pricingModel")
+      ? value.currencyOverride !== null && pricingModel(value.pricingModel, value.fields)
+      : value.fields.every(({ kind, measure, when, taxable }) =>
+        kind !== "date" && !measure && !when && taxable === undefined));
 }
 
 export function draftUpdate(value: unknown): SavedDraft | null {
   if (!objectWith(value, ["revision", "configuration"]) || !integer(value.revision, 2_147_483_646)
     || !draftConfiguration(value.configuration)) return null;
   return { revision: value.revision, configuration: value.configuration };
+}
+
+export function pricedDraft(configuration: DraftConfiguration, currency: Currency): DraftConfiguration {
+  const priced = legacyCurrencyPrices(configuration, currency);
+  const automatic = configuration.automaticIssuance;
+  if (priced === configuration || automatic?.maxTotalCents == null) return priced;
+  return { ...priced, automaticIssuance: { ...automatic, maxTotalCents: legacyMinorAmount(automatic.maxTotalCents, currency) } };
 }

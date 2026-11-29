@@ -2,7 +2,9 @@
 
 import { createContext, createElement, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
-import { quoteDraft, type SavedDraft } from "../domain/quote-draft";
+import { pricedDraft, quoteDraft, type SavedDraft } from "../domain/quote-draft";
+import { currencyDigits } from "../domain/currency";
+import { standardPricing } from "../domain/pricing-model";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
 import { createDraftEditor } from "./quote-draft-editor";
@@ -137,20 +139,29 @@ export function useWorkspace() {
     draftEditor?.snapshot ?? noDraft, draftEditor?.serverSnapshot ?? noDraft);
   const starter = profile ? initial : state;
   const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
-  const { industry, title, fields, pricing, currencyOverride } = configuration;
-  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
-    profile, configuration.appearance) : state.draft;
+  const currency = configuration.currencyOverride ?? profile?.currency ?? state.draft.currency;
+  const priced = pricedDraft(configuration, currency);
+  const { industry, title, fields, pricing, pricingModel } = priced;
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, currency,
+    locale: profile.locale, timeZone: profile.timeZone }, profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {
     if (!profile) {
       store.editDraft(patch);
     } else if (canEditProfile && draftEditor) {
       const current = draftEditor.snapshot().configuration ?? quoteDraft(initial.draft);
-      draftEditor.replace(quoteDraft({ ...current, ...patch }, patch.currency ?? current.currencyOverride));
+      const activeCurrency = current.currencyOverride ?? profile.currency;
+      const next = { ...pricedDraft(current, activeCurrency), ...patch };
+      const nextCurrency = patch.currency ?? activeCurrency;
+      if (!next.pricingModel && (currencyDigits[activeCurrency] !== 2 || currencyDigits[nextCurrency] !== 2
+        || next.fields.some((field) => field.kind === "date" || field.measure || field.when || field.taxable !== undefined))) {
+        next.pricingModel = standardPricing();
+      }
+      draftEditor.replace(quoteDraft(next, next.pricingModel ? nextCurrency : patch.currency ?? current.currencyOverride));
     }
   }
 
-  return { ...state, draft, saved, editDraft, configuration };
+  return { ...state, draft, saved, editDraft, configuration, priced };
 }
 
 export function quotePath(root: WorkspaceContext["root"], slug: string, embed = false) {

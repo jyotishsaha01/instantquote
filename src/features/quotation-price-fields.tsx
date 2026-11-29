@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { currencyDigits, minorDecimal } from "../domain/currency";
 import type { Currency } from "../domain/quote";
 import { CatalogueItemPicker } from "./service-catalogue";
 import { manualQuotationPrice, maxManualQuotationItems, parseManualPrice, type ManualQuotationPrice } from "../domain/manual-quotation";
@@ -9,26 +10,26 @@ export type QuotationPriceFields = {
   items: { key: string; label: string; quantity: string; unitPrice: string }[];
   discount: string; tax: string;
 };
-function priceText(cents: number) {
-  return cents ? (cents / 100).toFixed(2) : "";
+function priceText(cents: number, currency: Currency) {
+  return cents ? minorDecimal(cents, currencyDigits[currency]) : "";
 }
 
-function itemFields(label = "", quantity = 1, unitCents = 0) {
-  return { key: crypto.randomUUID(), label, quantity: String(quantity), unitPrice: priceText(unitCents) };
+function itemFields(label = "", quantity = 1, unitCents = 0, currency: Currency = "USD") {
+  return { key: crypto.randomUUID(), label, quantity: String(quantity), unitPrice: priceText(unitCents, currency) };
 }
 
-export function readQuotationPriceFields({ items, discount, tax }: QuotationPriceFields) {
+export function readQuotationPriceFields({ items, discount, tax }: QuotationPriceFields, currency: Currency = "USD") {
   return manualQuotationPrice({
     items: items.map(({ label, quantity, unitPrice }) => ({
-      label, quantity: /^\d{1,4}$/.test(quantity) ? Number(quantity) : null, unitCents: parseManualPrice(unitPrice),
+      label, quantity: /^\d{1,4}$/.test(quantity) ? Number(quantity) : null, unitCents: parseManualPrice(unitPrice, currency),
     })),
-    discountCents: parseManualPrice(discount), taxCents: parseManualPrice(tax),
+    discountCents: parseManualPrice(discount, currency), taxCents: parseManualPrice(tax, currency),
   });
 }
 
-export function quotationPriceFields({ items, discountCents, taxCents }: ManualQuotationPrice): QuotationPriceFields {
-  return { items: items.map(({ label, quantity, unitCents }) => itemFields(label, quantity, unitCents)),
-    discount: priceText(discountCents), tax: priceText(taxCents) };
+export function quotationPriceFields({ items, discountCents, taxCents }: ManualQuotationPrice, currency: Currency = "USD"): QuotationPriceFields {
+  return { items: items.map(({ label, quantity, unitCents }) => itemFields(label, quantity, unitCents, currency)),
+    discount: priceText(discountCents, currency), tax: priceText(taxCents, currency) };
 }
 
 export function QuotationPriceEditor({ value, onChange, catalogue }: {
@@ -57,7 +58,7 @@ export function QuotationPriceEditor({ value, onChange, catalogue }: {
           <button type="button" className="button button-outline" disabled={value.items.length >= maxManualQuotationItems}
             onClick={() => setItems([...value.items, itemFields()])}><Plus size={16} /> Add line item</button>
           {catalogue && value.items.length < maxManualQuotationItems && <CatalogueItemPicker {...catalogue} onPick={(service) => {
-            const item = itemFields(service.name, 1, service.unitCents);
+            const item = itemFields(service.name, 1, service.unitCents, catalogue.currency);
             const first = value.items[0];
             setItems(value.items.length === 1 && !first.label && !first.unitPrice ? [item] : [...value.items, item]);
           }} />}

@@ -4,7 +4,12 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
-import { amount, money } from "../domain/quote";
+import { currencies, currencyDigits, regionalPricing } from "../domain/currency";
+import { pricedDraft, quoteDraft } from "../domain/quote-draft";
+import { pricingModel, standardPricing } from "../domain/pricing-model";
+import { AmountInput } from "./pricing-amount";
+import { PricingOptions } from "./pricing-options";
+import { money, quoteCurrencyChange } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
@@ -23,30 +28,27 @@ const tabs = [
 ] as const;
 type Tab = typeof tabs[number]["id"];
 
-function AmountInput({ label, value, change, max, hint }: {
-  label: string; value: number; change: (value: number) => void; max?: number; hint?: string;
-}) {
-  const [input, setInput] = useState<string>();
-  return <label className="input-field"><span>{label}</span>
-    <input inputMode="decimal" value={input ?? (value / 100).toFixed(2)} onChange={(event) => {
-      const next = event.target.value;
-      if (!/^\d{0,7}(\.\d{0,2})?$/.test(next)) return;
-      setInput(next);
-      change(amount(next.startsWith(".") ? `0${next}` : next, max));
-    }} onBlur={() => setInput(undefined)} />
-    {hint && <small>{hint}</small>}
-  </label>;
-}
-
 const kinds: Record<FieldKind, string> = {
-  quantity: "Quantity", select: "Single choice", checkbox: "Extra / checkbox", text: "Short text",
+  quantity: "Quantity", select: "Single choice", checkbox: "Extra / checkbox", text: "Short text", date: "Service date",
 };
 
 function Fields({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void }) {
   const [expanded, setExpanded] = useState<string | null>(quote.fields[0]?.id ?? null);
-  const onFields = (fields: Field[]) => editDraft({ fields });
+  const [fieldError, setFieldError] = useState("");
+  const onFields = (fields: Field[]) => {
+    if (quote.pricingModel && !pricingModel(quote.pricingModel, fields)) {
+      setFieldError("Clear pricing rules or conditions that use this field or option before changing it.");
+      return;
+    }
+    setFieldError("");
+    editDraft({ fields });
+  };
   function changeField(id: string, patch: Partial<Field>) {
-    onFields(quote.fields.map((field) => field.id === id ? { ...field, ...patch } : field));
+    onFields(quote.fields.map((field) => {
+      if (field.id !== id) return field;
+      const { measure, ...rest } = field;
+      return { ...rest, ...patch, ...((patch.kind ?? field.kind) === "quantity" && measure && { measure }) };
+    }));
   }
 
   function move(index: number, shift: number) {
@@ -56,6 +58,7 @@ function Fields({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial
   }
 
   return <div className="builder-fields">
+    {fieldError && <p role="alert" className="notice error-notice">{fieldError}</p>}
     <label className="input-field"><span>Quote title</span><input maxLength={80} value={quote.title} onChange={(event) => editDraft({ title: event.target.value })} /></label>
     <div className="field-list">
       {quote.fields.map((field, index) => <article key={field.id} className="field-editor">
@@ -94,43 +97,57 @@ function Fields({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial
   </div>;
 }
 
-function PricingEditor({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void }) {
+function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void; maximum?: number | null }) {
+  const { profile } = useWorkspaceContext();
+  const [currencyError, setCurrencyError] = useState("");
+  const digits = currencyDigits[quote.currency];
+  const region = profile ? regionalPricing[profile.countryCode] : undefined;
   function setPricing(key: keyof Pricing, value: number) {
     editDraft({ pricing: { ...quote.pricing, [key]: value } });
   }
 
   return <div className="pricing-editor">
-    <label className="input-field"><span>Currency</span><select value={quote.currency} onChange={(event) => editDraft({ currency: event.target.value as Quote["currency"] })}>
-      <option value="USD">US dollar (USD)</option><option value="GBP">British pound (GBP)</option>
-      <option value="EUR">Euro (EUR)</option><option value="AUD">Australian dollar (AUD)</option>
-    </select></label>
+    <label className="input-field"><span>Currency</span><select value={quote.currency} onChange={(event) => {
+      const currency = event.target.value as Quote["currency"];
+      try {
+        if (maximum !== null && maximum !== undefined && currencyDigits[currency] !== digits) {
+          throw new Error("Clear the automatic issuance maximum before changing to a currency with different precision.");
+        }
+        editDraft(quoteCurrencyChange(quote, currency));
+        setCurrencyError("");
+      } catch (issue) { setCurrencyError((issue as Error).message); }
+    }}>
+      {currencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}
+    </select><small>{region ? `Suggested for your business country · ${region.currency}. ` : ""}Changing currency does not apply an exchange rate.</small></label>
+    {currencyError && <p role="alert" className="notice error-notice">{currencyError}</p>}
     <div className="input-grid">
-      <AmountInput label="Base price" value={quote.pricing.base} change={(value) => setPricing("base", value)} hint="Starting price for every estimate." />
-      <AmountInput label="Minimum charge" value={quote.pricing.minimum} change={(value) => setPricing("minimum", value)} hint="Applied after adjustments." />
+      <AmountInput label="Base price" digits={digits} value={quote.pricing.base} change={(value) => setPricing("base", value)} hint="Starting price for every estimate." />
+      <AmountInput label="Minimum charge" digits={digits} value={quote.pricing.minimum} change={(value) => setPricing("minimum", value)} hint="Applied after adjustments." />
       <AmountInput label="Surcharge (%)" value={quote.pricing.surcharge} max={10000} change={(value) => setPricing("surcharge", value)} />
       <AmountInput label="Discount (%)" value={quote.pricing.discount} max={10000} change={(value) => setPricing("discount", value)} />
     </div>
     <h3>Field prices</h3>
-    {quote.fields.filter((field) => field.kind !== "text").map((field) => (
+    {quote.fields.filter((field) => field.kind !== "text" && field.kind !== "date").map((field) => (
       <div className="field-prices" key={field.id}>
         <strong>{field.label}</strong>
         {field.kind === "select"
-          ? field.options.map((option) => <AmountInput key={option.id} label={option.label} value={option.cents}
+          ? field.options.map((option) => <AmountInput key={option.id} label={option.label} digits={digits} value={option.cents}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id !== field.id ? item : {
               ...item, options: item.options.map((entry) => entry.id === option.id ? { ...entry, cents: value } : entry),
             }) })} />)
-          : <AmountInput label={field.kind === "quantity" ? "Price per unit" : "Add-on price"} value={field.rate}
+          : <AmountInput digits={digits} label={field.kind === "quantity" ? "Price per unit" : "Add-on price"} value={field.rate}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id === field.id ? { ...item, rate: value } : item) })} />}
       </div>
     ))}
-    <small className="muted">The minimum applies if the adjusted total is below {money(quote.pricing.minimum, quote.currency)}.</small>
+    <small className="muted">The minimum applies if the adjusted total is below {money(quote.pricing.minimum, quote.currency, quote.locale)}.</small>
+    <PricingOptions quote={quote} industry={profile?.industry} taxName={region?.tax ?? "Tax"} change={editDraft} />
   </div>;
 }
 
 export function Builder({ initialTab, forms = [], selectedForm }: {
   initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
 }) {
-  const { draft, saved, editDraft, configuration } = useWorkspace();
+  const { draft, saved, editDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
   const { root, profile, canEditProfile, draftEditor, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
@@ -190,10 +207,13 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
         <div className="builder-content">
           {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><Fields quote={draft} editDraft={editDraft} /></fieldset>}
           {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
-            <PricingEditor quote={draft} editDraft={editDraft} />
-            {profile && <AutomaticQuotationEditor currency={draft.currency} settings={configuration.automaticIssuance} onChange={(automaticIssuance) => {
-              const { automaticIssuance: _previous, ...fresh } = draftEditor?.snapshot().configuration ?? configuration;
-              draftEditor?.replace(automaticIssuance ? { ...fresh, automaticIssuance } : fresh);
+            <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents} />
+            {profile && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {
+              const current = draftEditor?.snapshot().configuration ?? configuration;
+              const { automaticIssuance: _previous, ...fresh } = pricedDraft(current, draft.currency);
+              const next = { ...fresh, automaticIssuance };
+              if (!next.pricingModel && currencyDigits[draft.currency] !== 2) next.pricingModel = standardPricing();
+              draftEditor?.replace(quoteDraft(next, next.pricingModel ? draft.currency : next.currencyOverride));
             }} />}
           </fieldset>}
           {tab === "branding" && (profile ? <fieldset disabled={!canEdit} className="draft-fields space-y-4">

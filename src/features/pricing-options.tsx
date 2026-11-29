@@ -1,0 +1,280 @@
+"use client";
+
+import { useState } from "react";
+import { currencyDigits, parseDecimal } from "../domain/currency";
+import { defaultQuotationValidity } from "../domain/business-profile";
+import { fallingTierTotal, pricingModel, pricingUnits, quantityLimit, standardPricing, type PriceCondition,
+  type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
+import type { Field, Quote } from "../domain/quote";
+import { AmountInput } from "./pricing-amount";
+
+const capabilities = [
+  ["PC01", "Fixed base price"], ["PC02", "Quantity"], ["PC03", "Hourly"], ["PC04", "Area"],
+  ["PC05", "Packages"], ["PC06", "Optional add-ons"], ["PC07", "Fixed charge"], ["PC08", "Percentage surcharge"],
+  ["PC09", "Fixed discount"], ["PC10", "Percentage discount"], ["PC11", "Minimum charge"], ["PC12", "Conditional pricing"],
+  ["PC13", "Whole-volume tiers"], ["PC14", "Estimated range"], ["PC15", "Duration"], ["PC16", "Distance"],
+  ["PC17", "Seasonal adjustment"], ["PC18", "Indicative deposit"], ["PC19", "Manual review"], ["PC20", "Named tax"],
+  ["tip", "Voluntary tips"], ["unit-charge", "Quantity or distance charge"],
+] as const;
+type Capability = typeof capabilities[number][0];
+const basics = new Set<Capability>(["PC01","PC02","PC05","PC06","PC11"]);
+
+const presets: Record<string, { outcome: PricingModel["outcome"]; suggestions: Capability[] }> = {
+  cleaning: { outcome: "exact", suggestions: ["PC09","PC20","PC07"] },
+  detailing: { outcome: "exact", suggestions: ["PC07","tip","PC20"] },
+  washing: { outcome: "exact", suggestions: ["PC04","PC13","PC16"] },
+  photography: { outcome: "range", suggestions: ["PC18","PC14","PC17"] },
+  construction: { outcome: "range", suggestions: ["PC14","PC19","PC04"] },
+  consulting: { outcome: "manual", suggestions: ["PC03","PC19","PC20"] },
+  catering: { outcome: "exact", suggestions: ["PC13","PC18","PC20"] },
+};
+
+function ConditionPicker({ label, fields, value, change }: {
+  label: string; fields: Field[]; value?: PriceCondition; change: (value?: PriceCondition) => void;
+}) {
+  const choices = fields.flatMap((field) => {
+    const values = field.kind === "select" ? field.options.map(({ id, label }) => ({ value: id as string | boolean, label }))
+      : field.kind === "checkbox" ? [{ value: true, label: "Yes" }, { value: false, label: "No" }] : [];
+    return values.map((choice) => ({ label: field.label + " · " + choice.label,
+      condition: { field: field.id, equals: choice.value } }));
+  });
+  const current = choices.findIndex(({ condition }) => condition.field === value?.field && condition.equals === value?.equals);
+  return <label className="input-field"><span>{label}</span>
+    <select value={current} onChange={(event) => change(choices[Number(event.target.value)]?.condition)}>
+      <option value={-1}>Always</option>
+      {choices.map((choice, i) => <option key={JSON.stringify(choice.condition)} value={i}>{choice.label}</option>)}
+    </select>
+  </label>;
+}
+
+function MeasureEditor({ field, digits, change }: { field: Field; digits: number; change: (field: Field) => void }) {
+  const measure = field.measure ?? { unit: "items", step: 1000 };
+  return <details className="space-y-2">
+    <summary>{field.label} units and tiers</summary>
+    <div className="input-grid">
+      <label className="input-field"><span>Unit</span><select value={measure.unit}
+        onChange={(event) => change({ ...field, measure: { ...measure, unit: event.target.value as PricingUnit } })}>
+        {pricingUnits.map((unit) => <option key={unit}>{unit}</option>)}
+      </select></label>
+      <label className="input-field"><span>Allowed increment</span><select value={measure.step} onChange={(event) =>
+        change({ ...field, measure: { ...measure, step: Number(event.target.value) } })}>
+        {[1000,500,250,100,50,10,1].map((step) => <option key={step} value={step}>{step / 1000}</option>)}
+      </select></label>
+    </div>
+    {measure.tiers?.map((tier, index, tiers) => <div className="input-grid" key={index}>
+      <AmountInput label="Band starts at" value={tier.from} change={(from) => {
+        if (index) change({ ...field, measure: { ...measure, tiers: tiers.map((other, i) => i === index ? { ...other, from } : other) } });
+      }} max={quantityLimit} digits={3} hint={index === 0 ? "First band starts at zero." : undefined} />
+      <AmountInput label="Whole-volume rate" value={tier.rate} digits={digits} change={(rate) =>
+        change({ ...field, measure: { ...measure, tiers: tiers.map((other, i) => i === index ? { ...other, rate } : other) } })} />
+      {index > 0 && <button type="button" className="text-link" onClick={() =>
+        change({ ...field, measure: { ...measure, tiers: tiers.filter((_, i) => i !== index) } })}>Remove band</button>}
+    </div>)}
+    {fallingTierTotal(measure) && <p className="notice" role="status">The total can decrease at a band boundary. One rate applies to the whole quantity.</p>}
+    {measure.tiers && <button type="button" className="text-link" onClick={() => change({ ...field, measure: { unit: measure.unit, step: measure.step } })}>Use a single rate</button>}
+    <button type="button" className="text-link" disabled={(measure.tiers?.length ?? 0) >= 8} onClick={() => {
+      const tiers = measure.tiers ?? [{ from: 0, rate: field.rate }];
+      const from = (tiers.at(-1)?.from ?? 0) + measure.step;
+      change({ ...field, measure: { ...measure, tiers: [...tiers, { from, rate: field.rate }] } });
+    }}>Add price band</button>
+  </details>;
+}
+
+export function PricingOptions({ quote, industry, taxName, change }: {
+  quote: Quote; industry?: string; taxName: string; change: (patch: Partial<Quote>) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
+  const model = quote.pricingModel ?? standardPricing();
+  const digits = currencyDigits[quote.currency];
+  const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[quote.industry] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
+  const quantities = quote.fields.filter(({ kind }) => kind === "quantity");
+
+  function update(next: PricingModel, fields = quote.fields) {
+    if (!pricingModel(next, fields)) {
+      setError("Check rule names, band order and field references. Date ranges for the same field can’t overlap.");
+      return;
+    }
+    setError("");
+    change({ pricingModel: next, fields });
+  }
+  const setOutcome = (outcome: PricingModel["outcome"]) => {
+    if (outcome !== "exact" && (model.tip || model.deposit > 0)) {
+      setError("Turn off tips and the deposit estimate before using a range or manual review.");
+      return;
+    }
+    update({ ...model, outcome, rangeAllowance: outcome === "range" ? Math.max(1, model.rangeAllowance) : 0 });
+  };
+  const setField = (field: Field) => update(model, quote.fields.map((other) => other.id === field.id ? field : other));
+
+  function addRule(capability: Capability, name: string) {
+    if (model.rules.length >= 16) { setError("This form already has 16 pricing adjustments."); return; }
+    let fields = quote.fields;
+    const discount = capability === "PC09" || capability === "PC10";
+    const mode = capability === "PC08" || capability === "PC10" ? "percent" : capability === "unit-charge" ? "units" : "fixed";
+    const rule: PriceRule = { id: capability + "-" + crypto.randomUUID(), name, direction: discount ? "discount" : "charge",
+      mode, value: 0, ...(!discount && { taxable: true }) };
+    if (mode === "units") {
+      if (!quantities.length) { setError("Add a quantity or distance field before adding a per-unit charge."); return; }
+      rule.quantityField = quantities[0].id;
+    }
+    if (capability === "PC12") {
+      const source = fields.find(({ kind, options }) => kind === "checkbox" || (kind === "select" && options.length));
+      if (!source) { setError("Add a checkbox or choice field to control when this adjustment applies."); return; }
+      rule.when = { field: source.id, equals: source.kind === "checkbox" ? true : source.options[0].id };
+    }
+    if (capability === "PC17") {
+      if (fields.length >= 12) { setError("A seasonal adjustment needs room for a service-date field."); return; }
+      const date = defaultQuotationValidity(1, quote.timeZone ?? "UTC");
+      const id = crypto.randomUUID();
+      fields = [...fields, { id, label: "Service date", kind: "date", required: true, rate: 0, options: [] }];
+      rule.season = { field: id, from: date, through: date };
+    }
+    update({ ...model, rules: [...model.rules, rule] }, fields);
+  }
+
+  function activate(capability: Capability, name: string) {
+    if (capability === "PC14" || capability === "PC19") { setOutcome(capability === "PC14" ? "range" : "manual"); return; }
+    if (capability === "PC18" || capability === "tip") {
+      if (model.outcome !== "exact") { setError("Choose an exact estimate to offer a deposit or tip."); return; }
+      update({ ...model, ...(capability === "PC18" ? { deposit: 2500 } : { tip: { fixed: [], percentages: [], customMaximum: 100 * 10 ** digits } }) });
+      return;
+    }
+    if (capability === "PC20") {
+      const id = crypto.randomUUID();
+      const name = model.taxes.length ? `Tax ${model.taxes.length + 1}` : taxName;
+      update({ ...model, taxes: [...model.taxes, { id, name, mode: "exclusive", value: 0 }] });
+      return;
+    }
+    const unit = ({ PC03: "hours", PC04: "sq ft", PC15: "days", PC16: "miles", PC13: "items" } as Partial<Record<Capability, PricingUnit>>)[capability];
+    if (unit) {
+      if (quote.fields.length >= 12) { setError("This form already has 12 fields."); return; }
+      const field: Field = { id: crypto.randomUUID(), label: name, kind: "quantity", required: true, rate: 0, options: [],
+        measure: { unit, step: capability === "PC03" ? 500 : 1000, ...(capability === "PC13" && { tiers: [{ from: 0, rate: 0 }] }) } };
+      update(model, [...quote.fields, field]);
+      return;
+    }
+    addRule(capability, name);
+  }
+
+  function inUse(id: Capability) {
+    const unit = ({ PC03: "hours", PC04: "sq ft", PC15: "days", PC16: "miles" } as Partial<Record<Capability, PricingUnit>>)[id];
+    if (unit) return quote.fields.some((field) => field.measure?.unit === unit);
+    if (id === "PC13") return quote.fields.some((field) => field.measure?.tiers);
+    if (id === "PC14") return model.outcome === "range";
+    if (id === "PC19") return model.outcome === "manual";
+    if (id === "PC18") return model.deposit > 0;
+    if (id === "PC20") return model.taxes.length > 0;
+    if (id === "tip") return Boolean(model.tip);
+    return model.rules.some((rule) => rule.id.startsWith(id + "-"));
+  }
+
+  const recommended = [...new Set([...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
+    .filter((id) => !inUse(id)).slice(0, 2);
+  const taxChange = (tax: PriceTax) => update({ ...model, taxes: model.taxes.map((item) => item.id === tax.id ? tax : item) });
+  const ruleChange = (rule: PriceRule) => update({ ...model, rules: model.rules.map((item) => item.id === rule.id ? rule : item) });
+  const tip = model.tip;
+
+  return <section className="space-y-5" aria-label="Pricing options">
+    <div className="input-grid">
+      <label className="input-field"><span>Quotation outcome</span><select value={model.outcome} onChange={(event) => setOutcome(event.target.value as PricingModel["outcome"])}>
+        <option value="exact">Exact estimate</option><option value="range">Estimated range</option><option value="manual">Manual review</option>
+      </select><small>Suggested for this business · {regional.outcome === "range" ? "Estimated range" : regional.outcome === "manual" ? "Manual review" : "Exact estimate"}</small></label>
+      {model.outcome === "range" && <AmountInput label="Upper estimate allowance" value={model.rangeAllowance} digits={digits}
+        change={(rangeAllowance) => update({ ...model, rangeAllowance })} hint="Added to the lower estimate before tax. You'll review the final price." />}
+    </div>
+    {error && <p className="notice error-notice" role="alert">{error}</p>}
+    {recommended.length > 0 && <div className="space-y-2"><h3>Suggested pricing options</h3><div className="inline-actions flex-wrap">
+      {recommended.map((id) => {
+        const option = capabilities.find(([key]) => key === id)!;
+        return <button className="button button-outline" type="button" key={id} onClick={() => activate(option[0], option[1])}>Add {option[1].toLowerCase()}</button>;
+      })}
+    </div></div>}
+    <details className="space-y-2"><summary>Browse all pricing options</summary>
+      <label className="input-field"><span>Search pricing options</span><input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <ul className="space-y-2">{capabilities.filter(([id,name]) => (id + " " + name).toLowerCase().includes(search.trim().toLowerCase()))
+        .map(([id,name]) => <li key={id} className="inline-actions flex-wrap"><span>{name}</span>
+          {basics.has(id) ? <small>Available in the basic field and pricing controls</small> : inUse(id)
+            ? <small>Configured below or in the form fields</small>
+            : <button type="button" className="text-link" onClick={() => activate(id,name)}>Add {name.toLowerCase()}</button>}</li>)}</ul>
+      <p className="muted">Premium preview · Advanced custom compositions will use the separate capability library.</p>
+    </details>
+    {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits} change={setField} />)}
+    {quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
+      <summary>Field applicability</summary>
+      {quote.fields.map((field) => <ConditionPicker key={field.id} label={field.label + " is shown when"} fields={quote.fields.filter(({ id }) => id !== field.id)}
+        value={field.when} change={(when) => {
+          const { when: _old, ...other } = field;
+          setField({ ...other, ...(when && { when }) });
+        }} />)}
+    </details>}
+    {model.rules.length > 0 && <div className="space-y-3"><h3>Adjustments and additional charges</h3>
+      <p>Charges without a condition are mandatory. Add a customer checkbox to offer an optional charge.</p>
+      {model.rules.map((rule) => <div key={rule.id} className="field-prices space-y-2">
+        <div className="input-grid"><label className="input-field"><span>Adjustment name</span>
+          <input value={rule.name} maxLength={70} onChange={(event) => ruleChange({ ...rule, name: event.target.value })} /></label>
+          <AmountInput label={rule.mode === "percent" ? "Percentage" : rule.mode === "units" ? "Charge per unit" : "Amount"}
+            value={rule.value} digits={rule.mode === "percent" ? 2 : digits} max={rule.mode === "percent" ? 10000 : undefined}
+            change={(value) => ruleChange({ ...rule, value })} />
+        </div>
+        {rule.quantityField && <label className="input-field"><span>Measured field</span><select value={rule.quantityField}
+          onChange={(event) => ruleChange({ ...rule, quantityField: event.target.value })}>
+          {quantities.map(({ id,label }) => <option key={id} value={id}>{label}</option>)}
+        </select></label>}
+        {rule.direction === "charge" && <label className="check-field"><input type="checkbox" checked={rule.taxable}
+          onChange={(event) => ruleChange({ ...rule, taxable: event.target.checked })} /> Include in taxable subtotal</label>}
+        <ConditionPicker label="Apply adjustment when" fields={quote.fields} value={rule.when} change={(when) => {
+          const { when: _old, ...other } = rule;
+          ruleChange({ ...other, ...(when && { when }) });
+        }} />
+        {rule.season && <div className="input-grid">
+          {(["from","through"] as const).map((key) => <label className="input-field" key={key}>
+            <span>{key === "from" ? "Season starts" : "Season ends (inclusive)"}</span><input type="date" value={rule.season?.[key]}
+              onChange={(event) => ruleChange({ ...rule, season: { ...rule.season!, [key]: event.target.value } })} /></label>)}
+        </div>}
+        <button type="button" className="text-link" onClick={() => update({ ...model, rules: model.rules.filter(({ id }) => id !== rule.id) })}>Remove adjustment</button>
+      </div>)}
+      <div className="inline-actions flex-wrap">{capabilities.filter(([id]) => ["PC07","PC08","PC09","PC10","PC17","unit-charge"].includes(id))
+        .map(([id,name]) => <button key={id} type="button" className="text-link" onClick={() => addRule(id, name)}>Add {name.toLowerCase()}</button>)}</div>
+    </div>}
+    {model.taxes.length > 0 && <div className="space-y-3"><h3>Taxes</h3>
+      <p>Percentages use the same taxable amount after discounts and minimums, excluding included tax. Tax is set by your business.</p>
+      {model.taxes.map((tax) => <div className="input-grid" key={tax.id}>
+        <label className="input-field"><span>Tax name</span><input value={tax.name} maxLength={70} onChange={(event) => taxChange({ ...tax, name: event.target.value })} /></label>
+        <label className="input-field"><span>Tax treatment</span><select value={tax.mode}
+          onChange={(event) => taxChange({ ...tax, mode: event.target.value as PriceTax["mode"], value: 0 })}>
+          <option value="exclusive">Percentage added to price</option><option value="inclusive">Percentage included in price</option><option value="fixed">Fixed amount added to price</option>
+        </select></label>
+        <AmountInput label={tax.mode === "fixed" ? "Tax amount" : "Tax rate (%)"} value={tax.value} digits={tax.mode === "fixed" ? digits : 2}
+          max={tax.mode === "fixed" ? undefined : 10000} change={(value) => taxChange({ ...tax, value })} />
+        <button className="text-link" type="button" onClick={() => update({ ...model, taxes: model.taxes.filter(({ id }) => id !== tax.id) })}>Remove tax</button>
+      </div>)}
+      {model.taxes.length < 6 && <button className="text-link" type="button" onClick={() => activate("PC20","Named tax")}>Add another tax</button>}
+      <details><summary>Tax exemptions for fields</summary>{quote.fields.filter(({ kind }) => kind !== "date" && kind !== "text").map((field) =>
+        <label key={field.id} className="check-field"><input type="checkbox" checked={field.taxable === false}
+          onChange={(event) => setField({ ...field, taxable: !event.target.checked })} /> Exempt {field.label}</label>)}</details>
+    </div>}
+    {model.deposit > 0 && <AmountInput label="Indicative deposit (%)" value={model.deposit} max={10000}
+      change={(deposit) => update({ ...model, deposit })} hint="Based on the tax-inclusive total before tips. Set to zero to turn it off." />}
+    {tip && <div className="space-y-2"><h3>Voluntary tips</h3><p>Starts at zero. Tips are excluded from tax and the deposit.</p>
+      <div className="input-grid">
+        <label className="input-field"><span>Suggested fixed tips ({quote.currency})</span>
+          <input defaultValue={tip.fixed.map((v) => v / 10 ** digits).join(", ")} placeholder="Comma separated"
+            onBlur={(event) => saveChoices(event.target.value, digits, "fixed")} /></label>
+        <label className="input-field"><span>Suggested tips (%)</span>
+          <input defaultValue={tip.percentages.map((v) => v / 100).join(", ")} placeholder="Comma separated"
+            onBlur={(event) => saveChoices(event.target.value, 2, "percentages")} /></label>
+        <AmountInput label="Maximum custom tip" value={tip.customMaximum} digits={digits}
+          hint="Set to zero to turn off custom tips." change={(customMaximum) => update({ ...model, tip: { ...tip, customMaximum } })} />
+      </div>
+      <button type="button" className="text-link" onClick={() => update({ ...model, tip: null })}>Turn off tips</button>
+    </div>}
+  </section>;
+
+  function saveChoices(raw: string, places: number, key: "fixed" | "percentages") {
+    if (!tip) return;
+    const list = raw.trim() ? raw.split(",").map((part) => parseDecimal(part.trim(), places, key === "fixed" ? 100_000_000 : 10000)) : [];
+    if (list.some((amount) => amount === null)) { setError("Enter valid positive amounts separated by commas."); return; }
+    update({ ...model, tip: { ...tip, [key]: list } });
+  }
+}

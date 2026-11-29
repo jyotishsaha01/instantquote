@@ -64,7 +64,7 @@ export async function POST(request: Request, { params }: Context) {
       const draft = await readQuoteDraft(access.supabase, workspace, form);
       if (!draft) return failed(404);
       if (draft.revision !== revision) return conflict();
-      const issue = publicationError(draft.configuration);
+      const issue = publicationError(draft.configuration, access.row.currency);
       if (issue) return json({ error: issue }, 422);
     }
     if (action === "restore" && !version(restoreVersion)) return invalid();
@@ -75,6 +75,9 @@ export async function POST(request: Request, { params }: Context) {
       p_revision: action === "publish" ? revision : null,
       p_restore_version: action === "restore" ? restoreVersion : null,
     });
+    if (error?.code === "23514" && error.message.includes("quote_version_automatic_limit_precision")) {
+      return json({ error: "Review and save the automatic issuance maximum in the current currency before publishing." }, 422);
+    }
     if (error) return failed(503);
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);

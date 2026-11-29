@@ -1,5 +1,6 @@
 import { draftConfiguration, type DraftConfiguration } from "./quote-draft.ts";
-import { calculate, defaultAnswers } from "./quote.ts";
+import { defaultAnswers, legacyCurrencyPrices, priceEstimate } from "./quote.ts";
+import { currencyDigits, type Currency } from "./currency.ts";
 import type { Quote } from "./quote.ts";
 
 export const publishedSlug = /^q-[0-9a-f]{32}$/;
@@ -7,8 +8,15 @@ export type QuoteFormSummary = { id: string; title: string; slug: string; lastVe
 export type QuoteVersionSummary = { version: number; title: string; createdAt: string; timeZone: string | null; restoredFrom: number | null };
 export type PublicQuote = { quote: Quote; version: number };
 
-export function publicationError(configuration: DraftConfiguration) {
+export function publicationError(configuration: DraftConfiguration, defaultCurrency: Currency = "USD") {
   if (!draftConfiguration(configuration)) return "Check the form structure and prices before publishing.";
+  const currency = configuration.currencyOverride ?? defaultCurrency;
+  if (!configuration.pricingModel && currencyDigits[currency] !== 2 && configuration.automaticIssuance?.maxTotalCents != null) {
+    return "Review and save the automatic issuance maximum in the current currency before publishing.";
+  }
+  if (configuration.automaticIssuance && configuration.pricingModel && configuration.pricingModel.outcome !== "exact") {
+    return "Automatic issuance requires an exact estimate. Turn it off for a range or manual review.";
+  }
   if (configuration.automaticIssuance && !configuration.automaticIssuance.terms.trim()) {
     return "Add the terms customers will receive with an automatically issued quotation.";
   }
@@ -18,7 +26,7 @@ export function publicationError(configuration: DraftConfiguration) {
       return "Give each field a label and add named options for each choice field.";
     }
   }
-  const quote = { ...configuration, currency: configuration.currencyOverride ?? "USD", business: "", color: "#225642", logo: "" } as const;
-  const { total } = calculate(quote, defaultAnswers(quote.fields));
-  return Number.isSafeInteger(total) && total >= 0 ? null : "The preview price is out of range.";
+  const quote = { ...configuration, currency, business: "", color: "#225642", logo: "" } as const;
+  const priced = legacyCurrencyPrices(quote, quote.currency);
+  return priceEstimate(priced, defaultAnswers(priced.fields)) ? null : "The preview price is out of range.";
 }

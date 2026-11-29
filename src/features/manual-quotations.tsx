@@ -34,11 +34,11 @@ async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POS
 type DraftSwitchGuard = RefObject<(() => Promise<boolean>) | undefined>;
 
 function fieldsFromDraft({ items, discountCents, taxCents, ...details }: ManualQuotationDraft): DraftFields {
-  return { ...details, pricing: quotationPriceFields({ items, discountCents, taxCents }) };
+  return { ...details, pricing: quotationPriceFields({ items, discountCents, taxCents }, details.currency) };
 }
 
 function draftFromFields({ pricing, ...details }: DraftFields) {
-  const price = readQuotationPriceFields(pricing);
+  const price = readQuotationPriceFields(pricing, details.currency);
   return price ? manualQuotationDraft({ ...details, ...price }) : null;
 }
 
@@ -89,7 +89,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
     const issue = canIssue && button?.getAttribute("value") === "issue";
     setError("");
     if (!draft) {
-      setError("Check the line quantities, amounts and contact details. Use up to two decimal places for prices.");
+      setError("Check the line quantities, amounts and contact details. Use the decimal precision supported by the selected currency.");
       return;
     }
     if (issue && !manualQuotationReady(draft)) {

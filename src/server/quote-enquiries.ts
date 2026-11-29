@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash, createHmac } from "node:crypto";
 import { enquiryText, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { tipAnswer, type EstimateDetails } from "../domain/pricing-model";
 import type { Answers } from "../domain/quote";
 import { quotationShareDigest } from "./quotation-share";
 import { validEmail } from "./auth";
@@ -24,8 +25,8 @@ export function enquirySubmission(input: Record<string, unknown> | null): QuoteE
   if (!name || !validEmail(email) || /[<>,;:()"]/u.test(email)) return null;
   if (!input.answers || typeof input.answers !== "object" || Array.isArray(input.answers)) return null;
   const entries = Object.entries(input.answers);
-  if (entries.length > 12 || entries.some(([id, value]) =>
-    !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id) || (typeof value !== "boolean" && !enquiryText(value, 160)))) return null;
+  if (entries.length > 13 || entries.some(([id, value]) =>
+    (id !== tipAnswer && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) || (typeof value !== "boolean" && !enquiryText(value, 160)))) return null;
   return { version, submissionKey, name, email, answers: Object.fromEntries(entries) as Answers, consent };
 }
 
@@ -57,7 +58,7 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, se
   if (error) throw error;
   const rows: { id: string; quote_version: number; quote_title: string; customer_name: string; customer_email: string;
     created_at: string; answers: WorkspaceEnquiry["answers"]; line_items: WorkspaceEnquiry["lineItems"];
-    total_cents: number; currency: WorkspaceEnquiry["currency"]; follow_up_status: EnquiryStatus;
+    total_cents: number | null; estimate_details: EstimateDetails | null; currency: WorkspaceEnquiry["currency"]; follow_up_status: EnquiryStatus;
     follow_up_notes: string; follow_up_version: number }[] = data;
   const visible = rows.slice(0, pageSize);
   const notifications = new Map<string, NonNullable<WorkspaceEnquiry["notification"]>>();
@@ -72,7 +73,7 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, se
   const enquiries: WorkspaceEnquiry[] = visible.map((row) => ({
     reference: row.id, quoteVersion: row.quote_version, quoteTitle: row.quote_title, name: row.customer_name,
     email: row.customer_email, createdAt: row.created_at, answers: row.answers, lineItems: row.line_items,
-    totalCents: row.total_cents, currency: row.currency, notification: notifications.get(row.id) ?? null,
+    totalCents: row.total_cents, currency: row.currency, ...(row.estimate_details && { estimate: row.estimate_details }), notification: notifications.get(row.id) ?? null,
     followUp: { status: row.follow_up_status, notes: row.follow_up_notes, version: row.follow_up_version },
   }));
   return { enquiries, nextCursor: rows.length > pageSize ? enquiries.at(-1)?.reference ?? null : null };

@@ -1,10 +1,12 @@
-import { calculate } from "./quote.ts";
+import { minorDecimal } from "./currency.ts";
+import { pricingDate, quantityValue, tipAnswer, visibleQuoteFields, type EstimateDetails } from "./pricing-model.ts";
+import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
 export type QuoteEnquirySubmission = {
   version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string;
 };
-export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency; formalQuotationUrl?: string };
+export type QuoteEnquiryReceipt = { reference: string; totalCents: number | null; currency: Currency; formalQuotationUrl?: string; estimate?: EstimateDetails };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
 export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
@@ -38,9 +40,10 @@ export function enquiryText(value: unknown, length: number): value is string {
 
 export function enquiryEstimate(quote: Quote, answers: Answers) {
   const fields = new Map(quote.fields.map((field) => [field.id, field]));
-  if (Object.keys(answers).some((id) => !fields.has(id))) return null;
+  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && quote.pricingModel?.tip))) return null;
+  const visible = visibleQuoteFields(quote.fields, answers);
   const snapshot: QuoteEnquiryAnswer[] = [];
-  for (const field of quote.fields) {
+  for (const field of visible) {
     const answer = Object.hasOwn(answers, field.id) ? answers[field.id] : undefined;
     if (answer === undefined || answer === "") {
       if (field.required) return null;
@@ -52,8 +55,14 @@ export function enquiryEstimate(quote: Quote, answers: Answers) {
       if (typeof answer !== "boolean" || (field.required && !answer)) return null;
       displayValue = answer ? "Yes" : "No";
     } else if (field.kind === "quantity") {
-      if (typeof answer !== "string" || !/^\d{1,3}$/.test(answer)) return null;
-      value = displayValue = String(Number(answer));
+      const units = quantityValue(answer, field);
+      if (units === null) return null;
+      value = minorDecimal(units, 3).replace(/\.?0+$/, "");
+      if (units === 0) value = "0";
+      displayValue = field.measure ? value + " " + field.measure.unit : value;
+    } else if (field.kind === "date") {
+      if (!pricingDate(answer)) return null;
+      displayValue = answer;
     } else if (field.kind === "select") {
       const option = field.options.find(({ id }) => id === answer);
       if (!option) return null;
@@ -68,7 +77,11 @@ export function enquiryEstimate(quote: Quote, answers: Answers) {
     }
     snapshot.push({ fieldId: field.id, label: field.label, value, displayValue });
   }
-  const { total, lines } = calculate(quote, Object.fromEntries(snapshot.map(({ fieldId, value }) => [fieldId, value])));
-  if (!Number.isSafeInteger(total) || total < 0) return null;
-  return { answers: snapshot, lineItems: lines, totalCents: total, pricingEngineVersion: 1 };
+  const normalized = Object.fromEntries(snapshot.map(({ fieldId, value }) => [fieldId, value]));
+  if (Object.hasOwn(answers, tipAnswer)) normalized[tipAnswer] = answers[tipAnswer];
+  const result = priceEstimate(quote, normalized, visible);
+  if (!result) return null;
+  const { total, lines, ...estimate } = result;
+  return { answers: snapshot, lineItems: lines, totalCents: total, pricingEngineVersion: quote.pricingModel?.version ?? 1,
+    ...(quote.pricingModel && { estimate }) };
 }

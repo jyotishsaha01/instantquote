@@ -1,5 +1,7 @@
 import "server-only";
 
+import { currencyDigits, minorDecimal } from "../domain/currency";
+
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
@@ -24,13 +26,6 @@ async function loadQuotationFont() {
 
 export class UnsupportedQuotationGlyphs extends Error {}
 
-function decimalAmount(cents: number): `${number}` {
-  const amount = BigInt(cents);
-  const absolute = amount < 0n ? -amount : amount;
-  const fraction = String(absolute % 100n).padStart(2, "0");
-  return `${amount < 0n ? "-" : ""}${absolute / 100n}.${fraction}` as `${number}`;
-}
-
 function localeForPdf(locale: string) {
   try {
     return Intl.getCanonicalLocales(locale)[0] ?? "en";
@@ -52,11 +47,13 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
   });
   const canRender = (value: string) => Array.from(value).every((character) =>
     /[\n\r\t\p{Default_Ignorable_Code_Point}]/u.test(character) || face.hasGlyphForCodePoint(character.codePointAt(0)!));
-  const lines = quotation.lines.map(({ label, cents }) => ({ label, amount: currency.format(decimalAmount(cents)) }));
-  const total = currency.format(decimalAmount(quotation.totalCents));
+  const lines = quotation.lines.map(({ label, cents }) => ({ label, amount: currency.format(minorDecimal(cents, currencyDigits[quotation.currency])) }));
+  const total = currency.format(minorDecimal(quotation.totalCents, currencyDigits[quotation.currency]));
+  const deposit = quotation.estimateDetails?.depositCents === undefined ? undefined
+    : currency.format(minorDecimal(quotation.estimateDetails.depositCents, currencyDigits[quotation.currency]));
   const businessDetails = quotation.businessDetails;
   const documentText = [quotation.title, quotation.businessName, quotation.businessEmail, quotation.customerName, quotation.customerEmail,
-    quotation.terms, total, ...Object.values(businessDetails ?? {}), ...lines.flatMap(({ label, amount }) => [label, amount])];
+    quotation.terms, total, deposit ?? "", ...Object.values(businessDetails ?? {}), ...lines.flatMap(({ label, amount }) => [label, amount])];
   if (!documentText.every(canRender)) {
     throw new UnsupportedQuotationGlyphs();
   }
@@ -152,6 +149,10 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
   pdf.text(total, margin + width - 210, totalY + 10, { width: 200, align: "right" });
   pdf.y = totalY + 44;
 
+  if (deposit !== undefined) {
+    ensureSpace(40);
+    pdf.fillColor(ink).fontSize(10).text("Indicative deposit (included in total): " + deposit, margin, pdf.y + 8, { width });
+  }
   if (quotation.terms) {
     ensureSpace(46);
     caption("TERMS");

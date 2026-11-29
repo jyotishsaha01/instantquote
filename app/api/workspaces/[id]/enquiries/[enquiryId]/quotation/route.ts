@@ -55,6 +55,7 @@ export async function POST(request: Request, { params }: Context) {
         usage: await quotationUsage(access.supabase, id) }, 409);
       case "conflict": return json({ error: "A quotation was already issued for this enquiry. Reopen it to view the issued copy." }, 409);
       case "invalid": return json({ error: "Choose a validity date on or after today in your workspace time zone." }, 400);
+      case "review-required": return json({ error: "Prepare a manual quotation for this enquiry after reviewing the price." }, 422);
       case "invalid-estimate": return json({ error: "The estimate could not be verified. Review this enquiry before issuing." }, 422);
       default: return failed(503);
     }

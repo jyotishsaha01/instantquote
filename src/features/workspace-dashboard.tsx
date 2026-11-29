@@ -2,7 +2,7 @@ import Link from "next/link";
 import { use } from "react";
 import { ArrowRight, CodeXml, FileText, Globe, Inbox, Layers3 } from "lucide-react";
 import type { BusinessProfile } from "../domain/business-profile";
-import { money } from "../domain/quote";
+import { estimateLabel } from "../domain/quote";
 import { enquiryStatusLabels } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
@@ -42,7 +42,7 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, s
             : <ul className="dashboard-list">{data.enquiries.map((item) => <li key={item.id}>
               <div><strong>{item.name}</strong><small>{item.title}</small>
                 <small><time dateTime={item.occurredAt}>{formatWorkspaceTimestamp(item.occurredAt, profile)}</time></small></div>
-              <div><strong>{money(item.total, item.currency)}</strong><small>{enquiryStatusLabels[item.status]}</small></div>
+              <div><strong>{estimateLabel(item.total, item.currency, item.estimate ?? undefined, profile.locale)}</strong><small>{enquiryStatusLabels[item.status]}</small></div>
             </li>)}</ul>}
       </section>
       <section className="panel">

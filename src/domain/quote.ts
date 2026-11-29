@@ -1,6 +1,10 @@
+import { currencyDigits, formatMoney, minorDecimal, parseDecimal, type Currency } from "./currency.ts";
+import { calculateConfiguredPrice, pricingLimit, visibleQuoteFields,
+  type EvaluatedPrice, type PriceCondition, type PricingModel, type QuantityPricing } from "./pricing-model.ts";
+export type { Currency } from "./currency.ts";
 import type { BrandTheme } from "./branding.ts";
 
-export type FieldKind = "quantity" | "select" | "checkbox" | "text";
+export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date";
 export type Option = { id: string; label: string; cents: number };
 export type Field = {
   id: string;
@@ -9,10 +13,12 @@ export type Field = {
   required: boolean;
   rate: number;
   options: Option[];
+  measure?: QuantityPricing;
+  when?: PriceCondition;
+  taxable?: boolean;
 };
 export type Answers = Record<string, string | boolean>;
 export type Pricing = { base: number; minimum: number; surcharge: number; discount: number };
-export type Currency = "USD" | "GBP" | "EUR" | "AUD";
 export type Quote = {
   industry: string;
   title: string;
@@ -25,10 +31,13 @@ export type Quote = {
   currency: Currency;
   fields: Field[];
   pricing: Pricing;
+  pricingModel?: PricingModel;
+  locale?: string;
+  timeZone?: string;
 };
-export type Line = { label: string; cents: number };
+export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "tax" | "tip" };
 
-export const maxCents = 100_000_000;
+export const maxCents = pricingLimit;
 
 export function amount(raw: string, max = maxCents) {
   if (!/^\d{1,7}(\.\d{0,2})?$/.test(raw)) return 0;
@@ -36,8 +45,27 @@ export function amount(raw: string, max = maxCents) {
   return Math.min(max, Number(whole) * 100 + Number(fraction.padEnd(2, "0")));
 }
 
-export function money(cents: number, currency: Currency) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+export const money = formatMoney;
+
+export function priceEstimate(quote: Quote, answers: Answers, visible = visibleQuoteFields(quote.fields, answers)): EvaluatedPrice | null {
+  if (quote.pricingModel) return calculateConfiguredPrice(quote, quote.pricingModel, answers, visible);
+  const { total, lines } = calculate(quote, answers);
+  return { outcome: "exact", total, lines };
+}
+
+export function legacyMinorAmount(cents: number, currency: Currency) {
+  return Number((BigInt(cents) * 10n ** BigInt(currencyDigits[currency]) + 50n) / 100n);
+}
+
+export function legacyCurrencyPrices<T extends Pick<Quote, "fields" | "pricing" | "pricingModel">>(config: T, currency: Currency): T {
+  const digits = currencyDigits[currency];
+  if (config.pricingModel || digits === 2) return config;
+  const minor = (cents: number) => legacyMinorAmount(cents, currency);
+  return { ...config,
+    pricing: { ...config.pricing, base: minor(config.pricing.base), minimum: minor(config.pricing.minimum) },
+    fields: config.fields.map((field) => ({ ...field, rate: minor(field.rate),
+      options: field.options.map((option) => ({ ...option, cents: minor(option.cents) })) })),
+  };
 }
 
 export function calculate(quote: Quote, answers: Answers) {
@@ -74,4 +102,36 @@ export function defaultAnswers(fields: Field[]): Answers {
     field.id,
     field.kind === "quantity" ? "1" : field.kind === "select" ? field.options[0]?.id ?? "" : field.kind === "checkbox" ? false : "",
   ]));
+}
+
+// Re-denomination keeps the same displayed numeric amounts without applying exchange rates.
+export function quoteCurrencyChange(quote: Quote, currency: Currency) {
+  const from = currencyDigits[quote.currency];
+  const to = currencyDigits[currency];
+  const minor = (value: number) => {
+    const exact = minorDecimal(value, from).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
+    const normalized = parseDecimal(exact, to, maxCents);
+    if (normalized === null) throw new Error("Some prices use more precision than this currency supports. Update those amounts before switching.");
+    return normalized;
+  };
+  const pricingModel = quote.pricingModel;
+  return {
+    currency,
+    pricing: { ...quote.pricing, base: minor(quote.pricing.base), minimum: minor(quote.pricing.minimum) },
+    fields: quote.fields.map((field) => ({ ...field, rate: minor(field.rate),
+      options: field.options.map((option) => ({ ...option, cents: minor(option.cents) })),
+      ...(field.measure?.tiers && { measure: { ...field.measure, tiers: field.measure.tiers.map((tier) => ({ ...tier, rate: minor(tier.rate) })) } }),
+    })),
+    ...(pricingModel && { pricingModel: { ...pricingModel, rangeAllowance: minor(pricingModel.rangeAllowance),
+      rules: pricingModel.rules.map((rule) => ({ ...rule, value: rule.mode === "percent" ? rule.value : minor(rule.value) })),
+      taxes: pricingModel.taxes.map((tax) => ({ ...tax, value: tax.mode === "fixed" ? minor(tax.value) : tax.value })),
+      tip: pricingModel.tip && { ...pricingModel.tip, fixed: pricingModel.tip.fixed.map(minor), customMaximum: minor(pricingModel.tip.customMaximum) },
+    } }),
+  };
+}
+
+export function estimateLabel(total: number | null, currency: Currency, estimate?: Pick<EvaluatedPrice, "upperCents">, locale?: string): string {
+  if (total === null) return "Manual review";
+  const lower = money(total, currency, locale);
+  return estimate?.upperCents === undefined ? lower : lower + " – " + money(estimate.upperCents, currency, locale);
 }

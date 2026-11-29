@@ -1,3 +1,4 @@
+import { formatMoney } from "./currency.ts";
 import type { Currency } from "./quote.ts";
 
 export const reportPeriods = [7, 30, 90] as const;
@@ -18,9 +19,5 @@ export function acceptanceRate(accepted: number, issued: number) {
 }
 
 export function formatEstimatedRevenue(cents: string, currency: Currency, locale: string) {
-  const amount = BigInt(cents);
-  const number = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const digits = new Intl.NumberFormat(locale, { useGrouping: false, minimumIntegerDigits: 2 });
-  return number.formatToParts(amount / 100n)
-    .map((part) => part.type === "fraction" ? digits.format(amount % 100n) : part.value).join("");
+  return formatMoney(BigInt(cents), currency, locale);
 }

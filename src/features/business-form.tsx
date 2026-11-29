@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, Save } from "lucide-react";
 import { businessDefaults, businessDetailDefaults, businessInfoDefaults, currencies, type BusinessDetails, type BusinessInfo, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import { regionalPricing } from "../domain/currency";
 import { defaultBrandTheme, type BrandTheme } from "../domain/branding";
 import { countryForTimeZone, timeZoneCountries, timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import type { Quote } from "../domain/quote";
@@ -17,15 +18,9 @@ type Props = {
   onSaved: (profile: BusinessProfile) => void | Promise<void>;
 };
 
-const currenciesByCountry: Partial<Record<string, BusinessValues["currency"]>> = {
-  US: "USD", GB: "GBP", AU: "AUD", AD: "EUR", AT: "EUR", BE: "EUR", BG: "EUR", CY: "EUR", DE: "EUR", EE: "EUR",
-  ES: "EUR", FI: "EUR", FR: "EUR", GR: "EUR", HR: "EUR", IE: "EUR", IT: "EUR", LT: "EUR", LU: "EUR", LV: "EUR",
-  MC: "EUR", ME: "EUR", MT: "EUR", NL: "EUR", PT: "EUR", SI: "EUR", SK: "EUR", SM: "EUR", VA: "EUR",
-};
-
 function regionDefaults(country: string, locale: string) {
   const language = new Intl.Locale(locale).language;
-  return { locale: new Intl.Locale(language, { region: country }).toString(), currency: currenciesByCountry[country] };
+  return { locale: new Intl.Locale(language, { region: country }).toString(), currency: regionalPricing[country]?.currency };
 }
 
 async function saveProfile(url: string, init: RequestInit) {
@@ -125,11 +120,8 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   function changeCountry(nextCountry: string) {
     choseTimeZone.current = true;
     const nextTimeZones = timeZonesForCountry(nextCountry);
-    const suggestion = nextCountry ? regionDefaults(nextCountry, navigator.language || businessDefaults.locale) : null;
     setValues((current) => ({ ...current, countryCode: nextCountry,
-      timeZone: !nextCountry ? "UTC" : nextTimeZones.includes(current.timeZone) ? current.timeZone : nextTimeZones.length === 1 ? nextTimeZones[0] : "",
-      currency: !workspace.current && !choseCurrency.current ? suggestion?.currency ?? businessDefaults.currency : current.currency,
-      locale: !workspace.current && !choseLocale.current ? suggestion?.locale ?? current.locale : current.locale }));
+      timeZone: !nextCountry ? "UTC" : nextTimeZones.includes(current.timeZone) ? current.timeZone : nextTimeZones.length === 1 ? nextTimeZones[0] : "" }));
   }
 
   const preview = { ...initialQuote, business: values.name, color: values.color, logo, cover,
@@ -166,7 +158,19 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
           change("currency", event.target.value as BusinessValues["currency"]);
         }}>
           {currencies.map((code) => <option key={code}>{code}</option>)}
-        </select></div>
+        </select>
+          {values.countryCode && <small>
+            {regionalPricing[values.countryCode]
+              ? `Suggested currency ${regionalPricing[values.countryCode]?.currency} · Tax terminology ${regionalPricing[values.countryCode]?.tax}.`
+              : "Use the currency and tax name appropriate for your business."}
+            <button className="text-link" type="button" onClick={() => {
+              const defaults = regionDefaults(values.countryCode, values.locale || navigator.language);
+              choseCurrency.current = true;
+              choseLocale.current = true;
+              setValues((current) => ({ ...current, locale: defaults.locale, currency: defaults.currency ?? current.currency }));
+            }}>Use regional defaults</button>
+          </small>}
+        </div>
         <div className="input-field">
           <label htmlFor={countryId}>Country or territory</label>
           <select id={countryId} value={values.countryCode} required={!profile} onChange={(event) => changeCountry(event.target.value)}>

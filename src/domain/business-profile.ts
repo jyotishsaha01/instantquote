@@ -2,7 +2,8 @@ import type { Currency, Quote } from "./quote.ts";
 import { timeZonesForCountry } from "./country-time-zones.ts";
 import { resolveBrandTheme, type BrandOverrides, type BrandTheme } from "./branding.ts";
 
-export const currencies = ["USD", "GBP", "EUR", "AUD"] as const;
+import { currencies } from "./currency.ts";
+export { currencies } from "./currency.ts";
 export type BusinessValues = {
   name: string; contactEmail: string; locale: string; timeZone: string; currency: Currency; color: string;
 };

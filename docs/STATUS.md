@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 2 foundation is the only active development priority. Use the [Phase 2 Implementation Addendum, revision 1.1](../resources/product/InstantQuote_Phase_2_Implementation_Addendum.md). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.1 is the only active development priority. Use [Section 2 of the Phase 3 Implementation Addendum](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#2-stage-31--shared-universal-pricing-engine). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -24,23 +24,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.9 Persistent Database Storage and Data Management.** The [persistence checkpoint at `ef6e4f1`](https://github.com/jyotishsaha01/instantquote/blob/ef6e4f1609292ab2d265e1c781aaf3259f879042/docs/STATUS.md) records the verified autosave, export and deletion behavior.
 
-**Current · 2.10 Testing and Technical Sign-off.** All local closure gates passed. Awaiting founder review and final technical sign-off under the addendum.
+**Phase 2 closure checkpoint · 2.10.** Founder authorized Phase 3.1 after the [local closure evidence at `6ba6ea5`](https://github.com/jyotishsaha01/instantquote/blob/6ba6ea5ed63516b3ebc4c0e3f13a9c3df786f5fa/docs/STATUS.md).
 
-**Next · Founder review.** Later-phase development remains paused at the preserved Phase 5.10 checkpoint.
+**Current · 3.1 Shared Universal Pricing Engine.** Implementation and focused local verification are complete. Awaiting founder review.
 
-## Stage 2.10 closure
+**Next · 3.2 Versioned Pricing Capability Library.** Begin only after explicit approval.
 
-| Gate | Verified result |
+## Stage 3.1 progress
+
+| Requirements | Result |
 | --- | --- |
-| T01 | Registration, verification, login, logout, reset, expiry and revocation passed. Auth and quotation email were verified with local Mailpit. |
-| T02–T04 | Distinct fictional owners, a multi-workspace owner, Manager and Member accounts, and unauthenticated visitors covered workspace switching, concurrent ownership protection, invitations and access revocation. API, database, export, storage and public boundaries passed. |
-| T05–T07 | Branding inheritance, invalid uploads, historical assets, real dashboard data, resumable onboarding, draft conflicts, retries and duplicate submissions passed. Fixed inbox retry so a failed refresh reloads the first page and a failed pagination request reuses its cursor. |
-| T08 | Hosted and embedded forms, immutable formal quotes, PDFs, local email, opt-in acceptance and configurable contact options passed. Verified that the customer page has no decline or revision-request action. Fixed duplicate owner quotation controls after PDF downloads, while retaining internal outcomes and revision history. |
-| T09 | Build, type checks, migration history and credential checks passed. If rollback is necessary, revert the two UI fixes in a new commit and rebuild the prior verified application. Leave migrations and local data in place. |
+| F31-01–08, F31-11, F31-14–15, F31-20 · PC01–19 | Shared pricing uses the original calculation for legacy publications and a versioned selling configuration for new rules. Verified quantities, packages, conditions, whole-volume tiers, seasonal dates, discounts, deposits and exact, range and manual outcomes. The preview and submission use the same calculation. |
+| F31-09–10, F31-27–31 · PC20 | Ten currencies, owner-controlled regional suggestions, named included, added and fixed taxes, taxable charge scopes and optional tips. Multiple percentage taxes share the taxable net base. The deposit uses the tax-inclusive total before tips. Range allowance is added before tax. |
+| F31-12–18 | Validated published inputs are recalculated server-side. Scoped replay, stale-version, currency-precision and immutable issued-history checks passed. Range and manual enquiries cannot issue automatically or reuse an estimate as a firm price. |
+| F31-22–26 | Existing template pricing, eligible recommendations, searchable controls and owner-selected outcomes. Full capability and premium entitlement work remains in 3.2. Richer builder, conditions and template catalogue remain in their approved stages. |
 
 ## Latest checks and blockers
 
-- `npm test` passed 38 tests. `npm run test:integration` passed 83 tests against the existing isolated Supabase and Mailpit stack. Neither run skipped tests.
-- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. All 27 migrations match the local database. Supabase security advisors reported no warnings. Checked 72 static browser assets for privileged local credentials and verified private environment files are untracked.
-- Ten desktop and mobile Chrome scenarios passed from 320 to 1180 px. Regression probes forced inbox errors on both refresh and pagination and checked that downloading a PDF leaves one of each quotation control.
-- No local technical blockers. Production SMTP, founder MFA, approved retention and erasure procedures, backup and restore verification, billing entitlements and external release checks remain release gates.
+- F31-19/F31-21 · 23 focused unit tests passed, including the cleaning and wedding golden fixtures. Slowest of 200 bounded local calculations was 0.27 ms. Run `node --test tests/universal-pricing.test.ts tests/pricing.test.ts tests/business-profile.test.ts tests/manual-quotation.test.ts tests/quotation-revision.test.ts tests/quotation-email-template.test.ts tests/conversion-report.test.ts`.
+- 48 focused integration tests passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|published quote enquiries|business workspace management)$' tests/foundation.integration.mjs`.
+- Chrome at 1180 px and 360 px verified regional suggestions, progressive owner configuration, autosave, publication and matching preview and server totals. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migrations `20261129070438` and `20261129072126` applied locally without a reset.
+- No local implementation blockers. Exact free and premium capability allocations and existing production release gates remain open.

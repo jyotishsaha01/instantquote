@@ -3030,3 +3030,175 @@ test("account management and secure auth changes", async (t) => {
     assert.equal(notice(await b.auth("reset-password", { password: newPassword, confirm: newPassword })), "invalid-link");
   });
 });
+
+test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const synthetic = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of synthetic) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function owner(tag, currency) {
+    const email = `pricing-${tag}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    synthetic.push(account.data.user.id);
+    const tab = browser();
+    await tab.auth("login", { email, password });
+    const created = await tab.save("/api/workspaces", "POST", { ...businessA, name: "Fictional Pricing " + tag, contactEmail: "", currency });
+    assert.equal(created.status, 200);
+    const { id } = await created.json();
+    workspaces.push(id);
+    return { tab, id, client: (await userClient(email, password)).client };
+  }
+  const a = await owner("primary", "USD");
+  const b = await owner("secondary", "JPY");
+  const base = "/api/workspaces/" + a.id;
+  const forms = base + "/forms";
+  const created = await a.tab.save(forms, "POST", { action: "create", template: "cleaning" });
+  assert.equal(created.status, 201);
+  const { id: form } = await created.json();
+  const draftPath = base + "/draft?form=" + form;
+  const { slug } = (await (await a.tab.request(forms)).json())[0];
+  const path = "/api/public-quotes/" + slug + "/enquiries";
+  const publicTab = browser();
+  const publish = (lastVersion, revision) => a.tab.save(forms, "POST", {
+    action: "publish", form, lastVersion, publishedVersion: lastVersion || null, revision, pricingChecked: true,
+  });
+  const payload = (version, answers) => ({
+    version, answers, submissionKey: randomUUID(), name: "Fictional Phase 3.1 Customer",
+    email: "pricing-customer@example.com", consent: true,
+  });
+  const issuePath = (reference) => base + "/enquiries/" + reference + "/quotation";
+  const terms = { validUntil: "2099-01-01", terms: "Fictional test terms" };
+  const model = {
+    version: 2, outcome: "exact", rangeAllowance: 0, deposit: 2500,
+    rules: [{ id: "travel-fee", name: "Travel charge", direction: "charge", mode: "units", value: 2000, taxable: false, quantityField: "distance" }],
+    taxes: [{ id: "vat", name: "Included tax", mode: "inclusive", value: 2000 },
+      { id: "sales", name: "Sales tax", mode: "exclusive", value: 500 }, { id: "levy", name: "Local levy", mode: "fixed", value: 1000 }],
+    tip: { fixed: [5000], percentages: [1000], customMaximum: 20000 },
+  };
+  const config = {
+    schemaVersion: 1, industry: "cleaning", title: "Fictional configured estimate", currencyOverride: "KWD",
+    pricing: { base: 120000, minimum: 0, surcharge: 0, discount: 0 }, pricingModel: model,
+    fields: [
+      { id: "distance", label: "Distance", kind: "quantity", required: true, rate: 0, options: [], measure: { unit: "miles", step: 500 } },
+      { id: "available", label: "Add a service", kind: "checkbox", required: false, rate: 0, options: [] },
+      { id: "hidden", label: "Extra service", kind: "checkbox", required: true, rate: 100000,
+        options: [], when: { field: "available", equals: true } },
+    ],
+    automaticIssuance: { terms: "Fictional automatic terms", validityDays: 30, acceptanceEnabled: false, maxTotalCents: null },
+  };
+
+  let legacyIssued;
+  let legacyEnquiry;
+  let currentRequest;
+  let configuredReceipt;
+  await t.test("F31-12–18 legacy equivalence, recalculation, idempotency and tenant isolation", async () => {
+    assert.equal((await publish(0, 1)).status, 200);
+    const old = await publicTab.save(path, "POST", payload(1, { rooms: "2", service: "deep", oven: true }));
+    assert.equal(old.status, 201);
+    const legacyReceipt = (await old.json()).receipt;
+    assert.equal(legacyReceipt.totalCents, 17500);
+    assert.equal(legacyReceipt.estimate, undefined);
+    legacyEnquiry = legacyReceipt.reference;
+    const issued = await a.tab.save(issuePath(legacyEnquiry), "POST", terms);
+    assert.equal(issued.status, 201);
+    legacyIssued = (await issued.json()).quotation;
+    assert.equal((await b.tab.save(draftPath, "PUT", { revision: 1, configuration: config })).status, 404);
+    assert.equal((await a.tab.save(draftPath, "PUT", { revision: 1, configuration: {
+      ...config, pricingModel: { ...model, privateMargin: 3000 },
+    } })).status, 400);
+    assert.equal((await a.tab.save(draftPath, "PUT", { revision: 1, configuration: config })).status, 200);
+    const unpublished = await (await publicTab.request("/quote/" + slug)).text();
+    assert.doesNotMatch(unpublished, /Fictional configured estimate/);
+    assert.equal((await publish(1, 2)).status, 200);
+    const page = await publicTab.request("/quote/" + slug);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Fictional configured estimate/);
+
+    const answers = { distance: "12", available: false, hidden: true, __tip: "percent:1000" };
+    currentRequest = payload(2, answers);
+    assert.equal((await publicTab.save(path, "POST", { ...currentRequest, totalCents: 1 })).status, 400);
+    assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, distance: "1.1" }))).status, 422);
+    assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, __tip: "custom:20001" }))).status, 422);
+    assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, madeUp: "free" }))).status, 422);
+
+    const submit = await publicTab.save(path, "POST", currentRequest);
+    assert.equal(submit.status, 201);
+    configuredReceipt = (await submit.json()).receipt;
+    assert.equal(configuredReceipt.totalCents, 162400);
+    assert.equal(configuredReceipt.currency, "KWD");
+    assert.deepEqual(configuredReceipt.estimate, { outcome: "exact", depositCents: 37500, tipCents: 12400 });
+    assert.match(configuredReceipt.formalQuotationUrl, /^\/quotation#/);
+    assert.deepEqual((await (await publicTab.save(path, "POST", currentRequest)).json()).receipt, configuredReceipt);
+    const row = await a.client.from("workspace_quote_enquiries").select("answers,line_items,estimate_details,pricing_engine_version")
+      .eq("workspace_id", a.id).eq("id", configuredReceipt.reference).single();
+    assert.equal(row.error, null);
+    assert.equal(row.data.pricing_engine_version, 2);
+    assert.equal(row.data.answers.some(({ fieldId }) => fieldId === "hidden"), false);
+    assert.equal(row.data.line_items.reduce((sum, { cents }) => sum + cents, 0), 162400);
+    assert.deepEqual((await b.client.from("workspace_quote_enquiries").select("estimate_details")
+      .eq("workspace_id", a.id)).data, []);
+    assert.equal((await b.tab.request(issuePath(configuredReceipt.reference))).status, 404);
+    assert.equal((await a.tab.request(base + "/enquiries")).status, 200);
+    const issuedQuote = (await (await a.tab.request(issuePath(configuredReceipt.reference))).json()).quotation;
+    assert.deepEqual(issuedQuote.estimateDetails, configuredReceipt.estimate);
+    assert.equal(issuedQuote.pricingEngineVersion, 2);
+    assert.equal((await a.tab.request(issuePath(configuredReceipt.reference) + "/pdf")).status, 200);
+  });
+
+  await t.test("F31-09 precision guard rejects a legacy issuance limit even at the publication transaction", async () => {
+    const bForms = "/api/workspaces/" + b.id + "/forms";
+    const response = await b.tab.save(bForms, "POST", { action: "create", template: "detailing" });
+    assert.equal(response.status, 201);
+    const { id } = await response.json();
+    const uri = "/api/workspaces/" + b.id + "/draft?form=" + id;
+    const { configuration: original } = await (await b.tab.request(uri)).json();
+    const automaticIssuance = { terms: "Fictional terms", validityDays: 30, acceptanceEnabled: false, maxTotalCents: 20000 };
+    assert.equal((await b.tab.save(uri, "PUT", { revision: 1, configuration: { ...original, automaticIssuance } })).status, 200);
+    const publish = { action: "publish", form: id, lastVersion: 0, publishedVersion: null, revision: 2, pricingChecked: true };
+    assert.equal((await b.tab.save(bForms, "POST", publish)).status, 422);
+    const direct = await service.rpc("change_quote_publication", {
+      p_workspace_id: b.id, p_actor_id: synthetic[1], p_form_id: id, p_action: "publish", p_last_version: 0,
+      p_published_version: null, p_revision: 2, p_restore_version: null,
+    });
+    assert.equal(direct.error?.code, "23514");
+    assert.equal((await (await b.tab.request(bForms)).json())[0].publishedVersion, null);
+  });
+
+  await t.test("F31-08/F31-13 outcomes and stale versions protect issued history", async () => {
+    const next = { ...config, pricingModel: { ...model, outcome: "range", rangeAllowance: 50000, deposit: 0, tip: null } };
+    assert.equal((await a.tab.save(draftPath, "PUT", { revision: 2, configuration: next })).status, 200);
+    assert.equal((await publish(2, 3)).status, 422);
+    delete next.automaticIssuance;
+    assert.equal((await a.tab.save(draftPath, "PUT", { revision: 3, configuration: next })).status, 200);
+    assert.equal((await publish(2, 4)).status, 200);
+    const stale = await publicTab.save(path, "POST", payload(2, { distance: "12" }));
+    assert.equal(stale.status, 409);
+    assert.equal((await stale.json()).publication.quote.pricingModel.outcome, "range");
+    assert.deepEqual((await (await publicTab.save(path, "POST", currentRequest)).json()).receipt, configuredReceipt);
+
+    const range = await publicTab.save(path, "POST", payload(3, { distance: "12" }));
+    assert.equal(range.status, 201);
+    const estimate = (await range.json()).receipt;
+    assert.equal(estimate.formalQuotationUrl, undefined);
+    assert.equal(estimate.estimate.outcome, "range");
+    assert.ok(estimate.estimate.upperCents > estimate.totalCents);
+    assert.equal((await a.tab.save(issuePath(estimate.reference), "POST", terms)).status, 422);
+
+    next.pricingModel = { ...next.pricingModel, outcome: "manual", rangeAllowance: 0 };
+    assert.equal((await a.tab.save(draftPath, "PUT", { revision: 4, configuration: next })).status, 200);
+    assert.equal((await publish(3, 5)).status, 200);
+    const manual = await publicTab.save(path, "POST", payload(4, { distance: "12" }));
+    assert.equal(manual.status, 201);
+    const manualReceipt = (await manual.json()).receipt;
+    assert.deepEqual(manualReceipt.estimate, { outcome: "manual" });
+    assert.equal(manualReceipt.totalCents, null);
+    assert.equal((await a.tab.save(issuePath(manualReceipt.reference), "POST", terms)).status, 422);
+    const historical = (await (await a.tab.request(issuePath(legacyEnquiry))).json()).quotation;
+    assert.deepEqual(historical, legacyIssued);
+  });
+});
