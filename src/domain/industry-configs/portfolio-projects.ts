@@ -335,4 +335,86 @@ export const projectPortfolioDesigns = {
       },
     },
   },
+  "TPL-GRAPH-001": {
+    design: { revision: 2, artwork: "logo-design-worktable", accent: "#2b49a3" },
+    business: "Plotline Design Office",
+    title: "Brief a new logo",
+    summary: "Build a logo design estimate from deliverables, extra concept routes, revisions and delivery timing.",
+    description: "Choose the file set you need and decide how many concepts and revision rounds to explore with the designer.",
+    fields: {
+      deliverables: { presentation: "cards" },
+      concepts: { width: "half", presentation: "stepper", description: "Add concept routes beyond those included in your package." },
+      revisions: { width: "half", presentation: "stepper" },
+      "rush-details": { description: "Share the deadline and what the files will be used for first." },
+    },
+    journey: {
+      presentation: "design-brief",
+      estimateAction: "Build my logo brief",
+      estimateHeading: "Estimated design fee",
+      estimateNote: "The designer confirms the files, creative scope and handover date before the project begins.",
+      sections: {
+        deliverables: { title: "What you need delivered", detail: "Choose standalone logo files or extend the scope to a broader identity set." },
+        concepts: { title: "Room to explore", detail: "Add concept routes or revision rounds if you expect additional stakeholder input." },
+        rush: { title: "Delivery window", detail: "Select express delivery if you are working towards a fixed date." },
+      },
+      optionDescriptions: {
+        deliverables: { standard: "Core logo artwork files.", identity: "Logo artwork and a coordinated identity set." },
+      },
+    },
+  },
+  "TPL-GRAPH-002": {
+    design: { revision: 2, artwork: "brand-identity-system", accent: "#435a47" },
+    business: "Index & Form Studio",
+    title: "Scope a brand identity",
+    summary: "Plan identity deliverables, usage guidelines, creative rounds and optional production-ready stationery.",
+    description: "Build an identity brief around the assets your team will use, from the core marks to usage guidelines and print-ready stationery.",
+    fields: {
+      deliverables: { presentation: "cards", description: "Choose the core deliverables for your identity." },
+      concepts: { width: "half", presentation: "stepper" },
+      revisions: { width: "half", presentation: "stepper" },
+      "rush-details": { description: "Share any launch, review or production deadline the team should plan around." },
+      "template-scope": { presentation: "cards" },
+      "template-extra-details": { description: "List the stationery formats and any existing printer specifications." },
+    },
+    journey: {
+      presentation: "design-brief",
+      estimateAction: "Scope my identity project",
+      estimateHeading: "Estimated identity fee",
+      estimateNote: "The studio confirms the deliverables and production specifications after reviewing the brief.",
+      sections: {
+        deliverables: { title: "Core creative deliverables", detail: "Select the asset set for the project, then allow for any extra creative reviews." },
+        "template-services": { title: "Guidelines and production assets", detail: "Decide if the identity needs usage guidance or stationery files for print." },
+      },
+      optionDescriptions: {
+        "template-scope": { standard: "Build the core visual identity.", extended: "Include usage guidelines so others can apply the identity consistently." },
+      },
+    },
+  },
+  "TPL-MKT-001": {
+    design: { revision: 2, artwork: "campaign-operations", accent: "#215f5e" },
+    business: "Northsignal Campaign Studio",
+    title: "Plan a campaign launch",
+    summary: "Scope search or social launch support by service term, reporting, creative production and conversion tracking.",
+    description: "Select your launch channels and service term. Add creative support or measurement setup where your team needs it.",
+    fields: {
+      channel: { presentation: "cards" },
+      months: { presentation: "stepper", description: "Enter the number of months of campaign service you need." },
+      package: { presentation: "cards" },
+      "tracking-details": { description: "List the analytics tools and conversion actions you want to measure." },
+    },
+    journey: {
+      presentation: "campaign",
+      estimateAction: "Build my launch estimate",
+      estimateHeading: "Campaign service range",
+      estimateNote: "Use the range to budget for the listed services. Confirm media spend and platform costs separately with the agency.",
+      sections: {
+        channel: { title: "Channels and service term", detail: "Choose search, social or both, then set how long you need support." },
+        package: { title: "Creative, reporting and tracking", detail: "Build the support package your team needs to launch and measure the campaign." },
+      },
+      optionDescriptions: {
+        channel: { search: "Reach people actively searching for your offer.", social: "Launch across selected social placements.", multiple: "Plan a coordinated search and social launch." },
+        package: { setup: "Campaign setup with reporting.", creative: "Add creative production to setup and reporting." },
+      },
+    },
+  },
 } satisfies Record<string, PortfolioDesign>;

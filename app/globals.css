@@ -1393,3 +1393,78 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="wedding-reception-catering"] img { object-position: 51% 58%; }
 .template-photo[data-artwork="event-day-coordination"] img { object-position: 53% 53%; }
 .template-photo[data-artwork="full-event-staging"] img { object-position: 52% 46%; }
+
+.customer-card[data-quote-presentation="design-brief"] .customer-portfolio-header {
+  padding: clamp(10px, 2.7cqi, 31px);
+  gap: clamp(10px, 1.7cqi, 18px);
+}
+.customer-card[data-quote-presentation="design-brief"] .customer-portfolio-intro {
+  padding: clamp(12px, 3cqi, 44px);
+  border: 1px solid var(--portfolio-rule);
+}
+.customer-card[data-quote-presentation="design-brief"] .quote-project-section {
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--portfolio-rule);
+}
+.customer-card[data-quote-presentation="design-brief"] .estimate { border-radius: 0; }
+.customer-card[data-quote-presentation="campaign"] .customer-portfolio-header {
+  border-block-end: 3px solid var(--brand-color);
+}
+.customer-card[data-quote-presentation="campaign"] .quote-project-section {
+  border: 0;
+  background: color-mix(in srgb, var(--portfolio-estimate-surface, var(--portfolio-surface)) 55%, var(--portfolio-card));
+}
+.customer-card[data-quote-presentation="campaign"] .quote-project-section > header h2 { letter-spacing: -.035em; }
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="design-brief"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .customer-card[data-template-artwork="logo-design-worktable"] .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro {
+    grid-column: 2; grid-row: 1;
+  }
+  .customer-card[data-template-artwork="logo-design-worktable"] .customer-portfolio-header[data-cover="true"] :is(.template-artwork, .brand-cover) {
+    grid-column: 1; grid-row: 1;
+  }
+  .customer-card[data-quote-presentation="campaign"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  }
+  .customer-card[data-quote-presentation="campaign"] .customer-form {
+    grid-template-columns: minmax(180px, .87fr) minmax(0, 2fr);
+  }
+  .customer-card[data-quote-presentation="campaign"] .customer-form > :not(.estimate) { grid-column: 2; }
+  .customer-card[data-quote-presentation="campaign"] .customer-form > .estimate { grid-column: 1; }
+}
+.customer-card[data-quote-presentation][data-template-artwork="logo-design-worktable"][data-branded="false"] {
+  --portfolio-heading-weight: 780;
+  --portfolio-text: #25335a;
+  --portfolio-surface: #e6ebff;
+  --portfolio-card: #fffcf5;
+  --portfolio-rule: #c6d1ec;
+  --portfolio-estimate-surface: #f9ebdf;
+}
+.customer-card[data-quote-presentation][data-template-artwork="brand-identity-system"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #293c30;
+  --portfolio-surface: #38483d;
+  --portfolio-hero-ink: #f9eee0;
+  --portfolio-card: #faf9f4;
+  --portfolio-rule: #cbd5c3;
+  --portfolio-estimate-surface: #e9edde;
+  --portfolio-action-background: #d9e7c7;
+  --portfolio-action-ink: #273b30;
+}
+.customer-card[data-quote-presentation][data-template-artwork="campaign-operations"][data-branded="false"] {
+  --portfolio-heading-weight: 740;
+  --portfolio-text: #243c40;
+  --portfolio-surface: #23393e;
+  --portfolio-hero-ink: #eef7ee;
+  --portfolio-card: #f9fcfb;
+  --portfolio-rule: #c9dcd5;
+  --portfolio-estimate-surface: #e3efdf;
+  --portfolio-action-background: #dbeaac;
+  --portfolio-action-ink: #253b33;
+}
+.template-photo[data-artwork="logo-design-worktable"] img { object-position: 54% 56%; }
+.template-photo[data-artwork="brand-identity-system"] img { object-position: 53% 55%; }
+.template-photo[data-artwork="campaign-operations"] img { object-position: 51% 58%; }
