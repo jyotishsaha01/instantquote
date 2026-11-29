@@ -3947,3 +3947,71 @@ test("Phase 3.5 conditions, plans and immutable outcomes", async (t) => {
     assert.deepEqual((await (await agency.tab.request(exactPath)).json()).quotation, issued);
   });
 });
+
+test("Phase 3.6 Home Cleaning template", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const accounts = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of accounts) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function owner(tag) {
+    const email = `home-cleaning-${tag}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    accounts.push(account.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const workspace = randomUUID();
+    const created = await tab.save("/api/workspaces", "POST", {
+      ...businessB, requestId: workspace, countryCode: "US", industry: "Home cleaning", contactEmail: "",
+      name: "Fictional Cleaning " + tag,
+    });
+    assert.equal(created.status, 201);
+    workspaces.push(workspace);
+    return { tab, path: "/api/workspaces/" + workspace };
+  }
+
+  const { tab, path } = await owner("studio");
+  const outsider = await owner("other-studio");
+  const create = (template) => tab.save(path + "/forms", "POST", { action: "create", template });
+  const template = "TPL-CLN-001";
+  assert.equal((await create("TPL-CLN-002")).status, 400);
+  const created = await create(template);
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+  const draftPath = path + "/draft?form=" + id;
+  const saved = await (await tab.request(draftPath)).json();
+  assert.equal(saved.configuration.industry, template);
+  assert.equal(saved.configuration.pricingModel.outcome, "exact");
+  assert.equal(saved.configuration.pricingModel.rules[0].value, 1500);
+  assert.equal((await outsider.tab.request(draftPath)).status, 404);
+  assert.equal((await tab.save(path + "/forms", "POST", { action: "duplicate", form: id })).status, 201);
+  const legacy = await create("cleaning");
+  assert.equal(legacy.status, 201);
+  assert.equal((await (await tab.request(path + "/draft?form=" + (await legacy.json()).id)).json()).configuration.fields[0].id, "rooms");
+
+  const publish = { action: "publish", form: id, lastVersion: 0, publishedVersion: null, revision: saved.revision };
+  assert.equal((await tab.save(path + "/forms", "POST", publish)).status, 400);
+  assert.equal((await tab.save(path + "/forms", "POST", { ...publish, pricingChecked: true })).status, 200);
+  const { slug } = (await (await tab.request(path + "/forms")).json()).find((entry) => entry.id === id);
+  const guest = browser();
+  const answers = { bedrooms: "3", bathrooms: "2", cleaning_type: "deep", frequency: "weekly", window_cleaning: true };
+  const send = (answers) => guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+    version: 1, submissionKey: randomUUID(), name: "Fictional Cleaning Customer", email: "home-cleaning-customer@example.com",
+    answers, consent: true,
+  });
+  assert.equal((await send({ ...answers, oven_details: "Fictional hidden note" })).status, 422);
+  assert.equal((await send({ ...answers, frequency: "forged" })).status, 422);
+  const accepted = await send(answers);
+  assert.equal(accepted.status, 201);
+  assert.equal((await accepted.json()).receipt.totalCents, 21250);
+
+  const draft = { ...saved.configuration, pricing: { ...saved.configuration.pricing, base: 6500 } };
+  assert.equal((await tab.save(draftPath, "PUT", { revision: saved.revision, configuration: draft })).status, 200);
+  const unchanged = await send({ ...answers, frequency: "one_time" });
+  assert.equal(unchanged.status, 201);
+  assert.equal((await unchanged.json()).receipt.totalCents, 25000);
+});

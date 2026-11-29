@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { defaultQuotationValidity } from "../domain/business-profile";
+import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
 import { fallingTierTotal, pricingModel, quantityLimit, standardPricing, type PriceCondition,
   type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
 import { activeOptions, sellingField } from "../domain/field-library";
@@ -101,7 +102,8 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const [error, setError] = useState("");
   const model = quote.pricingModel ?? standardPricing();
   const digits = currencyDigits[quote.currency];
-  const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[quote.industry] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
+  const templateKey = quote.industry === homeCleaningTemplate.id ? "cleaning" : quote.industry;
+  const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[templateKey] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
   const quantities = quote.fields.filter((field) => field.kind === "quantity" && sellingField(field));
 
   function update(next: PricingModel, fields = quote.fields) {
@@ -195,7 +197,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const available = (id: Capability) => id === "unit-charge"
     ? pricingAccess.allowed.includes("PC02") && pricingAccess.allowed.includes("PC07")
     : (id !== "PC28" || pricingAccess.premium) && pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
-  const recommended = [...new Set([...recommendedCapabilities(industry ?? "", quote.industry),
+  const recommended = [...new Set([...recommendedCapabilities(industry ?? "", templateKey),
     ...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
     .filter((id) => available(id) && !inUse(id)).slice(0, 2);
   const taxChange = (tax: PriceTax) => update({ ...model, taxes: model.taxes.map((item) => item.id === tax.id ? tax : item) });

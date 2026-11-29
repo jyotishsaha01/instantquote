@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.5 is the only active development priority. Use [Section 6 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#6-stage-35--conditional-logic-and-dependencies). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.6 Home Cleaning is the active checkpoint. Use [Section 7 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#7-stage-36--industry-specific-pricing-defaults) and the Home Cleaning row in Appendix A. Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -34,22 +34,19 @@ Phase 3.5 is the only active development priority. Use [Section 6 of the Phase 3
 
 **Completed · 3.4 Dynamic No-Code Quotation Builder.** The [Phase 3.4 checkpoint at `6cd961b`](https://github.com/jyotishsaha01/instantquote/blob/6cd961b2cfb2600bf26cb5513be294a2b7827fae/docs/STATUS.md) retains the builder, anonymous sample and registration handoff evidence.
 
-**Current · 3.5 Conditional Logic and Dependencies.** Implemented and verified locally. Awaiting founder review.
+**Completed · 3.5 Conditional Logic and Dependencies.** The [Phase 3.5 checkpoint at `d761d32`](https://github.com/jyotishsaha01/instantquote/blob/d761d326aac2124f27f1e9deeec4e7709fedd4ef/docs/STATUS.md) retains the condition, entitlement, and security evidence.
 
-**Next · 3.6 Industry-Specific Pricing Defaults.** Await explicit approval.
+**Current · 3.6 Industry-Specific Pricing Defaults.** Home Cleaning `TPL-CLN-001` is implemented and verified locally. Awaiting founder review before proceeding with the remaining industries.
 
-## Stage 3.5 progress
+**Next · Remaining Phase 3.6 reference industry defaults.** The full catalogue and later stages remain pending.
 
-| Requirements | Local result |
-| --- | --- |
-| F35-01–02, F35-04–16, F35-21–30, F35-34–38 | The browser and server share versioned conditions for fields, sections, choices, scoped prices, outcomes and messages. The evaluator excludes hidden answers, rejects invalid dependencies and conflicts, and applies each matched price rule once. Templates and the anonymous sample load predefined rules automatically. |
-| F35-03, F35-17–20, F35-31, F35-39–48 | Free, Starter and Growth use simple settings. Authorized Agency owners and managers and trusted founders with MFA can author compound rules and copy saved rules between their workspace’s forms. Direct requests enforce role, workspace and policy. Downgrades preserve saved rules and prevent authoring changes. |
-| F35-32–33 | Published configurations and issued quotations remain immutable. Enquiries recalculate against the active version. Conditional ranges and manual reviews persist without issuing a firm quotation. |
+## Stage 3.6 progress
+
+- F36-04–10, F36-15–17, F36-22–26 · Versioned Home Cleaning defaults use the shared pricing and form schema in the sample and workspace builder. The template includes bedroom and bathroom counts, cleaning type and frequency, oven and window add-ons, conditional oven details and a weekly-only discount. The recommended outcome is an exact estimate. The local publishing check requires pricing review and keeps prior snapshots unchanged.
 
 ## Latest checks and blockers
 
-- 35 focused unit tests passed with `node --test tests/quote-conditions.test.ts tests/dynamic-builder.test.ts tests/quote-fields.test.ts tests/pricing-library.test.ts tests/universal-pricing.test.ts tests/pricing.test.ts`. The slowest of 60 local bounded condition evaluations was 1.17 ms.
-- 34 local integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.5 conditions, plans and immutable outcomes|Phase 3.4 dynamic builder, sample handoff and Agency access|Phase 3.3 no-code fields and launch markets|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|persistent workspace quote drafts)$' tests/foundation.integration.mjs`. Coverage includes synthetic plans and founder MFA, cross-tenant and Member rejection, downgrade protection, exact/range/manual results and quotation history.
-- Chrome verified the 320 px anonymous sample and hosted form, including conditional price and address clearing. At 1320 px, ordinary template settings and Agency AND/OR rules saved and published. The local sample generated in under one second.
-- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migration `20261129110404` is applied to the local stack, and `supabase db advisors --type security --fail-on warn` found no issues.
-- No local blocker for founder review. Representative first-time usability validation, exact commercial allocations and Europe country activation remain open from earlier stages. Full regression remains scheduled for 3.16.
+- 16 focused unit tests passed with `node --test tests/home-cleaning.test.ts tests/quote-conditions.test.ts tests/dynamic-builder.test.ts`. The three independent Home Cleaning totals are $100.00, $240.00 and $212.50.
+- Nine local integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.4 dynamic builder, sample handoff and Agency access)$' tests/foundation.integration.mjs`. Verified tenant isolation, invalid and hidden answer rejection, publishing, sample handoff regressions and unchanged live pricing after a draft edit.
+- At 320 px in Chrome the anonymous sample started at $120.00, recalculated as expected, and cleared hidden oven details. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
+- No blocker for Home Cleaning. Wider Phase 3.6 coverage and exact commercial allocations remain open. Full regression remains scheduled for 3.16.

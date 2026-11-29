@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { templates } from "../domain/templates";
+import { templateFor } from "../domain/templates";
 
 export type OwnerRoute = {
   params: Promise<{ section?: string[] }>;
@@ -14,7 +14,7 @@ export async function ownerRoute({ params, searchParams }: OwnerRoute, authentic
   return {
     active, section, publicDemo,
     notice: typeof notice === "string" ? notice : undefined,
-    industry: templates.some((template) => template.id === industry) ? industry : undefined,
+    industry: templateFor(industry) ? industry : undefined,
     setup: setup === "pricing" || setup === "enquiry" ? setup : undefined,
     tab: tab === "pricing" ? tab : undefined,
     form: typeof form === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(form) ? form : undefined,

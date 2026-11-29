@@ -1,6 +1,7 @@
 import { isPricingCapability, pricingCapabilities, type PricingCapabilityId } from "./pricing-capabilities.ts";
 import { activeField, activeOptions, sellingField } from "./field-library.ts";
 import type { DraftConfiguration } from "./quote-draft.ts";
+import { templateFor } from "./templates.ts";
 
 export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean; authorConditions: boolean };
 export const existingPricingAccess: PricingAccess = {
@@ -64,8 +65,10 @@ function usedPricing(configuration: DraftConfiguration) {
 }
 
 export function pricingRestriction(configuration: DraftConfiguration, access: PricingAccess, origin = "custom") {
-  if (access.templates.length && (!access.templates.includes(origin) ||
-    (origin !== "custom" && !access.templates.includes(configuration.industry)))) {
+  const templateKey = (value: string) => templateFor(value)?.id ?? value;
+  const approvedTemplates = new Set(access.templates.map(templateKey));
+  if (approvedTemplates.size && (!approvedTemplates.has(templateKey(origin)) ||
+    (origin !== "custom" && !approvedTemplates.has(templateKey(configuration.industry))))) {
     return "This form’s template is outside the workspace’s approved pricing policy. Your draft is saved.";
   }
   if (configuration.pricingModel?.library?.composition && !access.compositions) {

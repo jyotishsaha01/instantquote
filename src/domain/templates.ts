@@ -1,11 +1,12 @@
-import type { Field, Quote } from "./quote";
+import { homeCleaning, homeCleaningTemplate } from "./industry-configs/home-cleaning.ts";
+import { quoteCurrencyChange, type Currency, type Field, type Quote } from "./quote.ts";
 
 const quantity = (id: string, label: string, rate: number): Field =>
   ({ id, label, rate, kind: "quantity", required: true, options: [] });
 const extra = (id: string, label: string, rate: number): Field =>
   ({ id, label, rate, kind: "checkbox", required: false, options: [] });
 
-export const templates = [
+const legacyTemplates = [
   { id: "cleaning", name: "Home cleaning", example: "Evergreen Cleaning Co.", title: "Home cleaning estimate",
     description: "Price by room count, service type and optional extras.", base: 5000, minimum: 6000, fields: [
       quantity("rooms", "Bedrooms", 2500),
@@ -35,8 +36,15 @@ export const templates = [
     ] },
 ];
 
+export const templates = [homeCleaningTemplate, ...legacyTemplates.slice(1)];
+
+export function templateFor(industry?: string) {
+  return templates.find(({ id }) => id === (industry === "cleaning" ? homeCleaningTemplate.id : industry));
+}
+
 export function fromTemplate(industry: string): Quote {
-  const template = templates.find((item) => item.id === industry) ?? templates[0];
+  if (industry === homeCleaningTemplate.id) return structuredClone(homeCleaning);
+  const template = legacyTemplates.find((item) => item.id === industry) ?? legacyTemplates[0];
   return {
     industry: template.id, title: template.title, business: template.example, color: "#225642", logo: "",
     currency: "USD", fields: structuredClone(template.fields),
@@ -44,8 +52,11 @@ export function fromTemplate(industry: string): Quote {
   };
 }
 
-export function fromTemplateWithConditions(industry: string): Quote {
+export function fromTemplateWithConditions(industry: string, currency: Currency = "USD"): Quote {
   const quote = fromTemplate(industry);
+  if (quote.industry === homeCleaningTemplate.id) {
+    return currency === quote.currency ? quote : { ...quote, ...quoteCurrencyChange(quote, currency) };
+  }
   const id = quote.industry as "cleaning" | "detailing" | "washing";
   const followUps: Record<typeof id, Field> = {
     cleaning: { id: "oven-details", label: "Oven details (optional)", kind: "text", required: false, rate: 0, options: [],

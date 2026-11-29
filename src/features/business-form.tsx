@@ -8,7 +8,7 @@ import { launchCountry, launchMarkets, regionalSettings, suggestedLocale } from 
 import { defaultBrandTheme, type BrandTheme } from "../domain/branding";
 import { countryForTimeZone, timeZoneCountries, timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import type { Quote } from "../domain/quote";
-import { templates } from "../domain/templates";
+import { templateFor, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { useWorkspaceContext } from "./workspace";
@@ -40,12 +40,12 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     }
     if (sampleSetup) return {
       ...businessDefaults, ...businessDetailDefaults,
-      name: sampleSetup.name, industry: templates.find((row) => row.id === initialQuote.industry)?.name ?? "",
+      name: sampleSetup.name, industry: templateFor(initialQuote.industry)?.name ?? "",
       countryCode: initialQuote.countryCode ?? "", locale: initialQuote.locale ?? businessDefaults.locale,
       timeZone: initialQuote.timeZone ?? businessDefaults.timeZone, currency: initialQuote.currency, color: initialQuote.color,
     };
     return { ...businessDefaults, ...businessDetailDefaults,
-      industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" };
+      industry: workspaceSetup ? "" : templateFor(initialQuote.industry)?.name ?? "" };
   });
   const [logo, setLogo] = useState(profile?.logoUrl ?? "");
   const [cover, setCover] = useState(profile?.coverUrl ?? "");

@@ -4,7 +4,7 @@ import { builderPricingAccess, workspacePricingAccess } from "../../../../../src
 import { randomUUID } from "node:crypto";
 import { draftConfiguration, quoteDraft } from "../../../../../src/domain/quote-draft";
 import { publicationError } from "../../../../../src/domain/quote-publication";
-import { fromTemplate, fromTemplateWithConditions, templates } from "../../../../../src/domain/templates";
+import { fromTemplate, fromTemplateWithConditions, templateFor } from "../../../../../src/domain/templates";
 import { readQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { quoteForms, quoteHistory } from "../../../../../src/server/quote-publications";
 import { readJsonObject } from "../../../../../src/server/request-json";
@@ -55,9 +55,9 @@ export async function POST(request: Request, { params }: Context) {
     const workspace = access.row.id;
     const client = privilegedSupabase();
     if (input.action === "create") {
-      if (typeof input.template !== "string" || (input.template !== "blank" && !templates.some(({ id }) => id === input.template))) return invalid();
+      if (typeof input.template !== "string" || (input.template !== "blank" && !templateFor(input.template))) return invalid();
       const start = input.template === "blank" ? { industry: "custom", title: "Service estimate", fields: [],
-        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template);
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template, access.row.currency);
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
@@ -76,7 +76,7 @@ export async function POST(request: Request, { params }: Context) {
         .eq("workspace_id", workspace).eq("id", input.form).maybeSingle();
       if (originError) return failed(503);
       if (!origin) return failed(404);
-      const baseline = templates.some(({ id }) => id === origin.pricing_origin) ? quoteDraft(fromTemplate(origin.pricing_origin)) : null;
+      const baseline = templateFor(origin.pricing_origin) ? quoteDraft(fromTemplate(origin.pricing_origin)) : null;
       if (addsCustomConditions(configuration, baseline) && !(await builderPricingAccess(workspace, access)).authorConditions) {
         return json({ error: conditionAccessMessage }, 403);
       }
@@ -115,7 +115,7 @@ export async function POST(request: Request, { params }: Context) {
         const issue = publicationError(draft.configuration, access.row.currency, access.row.time_zone);
         if (issue) return json({ error: issue }, 422);
         if (addsCustomConditions(draft.configuration) && !(await builderPricingAccess(workspace, access)).authorConditions) {
-          const preset = templates.some(({ id }) => id === pricingOrigin) ? quoteDraft(fromTemplate(pricingOrigin)) : null;
+          const preset = templateFor(pricingOrigin) ? quoteDraft(fromTemplate(pricingOrigin)) : null;
           const { data: published, error } = lastVersion > 0 ? await access.supabase.from("workspace_quote_versions").select("configuration")
             .eq("workspace_id", workspace).eq("form_id", form).eq("version", lastVersion).maybeSingle() : { data: null, error: null };
           if (error) return failed(503);

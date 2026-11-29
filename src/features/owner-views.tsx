@@ -10,7 +10,9 @@ import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { quoteDraft } from "../domain/quote-draft";
-import { fromTemplate, templates } from "../domain/templates";
+import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
+import { quoteCurrencyChange } from "../domain/quote";
+import { fromTemplate, templateFor } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
 import { saveSetupCheck } from "./guided-setup";
@@ -25,6 +27,8 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
   const { saved } = useWorkspace();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
+  const useIndependentForm = (selected === homeCleaningTemplate.id || saved?.configuration?.industry === homeCleaningTemplate.id)
+    && (!formId || saved?.configuration?.industry !== selected);
   const step = quote ? 2 : 1;
 
   return <>
@@ -40,7 +44,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
           next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
           onSaved={async (business) => {
-            if (!formId && !saved?.revision) {
+            if (useIndependentForm || (!formId && !saved?.revision)) {
               const response = await fetch(`/api/workspaces/${business.id}/forms`, {
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "create", template: quote.industry }),
@@ -50,7 +54,10 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
               window.location.assign(`/app/builder?tab=pricing&form=${created.id}`);
               return;
             }
-            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(quote) }, formId);
+            const prepared = quote.pricingModel ? { ...quote, ...quoteCurrencyChange(quote, business.currency),
+              fieldRegion: { countryCode: business.countryCode, timeZone: business.timeZone } } : quote;
+            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(prepared,
+              prepared.pricingModel ? prepared.currency : null) }, formId);
             window.location.assign(`/app/builder?tab=pricing${formId ? `&form=${formId}` : ""}`);
           }} /> :
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
@@ -62,7 +69,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
         <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected || saved?.status === "unavailable"} onClick={() => {
           if (!quote) {
-            if (canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
+            if (!useIndependentForm && canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
             setQuote(fromTemplate(selected));
           }
           else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
@@ -98,7 +105,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
 export function DemoOverview() {
   const { draft, activeSlug, leads } = useWorkspace();
   const { root } = useWorkspaceContext();
-  const industry = templates.find((item) => item.id === draft.industry);
+  const industry = templateFor(draft.industry);
   const demoPublication = root === "/demo" && Boolean(activeSlug);
   const metrics = [
     { label: "Published quote pages", value: demoPublication ? 1 : 0, icon: Globe,
