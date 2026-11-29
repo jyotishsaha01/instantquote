@@ -34,11 +34,11 @@ Phase 3.6 Home Cleaning is the active checkpoint. Use [Section 7 of the Phase 3 
 
 **Completed · 3.4 Dynamic No-Code Quotation Builder.** The [Phase 3.4 checkpoint at `6cd961b`](https://github.com/jyotishsaha01/instantquote/blob/6cd961b2cfb2600bf26cb5513be294a2b7827fae/docs/STATUS.md) retains the builder, anonymous sample and registration handoff evidence.
 
-**Completed · 3.5 Conditional Logic and Dependencies.** The [Phase 3.5 checkpoint at `d761d32`](https://github.com/jyotishsaha01/instantquote/blob/d761d326aac2124f27f1e9deeec4e7709fedd4ef/docs/STATUS.md) retains the condition, entitlement, and security evidence.
+**Completed · 3.5 Conditional Logic and Dependencies.** The [Phase 3.5 checkpoint at `d761d32`](https://github.com/jyotishsaha01/instantquote/blob/d761d326aac2124f27f1e9deeec4e7709fedd4ef/docs/STATUS.md) retains the browser and security evidence. Reverified from `11ff905`: 17 focused unit tests passed with `node --test tests/quote-conditions.test.ts tests/home-cleaning.test.ts tests/dynamic-builder.test.ts`, including scoped charge removal, discount and conflict fixtures. Four local checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase 3.5 conditions, plans and immutable outcomes$' tests/foundation.integration.mjs`, covering synthetic Free, Starter, Growth and Agency plans, founder MFA, tenant and role boundaries, and immutable outcomes.
 
-**Current · 3.6 Industry-Specific Pricing Defaults.** Home Cleaning `TPL-CLN-001` is implemented and verified locally. Awaiting founder review before proceeding with the remaining industries.
+**Current · 3.6 Industry-Specific Pricing Defaults.** Home Cleaning `TPL-CLN-001` is implemented and verified locally. Founder authorized completion of the remaining Phase 3.6 industries.
 
-**Next · Remaining Phase 3.6 reference industry defaults.** The full catalogue and later stages remain pending.
+**Next · 3.7 Configurable Pricing Capabilities.** Await approval after Phase 3.6.
 
 ## Stage 3.6 progress
 

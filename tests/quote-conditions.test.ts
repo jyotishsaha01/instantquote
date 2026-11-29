@@ -75,6 +75,27 @@ test("F35-08/F35-19–23 · dependent options clear on the browser and reject in
   assert.equal(enquiryEstimate(cleaning, { rooms: "6", service: "regular" })?.estimate?.outcome, "manual");
 });
 
+test("F35-09–11/F35-26 · disabling a charge preserves scoped discounts and rejects ambiguous toggles", () => {
+  const pickup = equal("method", "pickup");
+  const delivery = equal("method", "delivery");
+  const quote = fixture([field("method", "select", ["pickup", "delivery"])], [
+    rule("skip-fee", pickup, { action: "disable", target: "service-fee" }),
+    rule("pickup-discount", pickup, { action: "enable", target: "discount" }),
+  ]);
+  quote.pricingModel!.rules = [
+    { id: "service-fee", name: "Service fee", direction: "charge", mode: "fixed", value: 3000 },
+    { id: "discount", name: "Collection discount", direction: "discount", mode: "percent", value: 1000 },
+  ];
+  assert.equal(conditionProblem(quote), null);
+  assert.equal(enquiryEstimate(quote, { method: "pickup" })?.totalCents, 9000);
+  assert.equal(enquiryEstimate(quote, { method: "delivery" })?.totalCents, 13000);
+  quote.conditions!.rules.push(rule("apply-fee", delivery, { action: "enable", target: "service-fee" }));
+  assert.equal(conditionProblem(quote), null);
+  quote.conditions!.rules[2].when = pickup;
+  assert.match(conditionProblem(quote) ?? "", /conflicts/);
+  assert.equal(enquiryEstimate(quote, { method: "pickup" }), null);
+});
+
 test("F35-12–16/F35-28–29 · compound outcomes use numeric boundaries and emit safe messages", () => {
   const area = newField("measurement", "area");
   const mode = field("mode", "select", ["standard","review","range"]);
