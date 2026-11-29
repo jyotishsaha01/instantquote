@@ -6,7 +6,7 @@ import type { Field, Quote } from "../quote.ts";
 import { homeCleaning, homeCleaningTemplate } from "./home-cleaning.ts";
 import { templateVariants } from "./template-variants.ts";
 import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
-import { fieldPreset } from "../field-library.ts";
+import { fieldDefault, fieldPreset } from "../field-library.ts";
 import type { TemplateDesign } from "../template-design.ts";
 
 export const industryCategories = ["Cleaning", "Automotive", "Property services", "Events and media", "Professional services", "Rental and logistics", "Pet services"] as const;
@@ -305,13 +305,15 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
     const wedding = id === weddingPhotographyDesign.templateId;
     const title = wedding ? "Wedding photography" : growth ? variant.title : industry.title;
     const design: TemplateDesign = wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
-      frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color };
+      frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color,
+      ...(growth && variant.presentation?.design) };
+    const photo = design.frame === "portfolio" || design.frame === "showcase";
     return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
       recommendedOutcome: growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
       description: wedding ? "Explore photography packages, extra coverage, and albums for your wedding." : growth ? variant.summary : industry.description, state: "released" as const,
       slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
-      design, artworkSource: wedding ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
+      design, artworkSource: photo ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };
   };
   return [build(false), build(true)];
@@ -357,13 +359,17 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
   const [extraLabel, extraRate, followUp] = variant.extra;
   const fields = quote.fields.map((field) => {
     const value = variant.defaults?.[field.id];
-    return value === undefined ? field : { ...field, settings: { preset: fieldPreset(field), ...field.settings, defaultValue: value } };
+    const appearance = variant.presentation?.fields?.[field.id];
+    return value === undefined && !appearance ? field : { ...field,
+      settings: { preset: fieldPreset(field), ...field.settings, ...appearance, defaultValue: value ?? fieldDefault(field) } };
   });
   fields.push({ id: "template-services", label: "Service options", kind: "content", rate: 0,
     required: false, options: [], settings: { preset: "heading" } },
     choice("template-scope", scope, [["standard",standard],["extended",extended,rate]]),
     ...extras("template-extra", extraLabel, extraRate, followUp));
-  return { ...quote, industry: id, title: entry.title, design, experience, fields,
+  const presentation = variant.presentation;
+  return { ...quote, industry: id, title: presentation?.title ?? entry.title, design, experience, fields,
+    ...(presentation && { business: presentation.business, description: presentation.description, color: design.accent }),
     pricing: { ...quote.pricing, base: variant.base },
     pricingModel: { ...quote.pricingModel, outcome: entry.recommendedOutcome, deposit: variant.deposit ?? quote.pricingModel.deposit,
       rangeAllowance: variant.allowance ?? quote.pricingModel.rangeAllowance },

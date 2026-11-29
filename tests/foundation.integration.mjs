@@ -4332,6 +4332,23 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.match(html, /data-template-frame="portfolio"/);
     assert.match(html, /wedding-colonnade-small.webp/);
     assert.doesNotMatch(html, /name="email"|name="website"/);
+    const clearstone = templateFor("TPL-PW-002");
+    const showcase = await guest.request("/templates/" + clearstone.slug);
+    assert.equal(showcase.status, 200);
+    assert.match(await showcase.text(), /data-template-frame="showcase"[\s\S]*clearstone-patio-small.webp/);
+    const onboarding = await growth.tab.request("/app/onboarding?industry=" + clearstone.id);
+    const picker = await onboarding.text();
+    assert.equal(onboarding.status, 200);
+    assert.match(picker, /class="template-spotlight" data-frame="showcase"/);
+    assert.match(picker, /data-industry="PW"/);
+    assert.match(picker, /exterior-and-patio-washing-bundle-pw-002\?workspace=1/);
+    const growthDraft = await form(growth, clearstone.id);
+    assert.equal((await publish(growth, growthDraft)).status, 200);
+    const exteriorQuote = await send(growthDraft, 1, {
+      area: "350", surface: "paver", treatment: true, "template-scope": "extended", "template-extra": true,
+    });
+    assert.equal(exteriorQuote.status, 201);
+    assert.equal((await exteriorQuote.json()).receipt.totalCents, 41050);
     const starterDraft = await form(free, "TPL-CER-001");
     const deniedStarter = await publish(free, starterDraft);
     assert.equal(deniedStarter.status, 403);

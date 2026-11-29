@@ -44,3 +44,6 @@ SOFTWARE.
 
 Wedding photography cover (wedding-colonnade.webp and wedding-colonnade-small.webp)
 Original fictional wedding scene generated for InstantQuote with OpenAI image generation.
+
+Exterior washing cover (clearstone-patio.webp and clearstone-patio-small.webp)
+Original fictional exterior-washing scene generated for InstantQuote with OpenAI image generation.

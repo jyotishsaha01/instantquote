@@ -1,7 +1,7 @@
 import { quoteLayouts } from "./quote-experience.ts";
 
-export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", "wedding-colonnade"] as const;
-export const templateFrames = ["panel", "split", "editorial", "ledger", "bold", "portfolio"] as const;
+export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", "wedding-colonnade", "clearstone-patio"] as const;
+export const templateFrames = ["panel", "split", "editorial", "ledger", "bold", "portfolio", "showcase"] as const;
 export type TemplateDesign = {
   templateId: string;
   revision: number;

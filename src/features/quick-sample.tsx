@@ -46,7 +46,8 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
     }
   }
 
-  const portfolio = shown && quote.design?.frame === "portfolio";
+  const frame = shown ? quote.design?.frame : undefined;
+  const photoLed = frame === "portfolio" || frame === "showcase";
   const sampleAction = workspacePreview ? <Link className="button button-primary" href={`/app/onboarding?industry=${sample.template}`}>
     Use this template <ArrowRight size={17} />
   </Link> : <button type="button" className="button button-primary" disabled={busy} onClick={() => void continueToAccount()}>
@@ -54,25 +55,25 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
   </button>;
 
   const quoteForm = <QuoteForm key={sample.template + ":" + sample.country} quote={quote} sample />;
-  return <main className="sample-shell" data-portfolio={portfolio}>
+  return <main className="sample-shell" data-portfolio={photoLed} data-sample-frame={frame}>
     <header className="sample-nav"><Wordmark /><Link className="text-link" href="/templates">Browse templates</Link>
-      {portfolio && sampleAction}
+      {photoLed && sampleAction}
     </header>
-    {portfolio ? error && <p className="notice error-notice" role="alert">{error}</p>
+    {photoLed ? error && <p className="notice error-notice" role="alert">{error}</p>
       : <div className="sample-intro"><h1>Try a sample quote</h1><p>Pick your industry and see what your customers would see. No account or payment details needed.</p></div>}
     {shown ? <section ref={result} tabIndex={-1} aria-label="Prepared sample" className="sample-result">
-      {portfolio && quoteForm}
+      {photoLed && quoteForm}
       <div className="sample-controls panel">
-        {!portfolio && <><div><h2>Your sample is ready</h2><p>Try different answers to see the estimated price change.</p></div>
+        {!photoLed && <><div><h2>Your sample is ready</h2><p>Try different answers to see the estimated price change.</p></div>
           {sampleAction}</>}
         <button type="button" className="text-link" onClick={() => setShown(false)}>Change industry</button>
-        {!portfolio && error && <p className="notice error-notice" role="alert">{error}</p>}
+        {!photoLed && error && <p className="notice error-notice" role="alert">{error}</p>}
         <details className="space-y-3">
           <summary>Customize your sample</summary>
           <label className="input-field"><span>Business name (optional)</span>
             <input maxLength={70} value={sample.business} onChange={(event) => setSample({ ...sample, business: event.target.value })} />
           </label>
-          <AmountInput label={portfolio ? "Additional base charge" : "Sample base price"} value={quote.pricing.base} digits={currencyDigits[quote.currency]} change={(base) => setSample({ ...sample, base })} />
+          <AmountInput label={photoLed ? "Additional base charge" : "Sample base price"} value={quote.pricing.base} digits={currencyDigits[quote.currency]} change={(base) => setSample({ ...sample, base })} />
           <label className="input-field"><span>Brand colour</span><input type="color" value={quote.color}
             onChange={(event) => setSample({ ...sample, colour: event.target.value })} /></label>
           <label className="input-field"><span>Business market</span><select value={sample.country} onChange={(event) => {
@@ -91,7 +92,7 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
           </select></label>
         </details>
       </div>
-      {!portfolio && quoteForm}
+      {!photoLed && quoteForm}
     </section> : <section className="sample-panel panel" aria-label="Choose your industry">
       <IndustryPicker selected={sample.template} onSelect={(template) => setSample({ ...sample, template, base: undefined })} />
       <button type="button" className="button button-primary button-large" onClick={() => setShown(true)}>Show my sample <ArrowRight size={17} /></button>

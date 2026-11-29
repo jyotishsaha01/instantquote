@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, CarFront, Droplets, Sparkles, Wrench, Zap } from "lucide-react";
+import { ArrowUpRight, Zap } from "lucide-react";
 import type { CSSProperties } from "react";
-import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
+import { IndustryMark } from "./industry-mark";
 import { templateFor, templates } from "../domain/templates";
 
 export function Wordmark({ dark = false }: { dark?: boolean }) {
@@ -10,25 +10,17 @@ export function Wordmark({ dark = false }: { dark?: boolean }) {
   </Link>;
 }
 
-export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
-  const template = templateFor(id);
-  const Icon = template?.category === "Cleaning" ? Sparkles : template?.category === "Automotive" ? CarFront :
-    template?.id === "TPL-PW-001" ? Droplets : Wrench;
-  return <Icon size={size} strokeWidth={1.75} />;
-}
-
 export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination, items = templates.slice(0, 3) }: {
   selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string; items?: typeof templates;
 }) {
   return <div className="template-grid">
     {items.map((template) => {
       const active = templateFor(selected)?.id === template.id;
-      const style = template.id === homeCleaningTemplate.id ? "cleaning" :
-        template.id === "TPL-AUT-001" ? "detailing" : template.id === "TPL-PW-001" ? "washing" : "";
+
       const body = <>
-        <span className={`template-icon ${style}`}><TemplateIcon id={template.id} /></span>
+        <IndustryMark industryId={template.industryId} />
         <span className="template-text"><strong>{template.id === template.industryId ? template.name : template.title}</strong>
-          <span>{template.description}</span></span>
+          <span>{template.description}</span>{onSelect && <small className="template-tier">{template.plannedTier}</small>}</span>
         {onSelect ? <span className="radio-mark" /> : !readOnly && <ArrowUpRight size={17} className="template-arrow" />}
       </>;
       if (readOnly) return <div className="template-card" key={template.id}>{body}</div>;

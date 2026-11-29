@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
-import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowDownRight, ArrowRight, CheckCircle2, ShieldCheck, Waves } from "lucide-react";
 import { BrandIcon } from "../components/ui";
 import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
@@ -48,6 +48,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const [contactStep, setContactStep] = useState(false);
   const contactHeading = useRef<HTMLHeadingElement>(null);
   const estimateId = useId();
+  const optionsId = useId();
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
   const experience = quote.experience;
@@ -103,13 +104,15 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   };
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
-  const portfolio = quote.design?.frame === "portfolio";
-  const Title = onEnquiry || publication || (portfolio && sample) ? "h1" : "h2";
+  const showcase = quote.design?.frame === "showcase";
+  const photoLed = showcase || quote.design?.frame === "portfolio";
+  const Title = onEnquiry || publication || (photoLed && sample) ? "h1" : "h2";
   const cover = experience?.showCover !== false && (quote.cover
     ? <img className="brand-cover" src={quote.cover} alt="" />
     : quote.design && <TemplateArtwork design={quote.design} />);
   const brand = <div className="customer-brand">{experience?.showLogo !== false
-    && <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />}
+    && (showcase && !quote.logo ? <span className="quote-showcase-mark" aria-hidden="true"><Waves size={23} /></span>
+      : <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />)}
     <strong>{quote.business.trim() || "Your business"}</strong></div>;
   const introduction = <>
     {sample && <p className="sample-stamp">Sample quotation</p>}
@@ -200,8 +203,14 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
     data-template-frame={quote.design?.frame} style={brandPresentation(theme) as CSSProperties}>
-    {portfolio ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
-      <div className="customer-portfolio-intro">{brand}{!receipt && !sampleSaved && introduction}</div>
+    {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
+      <div className="customer-portfolio-intro">
+        {brand}
+        {!receipt && !sampleSaved && <>
+          {introduction}
+          {showcase && <a className="button quote-showcase-action" href={"#" + optionsId}>Build your estimate <ArrowDownRight size={17} aria-hidden="true" /></a>}
+        </>}
+      </div>
       {cover}
     </header> : <>{cover}{brand}</>}
     {receipt ? <div className="enquiry-success" role="status">
@@ -219,9 +228,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         setSampleSaved(false); setChanged({}); setName(""); setEmail("");
       }}>Start another quote</button>
     </div> : <>
-      {!portfolio && introduction}
-      <form onSubmit={submit} className="customer-form">
-        {portfolio && <div className="customer-portfolio-quick-estimate">
+      {!photoLed && introduction}
+      <form onSubmit={submit} className="customer-form" id={showcase ? optionsId : undefined}>
+        {photoLed && <div className="customer-portfolio-quick-estimate">
           <span>{estimateValue}</span><a href={"#" + estimateId}>Estimate details</a>
         </div>}
         {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
@@ -249,7 +258,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         {resolution.messages.length > 0 && <div className="space-y-1" aria-live="polite">
           {resolution.messages.map((message) => <p className="customer-disclaimer" key={message}>{message}</p>)}
         </div>}
-        <div id={estimateId} tabIndex={portfolio ? -1 : undefined} className="estimate" aria-live="polite">
+        <div id={estimateId} tabIndex={photoLed ? -1 : undefined} className="estimate" aria-live="polite">
           <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
             <strong>{estimateValue}</strong></div>
           {previewPrice && previewPrice.total !== null && <>

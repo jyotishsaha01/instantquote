@@ -55,12 +55,13 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
     [tier, officialTemplates.filter(({ plannedTier }) => plannedTier === tier).length]));
   assert.deepEqual(counts, { Free: 20, Starter: 10, Growth: 30 });
   for (const item of officialTemplates) {
-    assert.equal(item.revision, item.id === "TPL-EVT-002" ? 2 : 1);
+    const photographed = ["TPL-EVT-002", "TPL-PW-002"].includes(item.id);
+    assert.equal(item.revision, photographed ? 2 : 1);
     assert.equal(item.state, "released");
     assert.equal(templateFor(item.slug)?.id, item.id);
     assert.ok(templateDesign(item.design));
     assert.equal(item.artworkLicense, "/template-artwork-license.txt");
-    assert.match(item.artworkSource, item.id === "TPL-EVT-002" ? /Original InstantQuote cover/ : /InstantQuote CSS.*Lucide/);
+    assert.match(item.artworkSource, photographed ? /Original InstantQuote cover/ : /InstantQuote CSS.*Lucide/);
   }
 });
 
@@ -162,4 +163,19 @@ test("F38-15–18/F38-25/F38-27/F38-33 · wedding portfolio packages, add-ons, d
     frame: "editorial", layout: "packages", accent: "#6b5845" } as const;
   assert.ok(draftConfiguration({ ...draft, design: previousDesign }));
   assert.notDeepEqual(draft.design, previousDesign);
+});
+
+test("F38-15–18/F38-25/F38-27 · Clearstone showcase preserves configured rates and previous design compatibility", () => {
+  const quote = fromTemplateWithConditions("TPL-PW-002");
+  assert.equal(quote.design?.frame, "showcase");
+  assert.equal(quote.design?.revision, 2);
+  assert.equal(quote.fields.find(({ id }) => id === "surface")?.settings?.presentation, "cards");
+  const defaults = defaultAnswers(quote.fields);
+  assert.equal(enquiryEstimate(quote, defaults)?.totalCents, 21750);
+  const customized = { ...defaults, surface: "paver", treatment: true, "template-scope": "extended", "template-extra": true };
+  assert.equal(enquiryEstimate(quote, customized)?.totalCents, 41050);
+  assert.equal(enquiryEstimate(quote, { ...defaults, area: "-1" }), null);
+  const previousDesign = { templateId: "TPL-PW-002", revision: 1, artwork: "property",
+    frame: "bold", layout: "calculator", accent: "#255480" } as const;
+  assert.ok(draftConfiguration({ ...quoteDraft(quote, "USD"), design: previousDesign }));
 });

@@ -5,7 +5,8 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, Download, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { BrandIcon, TemplateIcon } from "../components/ui";
+import { BrandIcon } from "../components/ui";
+import { IndustryMark } from "../components/industry-mark";
 import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
@@ -67,8 +68,8 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
-        <IndustryPicker selected={selected} onSelect={setSelected} />
-        {usingOfficialTemplate && <Link className="text-link" target="_blank" rel="noopener"
+        <IndustryPicker selected={selected} onSelect={setSelected} showPreview={root === "/app"} />
+        {usingOfficialTemplate && (root !== "/app" || !["showcase", "portfolio"].includes(templateFor(selected)?.design.frame ?? "")) && <Link className="text-link" target="_blank" rel="noopener"
           href={`/templates/${templateFor(selected)?.slug}`}>Preview selected template</Link>}
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
@@ -125,7 +126,7 @@ export function DemoOverview() {
     <div className="metrics-grid">{metrics.map(({ label, value, icon: Icon, caption }) => <article className="panel metric" key={label}>
       <div><span>{label}</span><span className="metric-icon"><Icon size={19} /></span></div><strong>{value}</strong><small>{caption}</small>
     </article>)}</div>
-    <section className="draft-banner"><span className="draft-icon"><TemplateIcon id={draft.industry} size={26} /></span><div>
+    <section className="draft-banner"><IndustryMark industryId={industry?.industryId ?? "custom"} /><div>
       <span>{industry?.name ?? "Quote template"}</span><h2>{draft.title || "Untitled quote"}</h2><p>Customize your draft and test your prices before sharing.</p>
     </div><Link href={`${root}/builder`} className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
     <section className="panel"><header className="panel-heading"><div><h2>Recent sample enquiries</h2><p>Sample activity from the browser demonstration.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
