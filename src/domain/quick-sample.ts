@@ -23,7 +23,7 @@ export function quickSample(value: unknown): QuickSample | null {
 
 export function sampleQuote(sample: QuickSample) {
   const currency = regionalSettings(sample.country).currency ?? "USD";
-  const template = legacyCurrencyPrices(fromTemplateWithConditions(sample.template, currency), currency);
+  const template = legacyCurrencyPrices(fromTemplateWithConditions(sample.template, currency, sample.country), currency);
   return {
     ...template, currency, business: sample.business || template.business, color: sample.colour ?? template.color,
     locale: suggestedLocale(sample.country, "en"), timeZone: sample.timeZone, countryCode: sample.country,

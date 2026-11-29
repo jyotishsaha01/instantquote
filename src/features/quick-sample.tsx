@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { TemplateCards, Wordmark } from "../components/ui";
+import { Wordmark } from "../components/ui";
 import { launchMarkets, regionalSettings } from "../domain/markets";
 import { currencyDigits } from "../domain/currency";
 import { sampleQuote, type QuickSample } from "../domain/quick-sample";
 import { AmountInput } from "./pricing-amount";
 import { QuoteForm } from "./quote-form";
+import { IndustryPicker } from "./industry-picker";
 
 export function QuickSampleBuilder({ initialTemplate }: { initialTemplate: string }) {
   const [sample, setSample] = useState<QuickSample>({ template: initialTemplate, country: "US", timeZone: "America/New_York", business: "" });
@@ -83,7 +84,7 @@ export function QuickSampleBuilder({ initialTemplate }: { initialTemplate: strin
       </div>
       <QuoteForm key={sample.template + ":" + sample.country} quote={quote} sample />
     </section> : <section className="sample-panel panel" aria-label="Choose your industry">
-      <TemplateCards selected={sample.template} onSelect={(template) => setSample({ ...sample, template, base: undefined })} />
+      <IndustryPicker selected={sample.template} onSelect={(template) => setSample({ ...sample, template, base: undefined })} />
       <button type="button" className="button button-primary button-large" onClick={showSample}>Show my sample <ArrowRight size={17} /></button>
     </section>}
   </main>;

@@ -7,6 +7,7 @@ import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
 import { fallingTierTotal, pricingModel, quantityLimit, standardPricing, type PriceCondition,
   type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
 import { activeOptions, sellingField } from "../domain/field-library";
+import { industryRecommendations } from "../domain/industry-configs/catalogue";
 import { changeFieldUnit, suggestedFieldUnits } from "../domain/field-units";
 import type { Field, Quote } from "../domain/quote";
 import { isLibraryCapability, pricingCapabilities, recommendedCapabilities, type PricingCapabilityId } from "../domain/pricing-capabilities";
@@ -14,6 +15,8 @@ import type { PricingLibrary } from "../domain/pricing-library";
 import { newLibraryRule, PricingLibraryEditor } from "./pricing-library-editor";
 import { useWorkspaceContext } from "./workspace";
 import { AmountInput } from "./pricing-amount";
+import { templateFor } from "../domain/templates";
+import { CatalogueServices } from "./catalogue-services";
 
 type Capability = PricingCapabilityId | "tip" | "unit-charge";
 const capabilities: [Capability, string, string][] = [
@@ -104,6 +107,8 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const digits = currencyDigits[quote.currency];
   const templateKey = quote.industry === homeCleaningTemplate.id ? "cleaning" : quote.industry;
   const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[templateKey] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
+  const official = templateFor(quote.industry);
+  const suggestedOutcome = official?.id === quote.industry ? official.recommendedOutcome : regional.outcome;
   const quantities = quote.fields.filter((field) => field.kind === "quantity" && sellingField(field));
 
   function update(next: PricingModel, fields = quote.fields) {
@@ -197,9 +202,10 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const available = (id: Capability) => id === "unit-charge"
     ? pricingAccess.allowed.includes("PC02") && pricingAccess.allowed.includes("PC07")
     : (id !== "PC28" || pricingAccess.premium) && pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
-  const recommended = [...new Set([...recommendedCapabilities(industry ?? "", templateKey),
+  const catalogueSuggestions = official ? industryRecommendations(official.id) : [];
+  const recommended = [...new Set([...catalogueSuggestions, ...recommendedCapabilities(industry ?? "", templateKey),
     ...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
-    .filter((id) => available(id) && !inUse(id)).slice(0, 2);
+    .filter((id) => !inUse(id) && (available(id) || (isLibraryCapability(id) && catalogueSuggestions.some((suggestion) => suggestion === id)))).slice(0, 2);
   const taxChange = (tax: PriceTax) => update({ ...model, taxes: model.taxes.map((item) => item.id === tax.id ? tax : item) });
   const ruleChange = (rule: PriceRule) => update({ ...model, rules: model.rules.map((item) => item.id === rule.id ? rule : item) });
   const tip = model.tip;
@@ -208,7 +214,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     <div className="input-grid">
       <label className="input-field"><span>Quotation outcome</span><select value={model.outcome} onChange={(event) => setOutcome(event.target.value as PricingModel["outcome"])}>
         <option value="exact">Exact estimate</option><option value="range">Estimated range</option><option value="manual">Manual review</option>
-      </select><small>Suggested for this business · {regional.outcome === "range" ? "Estimated range" : regional.outcome === "manual" ? "Manual review" : "Exact estimate"}</small></label>
+      </select><small>Suggested for this business · {suggestedOutcome === "range" ? "Estimated range" : suggestedOutcome === "manual" ? "Manual review" : "Exact estimate"}</small></label>
       {model.outcome === "range" && <AmountInput label="Upper estimate allowance" value={model.rangeAllowance} digits={digits}
         change={(rangeAllowance) => update({ ...model, rangeAllowance })} hint="Added to the lower estimate before tax. You'll review the final price." />}
     </div>
@@ -216,9 +222,11 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     {recommended.length > 0 && <div className="space-y-2"><h3>Suggested pricing options</h3><div className="inline-actions flex-wrap">
       {recommended.map((id) => {
         const option = capabilities.find(([key]) => key === id)!;
-        return <button className="button button-outline" type="button" key={id} onClick={() => activate(option[0], option[1])}>Add {option[1].toLowerCase()}</button>;
+        return <button className="button button-outline" type="button" key={id} onClick={() => activate(option[0], option[1])}>
+          {available(id) ? "Add" : "Preview"} {option[1].toLowerCase()}</button>;
       })}
     </div></div>}
+    {pricingAccess.allowed.includes("PC06") && <CatalogueServices quote={quote} add={(field) => change({ fields: [...quote.fields, field] })} />}
     <details className="space-y-2"><summary>Browse all pricing options</summary>
       <label className="input-field"><span>Search pricing options</span><input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id !== "PC12" || pricingAccess.authorConditions) && (id + " " + name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))

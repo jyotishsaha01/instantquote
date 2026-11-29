@@ -16,7 +16,7 @@ import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-condit
 import { QuoteCustomerSettings } from "./quote-customer-settings";
 import { saveSetupCheck } from "./guided-setup";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
-import { templates } from "../domain/templates";
+import { templateFor, templates } from "../domain/templates";
 import { publicationError } from "../domain/quote-publication";
 import type { Pricing, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
@@ -104,7 +104,9 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
   const canEdit = !profile || (canEditProfile && ready);
   const check = useCallback(() => publicationError(configuration, draft.currency, draft.timeZone), [configuration, draft.currency, draft.timeZone]);
   const readiness = profile && ready && saved?.configuration ? check() : null;
-  const matchingTemplate = templates.find(({ name, id }) => [name.toLowerCase(), id].includes(profile?.industry.trim().toLowerCase() ?? ""))?.id;
+  const workspaceIndustry = profile?.industry.trim();
+  const matchingTemplate = templateFor(workspaceIndustry)?.id
+    ?? templates.find(({ name }) => name.toLowerCase() === workspaceIndustry?.toLowerCase())?.id;
 
   function currentDraft() { return draftEditor?.snapshot().configuration ?? configuration; }
   function remember(previous: DraftConfiguration) {
@@ -186,7 +188,8 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
       </div>}
     {profile && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
       revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved" && !readiness} canEdit={canEditProfile}
-      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate} />
+      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate}
+      canReset={status === "saved" && templateFor(draft.industry)?.id === draft.industry} />
       {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
     </div>}
     {error && <p className="notice error-notice" role="alert">{error}</p>}

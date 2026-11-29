@@ -1,11 +1,11 @@
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { pricingRestriction } from "../../../../../src/domain/pricing-entitlements";
-import { builderPricingAccess, workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
+import { builderConditionPolicy, builderPricingAccess, workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
 import { randomUUID } from "node:crypto";
 import { draftConfiguration, quoteDraft } from "../../../../../src/domain/quote-draft";
 import { publicationError } from "../../../../../src/domain/quote-publication";
 import { fromTemplate, fromTemplateWithConditions, templateFor } from "../../../../../src/domain/templates";
-import { readQuoteDraft } from "../../../../../src/server/quote-drafts";
+import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { quoteForms, quoteHistory } from "../../../../../src/server/quote-publications";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
@@ -22,7 +22,7 @@ function version(value: unknown, minimum = 1): value is number {
 // Older clients can still send configuration, but publication always uses the saved draft.
 const publicationRequestFields = new Set([
   "action", "template", "form", "lastVersion", "publishedVersion", "revision", "restoreVersion",
-  "pricingChecked", "configuration",
+  "pricingChecked", "configuration", "confirmed",
 ]);
 
 export async function GET(request: Request, { params }: Context) {
@@ -57,7 +57,7 @@ export async function POST(request: Request, { params }: Context) {
     if (input.action === "create") {
       if (typeof input.template !== "string" || (input.template !== "blank" && !templateFor(input.template))) return invalid();
       const start = input.template === "blank" ? { industry: "custom", title: "Service estimate", fields: [],
-        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template, access.row.currency);
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template, access.row.currency, access.row.country_code);
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
@@ -66,6 +66,38 @@ export async function POST(request: Request, { params }: Context) {
       });
       if (error) return failed(503);
       return data ? json({ id }, 201) : failed(403);
+    }
+    if (input.action === "reset-defaults") {
+      const { form, revision } = input;
+      if (typeof form !== "string" || !workspaceIdFormat.test(form) || !version(revision) || input.confirmed !== true) return invalid();
+      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+        .eq("workspace_id", workspace).eq("id", form).maybeSingle();
+      if (error) return failed(503);
+      if (!source) return failed(404);
+      if (templateFor(source.pricing_origin)?.id !== source.pricing_origin) {
+        return json({ error: "Choose a saved industry template to restore suggested defaults." }, 422);
+      }
+      const draft = await readQuoteDraft(access.supabase, workspace, form);
+      if (!draft) return failed(404);
+      if (draft.revision !== revision) return conflict();
+      const currency = draft.configuration.currencyOverride ?? access.row.currency;
+      const fieldRegion = draft.configuration.fieldRegion ?? { countryCode: access.row.country_code, timeZone: access.row.time_zone };
+      const defaults = fromTemplateWithConditions(source.pricing_origin, currency, fieldRegion.countryCode);
+      const configuration = {
+        ...draft.configuration, industry: defaults.industry, currencyOverride: currency, fieldRegion,
+        fields: defaults.fields, pricing: defaults.pricing, pricingModel: defaults.pricingModel, conditions: defaults.conditions,
+      };
+      let token: string | undefined;
+      if (addsCustomConditions(draft.configuration, configuration)) {
+        const policy = await builderConditionPolicy(workspace, access);
+        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
+        token = policy.token;
+      }
+      const result = await saveQuoteDraft(workspace, access.user.id, { configuration, revision }, form, token);
+      if (result.error) return failed(503);
+      if (result.data === "conflict" || result.data === "policy-conflict") return conflict();
+      if (result.data === "not-found") return failed(404);
+      return result.data === "saved" ? json({ updated: true }) : failed(403);
     }
     if (input.action === "duplicate") {
       if (typeof input.form !== "string" || !workspaceIdFormat.test(input.form)) return invalid();

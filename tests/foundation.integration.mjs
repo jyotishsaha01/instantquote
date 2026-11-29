@@ -4015,3 +4015,115 @@ test("Phase 3.6 Home Cleaning template", async (t) => {
   assert.equal(unchanged.status, 201);
   assert.equal((await unchanged.json()).receipt.totalCents, 25000);
 });
+
+test("Phase 3.6 catalogue defaults and reset", async (t) => {
+  const admin = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  const industry = "catalogue-fixture-" + nonce;
+  const allowed = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of users) assert.equal((await admin.auth.admin.deleteUser(id)).error, null);
+  });
+
+  const scenarios = [
+    { plan: "free", template: "TPL-EVT-001", price: 199900, outcome: "exact",
+      answers: { package: "wedding", "wedding-hours": "2", "wedding-album": true } },
+    { plan: "starter", template: "TPL-MOVC-001", price: 23000, upper: 31000, outcome: "range",
+      answers: { rooms: "3", condition: "empty", area: "950" } },
+    { plan: "growth", template: "TPL-DEL-001", price: 4500, outcome: "exact",
+      answers: { distance: "10", weight: "5", stops: "0" } },
+    { plan: "agency", template: "TPL-PEST-001", price: null, outcome: "manual",
+      answers: { pest: "insects", area: "900", frequency: "once" } },
+  ];
+  const owners = [];
+  for (const scenario of scenarios) {
+    const { plan, template } = scenario;
+    const email = `catalogue-${plan}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    users.push(account.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const workspace = randomUUID();
+    const created = await tab.save("/api/workspaces", "POST", {
+      ...businessB, requestId: workspace, name: "Fictional Catalogue " + plan, countryCode: "US", industry: "Services", contactEmail: "",
+    });
+    assert.equal(created.status, 201);
+    workspaces.push(workspace);
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,allowed_templates,decision_reference)
+      values ('${industry}','${plan}',1,${plan !== "free"},array[${allowed}],array['${template}'],'Synthetic catalogue test');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${workspace}','${industry}','${plan}','Synthetic catalogue test');`);
+    owners.push({ tab, workspace, userId: account.data.user.id, path: "/api/workspaces/" + workspace, scenario });
+  }
+  async function form(owner, template) {
+    const { tab, path } = owner;
+    const forms = path + "/forms";
+    const result = await tab.save(forms, "POST", { action: "create", template });
+    assert.equal(result.status, 201);
+    const { id } = await result.json();
+    const draftPath = path + "/draft?form=" + id;
+    return { id, draftPath, forms, saved: await (await tab.request(draftPath)).json(),
+      slug: (await (await tab.request(forms)).json()).find((entry) => entry.id === id).slug };
+  }
+  function publish(owner, selected, revision = selected.saved.revision) {
+    return owner.tab.save(selected.forms, "POST", {
+      action: "publish", form: selected.id, revision, lastVersion: 0, publishedVersion: null, pricingChecked: true,
+    });
+  }
+  const send = (slug, answers) => browser().save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+    version: 1, submissionKey: randomUUID(), name: "Fictional Catalogue Customer",
+    email: "catalogue-enquiry@example.com", consent: true, answers,
+  });
+
+  const checked = [];
+  for (const owner of owners) {
+    const selected = await form(owner, owner.scenario.template);
+    checked.push(selected);
+    await t.test("F36-06/F36-27 · `" + owner.scenario.plan + "` shares the catalogue with authoritative prices", async () => {
+      const published = await publish(owner, selected);
+      assert.equal(published.status, 200, JSON.stringify(await published.json()));
+      const request = await send(selected.slug, owner.scenario.answers);
+      assert.equal(request.status, 201, JSON.stringify(await request.clone().json()));
+      const { receipt } = await request.json();
+      assert.equal(receipt.totalCents, owner.scenario.price);
+      assert.equal(receipt.estimate.outcome, owner.scenario.outcome);
+      assert.equal(receipt.estimate.upperCents, owner.scenario.upper);
+    });
+  }
+
+  await t.test("F36-18/F36-19/F36-24/F36-34 · reset requires consent, uses template origin and preserves the live version", async () => {
+    const [free, starter] = owners;
+    const selected = checked[0];
+    const request = (actor, body) => actor.tab.save(selected.forms, "POST", { action: "reset-defaults", form: selected.id, ...body });
+    assert.equal((await request(starter, { revision: 1, confirmed: true })).status, 404);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${free.workspace}','${starter.userId}','member');`);
+    assert.equal((await request(starter, { revision: 1, confirmed: true })).status, 403);
+    assert.equal((await request(free, { revision: 1 })).status, 400);
+    assert.equal((await send(selected.slug, { ...free.scenario.answers, hours: "2" })).status, 422);
+    const edited = structuredClone(selected.saved.configuration);
+    edited.pricing.base += 1000;
+    edited.fields = edited.fields.filter(({ id }) => id !== "album-details");
+    edited.fields.push({ id: "cross-industry-option", label: "On-site setup", kind: "checkbox", required: false, rate: 4800, options: [] });
+    const forged = structuredClone(edited);
+    forged.conditions.rules[0].when.value = "event";
+    assert.equal((await free.tab.save(selected.draftPath, "PUT", { revision: 1, configuration: forged })).status, 403);
+    assert.equal((await free.tab.save(selected.draftPath, "PUT", { revision: 1, configuration: edited })).status, 200);
+    assert.equal((await request(free, { revision: 1, confirmed: true })).status, 409);
+    assert.equal((await request(free, { revision: 2, confirmed: true })).status, 200);
+    const restored = await (await free.tab.request(selected.draftPath)).json();
+    assert.equal(restored.revision, 3);
+    assert.deepEqual(restored.configuration, selected.saved.configuration);
+    assert.equal((await (await send(selected.slug, free.scenario.answers)).json()).receipt.totalCents, 199900);
+
+    const restricted = await form(free, "TPL-DEL-001");
+    const relabelled = { ...restricted.saved.configuration, industry: free.scenario.template };
+    assert.equal((await free.tab.save(restricted.draftPath, "PUT", { revision: 1, configuration: relabelled })).status, 200);
+    assert.equal((await publish(free, restricted, 2)).status, 403);
+  });
+});

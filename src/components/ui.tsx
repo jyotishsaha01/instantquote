@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CarFront, Droplets, Sparkles, Zap } from "lucide-react";
+import { ArrowUpRight, CarFront, Droplets, Sparkles, Wrench, Zap } from "lucide-react";
 import type { CSSProperties } from "react";
 import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
 import { templateFor, templates } from "../domain/templates";
@@ -11,16 +11,22 @@ export function Wordmark({ dark = false }: { dark?: boolean }) {
 }
 
 export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
-  const Icon = templateFor(id)?.id === homeCleaningTemplate.id ? Sparkles : id === "detailing" ? CarFront : Droplets;
+  const template = templateFor(id);
+  const Icon = template?.category === "Cleaning" ? Sparkles : template?.category === "Automotive" ? CarFront :
+    template?.id === "TPL-PW-001" ? Droplets : Wrench;
   return <Icon size={size} strokeWidth={1.75} />;
 }
 
-export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination }: { selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string }) {
+export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination, items = templates.slice(0, 3) }: {
+  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string; items?: typeof templates;
+}) {
   return <div className="template-grid">
-    {templates.map((template) => {
+    {items.map((template) => {
       const active = templateFor(selected)?.id === template.id;
+      const style = template.id === homeCleaningTemplate.id ? "cleaning" :
+        template.id === "TPL-AUT-001" ? "detailing" : template.id === "TPL-PW-001" ? "washing" : "";
       const body = <>
-        <span className={`template-icon ${template.id === homeCleaningTemplate.id ? "cleaning" : template.id}`}><TemplateIcon id={template.id} /></span>
+        <span className={`template-icon ${style}`}><TemplateIcon id={template.id} /></span>
         <span className="template-text"><strong>{template.name}</strong><span>{template.description}</span></span>
         {onSelect ? <span className="radio-mark" /> : !readOnly && <ArrowUpRight size={17} className="template-arrow" />}
       </>;

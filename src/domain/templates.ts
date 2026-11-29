@@ -1,4 +1,5 @@
 import { homeCleaning, homeCleaningTemplate } from "./industry-configs/home-cleaning.ts";
+import { catalogueQuote, industryCatalogue } from "./industry-configs/catalogue.ts";
 import { quoteCurrencyChange, type Currency, type Field, type Quote } from "./quote.ts";
 
 const quantity = (id: string, label: string, rate: number): Field =>
@@ -36,14 +37,22 @@ const legacyTemplates = [
     ] },
 ];
 
-export const templates = [homeCleaningTemplate, ...legacyTemplates.slice(1)];
+export const templates = industryCatalogue;
+const templateAliases: Readonly<Record<string, string>> = {
+  cleaning: homeCleaningTemplate.id,
+  detailing: "TPL-AUT-001",
+  washing: "TPL-PW-001",
+};
 
 export function templateFor(industry?: string) {
-  return templates.find(({ id }) => id === (industry === "cleaning" ? homeCleaningTemplate.id : industry));
+  const key = industry && Object.hasOwn(templateAliases, industry) ? templateAliases[industry] : industry;
+  return templates.find(({ id }) => id === key);
 }
 
-export function fromTemplate(industry: string): Quote {
+export function fromTemplate(industry: string, country = "US"): Quote {
   if (industry === homeCleaningTemplate.id) return structuredClone(homeCleaning);
+  const official = catalogueQuote(industry, country);
+  if (official) return official;
   const template = legacyTemplates.find((item) => item.id === industry) ?? legacyTemplates[0];
   return {
     industry: template.id, title: template.title, business: template.example, color: "#225642", logo: "",
@@ -52,9 +61,9 @@ export function fromTemplate(industry: string): Quote {
   };
 }
 
-export function fromTemplateWithConditions(industry: string, currency: Currency = "USD"): Quote {
-  const quote = fromTemplate(industry);
-  if (quote.industry === homeCleaningTemplate.id) {
+export function fromTemplateWithConditions(industry: string, currency: Currency = "USD", country = "US"): Quote {
+  const quote = fromTemplate(industry, country);
+  if (templateFor(industry)?.id === industry) {
     return currency === quote.currency ? quote : { ...quote, ...quoteCurrencyChange(quote, currency) };
   }
   const id = quote.industry as "cleaning" | "detailing" | "washing";

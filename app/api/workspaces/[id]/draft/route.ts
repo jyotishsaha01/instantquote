@@ -1,7 +1,8 @@
 import { conditionProblem } from "../../../../../src/domain/quote-conditions";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { builderConditionPolicy } from "../../../../../src/server/pricing-entitlements";
-import { draftUpdate } from "../../../../../src/domain/quote-draft";
+import { draftUpdate, quoteDraft } from "../../../../../src/domain/quote-draft";
+import { fromTemplate, templateFor } from "../../../../../src/domain/templates";
 import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { sameOrigin } from "../../../../../src/server/supabase";
@@ -38,9 +39,17 @@ export async function PUT(request: Request, { params }: Context) {
       || (previous !== null && addsCustomConditions(previous, draft.configuration));
     if (rulesChanged) {
       if (before && before.revision !== draft.revision) return json({ error: "This draft changed in another tab or session." }, 409);
-      const policy = await builderConditionPolicy(access.row.id, access);
-      if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
-      policyToken = policy.token;
+      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+        .eq("workspace_id", access.row.id).eq("id", form).maybeSingle();
+      if (error) return failed(503);
+      const origin = source?.pricing_origin;
+      const defaults = origin && templateFor(origin) ? quoteDraft(fromTemplate(origin)) : null;
+      if (addsCustomConditions(draft.configuration, previous, defaults)
+        || (previous && addsCustomConditions(previous, draft.configuration, defaults))) {
+        const policy = await builderConditionPolicy(access.row.id, access);
+        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
+        policyToken = policy.token;
+      }
     }
     if (draft.configuration.conditions && rulesChanged) {
       const problem = conditionProblem({ ...draft.configuration, timeZone: access.row.time_zone });

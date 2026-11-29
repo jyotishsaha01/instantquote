@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.6 Home Cleaning is the active checkpoint. Use [Section 7 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#7-stage-36--industry-specific-pricing-defaults) and the Home Cleaning row in Appendix A. Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.6 is the latest completed development checkpoint. Use [Section 7 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#7-stage-36--industry-specific-pricing-defaults) and Appendix A. Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -36,17 +36,18 @@ Phase 3.6 Home Cleaning is the active checkpoint. Use [Section 7 of the Phase 3 
 
 **Completed · 3.5 Conditional Logic and Dependencies.** The [Phase 3.5 checkpoint at `d761d32`](https://github.com/jyotishsaha01/instantquote/blob/d761d326aac2124f27f1e9deeec4e7709fedd4ef/docs/STATUS.md) retains the browser and security evidence. Reverified from `11ff905`: 17 focused unit tests passed with `node --test tests/quote-conditions.test.ts tests/home-cleaning.test.ts tests/dynamic-builder.test.ts`, including scoped charge removal, discount and conflict fixtures. Four local checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase 3.5 conditions, plans and immutable outcomes$' tests/foundation.integration.mjs`, covering synthetic Free, Starter, Growth and Agency plans, founder MFA, tenant and role boundaries, and immutable outcomes.
 
-**Current · 3.6 Industry-Specific Pricing Defaults.** Home Cleaning `TPL-CLN-001` is implemented and verified locally. Founder authorized completion of the remaining Phase 3.6 industries.
+**Completed · 3.6 Industry-Specific Pricing Defaults.** All 30 approved segments have a functional starter configuration and anonymous sample. Home Cleaning remains at its verified configuration from [`11ff905`](https://github.com/jyotishsaha01/instantquote/commit/11ff905a2ac9839f7871cfba9b4be41b7260f245).
 
-**Next · 3.7 Configurable Pricing Capabilities.** Await approval after Phase 3.6.
+**Next · 3.7 Configurable Pricing Capabilities.** Await founder approval.
 
 ## Stage 3.6 progress
 
-- F36-04–10, F36-15–17, F36-22–26 · Versioned Home Cleaning defaults use the shared pricing and form schema in the sample and workspace builder. The template includes bedroom and bathroom counts, cleaning type and frequency, oven and window add-ons, conditional oven details and a weekly-only discount. The recommended outcome is an exact estimate. The local publishing check requires pricing review and keeps prior snapshots unchanged.
+- F36-01–17, F36-22–23, F36-26, F36-28–33 · Shared defaults include editable fields, services, conditions, exact/range/manual outcomes and optional pricing recommendations. The catalogue retains all 60 planned IDs and tiers. All 30 configurations were checked across the five enabled launch markets.
+- F36-18–19, F36-24–25, F36-27, F36-34–36 · Authorized users can add independent cross-industry services and restore defaults to a draft with confirmation. Template provenance and capability policy still control publishing. Saved and published pricing stays bound to its configuration and currency.
 
 ## Latest checks and blockers
 
-- 16 focused unit tests passed with `node --test tests/home-cleaning.test.ts tests/quote-conditions.test.ts tests/dynamic-builder.test.ts`. The three independent Home Cleaning totals are $100.00, $240.00 and $212.50.
-- Nine local integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.4 dynamic builder, sample handoff and Agency access)$' tests/foundation.integration.mjs`. Verified tenant isolation, invalid and hidden answer rejection, publishing, sample handoff regressions and unchanged live pricing after a draft edit.
-- At 320 px in Chrome the anonymous sample started at $120.00, recalculated as expected, and cleared hidden oven details. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
-- No blocker for Home Cleaning. Wider Phase 3.6 coverage and exact commercial allocations remain open. Full regression remains scheduled for 3.16.
+- 61 focused unit tests passed with `node --test tests/industry-catalogue.test.ts tests/home-cleaning.test.ts tests/quote-conditions.test.ts tests/dynamic-builder.test.ts tests/universal-pricing.test.ts tests/quote-fields.test.ts`. Coverage includes 30 independent pricing fixtures, 150 market/template combinations and Wedding Signature pricing.
+- 19 integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.6 catalogue defaults and reset|Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.4 dynamic builder, sample handoff and Agency access|Phase 3.2 pricing library policies and restricted data)$' tests/foundation.integration.mjs`. Verified all four synthetic plans, founder MFA regression, hidden-answer rejection, template relabel protection, scoped reset authorization and immutable live prices.
+- Chrome at 320 px verified industry search and conditional regional prices. At 1320 px it verified workspace template selection, cross-industry services and confirmed draft reset. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
+- No local blocker in 3.5 or 3.6. Precise commercial allocations and Europe market activation remain pending. Detailed template designs, founder catalogue editing and full regression remain in 3.8, 3.15 and 3.16 respectively.

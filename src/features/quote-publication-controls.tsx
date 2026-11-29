@@ -7,11 +7,12 @@ import type { FormEvent } from "react";
 import { Copy, Globe, Plus } from "lucide-react";
 import type { QuoteFormSummary, QuoteVersionSummary } from "../domain/quote-publication";
 import { templates } from "../domain/templates";
+import { industryCategories } from "../domain/industry-configs/catalogue";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, beforeSwitch, suggestedTemplate }: {
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, suggestedTemplate }: {
   workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
-  revision: number; canPublish: boolean; canEdit: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string;
+  revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
@@ -86,6 +87,19 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     }
   }
 
+  async function resetDefaults() {
+    if (!window.confirm("Reset this draft’s questions and prices to the recommended defaults?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await post({ action: "reset-defaults", form: id, revision, confirmed: true });
+      window.location.reload();
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : "The draft couldn’t be restored.");
+      setBusy(false);
+    }
+  }
+
   return <section className="panel quote-forms-panel" aria-label="Quotation forms">
     <div className="inline-actions quote-forms-actions">
       <label className="input-field"><span>Quotation form</span>
@@ -112,7 +126,9 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     {creating && <form className="inline-actions quote-forms-actions" onSubmit={create}>
       <label className="input-field"><span>Starting template</span><select value={template} onChange={(event) => setTemplate(event.target.value)}>
         <option value="blank">Blank form</option>
-        {templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {industryCategories.map((category) => <optgroup key={category} label={category}>
+          {templates.filter((item) => item.category === category).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </optgroup>)}
       </select></label>
       <button className="button button-primary" type="submit" disabled={busy}>Create draft</button>
     </form>}
@@ -127,6 +143,8 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
         {active !== null && <button type="button" className="button button-quiet" disabled={busy} onClick={() => void change("archive")}>Archive published quote</button>}
         {last > 0 && <button type="button" className="button button-quiet" disabled={busy}
           onClick={() => history ? setHistory(null) : void loadHistory()}>Version history</button>}
+        {selectedForm && canReset && <button type="button" className="button button-quiet" disabled={busy}
+          onClick={() => void resetDefaults()}>Restore template defaults</button>}
       </div>
     </div>}
     {history && <ul className="team-list">
