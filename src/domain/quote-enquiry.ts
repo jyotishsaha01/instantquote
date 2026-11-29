@@ -5,7 +5,7 @@ import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
 export type QuoteEnquirySubmission = {
-  version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string;
+  version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string; marketingConsent?: true;
 };
 export type QuoteEnquiryReceipt = { reference: string; totalCents: number | null; currency: Currency; formalQuotationUrl?: string; estimate?: EstimateDetails };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };

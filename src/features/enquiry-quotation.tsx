@@ -70,7 +70,10 @@ export function EnquiryQuotation({ workspaceId, enquiry, defaults }: {
     try {
       const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) throw new Error();
-      setState(await response.json());
+      const result: QuotationState & { defaults?: { terms?: string; validUntil?: string } } = await response.json();
+      setState(result);
+      if (result.defaults?.terms !== undefined) setTerms(result.defaults.terms);
+      if (result.defaults?.validUntil) setValidUntil(result.defaults.validUntil);
     } catch {
       setError("The quotation could not be loaded. Try again.");
     } finally {

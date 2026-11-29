@@ -4,6 +4,7 @@ import { calculateConfiguredPrice, pricingLimit, visibleQuoteFields,
 export type { Currency } from "./currency.ts";
 import { redenominateLibrary } from "./pricing-library.ts";
 import { activeField, activeOptions, fieldDefault, multipleChoices, sellingField, type FieldRegion, type FieldSettings } from "./field-library.ts";
+import type { CustomerExperience } from "./quote-experience.ts";
 import type { BrandTheme } from "./branding.ts";
 
 export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date" | "multi" | "content";
@@ -39,6 +40,7 @@ export type Quote = {
   timeZone?: string;
   countryCode?: string;
   fieldRegion?: FieldRegion;
+  experience?: CustomerExperience;
 };
 export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "cap" | "tax" | "tip" };
 

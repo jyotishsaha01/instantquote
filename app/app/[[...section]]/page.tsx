@@ -5,7 +5,7 @@ import OwnerShell from "../../../src/features/owner-shell";
 import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
 import { WorkspaceProvider } from "../../../src/features/workspace";
-import { workspacePricingAccess } from "../../../src/server/pricing-entitlements";
+import { builderPricingAccess } from "../../../src/server/pricing-entitlements";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { quoteSetupProgress } from "../../../src/domain/quote-setup";
 import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
@@ -59,7 +59,7 @@ export default async function Page(props: OwnerRoute) {
     profile && formId && selected && canManageForms && (isOverview || isOnboarding)
       ? readQuoteSetupChecks(account.supabase, profile.id, formId).catch(() => null) : {},
     profile && canManageForms && route.active === "builder"
-      ? workspacePricingAccess(profile.id).then(({ access }) => access).catch(() => ({ allowed: [], compositions: false, templates: [], premium: false }))
+      ? builderPricingAccess(profile.id, account).catch(() => ({ allowed: [], compositions: false, templates: [], premium: false, authorConditions: false }))
       : undefined,
   ]);
   const progress = canManageForms && formResult && !result?.failed && checks

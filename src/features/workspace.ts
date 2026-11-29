@@ -142,8 +142,8 @@ export function useWorkspace() {
   const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
   const currency = configuration.currencyOverride ?? profile?.currency ?? state.draft.currency;
   const priced = pricedDraft(configuration, currency);
-  const { industry, title, fields, pricing, pricingModel, fieldRegion } = priced;
-  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, fieldRegion, currency,
+  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience } = priced;
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, fieldRegion, experience, currency,
     locale: profile.locale, timeZone: profile.timeZone, countryCode: profile.countryCode }, profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {

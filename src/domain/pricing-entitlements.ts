@@ -2,20 +2,20 @@ import { isPricingCapability, pricingCapabilities, type PricingCapabilityId } fr
 import { activeField, activeOptions, sellingField } from "./field-library.ts";
 import type { DraftConfiguration } from "./quote-draft.ts";
 
-export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean };
+export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean; authorConditions: boolean };
 export const existingPricingAccess: PricingAccess = {
   allowed: pricingCapabilities.filter(({ entitlement }) => entitlement === "existing").map(({ id }) => id),
-  compositions: false, templates: [], premium: false,
+  compositions: false, templates: [], premium: false, authorConditions: false,
 };
 
 export function configuredPricingAccess(policy: unknown): PricingAccess {
   if (policy === null) return existingPricingAccess;
   if (!policy || typeof policy !== "object") throw new Error("Pricing policy is unavailable.");
-  const { allowed, premium, allowCompositions, templates } = policy as Record<string, unknown>;
+  const { allowed, premium, allowCompositions, templates, authorConditions } = policy as Record<string, unknown>;
   if (!Array.isArray(allowed) || !allowed.every(isPricingCapability) || !Array.isArray(templates)
     || !templates.every((template) => typeof template === "string") || typeof premium !== "boolean"
     || typeof allowCompositions !== "boolean") throw new Error("Pricing policy is unavailable.");
-  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates, premium };
+  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates, premium, authorConditions: authorConditions === true };
 }
 
 function usedPricing(configuration: DraftConfiguration) {

@@ -12,15 +12,15 @@ import { privilegedKey, privilegedSupabase, type serverSupabase } from "./supaba
 import { workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
-const submissionFields = new Set(["version", "submissionKey", "name", "email", "answers", "consent", "website"]);
+const submissionFields = new Set(["version", "submissionKey", "name", "email", "answers", "consent", "website", "marketingConsent"]);
 const pageSize = 24;
 
 export function enquirySubmission(input: Record<string, unknown> | null): QuoteEnquirySubmission | null {
   if (!input || Object.keys(input).some((key) => !submissionFields.has(key))) return null;
-  const { version, submissionKey, consent, website } = input;
+  const { version, submissionKey, consent, website, marketingConsent } = input;
   if (typeof version !== "number" || !Number.isInteger(version) || version < 1 || version > 2_147_483_647
     || typeof submissionKey !== "string" || !workspaceIdFormat.test(submissionKey)
-    || consent !== true || (website !== undefined && website !== "")) return null;
+    || consent !== true || (marketingConsent !== undefined && marketingConsent !== true) || (website !== undefined && website !== "")) return null;
   if (!enquiryText(input.name, 100) || !enquiryText(input.email, 160)) return null;
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
@@ -31,13 +31,13 @@ export function enquirySubmission(input: Record<string, unknown> | null): QuoteE
     if (id.startsWith(groupPrefix)) return !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id.slice(groupPrefix.length)) || !enquiryText(value, 1200);
     return (id !== tipAnswer && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) || (typeof value !== "boolean" && !safeFieldText(value, fieldAnswerLimit, true));
   })) return null;
-  return { version, submissionKey, name, email, answers: Object.fromEntries(entries) as Answers, consent };
+  return { version, submissionKey, name, email, answers: Object.fromEntries(entries) as Answers, consent, ...(marketingConsent === true && { marketingConsent }) };
 }
 
 export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquirySubmission, snapshot: object | null) {
-  const { version, submissionKey, name, email, answers, consent } = submission;
+  const { version, submissionKey, name, email, answers, consent, marketingConsent } = submission;
   const answerEntries = Object.entries(answers).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
-  const requestHash = createHash("sha256").update(JSON.stringify([version, name, email, answerEntries, consent])).digest("hex");
+  const requestHash = createHash("sha256").update(JSON.stringify([version, name, email, answerEntries, consent, ...(marketingConsent ? [true] : [])])).digest("hex");
   // A stable, server-secret token lets a confirmed retry recover the same link without storing raw credentials.
   const linkToken = createHmac("sha256", privilegedKey()).update(`instantquote-auto-link-v1:${slug}:${submissionKey}`).digest("base64url");
   const result = await privilegedSupabase().rpc("submit_quote_enquiry", {

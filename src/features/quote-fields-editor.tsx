@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 import { activeField, activeOptions, choiceField, fieldConfigurationProblem, fieldLimit, fieldPresets, fieldPreset,
   newQuoteField, optionLimit, presentations, type FieldPreset, type FieldSettings, type Presentation } from "../domain/field-library";
+import { copyField, dropFieldOrSection, fieldSections } from "../domain/field-sections";
+import { conditionAccessMessage } from "../domain/condition-access";
 import { changeFieldUnit, suggestedFieldUnits } from "../domain/field-units";
 import { regionalSettings, workspaceCountry } from "../domain/markets";
 import { libraryFieldIds } from "../domain/pricing-library";
@@ -63,8 +65,8 @@ function OptionSettings({ field, update }: { field: Field; update: (options: Opt
   </div>;
 }
 
-function Settings({ field, quote, country, update, report }: {
-  field: Field; quote: Quote; country: string; update: (field: Field) => void; report: (problem: string) => void;
+function Settings({ field, quote, country, canAuthorConditions, update, report }: {
+  field: Field; quote: Quote; country: string; canAuthorConditions: boolean; update: (field: Field) => void; report: (problem: string) => void;
 }) {
   const preset = fieldPreset(field);
   const settings = field.settings ?? { preset, defaultValue: field.kind === "quantity" ? "1"
@@ -141,19 +143,20 @@ function Settings({ field, quote, country, update, report }: {
       </label>)}
     </div>}
     {choiceField(field.kind) && <OptionSettings field={field} update={(options) => update({ ...field, options })} />}
-    <details className="space-y-2">
-      <summary>{content ? "Visibility" : "Default answer and visibility"}</summary>
+    {(!content || canAuthorConditions || field.when) && <details className="space-y-2">
+      <summary>{content ? "Visibility" : canAuthorConditions ? "Default answer and visibility" : "Default answer"}</summary>
       {!content && <>
         <QuoteFieldInput field={{ ...field, label: "Default answer", required: false, settings: { ...settings, help: "", description: "" } }}
           value={settings.defaultValue ?? ""} change={(defaultValue) => set({ defaultValue })} quote={quote} editor />
         <button type="button" className="text-link" onClick={() => set({ defaultValue: "" })}>Clear default</button>
       </>}
-      <ConditionPicker label="Show field when" fields={quote.fields.filter(({ id }) => id !== field.id)} value={field.when}
+      {canAuthorConditions && <ConditionPicker label="Show field when" fields={quote.fields.filter(({ id }) => id !== field.id)} value={field.when}
         change={(when) => {
           const { when: _previous, ...rest } = field;
           update({ ...rest, ...(when && { when }) });
-        }} />
-    </details>
+        }} />}
+      {!canAuthorConditions && field.when && <p>{conditionAccessMessage}</p>}
+    </details>}
   </>;
 }
 
@@ -162,6 +165,9 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
   const [expanded, setExpanded] = useState<string | null>(quote.fields[0]?.id ?? null);
   const [preset, setPreset] = useState<FieldPreset>("shortText");
   const [error, report] = useState("");
+  const [search, setSearch] = useState("");
+  const [dragged, setDragged] = useState<string>();
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const timeZone = quote.fieldRegion?.timeZone ?? quote.timeZone ?? "UTC";
   const country = workspaceCountry(quote.fieldRegion?.countryCode ?? quote.countryCode, timeZone);
 
@@ -172,6 +178,12 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
     report("");
     editDraft({ fields });
   }
+  function move(index: number, delta: number) {
+    const id = quote.fields[index].id;
+    apply(order(quote.fields, index, delta));
+    requestAnimationFrame(() => document.getElementById("field-control-" + id)?.focus());
+  }
+
   function replace(field: Field) {
     apply(quote.fields.map((row) => row.id === field.id ? field : row));
   }
@@ -182,8 +194,8 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
     if (reset) replace(reset);
     else apply(quote.fields.filter((row) => row.id !== field.id));
   }
-  function add() {
-    if (preset === "repeat") {
+  function add(selected: FieldPreset) {
+    if (selected === "repeat") {
       const model = quote.pricingModel ?? standardPricing();
       const library = model.library ?? { version: 1 as const, rules: [] };
       if (library.rules.length >= 12 || library.rules.filter(({ capability }) => capability === "PC28").length >= 2) {
@@ -195,48 +207,93 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
       editDraft({ pricingModel: { ...model, library: { ...library, rules: [...library.rules, { ...rule, inputUnit: unit, rateUnit: unit }] } } });
       return report("Repeatable group added. Set its measurement rate and item limits in Pricing.");
     }
-    const field = newQuoteField(preset, country, crypto.randomUUID(), () => crypto.randomUUID());
+    const field = newQuoteField(selected, country, crypto.randomUUID(), () => crypto.randomUUID());
     apply([...quote.fields, field]);
     setExpanded(field.id);
   }
 
+  const sections = fieldSections(quote.fields);
+  const firstSection = sections[0] && fieldPreset(sections[0][0]) === "heading" ? 0 : 1;
+  const visiblePresets = Object.entries(fieldPresets).filter(([id, definition]) => (id + " " + definition.label).toLowerCase().includes(search.trim().toLowerCase()));
+  const preferredPresets: FieldPreset[] = quote.industry === "detailing" ? ["package", "services", "date"]
+    : quote.industry === "washing" ? ["measurement", "address", "services"] : ["quantity", "services", "date"];
   const catalogue = legacyCurrencyPrices(fromTemplate(quote.industry), quote.currency).fields;
   return <div className="builder-fields">
     {error && <p role="status" className="notice">{error}</p>}
     <label className="input-field"><span>Quote title</span><input maxLength={80} value={quote.title}
       onChange={(event) => editDraft({ title: event.target.value })} /></label>
-    <div className="field-list">
+    <details className="builder-field-library space-y-3" open={libraryOpen} onToggle={(event) => setLibraryOpen(event.currentTarget.open)}>
+      <summary>Field library</summary>
+      <label className="input-field"><span>Search fields</span><input type="search" value={search}
+        onChange={(event) => setSearch(event.target.value)} placeholder="Try phone, quantity or date" /></label>
+      {!search && <div className="inline-actions flex-wrap">
+        {preferredPresets.map((key) => <button key={key} type="button" className="button button-outline"
+          onClick={() => { setPreset(key); add(key); }} disabled={quote.fields.length >= fieldLimit}>Add {fieldPresets[key].label.toLowerCase()}</button>)}
+      </div>}
+      {visiblePresets.length ? <div className="input-grid">
+        <label className="input-field"><span>New field type</span><select value={visiblePresets.some(([key]) => key === preset) ? preset : visiblePresets[0][0]}
+          onChange={(event) => setPreset(event.target.value as FieldPreset)}>
+          {visiblePresets.map(([id, item]) => <option key={id} value={id}>
+            {item.label}{id === "repeat" && !(pricingAccess.premium && pricingAccess.allowed.includes("PC28")) ? " · Premium preview" : ""}
+          </option>)}
+        </select></label>
+        <button className="button button-outline add-field self-end" type="button"
+          disabled={preset !== "repeat" && quote.fields.length >= fieldLimit}
+          onClick={() => add(visiblePresets.some(([key]) => key === preset) ? preset : visiblePresets[0][0] as FieldPreset)}>
+          <Plus size={17} /> Add a field</button>
+      </div> : <p>No matching fields.</p>}
+    </details>
+    <div className="field-list" aria-label="Form canvas">
       {quote.fields.map((field, index) => {
         const template = catalogue.find(({ id }) => id === field.id);
         const problem = fieldConfigurationProblem(field, timeZone);
-        return <article key={field.id} className="field-editor">
+        const sectionIndex = sections.findIndex((section) => section[0].id === field.id);
+        const isSection = fieldPreset(field) === "heading" && sectionIndex >= 0;
+        return <article key={field.id} className="field-editor" data-dragged={dragged === field.id}
+          onDragOver={(event) => { if (dragged && dragged !== field.id) event.preventDefault(); }}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (dragged) apply(dropFieldOrSection(quote.fields, dragged, field.id));
+            setDragged(undefined);
+          }}>
           <div className="field-editor-heading">
-            <button type="button" aria-expanded={expanded === field.id} className="field-toggle" onClick={() => setExpanded(expanded === field.id ? null : field.id)}>
+            <button type="button" id={"field-control-" + field.id} aria-expanded={expanded === field.id} className="field-toggle" onClick={() => setExpanded(expanded === field.id ? null : field.id)}>
               <span><strong>{field.label || "Untitled field"}</strong><small>{fieldPresets[fieldPreset(field)].label}{!activeField(field) && " · Disabled"}</small></span>
             </button>
             <div className="field-actions">
+              <span className="field-grip" draggable aria-hidden="true" onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", field.id);
+                setDragged(field.id);
+              }} onDragEnd={() => setDragged(undefined)}>⋮⋮</span>
               <button className="icon-button" type="button" aria-label={`Move ${field.label} up`} disabled={!index}
-                onClick={() => apply(order(quote.fields, index, -1))}><ArrowUp size={15} /></button>
+                onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
               <button className="icon-button" type="button" aria-label={`Move ${field.label} down`} disabled={index === quote.fields.length - 1}
-                onClick={() => apply(order(quote.fields, index, 1))}><ArrowDown size={15} /></button>
+                onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
             </div>
           </div>
           {expanded === field.id && <div className="field-editor-body">
             <label className="check-field"><input type="checkbox" checked={activeField(field)}
               onChange={(event) => replace({ ...field, settings: { preset: fieldPreset(field), ...field.settings, disabled: !event.target.checked } })} /> Enabled field</label>
             {problem && <p className="notice" role="status">{problem}</p>}
-            <Settings field={field} quote={quote} country={country} update={replace} report={report} />
+            <Settings field={field} quote={quote} country={country} canAuthorConditions={pricingAccess.authorConditions} update={replace} report={report} />
+            {isSection && <div className="inline-actions flex-wrap">
+              <button type="button" className="button button-outline" disabled={sectionIndex <= firstSection}
+                onClick={() => apply(order(sections, sectionIndex, -1).flat())}>Move section up</button>
+              <button type="button" className="button button-outline" disabled={sectionIndex === sections.length - 1}
+                onClick={() => apply(order(sections, sectionIndex, 1).flat())}>Move section down</button>
+              <button type="button" className="button button-outline" disabled={quote.fields.length + sections[sectionIndex].length > fieldLimit} onClick={() => {
+                const copy = sections[sectionIndex].map((source, index) => copyField(source, () => crypto.randomUUID(), index ? "" : " copy"));
+                apply([...sections.slice(0, sectionIndex + 1), copy, ...sections.slice(sectionIndex + 1)].flat());
+                setExpanded(copy[0].id);
+                report("Section copied. Review its new fields, conditions and prices.");
+              }}>Duplicate section</button>
+            </div>}
             <div className="inline-actions flex-wrap">
               <button className="button button-outline" type="button" disabled={quote.fields.length >= fieldLimit} onClick={() => {
-                const id = crypto.randomUUID();
-                const { when: _when, ...source } = field;
-                const { tiers: _tiers, ...measure } = source.measure ?? {};
-                const copy: Field = { ...source, id, label: (field.label + " copy").slice(0, 60), rate: 0,
-                  options: field.options.map((option) => ({ ...option, id: crypto.randomUUID(), cents: 0 })),
-                  ...(source.measure && { measure: measure as Field["measure"] }),
-                  settings: { preset: fieldPreset(field), ...field.settings, defaultValue: choiceField(field.kind) ? "" : field.settings?.defaultValue } };
+                const copy = copyField(field, () => crypto.randomUUID(), " copy");
                 apply([...quote.fields, copy]);
-                setExpanded(id);
+                setExpanded(copy.id);
                 report("Field duplicated with new IDs. Review its conditions, choices and prices.");
               }}><Copy size={15} /> Duplicate field</button>
               {template && <button className="text-link" type="button" onClick={() => {
@@ -247,15 +304,6 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
           </div>}
         </article>;
       })}
-    </div>
-    <div className="input-grid">
-      <label className="input-field"><span>New field type</span><select value={preset} onChange={(event) => setPreset(event.target.value as FieldPreset)}>
-        {Object.entries(fieldPresets).map(([id, item]) => <option key={id} value={id}>
-          {item.label}{id === "repeat" && !(pricingAccess.premium && pricingAccess.allowed.includes("PC28")) ? " · Premium preview" : ""}
-        </option>)}
-      </select></label>
-      <button className="button button-outline add-field self-end" type="button" disabled={preset !== "repeat" && quote.fields.length >= fieldLimit} onClick={add}>
-        <Plus size={17} /> Add a field</button>
     </div>
   </div>;
 }

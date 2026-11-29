@@ -1,3 +1,5 @@
+import { sampleDestination } from "../../../src/domain/quick-sample";
+import { bindSample } from "../../../src/server/quick-sample";
 import { canRecover, clearRecovery, formValue, go, rememberSignupDestination, safeNext, validEmail, validPassword } from "../../../src/server/auth";
 import { sameOrigin, serverSupabase } from "../../../src/server/supabase";
 
@@ -19,15 +21,17 @@ export async function POST(request: Request) {
   }
   if (intent === "signup") {
     if (!validEmail(email) || !validPassword(password)) return go("/signup", "invalid", next);
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({ email, password });
     if (error && (!error.status || error.status >= 500)) return go("/signup", "signup-failed", next);
+    if (next === sampleDestination && !error && data.user) await bindSample(data.user.id);
     await rememberSignupDestination(next === "/app" ? "/app/onboarding" : next);
     return go("/signup", "check-email", next);
   }
   if (intent === "login") {
     if (!validEmail(email) || !validPassword(password)) return go("/login", "login-failed", next);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return go("/login", "login-failed", next);
+    if (next === sampleDestination && data.user) await bindSample(data.user.id);
     await clearRecovery();
     return go(next);
   }

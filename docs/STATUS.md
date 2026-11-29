@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.3 is the only active development priority. Use [Section 4 of the Phase 3 Implementation Addendum, revision 0.2](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#4-stage-33--no-code-form-fields). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.4 is the only active development priority. Use [Section 5 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#5-stage-34--dynamic-no-code-quotation-builder). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -30,22 +30,24 @@ Phase 3.3 is the only active development priority. Use [Section 4 of the Phase 3
 
 **Completed · 3.2 Versioned Pricing Capability Library.** The [Phase 3.2 checkpoint at `b837884`](https://github.com/jyotishsaha01/instantquote/blob/b8378845df23dc314314a18bff251bb979758130/docs/STATUS.md) retains the PC01–32 and policy verification evidence.
 
-**Current · 3.3 No-Code Form Fields.** Implemented and verified locally. Awaiting founder review.
+**Completed · 3.3 No-Code Form Fields.** The [Phase 3.3 checkpoint at `f826658`](https://github.com/jyotishsaha01/instantquote/blob/f8266584aec8ccebbfd379a19f8ee6c499ab5309/docs/STATUS.md) retains the 26-field, market and verification evidence.
 
-**Next · 3.4 Dynamic Builder.** Await explicit approval.
+**Current · 3.4 Dynamic No-Code Quotation Builder.** Implemented and verified locally. Awaiting founder review.
 
-## Stage 3.3 progress
+**Next · 3.5 Conditional Logic and Dependencies.** Await explicit approval.
+
+## Stage 3.4 progress
 
 | Requirements | Local result |
 | --- | --- |
-| F33-01–10, F33-12–20, F33-24–25, F33-29 | Verified shared 26-preset registry and customer renderer, including type-appropriate defaults and constraints, stable choices, Unicode, cards, content, keyboard reorder, duplication, disable and reset. Cards can reuse the workspace logo or cover. Published forms omit disabled fields and options. |
-| F33-11, F33-21–23, F33-26–28 | Verified multi-selection and unit pricing on both preview and server, tenant and role checks, protected PC28 publication, and saved draft, published and historical answer data. Premium named pricing compositions reuse Phase 3.2 policy. Broader reusable templates and full builder controls remain in their approved stages. |
-| F33-31–40 | Verified launch-market enforcement, existing out-of-market workspace access, regional currency/tax guidance, unit review, international contacts and country time zones. New forms retain their currency and field time zone. Tests covered daylight-saving gaps and overlaps, plus date-only values. Europe remains pending a country shortlist. |
+| F34-01–10, F34-12–17, F34-24–31, F34-34–35, F34-39 | Template, blank and duplicate drafts share the existing pricing and brand controls. Searchable library, field and section drag/reorder, mobile editor/preview, customer layouts, isolated pricing tests and 20-edit undo/redo work locally. Private templates, expanded testing and durable recovery remain in their approved stages. |
+| F34-11, F34-18–23, F34-32–33, F34-36–38 | Verified contact settings, optional marketing consent, private formal quotation defaults and saved confirmation copy. New WHEN conditions require Agency or a trusted founder with MFA. Plan and tenant checks preserve existing conditions and live versions. Full compound conditions remain in 3.5. |
+| F34-41–50, F34-52–53 | Anonymous template estimates use the shared engine. A bounded, encrypted 24-hour handoff binds the configuration to the verified account and imports it once into an authorized workspace. Aggregate counts cover sample, signup, publication, first external embed and genuine enquiries. Upgrade events await the approved commercial workflow. |
 
 ## Latest checks and blockers
 
-- 31 focused unit tests passed using `node --test tests/quote-fields.test.ts tests/pricing-library.test.ts tests/universal-pricing.test.ts tests/pricing.test.ts tests/business-profile.test.ts tests/draft-autosave.test.ts`.
-- 35 local integration tests passed using `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.3 no-code fields and launch markets|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|business workspace management|persistent workspace quote drafts)$' tests/foundation.integration.mjs`.
-- Chrome verified desktop field editing, keyboard reorder, persisted option state, all 26 controls at 360 px and a matching $155.00 customer preview and receipt. Two measured items totalled $600.00 and $240.00 after removal.
-- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migration `20261129081940` applied locally without resetting data. Supabase reported no warning-level or higher security findings.
-- No local implementation blockers. Founder decisions remain open for Europe country activation and exact plan allocations under Section 3.4. Existing production release gates remain open.
+- F34-40 · 26 focused unit tests passed with `node --test tests/dynamic-builder.test.ts tests/quote-fields.test.ts tests/pricing-library.test.ts tests/universal-pricing.test.ts tests/draft-autosave.test.ts`.
+- 30 local integration tests passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.4 dynamic builder, sample handoff and Agency access|Phase 3.3 no-code fields and launch markets|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|persistent workspace quote drafts)$' tests/foundation.integration.mjs`.
+- Chrome generated a sample from the landing page in 0.39 s at 320 px in local automation. It verified Mailpit signup, preserved pricing, mobile editor/preview, drag and keyboard reorder, undo/redo, and an Agency-edited condition. The isolated test and public two-step enquiry both produced £145.00.
+- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migrations `20261129103132` and `20261129104250` applied locally without a reset. Supabase security advisors reported no warnings.
+- F34-51 remains open for representative first-time users, including the 60-second and 90% unaided goals. Europe country activation and exact commercial allocations remain pending. No local blocker for founder review.

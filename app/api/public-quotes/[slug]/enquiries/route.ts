@@ -18,12 +18,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const publication = await readPublishedQuote(slug);
     let snapshot = null;
     if (publication?.version === submission.version) {
+      if (submission.marketingConsent && !publication.quote.experience?.marketingOptIn) return json({ error: "Marketing consent is unavailable on this form." }, 422);
       let issue: { fieldId: string; error: string } | undefined;
       snapshot = enquiryEstimate(publication.quote, submission.answers, (fieldId, message) => {
         const label = publication.quote.fields.find((field) => field.id === fieldId)?.label;
         issue = { fieldId, error: label ? label + ". " + message : message };
       });
       if (!snapshot) return json(issue ?? { error: "Check your answers before sending this enquiry." }, 422);
+      if (submission.marketingConsent) snapshot.answers.push({ fieldId: "__marketing", label: "Optional marketing consent", value: true, displayValue: "Yes" });
     }
     const { data, error, formalQuotationUrl } = await submitQuoteEnquiry(slug, submission, snapshot);
     if (error || !data) return failed(503);

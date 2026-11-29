@@ -1,3 +1,5 @@
+import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
+import { builderConditionPolicy } from "../../../../../src/server/pricing-entitlements";
 import { draftUpdate } from "../../../../../src/domain/quote-draft";
 import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { readJsonObject } from "../../../../../src/server/request-json";
@@ -28,8 +30,19 @@ export async function PUT(request: Request, { params }: Context) {
     if (!workspaceIdFormat.test(form)) return failed(404);
     const draft = draftUpdate(await readJsonObject(request, 64 * 1024));
     if (!draft) return json({ error: "Some draft settings are invalid. Check the form fields and prices." }, 400);
-    const { data, error } = await saveQuoteDraft(access.row.id, access.user.id, draft, form);
+    let policyToken: string | undefined;
+    if (addsCustomConditions(draft.configuration)) {
+      const before = await readQuoteDraft(access.supabase, access.row.id, form);
+      if ((before?.revision ?? 0) !== draft.revision) return json({ error: "This draft changed in another tab or session." }, 409);
+      if (addsCustomConditions(draft.configuration, before?.configuration ?? null)) {
+        const policy = await builderConditionPolicy(access.row.id, access);
+        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
+        policyToken = policy.token;
+      }
+    }
+    const { data, error } = await saveQuoteDraft(access.row.id, access.user.id, draft, form, policyToken);
     if (error) return failed(503);
+    if (data === "policy-conflict") return json({ error: "Your workspace’s pricing access changed. Reload before saving custom conditions." }, 409);
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);
     if (data === "conflict") return json({ error: "This draft changed in another tab or session." }, 409);

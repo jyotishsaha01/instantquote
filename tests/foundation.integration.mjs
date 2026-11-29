@@ -3034,9 +3034,11 @@ test("account management and secure auth changes", async (t) => {
 test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
   const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const synthetic = [];
+  const industry = "pricing-agency-" + nonce;
   const workspaces = [];
   t.after(async () => {
     for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
     for (const id of synthetic) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
   });
   async function owner(tag, currency) {
@@ -3055,6 +3057,12 @@ test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
   }
   const a = await owner("primary", "USD");
   const b = await owner("secondary", "JPY");
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  localSql(`insert into public.pricing_capability_policies
+    (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+    values ('${industry}','agency',1,true,array[${capabilities}],'Synthetic Phase 3.1 condition fixture');
+    insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+    values ('${a.id}','${industry}','agency','Synthetic Phase 3.1 condition fixture');`);
   const base = "/api/workspaces/" + a.id;
   const forms = base + "/forms";
   const created = await a.tab.save(forms, "POST", { action: "create", template: "cleaning" });
@@ -3548,5 +3556,183 @@ test("Phase 3.3 no-code fields and launch markets", async (t) => {
     const result = await guest.save(url, "POST", submission(3, { ...answers, "__group-rooms": JSON.stringify([row]) }));
     assert.equal(result.status, 201);
     assert.equal((await result.json()).receipt.totalCents, 36500);
+  });
+});
+
+test("Phase 3.4 dynamic builder, sample handoff and Agency access", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  const industry = "builder-fixture-" + nonce;
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  const count = (event) => Number(localSql(`select coalesce((select event_count from public.product_funnel_counts
+    where day = (current_timestamp at time zone 'UTC')::date and event = '${event}'),0);`));
+  const owner = browser();
+  const outsider = browser();
+  const email = `builder-owner-${nonce}@example.com`;
+  const password = "P-" + randomUUID();
+  const guestEmail = `builder-outsider-${nonce}@example.com`;
+  const guestPassword = "P-" + randomUUID();
+  let id, form, draft, guestWorkspace, replay, ownerId;
+
+  await t.test("F34-41–53 anonymous preview is bounded and transfers through verified signup only", async () => {
+    assert.equal((await owner.request("/sample")).status, 200);
+    const priorSamples = count("sample");
+    const priorLeads = count("enquiry");
+    assert.equal((await owner.save("/api/sample", "POST", { event: "sample" })).status, 204);
+    assert.equal((await owner.save("/api/sample", "POST", { event: "sample" })).status, 204);
+    assert.equal(count("sample"), priorSamples + 1);
+    assert.equal(count("enquiry"), priorLeads);
+    const preserved = { template: "cleaning", country: "GB", timeZone: "Europe/London", business: "Fictional Builder Workshop", base: 7000, colour: "#305341" };
+    assert.equal((await owner.save("/api/sample", "POST", { ...preserved, plan: "agency" })).status, 400);
+    const response = await owner.save("/api/sample", "POST", preserved);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).next, "/signup?next=%2Fapp%2Fsample");
+    assert.match(response.headers.getSetCookie().join(","), /HttpOnly/i);
+    assert.equal(location(await owner.request("/app/sample")).pathname, "/login");
+    const beforeSignup = count("signup");
+    const registration = await owner.auth("signup", { email, password, next: "/app/sample" });
+    assert.equal(location(registration).searchParams.get("notice"), "check-email");
+    const sealed = registration.headers.getSetCookie().map((cookie) => cookie.split(";")[0])
+      .find((cookie) => cookie.startsWith("instantquote-sample="))?.split("=")[1];
+    assert.ok(sealed);
+    const other = await service.auth.admin.createUser({ email: guestEmail, password: guestPassword, email_confirm: true,
+      user_metadata: { instantquote_founder: true, plan: "agency" } });
+    assert.equal(other.error, null);
+    users.push(other.data.user.id);
+    const wrong = owner.copy();
+    await wrong.auth("login", { email: guestEmail, password: guestPassword, next: "/app/sample" });
+    assert.doesNotMatch(await (await wrong.request("/app/sample")).text(), /Fictional Builder Workshop/);
+    const link = await mailbox(email, "email");
+    assert.equal(location(await owner.request(link.href)).pathname, "/app/sample");
+    assert.equal(count("signup"), beforeSignup + 1);
+    ownerId = (await userClient(email, password)).userId;
+    users.push(ownerId);
+    assert.match(await (await owner.request("/app/sample")).text(), /Fictional Builder Workshop/);
+    const tampered = (sealed[0] === "A" ? "B" : "A") + sealed.slice(1);
+    const forged = browser([["instantquote-sample", tampered]]);
+    await forged.auth("login", { email, password, next: "/app/sample" });
+    assert.match(await (await forged.request("/app/sample")).text(), /No saved sample/);
+
+    async function createWorkspace(tab, values) {
+      const requestId = randomUUID();
+      const response = await tab.save("/api/workspaces", "POST", { ...businessA, ...values, requestId, industry: "Home cleaning", countryCode: "GB" });
+      assert.equal(response.status, 201);
+      workspaces.push(requestId);
+      return requestId;
+    }
+    id = await createWorkspace(owner, { name: preserved.business, contactEmail: "" });
+    await outsider.auth("login", { email: guestEmail, password: guestPassword });
+    guestWorkspace = await createWorkspace(outsider, { name: "Fictional other workspace", contactEmail: "" });
+    assert.equal((await owner.save(`/api/workspaces/${guestWorkspace}/sample`, "POST", {})).status, 404);
+    assert.equal((await wrong.save(`/api/workspaces/${guestWorkspace}/sample`, "POST", {})).status, 404);
+    const samplePath = `/api/workspaces/${id}/sample`;
+    replay = owner.copy();
+    const imported = await owner.save(samplePath, "POST", {});
+    assert.equal(imported.status, 201);
+    form = (await imported.json()).id;
+    assert.equal((await owner.save(samplePath, "POST", {})).status, 404);
+    assert.equal((await (await replay.save(samplePath, "POST", {})).json()).id, form);
+    draft = `/api/workspaces/${id}/draft?form=${form}`;
+    const saved = (await (await owner.request(draft)).json()).configuration;
+    assert.equal(saved.pricing.base, 7000);
+    assert.equal(saved.currencyOverride, "GBP");
+    assert.equal(saved.appearance.primary, "#305341");
+    assert.equal(saved.fieldRegion.timeZone, "Europe/London");
+    assert.equal(count("enquiry"), priorLeads);
+  });
+
+  const base = `/api/workspaces/${id}`;
+  const forms = base + "/forms";
+  const original = (await (await owner.request(draft)).json()).configuration;
+  const conditional = { ...original, fields: [...original.fields,
+    { id: "follow-up", label: "Special instructions", kind: "text", rate: 0, required: false, options: [], when: { field: "oven", equals: true } }],
+    experience: { layout: "steps", confirmation: "Thanks for your request.", marketingOptIn: true, validityDays: 30, formalTerms: "Fictional private terms" },
+    pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, deposit: 0, tip: null, rules: [], taxes: [] } };
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  function assign(plan, premium) {
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${industry}','${plan}',1,${premium},array[${capabilities}],'Synthetic test only');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${id}','${industry}','${plan}','Synthetic test only');`);
+  }
+  let policyToken;
+  await t.test("F34-01–11/F34-27–38 supports independent drafts and enforces Agency authoring on the server", async () => {
+    const blank = await owner.save(forms, "POST", { action: "create", template: "blank" });
+    assert.equal(blank.status, 201);
+    const copied = await owner.save(forms, "POST", { action: "duplicate", form });
+    assert.equal(copied.status, 201);
+    assert.notEqual((await copied.json()).id, form);
+    assert.equal((await outsider.save(`/api/workspaces/${guestWorkspace}/forms`, "POST", { action: "duplicate", form })).status, 404);
+    for (const plan of ["free", "starter", "growth"]) {
+      assign(plan, plan !== "free");
+      assert.equal((await owner.save(draft, "PUT", { revision: 1, configuration: conditional })).status, 403);
+    }
+    const founder = await service.auth.admin.updateUserById(ownerId, { app_metadata: { instantquote_founder: true } });
+    assert.equal(founder.error, null);
+    assert.equal((await owner.save(draft, "PUT", { revision: 1, configuration: conditional })).status, 403, "Founder authoring requires a verified MFA session");
+    assign("agency", true);
+    assert.equal((await owner.save(draft, "PUT", { revision: 1, configuration: conditional })).status, 200);
+    policyToken = (await service.rpc("workspace_pricing_policy", { p_workspace_id: id })).data.token;
+    assert.equal((await outsider.save(draft, "PUT", { revision: 2, configuration: conditional })).status, 404);
+    const claimant = await userClient(guestEmail, guestPassword);
+    assert.ok((await claimant.client.rpc("save_condition_quote_draft", {
+      p_workspace_id: id, p_actor_id: ownerId, p_form_id: form, p_revision: 2, p_configuration: conditional, p_policy_token: policyToken,
+    })).error);
+  });
+
+  await t.test("F34-16–26/F34-32/F34-52 verifies isolated pricing tests, real publishing and privacy-safe funnel events", async () => {
+    const answers = { rooms: "3", service: "regular", oven: false };
+    const before = count("enquiry");
+    const check = await owner.save(base + "/quote-setup", "POST", { action: "pricing", form, version: 2, answers });
+    assert.equal(check.status, 200);
+    assert.equal((await check.json()).estimate.totalCents, 14500);
+    assert.equal(count("enquiry"), before);
+    const priorPublications = count("publish");
+    assert.equal((await owner.save(forms, "POST", {
+      action: "publish", form, lastVersion: 0, publishedVersion: null, revision: 2, pricingChecked: true,
+    })).status, 200);
+    assert.equal(count("publish"), priorPublications + 1);
+    const { slug } = (await (await owner.request(forms)).json()).find((entry) => entry.id === form);
+    const guest = browser();
+    const published = await (await guest.request("/quote/" + slug)).text();
+    assert.match(published, /Step 1 of 2/);
+    assert.doesNotMatch(published, /Fictional private terms/);
+    const enquiry = await guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), answers, name: "Fictional Visitor", email: "builder-visitor@example.com", consent: true, marketingConsent: true,
+    });
+    assert.equal(enquiry.status, 201);
+    const receipt = (await enquiry.json()).receipt;
+    assert.equal(receipt.totalCents, 14500);
+    assert.equal(count("enquiry"), before + 1);
+    const stored = (await (await owner.request(base + "/enquiries")).json()).enquiries[0];
+    assert.equal(stored.answers.find(({ fieldId }) => fieldId === "__marketing").value, true);
+    const terms = (await (await owner.request(base + "/enquiries/" + receipt.reference + "/quotation")).json()).defaults;
+    assert.equal(terms.terms, "Fictional private terms");
+    const priorIntegration = count("integration");
+    assert.equal((await owner.save(base + "/quote-setup", "POST", { action: "share", form, version: 1 })).status, 200);
+    assert.equal(count("integration"), priorIntegration);
+    const visit = { version: 1, visitId: randomUUID(), estimated: false, embedded: true };
+    const traffic = () => guest.request(`/api/public-quotes/${slug}/traffic`, {
+      method: "POST", headers: { "Content-Type": "application/json", Referer: app + "/embed/" + slug }, body: JSON.stringify(visit),
+    });
+    assert.equal((await traffic()).status, 204);
+    assert.equal((await traffic()).status, 204);
+    assert.equal(count("integration"), priorIntegration + 1);
+    assert.ok((await anonymousClient().from("product_funnel_counts").select("event_count")).error);
+
+    localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${id}','${industry}','growth','Synthetic downgrade');`);
+    const stale = await service.rpc("save_condition_quote_draft", {
+      p_workspace_id: id, p_actor_id: ownerId, p_form_id: form, p_revision: 2, p_configuration: conditional, p_policy_token: policyToken,
+    });
+    assert.equal(stale.data, "policy-conflict");
+    assert.equal((await owner.save(draft, "PUT", { revision: 2, configuration: { ...conditional, title: "Fictional edit retaining condition" } })).status, 200);
+    assert.equal((await guest.request("/quote/" + slug)).status, 200);
   });
 });

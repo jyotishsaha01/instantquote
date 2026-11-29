@@ -14,7 +14,7 @@ import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { useWorkspaceContext } from "./workspace";
 
 type Props = {
-  profile: BusinessProfile | null; initialQuote: Quote; next?: ReactNode; workspaceSetup?: boolean;
+  profile: BusinessProfile | null; initialQuote: Quote; next?: ReactNode; workspaceSetup?: boolean; sampleSetup?: { name: string };
   onSaved: (profile: BusinessProfile) => void | Promise<void>;
 };
 
@@ -29,7 +29,7 @@ async function saveProfile(url: string, init: RequestInit) {
   return data as BusinessProfile;
 }
 
-export function BusinessForm({ profile, initialQuote, next, workspaceSetup = false, onSaved }: Props) {
+export function BusinessForm({ profile, initialQuote, next, workspaceSetup = false, sampleSetup, onSaved }: Props) {
   const { canEditProfile } = useWorkspaceContext();
   const canSave = workspaceSetup || canEditProfile;
   const advanced = Boolean(profile && !workspaceSetup && !next);
@@ -38,6 +38,12 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
       const { branding: _branding, info: _info, coverUrl: _cover, logoUrl: _logo, id: _id, ...fields } = profile;
       return fields;
     }
+    if (sampleSetup) return {
+      ...businessDefaults, ...businessDetailDefaults,
+      name: sampleSetup.name, industry: templates.find((row) => row.id === initialQuote.industry)?.name ?? "",
+      countryCode: initialQuote.countryCode ?? "", locale: initialQuote.locale ?? businessDefaults.locale,
+      timeZone: initialQuote.timeZone ?? businessDefaults.timeZone, currency: initialQuote.currency, color: initialQuote.color,
+    };
     return { ...businessDefaults, ...businessDetailDefaults,
       industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" };
   });
@@ -65,7 +71,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   const industryOptionsId = useId();
 
   useEffect(() => {
-    if (workspace.current || choseTimeZone.current) return;
+    if (workspace.current || choseTimeZone.current || sampleSetup) return;
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const browserCountry = countryForTimeZone(browserZone);
     if (!launchCountry(browserCountry)) return;
@@ -73,7 +79,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     setValues((current) => ({ ...current, countryCode: browserCountry, timeZone: timeZonesForCountry(browserCountry).includes(browserZone) ? browserZone : timeZonesForCountry(browserCountry)[0],
       currency: choseCurrency.current ? current.currency : suggested.currency ?? current.currency,
       locale: choseLocale.current ? current.locale : suggested.locale }));
-  }, []);
+  }, [sampleSetup]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

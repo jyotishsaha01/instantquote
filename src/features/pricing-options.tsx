@@ -134,6 +134,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
       rule.quantityField = quantities[0].id;
     }
     if (capability === "PC12") {
+      if (!pricingAccess.authorConditions) return;
       const source = fields.find(({ kind, options }) => kind === "checkbox" || (kind === "select" && options.length));
       if (!source) { setError("Add a checkbox or choice field to control when this adjustment applies."); return; }
       rule.when = { field: source.id, equals: source.kind === "checkbox" ? true : source.options[0].id };
@@ -218,7 +219,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     </div></div>}
     <details className="space-y-2"><summary>Browse all pricing options</summary>
       <label className="input-field"><span>Search pricing options</span><input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id + " " + name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))
+      <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id !== "PC12" || pricingAccess.authorConditions) && (id + " " + name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))
         .map(([id,name,help]) => <li key={id} className="space-y-1">
           <div className="inline-actions flex-wrap"><strong>{name}</strong><small>{available(id) ? "Available" : "Preview only"}</small>
             {basics.has(id) ? <small>Use the basic field and pricing controls</small> : inUse(id)
@@ -231,7 +232,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     </details>
     {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits}
       country={quote.fieldRegion?.countryCode ?? quote.countryCode ?? ""} model={model} change={setField} />)}
-    {quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
+    {pricingAccess.authorConditions && quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
       <summary>Field applicability</summary>
       {quote.fields.map((field) => <ConditionPicker key={field.id} label={field.label + " is shown when"} fields={quote.fields.filter(({ id }) => id !== field.id)}
         value={field.when} change={(when) => {
@@ -254,10 +255,10 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         </select></label>}
         {rule.direction === "charge" && <label className="check-field"><input type="checkbox" checked={rule.taxable}
           onChange={(event) => ruleChange({ ...rule, taxable: event.target.checked })} /> Include in taxable subtotal</label>}
-        <ConditionPicker label="Apply adjustment when" fields={quote.fields} value={rule.when} change={(when) => {
+        {pricingAccess.authorConditions && <ConditionPicker label="Apply adjustment when" fields={quote.fields} value={rule.when} change={(when) => {
           const { when: _old, ...other } = rule;
           ruleChange({ ...other, ...(when && { when }) });
-        }} />
+        }} />}
         {rule.season && <div className="input-grid">
           {(["from","through"] as const).map((key) => <label className="input-field" key={key}>
             <span>{key === "from" ? "Season starts" : "Season ends (inclusive)"}</span><input type="date" value={rule.season?.[key]}

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Monitor, Smartphone } from "lucide-react";
 import { brandButtons, brandFonts, type BrandTheme } from "../domain/branding";
 import type { Quote } from "../domain/quote";
-import { QuoteForm } from "./quote-form";
+import { QuoteForm, type SetupTest } from "./quote-form";
 
 const colours = {
   primary: "Primary colour", secondary: "Secondary colour", background: "Background colour", text: "Text colour",
@@ -46,7 +46,7 @@ export function BrandAppearance({ value, change, reset, resetLabel, includePrima
   </div>;
 }
 
-export function BrandPreview({ quote }: { quote: Quote }) {
+export function BrandPreview({ quote, setupTest }: { quote: Quote; setupTest?: SetupTest }) {
   const [mobile, setMobile] = useState(false);
   return <section className="brand-preview" aria-label="Customer preview">
     <div className="preview-label"><span>Customer preview</span>
@@ -55,6 +55,6 @@ export function BrandPreview({ quote }: { quote: Quote }) {
         <button type="button" className="button button-outline" aria-pressed={mobile} onClick={() => setMobile(true)}><Smartphone size={15} /> Mobile</button>
       </div>
     </div>
-    <div className={mobile ? "brand-preview-mobile" : undefined}><QuoteForm key={quote.industry} quote={quote} preview /></div>
+    <div className={mobile ? "brand-preview-mobile" : undefined}><QuoteForm key={quote.industry + (setupTest ? "-test" : "")} quote={quote} preview={!setupTest} setupTest={setupTest} /></div>
   </section>;
 }

@@ -4,19 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Globe, Plus } from "lucide-react";
+import { Copy, Globe, Plus } from "lucide-react";
 import type { QuoteFormSummary, QuoteVersionSummary } from "../domain/quote-publication";
 import { templates } from "../domain/templates";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, beforeSwitch }: {
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, beforeSwitch, suggestedTemplate }: {
   workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
-  revision: number; canPublish: boolean; canEdit: boolean; beforeSwitch?: () => Promise<boolean>;
+  revision: number; canPublish: boolean; canEdit: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
   const [creating, setCreating] = useState(false);
-  const [template, setTemplate] = useState(templates[0].id);
+  const [template, setTemplate] = useState(suggestedTemplate ?? templates[0].id);
   const [checkedRevision, setCheckedRevision] = useState<number>();
   const [history, setHistory] = useState<QuoteVersionSummary[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,8 +34,8 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     return data;
   }
 
-  async function create(event: FormEvent) {
-    event.preventDefault();
+  async function create(event?: FormEvent) {
+    event?.preventDefault();
     setBusy(true);
     setError("");
     try {
@@ -43,7 +43,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
         setError("Save or resolve the current draft before creating another form.");
         return;
       }
-      const form = await post({ action: "create", template });
+      const form = await post(event ? { action: "create", template } : { action: "duplicate", form: id });
       window.location.assign(`/app/builder?form=${form.id}`);
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "The quotation form couldn’t be created.");
@@ -102,6 +102,8 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
       </label>
       {canEdit && <button className="button button-outline" type="button" aria-expanded={creating}
         onClick={() => setCreating(!creating)}><Plus size={16} /> New form</button>}
+      {canEdit && selectedForm && <button className="button button-outline" type="button" disabled={busy}
+        onClick={() => void create()}><Copy size={15} /> Duplicate form</button>}
       {active !== null && selectedForm && <>
         <Link className="text-link" href={`/quote/${selectedForm.slug}`} target="_blank">Open published quote</Link>
         <Link className="text-link" href={`/app/integration?form=${id}`}>Website integration</Link>
@@ -109,6 +111,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     </div>
     {creating && <form className="inline-actions quote-forms-actions" onSubmit={create}>
       <label className="input-field"><span>Starting template</span><select value={template} onChange={(event) => setTemplate(event.target.value)}>
+        <option value="blank">Blank form</option>
         {templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select></label>
       <button className="button button-primary" type="submit" disabled={busy}>Create draft</button>

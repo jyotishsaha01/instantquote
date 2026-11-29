@@ -14,7 +14,7 @@ export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
   return <Icon size={size} strokeWidth={1.75} />;
 }
 
-export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false }: { selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean }) {
+export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination }: { selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string }) {
   return <div className="template-grid">
     {templates.map((template) => {
       const body = <>
@@ -25,7 +25,7 @@ export function TemplateCards({ selected, onSelect, root = "/app", readOnly = fa
       if (readOnly) return <div className="template-card" key={template.id}>{body}</div>;
       return onSelect
         ? <button key={template.id} type="button" aria-pressed={selected === template.id} className={`template-card ${selected === template.id ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
-        : <Link className="template-card" key={template.id} href={`${root}/onboarding?industry=${template.id}`}>{body}</Link>;
+        : <Link className="template-card" key={template.id} href={`${destination ?? root + "/onboarding"}?industry=${template.id}`}>{body}</Link>;
     })}
   </div>;
 }

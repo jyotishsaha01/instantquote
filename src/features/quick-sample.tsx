@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { TemplateCards, Wordmark } from "../components/ui";
+import { launchMarkets, regionalSettings } from "../domain/markets";
+import { currencyDigits } from "../domain/currency";
+import { sampleQuote, type QuickSample } from "../domain/quick-sample";
+import { AmountInput } from "./pricing-amount";
+import { QuoteForm } from "./quote-form";
+
+export function QuickSampleBuilder({ initialTemplate }: { initialTemplate: string }) {
+  const [sample, setSample] = useState<QuickSample>({ template: initialTemplate, country: "US", timeZone: "America/New_York", business: "" });
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const result = useRef<HTMLElement>(null);
+  const tracked = useRef(false);
+  const quote = sampleQuote(sample);
+  const region = regionalSettings(sample.country);
+
+  useEffect(() => {
+    if (shown) result.current?.focus();
+  }, [shown]);
+
+  function showSample() {
+    setShown(true);
+    if (tracked.current) return;
+    tracked.current = true;
+    void fetch("/api/sample", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "sample" }), keepalive: true }).catch(() => undefined);
+  }
+
+  async function continueToAccount() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/sample", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sample) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "The sample couldn’t be saved.");
+      window.location.assign(data.next);
+    } catch {
+      setError("The sample couldn’t be saved right now. Your changes are still available on this page.");
+      setBusy(false);
+    }
+  }
+
+  return <main className="sample-shell">
+    <header className="sample-nav"><Wordmark /><Link className="text-link" href="/app">Open workspace</Link></header>
+    <div className="sample-intro"><h1>Try a sample quote</h1><p>Pick your industry and see what your customers would see. No account or payment details needed.</p></div>
+    {shown ? <section ref={result} tabIndex={-1} aria-label="Prepared sample" className="sample-result">
+      <div className="sample-controls panel">
+        <div><h2>Your sample is ready</h2><p>Try different answers to see the estimated price change.</p></div>
+        <button type="button" className="button button-primary" disabled={busy} onClick={() => void continueToAccount()}>
+          {busy ? "Saving sample…" : "Keep this sample"} <ArrowRight size={17} />
+        </button>
+        <button type="button" className="text-link" onClick={() => setShown(false)}>Change industry</button>
+        {error && <p className="notice error-notice" role="alert">{error}</p>}
+        <details className="space-y-3">
+          <summary>Customize your sample</summary>
+          <label className="input-field"><span>Business name (optional)</span>
+            <input maxLength={70} value={sample.business} onChange={(event) => setSample({ ...sample, business: event.target.value })} />
+          </label>
+          <AmountInput label="Sample base price" value={quote.pricing.base} digits={currencyDigits[quote.currency]} change={(base) => setSample({ ...sample, base })} />
+          <label className="input-field"><span>Brand colour</span><input type="color" value={quote.color}
+            onChange={(event) => setSample({ ...sample, colour: event.target.value })} /></label>
+          <label className="input-field"><span>Business market</span><select value={sample.country} onChange={(event) => {
+            const country = event.target.value;
+            const selected = regionalSettings(country);
+            if (!selected.zones.length) return;
+            setSample({ ...sample, country, timeZone: selected.zones[0], base: undefined });
+          }}>
+            {launchMarkets.map(({ id, label, countries }) => <option key={id} value={countries[0] ?? id} disabled={!countries.length}>
+              {label}{!countries.length && " — countries pending"}
+            </option>)}
+          </select></label>
+          <label className="input-field"><span>Business time zone</span><select value={sample.timeZone}
+            onChange={(event) => setSample({ ...sample, timeZone: event.target.value })}>
+            {region.zones.map((zone) => <option key={zone}>{zone}</option>)}
+          </select></label>
+        </details>
+      </div>
+      <QuoteForm key={sample.template + ":" + sample.country} quote={quote} sample />
+    </section> : <section className="sample-panel panel" aria-label="Choose your industry">
+      <TemplateCards selected={sample.template} onSelect={(template) => setSample({ ...sample, template, base: undefined })} />
+      <button type="button" className="button button-primary button-large" onClick={showSample}>Show my sample <ArrowRight size={17} /></button>
+    </section>}
+  </main>;
+}

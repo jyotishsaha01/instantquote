@@ -1,5 +1,6 @@
 import "server-only";
 
+import { publicExperience } from "../domain/quote-experience";
 import { workspaceCountry } from "../domain/markets";
 import { activeField, activeOptions } from "../domain/field-library";
 import { publicPricingLibrary } from "../domain/pricing-library";
@@ -38,11 +39,11 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   const { data, error } = await privilegedSupabase().rpc("current_workspace_quote", { p_slug: slug });
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
-  const { industry, title, fields, pricing, pricingModel, fieldRegion } = legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency);
+  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience } = legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency);
   const publicFields = fields.filter(activeField).map((field) => ({ ...field, options: activeOptions(field) }));
   const publicPricing = pricingModel?.library
     ? { ...pricingModel, library: publicPricingLibrary(pricingModel.library, publicFields) } : pricingModel;
-  const quote = { industry, title, fields: publicFields, pricing, fieldRegion, pricingModel: publicPricing, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined,
+  const quote = { industry, title, fields: publicFields, pricing, fieldRegion, experience: publicExperience(experience), pricingModel: publicPricing, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined,
     countryCode: workspaceCountry(undefined, data.timeZone ?? "UTC"), business: data.business, color: data.color, currency: data.currency,
     logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
     ...(data.branding && { branding: resolveBrandTheme(data.color, data.branding) }),

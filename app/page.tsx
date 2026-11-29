@@ -18,7 +18,7 @@ export default function Home() {
           <h1>Turn quick quotes<br className="hero-break" /> into <em>booked work.</em></h1>
           <p>Give customers an instant estimate, capture the enquiry, and follow up from one workspace. Your brand. Your prices.</p>
           <div className="hero-actions">
-            <Link className="button button-primary button-large" href="/app/onboarding">Build my first quote <ArrowRight size={18} /></Link>
+            <Link className="button button-primary button-large" href="/sample">Try a sample quote <ArrowRight size={18} /></Link>
             <Link className="button button-quiet button-large" href="/demo"><CirclePlay size={19} /> Explore the demo</Link>
           </div>
           <div className="hero-promise"><Check size={15} /> No code required <span /> <Check size={15} /> Work with sample data</div>
@@ -30,8 +30,8 @@ export default function Home() {
         </div>
       </section>
       <section className="template-section" id="templates"><div className="site-wrap">
-        <div className="section-heading"><div><span className="eyebrow"><span /> INDUSTRY TEMPLATES</span><h2>Start with what you do best.</h2></div><Link className="text-link" href="/app/onboarding">Explore templates <ArrowRight size={16} /></Link></div>
-        <TemplateCards />
+        <div className="section-heading"><div><span className="eyebrow"><span /> INDUSTRY TEMPLATES</span><h2>Start with what you do best.</h2></div><Link className="text-link" href="/sample">Explore templates <ArrowRight size={16} /></Link></div>
+        <TemplateCards destination="/sample" />
       </div></section>
       <section className="site-wrap how-section" id="how-it-works">
         <div className="section-heading"><div><span className="eyebrow"><span /> HOW IT WORKS</span><h2>From pricing to enquiry in three steps.</h2></div></div>

@@ -1,17 +1,21 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CircleCheck, Globe, ListChecks, Paintbrush, Settings2 } from "lucide-react";
+import { ArrowRight, CircleCheck, Eye, Globe, ListChecks, Mail, Paintbrush, Redo2, Settings2, Undo2 } from "lucide-react";
 import { currencies, currencyDigits, regionalPricing } from "../domain/currency";
-import { pricedDraft, quoteDraft } from "../domain/quote-draft";
+import { pricedDraft, quoteDraft, type DraftConfiguration } from "../domain/quote-draft";
 import { standardPricing } from "../domain/pricing-model";
 import { AmountInput } from "./pricing-amount";
 import { PricingOptions } from "./pricing-options";
 import { money, quoteCurrencyChange } from "../domain/quote";
 import { choiceField, sellingField } from "../domain/field-library";
 import { QuoteFieldsEditor } from "./quote-fields-editor";
+import { QuoteCustomerSettings } from "./quote-customer-settings";
+import { saveSetupCheck } from "./guided-setup";
+import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
+import { templates } from "../domain/templates";
 import { publicationError } from "../domain/quote-publication";
 import type { Pricing, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
@@ -28,6 +32,7 @@ const tabs = [
   { id: "fields", title: "Form fields", icon: ListChecks },
   { id: "pricing", title: "Pricing", icon: Settings2 },
   { id: "branding", title: "Branding", icon: Paintbrush },
+  { id: "customer", title: "Customer settings", icon: Mail },
 ] as const;
 type Tab = typeof tabs[number]["id"];
 
@@ -81,15 +86,61 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
 export function Builder({ initialTab, forms = [], selectedForm }: {
   initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
 }) {
-  const { draft, saved, editDraft, configuration, priced } = useWorkspace();
+  const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
   const { root, profile, canEditProfile, draftEditor, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
+  const [mobilePanel, setMobilePanel] = useState<"edit" | "preview">("edit");
+  const [testMode, setTestMode] = useState(false);
+  const [history, setHistory] = useState<{ undo: DraftConfiguration[]; redo: DraftConfiguration[] }>({ undo: [], redo: [] });
+  const previewRef = useRef<HTMLDivElement>(null);
+  const publicationRef = useRef<HTMLDivElement>(null);
   const status = saved?.status;
   const ready = status !== "unavailable" && status !== "loading";
   const canEdit = !profile || (canEditProfile && ready);
+  const check = useCallback(() => publicationError(configuration, draft.currency, draft.timeZone), [configuration, draft.currency, draft.timeZone]);
+  const readiness = profile && ready && saved?.configuration ? check() : null;
+  const matchingTemplate = templates.find(({ name, id }) => [name.toLowerCase(), id].includes(profile?.industry.trim().toLowerCase() ?? ""))?.id;
+
+  function currentDraft() { return draftEditor?.snapshot().configuration ?? configuration; }
+  function remember(previous: DraftConfiguration) {
+    setHistory((state) => ({ undo: [...state.undo.slice(-19), previous], redo: [] }));
+  }
+  function editDraft(patch: Partial<Quote>) {
+    if (draftEditor && canEdit) remember(currentDraft());
+    applyDraft(patch);
+  }
+  function replaceDraft(next: DraftConfiguration) {
+    if (!draftEditor || !canEdit) return;
+    const previous = currentDraft();
+    if (JSON.stringify(previous) === JSON.stringify(next)) return;
+    remember(previous);
+    draftEditor.replace(next);
+  }
+  function travel(direction: "undo" | "redo") {
+    if (!draftEditor || !canEdit) return;
+    const target = history[direction].at(-1);
+    if (!target) return;
+    const opposite = direction === "undo" ? "redo" : "undo";
+    setHistory({ ...history, [direction]: history[direction].slice(0, -1), [opposite]: [...history[opposite].slice(-19), currentDraft()] });
+    draftEditor.replace(target);
+  }
+
+  function openPreview() {
+    setMobilePanel("preview");
+    requestAnimationFrame(() => previewRef.current?.focus());
+  }
+
+  const savedPreview = profile && selectedForm && status === "saved" && saved?.revision ? {
+    action: "pricing" as const,
+    run: async (answers: import("../domain/quote").Answers) => {
+      const estimate = await saveSetupCheck(profile.id, selectedForm.id, "pricing", saved.revision, answers);
+      if (!estimate) throw new Error("The pricing check couldn’t be confirmed.");
+      return estimate;
+    },
+  } : undefined;
 
   const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status), [draftEditor]);
   useUnsavedDraftWarning(shouldWarn);
@@ -110,7 +161,8 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
 
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>Quote builder</h1><p>Make the form yours and try the estimate as a customer.</p></div>
-      <button className="button button-primary" type="button" onClick={publish} disabled={!ready}><Globe size={17} /> Publish local demo</button></div>
+      {profile ? <button className="button button-outline" type="button" onClick={openPreview}><Eye size={17} /> Preview quote</button>
+        : <button className="button button-primary" type="button" onClick={publish} disabled={!ready}><Globe size={17} /> Publish local demo</button>}</div>
     {profile && !canEditProfile && <p className="notice">You can preview this draft. <Link href="/demo/builder">Try editing a sample quote</Link></p>}
     {(status === "idle" || status === "pending" || status === "saving" || status === "saved" || status === "loading") &&
       <div className="draft-status" aria-live="polite">
@@ -130,12 +182,23 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
             {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
       </div>}
-    {profile && <QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
-      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} beforeSwitch={draftEditor?.flush} />}
+    {profile && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
+      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved" && !readiness} canEdit={canEditProfile}
+      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate} />
+      {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
+    </div>}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
-    <div className="builder-grid">
+    {profile && <div className="builder-mobile-toggle" aria-label="Mobile builder view">
+      <button type="button" className="button button-outline" aria-pressed={mobilePanel === "edit"} onClick={() => setMobilePanel("edit")}>Edit form</button>
+      <button type="button" className="button button-outline" aria-pressed={mobilePanel === "preview"} onClick={openPreview}>Customer preview</button>
+    </div>}
+    <div className="builder-grid" data-mobile-panel={profile ? mobilePanel : undefined}>
       <section className="panel builder-panel">
+        {draftEditor && <div className="builder-edit-tools inline-actions flex-wrap">
+          <button type="button" className="button button-outline" disabled={!canEdit || !history.undo.length} onClick={() => travel("undo")}><Undo2 size={15} /> Undo</button>
+          <button type="button" className="button button-outline" disabled={!canEdit || !history.redo.length} onClick={() => travel("redo")}><Redo2 size={15} /> Redo</button>
+        </div>}
         <div className="builder-tabs" aria-label="Editing section">
           {tabs.map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={16} /> {title}</button>)}
         </div>
@@ -148,26 +211,51 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
               const { automaticIssuance: _previous, ...fresh } = pricedDraft(current, draft.currency);
               const next = { ...fresh, automaticIssuance };
               if (!next.pricingModel && currencyDigits[draft.currency] !== 2) next.pricingModel = standardPricing();
-              draftEditor?.replace(quoteDraft(next, next.pricingModel ? draft.currency : next.currencyOverride));
+              replaceDraft(quoteDraft(next, next.pricingModel ? draft.currency : next.currencyOverride));
             }} />}
+          </fieldset>}
+          {tab === "customer" && <fieldset className="draft-fields space-y-4" disabled={!canEdit}>
+            <QuoteCustomerSettings quote={draft} change={editDraft} />
+            {profile && <label className="input-field"><span>Form time zone</span>
+              <select value={draft.fieldRegion?.timeZone ?? draft.timeZone} onChange={(event) => {
+                if (!window.confirm("Set this draft’s new time zone for customer date and time fields?")) return;
+                editDraft({ fieldRegion: { countryCode: draft.fieldRegion?.countryCode ?? profile.countryCode, timeZone: event.target.value } });
+              }}>
+                {Array.from(new Set([draft.fieldRegion?.timeZone ?? draft.timeZone ?? "UTC",
+                  ...timeZonesForCountry(draft.fieldRegion?.countryCode ?? profile.countryCode)])).map((zone) =>
+                  <option key={zone} value={zone}>{timeZoneLabel(zone)}</option>)}
+              </select></label>}
           </fieldset>}
           {tab === "branding" && (profile ? <fieldset disabled={!canEdit} className="draft-fields space-y-4">
             <h3>Form appearance</h3>
             <p>{configuration.appearance ? "This draft has form-specific appearance settings." : "This draft inherits the workspace appearance."} <Link href="/app/settings" className="text-link">Business settings</Link></p>
+            <div className="inline-actions flex-wrap">
+              <label className="check-field"><input type="checkbox" checked={draft.experience?.showLogo !== false}
+                onChange={(event) => editDraft({ experience: { ...draft.experience, showLogo: event.target.checked } })} /> Show business logo</label>
+              <label className="check-field"><input type="checkbox" checked={draft.experience?.showCover !== false}
+                onChange={(event) => editDraft({ experience: { ...draft.experience, showCover: event.target.checked } })} /> Show business cover</label>
+            </div>
             <BrandAppearance value={resolveBrandTheme(draft.color, draft.branding)} resetLabel="Use workspace defaults"
               change={(key, value) => {
                 const current = draftEditor?.snapshot().configuration ?? configuration;
-                draftEditor?.replace({ ...current, appearance: { ...current.appearance, [key]: value } });
+                replaceDraft({ ...current, appearance: { ...current.appearance, [key]: value } });
               }}
               reset={() => {
+                if (!window.confirm("Use the workspace appearance for this draft?")) return;
                 const { appearance: _appearance, ...current } = draftEditor?.snapshot().configuration ?? configuration;
-                draftEditor?.replace(current);
+                replaceDraft(current);
               }} />
           </fieldset> : <BrandEditor quote={draft} onChange={editDraft} />)}
         </div>
       </section>
-      <div className="preview-panel">
-        <BrandPreview quote={draft} />
+      <div ref={previewRef} tabIndex={-1} className="preview-panel">
+        {profile && canEdit && <div className="inline-actions flex-wrap builder-preview-tools">
+          <button type="button" className="button button-outline" aria-pressed={testMode} disabled={!savedPreview}
+            onClick={() => setTestMode(!testMode)}>{testMode ? "Exit pricing test" : "Test saved prices"}</button>
+          <button type="button" className="text-link" onClick={() => publicationRef.current?.focus()}>Publication controls</button>
+        </div>}
+        {testMode && !savedPreview && <p className="notice">Save your latest changes to run the isolated pricing test.</p>}
+        <BrandPreview quote={draft} setupTest={testMode ? savedPreview : undefined} />
       </div>
     </div>
   </>;
