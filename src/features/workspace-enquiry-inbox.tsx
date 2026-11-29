@@ -34,7 +34,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
   workspaceId: string; timeSettings: Pick<BusinessProfile, "locale" | "timeZone" | "info">; canIssue: boolean;
 }) {
   const [page, setPage] = useState<EnquiryPage>();
-  const [error, setError] = useState("");
+  const [loadFailure, setLoadFailure] = useState<{ before?: string }>();
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -44,19 +44,19 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
   useEffect(() => {
     const controller = new AbortController();
     loadEnquiries(workspaceId, filters, undefined, controller.signal).then(setPage).catch(() => {
-      if (!controller.signal.aborted) setError("Enquiries couldn’t be loaded.");
+      if (!controller.signal.aborted) setLoadFailure({});
     });
     return () => controller.abort();
   }, [workspaceId, filters]);
 
   async function load(before?: string) {
     setBusy(true);
-    setError("");
+    setLoadFailure(undefined);
     try {
       const next = await loadEnquiries(workspaceId, filters, before);
       setPage(before ? { enquiries: [...(page?.enquiries ?? []), ...next.enquiries], nextCursor: next.nextCursor } : next);
     } catch {
-      setError("Enquiries couldn’t be loaded.");
+      setLoadFailure({ before });
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
 
   function applyFilters() {
     setPage(undefined);
-    setError("");
+    setLoadFailure(undefined);
     setNotice("");
     setFilters({ search: search.trim(), status });
   }
@@ -91,10 +91,10 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
       <button className="button button-outline" disabled={busy}>Apply filters</button>
     </form>
     {notice && <p role="status" className="notice">{notice}</p>}
-    {error && <div className="notice error-notice" role="alert">{error}
-      <button type="button" className="button button-outline" disabled={busy} onClick={() => void load(page?.nextCursor ?? undefined)}>Retry loading</button>
+    {loadFailure && <div className="notice error-notice" role="alert">Enquiries couldn’t be loaded.
+      <button type="button" className="button button-outline" disabled={busy} onClick={() => void load(loadFailure.before)}>Retry loading</button>
     </div>}
-    {!page && !error && <div className="table-empty" role="status">Loading enquiries…</div>}
+    {!page && !loadFailure && <div className="table-empty" role="status">Loading enquiries…</div>}
     {page?.enquiries.length === 0 && <div className="table-empty"><Inbox size={25} />
       <strong>{filters.search || filters.status ? "No matching enquiries" : "No customer enquiries yet"}</strong>
       <span>{filters.search || filters.status ? "Try a different search or status." : "New submissions from your hosted or embedded quotations appear here."}</span></div>}

@@ -22,22 +22,25 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.8 Business Dashboard and Customer Onboarding.** Founder approved the [dashboard and onboarding checkpoint at `361b015`](https://github.com/jyotishsaha01/instantquote/blob/361b0152e5c3bbb295622abbf3bbfd8977c640c1/docs/STATUS.md). The onboarding timing targets still need real-user validation.
 
-**Current · 2.9 Persistent Database Storage and Data Management.** Local implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.9 Persistent Database Storage and Data Management.** The [persistence checkpoint at `ef6e4f1`](https://github.com/jyotishsaha01/instantquote/blob/ef6e4f1609292ab2d265e1c781aaf3259f879042/docs/STATUS.md) records the verified autosave, export and deletion behavior.
 
-**Next · 2.10 Testing and Technical Sign-off.** Begin only after explicit approval.
+**Current · 2.10 Testing and Technical Sign-off.** All local closure gates passed. Awaiting founder review and final technical sign-off under the addendum.
 
-## Stage 2.9 progress
+**Next · Founder review.** Later-phase development remains paused at the preserved Phase 5.10 checkpoint.
 
-| Requirement | Result |
+## Stage 2.10 closure
+
+| Gate | Verified result |
 | --- | --- |
-| F29-01–F29-03 | Live drafts use Supabase or template defaults. Browser demo records stay in the demo. Quote forms and manual quotations debounce saves, report database confirmation and retain unsaved input in the open tab during failures. Switching workspaces waits for a successful save. |
-| F29-04–F29-06 | Reused verified publication, immutable history, price recalculation and enquiry idempotency. Exact draft retries recover lost acknowledgements. Conflicting revisions require reloading the saved version. |
-| F29-07–F29-08 · M14-R02, M20-R03, PESR FS16/LD08 | Owners and Managers can export paginated enquiry and issued quotation CSVs. Users can export their own account profile and memberships. Owners can delete confirmed current unissued manual drafts. Issued quotations and enquiry history retain their existing protections. |
+| T01 | Registration, verification, login, logout, reset, expiry and revocation passed. Auth and quotation email were verified with local Mailpit. |
+| T02–T04 | Distinct fictional owners, a multi-workspace owner, Manager and Member accounts, and unauthenticated visitors covered workspace switching, concurrent ownership protection, invitations and access revocation. API, database, export, storage and public boundaries passed. |
+| T05–T07 | Branding inheritance, invalid uploads, historical assets, real dashboard data, resumable onboarding, draft conflicts, retries and duplicate submissions passed. Fixed inbox retry so a failed refresh reloads the first page and a failed pagination request reuses its cursor. |
+| T08 | Hosted and embedded forms, immutable formal quotes, PDFs, local email, opt-in acceptance and configurable contact options passed. Verified that the customer page has no decline or revision-request action. Fixed duplicate owner quotation controls after PDF downloads, while retaining internal outcomes and revision history. |
+| T09 | Build, type checks, migration history and credential checks passed. If rollback is necessary, revert the two UI fixes in a new commit and rebuild the prior verified application. Leave migrations and local data in place. |
 
 ## Latest checks and blockers
 
-- Applied migration `20261129041926` to the isolated local Supabase stack without a reset or additional tables. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
-- Five targeted unit tests passed. Run `node --test tests/draft-autosave.test.ts tests/csv.test.ts tests/manual-quotation.test.ts`.
-- 13 targeted integration scenarios passed across two suites. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|persistent workspace quote drafts)$' tests/foundation.integration.mjs`. Covered scoped exports, role denials, stale edits, retry and concurrent deletion versus issuance.
-- Chrome at 1180 px and 360 px passed lost-response recovery, offline navigation and switching protection, cross-session draft recovery, conflict resolution, issuance, confirmed deletion and all three downloads.
-- No local blockers. Production still requires approved retention periods, applicable customer and account erasure processes, and verified backup and restore procedures. Automated retention remains a future refinement.
+- `npm test` passed 38 tests. `npm run test:integration` passed 83 tests against the existing isolated Supabase and Mailpit stack. Neither run skipped tests.
+- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. All 27 migrations match the local database. Supabase security advisors reported no warnings. Checked 72 static browser assets for privileged local credentials and verified private environment files are untracked.
+- Ten desktop and mobile Chrome scenarios passed from 320 to 1180 px. Regression probes forced inbox errors on both refresh and pagination and checked that downloading a PDF leaves one of each quotation control.
+- No local technical blockers. Production SMTP, founder MFA, approved retention and erasure procedures, backup and restore verification, billing entitlements and external release checks remain release gates.
