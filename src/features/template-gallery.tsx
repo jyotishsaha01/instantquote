@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { TemplateArtwork } from "../components/template-artwork";
 import { officialTemplates, templates } from "../domain/templates";
 import { templateDesignBatches } from "../domain/industry-configs/portfolio-designs";
+import { isTemplatePhoto } from "../domain/template-design";
 
 const pageSize = 6;
 const designOrder = new Map(templateDesignBatches.flat().map((id, index) => [id, index]));
@@ -17,10 +18,14 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
   const [industry, setIndustry] = useState("");
   const [tier, setTier] = useState("");
   const [limit, setLimit] = useState(pageSize);
+  const [redesignedOnly, setRedesignedOnly] = useState(false);
   const query = search.trim().toLowerCase();
-  const results = galleryTemplates.filter((item) =>
+  const matchingTemplates = galleryTemplates.filter((item) =>
     (!industry || item.industryId === industry) && (!tier || item.plannedTier === tier)
     && (!query || [item.title, item.name, item.description].some((value) => value.toLowerCase().includes(query))));
+  const redesigned = matchingTemplates.filter(({ design }) => isTemplatePhoto(design.artwork));
+  const results = redesignedOnly ? redesigned : matchingTemplates;
+  const visible = redesignedOnly ? results : results.slice(0, limit);
   const preview = (slug: string) => `/templates/${slug}${workspace ? "?workspace=1" : ""}`;
   return <section aria-label="Template gallery" className="space-y-5">
     <div className="template-gallery-filters">
@@ -34,9 +39,17 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
         <option value="">All tiers</option><option>Free</option><option>Starter</option><option>Growth</option>
       </select></label>
     </div>
-    <p className="muted" aria-live="polite">{results.length === 1 ? "1 template" : `${results.length} templates`}</p>
-    {results.length ? <div className="template-gallery-grid">
-      {results.slice(0, limit).map((item) => <article className="template-gallery-card" key={item.id} data-template-id={item.id}>
+    <div className="inline-actions flex-wrap">
+      <p className="muted" aria-live="polite">Showing {visible.length} of {results.length} {redesignedOnly ? "redesigned " : ""}
+        {results.length === 1 ? "template" : "templates"}{!redesignedOnly && ` · ${redesigned.length} redesigned`}</p>
+      <label className="check-field">
+        <input type="checkbox" checked={redesignedOnly}
+          onChange={(event) => { setRedesignedOnly(event.target.checked); setLimit(pageSize); }} />
+        Show all redesigned templates
+      </label>
+    </div>
+    {visible.length ? <div className="template-gallery-grid">
+      {visible.map((item) => <article className="template-gallery-card" key={item.id} data-template-id={item.id}>
         <TemplateArtwork design={item.design} industryId={item.industryId} thumbnail />
         <div className="template-gallery-copy">
           <div className="inline-actions flex-wrap"><span>{item.name}</span><span className="template-tier">{item.plannedTier}</span></div>
@@ -47,7 +60,7 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
         </div>
       </article>)}
     </div> : <p>No templates match these filters.</p>}
-    {results.length > limit && <button className="button button-outline" type="button"
+    {visible.length < results.length && <button className="button button-outline" type="button"
       onClick={() => setLimit((count) => count + pageSize)}>Show more templates</button>}
   </section>;
 }

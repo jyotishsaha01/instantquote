@@ -66,6 +66,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 ## Latest checks and blockers
 
-- 104 focused unit checks and 15 targeted integration checks passed, including catalogue order, workspace preview navigation, publication and pricing authorization, and snapshot preservation. Type checking and the production build passed.
-- All six batch previews loaded their original covers and repriced correctly at 320 and 1320 px with no horizontal overflow. Verified ordinary gallery cards, workspace return and setup links, and removal of the customer-facing credits link. The centralized notices remain available.
+- Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.
+- Browser check confirmed 45 distinct preview links and 45 loaded thumbnails in the redesigned public catalogue, the 45-design count in the signed-in gallery, and the correct artwork and quote sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
+- Earlier Batch 1 evidence · 104 focused unit checks, 15 targeted integration checks, type checking and production build passed. Six previews rendered and repriced at 320 and 1320 px with no horizontal overflow.
 - The remaining 15 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
