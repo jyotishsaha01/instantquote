@@ -58,7 +58,8 @@ export async function POST(request: Request, { params }: Context) {
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
-        p_configuration: quoteDraft(fromTemplate(input.template)),
+        p_configuration: quoteDraft({ ...fromTemplate(input.template),
+          fieldRegion: { countryCode: access.row.country_code, timeZone: access.row.time_zone } }, access.row.currency),
       });
       if (error) return failed(503);
       return data ? json({ id }, 201) : failed(403);
@@ -84,7 +85,7 @@ export async function POST(request: Request, { params }: Context) {
         const draft = await readQuoteDraft(access.supabase, workspace, form);
         if (!draft) return failed(404);
         if (draft.revision !== revision) return conflict();
-        const issue = publicationError(draft.configuration, access.row.currency);
+        const issue = publicationError(draft.configuration, access.row.currency, access.row.time_zone);
         if (issue) return json({ error: issue }, 422);
         const restriction = pricingRestriction(draft.configuration, policy.access, pricingOrigin);
         if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
@@ -95,6 +96,8 @@ export async function POST(request: Request, { params }: Context) {
         if (error) return failed(503);
         if (!source) return failed(404);
         if (!draftConfiguration(source.configuration)) return failed(422);
+        const issue = publicationError(source.configuration, source.currency, access.row.time_zone);
+        if (issue && source.configuration.fields.some((field) => field.settings)) return json({ error: issue }, 422);
         const restriction = pricingRestriction(source.configuration, policy.access, pricingOrigin);
         if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
       }

@@ -11,7 +11,7 @@ type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
 export function quoteFromSavedDraft({ configuration }: SavedDraft, profile: BusinessProfile): Quote {
   const currency = configuration.currencyOverride ?? profile.currency;
-  return applyBusiness({ ...legacyCurrencyPrices(configuration, currency), currency, locale: profile.locale, timeZone: profile.timeZone,
+  return applyBusiness({ ...legacyCurrencyPrices(configuration, currency), currency, locale: profile.locale, timeZone: profile.timeZone, countryCode: profile.countryCode,
     business: profile.name, logo: profile.logoUrl, color: profile.color }, profile, configuration.appearance);
 }
 

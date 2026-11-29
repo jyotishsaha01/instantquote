@@ -1,4 +1,5 @@
 import { bundleExtras, evaluateLibrary, libraryConfiguration, type PricingLibrary } from "./pricing-library.ts";
+import { activeField, activeOptions, multipleChoices, quantityBounds, sellingField } from "./field-library.ts";
 import { parseDecimal } from "./currency.ts";
 import type { Answers, Field, Line, Quote } from "./quote.ts";
 
@@ -8,7 +9,8 @@ export const tipAnswer = "__tip";
 const bps = 10_000n;
 const thousand = 1000n;
 
-export const pricingUnits = ["items", "hours", "sq ft", "m²", "days", "miles", "km", "people"] as const;
+export const pricingUnits = ["items", "hours", "sq ft", "m²", "days", "miles", "km", "people",
+  "minutes", "in", "ft", "yd", "mm", "cm", "m", "sq yd", "oz", "lb", "g", "kg", "US gal", "L"] as const;
 export type PricingUnit = typeof pricingUnits[number];
 export type PriceCondition = { field: string; equals: string | boolean };
 export type QuantityPricing = { unit: PricingUnit; step: number; tiers?: { from: number; rate: number }[] };
@@ -132,8 +134,9 @@ export function visibleQuoteFields(fields: Field[], answers: Answers, library?: 
     memo.set(field.id, false);
     const condition = field.when;
     const source = condition ? byId.get(condition.field) : undefined;
-    const result = !condition || Boolean(source && visible(source) && Object.hasOwn(answers, condition.field)
-      && answers[condition.field] === condition.equals);
+    const result = activeField(field) && (!condition || Boolean(source && visible(source) && Object.hasOwn(answers, condition.field)
+      && answers[condition.field] === condition.equals
+      && (source.kind !== "select" || activeOptions(source).some(({ id }) => id === condition.equals))));
     memo.set(field.id, result);
     return result;
   }
@@ -147,7 +150,9 @@ export function visibleQuoteFields(fields: Field[], answers: Answers, library?: 
 export function quantityValue(answer: string | boolean, field: Field): number | null {
   if (typeof answer !== "string" || !/^\d{1,3}(?:\.\d{1,3})?$/.test(answer)) return null;
   const units = parseDecimal(answer, 3, quantityLimit);
-  return units !== null && units % (field.measure?.step ?? 1000) === 0 && (field.measure || !answer.includes(".")) ? units : null;
+  const { min, max, step } = quantityBounds(field);
+  return units !== null && units >= min && units <= max && units % step === 0
+    && (field.measure || !answer.includes(".")) ? units : null;
 }
 
 export function fallingTierTotal(measure?: QuantityPricing) {
@@ -188,7 +193,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   const base = advanced.base ?? BigInt(quote.pricing.base);
   add("Base price", base, "charge", base);
   for (const field of visible) {
-    if (!Object.hasOwn(answers, field.id)) continue;
+    if (!sellingField(field) || !Object.hasOwn(answers, field.id)) continue;
     const answer = answers[field.id];
     let charge = 0n;
     let label = field.label;
@@ -201,9 +206,16 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
       charge = round(count * BigInt(rate), thousand);
       label += ` × ${units / 1000}${field.measure ? " " + field.measure.unit : ""}`;
     } else if (field.kind === "checkbox" && answer === true) charge = BigInt(field.rate);
-    else if (field.kind === "select") {
-      const option = field.options.find(({ id }) => answer === id);
-      if (option) { charge = BigInt(option.cents); label = option.label; }
+    else if (field.kind === "select" || field.kind === "multi") {
+      const selected = field.kind === "multi" ? multipleChoices(answer) ?? [] : [answer];
+      if (!advanced.replace.has(field.id)) {
+        for (const option of activeOptions(field)) {
+          if (!selected.includes(option.id)) continue;
+          const amount = BigInt(option.cents);
+          add(option.label, amount, "charge", field.taxable === false ? 0n : amount);
+        }
+      }
+      continue;
     }
     if (!advanced.replace.has(field.id)) add(label, charge, "charge", field.taxable === false ? 0n : charge);
   }

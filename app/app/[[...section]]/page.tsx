@@ -59,7 +59,7 @@ export default async function Page(props: OwnerRoute) {
     profile && formId && selected && canManageForms && (isOverview || isOnboarding)
       ? readQuoteSetupChecks(account.supabase, profile.id, formId).catch(() => null) : {},
     profile && canManageForms && route.active === "builder"
-      ? workspacePricingAccess(profile.id).then(({ access }) => access).catch(() => ({ allowed: [], compositions: false, templates: [] }))
+      ? workspacePricingAccess(profile.id).then(({ access }) => access).catch(() => ({ allowed: [], compositions: false, templates: [], premium: false }))
       : undefined,
   ]);
   const progress = canManageForms && formResult && !result?.failed && checks

@@ -142,9 +142,9 @@ export function useWorkspace() {
   const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
   const currency = configuration.currencyOverride ?? profile?.currency ?? state.draft.currency;
   const priced = pricedDraft(configuration, currency);
-  const { industry, title, fields, pricing, pricingModel } = priced;
-  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, currency,
-    locale: profile.locale, timeZone: profile.timeZone }, profile, configuration.appearance) : state.draft;
+  const { industry, title, fields, pricing, pricingModel, fieldRegion } = priced;
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, fieldRegion, currency,
+    locale: profile.locale, timeZone: profile.timeZone, countryCode: profile.countryCode }, profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {
     if (!profile) {
@@ -154,11 +154,12 @@ export function useWorkspace() {
       const activeCurrency = current.currencyOverride ?? profile.currency;
       const next = { ...pricedDraft(current, activeCurrency), ...patch };
       const nextCurrency = patch.currency ?? activeCurrency;
+      if (patch.fields) next.fieldRegion ??= { countryCode: profile.countryCode, timeZone: profile.timeZone };
       if (!next.pricingModel && (currencyDigits[activeCurrency] !== 2 || currencyDigits[nextCurrency] !== 2
         || next.fields.some((field) => field.kind === "date" || field.measure || field.when || field.taxable !== undefined))) {
         next.pricingModel = standardPricing();
       }
-      draftEditor.replace(quoteDraft(next, next.pricingModel ? nextCurrency : patch.currency ?? current.currencyOverride));
+      draftEditor.replace(quoteDraft(next, next.pricingModel ? nextCurrency : patch.currency ?? current.currencyOverride ?? (patch.fields ? nextCurrency : null)));
     }
   }
 

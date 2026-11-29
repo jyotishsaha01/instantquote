@@ -1,5 +1,6 @@
 import { capabilityRevision, type LibraryCapability } from "./pricing-capabilities.ts";
 import { minorDecimal, parseDecimal } from "./currency.ts";
+import { activeOptions, sellingField } from "./field-library.ts";
 import { quantityValue, type PriceRule, type PricingModel } from "./pricing-model.ts";
 import type { Answers, Field, Quote } from "./quote.ts";
 
@@ -91,8 +92,22 @@ export function libraryConfiguration(value: unknown): value is PricingLibrary {
     && (value.composition === undefined || (shape(value.composition, ["name"]) && name(value.composition.name)));
 }
 
+export function libraryFieldIds(rule: LibraryRule): string[] {
+  switch (rule.capability) {
+    case "PC21":
+    case "PC23":
+    case "PC32": return rule.field ? [rule.field] : [];
+    case "PC24": return [rule.field, ...rule.components].filter(Boolean);
+    case "PC27": return [rule.row, rule.column].filter(Boolean);
+    case "PC29": return rule.lines.map(({ field }) => field).filter(Boolean);
+    case "PC30": return rule.categories.map(({ field }) => field).filter(Boolean);
+    case "PC31": return [rule.length, rule.width].filter(Boolean);
+    default: return [];
+  }
+}
+
 export function libraryProblem(library: PricingLibrary, fields: Field[], minimum: number, usage: "read" | "publish" = "read", adjustments: PriceRule[] = []): string | null {
-  const map = new Map(fields.map((field) => [field.id, field]));
+  const map = new Map(fields.filter(sellingField).map((field) => [field.id, field]));
   const used = new Set<string>();
   const singleton = new Set<LibraryCapability>();
   const includedExtras = new Set<string>();
@@ -125,8 +140,9 @@ export function libraryProblem(library: PricingLibrary, fields: Field[], minimum
         break;
       case "PC23": {
         const source = map.get(rule.field);
+        const options = source ? activeOptions(source) : [];
         if (!choice(rule.field) || !source?.options.length || source.options.length !== rule.choices.length
-          || !rule.choices.every(({ option }) => source.options.some(({ id }) => id === option)) || !use([rule.field])) {
+          || !options.length || !rule.choices.every(({ option }) => source.options.some(({ id }) => id === option)) || !use([rule.field])) {
           return `Set a per-visit price or discount for every choice in ${rule.name}.`;
         }
         break;
@@ -141,7 +157,9 @@ export function libraryProblem(library: PricingLibrary, fields: Field[], minimum
         const column = map.get(rule.column);
         if (!choice(rule.row) || !choice(rule.column) || !row || !column || row.options.length > 8 || column.options.length > 8 || !rule.cells.length
           || !rule.cells.every((cell) => row.options.some(({ id }) => id === cell.row)
-            && column.options.some(({ id }) => id === cell.column)) || !use([rule.row,rule.column])) {
+            && column.options.some(({ id }) => id === cell.column))
+          || !rule.cells.some((cell) => activeOptions(row).some(({ id }) => id === cell.row)
+            && activeOptions(column).some(({ id }) => id === cell.column)) || !use([rule.row,rule.column])) {
           return `Choose two distinct fields and enter at least one valid selling price for ${rule.name}.`;
         }
         break;
@@ -165,7 +183,7 @@ export function libraryProblem(library: PricingLibrary, fields: Field[], minimum
         const ids = rule.width ? [rule.length, rule.width] : [rule.length];
         if (ids.some((id) => {
           const measure = map.get(id)?.measure;
-          return !quantity(id) || (measure && !["items"].includes(measure.unit));
+          return !quantity(id) || (measure && !["items", rule.inputUnit].includes(measure.unit));
         }) || !use(ids)) return `Choose distinct numeric length and width fields for ${rule.name}, using its configured units.`;
         break;
       }
@@ -353,8 +371,18 @@ export function unavailableMatrixChoice(library: PricingLibrary | undefined, ans
     && !rule.cells.some((cell) => cell.row === answers[rule.row] && cell.column === answers[rule.column]));
 }
 
-export function publicPricingLibrary(library: PricingLibrary): PricingLibrary {
-  return { version: library.version, rules: library.rules.filter((rule) => rule.enabled) };
+export function publicPricingLibrary(library: PricingLibrary, fields?: Field[]): PricingLibrary {
+  const choices = new Map(fields?.map((field) => [field.id, new Set(activeOptions(field).map(({ id }) => id))]));
+  return { version: library.version, rules: library.rules.filter((rule) => rule.enabled).map((rule) => {
+    if (!fields) return rule;
+    if (rule.capability === "PC23") {
+      return { ...rule, choices: rule.choices.filter(({ option }) => choices.get(rule.field)?.has(option)) };
+    }
+    if (rule.capability === "PC27") {
+      return { ...rule, cells: rule.cells.filter(({ row, column }) => choices.get(rule.row)?.has(row) && choices.get(rule.column)?.has(column)) };
+    }
+    return rule;
+  }) };
 }
 
 export function redenominateLibrary(library: PricingLibrary, convert: (minor: number) => number): PricingLibrary {

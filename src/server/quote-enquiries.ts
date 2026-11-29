@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash, createHmac } from "node:crypto";
 import { enquiryText, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { fieldAnswerLimit, safeFieldText } from "../domain/field-library";
 import { groupPrefix } from "../domain/pricing-library";
 import { tipAnswer, type EstimateDetails } from "../domain/pricing-model";
 import type { Answers } from "../domain/quote";
@@ -28,7 +29,7 @@ export function enquirySubmission(input: Record<string, unknown> | null): QuoteE
   const entries = Object.entries(input.answers);
   if (entries.length > 15 || entries.some(([id, value]) => {
     if (id.startsWith(groupPrefix)) return !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id.slice(groupPrefix.length)) || !enquiryText(value, 1200);
-    return (id !== tipAnswer && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) || (typeof value !== "boolean" && !enquiryText(value, 160));
+    return (id !== tipAnswer && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)) || (typeof value !== "boolean" && !safeFieldText(value, fieldAnswerLimit, true));
   })) return null;
   return { version, submissionKey, name, email, answers: Object.fromEntries(entries) as Answers, consent };
 }

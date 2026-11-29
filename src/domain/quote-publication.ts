@@ -1,4 +1,5 @@
 import { draftConfiguration, type DraftConfiguration } from "./quote-draft.ts";
+import { activeField, activeOptions, fieldConfigurationProblem, sellingField } from "./field-library.ts";
 import { defaultAnswers, legacyCurrencyPrices, priceEstimate } from "./quote.ts";
 import { libraryProblem } from "./pricing-library.ts";
 import { currencyDigits, type Currency } from "./currency.ts";
@@ -9,7 +10,7 @@ export type QuoteFormSummary = { id: string; title: string; slug: string; lastVe
 export type QuoteVersionSummary = { version: number; title: string; createdAt: string; timeZone: string | null; restoredFrom: number | null };
 export type PublicQuote = { quote: Quote; version: number };
 
-export function publicationError(configuration: DraftConfiguration, defaultCurrency: Currency = "USD") {
+export function publicationError(configuration: DraftConfiguration, defaultCurrency: Currency = "USD", timeZone = "UTC") {
   if (!draftConfiguration(configuration)) return "Check the form structure and prices before publishing.";
   const currency = configuration.currencyOverride ?? defaultCurrency;
   if (!configuration.pricingModel && currencyDigits[currency] !== 2 && configuration.automaticIssuance?.maxTotalCents != null) {
@@ -22,18 +23,31 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
     return "Add the terms customers will receive with an automatically issued quotation.";
   }
   if (!configuration.title.trim()) return "Give the quote a title before publishing.";
+  const fields = new Map(configuration.fields.map((field) => [field.id, field]));
+  function conditionAvailable(condition: { field: string; equals: string | boolean }) {
+    const source = fields.get(condition.field);
+    return source && activeField(source) && (source.kind !== "select" || activeOptions(source).some(({ id }) => id === condition.equals));
+  }
   for (const field of configuration.fields) {
-    if (!field.label.trim() || (field.kind === "select" && (!field.options.length || field.options.some((item) => !item.label.trim())))) {
-      return "Give each field a label and add named options for each choice field.";
-    }
+    const issue = fieldConfigurationProblem(field, configuration.fieldRegion?.timeZone ?? timeZone);
+    if (issue) return issue;
+    if (activeField(field) && field.when && !conditionAvailable(field.when)) return `Review the unavailable condition for ${field.label}.`;
+  }
+  for (const rule of configuration.pricingModel?.rules ?? []) {
+    const quantity = rule.quantityField && fields.get(rule.quantityField);
+    const serviceDate = rule.season && fields.get(rule.season.field);
+    if ((rule.when && (!conditionAvailable(rule.when) || fields.get(rule.when.field)?.settings?.informationOnly)) || (rule.quantityField && (!quantity || !sellingField(quantity)))
+      || (rule.season && (!serviceDate || !activeField(serviceDate)))) return `Review the unavailable field linked to ${rule.name}.`;
   }
   const library = configuration.pricingModel?.library;
   if (library) {
     const problem = libraryProblem(library, configuration.fields, configuration.pricing.minimum, "publish", configuration.pricingModel?.rules);
     // Default answers may deliberately select a missing matrix cell or an empty
     // repeatable group. Compatibility is checked against the configuration itself.
-    return problem;
+    if (problem) return problem;
+    return null;
   }
+  if (configuration.fields.some((field) => field.settings)) return null;
   const quote = { ...configuration, currency, business: "", color: "#225642", logo: "" } as const;
   const priced = legacyCurrencyPrices(quote, quote.currency);
   return priceEstimate(priced, defaultAnswers(priced.fields)) ? null : "The preview price is out of range.";

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.2 is the only active development priority. Use [Section 3 of the Phase 3 Implementation Addendum](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#3-stage-32--versioned-pricing-capability-library). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.3 is the only active development priority. Use [Section 4 of the Phase 3 Implementation Addendum, revision 0.2](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#4-stage-33--no-code-form-fields). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -28,21 +28,24 @@ Phase 3.2 is the only active development priority. Use [Section 3 of the Phase 3
 
 **Completed · 3.1 Shared Universal Pricing Engine.** The [Phase 3.1 checkpoint at `064028e`](https://github.com/jyotishsaha01/instantquote/blob/064028eef3081338079b8b01b3f81a607b711cc2/docs/STATUS.md) retains functional requirements and verification evidence.
 
-**Current · 3.2 Versioned Pricing Capability Library.** Implemented for local development. Awaiting founder review.
+**Completed · 3.2 Versioned Pricing Capability Library.** The [Phase 3.2 checkpoint at `b837884`](https://github.com/jyotishsaha01/instantquote/blob/b8378845df23dc314314a18bff251bb979758130/docs/STATUS.md) retains the PC01–32 and policy verification evidence.
 
-**Next · 3.3 No-Code Fields.** Await explicit approval.
+**Current · 3.3 No-Code Form Fields.** Implemented and verified locally. Awaiting founder review.
 
-## Stage 3.2 progress
+**Next · 3.4 Dynamic Builder.** Await explicit approval.
 
-| Requirements | Result |
+## Stage 3.3 progress
+
+| Requirements | Local result |
 | --- | --- |
-| F32-01–08, F32-11–13, F32-20–24, F32-26 · PC01–32 | Versioned registry, compatibility checks, searchable library and progressive industry suggestions in the existing builder. PC21–32 support editable graduated tiers, caps, visit rates, bundles, markup and margin, matrices, repeatable measurements, labour and materials, guest categories, measured rates and one-time fees. Caps apply before tax. Missing matrix pairs are unavailable. |
-| F32-14–15, F32-18–19, F32-25, F32-31 | Saved drafts retain disabled and restricted rules. Active publications and issued history remain valid after a policy change. New publishing and restore check the current workspace policy. Only the selling rate is persisted for cost and margin calculations. |
-| F32-09–10, F32-16–17, F32-27–30, F32-32 | Protected, versioned industry and plan policy with trusted template provenance, premium named compositions and aggregate active usage. Unconfigured workspaces retain Phase 3.1 access and can preview and save PC21–32. Exact Free and premium allocations, commercial activation and founder management UI remain pending. |
+| F33-01–10, F33-12–20, F33-24–25, F33-29 | Verified shared 26-preset registry and customer renderer, including type-appropriate defaults and constraints, stable choices, Unicode, cards, content, keyboard reorder, duplication, disable and reset. Cards can reuse the workspace logo or cover. Published forms omit disabled fields and options. |
+| F33-11, F33-21–23, F33-26–28 | Verified multi-selection and unit pricing on both preview and server, tenant and role checks, protected PC28 publication, and saved draft, published and historical answer data. Premium named pricing compositions reuse Phase 3.2 policy. Broader reusable templates and full builder controls remain in their approved stages. |
+| F33-31–40 | Verified launch-market enforcement, existing out-of-market workspace access, regional currency/tax guidance, unit review, international contacts and country time zones. New forms retain their currency and field time zone. Tests covered daylight-saving gaps and overlaps, plus date-only values. Europe remains pending a country shortlist. |
 
 ## Latest checks and blockers
 
-- 18 targeted pricing unit tests passed, including PC21–32, combined calculations, legacy fixtures and validation. The slowest of 200 bounded library calculations was 0.83 ms in the final local run.
-- 43 focused local integration tests passed across publication, enquiries and both pricing stages. They verified role and tenant permissions, private data protection, policy changes, stale publication checks, quote replay and immutable issued history.
-- Chrome verified rule search, owner preview, private rate projection, entitled publication and a 360 px enquiry whose preview and server receipt both totalled $445.00. Type checking, production build and diff checks passed.
-- Migrations `20261129073531` and `20261129075908` applied to the existing local database without a reset. Supabase security advisors reported no warning-level or higher findings. No local blockers. Section 3.4 approval is required before activating commercial allocations. Existing production release gates remain open.
+- 31 focused unit tests passed using `node --test tests/quote-fields.test.ts tests/pricing-library.test.ts tests/universal-pricing.test.ts tests/pricing.test.ts tests/business-profile.test.ts tests/draft-autosave.test.ts`.
+- 35 local integration tests passed using `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.3 no-code fields and launch markets|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms|versioned quote forms and publication|business workspace management|persistent workspace quote drafts)$' tests/foundation.integration.mjs`.
+- Chrome verified desktop field editing, keyboard reorder, persisted option state, all 26 controls at 360 px and a matching $155.00 customer preview and receipt. Two measured items totalled $600.00 and $240.00 after removal.
+- `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. Migration `20261129081940` applied locally without resetting data. Supabase reported no warning-level or higher security findings.
+- No local implementation blockers. Founder decisions remain open for Europe country activation and exact plan allocations under Section 3.4. Existing production release gates remain open.

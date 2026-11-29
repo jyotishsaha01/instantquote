@@ -1,16 +1,16 @@
 # InstantQuote — Phase 3 Implementation & Gap Closure Addendum
 
-**Revision:** 0.1 — stages 3.1–3.2 only | **Requirements:** founder-approved direction; detailed entitlement allocation pending | **Technical sign-off:** pending
+**Revision:** 0.2 — stages 3.1–3.3 | **Requirements:** founder-approved direction; detailed entitlement allocation pending | **Technical sign-off:** pending
 
 ## 1. Purpose and execution rules
 
-Implement the agreed Phase 3.1 and 3.2 scope in the existing application. This is an incremental Phase 3 addendum, to be extended after later stage discussions, not a new master blueprint or evidence of completion. Sources: Phase 1 Architecture Addendum (sections 6 and Phase 3 roadmap), Phase 2 Implementation Addendum v1.1 (sequential execution), and the subsequent founder discussions of 3.1 and 3.2. Latest explicit founder decisions override older proposals. Preserve existing canonical M09-R01–20 / PC01–20 IDs and repository task numbering; F31/F32 are local traceability labels.
+Implement the agreed Phase 3.1–3.3 scope in the existing application. This is an incremental Phase 3 addendum, to be extended after later stage discussions, not a new master blueprint or evidence of completion. Sources: Phase 1 Architecture Addendum (sections 6 and Phase 3 roadmap), Phase 2 Implementation Addendum v1.1 (sequential execution), and the subsequent founder discussions of 3.1, 3.2 and 3.3. Latest explicit founder decisions override older proposals. Preserve existing canonical M09-R01–20 / PC01–20 IDs and repository task numbering; F31/F32/F33 are local traceability labels.
 
 - Read AGENTS.md, existing STATUS.md and this addendum once. Consult relevant master/architecture requirements only for unresolved dependencies. Identify current authorized branch, diff and checkpoint; inspect only stage-relevant code and tests. Do not conduct another full repository audit or create duplicate docs/status files.
 - Classify grouped requirements VERIFIED WORKING, PARTIAL, MISSING, UNVERIFIED, DEFERRED or BLOCKED. Preserve verified working code, repair partial features, implement missing applicable features, and verify uncertain features with the smallest meaningful checks. Never equate a UI, test count or code presence with completion.
 - Reuse current engine, UI, schema, RLS, auth, APIs, validation and tests. Preserve later-phase functionality, historical records, existing design and user changes. One engine, no per-industry code, no parallel pricing system. Prefer existing dependencies. Selective open-source reuse only if genuinely beneficial and license/provenance reviewed; retain required notices. No arbitrary external code import, paid service, new infrastructure or production migration/deployment without authorization.
 - Work on authorized stage only. A minimal prerequisite from another stage may be implemented if essential, with traceability; defer full builder/studio/UI work to its original stage. Run focused tests including changed-path security and monetary accuracy. Broader integrated Phase 3 regression at 3.16; additional affected-path regression when needed. Use synthetic data, authorized non-production environment. No destructive resets, secrets in client/logs, unapproved remote changes or pushes.
-- Update existing STATUS.md concisely: stage, grouped requirement IDs and actual evidence, first unfinished item, blockers/deferred, next stage; include actual commands/results and commit/checkpoint if available. No repeated reports. Preserve interrupted work; resume from first unfinished item. Stop at each authorized stage boundary for founder review. Do not claim phase sign-off or implement 3.3+ automatically.
+- Update existing STATUS.md concisely: stage, grouped requirement IDs and actual evidence, first unfinished item, blockers/deferred, next stage; include actual commands/results and commit/checkpoint if available. No repeated reports. Preserve interrupted work; resume from first unfinished item. Stop at each authorized stage boundary for founder review. Do not claim phase sign-off or implement subsequent stages automatically.
 
 ## 2. Stage 3.1 — Shared universal pricing engine
 
@@ -157,11 +157,111 @@ Founder explicitly approved reducing Free pricing capabilities to industry-relev
 
 Run focused PC21–32 tests plus composition, precision, range/manual, cap/bundle/group/rounding, missing matrix cells, confidential cost projection, role/tenant/API tamper, entitled vs non-entitled publication and preview, synthetic industry-bypass and downgrade preservation, version upgrade/deprecation and old quote parity tests. Verify usable owner-facing configuration with existing UI, not merely backend stubs. Reuse 3.1 evidence except affected paths. Report actual status per requirement group, test results and unimplemented/deferred UI or commercial dependencies. No claim all 32 launch capabilities complete if mandatory calculation/configuration/validation paths fail or are missing.
 
-## 4. Sequential checkpoints and remaining roadmap
+## 4. Stage 3.3 — No-code form fields
+
+**Requirements discussion:** founder approved all 3.3.1–3.3.12, with a restricted initial market selector and country-dependent pricing, measurement and timezone options. **Technical status:** not independently verified; Codex reported 3.2 completed locally and pushed commit `b837884` on `milestone-2/foundation` (founder screenshot). Verify actual current STATUS.md and authorized branch rather than assuming that checkpoint is still current. This stage completes the reusable field model, controls, configuration and validation; full visual builder (3.4), advanced conditional editor (3.5), complete industry defaults (3.6), live preview (3.11) and conflict/publication workflows (3.13–3.14) retain their own stage gates. Implement only necessary safe prerequisites and reuse existing functionality. All approved applicable field functionality must work, not just appear in UI.
+
+### 4.1 Functional and technical acceptance register
+
+| ID | Requirement / acceptance condition |
+|---|---|
+| F33-01 | One centralized reusable field registry, typed configuration and shared controls/validation for all industries and applicable draft, preview and public rendering paths. Cover the 26 field/presentation options in 4.2 using shared primitives. |
+| F33-02 | Preconfigure editable relevant fields from selected industry/template; use available existing catalogue. Full industry catalogue expansion remains 3.6. Do not require an empty-form setup. |
+| F33-03 | Authorized users can create new custom fields without code; assign stable IDs, valid type-specific configuration and permitted defaults. |
+| F33-04 | Edit labels and descriptions, including user-entered Unicode; changes appear in preview and save without breaking pricing or dependencies. |
+| F33-05 | Configurable placeholders and help text where relevant; accessible labels remain distinct from placeholders. |
+| F33-06 | Required/optional status enforced on applicable visible input fields in browser and server; optional empty values accepted; hidden values excluded as required. Content-only blocks do not require answers. |
+| F33-07 | Type-correct defaults: editable, compatible with limits and enabled options; reject invalid defaults before publish; distinguish blank from zero and false. No preselected voluntary tip. |
+| F33-08 | Numerical bounds, increments, allowed decimal precision and units; enforce finite values, valid min/max/step, safe numeric limits and compatible defaults. |
+| F33-09 | Bounded text lengths and selection counts; min/max selections valid against available options. Reject unknown, disabled, duplicate or out-of-range values. |
+| F33-10 | Editable selection options with stable IDs, name, description, optional approved image, pricing linkage, default, order and enabled state. New submissions cannot use disabled options; historical values preserved. |
+| F33-11 | Link eligible field/option values to supported PC01–32 rule inputs through no-code controls. Validate compatible field types, units, option references and entitlement; correct shared engine result, no duplicate pricing logic/charges. |
+| F33-12 | Information-only fields collect relevant requirements without affecting price; support contact, scheduling request, conditional and multi-purpose inputs using existing services. Date/time requests do not confirm booking. |
+| F33-13 | Compatible display variants: dropdown, radio, checkbox, cards/image options, numeric input/stepper/slider and supported width (full/half), order and spacing. Presentation changes do not change calculation semantics. |
+| F33-14 | International email and phone controls; relevant country prefix recommendation, allow valid international numbers, safe normalization and format checks without claiming contact verification. |
+| F33-15 | Region-aware date/time and measurement controls; explicit compatible units/conversions; valid date/time bounds, date-only values preserved, timezone-aware instants and daylight saving handling. |
+| F33-16 | Add, edit, duplicate fields. Duplicate receives a new stable ID; copied options/dependencies are remapped or explicitly reviewed, never accidentally double-charge. |
+| F33-17 | Reorder and organize fields with persistent order, accessible controls and stable values/dependencies. Use existing reordering; full drag/drop builder in 3.4. |
+| F33-18 | Disable/re-enable field and option configuration without losing saved settings; disabled fields excluded from new submissions/charges; restore with validation. |
+| F33-19 | Dependency-aware deletion/reset: warn of affected pricing rules and conditional references, require resolution before publication, preserve published versions/history. Reset applicable field to template defaults safely. |
+| F33-20 | Stable internal field and option IDs independent of editable labels/order. Existing saved configs and answers remain readable; no silent destructive migrations. |
+| F33-21 | Essential industry fields and standard customization available to Free; advanced reusable configurations and eligible advanced pricing links premium, repeatable PC28 Growth under approved policy. Reuse centralized entitlement controls; exact allocations/limits pending. |
+| F33-22 | Premium field configurations can be previewed/tested and drafts preserved where allowed; server blocks unauthorized publication/production use, with clear upgrade guidance. |
+| F33-23 | Integrate repeatable groups with PC28: stable per-instance identity, add/remove, cardinality bounds, validated nested answers and independent calculations. No unbounded recursion or duplicate charges. |
+| F33-24 | Consistent frontend/server input and configuration validation, clear field-specific errors, unknown/disabled/inapplicable data cannot influence price. Block invalid publication; server authoritative on submission. |
+| F33-25 | Render owner-entered labels, text, descriptions, image references and help safely; no arbitrary HTML, JS, SQL or executable formulas. Reuse approved safe image storage/validation. No general customer file uploads. |
+| F33-26 | Workspace-scoped read/write/delete/API/storage with authoritative membership and existing role permissions; RLS and cross-reference isolation. No client-side authorization-only checks or public draft exposure. |
+| F33-27 | Persist configuration, stable IDs, option state, field ordering and supported settings in existing data model; reload across refresh/login. Use existing save/autosave, show actual save failures; full conflict/recovery gate 3.13. |
+| F33-28 | Retain original published field config and historical quote answers, labels, units, selected options and pricing snapshots when drafts change; existing records/PDFs remain readable. |
+| F33-29 | Responsive, professional controls with accessible labels, keyboard navigation/reorder, focus, errors, contrast and touch targets; verify small screen widths. Use existing design system and shared renderer. |
+| F33-30 | Focused automated functional, configuration, pricing, entitlement, persistence, security and accessibility verification; acceptance matrix in 4.5. |
+| F33-31 | New business market selector restricted to United States, Europe, United Kingdom, Australia, India and UAE. Preserve existing workspaces outside selector; no destructive migration, forced relabel or restriction on end-customer nationality. |
+| F33-32 | Country-specific currency recommendation from centralized regional config, editable permitted currency, exact minor units. No automatic FX or conversion of existing prices. |
+| F33-33 | Country-specific tax terminology and relevant tax configuration options; support approved custom taxes/fees/tips/no-tax settings from 3.1. Never infer tax liability or set unapproved rates. |
+| F33-34 | Country-specific measurement options prioritized; allow supported alternatives with explicit validated conversion, no silent rate/unit reinterpretation. |
+| F33-35 | Country-specific telephone prefix, postal/address labels and appropriate format recommendations; keep optional address components flexible and support international contacts. |
+| F33-36 | Offer relevant IANA timezones for selected country; multiple zones when appropriate. Persist workspace timezone and inherit applicable draft defaults. |
+| F33-37 | Use timezone rules for daylight saving and local dates/instants; handle ambiguous/nonexistent times explicitly, no fixed UTC offset as authoritative timezone. |
+| F33-38 | Centralized extensible country/market catalogue with reusable locale, currency, units, tax labels, postal/phone and timezone metadata. No per-country engine or scattered hardcoding. |
+| F33-39 | Europe is a market group, not a country. Require actual approved country for locale, currency, tax and timezone. European shortlist remains pending explicit approval; use existing approved country policy if present, otherwise identify unresolved activation decision without inventing live availability. |
+| F33-40 | Country/currency/unit/timezone changes affect new/default configurations only as explicitly confirmed; preserve published versions, historical quotes and existing answers. Draft changes requiring rate/unit review must be clear and validated before publish. |
+
+### 4.2 Complete field and presentation library (26 options)
+
+These are user-facing controls/presets, not a mandate for 26 separate database types or components. Reuse equivalent existing types and renderers, preserving stable IDs and existing data. Type-appropriate configuration only; content blocks do not enter the submitted answers or pricing payload.
+
+| Category | Supported options and functional behavior |
+|---|---|
+| Basic information (5) | Short text; long text; number; email; phone. Text limits, numeric precision/range, optional/required status, appropriate input modes and format validation. |
+| Customer selections (5) | Dropdown; single selection (radio/card); multiple selection; checkbox; yes/no toggle. Stable choice IDs, available/default choices, count limits, editable options and explicit boolean values. |
+| Pricing and measurements (6) | Quantity; measurement; range slider; duration; package selection; additional services. Reuse numeric/selection primitives and eligible pricing capabilities; explicit unit, increment and bounds, packages/add-ons linked to engine. |
+| Date and location (5) | Date; time; date-time; address/location text; postal/ZIP code. Country-aware labels and formatting, date-only preservation, valid timezone/date boundaries; no paid maps or availability engine. |
+| Content and structure (5) | Section heading; instruction text; image/option cards; divider; repeatable field group. Safe content/presentation, accessible cards and approved assets; repeatable group PC28 entitlement and bounded instances. |
+
+Owner settings: label/description, placeholder, help, required/optional, type-correct default, numeric minimum/maximum/step, text length, choice minimum/maximum, allowed units, compatible full/half-width and presentation, ordering, applicable conditional visibility and pricing linkage. Display only relevant settings. Selection choices support name, description, optional image, linked price behavior, enabled/default state and reorder. The same underlying field and pricing link must behave identically across compatible display styles.
+
+Reference defaults for integration tests (not a new complete industry catalogue): cleaning property type, bedrooms/bathrooms, cleaning type, add-ons, preferred date; photography wedding date/venue, package, extra hours, add-ons; detailing vehicle type/condition, package, optional services; construction project type, area, materials, requirements; catering event date, guests, menu, dietary requirements; moving pickup/destination, entered distance, property size, packing assistance. Owner can add/modify eligible fields. Default samples are not mandatory rates or customer data.
+
+### 4.3 Approved initial markets and regional configuration
+
+| Market | Currency suggestion | Tax label suggestion | Measurement preference | Timezone examples |
+|---|---|---|---|---|
+| United States | USD | Sales Tax | US customary | America/New_York, America/Chicago, America/Denver, America/Los_Angeles, America/Phoenix, America/Anchorage, Pacific/Honolulu |
+| Europe | Actual country's currency (EUR where applicable) | VAT/local terminology | Metric | Actual approved country/region IANA zones |
+| United Kingdom | GBP | VAT | Metric/imperial | Europe/London |
+| Australia | AUD | GST | Metric | Australia/Sydney, Australia/Melbourne, Australia/Brisbane, Australia/Adelaide, Australia/Perth, Australia/Darwin, Australia/Hobart |
+| India | INR | GST | Metric | Asia/Kolkata |
+| UAE | AED | VAT | Metric | Asia/Dubai |
+
+Examples are not exhaustive timezone lists. Use maintained timezone metadata for supported regions. Proposed European shortlist (Germany, France, Netherlands, Ireland, Spain, Italy) was illustrative, not approved individually; do not activate it as a final list without founder approval. Keep Europe grouping in the selector and implement country-level infrastructure using any existing approved configurations. If no approved list exists, clearly report Europe activation as pending and verify with synthetic configurations. Other new business markets remain unavailable until approved. Existing accounts outside the new-market selector must retain access and data. This is a product market selector, not a legal/tax compliance assertion or restriction on international end customers.
+
+Regional defaults: US ZIP/+1/MM-DD-YYYY display (or equivalent locale formatting); UK postcode/+44/day-first; Australia postcode/+61/day-first; India PIN/+91/day-first; UAE address/optional P.O. Box/+971/day-first; Europe country-specific phone/postal/date conventions. Units: inches/feet/yards vs mm/cm/metres; sq ft/sq yd vs m²; miles vs km; oz/lb vs g/kg; US gallons vs litres where supported; minutes/hours/days for duration. Only use validated supported units for pricing, preserve units and precision; advanced volume/combined measurement operations remain PC38 where applicable. Explicit unit conversions must preserve correct physical quantities and rates; changing the display unit must not silently change pricing. Owner configures actual tax rate/treatment, currency and permitted unit alternatives. Locale-ready Unicode labels and customer-facing content; English dashboard initially.
+
+### 4.4 Entitlement, data and implementation boundaries
+
+Follow Section 3.4 for pending commercial allocations. Do not invent field count limits, European countries, tax rates, new plan definitions or billing behavior. Standard essential inputs, contact fields, basic industry configurations, validation, security and accessibility are not premium-only. Premium reusable advanced configurations and PC28 are gated by approved existing policy; preview/save must not bypass publication restrictions. Existing published configs and historical quotes remain stable. Use the existing field schema, renderer, pricing registry, profile/branding, persistence, role checks and API services. Field dependencies, conditional applicability and save/publish validation must function for this stage; do not build a duplicate condition editor or full 3.4 builder. General customer file upload deferred pending demand, storage and security decisions. Existing authorized image upload and logo functionality must not regress. No mandatory external API or new infrastructure.
+
+### 4.5 Focused acceptance tests and closure
+
+| Area | Evidence required |
+|---|---|
+| Field controls and settings | Each supported control/preset renders, accepts valid values, rejects invalid values; test required/optional, blank/zero/false, default, bounds, step, Unicode, choice counts and disabled values. |
+| Field lifecycle | Add/edit/duplicate/reorder/disable/re-enable/delete/reset, stable identity and persisted order/values, dependency warning and no accidental duplicate charges. |
+| Pricing integration | E.g. 3 bedrooms × $25 = $75, change quantity/choice updates correct engine result; information-only inputs do not affect price; incompatible units, missing references, tampered values and hidden/disabled charges rejected. |
+| Repeatable groups | Add/remove independent instances, validate group count and input constraints, correct PC28 total, premium access enforced server-side. |
+| Regional config | Six market groups, appropriate currency/tax labels/unit choices/timezones; multiple US/Australian zones, DST transition (including invalid/ambiguous local time), date-only values, approved Europe country resolution or explicit activation blocker. Existing unsupported-market data preserved. |
+| Persistence/versioning | Reload after refresh/login, saved settings and stable IDs retained; failures not falsely marked saved; prior published form and historical quotation/answers unchanged. |
+| Authorization/entitlements | Two synthetic workspaces; unauthorized member and cross-tenant requests denied, forged field/option/plan/market inputs cannot bypass validation or entitlement checks; premium draft preview remains isolated. |
+| Rendering and privacy | Safe text rendering, no private cost or draft config leaks, mobile responsiveness, keyboard/focus/labels and accessible errors; no external paid provider activation. |
+
+Run targeted affected-path tests with actual repository commands, reuse existing evidence where valid. Report grouped F33 IDs with verified/partial/missing/unverified/deferred/blocked status, actual test outcomes, commit and precise outstanding decisions. Include field behavior evidence, not test count alone. No full regression until 3.16 except affected-path checks when needed. Stop for founder technical review; do not start 3.4 automatically.
+
+## 5. Sequential checkpoints and remaining roadmap
 
 | Stage | Scope | Stop boundary |
 |---|---|---|
 | 3.1 | F31-01..31, PC01–20 | Applicable engine, price outputs, country/tax/tip/charges, security and version integrity verified; minimal dependencies and later UI mapped; founder reviews. |
 | 3.2 | F32-01..32, PC21–32 | Versioned library, additional launch calculations, configuration, premium customization, entitlement infrastructure and compatibility verified; pending policy activation identified; founder reviews. |
+| 3.3 | F33-01..40 | Applicable field controls, configuration, pricing connections, regional settings, persistence, entitlement and security verified; pending Europe activation/plan decisions identified; founder reviews. |
 
-Later stage sequence (reference only, not authorized): 3.3 no-code fields; 3.4 dynamic builder; 3.5 conditions; 3.6 industry defaults and final free catalogue review; 3.7 add/remove/disable/configure; 3.8 template config; 3.9 private templates; 3.10 reusable services; 3.11 preview; 3.12 pricing tests; 3.13 autosave/conflict; 3.14 publish/history/restore; 3.15 founder template studio; 3.16 integrated evidence/gate. Reuse earlier work and evidence at each applicable stage. This addendum covers only the discussed stages; extend once after subsequent requirements discussions. Preserve no-customer-Reject/Decline or dedicated revision-request decision; do not alter later quote workflows to add them. No code or live repository was inspected by the author of this document.
+Later stage sequence (reference only, not authorized): 3.4 dynamic builder; 3.5 conditions; 3.6 industry defaults and final free catalogue review; 3.7 add/remove/disable/configure; 3.8 template config; 3.9 private templates; 3.10 reusable services; 3.11 preview; 3.12 pricing tests; 3.13 autosave/conflict; 3.14 publish/history/restore; 3.15 founder template studio; 3.16 integrated evidence/gate. Reuse earlier work and evidence at each applicable stage. This addendum covers only the discussed stages; extend once after subsequent requirements discussions. Preserve no-customer-Reject/Decline or dedicated revision-request decision; do not alter later quote workflows to add them. No code or live repository was inspected by the author of this document.

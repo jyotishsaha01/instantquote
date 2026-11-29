@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { defaultQuotationValidity } from "../domain/business-profile";
-import { fallingTierTotal, pricingModel, pricingUnits, quantityLimit, standardPricing, type PriceCondition,
+import { fallingTierTotal, pricingModel, quantityLimit, standardPricing, type PriceCondition,
   type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
+import { activeOptions, sellingField } from "../domain/field-library";
+import { changeFieldUnit, suggestedFieldUnits } from "../domain/field-units";
 import type { Field, Quote } from "../domain/quote";
 import { isLibraryCapability, pricingCapabilities, recommendedCapabilities, type PricingCapabilityId } from "../domain/pricing-capabilities";
 import type { PricingLibrary } from "../domain/pricing-library";
@@ -30,11 +32,11 @@ const presets: Record<string, { outcome: PricingModel["outcome"]; suggestions: C
   catering: { outcome: "exact", suggestions: ["PC13","PC18","PC20"] },
 };
 
-function ConditionPicker({ label, fields, value, change }: {
+export function ConditionPicker({ label, fields, value, change }: {
   label: string; fields: Field[]; value?: PriceCondition; change: (value?: PriceCondition) => void;
 }) {
   const choices = fields.flatMap((field) => {
-    const values = field.kind === "select" ? field.options.map(({ id, label }) => ({ value: id as string | boolean, label }))
+    const values = field.kind === "select" ? activeOptions(field).map(({ id, label }) => ({ value: id as string | boolean, label }))
       : field.kind === "checkbox" ? [{ value: true, label: "Yes" }, { value: false, label: "No" }] : [];
     return values.map((choice) => ({ label: field.label + " · " + choice.label,
       condition: { field: field.id, equals: choice.value } }));
@@ -48,20 +50,30 @@ function ConditionPicker({ label, fields, value, change }: {
   </label>;
 }
 
-function MeasureEditor({ field, digits, change }: { field: Field; digits: number; change: (field: Field) => void }) {
+function MeasureEditor({ field, digits, country, model, change }: {
+  field: Field; digits: number; country: string; model: PricingModel; change: (field: Field) => void;
+}) {
+  const [notice, setNotice] = useState("");
   const measure = field.measure ?? { unit: "items", step: 1000 };
   return <details className="space-y-2">
     <summary>{field.label} units and tiers</summary>
     <div className="input-grid">
       <label className="input-field"><span>Unit</span><select value={measure.unit}
-        onChange={(event) => change({ ...field, measure: { ...measure, unit: event.target.value as PricingUnit } })}>
-        {pricingUnits.map((unit) => <option key={unit}>{unit}</option>)}
+        onChange={(event) => {
+          const next = changeFieldUnit(field, event.target.value as PricingUnit, model);
+          if (typeof next === "string") setNotice(next);
+          else if (
+            !field.rate || window.confirm("Convert the selling rate to the new unit? Review the customer estimate after saving.")
+          ) { setNotice(""); change(next); }
+        }}>
+        {suggestedFieldUnits(country).map((unit) => <option key={unit}>{unit}</option>)}
       </select></label>
       <label className="input-field"><span>Allowed increment</span><select value={measure.step} onChange={(event) =>
         change({ ...field, measure: { ...measure, step: Number(event.target.value) } })}>
         {[1000,500,250,100,50,10,1].map((step) => <option key={step} value={step}>{step / 1000}</option>)}
       </select></label>
     </div>
+    {notice && <p role="status" className="notice">{notice}</p>}
     {measure.tiers?.map((tier, index, tiers) => <div className="input-grid" key={index}>
       <AmountInput label="Band starts at" value={tier.from} change={(from) => {
         if (index) change({ ...field, measure: { ...measure, tiers: tiers.map((other, i) => i === index ? { ...other, from } : other) } });
@@ -90,7 +102,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const model = quote.pricingModel ?? standardPricing();
   const digits = currencyDigits[quote.currency];
   const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[quote.industry] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
-  const quantities = quote.fields.filter(({ kind }) => kind === "quantity");
+  const quantities = quote.fields.filter((field) => field.kind === "quantity" && sellingField(field));
 
   function update(next: PricingModel, fields = quote.fields) {
     if (!pricingModel(next, fields)) {
@@ -181,7 +193,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
 
   const available = (id: Capability) => id === "unit-charge"
     ? pricingAccess.allowed.includes("PC02") && pricingAccess.allowed.includes("PC07")
-    : pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
+    : (id !== "PC28" || pricingAccess.premium) && pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
   const recommended = [...new Set([...recommendedCapabilities(industry ?? "", quote.industry),
     ...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
     .filter((id) => available(id) && !inUse(id)).slice(0, 2);
@@ -217,7 +229,8 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         </li>)}</ul>
       <p className="muted">Preview-only options can be saved in a draft. Publishing requires an approved workspace pricing policy.</p>
     </details>
-    {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits} change={setField} />)}
+    {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits}
+      country={quote.fieldRegion?.countryCode ?? quote.countryCode ?? ""} model={model} change={setField} />)}
     {quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
       <summary>Field applicability</summary>
       {quote.fields.map((field) => <ConditionPicker key={field.id} label={field.label + " is shown when"} fields={quote.fields.filter(({ id }) => id !== field.id)}
@@ -268,7 +281,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         <button className="text-link" type="button" onClick={() => update({ ...model, taxes: model.taxes.filter(({ id }) => id !== tax.id) })}>Remove tax</button>
       </div>)}
       {model.taxes.length < 6 && <button className="text-link" type="button" onClick={() => activate("PC20","Named tax")}>Add another tax</button>}
-      <details><summary>Tax exemptions for fields</summary>{quote.fields.filter(({ kind }) => kind !== "date" && kind !== "text").map((field) =>
+      <details><summary>Tax exemptions for fields</summary>{quote.fields.filter(sellingField).map((field) =>
         <label key={field.id} className="check-field"><input type="checkbox" checked={field.taxable === false}
           onChange={(event) => setField({ ...field, taxable: !event.target.checked })} /> Exempt {field.label}</label>)}</details>
     </div>}

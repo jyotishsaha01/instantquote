@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { currencyDigits, parseDecimal } from "../domain/currency";
+import { sellingField } from "../domain/field-library";
 import { pricingCapabilities, type LibraryCapability } from "../domain/pricing-capabilities";
 import { libraryProblem, projectedSellingRate, type LibraryRule, type PricingLibrary } from "../domain/pricing-library";
 import type { Field, Quote } from "../domain/quote";
@@ -12,8 +13,9 @@ const ruleDescriptor = (id: LibraryCapability) => pricingCapabilities.find((entr
 
 export function newLibraryRule(capability: LibraryCapability, fields: Field[]): LibraryRule {
   const base = { id: crypto.randomUUID(), revision: 1 as const, enabled: true, name: ruleDescriptor(capability).label, taxable: true };
-  const quantity = fields.find(({ kind }) => kind === "quantity")?.id ?? "";
-  const choice = fields.find(({ kind }) => kind === "select");
+  const eligible = fields.filter(sellingField);
+  const quantity = eligible.find(({ kind }) => kind === "quantity")?.id ?? "";
+  const choice = eligible.find(({ kind }) => kind === "select");
   switch (capability) {
     case "PC21": return { ...base, capability, field: quantity, bands: [{ from: 0, rate: 0 },{ from: 10000, rate: 0 }] };
     case "PC22": return { ...base, capability, cap: 0 };
@@ -92,9 +94,10 @@ function SellingRate({ rule, digits, change }: {
 
 function ConfiguredRule({ rule, quote, change }: { rule: LibraryRule; quote: Quote; change: (rule: LibraryRule) => void }) {
   const digits = currencyDigits[quote.currency];
-  const numbers = quote.fields.filter(({ kind }) => kind === "quantity");
-  const extras = quote.fields.filter(({ kind }) => kind === "checkbox");
-  const choices = quote.fields.filter(({ kind }) => kind === "select");
+  const eligible = quote.fields.filter(sellingField);
+  const numbers = eligible.filter(({ kind }) => kind === "quantity");
+  const extras = eligible.filter(({ kind }) => kind === "checkbox");
+  const choices = eligible.filter(({ kind }) => kind === "select");
   switch (rule.capability) {
     case "PC21": return <>
       <FieldChoice label="Quantity for bands" fields={numbers} value={rule.field} change={(field) => change({ ...rule, field })} />
@@ -221,8 +224,9 @@ export function PricingLibraryEditor({ quote, library, change }: { quote: Quote;
     {current.rules.map((rule) => {
       const descriptor = ruleDescriptor(rule.capability);
       const update = (next: LibraryRule) => change({ ...current, rules: current.rules.map((item) => item.id === rule.id ? next : item) });
+      const eligible = pricingAccess.allowed.includes(rule.capability) && (rule.capability !== "PC28" || pricingAccess.premium);
       return <details className="panel space-y-3 p-3" key={rule.id}>
-        <summary>{rule.name} · {rule.capability} r{rule.revision} · {rule.enabled ? pricingAccess.allowed.includes(rule.capability) ? "Available" : "Preview only" : "Disabled"}</summary>
+        <summary>{rule.name} · {rule.capability} r{rule.revision} · {rule.enabled ? eligible ? "Available" : "Preview only" : "Disabled"}</summary>
         <p>{descriptor.help}</p>
         <label className="check-field"><input type="checkbox" checked={rule.enabled}
           onChange={(event) => update({ ...rule, enabled: event.target.checked })} /> Enable {descriptor.label}</label>

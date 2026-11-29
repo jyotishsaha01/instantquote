@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, Save } from "lucide-react";
 import { businessDefaults, businessDetailDefaults, businessInfoDefaults, currencies, type BusinessDetails, type BusinessInfo, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
-import { regionalPricing } from "../domain/currency";
+import { launchCountry, launchMarkets, regionalSettings, suggestedLocale } from "../domain/markets";
 import { defaultBrandTheme, type BrandTheme } from "../domain/branding";
 import { countryForTimeZone, timeZoneCountries, timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import type { Quote } from "../domain/quote";
@@ -19,8 +19,7 @@ type Props = {
 };
 
 function regionDefaults(country: string, locale: string) {
-  const language = new Intl.Locale(locale).language;
-  return { locale: new Intl.Locale(language, { region: country }).toString(), currency: regionalPricing[country]?.currency };
+  return { locale: suggestedLocale(country, locale), currency: regionalSettings(country).currency };
 }
 
 async function saveProfile(url: string, init: RequestInit) {
@@ -37,7 +36,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   const [values, setValues] = useState<BusinessValues & BusinessDetails>(() => {
     if (profile) {
       const { branding: _branding, info: _info, coverUrl: _cover, logoUrl: _logo, id: _id, ...fields } = profile;
-      return { ...fields, countryCode: profile.countryCode || countryForTimeZone(profile.timeZone) };
+      return fields;
     }
     return { ...businessDefaults, ...businessDetailDefaults,
       industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" };
@@ -57,6 +56,8 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   const choseCurrency = useRef(false);
   const choseLocale = useRef(false);
   const timeZones = timeZonesForCountry(values.countryCode);
+  const legacyCountry = profile?.countryCode && !launchCountry(profile.countryCode) ? profile.countryCode : "";
+  const region = regionalSettings(values.countryCode);
   const contactEmailId = useId();
   const countryId = useId();
   const currencyId = useId();
@@ -67,9 +68,9 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     if (workspace.current || choseTimeZone.current) return;
     const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const browserCountry = countryForTimeZone(browserZone);
-    if (!browserCountry) return;
+    if (!launchCountry(browserCountry)) return;
     const suggested = regionDefaults(browserCountry, navigator.language || businessDefaults.locale);
-    setValues((current) => ({ ...current, countryCode: browserCountry, timeZone: browserZone,
+    setValues((current) => ({ ...current, countryCode: browserCountry, timeZone: timeZonesForCountry(browserCountry).includes(browserZone) ? browserZone : timeZonesForCountry(browserCountry)[0],
       currency: choseCurrency.current ? current.currency : suggested.currency ?? current.currency,
       locale: choseLocale.current ? current.locale : suggested.locale }));
   }, []);
@@ -77,6 +78,8 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSave || busy) return;
+    if (profile && (values.countryCode !== profile.countryCode || values.timeZone !== profile.timeZone || values.currency !== profile.currency)
+      && !window.confirm("Apply these regional defaults to future configurations? Published quotations keep their saved country, currency and time zone. Review any unpinned draft prices before publishing.")) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -160,8 +163,8 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
           {currencies.map((code) => <option key={code}>{code}</option>)}
         </select>
           {values.countryCode && <small>
-            {regionalPricing[values.countryCode]
-              ? `Suggested currency ${regionalPricing[values.countryCode]?.currency} · Tax terminology ${regionalPricing[values.countryCode]?.tax}.`
+            {region.currency
+              ? `Suggested currency ${region.currency} · Tax terminology ${region.tax}.`
               : "Use the currency and tax name appropriate for your business."}
             <button className="text-link" type="button" onClick={() => {
               const defaults = regionDefaults(values.countryCode, values.locale || navigator.language);
@@ -175,7 +178,10 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
           <label htmlFor={countryId}>Country or territory</label>
           <select id={countryId} value={values.countryCode} required={!profile} onChange={(event) => changeCountry(event.target.value)}>
             <option value="">Select a country or territory</option>
-            {timeZoneCountries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+            {launchMarkets.map(({ id, label, countries }) => <option key={id} value={countries[0] ?? id} disabled={!countries.length}>
+              {label}{!countries.length && " — country availability pending"}
+            </option>)}
+            {legacyCountry && <option value={legacyCountry}>{timeZoneCountries.find(({ code }) => code === legacyCountry)?.name ?? legacyCountry} (existing workspace)</option>}
           </select>
         </div>
         <div className="input-field">
@@ -185,7 +191,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
             change("timeZone", event.target.value);
           }} required>
             <option value="" disabled>Select a time zone</option>
-            <option value="UTC">UTC</option>
+            {(!values.countryCode || values.timeZone === "UTC") && <option value="UTC">UTC</option>}
             {values.timeZone && !timeZones.includes(values.timeZone) && values.timeZone !== "UTC" &&
               <option value={values.timeZone}>{timeZoneLabel(values.timeZone)}</option>}
             {timeZones.map((zone) => <option key={zone} value={zone}>{timeZoneLabel(zone)}</option>)}
@@ -197,11 +203,11 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
         }} placeholder="en-US" required /></label>}
       </div>
       {advanced && <div className="input-grid">
-        <label className="input-field"><span>Business phone</span><input type="tel" maxLength={40} value={info.phone}
+        <label className="input-field"><span>Business phone</span><input type="tel" placeholder={region.phone || undefined} maxLength={40} value={info.phone}
           onChange={(event) => setInfo({ ...info, phone: event.target.value })} /></label>
         <label className="input-field"><span>Tax registration</span><input maxLength={100} value={info.taxRegistration}
           onChange={(event) => setInfo({ ...info, taxRegistration: event.target.value })} /></label>
-        <label className="input-field"><span>Business address</span><textarea rows={2} maxLength={450} value={info.address}
+        <label className="input-field"><span>Business address</span><textarea placeholder={region.address} rows={2} maxLength={450} value={info.address}
           onChange={(event) => setInfo({ ...info, address: event.target.value })} /></label>
         <label className="input-field"><span>Customer-facing description</span><textarea rows={2} maxLength={350} value={info.description}
           onChange={(event) => setInfo({ ...info, description: event.target.value })} /></label>

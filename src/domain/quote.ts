@@ -3,10 +3,11 @@ import { calculateConfiguredPrice, pricingLimit, visibleQuoteFields,
   type EvaluatedPrice, type PriceCondition, type PricingModel, type QuantityPricing } from "./pricing-model.ts";
 export type { Currency } from "./currency.ts";
 import { redenominateLibrary } from "./pricing-library.ts";
+import { activeField, activeOptions, fieldDefault, multipleChoices, sellingField, type FieldRegion, type FieldSettings } from "./field-library.ts";
 import type { BrandTheme } from "./branding.ts";
 
-export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date";
-export type Option = { id: string; label: string; cents: number };
+export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date" | "multi" | "content";
+export type Option = { id: string; label: string; cents: number; description?: string; disabled?: boolean; image?: "cover" | "logo" };
 export type Field = {
   id: string;
   label: string;
@@ -17,6 +18,7 @@ export type Field = {
   measure?: QuantityPricing;
   when?: PriceCondition;
   taxable?: boolean;
+  settings?: FieldSettings;
 };
 export type Answers = Record<string, string | boolean>;
 export type Pricing = { base: number; minimum: number; surcharge: number; discount: number };
@@ -35,6 +37,8 @@ export type Quote = {
   pricingModel?: PricingModel;
   locale?: string;
   timeZone?: string;
+  countryCode?: string;
+  fieldRegion?: FieldRegion;
 };
 export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "cap" | "tax" | "tip" };
 
@@ -72,6 +76,7 @@ export function legacyCurrencyPrices<T extends Pick<Quote, "fields" | "pricing" 
 export function calculate(quote: Quote, answers: Answers) {
   const lines: Line[] = [{ label: "Base price", cents: quote.pricing.base }];
   for (const field of quote.fields) {
+    if (!sellingField(field)) continue;
     const answer = answers[field.id];
     if (field.kind === "quantity" && typeof answer === "string" && /^\d{1,3}$/.test(answer)) {
       const quantity = Number(answer);
@@ -80,9 +85,11 @@ export function calculate(quote: Quote, answers: Answers) {
     if (field.kind === "checkbox" && answer === true) {
       lines.push({ label: field.label, cents: field.rate });
     }
-    if (field.kind === "select") {
-      const option = field.options.find((entry) => entry.id === answer);
-      if (option) lines.push({ label: option.label, cents: option.cents });
+    if (field.kind === "select" || field.kind === "multi") {
+      const selected = field.kind === "multi" ? multipleChoices(answer) ?? [] : [answer];
+      for (const option of activeOptions(field)) {
+        if (selected.includes(option.id)) lines.push({ label: option.label, cents: option.cents });
+      }
     }
   }
   const subtotal = lines.reduce((sum, line) => sum + line.cents, 0);
@@ -99,10 +106,7 @@ export function calculate(quote: Quote, answers: Answers) {
 }
 
 export function defaultAnswers(fields: Field[]): Answers {
-  return Object.fromEntries(fields.map((field) => [
-    field.id,
-    field.kind === "quantity" ? "1" : field.kind === "select" ? field.options[0]?.id ?? "" : field.kind === "checkbox" ? false : "",
-  ]));
+  return Object.fromEntries(fields.filter((field) => activeField(field) && field.kind !== "content").map((field) => [field.id, fieldDefault(field)]));
 }
 
 // Re-denomination keeps the same displayed numeric amounts without applying exchange rates.

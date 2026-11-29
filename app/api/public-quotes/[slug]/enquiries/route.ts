@@ -18,8 +18,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const publication = await readPublishedQuote(slug);
     let snapshot = null;
     if (publication?.version === submission.version) {
-      snapshot = enquiryEstimate(publication.quote, submission.answers);
-      if (!snapshot) return json({ error: "Check your answers before sending this enquiry." }, 422);
+      let issue: { fieldId: string; error: string } | undefined;
+      snapshot = enquiryEstimate(publication.quote, submission.answers, (fieldId, message) => {
+        const label = publication.quote.fields.find((field) => field.id === fieldId)?.label;
+        issue = { fieldId, error: label ? label + ". " + message : message };
+      });
+      if (!snapshot) return json(issue ?? { error: "Check your answers before sending this enquiry." }, 422);
     }
     const { data, error, formalQuotationUrl } = await submitQuoteEnquiry(slug, submission, snapshot);
     if (error || !data) return failed(503);

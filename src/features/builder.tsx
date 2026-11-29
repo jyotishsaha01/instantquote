@@ -3,14 +3,17 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowRight, CircleCheck, Globe, ListChecks, Paintbrush, Settings2 } from "lucide-react";
 import { currencies, currencyDigits, regionalPricing } from "../domain/currency";
 import { pricedDraft, quoteDraft } from "../domain/quote-draft";
-import { pricingModel, standardPricing } from "../domain/pricing-model";
+import { standardPricing } from "../domain/pricing-model";
 import { AmountInput } from "./pricing-amount";
 import { PricingOptions } from "./pricing-options";
 import { money, quoteCurrencyChange } from "../domain/quote";
-import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
+import { choiceField, sellingField } from "../domain/field-library";
+import { QuoteFieldsEditor } from "./quote-fields-editor";
+import { publicationError } from "../domain/quote-publication";
+import type { Pricing, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
 import type { QuoteFormSummary } from "../domain/quote-publication";
@@ -27,75 +30,6 @@ const tabs = [
   { id: "branding", title: "Branding", icon: Paintbrush },
 ] as const;
 type Tab = typeof tabs[number]["id"];
-
-const kinds: Record<FieldKind, string> = {
-  quantity: "Quantity", select: "Single choice", checkbox: "Extra / checkbox", text: "Short text", date: "Service date",
-};
-
-function Fields({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void }) {
-  const [expanded, setExpanded] = useState<string | null>(quote.fields[0]?.id ?? null);
-  const [fieldError, setFieldError] = useState("");
-  const onFields = (fields: Field[]) => {
-    if (quote.pricingModel && !pricingModel(quote.pricingModel, fields)) {
-      setFieldError("Clear pricing rules or conditions that use this field or option before changing it.");
-      return;
-    }
-    setFieldError("");
-    editDraft({ fields });
-  };
-  function changeField(id: string, patch: Partial<Field>) {
-    onFields(quote.fields.map((field) => {
-      if (field.id !== id) return field;
-      const { measure, ...rest } = field;
-      return { ...rest, ...patch, ...((patch.kind ?? field.kind) === "quantity" && measure && { measure }) };
-    }));
-  }
-
-  function move(index: number, shift: number) {
-    const fields = [...quote.fields];
-    [fields[index], fields[index + shift]] = [fields[index + shift], fields[index]];
-    onFields(fields);
-  }
-
-  return <div className="builder-fields">
-    {fieldError && <p role="alert" className="notice error-notice">{fieldError}</p>}
-    <label className="input-field"><span>Quote title</span><input maxLength={80} value={quote.title} onChange={(event) => editDraft({ title: event.target.value })} /></label>
-    <div className="field-list">
-      {quote.fields.map((field, index) => <article key={field.id} className="field-editor">
-        <div className="field-editor-heading">
-          <button type="button" aria-expanded={expanded === field.id} className="field-toggle" onClick={() => setExpanded(expanded === field.id ? null : field.id)}>
-            <span className="field-index">{index + 1}</span><span><strong>{field.label || "Untitled field"}</strong><small>{kinds[field.kind]}</small></span>
-          </button>
-          <div className="field-actions">
-            <button className="icon-button" type="button" aria-label={`Move ${field.label} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
-            <button className="icon-button" type="button" aria-label={`Move ${field.label} down`} disabled={index === quote.fields.length - 1} onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
-            <button className="icon-button" type="button" aria-label={`Delete ${field.label}`} onClick={() => onFields(quote.fields.filter((item) => item.id !== field.id))}><Trash2 size={15} /></button>
-          </div>
-        </div>
-        {expanded === field.id && <div className="field-editor-body">
-          <label className="input-field"><span>Field label</span><input maxLength={60} value={field.label} onChange={(event) => changeField(field.id, { label: event.target.value })} /></label>
-          <label className="input-field"><span>Field type</span><select value={field.kind} onChange={(event) => changeField(field.id, { kind: event.target.value as FieldKind })}>
-            {Object.entries(kinds).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select></label>
-          <label className="check-field field-required"><input type="checkbox" checked={field.required} onChange={(event) => changeField(field.id, { required: event.target.checked })} /> Required field</label>
-          {field.kind === "select" && <div className="option-editor">
-            {field.options.map((option, optionIndex) => <div key={option.id}>
-              <input aria-label={`Option ${optionIndex + 1} label`} maxLength={60} value={option.label} onChange={(event) => changeField(field.id, { options: field.options.map((item) => item.id === option.id ? { ...item, label: event.target.value } : item) })} />
-              <button className="icon-button" type="button" aria-label={`Delete option ${optionIndex + 1}`} onClick={() => changeField(field.id, { options: field.options.filter((item) => item.id !== option.id) })}><Trash2 size={15} /></button>
-            </div>)}
-            <button className="button button-outline" type="button" disabled={field.options.length >= 12}
-              onClick={() => changeField(field.id, { options: [...field.options, { id: crypto.randomUUID(), label: "New option", cents: 0 }] })}><Plus size={15} /> Add an option</button>
-          </div>}
-        </div>}
-      </article>)}
-    </div>
-    <button className="button button-outline add-field" type="button" disabled={quote.fields.length >= 12} onClick={() => {
-      const id = crypto.randomUUID();
-      onFields([...quote.fields, { id, label: "New field", kind: "text", required: false, rate: 0, options: [] }]);
-      setExpanded(id);
-    }}><Plus size={17} /> Add a field</button>
-  </div>;
-}
 
 function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void; maximum?: number | null }) {
   const { profile } = useWorkspaceContext();
@@ -127,10 +61,10 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
       <AmountInput label="Discount (%)" value={quote.pricing.discount} max={10000} change={(value) => setPricing("discount", value)} />
     </div>
     <h3>Field prices</h3>
-    {quote.fields.filter((field) => field.kind !== "text" && field.kind !== "date").map((field) => (
+    {quote.fields.filter(sellingField).map((field) => (
       <div className="field-prices" key={field.id}>
         <strong>{field.label}</strong>
-        {field.kind === "select"
+        {choiceField(field.kind)
           ? field.options.map((option) => <AmountInput key={option.id} label={option.label} digits={digits} value={option.cents}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id !== field.id ? item : {
               ...item, options: item.options.map((entry) => entry.id === option.id ? { ...entry, cents: value } : entry),
@@ -165,8 +99,9 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
       setError("Enter a quote title and business name before publishing.");
       return;
     }
-    if (draft.fields.some((field) => !field.label.trim() || (field.kind === "select" && (!field.options.length || field.options.some((option) => !option.label.trim()))))) {
-      setError("Give each field a label and add named options for each choice field.");
+    const problem = publicationError(quoteDraft(draft, draft.currency), draft.currency, draft.timeZone);
+    if (problem) {
+      setError(problem);
       return;
     }
     setError("");
@@ -205,7 +140,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           {tabs.map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={16} /> {title}</button>)}
         </div>
         <div className="builder-content">
-          {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><Fields quote={draft} editDraft={editDraft} /></fieldset>}
+          {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><QuoteFieldsEditor quote={draft} editDraft={editDraft} /></fieldset>}
           {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
             <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents} />
             {profile && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {

@@ -1,10 +1,11 @@
 import { isPricingCapability, pricingCapabilities, type PricingCapabilityId } from "./pricing-capabilities.ts";
+import { activeField, activeOptions, sellingField } from "./field-library.ts";
 import type { DraftConfiguration } from "./quote-draft.ts";
 
-export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[] };
+export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean };
 export const existingPricingAccess: PricingAccess = {
   allowed: pricingCapabilities.filter(({ entitlement }) => entitlement === "existing").map(({ id }) => id),
-  compositions: false, templates: [],
+  compositions: false, templates: [], premium: false,
 };
 
 export function configuredPricingAccess(policy: unknown): PricingAccess {
@@ -14,7 +15,7 @@ export function configuredPricingAccess(policy: unknown): PricingAccess {
   if (!Array.isArray(allowed) || !allowed.every(isPricingCapability) || !Array.isArray(templates)
     || !templates.every((template) => typeof template === "string") || typeof premium !== "boolean"
     || typeof allowCompositions !== "boolean") throw new Error("Pricing policy is unavailable.");
-  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates };
+  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates, premium };
 }
 
 function usedPricing(configuration: DraftConfiguration) {
@@ -26,13 +27,17 @@ function usedPricing(configuration: DraftConfiguration) {
   if (pricing.discount) used.add("PC10");
 
   for (const field of fields) {
+    if (!activeField(field)) continue;
     if (field.when) used.add("PC12");
-    if (field.kind === "select" && field.options.some(({ cents }) => cents > 0)) used.add("PC05");
+    if (!sellingField(field)) continue;
+    if ((field.kind === "select" || field.kind === "multi") && activeOptions(field).some(({ cents }) => cents > 0)) {
+      used.add(field.kind === "select" ? "PC05" : "PC06");
+    }
     if (field.kind === "checkbox" && field.rate) used.add("PC06");
     if (field.kind === "quantity" && (field.rate || field.measure?.tiers?.length)) {
       const unit = field.measure?.unit;
-      used.add(unit === "hours" ? "PC03" : unit === "sq ft" || unit === "m²" ? "PC04" :
-        unit === "days" ? "PC15" : unit === "miles" || unit === "km" ? "PC16" : "PC02");
+      used.add(unit === "hours" ? "PC03" : unit === "sq ft" || unit === "m²" || unit === "sq yd" ? "PC04" :
+        unit === "days" || unit === "minutes" ? "PC15" : unit === "miles" || unit === "km" ? "PC16" : "PC02");
       if (field.measure?.tiers?.length) used.add("PC13");
     }
   }
@@ -60,6 +65,9 @@ export function pricingRestriction(configuration: DraftConfiguration, access: Pr
   }
   if (configuration.pricingModel?.library?.composition && !access.compositions) {
     return "Publishing a named advanced composition requires an approved premium policy. Your draft is saved.";
+  }
+  if (!access.premium && configuration.pricingModel?.library?.rules.some((rule) => rule.enabled && rule.capability === "PC28")) {
+    return "Publishing repeatable measurement groups requires an approved premium policy with PC28 access. Your draft is saved.";
   }
   const allowed = new Set(access.allowed);
   const restricted = [...usedPricing(configuration)].filter((id) => !allowed.has(id));

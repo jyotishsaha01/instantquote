@@ -7,9 +7,11 @@ import { BrandIcon } from "../components/ui";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
+import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
+import { QuoteFieldInput } from "./quote-field-input";
 import { RepeatableMeasurements } from "./repeatable-measurements";
 import { tipAnswer, visibleQuoteFields } from "../domain/pricing-model";
-import { defaultAnswers, estimateLabel, money, priceEstimate } from "../domain/quote";
+import { defaultAnswers, estimateLabel, money } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
 import { enquiryEstimate } from "../domain/quote-enquiry";
@@ -47,8 +49,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const defaults = defaultAnswers(quote.fields);
   const answers = Object.fromEntries(quote.fields.map((field) => {
     const answer = changed[field.id];
-    const valid = field.kind === "checkbox" ? typeof answer === "boolean"
-      : typeof answer === "string" && (field.kind !== "select" || field.options.some((option) => option.id === answer));
+    const valid = field.kind === "checkbox" ? typeof answer === "boolean" || (fieldPreset(field) === "yesNo" && answer === "")
+      : typeof answer === "string" && (field.kind !== "select" || answer === "" || activeOptions(field).some((option) => option.id === answer));
     return [field.id, valid ? answer : defaults[field.id]];
   }));
   const library = quote.pricingModel?.library;
@@ -63,22 +65,22 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const options = quote.pricingModel?.tip;
   const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
   const invalidTip = Boolean(options && tip === "custom" && customAmount === null);
-  const visibleAnswers = Object.fromEntries(shownFields.map(({ id }) => [id, answers[id]]));
+  const visibleAnswers = Object.fromEntries(shownFields.filter((field) => field.kind !== "content").map(({ id }) => [id, answers[id] ?? ""]));
   for (const group of groupRules) {
     const key = groupPrefix + group.id;
     if (Object.hasOwn(changed, key)) visibleAnswers[key] = changed[key];
   }
   if (options && tip !== "none" && !invalidTip) visibleAnswers[tipAnswer] = tip === "custom" ? `custom:${customAmount}` : tip;
-  const verified = quote.pricingModel && !invalidTip ? enquiryEstimate(quote, visibleAnswers) : null;
-  const previewPrice = quote.pricingModel ? verified ? {
-    total: verified.totalCents, lines: verified.lineItems, ...verified.estimate,
-  } : null : priceEstimate(quote, visibleAnswers);
+  const verified = !invalidTip ? enquiryEstimate(quote, visibleAnswers) : null;
+  const previewPrice = verified ? {
+    total: verified.totalCents, lines: verified.lineItems, outcome: "exact" as const, ...verified.estimate,
+  } : null;
   const label = (cents: number) => money(cents, quote.currency, quote.locale);
   const set = (id: string, value: string | boolean) => {
     setChanged((current) => ({ ...current, [id]: value }));
     if (setupTest) setVerifiedEstimate(undefined);
   };
-  const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified ?? enquiryEstimate(quote, visibleAnswers));
+  const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
   const Title = onEnquiry || publication ? "h1" : "h2";
 
@@ -101,9 +103,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         const latest = result.publication as PublicQuote;
         const priorFields = new Map(quote.fields.map((field) => [field.id, field]));
         setChanged((edits) => Object.fromEntries(latest.quote.fields.flatMap((field) => {
-          if (!Object.hasOwn(edits, field.id) || priorFields.get(field.id)?.kind !== field.kind) return [];
+          if (!activeField(field) || !Object.hasOwn(edits, field.id) || priorFields.get(field.id)?.kind !== field.kind) return [];
           const answer = edits[field.id];
-          if (field.kind === "select" && !field.options.some(({ id }) => id === answer)) return [];
+          if (field.kind === "select" && !activeOptions(field).some(({ id }) => id === answer)) return [];
           return [[field.id, answer]];
         })));
         setActivePublication(latest);
@@ -154,12 +156,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       return;
     }
     if (!onEnquiry) return;
-    const details = shownFields.map((field) => {
-      const answer = answers[field.id];
-      const value = field.kind === "select" ? field.options.find((option) => option.id === answer)?.label ?? ""
-        : typeof answer === "boolean" ? (answer ? "Yes" : "No") : String(answer ?? "").trim();
-      return { label: field.label, value };
-    }).filter(({ value }) => value !== "");
+    const details = verified?.answers.map(({ label, displayValue }) => ({ label, value: displayValue })) ?? [];
     onEnquiry({ name: name.trim(), email: email.trim(), total: previewPrice.total ?? 0, answers: details });
     setSampleSaved(true);
   }
@@ -184,22 +181,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       <Title>{quote.title.trim() || "Your service estimate"}</Title>
       <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
       <form onSubmit={submit} className="customer-form">
-        {shownFields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
-          {field.kind === "checkbox" ? <>
-            <input type="checkbox" checked={answers[field.id] === true} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.checked)} />
-            <span>{field.label || "Optional extra"}</span><span>{label(field.rate)}</span>
-          </> : <>
-            <span>{field.label || "Untitled field"}{(measurementUnit(field.id) || field.measure?.unit) && ` (${measurementUnit(field.id) ?? field.measure?.unit})`}</span>
-            {field.kind === "date" && <small>Service date in {quote.timeZone ?? "the business time zone"}</small>}
-            {field.kind === "select"
-              ? <select value={String(answers[field.id] ?? "")} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)}>
-                {field.options.length === 0 && <option value="">No options yet</option>}
-                {field.options.map((option) => <option key={option.id} value={option.id}>{option.label || "Untitled option"}</option>)}
-              </select>
-              : <input type={field.kind === "quantity" ? "number" : field.kind === "date" ? "date" : "text"} min={field.kind === "quantity" ? 0 : undefined} max={field.kind === "quantity" ? 999 : undefined} step={field.kind === "quantity" ? (field.measure?.step ?? 1000) / 1000 : undefined} maxLength={field.kind === "text" ? 160 : undefined} required={field.required}
-                value={String(answers[field.id] ?? "")} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)} />}
-          </>}
-        </label>)}
+        <div className="quote-field-grid">{shownFields.map((field) => <QuoteFieldInput
+          key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")} field={field}
+          value={answers[field.id] ?? ""} change={(value) => set(field.id, value)} quote={quote}
+          disabled={inputLocked} unit={measurementUnit(field.id)} />)}</div>
         {groupRules.map((group) => <RepeatableMeasurements key={group.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
           rule={group} disabled={inputLocked} onChange={(value) => set(groupPrefix + group.id, value)} />)}
         {options && <div className="input-grid">

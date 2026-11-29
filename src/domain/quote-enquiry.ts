@@ -1,6 +1,6 @@
 import { groupPrefix, groupSummary } from "./pricing-library.ts";
-import { minorDecimal } from "./currency.ts";
-import { pricingDate, quantityValue, tipAnswer, visibleQuoteFields, type EstimateDetails } from "./pricing-model.ts";
+import { tipAnswer, visibleQuoteFields, type EstimateDetails } from "./pricing-model.ts";
+import { validateFieldAnswer } from "./field-library.ts";
 import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
@@ -39,48 +39,26 @@ export function enquiryText(value: unknown, length: number): value is string {
   return typeof value === "string" && value.length <= length && value.isWellFormed() && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 
-export function enquiryEstimate(quote: Quote, answers: Answers) {
+export function enquiryEstimate(quote: Quote, answers: Answers, onInvalid?: (fieldId: string, message: string) => void) {
   const fields = new Map(quote.fields.map((field) => [field.id, field]));
   const groups = quote.pricingModel?.library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
   if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && quote.pricingModel?.tip)
     && !groups.some((rule) => id === groupPrefix + rule.id))) return null;
   const visible = visibleQuoteFields(quote.fields, answers, quote.pricingModel?.library);
   const snapshot: QuoteEnquiryAnswer[] = [];
+  const normalized: Answers = Object.create(null);
   for (const field of visible) {
+    if (field.kind === "content") continue;
     const answer = Object.hasOwn(answers, field.id) ? answers[field.id] : undefined;
-    if (answer === undefined || answer === "") {
-      if (field.required) return null;
-      continue;
+    const validated = validateFieldAnswer(field, answer, quote.fieldRegion?.timeZone ?? quote.timeZone);
+    if (typeof validated === "string") {
+      onInvalid?.(field.id, validated);
+      return null;
     }
-    let value = answer;
-    let displayValue: string;
-    if (field.kind === "checkbox") {
-      if (typeof answer !== "boolean" || (field.required && !answer)) return null;
-      displayValue = answer ? "Yes" : "No";
-    } else if (field.kind === "quantity") {
-      const units = quantityValue(answer, field);
-      if (units === null) return null;
-      value = minorDecimal(units, 3).replace(/\.?0+$/, "");
-      if (units === 0) value = "0";
-      displayValue = field.measure ? value + " " + field.measure.unit : value;
-    } else if (field.kind === "date") {
-      if (!pricingDate(answer)) return null;
-      displayValue = answer;
-    } else if (field.kind === "select") {
-      const option = field.options.find(({ id }) => id === answer);
-      if (!option) return null;
-      displayValue = option.label;
-    } else {
-      if (!enquiryText(answer, 160)) return null;
-      value = displayValue = answer.trim();
-      if (!value) {
-        if (field.required) return null;
-        continue;
-      }
-    }
-    snapshot.push({ fieldId: field.id, label: field.label, value, displayValue });
+    if (!validated) continue;
+    normalized[field.id] = validated.value;
+    snapshot.push({ fieldId: field.id, label: field.label, ...validated });
   }
-  const normalized = Object.fromEntries(snapshot.map(({ fieldId, value }) => [fieldId, value]));
   for (const group of groups) {
     const fieldId = groupPrefix + group.id;
     const summary = groupSummary(group, answers[fieldId]);

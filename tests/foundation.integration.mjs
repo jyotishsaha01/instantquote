@@ -3373,3 +3373,180 @@ test("Phase 3.2 pricing library policies and restricted data", async (t) => {
     assert.deepEqual((await (await owner.tab.request(quotation)).json()).quotation,issued);
   });
 });
+
+test("Phase 3.3 no-code fields and launch markets", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  const industry = "field-fixture-" + nonce;
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function newActor(label) {
+    const email = `fields-${label}-${nonce}@example.com`;
+    const password = "Q-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    users.push(account.data.user.id);
+    const tab = browser();
+    await tab.auth("login", { email, password });
+    return { email, password, tab, ...await userClient(email, password) };
+  }
+  const owner = await newActor("owner");
+  const outsider = await newActor("outsider");
+  const guest = browser();
+  async function create(actor, overrides = {}) {
+    const requestId = randomUUID();
+    const result = await actor.tab.save("/api/workspaces", "POST", {
+      ...businessB, contactEmail: "", requestId, industry: "Home cleaning", countryCode: "US", ...overrides,
+    });
+    if (result.status === 201) workspaces.push(requestId);
+    return result;
+  }
+
+  let id, otherId;
+  await t.test("F33-31–39 validates the new-workspace market and country-specific time zone at API and database boundaries", async () => {
+    assert.equal((await create(owner, { countryCode: "DE", locale: "de-DE", timeZone: "Europe/Berlin", currency: "EUR" })).status, 400);
+    assert.equal((await create(owner, { countryCode: "EU" })).status, 400);
+    assert.equal((await create(owner, { countryCode: "AU" })).status, 400);
+    const denied = await owner.client.rpc("create_workspace", {
+      p_id: randomUUID(), p_name: "Fictional market", p_contact_email: "", p_locale: "fr-FR", p_time_zone: "Europe/Paris",
+      p_currency: "EUR", p_brand_color: "#225642", p_industry: "Cleaning", p_country_code: "FR", p_website_url: "",
+    });
+    assert.equal(denied.error?.code, "23514");
+    const legacyDenied = await owner.client.rpc("create_initial_workspace", {
+      p_name: "Fictional market", p_contact_email: "", p_locale: "fr-FR", p_time_zone: "Europe/Paris",
+      p_currency: "EUR", p_brand_color: "#225642",
+    });
+    assert.equal(legacyDenied.error?.code, "23514");
+    const approved = await create(owner);
+    assert.equal(approved.status, 201);
+    id = (await approved.json()).id;
+    const australia = await create(outsider, { countryCode: "AU", locale: "en-AU", timeZone: "Australia/Adelaide", currency: "AUD" });
+    assert.equal(australia.status, 201);
+    otherId = (await australia.json()).id;
+    assert.equal((await owner.client.from("workspaces").update({ country_code: "FR", time_zone: "Europe/Paris" }).eq("id", id)).error?.code, "23514");
+    assert.equal((await outsider.tab.request(`/api/workspaces/${id}`)).status, 404);
+    // Reproduce a grandfathered row in the isolated test database.
+    localSql(`begin; set local session_replication_role = replica;
+      update public.workspaces set country_code = 'FR', time_zone = 'Europe/Paris' where id = '${otherId}'; commit;`);
+    const preserved = await outsider.tab.save(`/api/workspaces/${otherId}`, "PATCH", {
+      ...businessB, name: "Fictional existing European business", contactEmail: "", countryCode: "FR",
+      timeZone: "Europe/Paris", currency: "EUR", locale: "fr-FR",
+    });
+    assert.equal(preserved.status, 200);
+    assert.equal((await preserved.json()).countryCode, "FR");
+  });
+
+  const path = `/api/workspaces/${id}`;
+  const forms = path + "/forms";
+  const created = await owner.tab.save(forms, "POST", { action: "create", template: "cleaning" });
+  assert.equal(created.status, 201);
+  const { id: form } = await created.json();
+  const draft = path + "/draft?form=" + form;
+  const { slug } = (await (await owner.tab.request(forms)).json()).find((entry) => entry.id === form);
+  const url = `/api/public-quotes/${slug}/enquiries`;
+  const { configuration: original } = await (await owner.tab.request(draft)).json();
+  const configuration = { ...original, fields: [
+    { id: "bedrooms", kind: "quantity", label: "Bedrooms", required: true, rate: 2500, options: [],
+      settings: { preset: "quantity", minimum: 0, maximum: 10000, defaultValue: "1" } },
+    { id: "additions", kind: "multi", label: "Additional services", required: false, rate: 0, settings: { preset: "services", maximumChoices: 2, presentation: "cards" },
+      options: [{ id: "oven", label: "Oven care", cents: 3000 }, { id: "historic", label: "Hidden extra", cents: 85000, disabled: true }] },
+    { id: "instructions", kind: "content", label: "<img src=x onerror=alert(1)>", required: false, rate: 0, options: [], settings: { preset: "instructions" } },
+    { id: "request", kind: "text", label: "Preferred appointment", required: true, rate: 0, options: [], settings: { preset: "dateTime" } },
+    { id: "notes", kind: "text", label: "Additional notes", required: false, rate: 0, options: [], settings: { preset: "longText", textLimit: 550 } },
+    { id: "blocked", kind: "checkbox", label: "Withheld service", required: false, rate: 84000, options: [], settings: { preset: "checkbox", disabled: true } },
+  ], pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } };
+  configuration.fields[1].settings.maximumChoices = 1;
+  const save = (revision, next = configuration) => owner.tab.save(draft, "PUT", { revision, configuration: next });
+  const publish = (lastVersion, revision) => owner.tab.save(forms, "POST", {
+    action: "publish", form, lastVersion, publishedVersion: lastVersion || null, revision, pricingChecked: true,
+  });
+  const answers = { bedrooms: "3", additions: '["oven"]', request: "2026-11-01T03:15", notes: "Fictional\n" + "x".repeat(420) };
+  const submission = (version, values = answers) => ({
+    version, submissionKey: randomUUID(), name: "Fictional Customer", email: "field-enquiry@example.com", answers: values, consent: true, website: "",
+  });
+  let historicalReceipt;
+
+  await t.test("F33-24–29 persists ordered fields with tenant and Member protection and public safe rendering", async () => {
+    const unsafe = structuredClone(configuration);
+    unsafe.fields[1].options[0].image = "https://example.com/tracker.png";
+    assert.equal((await save(1, unsafe)).status, 400);
+    assert.equal((await save(1)).status, 200);
+    assert.equal((await outsider.tab.request(draft)).status, 404);
+    assert.equal((await outsider.tab.request(`/api/workspaces/${otherId}/draft?form=${form}`)).status, 404);
+    assert.deepEqual((await outsider.client.from("workspace_quote_drafts").select("configuration").eq("workspace_id", id)).data, []);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${id}','${outsider.userId}','member');`);
+    assert.equal((await outsider.tab.save(draft, "PUT", { revision: 2, configuration })).status, 403);
+    await owner.tab.auth("login", { email: owner.email, password: owner.password });
+    assert.deepEqual((await (await owner.tab.request(draft)).json()).configuration, configuration);
+    assert.equal((await publish(0, 2)).status, 200);
+    for (const path of ["/quote/", "/embed/"]) {
+      const publicPage = await guest.request(path + slug);
+      assert.equal(publicPage.status, 200);
+      const html = await publicPage.text();
+      assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+      assert.doesNotMatch(html, /<img src=x onerror|Withheld service|Hidden extra/);
+    }
+  });
+
+  await t.test("F33-06–15 submits independently verified amounts, answers and dates while rejecting forged values", async () => {
+    for (const overrides of [
+      { bedrooms: "0.125" }, { additions: '["historic"]' }, { additions: '["oven","oven"]' },
+      { request: "2026-03-08T02:30" }, { request: "2026-11-01T01:30" }, { invented: true }, { blocked: true },
+    ]) assert.equal((await guest.save(url, "POST", submission(1, { ...answers, ...overrides }))).status, 422);
+    const sent = await guest.save(url, "POST", submission(1));
+    assert.equal(sent.status, 201);
+    historicalReceipt = (await sent.json()).receipt;
+    assert.equal(historicalReceipt.totalCents, 10500);
+    const stored = (await (await owner.tab.request(path + "/enquiries")).json()).enquiries.find(({ reference }) => reference === historicalReceipt.reference);
+    assert.deepEqual(stored.answers.map(({ fieldId }) => fieldId), ["bedrooms", "additions", "request", "notes"]);
+    assert.equal(stored.answers[1].displayValue, "Oven care");
+    assert.equal(stored.answers[2].value, "2026-11-01T08:15:00.000Z");
+    assert.equal(stored.answers[3].value, answers.notes);
+
+    const changed = structuredClone(configuration);
+    changed.fields[1].options[0].label = "Updated oven service";
+    changed.fields[1].options[0].cents = 5000;
+    assert.equal((await save(2, changed)).status, 200);
+    assert.match(await (await guest.request("/quote/" + slug)).text(), /Oven care/);
+    assert.equal((await owner.tab.save(path, "PATCH", { ...businessB, contactEmail: "", countryCode: "IN", timeZone: "Asia/Kolkata", locale: "en-IN", currency: "INR" })).status, 200);
+    assert.equal((await publish(1, 3)).status, 200);
+    assert.equal((await guest.save(url, "POST", submission(1))).status, 409);
+    const current = await guest.save(url, "POST", submission(2));
+    assert.equal(current.status, 201);
+    assert.equal((await current.json()).receipt.totalCents, 12500);
+    const saved = (await (await owner.tab.request(path + "/enquiries")).json()).enquiries;
+    assert.equal(saved.find(({ reference }) => reference === historicalReceipt.reference).answers[1].displayValue, "Oven care");
+    assert.ok(saved.every((entry) => entry.currency === "USD" && entry.answers[2].value === "2026-11-01T08:15:00.000Z"));
+  });
+
+  await t.test("F33-21–23 persists PC28 previews and requires an approved premium policy on publication", async () => {
+    const current = (await (await owner.tab.request(draft)).json()).configuration;
+    const rule = { id: "rooms", name: "Measured rooms", capability: "PC28", revision: 1, enabled: true,
+      taxable: true, min: 1, max: 2, inputUnit: "ft", rateUnit: "ft", rate: 200 };
+    const premiumDraft = { ...current, pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0,
+      rules: [], taxes: [], deposit: 0, tip: null, library: { version: 1, rules: [rule] } } };
+    assert.equal((await save(3, premiumDraft)).status, 200);
+    const policy = (version, premium) => localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${industry}','test',${version},${premium},array['PC02','PC06','PC28'],'Synthetic test policy');`);
+    policy(1, false);
+    localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${id}','${industry}','test','Synthetic test only');`);
+    const denied = await publish(2, 4);
+    assert.equal(denied.status, 403);
+    assert.match((await denied.json()).error, /premium policy/);
+    assert.deepEqual((await (await owner.tab.request(draft)).json()).configuration.pricingModel.library.rules, [rule]);
+    policy(2, true);
+    assert.equal((await publish(2, 4)).status, 200);
+    const row = { id: "one", length: "10", width: "12" };
+    const badGroup = { ...answers, "__group-rooms": JSON.stringify([row, row]) };
+    assert.equal((await guest.save(url, "POST", submission(3, badGroup))).status, 422);
+    const result = await guest.save(url, "POST", submission(3, { ...answers, "__group-rooms": JSON.stringify([row]) }));
+    assert.equal(result.status, 201);
+    assert.equal((await result.json()).receipt.totalCents, 36500);
+  });
+});
