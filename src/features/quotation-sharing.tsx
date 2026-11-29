@@ -6,6 +6,7 @@ import type { FormalQuotation } from "../domain/formal-quotation";
 import { QuotationEmailComposer } from "./quotation-email";
 import type { QuotationCustomerOptions, QuotationShare } from "../domain/quotation-share";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import { useWorkspaceContext } from "./workspace";
 
 const contactOptions = [
   { key: "whatsapp", label: "WhatsApp", type: "tel" },
@@ -14,6 +15,7 @@ const contactOptions = [
 ] as const;
 
 export function QuotationSharing({ url, quotation, workspaceId }: { url: string; quotation: FormalQuotation; workspaceId: string }) {
+  const { profile } = useWorkspaceContext();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<QuotationShare>();
@@ -140,7 +142,8 @@ export function QuotationSharing({ url, quotation, workspaceId }: { url: string;
             {contactOptions.map(({ key, label, type }) => <div className="space-y-2" key={key}>
               <label className="check-field">
                 <input type="checkbox" checked={options[key] !== null} onChange={(event) =>
-                  setOptions({ ...options, [key]: event.target.checked ? (key === "email" ? quotation.businessEmail : "") : null })} />
+                  setOptions({ ...options, [key]: event.target.checked
+                    ? (key === "email" ? quotation.businessEmail : key === "phone" ? profile?.info.phone.slice(0, 24) ?? "" : "") : null })} />
                 Enable {label}
               </label>
               {options[key] !== null && <label className="input-field"><span>{label} {type === "tel" ? "number" : "address"}</span>

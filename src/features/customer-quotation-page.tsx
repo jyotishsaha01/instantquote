@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Check, Download } from "lucide-react";
 import { quotationShareToken, type CustomerQuotation, type QuotationCustomerOptions } from "../domain/quotation-share";
+import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { IssuedQuotationDetails } from "./issued-quotation-details";
 import { saveQuotationPdf } from "./quotation-file";
 
 type SharedDocument = { quotation: CustomerQuotation; expiresAt: string; acceptedAt: string | null; options: QuotationCustomerOptions };
 type ViewState = { status: "loading" | "unavailable" | "error" } |
-  { status: "ready"; document: SharedDocument; token: string; logoSrc?: string };
+  { status: "ready"; document: SharedDocument; token: string; assets?: Partial<Record<"logo" | "cover", string>> };
 
-function fetchQuotation(token: string, action: "view" | "logo" | "pdf" | "accept", signal?: AbortSignal) {
+function fetchQuotation(token: string, action: "view" | "logo" | "cover" | "pdf" | "accept", signal?: AbortSignal) {
   return fetch("/api/public-quotations/access", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token, action }), credentials: "omit", cache: "no-store", signal,
@@ -26,14 +27,16 @@ export function CustomerQuotationPage() {
 
   useEffect(() => {
     let request: AbortController | undefined;
-    let logoSrc: string | undefined;
+    const assets: Partial<Record<"logo" | "cover", string>> = {};
     let timer: number | undefined;
 
     function reset() {
       request?.abort();
-      if (logoSrc) URL.revokeObjectURL(logoSrc);
+      for (const asset of ["logo", "cover"] as const) {
+        if (assets[asset]) URL.revokeObjectURL(assets[asset]);
+        delete assets[asset];
+      }
       if (timer !== undefined) window.clearTimeout(timer);
-      logoSrc = undefined;
     }
 
     async function load() {
@@ -65,15 +68,15 @@ export function CustomerQuotationPage() {
           } else timer = window.setTimeout(expire, Math.min(delay, 2_147_000_000));
         }
         expire();
-        if (document.quotation.hasLogo) {
-          const logo = await fetchQuotation(token, "logo", controller.signal).catch(() => null);
-          if (logo?.ok && logo.headers.get("content-type") === "image/webp") {
-            const image = await logo.blob().catch(() => null);
-            if (!image || controller.signal.aborted) return;
-            logoSrc = URL.createObjectURL(image);
-            setView((current) => current.status === "ready" && current.token === token ? { ...current, logoSrc } : current);
-          }
-        }
+        await Promise.allSettled((["logo", "cover"] as const).map(async (asset) => {
+          if (!(asset === "logo" ? document.quotation.hasLogo : document.quotation.hasCover) || controller.signal.aborted) return;
+          const response = await fetchQuotation(token, asset, controller.signal);
+          if (!response.ok || response.headers.get("content-type") !== "image/webp") return;
+          const image = await response.blob();
+          if (!controller.signal.aborted) assets[asset] = URL.createObjectURL(image);
+        }));
+        if (!controller.signal.aborted) setView((current) => current.status === "ready" && current.token === token
+          ? { ...current, assets: { ...assets } } : current);
       } catch {
         if (!controller.signal.aborted) setView({ status: "error" });
       }
@@ -114,8 +117,11 @@ export function CustomerQuotationPage() {
     }
   }
 
+  const branding = view.status === "ready" && view.document.quotation.branding
+    ? brandPresentation(resolveBrandTheme(view.document.quotation.brandColor, view.document.quotation.branding)) : undefined;
   return <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-7 sm:py-14">
-    <section className="panel space-y-4 p-5 [overflow-wrap:anywhere] sm:p-8" aria-labelledby="customer-quotation-title">
+    <section className={`panel space-y-4 p-5 [overflow-wrap:anywhere] sm:p-8 ${branding ? "branded-quotation" : ""}`}
+      style={branding as CSSProperties} aria-labelledby="customer-quotation-title">
       <h1 id="customer-quotation-title" className="text-2xl font-semibold">Quotation</h1>
       {view.status === "loading" && <p role="status">Loading quotation…</p>}
       {view.status === "unavailable" && <p role="status">This quotation link is unavailable. Ask the business for a new link.</p>}
@@ -124,13 +130,13 @@ export function CustomerQuotationPage() {
         <button type="button" className="button button-outline" onClick={() => setRetry((count) => count + 1)}>Try again</button>
       </>}
       {view.status === "ready" && <>
-        <IssuedQuotationDetails quotation={view.document.quotation} logoSrc={view.logoSrc} />
+        <IssuedQuotationDetails quotation={view.document.quotation} logoSrc={view.assets?.logo} coverSrc={view.assets?.cover} />
         <p className="muted">Booking requires confirmation from the business.</p>
         <p className="muted">Link expires <time dateTime={view.document.expiresAt}>
           {formatWorkspaceTimestamp(view.document.expiresAt, view.document.quotation)}</time>.</p>
         <div className="flex flex-wrap gap-2">
           {view.document.options.acceptanceEnabled && !view.document.acceptedAt &&
-            <button type="button" className="button button-primary" disabled={busy !== null} onClick={() => void act("accept")}>
+            <button type="button" className={branding ? "button brand-button" : "button button-primary"} disabled={busy !== null} onClick={() => void act("accept")}>
               <Check size={15} /> {busy === "accept" ? "Recording acceptance…" : "Accept quotation"}
             </button>}
           <button type="button" className="button button-outline" disabled={busy !== null} onClick={() => void act("pdf")}>

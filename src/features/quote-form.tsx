@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
+import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { calculate, defaultAnswers, money } from "../domain/quote";
 import type { Answers, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
@@ -13,15 +14,9 @@ import type { QuoteEnquiryReceipt, QuoteEnquirySubmission } from "../domain/quot
 
 type SampleEnquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
 
-function readableInk(hex: string) {
-  const rgb = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
-  const rgbLinear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  const luminance = rgbLinear[0] * 0.2126 + rgbLinear[1] * 0.7152 + rgbLinear[2] * 0.0722;
-  return luminance > 0.179 ? "#111111" : "#ffffff";
-}
-
-export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
+export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false }: {
   quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
+  preview?: boolean;
 }) {
   const [changed, setChanged] = useState<Answers>({});
   const [activePublication, setActivePublication] = useState<PublicQuote>();
@@ -35,6 +30,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
   const [consent, setConsent] = useState(false);
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
+  const theme = resolveBrandTheme(quote.color, quote.branding);
   const inputLocked = sending || Boolean(retrySubmission);
   const defaults = defaultAnswers(quote.fields);
   const answers = Object.fromEntries(quote.fields.map((field) => {
@@ -111,8 +107,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
     setSampleSaved(true);
   }
 
-  return <section className="customer-card" style={{ "--brand-color": quote.color, "--brand-ink": readableInk(quote.color) } as CSSProperties}>
-    <div className="customer-brand"><BrandIcon logo={quote.logo} color={quote.color} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
+  return <section className="customer-card" data-branded={Boolean(quote.branding)} style={brandPresentation(theme) as CSSProperties}>
+    {quote.cover && <img className="brand-cover" src={quote.cover} alt="" />}
+    <div className="customer-brand"><BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
     {receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
       {receipt.formalQuotationUrl ? <>
@@ -128,7 +125,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
       }}>Start another quote</button>
     </div> : <>
       <Title>{quote.title.trim() || "Your service estimate"}</Title>
-      <p className="customer-description">Choose what you need to see your estimate.</p>
+      <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
       <form onSubmit={submit} className="customer-form">
         {quote.fields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
           {field.kind === "checkbox" ? <>
@@ -150,24 +147,24 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication }: {
             {lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{money(line.cents, quote.currency)}</span></div>)}
           </details>
         </div>
-        {(onEnquiry || publication) && <div className="enquiry-fields">
+        {(onEnquiry || publication || preview) && <div className="enquiry-fields">
           {error && <div className="notice error-notice" role="alert"><span>{error}</span>
             {retrySubmission && <button type="button" className="button button-outline" onClick={() => void sendEnquiry(retrySubmission)}>Retry enquiry</button>}
           </div>}
-          <label className="input-field"><span>{publication ? "Your name" : "Sample name"}</span>
+          <label className="input-field"><span>{publication || preview ? "Your name" : "Sample name"}</span>
             <input name="name" value={name} onChange={(event) => setName(event.target.value)} autoComplete={publication ? "name" : "off"} maxLength={100} required disabled={inputLocked} /></label>
-          <label className="input-field"><span>{publication ? "Email address" : "Sample email"}</span>
+          <label className="input-field"><span>{publication || preview ? "Email address" : "Sample email"}</span>
             <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete={publication ? "email" : "off"} maxLength={160} required disabled={inputLocked} /></label>
-          {publication && <>
-            <input className="enquiry-website" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />
+          {(publication || preview) && <>
+            {publication && <input className="enquiry-website" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />}
             <p className="muted">Your answers and contact details are shared with {quote.business} so they can respond to this enquiry.</p>
             <label className="check-field"><input type="checkbox" checked={consent} required disabled={inputLocked}
               onChange={(event) => setConsent(event.target.checked)} /> I agree to share my details for this enquiry</label>
           </>}
-          <button className="button brand-button" type="submit" disabled={inputLocked}>{sending ? "Sending…" : publication ? "Send enquiry" : "Send sample enquiry"} <ArrowRight size={17} /></button>
+          <button className="button brand-button" type={preview ? "button" : "submit"} disabled={inputLocked}>{sending ? "Sending…" : publication || preview ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
         </div>}
       </form>
-      <p className="estimate-note"><ShieldCheck size={14} /> {publication
+      <p className="estimate-note"><ShieldCheck size={14} /> {publication || preview
         ? "This is an estimate. The business confirms the final price and any booking."
         : "This estimate is for demonstration."}</p>
     </>}

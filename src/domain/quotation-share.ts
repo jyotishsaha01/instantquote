@@ -17,4 +17,4 @@ export type QuotationShare = {
 };
 export type CustomerQuotation = Pick<FormalQuotation, "id" | "revision" | "title" | "businessName"
   | "brandColor" | "customerName" | "issuedAt" | "validUntil" | "terms" | "currency" | "lines" | "totalCents"
-  | "locale" | "timeZone" | "hasLogo">;
+  | "locale" | "timeZone" | "hasLogo" | "hasCover" | "branding" | "businessDetails">;

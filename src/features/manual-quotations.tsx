@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Library, Mail, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { currencies, type BusinessProfile } from "../domain/business-profile";
+import { currencies, defaultQuotationValidity, type BusinessProfile } from "../domain/business-profile";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
 import {
   manualQuotationDefaults, manualQuotationDraft, manualQuotationReady, manualQuotationTotal, type ManualQuotationDraft, type ManualQuotationRecord, type ManualQuotationSummary,
@@ -171,7 +171,8 @@ export function ManualQuotations({ profile, canIssue }: { profile: BusinessProfi
         </>}
         <button type="button" className="button button-primary" disabled={busy} onClick={() => {
         setError("");
-        setSelected({ id: crypto.randomUUID(), record: { draft: manualQuotationDefaults(profile.currency), version: 0 } });
+        setSelected({ id: crypto.randomUUID(), record: { draft: { ...manualQuotationDefaults(profile.currency),
+          validUntil: defaultQuotationValidity(profile.info.validityDays, profile.timeZone), terms: profile.info.terms }, version: 0 } });
       }}><Plus size={17} /> New quotation</button></div>}
     </div>
     {usage && <p>{usage.used} of {usage.allowance} Free quotations used. Resets {new Intl.DateTimeFormat(profile.locale, {

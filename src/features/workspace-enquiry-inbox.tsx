@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Inbox, RefreshCw, Search } from "lucide-react";
 import { EnquiryFollowUpEditor } from "./enquiry-follow-up";
+import type { BusinessProfile } from "../domain/business-profile";
 import { EnquiryQuotation } from "./enquiry-quotation";
 import { money } from "../domain/quote";
 import { enquiryStatusLabels, enquiryStatuses, type EnquiryFollowUp, type EnquiryNotificationStatus, type WorkspaceEnquiry } from "../domain/quote-enquiry";
-import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
+import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 
 type EnquiryPage = { enquiries: WorkspaceEnquiry[]; nextCursor: string | null };
 type Filters = { search: string; status: string };
@@ -30,7 +31,7 @@ async function loadEnquiries(workspaceId: string, filters: Filters, before?: str
 }
 
 export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
-  workspaceId: string; timeSettings: WorkspaceTimeSettings; canIssue: boolean;
+  workspaceId: string; timeSettings: Pick<BusinessProfile, "locale" | "timeZone" | "info">; canIssue: boolean;
 }) {
   const [page, setPage] = useState<EnquiryPage>();
   const [error, setError] = useState("");
@@ -116,7 +117,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
           <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency)}</dd></div>)}</dl>
         <EnquiryFollowUpEditor url={`/api/workspaces/${workspaceId}/enquiries/${item.reference}/follow-up`}
           initial={item.followUp} timeSettings={timeSettings} onSaved={(details) => saved(item.reference, details)} />
-        {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} />
+        {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} defaults={timeSettings} />
           : <Link href="/app/quotations" className="text-link">Prepare a quotation draft</Link>}
       </div>
     </details>)}

@@ -1,5 +1,6 @@
 import type { FormalQuotation } from "./formal-quotation.ts";
 import type { Currency } from "./quote.ts";
+import { brandPresentation, type BrandTheme } from "./branding.ts";
 
 export const quotationEmailPlaceholders = ["customer_name", "business_name", "quotation_title", "quotation_total", "valid_until", "quotation_link"] as const;
 type Placeholder = typeof quotationEmailPlaceholders[number];
@@ -70,4 +71,15 @@ export function issuedQuotationEmailValues(quotation: FormalQuotation, url: stri
     valid_until: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(validUntil)),
     quotation_link: url,
   };
+}
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[character]!);
+
+export function brandedQuotationEmail(business: string, text: string, theme: BrandTheme) {
+  const style = brandPresentation(theme);
+  return `<div style="max-width:600px;margin:auto;padding:24px;background:${style["--brand-background"]};color:${style["--brand-text"]};font-family:${escapeHtml(style["--brand-font"])};border-top:4px solid ${style["--brand-color"]}">
+<p style="padding:12px;background:${style["--brand-secondary"]};color:${style["--brand-secondary-ink"]}"><strong>${escapeHtml(business)}</strong></p>
+<p style="line-height:1.6">${escapeHtml(text).replaceAll("\n", "<br>")}</p></div>`;
 }

@@ -1,5 +1,5 @@
 import { quotationTerms } from "../../../../../../../src/domain/formal-quotation";
-import { issuedEnquiryQuotation, quotationLogoResponse, quotationUsage } from "../../../../../../../src/server/formal-quotations";
+import { issuedEnquiryQuotation, quotationImageResponse, quotationUsage } from "../../../../../../../src/server/formal-quotations";
 import { readJsonObject } from "../../../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../../../src/server/supabase";
 import { failed, json, workspaceAccess, workspaceIdFormat } from "../../../../../../../src/server/workspaces";
@@ -13,8 +13,9 @@ export async function GET(request: Request, { params }: Context) {
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(enquiryId)) return failed(404);
     const issued = await issuedEnquiryQuotation(access.supabase, id, enquiryId);
-    if (new URL(request.url).searchParams.get("asset") === "logo") {
-      return await quotationLogoResponse(id, issued?.logoPath) ?? failed(404);
+    const asset = new URL(request.url).searchParams.get("asset");
+    if (asset === "logo" || asset === "cover") {
+      return await quotationImageResponse(id, issued, asset) ?? failed(404);
     }
     if (!issued) {
       const { data, error } = await access.supabase.from("workspace_quote_enquiries").select("id")

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import type { FormEvent } from "react";
+import { defaultQuotationValidity, type BusinessProfile } from "../domain/business-profile";
 import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
 import { money } from "../domain/quote";
 import type { WorkspaceEnquiry } from "../domain/quote-enquiry";
@@ -37,7 +38,8 @@ export function IssuedQuotation({ quotation: initial, workspaceId }: { quotation
   }
 
   return <section className="enquiry-inbox-details" aria-label="Issued quotation">
-    <IssuedQuotationDetails quotation={quotation} logoSrc={quotation.hasLogo ? url + "?asset=logo&" + revision : undefined} />
+    <IssuedQuotationDetails quotation={quotation} logoSrc={quotation.hasLogo ? url + "?asset=logo&" + revision : undefined}
+      coverSrc={quotation.hasCover ? url + "?asset=cover&" + revision : undefined} />
     <div className="inline-actions"><button type="button" className="button button-primary" disabled={downloading}
       onClick={() => void download()}><Download size={15} /> {downloading ? "Preparing PDF…" : "Download PDF"}</button></div>
     {downloadError && <p className="notice error-notice" role="alert">{downloadError}</p>}
@@ -49,12 +51,14 @@ export function IssuedQuotation({ quotation: initial, workspaceId }: { quotation
   </section>;
 }
 
-export function EnquiryQuotation({ workspaceId, enquiry }: { workspaceId: string; enquiry: WorkspaceEnquiry }) {
+export function EnquiryQuotation({ workspaceId, enquiry, defaults }: {
+  workspaceId: string; enquiry: WorkspaceEnquiry; defaults: Pick<BusinessProfile, "info" | "timeZone">;
+}) {
   const url = `/api/workspaces/${workspaceId}/enquiries/${enquiry.reference}/quotation`;
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<QuotationState>();
-  const [validUntil, setValidUntil] = useState("");
-  const [terms, setTerms] = useState("");
+  const [validUntil, setValidUntil] = useState(() => defaultQuotationValidity(defaults.info.validityDays, defaults.timeZone));
+  const [terms, setTerms] = useState(defaults.info.terms);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 

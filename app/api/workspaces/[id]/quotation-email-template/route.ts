@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { validEmail } from "../../../../../src/server/auth";
-import { defaultQuotationEmailTemplate, quotationEmailTemplate, renderQuotationEmail, sampleQuotationEmailValues } from "../../../../../src/domain/quotation-email-template";
+import { brandedQuotationEmail, defaultQuotationEmailTemplate, quotationEmailTemplate, renderQuotationEmail, sampleQuotationEmailValues } from "../../../../../src/domain/quotation-email-template";
+import { resolveBrandTheme } from "../../../../../src/domain/branding";
 import { manualQuotationVersion } from "../../../../../src/domain/manual-quotation";
 import { mailpitEnquiryNotificationDelivery } from "../../../../../src/server/enquiry-notification-delivery";
 import { readJsonObject } from "../../../../../src/server/request-json";
@@ -85,8 +86,10 @@ export async function POST(request: Request, { params }: Context) {
           access.row.name, access.row.currency, access.row.locale, appOrigin,
         ));
         if (!message) return json({ error: "Could not render this template. Check the expanded subject and message length." }, 422);
-        await delivery.send({ id: messageId, to: recipient, subject: `[Test] ${message.subject}`,
-          text: "This is a local preview using fictional quotation details.\n\n" + message.body });
+        const text = "This is a local preview using fictional quotation details.\n\n" + message.body;
+        const theme = resolveBrandTheme(access.row.brand_color, access.row.branding);
+        await delivery.send({ id: messageId, to: recipient, subject: `[Test] ${message.subject}`, text,
+          html: brandedQuotationEmail(access.row.name, text, theme) });
         return json({ delivered: true }, 201);
       }
       default: return failed(503);

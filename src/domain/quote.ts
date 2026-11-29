@@ -1,3 +1,5 @@
+import type { BrandTheme } from "./branding.ts";
+
 export type FieldKind = "quantity" | "select" | "checkbox" | "text";
 export type Option = { id: string; label: string; cents: number };
 export type Field = {
@@ -17,6 +19,9 @@ export type Quote = {
   business: string;
   color: string;
   logo: string;
+  branding?: BrandTheme;
+  cover?: string;
+  description?: string;
   currency: Currency;
   fields: Field[];
   pricing: Pricing;

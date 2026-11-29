@@ -1,7 +1,7 @@
 import { requestedQuotationRevision } from "../../../../../../src/domain/quotation-revision";
 import { manualQuotationDraft, manualQuotationVersion } from "../../../../../../src/domain/manual-quotation";
 import { hasWorkspacePermission } from "../../../../../../src/domain/workspace-team";
-import { issuedWorkspaceQuotation, quotationLogoResponse, quotationUsage } from "../../../../../../src/server/formal-quotations";
+import { issuedWorkspaceQuotation, quotationImageResponse, quotationUsage } from "../../../../../../src/server/formal-quotations";
 import { readManualQuotationDraft } from "../../../../../../src/server/manual-quotations";
 import { readJsonObject } from "../../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../../src/server/supabase";
@@ -18,13 +18,13 @@ export async function GET(request: Request, { params }: Context) {
     const search = new URL(request.url).searchParams;
     const revision = requestedQuotationRevision(search.get("revision"));
     if (revision === null) return failed(400);
-    const wantsLogo = search.get("asset") === "logo";
+    const asset = search.get("asset");
     if (hasWorkspacePermission(access.role, "manageQuotations")) {
       const issued = await issuedWorkspaceQuotation(access.supabase, id, quotationId, revision);
-      if (wantsLogo) return await quotationLogoResponse(id, issued?.logoPath) ?? failed(404);
+      if (asset === "logo" || asset === "cover") return await quotationImageResponse(id, issued, asset) ?? failed(404);
       if (issued) return json({ quotation: issued.quotation });
     }
-    if (revision || wantsLogo) return failed(404);
+    if (revision || asset) return failed(404);
     const draft = await readManualQuotationDraft(access.supabase, id, quotationId);
     return draft ? json(draft) : failed(404);
   } catch {

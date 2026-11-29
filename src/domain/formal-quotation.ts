@@ -1,4 +1,6 @@
 import type { Currency, Line } from "./quote.ts";
+import type { BrandOverrides } from "./branding.ts";
+import type { BusinessDocumentDetails } from "./business-profile.ts";
 
 export type QuotationSnapshot = {
   title: string;
@@ -7,6 +9,8 @@ export type QuotationSnapshot = {
   businessName: string;
   businessEmail: string;
   brandColor: string;
+  branding?: BrandOverrides;
+  businessDetails?: Partial<BusinessDocumentDetails>;
   locale: string;
   timeZone: string;
   sourceVersion: number | null;
@@ -23,6 +27,7 @@ export type FormalQuotation = QuotationSnapshot & {
   totalCents: number;
   currency: Currency;
   hasLogo: boolean;
+  hasCover?: boolean;
 };
 
 export type QuotationUsage = { used: number; allowance: number; resetsAt: string };

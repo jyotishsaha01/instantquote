@@ -1,16 +1,18 @@
 import { automaticQuotationSettings, type AutomaticQuotationSettings } from "./automatic-quotation.ts";
+import { brandOverrides, type BrandOverrides } from "./branding.ts";
 import { currencies } from "./business-profile.ts";
 import { maxCents } from "./quote.ts";
 import type { Currency, Field, Option, Pricing, Quote } from "./quote.ts";
 
 type QuoteConfiguration = Pick<Quote, "industry" | "title" | "fields" | "pricing">;
-export type DraftConfiguration = QuoteConfiguration & { schemaVersion: 1; currencyOverride: Currency | null; automaticIssuance?: AutomaticQuotationSettings };
+export type DraftConfiguration = QuoteConfiguration & { schemaVersion: 1; currencyOverride: Currency | null;
+  automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides };
 export type SavedDraft = { configuration: DraftConfiguration; revision: number };
 
-export function quoteDraft(quote: QuoteConfiguration & { automaticIssuance?: AutomaticQuotationSettings }, currencyOverride: Currency | null = null): DraftConfiguration {
-  const { industry, title, fields, pricing, automaticIssuance } = quote;
+export function quoteDraft(quote: QuoteConfiguration & { automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides }, currencyOverride: Currency | null = null): DraftConfiguration {
+  const { industry, title, fields, pricing, automaticIssuance, appearance } = quote;
   return { schemaVersion: 1, industry, title, fields, pricing, currencyOverride,
-    ...(automaticIssuance && { automaticIssuance }) };
+    ...(automaticIssuance && { automaticIssuance }), ...(appearance && { appearance }) };
 }
 
 function objectWith(value: unknown, keys: string[]): value is Record<string, unknown> {
@@ -56,8 +58,10 @@ function pricing(value: unknown): value is Pricing {
 export function draftConfiguration(value: unknown): value is DraftConfiguration {
   const keys = ["schemaVersion", "industry", "title", "fields", "pricing", "currencyOverride"];
   if (value && typeof value === "object" && Object.hasOwn(value, "automaticIssuance")) keys.push("automaticIssuance");
+  if (value && typeof value === "object" && Object.hasOwn(value, "appearance")) keys.push("appearance");
   return objectWith(value, keys)
     && (!keys.includes("automaticIssuance") || automaticQuotationSettings(value.automaticIssuance))
+    && (!keys.includes("appearance") || brandOverrides(value.appearance) !== null)
     && value.schemaVersion === 1 && id(value.industry) && text(value.title, 80)
     && (value.currencyOverride === null || currencies.some((currency) => currency === value.currencyOverride))
     && Array.isArray(value.fields) && value.fields.length <= 12 && value.fields.every(field) && uniqueIds(value.fields)

@@ -72,7 +72,8 @@ export function createDemoStore(scope?: string) {
   function sampleOnly(draft: Quote): Quote {
     if (!scope) return draft;
     const { business, logo, color, currency } = fromTemplate(draft.industry);
-    return { ...draft, business, logo, color, currency };
+    const { branding: _branding, cover: _cover, description: _description, ...sample } = draft;
+    return { ...sample, business, logo, color, currency };
   }
 
   return {
@@ -136,7 +137,8 @@ export function useWorkspace() {
     draftEditor?.snapshot ?? noDraft, draftEditor?.serverSnapshot ?? noDraft);
   const configuration = saved?.configuration ?? quoteDraft(state.draft, state.quoteCurrencyOverride);
   const { industry, title, fields, pricing, currencyOverride } = configuration;
-  const draft = profile ? applyBusiness({ ...state.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency }, profile) : state.draft;
+  const draft = profile ? applyBusiness({ ...state.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
+    profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {
     if (!profile) {

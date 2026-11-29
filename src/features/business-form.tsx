@@ -3,11 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowRight, Save } from "lucide-react";
-import { businessDefaults, businessDetailDefaults, currencies, type BusinessDetails, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import { businessDefaults, businessDetailDefaults, businessInfoDefaults, currencies, type BusinessDetails, type BusinessInfo, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import { defaultBrandTheme, type BrandTheme } from "../domain/branding";
 import { countryForTimeZone, timeZoneCountries, timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import type { Quote } from "../domain/quote";
 import { templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
+import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { useWorkspaceContext } from "./workspace";
 
 type Props = {
@@ -36,12 +38,21 @@ async function saveProfile(url: string, init: RequestInit) {
 export function BusinessForm({ profile, initialQuote, next, workspaceSetup = false, onSaved }: Props) {
   const { canEditProfile } = useWorkspaceContext();
   const canSave = workspaceSetup || canEditProfile;
-  const [values, setValues] = useState<BusinessValues & BusinessDetails>(() => profile
-    ? { ...profile, countryCode: profile.countryCode || countryForTimeZone(profile.timeZone) }
-    : { ...businessDefaults, ...businessDetailDefaults, name: workspaceSetup ? "" : initialQuote.business,
-      industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" });
+  const advanced = Boolean(profile && !workspaceSetup && !next);
+  const [values, setValues] = useState<BusinessValues & BusinessDetails>(() => {
+    if (profile) {
+      const { branding: _branding, info: _info, coverUrl: _cover, logoUrl: _logo, id: _id, ...fields } = profile;
+      return { ...fields, countryCode: profile.countryCode || countryForTimeZone(profile.timeZone) };
+    }
+    return { ...businessDefaults, ...businessDetailDefaults, name: workspaceSetup ? "" : initialQuote.business,
+      industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" };
+  });
   const [logo, setLogo] = useState(profile?.logoUrl ?? "");
+  const [cover, setCover] = useState(profile?.coverUrl ?? "");
+  const [theme, setTheme] = useState<BrandTheme>(profile?.branding ?? defaultBrandTheme);
+  const [info, setInfo] = useState<BusinessInfo>(profile?.info ?? businessInfoDefaults);
   const [file, setFile] = useState<File | null>();
+  const [coverFile, setCoverFile] = useState<File | null>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -77,10 +88,11 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     try {
       const path = workspace.current ? `/api/workspaces/${workspace.current}` : "/api/workspaces";
       if (!workspace.current) creationRequest.current ??= crypto.randomUUID();
+      const { primary: _primary, ...branding } = theme;
       let saved = await saveProfile(path, {
         method: workspace.current ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, requestId: workspace.current ? undefined : creationRequest.current }),
+        body: JSON.stringify({ ...values, ...(advanced && { branding, info }), requestId: workspace.current ? undefined : creationRequest.current }),
       });
       workspace.current = saved.id;
       if (file !== undefined) {
@@ -89,7 +101,14 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
         saved = await saveProfile(`/api/workspaces/${saved.id}/logo`, file ? { method: "POST", body } : { method: "DELETE" });
         setFile(undefined);
       }
+      if (coverFile !== undefined) {
+        const body = new FormData();
+        if (coverFile) body.set("cover", coverFile);
+        saved = await saveProfile(`/api/workspaces/${saved.id}/cover`, coverFile ? { method: "POST", body } : { method: "DELETE" });
+        setCoverFile(undefined);
+      }
       setLogo(saved.logoUrl);
+      setCover(saved.coverUrl);
       await onSaved(saved);
       setMessage("Business profile saved.");
     } catch (err) {
@@ -113,17 +132,23 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
       locale: !workspace.current && !choseLocale.current ? suggestion?.locale ?? current.locale : current.locale }));
   }
 
-  return <form className="business-form" onSubmit={submit}>
+  const preview = { ...initialQuote, business: values.name, color: values.color, logo, cover,
+    branding: { ...theme, primary: values.color }, description: info.description };
+  return <><form className="business-form" onSubmit={submit}>
     {!canSave && <p className="notice">Only workspace owners and managers can edit these details.</p>}
     <fieldset disabled={busy || !canSave}>
       {workspaceSetup ? <label className="input-field"><span>Business name</span><input required maxLength={70}
         autoComplete="organization" value={values.name} onChange={(event) => change("name", event.target.value)} /></label> :
-      <BrandEditor quote={{ ...initialQuote, business: values.name, color: values.color, logo }}
-        onLogoFile={setFile} onChange={(patch) => {
+      <BrandEditor quote={preview}
+        onLogoFile={setFile} onCoverFile={advanced ? setCoverFile : undefined} onChange={(patch) => {
           if (patch.business !== undefined) change("name", patch.business);
           if (patch.color !== undefined) change("color", patch.color);
           if (patch.logo !== undefined) setLogo(patch.logo);
+          if (patch.cover !== undefined) setCover(patch.cover);
         }} />}
+      {advanced && <BrandAppearance value={theme} includePrimary={false} resetLabel="Reset appearance"
+        change={(key, value) => setTheme((current) => ({ ...current, [key]: value }))}
+        reset={() => { setTheme(defaultBrandTheme); change("color", defaultBrandTheme.primary); }} />}
       <div className="input-grid">
         <label className="input-field"><span>Industry</span><input list={industryOptionsId} value={values.industry}
           required={!profile} maxLength={80} onChange={(event) => change("industry", event.target.value)} /></label>
@@ -167,6 +192,20 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
           change("locale", event.target.value);
         }} placeholder="en-US" required /></label>}
       </div>
+      {advanced && <div className="input-grid">
+        <label className="input-field"><span>Business phone</span><input type="tel" maxLength={40} value={info.phone}
+          onChange={(event) => setInfo({ ...info, phone: event.target.value })} /></label>
+        <label className="input-field"><span>Tax registration</span><input maxLength={100} value={info.taxRegistration}
+          onChange={(event) => setInfo({ ...info, taxRegistration: event.target.value })} /></label>
+        <label className="input-field"><span>Business address</span><textarea rows={2} maxLength={450} value={info.address}
+          onChange={(event) => setInfo({ ...info, address: event.target.value })} /></label>
+        <label className="input-field"><span>Customer-facing description</span><textarea rows={2} maxLength={350} value={info.description}
+          onChange={(event) => setInfo({ ...info, description: event.target.value })} /></label>
+        <label className="input-field"><span>Default quotation validity (days)</span><input type="number" min={1} max={365}
+          value={info.validityDays || ""} onChange={(event) => setInfo({ ...info, validityDays: Number(event.target.value) })} /></label>
+        <label className="input-field"><span>Default quotation terms</span><textarea rows={3} maxLength={2000} value={info.terms}
+          onChange={(event) => setInfo({ ...info, terms: event.target.value })} /></label>
+      </div>}
     </fieldset>
     {message && <p className="notice" role="status">{message}</p>}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
@@ -175,5 +214,5 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
       {canSave ? <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : workspaceSetup ? "Create workspace" : next ? "Continue to pricing" : "Save business profile"}{next || workspaceSetup ? <ArrowRight size={16} /> : <Save size={16} />}</button>
         : next && profile && <button className="button button-primary" type="button" onClick={() => onSaved(profile)}>Continue to pricing <ArrowRight size={16} /></button>}
     </div>}
-  </form>;
+  </form>{advanced && <BrandPreview quote={preview} />}</>;
 }

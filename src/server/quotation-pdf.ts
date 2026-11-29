@@ -7,11 +7,10 @@ import { create } from "fontkit";
 import PDFDocument from "pdfkit";
 import sharp from "sharp";
 import type { FormalQuotation } from "../domain/formal-quotation.ts";
+import { readableBrandText, resolveBrandTheme } from "../domain/branding.ts";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps.ts";
 
 const margin = 48;
-const ink = "#172521";
-const muted = "#4c6159";
 const border = "#dce5e0";
 let font: ReturnType<typeof loadQuotationFont> | undefined;
 
@@ -40,11 +39,12 @@ function localeForPdf(locale: string) {
   }
 }
 
-export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buffer) {
-  const [{ bytes: typeface, face }, image] = await Promise.all([
+export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buffer, cover?: Buffer) {
+  const [{ bytes: typeface, face }, image, banner] = await Promise.all([
     font ??= loadQuotationFont(),
     logo && sharp(logo, { limitInputPixels: 4_000_000 })
       .resize(168, 168, { fit: "inside", withoutEnlargement: true }).png().toBuffer(),
+    cover && sharp(cover, { limitInputPixels: 2_000_000 }).resize(1200, 296, { fit: "cover" }).jpeg({ quality: 85 }).toBuffer(),
   ]);
   const locale = localeForPdf(quotation.locale);
   const currency = new Intl.NumberFormat(locale, {
@@ -54,8 +54,10 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
     /[\n\r\t\p{Default_Ignorable_Code_Point}]/u.test(character) || face.hasGlyphForCodePoint(character.codePointAt(0)!));
   const lines = quotation.lines.map(({ label, cents }) => ({ label, amount: currency.format(decimalAmount(cents)) }));
   const total = currency.format(decimalAmount(quotation.totalCents));
-  if (![quotation.title, quotation.businessName, quotation.businessEmail, quotation.customerName, quotation.customerEmail,
-    quotation.terms, total, ...lines.flatMap(({ label, amount }) => [label, amount])].every(canRender)) {
+  const businessDetails = quotation.businessDetails;
+  const documentText = [quotation.title, quotation.businessName, quotation.businessEmail, quotation.customerName, quotation.customerEmail,
+    quotation.terms, total, ...Object.values(businessDetails ?? {}), ...lines.flatMap(({ label, amount }) => [label, amount])];
+  if (!documentText.every(canRender)) {
     throw new UnsupportedQuotationGlyphs();
   }
   const formatValidity = (language: string) => new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" })
@@ -65,9 +67,19 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
   const localizedIssued = formatIssued(locale);
   const validThrough = canRender(localizedValidity) ? localizedValidity : formatValidity("en-GB");
   const issued = canRender(localizedIssued) ? localizedIssued : formatIssued("en-GB");
-  const accent = /^#[\da-f]{6}$/i.test(quotation.brandColor) ? quotation.brandColor : "#225642";
+  const theme = resolveBrandTheme(quotation.brandColor, quotation.branding);
+  const ink = readableBrandText(theme.background, theme.text);
+  const muted = readableBrandText(theme.background, quotation.branding ? theme.text : "#4c6159");
+  const tableInk = readableBrandText(theme.secondary, theme.text);
+  const documentFont = theme.font !== "sans" && [...documentText, issued, validThrough].every((text) => /^[\x09-\x0d\x20-\xff]*$/u.test(text))
+    ? theme.font === "serif" ? "Times-Roman" : "Courier" : typeface;
   const pdf = new PDFDocument({ size: "A4", margin, info: { Title: "Quotation", CreationDate: new Date(quotation.issuedAt) } });
-  pdf.font(typeface).fillColor(ink);
+  function paintBackground() {
+    if (theme.background !== "#ffffff") pdf.save().rect(0, 0, pdf.page.width, pdf.page.height).fill(theme.background).restore();
+  }
+  paintBackground();
+  pdf.on("pageAdded", paintBackground);
+  pdf.font(documentFont).fillColor(ink);
   const width = pdf.page.width - 2 * margin;
   const amountWidth = 134;
 
@@ -88,21 +100,29 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
     const height = Math.max(30, pdf.heightOfString(title, { width: titleWidth }) + 14);
     if (!isHeading && ensureSpace(height)) row("Description", "Amount", true);
     const y = pdf.y;
-    if (isHeading) pdf.rect(margin, y, width, height).fill("#ecf3ef");
+    if (isHeading) pdf.rect(margin, y, width, height).fill(quotation.branding ? theme.secondary : "#ecf3ef");
     else pdf.moveTo(margin, y + height).lineTo(margin + width, y + height).strokeColor(border).stroke();
-    pdf.fontSize(isHeading ? 9 : 11).fillColor(isHeading ? muted : ink);
+    pdf.fontSize(isHeading ? 9 : 11).fillColor(isHeading ? tableInk : ink);
     pdf.text(title, margin + 10, y + 7, { width: titleWidth });
     pdf.text(amount, margin + width - amountWidth - 10, y + 7, { width: amountWidth, align: "right" });
     pdf.y = y + height;
   }
 
-  pdf.rect(margin, margin, width, 4).fill(accent);
-  if (image) pdf.image(image, margin + width - 56, margin + 20, { fit: [56, 56], align: "right", valign: "center" });
-  caption("QUOTATION", margin, margin + 20);
+  pdf.rect(margin, margin, width, 4).fill(theme.primary);
+  if (banner) pdf.image(banner, margin, margin + 10, { width, height: 100 });
+  const headingY = margin + (banner ? 127 : 20);
+  if (image) pdf.image(image, margin + width - 56, headingY, { fit: [56, 56], align: "right", valign: "center" });
+  caption("QUOTATION", margin, headingY);
   pdf.fontSize(26).text(quotation.title, margin, pdf.y + 6, { width: image ? width - 76 : width });
   pdf.fontSize(13).text(quotation.businessName, margin, pdf.y + 3, { width: image ? width - 76 : width });
   if (quotation.businessEmail) pdf.fontSize(10).fillColor(muted).text(quotation.businessEmail, margin, pdf.y + 4, { width: image ? width - 76 : width });
-  pdf.y = Math.max(pdf.y + 18, margin + 85);
+  if (businessDetails) {
+    for (const value of [businessDetails.address, businessDetails.website,
+      businessDetails.taxRegistration && "Tax registration " + businessDetails.taxRegistration]) {
+      if (value) pdf.fontSize(10).fillColor(muted).text(value, margin, pdf.y + 3, { width: image ? width - 76 : width });
+    }
+  }
+  pdf.y = Math.max(pdf.y + 18, headingY + 65);
   pdf.moveTo(margin, pdf.y).lineTo(margin + width, pdf.y).strokeColor(border).stroke();
   pdf.y += 14;
 
@@ -127,7 +147,7 @@ export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buff
   for (const line of lines) row(line.label, line.amount);
   ensureSpace(62);
   const totalY = pdf.y + 15;
-  pdf.rect(margin, totalY, width, 2).fill(accent);
+  pdf.rect(margin, totalY, width, 2).fill(theme.primary);
   pdf.fillColor(ink).fontSize(14).text("Total", margin + 10, totalY + 10, { width: 130 });
   pdf.text(total, margin + width - 210, totalY + 10, { width: 200, align: "right" });
   pdf.y = totalY + 44;

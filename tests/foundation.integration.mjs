@@ -2480,7 +2480,7 @@ test("quotation email templates", async (t) => {
     })).error);
   });
 
-  await t.test("TC-M15-R03-02 delivers one plain-text preview to the verified account and keeps delivery inside local Mailpit", async () => {
+  await t.test("TC-M15-R03-02 delivers one branded preview with plain text to the verified account in local Mailpit", async () => {
     const input = { version: 1, requestId: randomUUID() };
     assert.equal((await guest.save(owner.path, "POST", input)).status, 401);
     assert.equal((await member.tab.save(owner.path, "POST", input)).status, 403);
@@ -2509,7 +2509,7 @@ test("quotation email templates", async (t) => {
     assert.equal(capture.From.Address, "notifications@instantquote.local");
     assert.equal(capture.Subject, `[Test] Quotation from ${businessA.name}`);
     assert.match(capture.Text, /Hi Alex Taylor[.] <b>Your quotation<\/b>/);
-    assert.ok(!capture.HTML);
+    assert.ok(capture.HTML.includes("#214e75") && capture.HTML.includes("&lt;b&gt;Your quotation&lt;/b&gt;"));
     assert.match(capture.Text, /127[.]0[.]0[.]1:3014\/quotation/);
   });
 });
@@ -2574,6 +2574,151 @@ test("F26-01/F26-02/F26-04/F26-05 revoked workspace sessions", async (t) => {
   assert.equal((await oldBrowser.request(logoUrl)).status, 401);
   assert.equal((await oldBrowser.save(base + "/team", "POST", { action: "revoke", id: randomUUID() })).status, 401);
   assert.equal(location(await oldBrowser.request("/app")).pathname, "/login");
+});
+
+test("F27 workspace branding and immutable customer outputs", async (t) => {
+  const admin = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const accounts = [];
+  const workspaces = [];
+  const covers = admin.storage.from("workspace-covers");
+  const files = [];
+  t.after(async () => {
+    if (files.length) assert.equal((await covers.remove(files)).error, null);
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of accounts) assert.equal((await admin.auth.admin.deleteUser(id)).error, null);
+  });
+  async function actor(label, values) {
+    const email = `brand-${label}-${nonce}@example.com`;
+    const password = `B-${randomUUID()}`;
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(created.error, null);
+    accounts.push(created.data.user.id);
+    const tab = browser();
+    await tab.auth("login", { email, password });
+    const workspace = await tab.save("/api/workspaces", "POST", { ...values, contactEmail: "" });
+    assert.equal(workspace.status, 200);
+    const { id } = await workspace.json();
+    workspaces.push(id);
+    return { tab, id, email, password, base: `/api/workspaces/${id}`, ...(await userClient(email, password)) };
+  }
+  const owner = await actor("owner", businessA);
+  const other = await actor("other", businessB);
+  const anonymous = browser();
+  const branding = { secondary: "#e3e9f0", background: "#fffaf4", text: "#343231", font: "serif", button: "pill", cta: "Book an estimate" };
+  const info = { phone: "+44 20 5555 0100", address: "123 Example Road", description: "Fictional workshop for testing.",
+    taxRegistration: "FICTIONAL-123", validityDays: 21, terms: "Payment after service." };
+  const settings = { ...businessA, contactEmail: "", website: "https://brand.example.com", info, branding };
+  const cover = owner.base + "/cover";
+  const forms = owner.base + "/forms";
+  let inherited, customized, issued, token;
+  const postImage = (data) => {
+    const body = new FormData();
+    body.set("cover", new File([data], "cover.png", { type: "image/png" }));
+    return owner.tab.request(cover, { method: "POST", body });
+  };
+  async function upload(colour) {
+    const response = await postImage(await sharp({ create: { width: 520, height: 220, channels: 3, background: colour } }).png().toBuffer());
+    assert.equal(response.status, 200);
+    const { coverUrl } = await response.json();
+    files.push(owner.id + "/" + new URL(coverUrl, app).searchParams.get("v"));
+    return coverUrl;
+  }
+  async function form(template) {
+    const response = await owner.tab.save(forms, "POST", { action: "create", template });
+    assert.equal(response.status, 201);
+    const { id } = await response.json();
+    return (await (await owner.tab.request(forms)).json()).find((item) => item.id === id);
+  }
+  const publish = (form, lastVersion, publishedVersion, revision) => owner.tab.save(forms, "POST",
+    { action: "publish", form: form.id, lastVersion, publishedVersion, revision, pricingChecked: true });
+  const publicAsset = (value, action) => anonymous.save("/api/public-quotations/access", "POST", { token: value, action });
+
+  await t.test("F27-01/F27-02/F27-05 saves profile and themes and enforces safe private image access", async () => {
+    assert.equal((await owner.tab.save(owner.base, "PATCH", { ...settings, branding: { font: "custom-css" } })).status, 400);
+    assert.equal((await other.tab.save(owner.base, "PATCH", settings)).status, 404);
+    assert.equal((await owner.tab.save(owner.base, "PATCH", settings)).status, 200);
+    assert.ok((await owner.client.from("workspaces").update({ branding: { secondary: "external-css" } }).eq("id", owner.id)).error);
+    const url = await upload("#214e75");
+    assert.equal((await anonymous.request(url)).status, 401);
+    assert.equal((await other.tab.request(url)).status, 404);
+    assert.ok((await other.client.storage.from("workspace-covers").download(files[0])).error);
+    assert.equal((await owner.client.storage.from("workspace-covers").download(files[0])).error, null);
+    assert.equal((await postImage(Buffer.from("not an image"))).status, 422);
+    assert.equal((await postImage(Buffer.alloc(1_020_000))).status, 413);
+    const fresh = browser();
+    await fresh.auth("login", { email: owner.email, password: owner.password });
+    const profile = await (await fresh.request(owner.base)).json();
+    assert.deepEqual(profile.branding, { primary: settings.color, ...branding });
+    assert.deepEqual(profile.info, info);
+    assert.equal(profile.coverUrl, url);
+    assert.equal((await (await other.tab.request(other.base)).json()).coverUrl, "");
+  });
+
+  await t.test("F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents", async () => {
+    inherited = await form("detailing");
+    customized = await form("cleaning");
+    const draft = owner.base + "/draft?form=" + customized.id;
+    const initial = await (await owner.tab.request(draft)).json();
+    assert.equal((await owner.tab.save(draft, "PUT", { revision: initial.revision,
+      configuration: { ...initial.configuration, appearance: { primary: "#883a33", cta: "Request cleaning" } } })).status, 200);
+    assert.equal((await publish(inherited, 0, null, 1)).status, 200);
+    assert.equal((await publish(customized, 0, null, 2)).status, 200);
+    const markup = async (root, slug = customized.slug) => (await anonymous.request(`/${root}/${slug}`)).text();
+    for (const root of ["quote", "embed"]) {
+      const html = await markup(root);
+      assert.ok(html.includes("Request cleaning") && html.includes("--brand-color:#883a33") && html.includes("--brand-secondary:#e3e9f0"));
+      assert.ok(html.includes(info.description) && !html.includes(info.taxRegistration));
+    }
+    assert.ok((await markup("quote", inherited.slug)).includes(branding.cta));
+    const image = `/api/public-quotes/${customized.slug}/cover`;
+    const first = await anonymous.request(image + "?v=1");
+    assert.equal(first.headers.get("content-type"), "image/webp");
+    const originalCover = Buffer.from(await first.arrayBuffer());
+    assert.equal((await anonymous.request(image + "?v=2")).status, 404);
+    const enquiry = await anonymous.save(`/api/public-quotes/${customized.slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), name: "Fictional Branding Customer", email: "brand-customer@example.com",
+      answers: { rooms: "2", service: "deep", oven: true }, consent: true,
+    });
+    assert.equal(enquiry.status, 201);
+    issued = owner.base + "/enquiries/" + (await enquiry.json()).receipt.reference + "/quotation";
+    const quote = await owner.tab.save(issued, "POST", { validUntil: "2099-12-31", terms: info.terms });
+    assert.equal(quote.status, 201);
+    assert.equal((await quote.json()).quotation.branding.primary, "#883a33");
+    const share = await owner.tab.save(issued + "/share", "POST", { action: "create", generation: null });
+    assert.equal(share.status, 200);
+    token = (await share.json()).token;
+    const { quotation } = await (await publicAsset(token, "view")).json();
+    assert.equal(quotation.branding.primary, "#883a33");
+    assert.equal(quotation.businessDetails.taxRegistration, info.taxRegistration);
+    assert.ok(!("coverPath" in quotation) && !("customerEmail" in quotation));
+    assert.equal((await publicAsset("A".repeat(43), "cover")).status, 404);
+    const pdf = await publicAsset(token, "pdf");
+    assert.equal(pdf.status, 200);
+    const renderedPdf = Buffer.from(await pdf.arrayBuffer()).toString("latin1");
+    assert.match(renderedPdf, /^%PDF-/);
+    assert.match(renderedPdf, /\/Subtype \/Image/);
+
+    assert.equal((await owner.tab.save(owner.base, "PATCH", { ...settings, branding: { ...branding, cta: "New workspace estimate" } })).status, 200);
+    await upload("#883a33");
+    const current = await (await owner.tab.request(draft)).json();
+    const { appearance: _appearance, ...reset } = current.configuration;
+    assert.equal((await owner.tab.save(draft, "PUT", { revision: current.revision, configuration: reset })).status, 200);
+    assert.ok((await markup("quote")).includes("Request cleaning"));
+    assert.deepEqual(Buffer.from(await (await anonymous.request(image + "?v=1")).arrayBuffer()), originalCover);
+    assert.equal((await publish(customized, 1, 1, 3)).status, 200);
+    assert.ok((await markup("quote")).includes("New workspace estimate"));
+    assert.equal((await anonymous.request(image + "?v=1")).status, 404);
+    assert.notDeepEqual(Buffer.from(await (await anonymous.request(image + "?v=2")).arrayBuffer()), originalCover);
+    assert.equal((await owner.tab.request(cover, { method: "DELETE" })).status, 200);
+    assert.equal((await owner.tab.request(cover)).status, 404);
+    assert.deepEqual(Buffer.from(await (await publicAsset(token, "cover")).arrayBuffer()), originalCover);
+    const restored = await owner.tab.save(forms, "POST", {
+      action: "restore", form: customized.id, lastVersion: 2, publishedVersion: 2, restoreVersion: 1,
+    });
+    assert.equal(restored.status, 200);
+    assert.ok((await markup("embed")).includes("Request cleaning"));
+    assert.deepEqual(Buffer.from(await (await anonymous.request(image + "?v=3")).arrayBuffer()), originalCover);
+  });
 });
 
 test("account management and secure auth changes", async (t) => {

@@ -1,8 +1,10 @@
 import "server-only";
 
 import { draftConfiguration } from "../domain/quote-draft";
+import { resolveBrandTheme } from "../domain/branding";
 import { publishedSlug, type PublicQuote, type QuoteFormSummary, type QuoteVersionSummary } from "../domain/quote-publication";
 import { privilegedSupabase, type serverSupabase } from "./supabase";
+import { coverBucket, logoBucket } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
@@ -27,13 +29,32 @@ export async function quoteHistory(client: Client, workspaceId: string, formId: 
   }));
 }
 
-export async function readPublishedQuote(slug: string): Promise<(PublicQuote & { logoPath: string | null }) | null> {
+export async function readPublishedQuote(slug: string): Promise<(PublicQuote & { logoPath: string | null; coverPath: string | null }) | null> {
   if (!publishedSlug.test(slug) || !process.env.SUPABASE_URL) return null;
   const { data, error } = await privilegedSupabase().rpc("current_workspace_quote", { p_slug: slug });
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
   const { industry, title, fields, pricing } = data.configuration;
   const quote = { industry, title, fields, pricing, business: data.business, color: data.color, currency: data.currency,
-    logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "" };
-  return { quote, version: data.version, logoPath: data.logoPath };
+    logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
+    ...(data.branding && { branding: resolveBrandTheme(data.color, data.branding) }),
+    ...(data.coverPath && { cover: `/api/public-quotes/${slug}/cover?v=${data.version}` }),
+    ...(data.description && { description: data.description }) };
+  return { quote, version: data.version, logoPath: data.logoPath, coverPath: data.coverPath };
+}
+
+export async function publishedQuoteImage(request: Request, slug: string, image: "logo" | "cover") {
+  const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  try {
+    const quote = await readPublishedQuote(slug);
+    const path = image === "logo" ? quote?.logoPath : quote?.coverPath;
+    if (!quote || !path || new URL(request.url).searchParams.get("v") !== String(quote.version)) {
+      return new Response(null, { status: 404, headers });
+    }
+    const { data } = await privilegedSupabase().storage.from(image === "logo" ? logoBucket : coverBucket).download(path);
+    return data ? new Response(data, { headers: { ...headers, "Content-Type": "image/webp" } })
+      : new Response(null, { status: 404, headers });
+  } catch {
+    return new Response(null, { status: 503, headers });
+  }
 }

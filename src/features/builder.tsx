@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Eye, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
+import { resolveBrandTheme } from "../domain/branding";
+import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { BrandEditor } from "./brand-editor";
-import { QuoteForm } from "./quote-form";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
-import { BusinessForm } from "./business-form";
 import { QuotePublicationControls } from "./quote-publication-controls";
 
 const tabs = [
@@ -201,12 +201,23 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
               draftEditor?.replace(automaticIssuance ? { ...fresh, automaticIssuance } : fresh);
             }} />}
           </fieldset>}
-          {tab === "branding" && (profile ? <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} /> : <BrandEditor quote={draft} onChange={editDraft} />)}
+          {tab === "branding" && (profile ? <fieldset disabled={!canEdit} className="draft-fields space-y-4">
+            <h3>Form appearance</h3>
+            <p>{configuration.appearance ? "This draft has form-specific appearance settings." : "This draft inherits the workspace appearance."} <Link href="/app/settings" className="text-link">Business settings</Link></p>
+            <BrandAppearance value={resolveBrandTheme(draft.color, draft.branding)} resetLabel="Use workspace defaults"
+              change={(key, value) => {
+                const current = draftEditor?.snapshot().configuration ?? configuration;
+                draftEditor?.replace({ ...current, appearance: { ...current.appearance, [key]: value } });
+              }}
+              reset={() => {
+                const { appearance: _appearance, ...current } = draftEditor?.snapshot().configuration ?? configuration;
+                draftEditor?.replace(current);
+              }} />
+          </fieldset> : <BrandEditor quote={draft} onChange={editDraft} />)}
         </div>
       </section>
       <div className="preview-panel">
-        <div className="preview-label"><span><Eye size={17} /> Customer preview</span><span className="status-pill status-won"><i /> Updates as you edit</span></div>
-        <QuoteForm key={draft.industry} quote={draft} />
+        <BrandPreview quote={draft} />
       </div>
     </div>
   </>;

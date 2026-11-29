@@ -1,6 +1,6 @@
 import "server-only";
 
-import { downloadQuotationLogo, managedIssuedQuotation, type quotationDocument } from "./formal-quotations";
+import { downloadQuotationImage, managedIssuedQuotation, type quotationDocument } from "./formal-quotations";
 import { reserveQuotationPdf } from "./quotation-pdf-limit";
 import { renderQuotationPdf, UnsupportedQuotationGlyphs } from "./quotation-pdf";
 import { failed, json } from "./workspaces";
@@ -12,9 +12,14 @@ export async function quotationPdfResponse(workspaceId: string, issued: ReturnTy
   });
 
   try {
-    const logo = issued.logoPath ? await downloadQuotationLogo(workspaceId, issued.logoPath) : null;
+    const [logo, cover] = await Promise.all([
+      issued.logoPath ? downloadQuotationImage(workspaceId, issued.logoPath, "logo") : null,
+      issued.coverPath ? downloadQuotationImage(workspaceId, issued.coverPath, "cover") : null,
+    ]);
     if (issued.logoPath && !logo) return json({ error: "The saved logo is temporarily unavailable. Try again shortly." }, 503);
-    const pdf = await renderQuotationPdf(issued.quotation, logo ? Buffer.from(await logo.arrayBuffer()) : undefined);
+    if (issued.coverPath && !cover) return json({ error: "The saved cover is temporarily unavailable. Try again shortly." }, 503);
+    const pdf = await renderQuotationPdf(issued.quotation,
+      logo ? Buffer.from(await logo.arrayBuffer()) : undefined, cover ? Buffer.from(await cover.arrayBuffer()) : undefined);
     const { id, revision } = issued.quotation;
     return new Response(new Uint8Array(pdf), { headers: {
       "Content-Type": "application/pdf",

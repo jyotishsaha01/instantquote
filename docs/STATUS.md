@@ -16,21 +16,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.5 Team Invitations, Roles and Permissions.** The [approved Member scope at `0ae51c2`](https://github.com/jyotishsaha01/instantquote/blob/0ae51c2302ed9de1de30eca81f4a6899c6e6c9b0/docs/STATUS.md) passed API, database and 360 px Chrome checks. Owners and Managers retain issuance, pricing configuration and publishing. Team administration remains Owner-only.
 
-**Current · 2.6 Multi-tenant Security and Isolation.** Targeted fixes and local verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.6 Multi-tenant Security and Isolation.** Founder approved the [verification at `6a7b8c8`](https://github.com/jyotishsaha01/instantquote/blob/6a7b8c885dd402d3b1c6a73945bf33691541dd30/docs/STATUS.md).
 
-**Next · 2.7 Business Profile and Branding.** Begin only after explicit approval.
+**Current · 2.7 Business Profile and Branding.** Local implementation and targeted verification are complete. Founder sign-off is pending.
 
-## Stage 2.6 progress
+**Next · 2.8 Dashboard and Onboarding.** Begin only after explicit approval.
+
+## Stage 2.7 progress
 
 | Requirement | Result |
 | --- | --- |
-| F26-01–F26-03 | Verified effective RLS, workspace and record ID isolation, role changes, forged privilege denial and concurrent last-owner protection. Reused 2.2 workspace constraint and index evidence. |
-| F26-04–F26-05 | Added live Supabase session validation to workspace membership RLS and privileged membership routines. Revoked sessions lose REST, Team and private Storage access while a separate active session still works. Reverified no-store responses and scoped dashboard data. Reused prior PDF, notification and draft-switching evidence. |
-| F26-06 | Verified published-only hosted/embed views, forged-total rejection, server-calculated receipts, duplicate suppression and redaction and revocation of formal customer links. Reused prior expiry and immutable-version evidence. |
-| F26-07 | Protected recovery with a live session check and omitted private workspace queries from development request logs. Reused the browser credential and owner-only audit evidence. |
+| F27-01 | Optional business phone, address, description, tax registration, validity and terms persist. New quotation drafts use the workspace validity and terms. Customer documents show the applicable issuer details. |
+| F27-02–F27-05 | Workspace palette, fonts, button style and CTA persist, with per-form overrides and reset to inheritance. Desktop and mobile previews use the customer renderer with readable contrast. Logos and covers use workspace-scoped WebP storage and retain the 250 KB and 1 MB limits. |
+| F27-06 | Hosted and embedded forms, confirmations, issued quotation pages and PDFs use saved branding. New publications and issued documents snapshot their appearance and keep referenced images. Local Mailpit previews carry branded HTML and a plain-text alternative. |
+| F27-07 | Paid brand removal and advanced subscription customization remain deferred to billing. |
 
 ## Latest checks and blockers
 
-- `npm run typecheck` and `npm run build -- --webpack` passed. Migration `20261129031941` applied locally. Supabase security advisors reported no warnings. A separate development log check confirmed workspace search input was omitted.
-- 21 targeted integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(F26-01/F26-02/F26-04/F26-05 revoked workspace sessions|business workspace management|workspace role enforcement and tenant isolation|workspace invitations and owner-managed team changes|account management and secure auth changes)$' tests/foundation.integration.mjs`. The workspace suite passed again with the added public-link assertions.
-- No local implementation blockers. Production email delivery, founder MFA and other commercial release gates still apply. Comprehensive regression remains scheduled for 2.10.
+- `npm run typecheck`, `npm run build -- --webpack` and 12 targeted unit tests passed. Run `node --test tests/branding.test.ts tests/business-profile.test.ts tests/quotation-email-template.test.ts`. Migration `20261129033837` applied locally. Supabase security advisors reported no warnings.
+- 11 targeted integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(F27 workspace branding and immutable customer outputs|versioned quote forms and publication|quotation email templates|F26-01/F26-02/F26-04/F26-05 revoked workspace sessions)$' tests/foundation.integration.mjs`. The branding suite also passed with explicit PDF cover verification.
+- Chrome at 360 px and desktop passed image uploads, reset and inheritance, settings persistence, quotation defaults, hosted and embedded forms, enquiry confirmation and branded issued quotation.
+- No local implementation blockers. Production email delivery remains subject to the existing release gates.

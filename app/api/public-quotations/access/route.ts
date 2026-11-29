@@ -1,5 +1,5 @@
 import { quotationShareToken } from "../../../../src/domain/quotation-share";
-import { downloadQuotationLogo } from "../../../../src/server/formal-quotations";
+import { quotationImageResponse } from "../../../../src/server/formal-quotations";
 import { quotationPdfResponse } from "../../../../src/server/quotation-download";
 import { customerQuotation, quotationShareDigest, sharedQuotation } from "../../../../src/server/quotation-share";
 import { readJsonObject } from "../../../../src/server/request-json";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const token = input?.token;
     const action = input?.action;
     if (typeof token !== "string" || !quotationShareToken.test(token)
-      || (action !== "view" && action !== "pdf" && action !== "logo" && action !== "accept")
+      || (action !== "view" && action !== "pdf" && action !== "logo" && action !== "cover" && action !== "accept")
       || Object.keys(input ?? {}).some((key) => key !== "token" && key !== "action")) return unavailable();
 
     const digest = quotationShareDigest(token);
@@ -37,10 +37,7 @@ export async function POST(request: Request) {
     if (action === "pdf") {
       return await quotationPdfResponse(issued.workspaceId, issued, `share:${issued.workspaceId}:${issued.quotation.id}`);
     }
-    const image = issued.logoPath && await downloadQuotationLogo(issued.workspaceId, issued.logoPath);
-    return image ? new Response(image, { headers: {
-      "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
-    } }) : unavailable();
+    return await quotationImageResponse(issued.workspaceId, issued, action) ?? unavailable();
   } catch {
     return json({ error: "This quotation could not be loaded. Try again." }, 503);
   }

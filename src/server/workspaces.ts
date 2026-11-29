@@ -1,18 +1,20 @@
 import "server-only";
 
 import { NextResponse } from "next/server";
-import type { BusinessDetails, BusinessProfile, BusinessValues } from "../domain/business-profile";
+import { businessInfo, businessInfoDefaults, type BusinessDetails, type BusinessInfo, type BusinessProfile, type BusinessValues } from "../domain/business-profile";
+import { resolveBrandTheme, type BrandOverrides } from "../domain/branding";
 import { hasWorkspacePermission, workspaceRoles, type WorkspacePermission, type WorkspaceRole } from "../domain/workspace-team";
 import { serverSupabase } from "./supabase";
 
 export const logoBucket = "workspace-logos";
-export const maxLogoBytes = 256_000;
+export const coverBucket = "workspace-covers";
 export const workspaceIdFormat = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const columns = "id,name,contact_email,locale,time_zone,currency,brand_color,logo_path,industry,country_code,website_url";
+const columns = "id,name,contact_email,locale,time_zone,currency,brand_color,logo_path,cover_path,branding,business_info,industry,country_code,website_url";
 
 type WorkspaceRow = {
   id: string; name: string; contact_email: string; locale: string; time_zone: string;
   currency: BusinessProfile["currency"]; brand_color: string; logo_path: string | null;
+  branding: unknown; business_info: unknown; cover_path: string | null;
   industry: string; country_code: string; website_url: string;
 };
 type WorkspaceWithMembership = WorkspaceRow & { workspace_memberships: { role: WorkspaceRole }[] };
@@ -22,7 +24,9 @@ export function asProfile(row: WorkspaceRow): BusinessProfile {
     id: row.id, name: row.name, contactEmail: row.contact_email, locale: row.locale,
     timeZone: row.time_zone, currency: row.currency, color: row.brand_color,
     industry: row.industry, countryCode: row.country_code, website: row.website_url,
+    branding: resolveBrandTheme(row.brand_color, row.branding), info: businessInfo(row.business_info) ?? businessInfoDefaults,
     logoUrl: row.logo_path ? `/api/workspaces/${row.id}/logo?v=${encodeURIComponent(row.logo_path.split("/")[1])}` : "",
+    coverUrl: row.cover_path ? `/api/workspaces/${row.id}/cover?v=${encodeURIComponent(row.cover_path.split("/")[1])}` : "",
   };
 }
 
@@ -83,11 +87,13 @@ export async function workspaceAccess(id: string, permission: WorkspacePermissio
   return { status: 200, ...account, row: access.row, role: access.role } as const;
 }
 
-export function updateWorkspaceProfile(supabase: Supabase, id: string, values: BusinessValues & Partial<BusinessDetails>) {
+export function updateWorkspaceProfile(supabase: Supabase, id: string, values: BusinessValues & Partial<BusinessDetails>
+  & { branding?: BrandOverrides; info?: BusinessInfo }) {
   return supabase.from("workspaces").update({
     name: values.name, contact_email: values.contactEmail, locale: values.locale,
     time_zone: values.timeZone, currency: values.currency, brand_color: values.color,
     industry: values.industry, country_code: values.countryCode, website_url: values.website,
+    branding: values.branding, business_info: values.info,
   }).eq("id", id).select(columns).maybeSingle<WorkspaceRow>();
 }
 

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Copy, Mail } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import type { BusinessProfile } from "../domain/business-profile";
+import { brandPresentation, resolveBrandTheme, type BrandTheme } from "../domain/branding";
 import type { FormalQuotation } from "../domain/formal-quotation";
 import {
   defaultQuotationEmailTemplate, issuedQuotationEmailValues, quotationEmailPlaceholders, quotationEmailTemplate,
@@ -22,13 +23,14 @@ async function emailRequest(url: string, options?: { method: "PUT" | "POST"; val
   return result;
 }
 
-function EmailPreview({ message }: { message: QuotationEmailTemplate }) {
-  return <>
+function EmailPreview({ message, theme }: { message: QuotationEmailTemplate; theme: BrandTheme }) {
+  return <div className="branded-quotation grid gap-3 rounded-lg p-4"
+    style={{ ...brandPresentation(theme), borderBlockStart: "4px solid " + theme.primary } as CSSProperties}>
     <label className="input-field"><span>Preview subject</span><input value={message.subject} readOnly
       onFocus={(event) => event.target.select()} /></label>
     <label className="input-field"><span>Preview message</span><textarea aria-label="Preview message" rows={8} value={message.body} readOnly
       onFocus={(event) => event.target.select()} /></label>
-  </>;
+  </div>;
 }
 
 export function QuotationEmailEditor({ profile }: { profile: BusinessProfile }) {
@@ -129,7 +131,7 @@ export function QuotationEmailEditor({ profile }: { profile: BusinessProfile }) 
       </form>
       <section className="panel space-y-4" aria-label="Email preview">
         <h2>Preview</h2>
-        {preview ? <EmailPreview message={preview} /> : <p>Use the available placeholders to see an example.</p>}
+        {preview ? <EmailPreview message={preview} theme={profile.branding} /> : <p>Use the available placeholders to see an example.</p>}
         <p className="muted break-words">Local tests go to Mailpit for your verified sign-in address, {saved.email}.</p>
         <div className="inline-actions flex-wrap">
           <button type="button" className="button button-outline" disabled={Boolean(busy) || unsaved || !saved.version || !saved.email}
@@ -183,7 +185,7 @@ export function QuotationEmailComposer({ workspaceId, quotation, link }: {
     </button>}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {message && <>
-      <EmailPreview message={message} />
+      <EmailPreview message={message} theme={resolveBrandTheme(quotation.brandColor, quotation.branding)} />
       <button type="button" className="button button-outline" onClick={() => void copy()}><Copy size={15} /> Copy email</button>
     </>}
     {notice && <p role="status">{notice}</p>}
