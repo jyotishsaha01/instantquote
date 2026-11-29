@@ -205,7 +205,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   }
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
-    data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork} style={brandPresentation(theme) as CSSProperties}>
+    data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork}
+    data-quote-composition={journey?.composition} style={brandPresentation(theme) as CSSProperties}>
     {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
       <div className="customer-portfolio-intro">
         {brand}
@@ -290,7 +291,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
             {previewPrice.depositCents !== undefined && <p><strong>Indicative deposit {label(previewPrice.depositCents)}</strong> · Included in the total. No payment is collected here.</p>}
             {previewPrice.tipCents !== undefined && <p>Voluntary tip {label(previewPrice.tipCents)} · Included in the total and excluded from tax and deposit.</p>}
           </>}
-          {previewPrice?.outcome === "manual" && <p>The business will confirm the price after reviewing your enquiry.</p>}
+          {previewPrice?.outcome === "manual" && <p>{journey?.estimateNote ?? "The business will confirm the price after reviewing your enquiry."}</p>}
         </div>
         {setupTest && <div className="enquiry-fields">
           {error && <p className="notice error-notice" role="alert">{error}</p>}

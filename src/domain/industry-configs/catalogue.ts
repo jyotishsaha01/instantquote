@@ -313,7 +313,8 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
     return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
       recommendedOutcome: growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
-      description: wedding ? "Explore photography packages, extra coverage, and albums for your wedding." : growth ? variant.summary : industry.description, state: "released" as const,
+      description: portrait?.summary ?? (wedding ? "Explore photography packages, extra coverage, and albums for your wedding."
+        : growth ? variant.summary : industry.description), state: "released" as const,
       slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
       design, artworkSource: photo ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };
