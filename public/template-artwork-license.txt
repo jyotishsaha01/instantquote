@@ -102,3 +102,9 @@ furniture-hire-showroom, event-hire-installation, local-moving-crew and
 room-by-room-moving WebP files, including their -small variants)
 Original fictional rental and moving scenes generated for InstantQuote with
 OpenAI image generation.
+
+Batch 10 covers (local-courier-dispatch, multi-stop-courier, print-stock-proof,
+bulk-print-production, pet-grooming-salon and multi-pet-grooming WebP files,
+including their -small variants)
+Original fictional courier, printing and grooming scenes generated for
+InstantQuote with OpenAI image generation.

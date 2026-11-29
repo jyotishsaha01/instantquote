@@ -40,7 +40,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Current · Phase 3.8 Batch 9 of 10.** 54 of 60 templates redesigned. 6 remain.
+**Current · Phase 3.8 Batch 10 of 10.** All 60 templates redesigned across 30 industries. Founder review pending.
 
 **Queued · Phase 3.9 Private Reusable Templates.**
 
@@ -66,9 +66,12 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 - Batch 9 · Daily Equipment Rental Estimate, Multi-equipment Rental, Furniture Rental Estimate, Event Rental Bundle, Local Moving Estimate, Multi-room Moving Estimate.
 
+- Batch 10 · Local Delivery Estimate, Multi-stop Courier Estimate, Standard Print Estimate, Bulk Print Production, Pet Grooming Estimate, Multi-pet Grooming Package.
+
 ## Latest checks and blockers
 
+- Batch 10 browser spot check · All 60 gallery thumbnails loaded. The 60 distinct preview links matched their template IDs. Opened Marketing Retainer, Multi-equipment Rental, Bulk Print Production and Multi-pet Grooming with their intended art and layouts. Changing the grooming package updated the sample from $84.00 to $116.00. Test suites, TypeScript checks and production builds were deferred.
 - Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.
-- Browser check confirmed 45 distinct preview links and 45 loaded thumbnails in the redesigned public catalogue, the 45-design count in the signed-in gallery, and the correct artwork and quote sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
+- Earlier gallery fix evidence · 45 loaded thumbnails and preview links, the 45-design count in the signed-in gallery, and linked artwork and sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
 - Earlier Batch 1 evidence · 104 focused unit checks, 15 targeted integration checks, type checking and production build passed. Six previews rendered and repriced at 320 and 1320 px with no horizontal overflow.
-- The remaining 6 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
+- Founder visual review, native Windows/mobile browser checks, WCAG 2.2 AA verification and real-user performance targets remain open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Full regression remains scheduled for 3.16.

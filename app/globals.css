@@ -1668,3 +1668,131 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="event-hire-installation"] img { object-position: 54% 55%; }
 .template-photo[data-artwork="local-moving-crew"] img { object-position: 54% 53%; }
 .template-photo[data-artwork="room-by-room-moving"] img { object-position: 52% 53%; }
+
+.customer-card[data-quote-presentation="dispatch"] .quote-project-section {
+  padding-inline: 0;
+  border: 0;
+  border-block-end: 1px solid var(--portfolio-rule);
+  border-radius: 0;
+}
+.customer-card[data-quote-presentation="dispatch"] .quote-project-section > header {
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--brand-color);
+  background: var(--portfolio-estimate-surface, var(--portfolio-surface));
+}
+.customer-card[data-quote-presentation="dispatch"] .estimate strong { font-variant-numeric: tabular-nums; }
+.customer-card[data-quote-presentation="print-spec"] .customer-portfolio-header {
+  padding: clamp(10px, 2cqi, 24px);
+  gap: clamp(10px, 1.4cqi, 20px);
+}
+.customer-card[data-quote-presentation="print-spec"] .customer-portfolio-intro { padding: clamp(12px, 3cqi, 42px); }
+.customer-card[data-quote-presentation="print-spec"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  border-radius: 2px;
+}
+.customer-card[data-quote-presentation="print-spec"] .quote-project-section {
+  border-radius: 0;
+  border-block-start: 3px solid var(--brand-color);
+}
+.customer-card[data-quote-presentation="print-spec"] .quote-option-card,
+.customer-card[data-quote-presentation="print-spec"] .estimate { border-radius: 2px; }
+.customer-card[data-quote-presentation="grooming"] .customer-portfolio-header {
+  padding: clamp(10px, 2.3cqi, 24px);
+  gap: 12px;
+}
+.customer-card[data-quote-presentation="grooming"] .customer-portfolio-intro { padding: clamp(12px, 3.2cqi, 46px); }
+.customer-card[data-quote-presentation="grooming"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  border-radius: clamp(12px, 4cqi, 45px);
+}
+.customer-card[data-quote-presentation="grooming"] :is(.quote-project-section, .estimate) { border-radius: 18px; }
+.customer-card[data-quote-presentation="grooming"] .quote-project-section {
+  background: color-mix(in srgb, var(--portfolio-card) 70%, var(--portfolio-estimate-surface, var(--portfolio-surface)));
+}
+.customer-card[data-quote-presentation="grooming"] .quote-option-card { border-radius: 12px; }
+
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="dispatch"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  }
+  .customer-card[data-quote-presentation="dispatch"] .customer-form {
+    grid-template-columns: minmax(175px, .83fr) minmax(0, 2fr);
+  }
+  .customer-card[data-quote-presentation="dispatch"] .customer-form > :not(.estimate) { grid-column: 2; }
+  .customer-card[data-quote-presentation="dispatch"] .customer-form > .estimate { grid-column: 1; }
+  .customer-card[data-quote-presentation="print-spec"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  }
+  .customer-card[data-quote-presentation="print-spec"][data-template-artwork="print-stock-proof"]
+    .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro { grid-column: 2; grid-row: 1; }
+  .customer-card[data-quote-presentation="print-spec"][data-template-artwork="print-stock-proof"]
+    .customer-portfolio-header :is(.template-artwork, .brand-cover) { grid-column: 1; grid-row: 1; }
+  .customer-card[data-quote-presentation="grooming"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  }
+  .customer-card[data-quote-presentation="grooming"][data-template-artwork="multi-pet-grooming"]
+    .customer-portfolio-header[data-cover="true"] { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); }
+  .customer-card[data-quote-presentation="grooming"][data-template-artwork="multi-pet-grooming"]
+    .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro { grid-column: 2; grid-row: 1; }
+  .customer-card[data-quote-presentation="grooming"][data-template-artwork="multi-pet-grooming"]
+    .customer-portfolio-header :is(.template-artwork, .brand-cover) { grid-column: 1; grid-row: 1; }
+}
+.customer-card[data-quote-presentation][data-template-artwork="local-courier-dispatch"][data-branded="false"] {
+  --portfolio-heading-weight: 760;
+  --portfolio-text: #263c4b;
+  --portfolio-surface: #e4eef1;
+  --portfolio-card: #f8fbfc;
+  --portfolio-rule: #c6d8df;
+  --portfolio-estimate-surface: #deedf1;
+}
+.customer-card[data-quote-presentation][data-template-artwork="multi-stop-courier"][data-branded="false"] {
+  --portfolio-heading-weight: 760;
+  --portfolio-text: #28374d;
+  --portfolio-surface: #273349;
+  --portfolio-hero-ink: #f6f1e3;
+  --portfolio-card: #f9fbfd;
+  --portfolio-rule: #ced7e5;
+  --portfolio-estimate-surface: #e6ebf4;
+  --portfolio-action-background: #f0d194;
+  --portfolio-action-ink: #2c3743;
+}
+.customer-card[data-quote-presentation][data-template-artwork="print-stock-proof"][data-branded="false"] {
+  --portfolio-heading-weight: 810;
+  --portfolio-text: #253663;
+  --portfolio-surface: #e2e7fa;
+  --portfolio-card: #fefcf6;
+  --portfolio-rule: #cdd5ec;
+  --portfolio-estimate-surface: #f5eadb;
+}
+.customer-card[data-quote-presentation][data-template-artwork="bulk-print-production"][data-branded="false"] {
+  --portfolio-heading-weight: 790;
+  --portfolio-text: #3f2d39;
+  --portfolio-surface: #392d3a;
+  --portfolio-hero-ink: #fff2dc;
+  --portfolio-card: #fcf8f6;
+  --portfolio-rule: #e0ccd4;
+  --portfolio-estimate-surface: #f0dfdf;
+  --portfolio-action-background: #f0c1a1;
+  --portfolio-action-ink: #402d37;
+}
+.customer-card[data-quote-presentation][data-template-artwork="pet-grooming-salon"][data-branded="false"] {
+  --portfolio-heading-weight: 655;
+  --portfolio-text: #28473f;
+  --portfolio-surface: #e5f0e7;
+  --portfolio-card: #fbfdf7;
+  --portfolio-rule: #cbddd2;
+  --portfolio-estimate-surface: #e1f0e7;
+}
+.customer-card[data-quote-presentation][data-template-artwork="multi-pet-grooming"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #4a3650;
+  --portfolio-surface: #ece1ef;
+  --portfolio-card: #fffaf8;
+  --portfolio-rule: #dfcde6;
+  --portfolio-estimate-surface: #eee4f1;
+}
+.template-photo[data-artwork="local-courier-dispatch"] img { object-position: 54% 55%; }
+.template-photo[data-artwork="multi-stop-courier"] img { object-position: 54% 57%; }
+.template-photo[data-artwork="print-stock-proof"] img { object-position: 51% 54%; }
+.template-photo[data-artwork="bulk-print-production"] img { object-position: 52% 58%; }
+.template-photo[data-artwork="pet-grooming-salon"] img { object-position: 55% 51%; }
+.template-photo[data-artwork="multi-pet-grooming"] img { object-position: 53% 52%; }
