@@ -14,12 +14,13 @@ export async function readManualQuotationDraft(client: Client, workspaceId: stri
 
 export const manualQuotationPageSize = 20;
 
-export async function manualQuotations(client: Client, workspaceId: string, page: number) {
+export async function manualQuotations(client: Client, workspaceId: string, page: number, includeIssued: boolean) {
   const offset = (page - 1) * manualQuotationPageSize;
-  const { data, error } = await client.from("workspace_manual_quotation_drafts")
+  const query = client.from("workspace_manual_quotation_drafts")
     .select("id,title:draft->>title,updated_at,issued_at")
     .eq("workspace_id", workspaceId).order("updated_at", { ascending: false }).order("id")
     .range(offset, offset + manualQuotationPageSize);
+  const { data, error } = await (includeIssued ? query : query.is("issued_at", null));
   if (error) throw error;
   const quotations: ManualQuotationSummary[] = data.slice(0, manualQuotationPageSize)
     .map(({ id, title, updated_at, issued_at }) => ({ id, title, updatedAt: updated_at, issuedAt: issued_at }));

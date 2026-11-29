@@ -114,7 +114,7 @@ export function Overview({ liveCount = 0, enquiryCount }: { liveCount?: number; 
   </>;
 }
 
-export function Leads({ canManageEnquiries }: { canManageEnquiries?: boolean }) {
+export function Leads({ canManageEnquiries, canIssue }: { canManageEnquiries?: boolean; canIssue: boolean }) {
   const { leads } = useWorkspace();
   const { profile, store: { updateLead } } = useWorkspaceContext();
   const workspaceId = canManageEnquiries ? profile?.id : undefined;
@@ -136,7 +136,7 @@ export function Leads({ canManageEnquiries }: { canManageEnquiries?: boolean }) 
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>{workspaceId
       ? "Review requests submitted from your published quotations."
       : "Find a sample enquiry, record a follow-up, or change its status."}</p></div></div>
-    {workspaceId && profile && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} timeSettings={profile} />}
+    {workspaceId && profile && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} timeSettings={profile} canIssue={canIssue} />}
     <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
       <label className="search-field"><Search size={17} /><input aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as Status | "All")}><option value="All">All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select>

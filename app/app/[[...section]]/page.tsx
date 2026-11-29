@@ -11,7 +11,7 @@ import { quoteForms } from "../../../src/server/quote-publications";
 import { currentAccount, initialWorkspace } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
-  quotations: "manageQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+  quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
 };
 
 export default async function Page(props: OwnerRoute) {

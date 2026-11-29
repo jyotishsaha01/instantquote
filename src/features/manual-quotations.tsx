@@ -15,7 +15,7 @@ import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
 type DraftFields = Omit<ManualQuotationDraft, "items" | "discountCents" | "taxCents"> & { pricing: QuotationPriceFields };
-type QuotationList = { quotations: ManualQuotationSummary[]; usage: QuotationUsage; hasMore: boolean };
+type QuotationList = { quotations: ManualQuotationSummary[]; usage: QuotationUsage | null; hasMore: boolean };
 type OpenQuotation = { id: string; record: ManualQuotationRecord; quotation?: never } | { id: string; quotation: FormalQuotation };
 
 async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POST"; body: unknown }, signal?: AbortSignal): Promise<T> {
@@ -28,8 +28,8 @@ async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POS
   return result;
 }
 
-function ManualQuotationEditor({ url, catalogueUrl, record, usage, onSave, onIssue, onClose }: {
-  url: string; catalogueUrl: string; record: ManualQuotationRecord; usage?: QuotationUsage;
+function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, onSave, onIssue, onClose }: {
+  url: string; catalogueUrl: string; record: ManualQuotationRecord; usage?: QuotationUsage | null; canIssue: boolean;
   onSave: (record: ManualQuotationRecord) => void; onIssue: (quotation: FormalQuotation) => void; onClose: () => void;
 }) {
   const [fields, setFields] = useState<DraftFields>(() => {
@@ -53,7 +53,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, onSave, onIss
     event.preventDefault();
     if (busy) return;
     const button = (event.nativeEvent as SubmitEvent).submitter;
-    const issue = button?.getAttribute("value") === "issue";
+    const issue = canIssue && button?.getAttribute("value") === "issue";
     setError("");
     setNotice("");
     if (!draft) {
@@ -99,7 +99,8 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, onSave, onIss
           {currencies.map((currency) => <option key={currency}>{currency}</option>)}
         </select></label>
       </div>
-      <QuotationPriceEditor catalogue={{ url: catalogueUrl, currency: fields.currency }} value={fields.pricing} onChange={(pricing) => setField("pricing", pricing)} />
+      <QuotationPriceEditor catalogue={canIssue ? { url: catalogueUrl, currency: fields.currency } : undefined}
+        value={fields.pricing} onChange={(pricing) => setField("pricing", pricing)} />
       <div>
         <label className="input-field"><span>Valid through</span><input type="date" value={fields.validUntil}
           onChange={(event) => setField("validUntil", event.target.value)} /></label>
@@ -112,15 +113,15 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, onSave, onIss
       {notice && <p role="status">{notice}</p>}
       <div className="inline-actions">
         <button type="submit" className="button button-outline">Save draft</button>
-        <button type="submit" value="issue" disabled={atLimit} className="button button-primary">
+        {canIssue && <button type="submit" value="issue" disabled={atLimit ?? false} className="button button-primary">
           {busy ? "Saving…" : "Issue formal quotation"}
-        </button>
+        </button>}
       </div>
     </fieldset>
   </form>;
 }
 
-export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
+export function ManualQuotations({ profile, canIssue }: { profile: BusinessProfile; canIssue: boolean }) {
   const url = `/api/workspaces/${profile.id}/quotations`;
   const catalogueUrl = `/api/workspaces/${profile.id}/services`;
   const [catalogueOpen, setCatalogueOpen] = useState(false);
@@ -161,10 +162,13 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
 
   return <div className="view-stack">
     <div className="view-heading"><div><h1>Quotations</h1>
-      <p>Create a formal quotation for a customer without setting up a public form.</p></div>
+      <p>{canIssue ? "Create a formal quotation for a customer without setting up a public form."
+        : "Prepare drafts for an owner or manager to issue."}</p></div>
       {!selected && !catalogueOpen && <div className="inline-actions flex-wrap">
-        <Link href="/app/quotation-emails" className="button button-outline"><Mail size={17} /> Quotation emails</Link>
-        <button type="button" className="button button-outline" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={17} /> Saved services</button>
+        {canIssue && <>
+          <Link href="/app/quotation-emails" className="button button-outline"><Mail size={17} /> Quotation emails</Link>
+          <button type="button" className="button button-outline" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={17} /> Saved services</button>
+        </>}
         <button type="button" className="button button-primary" disabled={busy} onClick={() => {
         setError("");
         setSelected({ id: crypto.randomUUID(), record: { draft: manualQuotationDefaults(profile.currency), version: 0 } });
@@ -181,7 +185,7 @@ export function ManualQuotations({ profile }: { profile: BusinessProfile }) {
         <section className="panel">
           <IssuedQuotation quotation={selected.quotation} workspaceId={profile.id} />
         </section>
-      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record} usage={usage}
+      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record} usage={usage} canIssue={canIssue}
         onClose={() => setSelected(undefined)}
         onSave={(record) => {
           setSelected({ id: selected.id, record });

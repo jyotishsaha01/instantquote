@@ -145,7 +145,7 @@ export function Team({ workspaceId, timeSettings }: { workspaceId: string; timeS
       </section>
       <section className="panel setup-card">
         <h2>Members</h2>
-        <p>Owners manage the team. Managers can edit business settings and manage live quotes and enquiries. Members can view business settings and preview quote drafts.</p>
+        <p>Owners manage the team. Managers can configure pricing and publish or issue quotations. Members can manage enquiries and prepare customer quotation drafts.</p>
         {owners === 1 && <p>Assign another owner before removing or changing the role of the current owner.</p>}
         {team ? <ul className="team-list">{team.members.map((member) => <MemberRow key={`${member.id}:${member.role}`}
           member={member} lastOwner={owners === 1 && member.role === "owner"} busy={busy} change={change} />)}</ul>

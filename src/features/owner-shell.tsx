@@ -33,6 +33,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
   const authenticated = root === "/app";
   const canManageTeam = role && hasWorkspacePermission(role, "manageTeam");
   const canManageQuotations = role && hasWorkspacePermission(role, "manageQuotations");
+  const canPrepareQuotations = role && hasWorkspacePermission(role, "prepareQuotations");
   const canViewAnalytics = role && hasWorkspacePermission(role, "viewAnalytics");
   useEffect(() => {
     if (!authenticated) return;
@@ -50,7 +51,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
       <nav aria-label="Workspace navigation">{links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
-        {profile && canManageQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
+        {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
@@ -68,8 +69,8 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
         {section === "overview" && <Overview enquiryCount={enquiryCount} liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
-        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} />}
-        {section === "quotations" && profile && canManageQuotations && <ManualQuotations key={profile.id} profile={profile} />}
+        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} />}
+        {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
         {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}

@@ -7,14 +7,15 @@ export const invitationTokenFormat = /^[A-Za-z0-9_-]{43}$/;
 // Existing database rows and clients use "admin" for the workspace Manager role.
 export const roleLabels: Record<WorkspaceRole, string> = { owner: "Owner", admin: "Manager", member: "Member" };
 
-export type WorkspacePermission = "read" | "editProfile" | "manageForms" | "manageEnquiries" | "manageQuotations"
+export type WorkspacePermission = "read" | "editProfile" | "manageForms" | "manageEnquiries" | "prepareQuotations" | "manageQuotations"
   | "manageServices" | "manageAutomation" | "viewAnalytics" | "manageTeam";
 const managers = ["owner", "admin"] as const;
 const allowedRoles: Record<WorkspacePermission, readonly WorkspaceRole[]> = {
   read: workspaceRoles,
   editProfile: managers,
   manageForms: managers,
-  manageEnquiries: managers,
+  manageEnquiries: workspaceRoles,
+  prepareQuotations: workspaceRoles,
   manageQuotations: managers,
   manageServices: managers,
   manageAutomation: managers,

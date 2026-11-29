@@ -29,7 +29,9 @@ async function loadEnquiries(workspaceId: string, filters: Filters, before?: str
   return response.json();
 }
 
-export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspaceId: string; timeSettings: WorkspaceTimeSettings }) {
+export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
+  workspaceId: string; timeSettings: WorkspaceTimeSettings; canIssue: boolean;
+}) {
   const [page, setPage] = useState<EnquiryPage>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -114,7 +116,8 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings }: { workspace
           <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency)}</dd></div>)}</dl>
         <EnquiryFollowUpEditor url={`/api/workspaces/${workspaceId}/enquiries/${item.reference}/follow-up`}
           initial={item.followUp} timeSettings={timeSettings} onSaved={(details) => saved(item.reference, details)} />
-        <EnquiryQuotation workspaceId={workspaceId} enquiry={item} />
+        {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} />
+          : <Link href="/app/quotations" className="text-link">Prepare a quotation draft</Link>}
       </div>
     </details>)}
     {page?.nextCursor && <div className="enquiry-inbox-details"><button type="button" className="button button-outline" disabled={busy}

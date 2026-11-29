@@ -80,7 +80,7 @@ export async function workspaceAccess(id: string, permission: WorkspacePermissio
   const access = membershipAccess(data);
   if (!access) return { status: 404 } as const;
   if (!hasWorkspacePermission(access.role, permission)) return { status: 403 } as const;
-  return { status: 200, ...account, row: access.row } as const;
+  return { status: 200, ...account, row: access.row, role: access.role } as const;
 }
 
 export function updateWorkspaceProfile(supabase: Supabase, id: string, values: BusinessValues & Partial<BusinessDetails>) {

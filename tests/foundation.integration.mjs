@@ -895,6 +895,63 @@ test("business workspace management", async (t) => {
     assert.doesNotMatch(fallback, /QA Southern Workshop/);
     assert.equal(localSql(`select count(*) from public.workspace_preferences where user_id = '${owner.userId}';`), "0");
   });
+
+  await t.test("F25-05/F25-06 Members handle routine enquiries and prepare drafts within their workspace", async () => {
+    const team = endpoint(firstId, "/team");
+    const invitation = await owner.tab.save(team, "POST", { action: "invite", email: guest.email, role: "member" });
+    assert.equal(invitation.status, 201);
+    const token = new URL((await invitation.json()).link).hash.slice(1);
+    assert.equal((await guest.tab.save("/api/workspaces/invitations/accept", "POST", { token })).status, 200);
+    const inbox = await guest.tab.request(endpoint(firstId, "/enquiries"));
+    assert.equal(inbox.status, 200);
+    const { enquiries: [enquiry] } = await inbox.json();
+    assert.equal(enquiry.name, "Fictional North Enquiry");
+    const followUp = `/enquiries/${enquiry.reference}/follow-up`;
+    const details = { status: "contacted", notes: "Fictional follow-up.", version: 1 };
+    assert.equal((await guest.tab.save(endpoint(guestId, followUp), "PATCH", details)).status, 404);
+    assert.equal((await guest.tab.save(endpoint(firstId, followUp), "PATCH", { ...details, totalCents: 1 })).status, 400);
+    assert.equal((await guest.tab.save(endpoint(firstId, followUp), "PATCH", details)).status, 200);
+    assert.equal((await guest.tab.save(endpoint(firstId, followUp), "PATCH", details)).status, 409);
+    assert.equal((await (await owner.tab.request(endpoint(firstId, followUp))).json()).followUp.notes, details.notes);
+    assert.equal((await guest.tab.request(endpoint(firstId, `/enquiries/${enquiry.reference}/quotation`))).status, 403);
+    assert.equal((await guest.tab.save(endpoint(firstId, "/forms"), "POST", { action: "create", template: "cleaning" })).status, 403);
+    for (const path of ["/team", "/services", "/conversion", "/quotation-email-template"]) {
+      assert.equal((await guest.tab.request(endpoint(firstId, path))).status, 403);
+    }
+
+    const id = randomUUID();
+    const quote = `/quotations/${id}`;
+    const draft = {
+      title: "Draft for owner review", customerName: enquiry.name, customerEmail: "north-customer@example.com",
+      currency: "GBP", validUntil: "2099-12-31", terms: "", discountCents: 0, taxCents: 0,
+      items: [{ label: "Routine visit", quantity: 2, unitCents: 3000 }],
+    };
+    assert.equal((await guest.tab.request("/app/quotations")).status, 200);
+    assert.equal((await guest.tab.save(endpoint(firstId, quote), "PUT", { draft, version: 0 })).status, 201);
+    const read = await guest.tab.request(endpoint(firstId, quote));
+    assert.equal(read.headers.get("cache-control"), "private, no-store");
+    assert.deepEqual(await read.json(), { draft, version: 1 });
+    assert.equal((await guest.tab.request(endpoint(guestId, quote))).status, 404);
+    assert.deepEqual((await guest.client.from("workspace_manual_quotation_drafts").select("id").eq("id", id)).data, [{ id }]);
+    assert.ok((await guest.client.from("workspace_manual_quotation_drafts").update({ version: 999 })
+      .eq("workspace_id", firstId).eq("id", id)).error);
+    assert.ok((await guest.client.rpc("issue_manual_quotation", {
+      p_workspace_id: firstId, p_actor_id: owner.userId, p_quotation_id: id, p_version: 1,
+    })).error);
+    assert.equal((await guest.tab.save(endpoint(firstId, quote), "POST", { version: 1 })).status, 403);
+    const issued = await owner.tab.save(endpoint(firstId, quote), "POST", { version: 1 });
+    assert.equal(issued.status, 201);
+    assert.equal((await issued.json()).quotation.totalCents, 6000);
+    assert.equal((await guest.tab.request(endpoint(firstId, quote))).status, 404);
+    assert.deepEqual((await guest.client.from("workspace_manual_quotation_drafts").select("id").eq("id", id)).data, []);
+    assert.deepEqual(await (await guest.tab.request(endpoint(firstId, "/quotations"))).json(), {
+      quotations: [], usage: null, hasMore: false,
+    });
+    assert.equal((await owner.tab.save(team, "POST", { action: "remove", id: guest.userId })).status, 200);
+    assert.equal((await guest.tab.request(endpoint(firstId, "/enquiries"))).status, 404);
+    assert.equal((await guest.tab.save(endpoint(firstId, quote), "PUT", { draft, version: 1 })).status, 404);
+    assert.deepEqual((await guest.client.from("workspace_quote_enquiries").select("id").eq("workspace_id", firstId)).data, []);
+  });
 });
 
 test("persistent workspace quote drafts", async (t) => {
@@ -1421,8 +1478,8 @@ test("published quote enquiries", async (t) => {
       select count(id) from public.workspace_quote_enquiries where workspace_id = '${owner.id}';
     `), "0");
     localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${owner.id}','${teammate.userId}','member');`);
-    assert.equal((await teammate.tab.request(inboxUrl)).status, 403);
-    assert.deepEqual((await teammate.client.from("workspace_quote_enquiries").select("id")).data, []);
+    assert.equal((await readInbox(teammate)).enquiries.length, 3);
+    assert.equal((await teammate.client.from("workspace_quote_enquiries").select("id")).data.length, 3);
     const team = `${owner.base}/team`;
     assert.equal((await owner.actor.tab.save(team, "POST", { action: "role", id: teammate.userId, role: "admin" })).status, 200);
     assert.equal((await readInbox(teammate)).enquiries.length, 3);
@@ -1943,7 +2000,7 @@ test("published quote enquiries", async (t) => {
     assert.equal((await guest.request(followUp)).status, 401);
     assert.equal((await other.actor.tab.request(followUp)).status, 404);
     assert.equal((await other.actor.tab.save(followUp, "PATCH", draft)).status, 404);
-    assert.equal((await teammate.tab.save(followUp, "PATCH", draft)).status, 403);
+    assert.equal((await teammate.tab.save(followUp, "PATCH", { ...draft, totalCents: 1 })).status, 400);
     assert.equal((await owner.actor.tab.request(followUp, { method: "PATCH", headers: { Origin: "https://example.com" } })).status, 403);
     assert.equal((await owner.actor.tab.save(followUp, "PATCH", { ...draft, totalCents: 1 })).status, 400);
     const saved = await Promise.all([0, 1].map(() => owner.actor.tab.save(followUp, "PATCH", draft)));
@@ -2018,14 +2075,14 @@ test("published quote enquiries", async (t) => {
     assert.equal((await business.actor.tab.request("/app/quotations")).status, 200);
     assert.equal((await other.actor.tab.request(path)).status, 404);
     assert.equal((await guest.request(list)).status, 401);
-    assert.equal((await teammate.tab.request(list)).status, 403);
+    assert.deepEqual(await (await teammate.tab.request(list)).json(), { quotations: [], usage: null, hasMore: false });
 
     const draft = {
       title: "Manual service quote", customerName: "Casey Example", customerEmail: "casey@example.com",
       validUntil: quotationInput.validUntil, terms: "30 days", currency: "EUR", taxCents: 35, discountCents: 62,
       items: [{ label: "Service session", quantity: 2, unitCents: 141 }, { label: "Parts", quantity: 1, unitCents: 5000 }],
     };
-    assert.equal((await teammate.tab.save(path, "PUT", { version: 0, draft })).status, 403);
+    assert.equal((await teammate.tab.save(path, "POST", { version: 1 })).status, 403);
     assert.equal((await business.actor.tab.request(path, { method: "PUT", headers: { Origin: "https://example.com" } })).status, 403);
     assert.equal((await business.actor.tab.save(path, "PUT", { version: 0, draft: { ...draft, totalCents: 1 } })).status, 400);
     assert.equal((await business.actor.tab.save(path, "PUT", { version: 0, draft: { ...draft, title: "" } })).status, 201);
@@ -2046,7 +2103,7 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual((await other.actor.client.from("workspace_manual_quotation_drafts").select("draft")
       .eq("workspace_id", business.id)).data, []);
     assert.deepEqual((await teammate.client.from("workspace_manual_quotation_drafts").select("draft")
-      .eq("workspace_id", business.id)).data, []);
+      .eq("workspace_id", business.id)).data, [{ draft }]);
     assert.ok((await business.actor.client.from("workspace_manual_quotation_drafts").update({ version: 7 })
       .eq("workspace_id", business.id).eq("id", quoteId)).error);
     assert.ok((await business.actor.client.rpc("issue_manual_quotation", {

@@ -1,5 +1,6 @@
 import { requestedQuotationRevision } from "../../../../../../src/domain/quotation-revision";
 import { manualQuotationDraft, manualQuotationVersion } from "../../../../../../src/domain/manual-quotation";
+import { hasWorkspacePermission } from "../../../../../../src/domain/workspace-team";
 import { issuedWorkspaceQuotation, quotationLogoResponse, quotationUsage } from "../../../../../../src/server/formal-quotations";
 import { readManualQuotationDraft } from "../../../../../../src/server/manual-quotations";
 import { readJsonObject } from "../../../../../../src/server/request-json";
@@ -11,18 +12,19 @@ type Context = { params: Promise<{ id: string; quotationId: string }> };
 export async function GET(request: Request, { params }: Context) {
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "manageQuotations");
+    const access = await workspaceAccess(id, "prepareQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const search = new URL(request.url).searchParams;
     const revision = requestedQuotationRevision(search.get("revision"));
     if (revision === null) return failed(400);
-    const issued = await issuedWorkspaceQuotation(access.supabase, id, quotationId, revision);
-    if (search.get("asset") === "logo") {
-      return await quotationLogoResponse(id, issued?.logoPath) ?? failed(404);
+    const wantsLogo = search.get("asset") === "logo";
+    if (hasWorkspacePermission(access.role, "manageQuotations")) {
+      const issued = await issuedWorkspaceQuotation(access.supabase, id, quotationId, revision);
+      if (wantsLogo) return await quotationLogoResponse(id, issued?.logoPath) ?? failed(404);
+      if (issued) return json({ quotation: issued.quotation });
     }
-    if (issued) return json({ quotation: issued.quotation });
-    if (revision) return failed(404);
+    if (revision || wantsLogo) return failed(404);
     const draft = await readManualQuotationDraft(access.supabase, id, quotationId);
     return draft ? json(draft) : failed(404);
   } catch {
@@ -34,7 +36,7 @@ export async function PUT(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { id, quotationId } = await params;
-    const access = await workspaceAccess(id, "manageQuotations");
+    const access = await workspaceAccess(id, "prepareQuotations");
     if (access.status !== 200) return failed(access.status);
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const input = await readJsonObject(request, 32768);
@@ -53,7 +55,10 @@ export async function PUT(request: Request, { params }: Context) {
       case "unchanged": return json({ draft, version: data.version }, data.status === "created" ? 201 : 200);
       case "forbidden": return failed(403);
       case "not-found": return failed(404);
-      case "issued":
+      case "issued": {
+        if (!hasWorkspacePermission(access.role, "manageQuotations")) return failed(404);
+        return json({ error: "This quotation changed. Reopen it to see the latest version." }, 409);
+      }
       case "conflict": return json({ error: "This quotation changed. Reopen it to see the latest version." }, 409);
       default: return failed(503);
     }
