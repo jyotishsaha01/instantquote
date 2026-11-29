@@ -8,7 +8,7 @@ export const invitationTokenFormat = /^[A-Za-z0-9_-]{43}$/;
 export const roleLabels: Record<WorkspaceRole, string> = { owner: "Owner", admin: "Manager", member: "Member" };
 
 export type WorkspacePermission = "read" | "editProfile" | "manageForms" | "manageEnquiries" | "prepareQuotations" | "manageQuotations"
-  | "manageServices" | "manageAutomation" | "viewAnalytics" | "manageTeam";
+  | "exportWorkspaceData" | "deleteQuotationDraft" | "manageServices" | "manageAutomation" | "viewAnalytics" | "manageTeam";
 const managers = ["owner", "admin"] as const;
 const allowedRoles: Record<WorkspacePermission, readonly WorkspaceRole[]> = {
   read: workspaceRoles,
@@ -17,6 +17,8 @@ const allowedRoles: Record<WorkspacePermission, readonly WorkspaceRole[]> = {
   manageEnquiries: workspaceRoles,
   prepareQuotations: workspaceRoles,
   manageQuotations: managers,
+  exportWorkspaceData: managers,
+  deleteQuotationDraft: ["owner"],
   manageServices: managers,
   manageAutomation: managers,
   viewAnalytics: managers,

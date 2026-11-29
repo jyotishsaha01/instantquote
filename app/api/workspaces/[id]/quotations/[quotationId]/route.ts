@@ -98,3 +98,30 @@ export async function POST(request: Request, { params }: Context) {
     return failed(503);
   }
 }
+
+export async function DELETE(request: Request, { params }: Context) {
+  if (!sameOrigin(request)) return failed(403);
+  try {
+    const { id, quotationId } = await params;
+    const access = await workspaceAccess(id, "deleteQuotationDraft");
+    if (access.status !== 200) return failed(access.status);
+    if (!workspaceIdFormat.test(quotationId)) return failed(404);
+    const input = await readJsonObject(request, 256);
+    if (input?.confirm !== true || !manualQuotationVersion(input.version)
+      || Object.keys(input).some((key) => key !== "version" && key !== "confirm")) return failed(400);
+    const { data, error } = await privilegedSupabase().rpc("delete_manual_quotation_draft", {
+      p_workspace_id: id, p_actor_id: access.user.id, p_quotation_id: quotationId, p_version: input.version,
+    });
+    if (error) return failed(503);
+    switch (data) {
+      case "deleted": return json({ deleted: true });
+      case "forbidden": return failed(403);
+      case "not-found": return failed(404);
+      case "retained": return json({ error: "Issued quotations are retained in your history." }, 409);
+      case "conflict": return json({ error: "This draft changed. Reload it before deleting." }, 409);
+      default: return failed(503);
+    }
+  } catch {
+    return failed(503);
+  }
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, Download, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BrandIcon, TemplateCards, TemplateIcon } from "../components/ui";
 import { money } from "../domain/quote";
@@ -108,7 +108,9 @@ export function DemoOverview() {
   </>;
 }
 
-export function Leads({ canManageEnquiries, canIssue }: { canManageEnquiries?: boolean; canIssue: boolean }) {
+export function Leads({ canManageEnquiries, canIssue, canExport }: {
+  canManageEnquiries?: boolean; canIssue: boolean; canExport: boolean;
+}) {
   const { leads } = useWorkspace();
   const { root, profile, store: { updateLead } } = useWorkspaceContext();
   const workspaceId = canManageEnquiries ? profile?.id : undefined;
@@ -129,7 +131,11 @@ export function Leads({ canManageEnquiries, canIssue }: { canManageEnquiries?: b
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>{workspaceId
       ? "Review requests submitted from your published quotations."
-      : "Find a sample enquiry, record a follow-up, or change its status."}</p></div></div>
+      : "Find a sample enquiry, record a follow-up, or change its status."}</p></div>
+      {workspaceId && canExport && <a href={`/api/workspaces/${workspaceId}/export?kind=enquiries`} className="button button-outline" download>
+        <Download size={17} /> Export enquiries
+      </a>}
+    </div>
     {workspaceId && profile && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} timeSettings={profile} canIssue={canIssue} />}
     {root === "/demo" && <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
       <label className="search-field"><Search size={17} /><input aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>

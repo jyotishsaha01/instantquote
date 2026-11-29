@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, type ComponentProps } from "react";
+import { Suspense, useEffect, useRef, type ComponentProps } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
@@ -41,6 +41,9 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
   const identity = profile ? { logo: profile.logoUrl, business: profile.name, color: profile.color }
     : authenticated ? { logo: "", business: "Your business", color: "#225642" } : draft;
   const canManageForms = Boolean(role && hasWorkspacePermission(role, "manageForms"));
+  const manualDraftGuard = useRef<(() => Promise<boolean>) | undefined>(undefined);
+  const canExport = Boolean(role && hasWorkspacePermission(role, "exportWorkspaceData"));
+  const canDelete = Boolean(role && hasWorkspacePermission(role, "deleteQuotationDraft"));
   const canManageTeam = role && hasWorkspacePermission(role, "manageTeam");
   const canManageQuotations = role && hasWorkspacePermission(role, "manageQuotations");
   const canPrepareQuotations = role && hasWorkspacePermission(role, "prepareQuotations");
@@ -57,7 +60,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
     <aside className="owner-sidebar">
       <div className="sidebar-top"><Wordmark />{(!authenticated || !profile || canManageForms) &&
         <Link href={`${root}/onboarding`} className="sidebar-new" aria-current={section === "onboarding" ? "page" : undefined}><Plus size={17} /> Guided setup</Link>}</div>
-      {authenticated && <WorkspacePicker choices={workspaceChoices} />}
+      {authenticated && <WorkspacePicker choices={workspaceChoices} beforeSwitch={() => manualDraftGuard.current?.()} />}
       <p className="sidebar-label">WORKSPACE</p>
       <nav aria-label="Workspace navigation">{(!authenticated || profile) && links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
@@ -89,8 +92,8 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
           </Suspense>
           : <DemoOverview />)}
-        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} />}
-        {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} />}
+        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} canExport={canExport} />}
+        {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
         {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}

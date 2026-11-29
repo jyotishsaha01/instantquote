@@ -20,22 +20,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.7 Business Profile and Branding.** Founder approved the [branding checkpoint at `1a5721d`](https://github.com/jyotishsaha01/instantquote/blob/1a5721dcf3d658362e10c2efee7e3d9fda0ae5fe/docs/STATUS.md).
 
-**Current · 2.8 Business Dashboard and Customer Onboarding.** Local implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.8 Business Dashboard and Customer Onboarding.** Founder approved the [dashboard and onboarding checkpoint at `361b015`](https://github.com/jyotishsaha01/instantquote/blob/361b0152e5c3bbb295622abbf3bbfd8977c640c1/docs/STATUS.md). The onboarding timing targets still need real-user validation.
 
-**Next · 2.9 Persistent Storage and Data Management.** Begin only after explicit approval.
+**Current · 2.9 Persistent Database Storage and Data Management.** Local implementation and targeted verification are complete. Founder sign-off is pending.
 
-## Stage 2.8 progress
+**Next · 2.10 Testing and Technical Sign-off.** Begin only after explicit approval.
+
+## Stage 2.9 progress
 
 | Requirement | Result |
 | --- | --- |
-| F28-01, F28-04, F28-05 · M06-R02 | Responsive dashboard displays workspace identity, live and draft form counts, customer enquiries and recent publications. Quick actions respect roles. Demo records stay out of live activity, counts and the enquiry inbox. |
-| F28-02 · M06-R01, PESR CD01/UX04 | Guided setup resumes from saved drafts and published versions, tracks pricing checks and copying a live link or embed, and validates a private test enquiry without creating a customer record or sending email. Branding is optional and the dashboard prompt can be dismissed per user and workspace. |
-| F28-03, F28-06–F28-08 | Timing targets await real-user measurement. Advanced analytics, billing allowances and future notification features stay in their respective phases. Contextual guidance links to existing workflows. |
+| F29-01–F29-03 | Live drafts use Supabase or template defaults. Browser demo records stay in the demo. Quote forms and manual quotations debounce saves, report database confirmation and retain unsaved input in the open tab during failures. Switching workspaces waits for a successful save. |
+| F29-04–F29-06 | Reused verified publication, immutable history, price recalculation and enquiry idempotency. Exact draft retries recover lost acknowledgements. Conflicting revisions require reloading the saved version. |
+| F29-07–F29-08 · M14-R02, M20-R03, PESR FS16/LD08 | Owners and Managers can export paginated enquiry and issued quotation CSVs. Users can export their own account profile and memberships. Owners can delete confirmed current unissued manual drafts. Issued quotations and enquiry history retain their existing protections. |
 
 ## Latest checks and blockers
 
-- Applied migration `20261129040000` to the isolated local Supabase stack. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
-- Nine unit tests passed. Run `node --test tests/quote-setup.test.ts tests/pricing.test.ts tests/workspace-timestamps.test.ts`.
-- 40 targeted integration scenarios passed across three suites. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|versioned quote forms and publication|published quote enquiries)$' tests/foundation.integration.mjs`. Verified workspace switching, role and cross-tenant rejection, stale versions, immutable publications and exclusion of test enquiries from the inbox and notification outbox.
-- Chrome at 1180 px and 360 px passed dashboard and setup flows, resume after sign-in, embed copying, test and genuine enquiries, Member actions and demo separation.
-- No local implementation blockers. Existing production release gates remain in effect.
+- Applied migration `20261129041926` to the isolated local Supabase stack without a reset or additional tables. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
+- Five targeted unit tests passed. Run `node --test tests/draft-autosave.test.ts tests/csv.test.ts tests/manual-quotation.test.ts`.
+- 13 targeted integration scenarios passed across two suites. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|persistent workspace quote drafts)$' tests/foundation.integration.mjs`. Covered scoped exports, role denials, stale edits, retry and concurrent deletion versus issuance.
+- Chrome at 1180 px and 360 px passed lost-response recovery, offline navigation and switching protection, cross-session draft recovery, conflict resolution, issuance, confirmed deletion and all three downloads.
+- No local blockers. Production still requires approved retention periods, applicable customer and account erasure processes, and verified backup and restore procedures. Automated retention remains a future refinement.

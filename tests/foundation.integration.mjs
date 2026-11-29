@@ -893,6 +893,88 @@ test("business workspace management", async (t) => {
     assert.equal((await activate(owner, secondId)).status, 200);
   });
 
+  await t.test("F29-07 exports scoped data and deletes only confirmed current unissued drafts", async () => {
+    const exportPath = (id, kind) => endpoint(id, "/export") + "?kind=" + kind;
+    assert.equal((await browser().request(exportPath(firstId, "enquiries"))).status, 401);
+    assert.equal((await guest.tab.request(exportPath(firstId, "enquiries"))).status, 404);
+    assert.equal((await owner.tab.request(exportPath(firstId, "unknown"))).status, 400);
+    const leads = await owner.tab.request(exportPath(firstId, "enquiries"));
+    assert.equal(leads.status, 200);
+    assert.equal(leads.headers.get("cache-control"), "private, no-store");
+    assert.match(leads.headers.get("content-disposition"), /attachment.*instantquote-enquiries\.csv/);
+    const csv = await leads.text();
+    assert.match(csv, /Fictional North Enquiry.*north-customer@example\.com/);
+    const separate = await owner.tab.request(exportPath(secondId, "enquiries"));
+    assert.equal(separate.status, 200);
+    assert.doesNotMatch(await separate.text(), /Fictional North Enquiry/);
+
+    const quotes = await owner.tab.request(exportPath(firstId, "quotations"));
+    assert.equal(quotes.status, 200);
+    assert.match(await quotes.text(), /"Revision"[\s\S]*Fictional North Enquiry/);
+    const privateProfile = await guest.tab.request("/api/account/export");
+    assert.equal(privateProfile.status, 200);
+    assert.match(privateProfile.headers.get("content-disposition"), /attachment.*instantquote-account\.json/);
+    const profile = await privateProfile.json();
+    assert.equal(profile.email, guest.email);
+    assert.deepEqual(profile.workspaces.map(({ id }) => id), [guestId]);
+    assert.deepEqual(Object.keys(profile).sort(), ["createdAt", "email", "emailVerifiedAt", "name", "workspaces"]);
+    assert.equal((await browser().request("/api/account/export")).status, 401);
+
+    const draftId = randomUUID();
+    const path = endpoint(firstId, "/quotations/" + draftId);
+    const draft = {
+      title: "=Fictional draft", customerName: "Fictional Export QA", customerEmail: "",
+      currency: "GBP", validUntil: "2099-12-31", terms: "", discountCents: 0, taxCents: 0,
+      items: [{ label: "Routine visit", quantity: 1, unitCents: 5000 }],
+    };
+    assert.equal((await owner.tab.save(path, "PUT", { draft, version: 0 })).status, 201);
+    const fresh = browser();
+    await fresh.auth("login", { email: owner.email, password: owner.password });
+    assert.deepEqual(await (await fresh.request(path)).json(), { draft, version: 1 });
+    assert.equal((await owner.tab.save(path, "DELETE", { version: 1 })).status, 400);
+    assert.equal((await owner.tab.save(path, "DELETE", { version: 2, confirm: true })).status, 409);
+    assert.equal((await owner.tab.save(endpoint(secondId, "/quotations/" + draftId), "DELETE", { version: 1, confirm: true })).status, 404);
+    assert.equal((await owner.client.from("workspace_manual_quotation_drafts").delete()
+      .eq("workspace_id", firstId).eq("id", draftId)).error?.code, "42501");
+    assert.ok((await owner.client.rpc("delete_manual_quotation_draft", {
+      p_workspace_id: firstId, p_actor_id: owner.userId, p_quotation_id: draftId, p_version: 1,
+    })).error);
+
+    const membership = "where workspace_id = '" + firstId + "' and user_id = '" + guest.userId + "'";
+    localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values ('${firstId}','${guest.userId}','member');`);
+    try {
+      assert.equal((await guest.tab.request(exportPath(firstId, "enquiries"))).status, 403);
+      assert.equal((await guest.tab.request(exportPath(firstId, "quotations"))).status, 403);
+      assert.equal((await guest.tab.save(path, "DELETE", { version: 1, confirm: true })).status, 403);
+      localSql("update public.workspace_memberships set role = 'admin' " + membership + ";");
+      assert.equal((await guest.tab.request(exportPath(firstId, "enquiries"))).status, 200);
+      assert.equal((await guest.tab.save(path, "DELETE", { version: 1, confirm: true })).status, 403);
+    } finally {
+      localSql("delete from public.workspace_memberships " + membership + ";");
+    }
+
+    assert.equal((await owner.tab.save(path, "DELETE", { version: 1, confirm: true })).status, 200);
+    assert.equal((await fresh.request(path)).status, 404);
+    const issueId = randomUUID();
+    const issuePath = endpoint(firstId, "/quotations/" + issueId);
+    assert.equal((await owner.tab.save(issuePath, "PUT", { draft, version: 0 })).status, 201);
+    const issue = await owner.tab.save(issuePath, "POST", { version: 1 });
+    assert.equal(issue.status, 201);
+    assert.equal((await owner.tab.save(issuePath, "DELETE", { version: 1, confirm: true })).status, 409);
+    assert.match(await (await owner.tab.request(exportPath(firstId, "quotations"))).text(), /"'=Fictional draft"/);
+    assert.equal((await owner.tab.request(issuePath)).status, 200);
+
+    const racingPath = endpoint(firstId, "/quotations/" + randomUUID());
+    assert.equal((await owner.tab.save(racingPath, "PUT", { draft, version: 0 })).status, 201);
+    const [deletion, issuance] = await Promise.all([
+      owner.tab.save(racingPath, "DELETE", { version: 1, confirm: true }),
+      fresh.save(racingPath, "POST", { version: 1 }),
+    ]);
+    assert.ok((deletion.status === 200 && issuance.status === 404) ||
+      (deletion.status === 409 && issuance.status === 201));
+    assert.equal((await fresh.request(racingPath)).status, issuance.status === 201 ? 200 : 404);
+  });
+
   await t.test("F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity", async () => {
     assert.equal((await activate(owner, secondId)).status, 200);
     const formsUrl = endpoint(secondId, "/forms");
@@ -1138,6 +1220,10 @@ test("persistent workspace quote drafts", async (t) => {
     assert.deepEqual(outcomes.map((response) => response.status).sort(), [200, 409]);
     current = await outcomes.find((response) => response.ok).json();
     assert.equal(current.revision, 2);
+    assert.deepEqual(await get(owner, first), current);
+    const repeat = await write(owner, first, 1, current.configuration);
+    assert.equal(repeat.status, 200);
+    assert.deepEqual(await repeat.json(), current);
     assert.deepEqual(await get(owner, first), current);
 
     const creation = await Promise.all([write(outsider, second, 0, edited), write(outsider, second, 0, competing)]);

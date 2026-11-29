@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
+import { hasUnsavedDraft } from "./draft-autosave";
+import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
 import { resolveBrandTheme } from "../domain/branding";
@@ -138,15 +140,8 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
   const ready = status !== "unavailable" && status !== "loading";
   const canEdit = !profile || (canEditProfile && ready);
 
-  useEffect(() => {
-    if (!["pending", "saving", "error", "conflict"].some((item) => item === status)) return;
-    function warn(event: BeforeUnloadEvent) {
-      event.preventDefault();
-      event.returnValue = true;
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [status]);
+  const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status), [draftEditor]);
+  useUnsavedDraftWarning(shouldWarn);
 
   function publish() {
     if (!draft.title.trim() || !draft.business.trim()) {
@@ -184,7 +179,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
             {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
       </div>}
     {profile && <QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
-      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} />}
+      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} beforeSwitch={draftEditor?.flush} />}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
     <div className="builder-grid">

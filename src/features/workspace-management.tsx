@@ -9,7 +9,9 @@ import { useWorkspace, useWorkspaceContext } from "./workspace";
 
 export type WorkspaceManagementValues = { canCreate: boolean; role?: WorkspaceRole; otherMembers: TeamMember[] };
 
-export function WorkspacePicker({ choices }: { choices: WorkspaceChoice[] }) {
+export function WorkspacePicker({ choices, beforeSwitch }: {
+  choices: WorkspaceChoice[]; beforeSwitch?: () => Promise<boolean> | undefined;
+}) {
   const { profile, draftEditor } = useWorkspaceContext();
   const pickerId = useId();
   const [busy, setBusy] = useState(false);
@@ -19,7 +21,7 @@ export function WorkspacePicker({ choices }: { choices: WorkspaceChoice[] }) {
     setBusy(true);
     setError("");
     try {
-      if (draftEditor && !(await draftEditor.flush())) {
+      if ((draftEditor && !(await draftEditor.flush())) || await beforeSwitch?.() === false) {
         throw new Error("Resolve the unsaved quotation draft before switching workspaces.");
       }
       const response = await fetch(`/api/workspaces/${id}/active`, { method: "POST" });

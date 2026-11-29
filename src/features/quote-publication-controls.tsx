@@ -9,9 +9,9 @@ import type { QuoteFormSummary, QuoteVersionSummary } from "../domain/quote-publ
 import { templates } from "../domain/templates";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit }: {
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, beforeSwitch }: {
   workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
-  revision: number; canPublish: boolean; canEdit: boolean;
+  revision: number; canPublish: boolean; canEdit: boolean; beforeSwitch?: () => Promise<boolean>;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
@@ -39,10 +39,15 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     setBusy(true);
     setError("");
     try {
+      if (beforeSwitch && !await beforeSwitch()) {
+        setError("Save or resolve the current draft before creating another form.");
+        return;
+      }
       const form = await post({ action: "create", template });
       window.location.assign(`/app/builder?form=${form.id}`);
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "The quotation form couldn’t be created.");
+    } finally {
       setBusy(false);
     }
   }
@@ -84,7 +89,13 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
   return <section className="panel quote-forms-panel" aria-label="Quotation forms">
     <div className="inline-actions quote-forms-actions">
       <label className="input-field"><span>Quotation form</span>
-        <select value={id} onChange={(event) => window.location.assign(`/app/builder?form=${event.target.value}`)}>
+        <select value={id} disabled={busy} onChange={async (event) => {
+          const form = event.target.value;
+          setBusy(true);
+          if (!beforeSwitch || await beforeSwitch()) window.location.assign(`/app/builder?form=${form}`);
+          else setError("Save or resolve the current draft before switching forms.");
+          setBusy(false);
+        }}>
           {!selectedForm && <option value={workspaceId}>First quotation</option>}
           {forms.map((form) => <option key={form.id} value={form.id}>{form.title}</option>)}
         </select>

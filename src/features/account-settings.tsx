@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { PasswordField } from "../components/password-field";
 
 const notices: Record<string, string> = {
@@ -49,6 +50,11 @@ export function AccountSettings({ name, email, notice }: AccountSettingsValues) 
         <PasswordField label="Confirm new password" name="confirm" autoComplete="new-password" />
         <button className="button button-primary">Change password</button>
       </form>
+    </section>
+    <section className="panel space-y-4" aria-labelledby="account-data">
+      <h2 id="account-data">Your account data</h2>
+      <p>Download your personal profile and workspace memberships.</p>
+      <a className="button button-outline" href="/api/account/export" download><Download size={17} /> Download account data</a>
     </section>
   </div>;
 }

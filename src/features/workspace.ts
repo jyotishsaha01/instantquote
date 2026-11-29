@@ -135,17 +135,17 @@ export function useWorkspace() {
   const state = useSyncExternalStore(store.subscribe, store.snapshot, () => initial);
   const saved = useSyncExternalStore(draftEditor?.subscribe ?? noSubscription,
     draftEditor?.snapshot ?? noDraft, draftEditor?.serverSnapshot ?? noDraft);
-  const configuration = saved?.configuration ?? quoteDraft(state.draft, state.quoteCurrencyOverride);
+  const starter = profile ? initial : state;
+  const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
   const { industry, title, fields, pricing, currencyOverride } = configuration;
-  const draft = profile ? applyBusiness({ ...state.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
     profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {
     if (!profile) {
       store.editDraft(patch);
     } else if (canEditProfile && draftEditor) {
-      const demo = store.snapshot();
-      const current = draftEditor.snapshot().configuration ?? quoteDraft(demo.draft, demo.quoteCurrencyOverride);
+      const current = draftEditor.snapshot().configuration ?? quoteDraft(initial.draft);
       draftEditor.replace(quoteDraft({ ...current, ...patch }, patch.currency ?? current.currencyOverride));
     }
   }
