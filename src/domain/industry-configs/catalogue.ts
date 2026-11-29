@@ -3,7 +3,10 @@ import type { Conditions } from "../condition-rules.ts";
 import type { PricingCapabilityId } from "../pricing-capabilities.ts";
 import { standardPricing, type PricingModel, type PricingUnit } from "../pricing-model.ts";
 import type { Field, Quote } from "../quote.ts";
-import { homeCleaningTemplate } from "./home-cleaning.ts";
+import { homeCleaning, homeCleaningTemplate } from "./home-cleaning.ts";
+import { templateVariants } from "./template-variants.ts";
+import { fieldPreset } from "../field-library.ts";
+import type { TemplateDesign } from "../template-design.ts";
 
 export const industryCategories = ["Cleaning", "Automotive", "Property services", "Events and media", "Professional services", "Rental and logistics", "Pet services"] as const;
 type Category = typeof industryCategories[number];
@@ -271,14 +274,50 @@ const industryDefaults = [
 
 const byId = new Map(industryDefaults.map((entry) => [entry.id, entry]));
 export const industryCatalogue = [
-  { ...homeCleaningTemplate, category: "Cleaning" as const, secondaryId: "TPL-CLN-002", plannedTier: "Free" as const,
+  { ...homeCleaningTemplate, title: "Standard home cleaning", color: homeCleaning.color,
+    category: "Cleaning" as const, secondaryId: "TPL-CLN-002", plannedTier: "Free" as const,
     recommendedOutcome: "exact" as const },
   ...industryDefaults.map(({ defaults, ...metadata }) => ({
     ...metadata, recommendedOutcome: defaults.outcome ?? "exact", example: "Sample " + metadata.name.toLowerCase(),
   })),
 ];
 
-export function catalogueQuote(id: string, country: string): Quote | undefined {
+const artwork: Record<Category, TemplateDesign["artwork"]> = {
+  Cleaning: "cleaning", Automotive: "auto", "Property services": "property",
+  "Events and media": "events", "Professional services": "studio", "Rental and logistics": "logistics", "Pet services": "pets",
+};
+const frames: Record<Category, [TemplateDesign["frame"], TemplateDesign["frame"]]> = {
+  Cleaning: ["panel", "split"], Automotive: ["bold", "split"], "Property services": ["ledger", "bold"],
+  "Events and media": ["editorial", "editorial"], "Professional services": ["ledger", "split"],
+  "Rental and logistics": ["split", "ledger"], "Pet services": ["panel", "split"],
+};
+const layouts: Record<Category, TemplateDesign["layout"]> = {
+  Cleaning: "single", Automotive: "packages", "Property services": "calculator", "Events and media": "packages",
+  "Professional services": "single", "Rental and logistics": "calculator", "Pet services": "packages",
+};
+
+export const officialTemplates = industryCatalogue.flatMap((industry) => {
+  const stem = industry.id.split("-")[1];
+  const variant = templateVariants[stem];
+  const build = (growth: boolean) => {
+    const id = growth ? industry.secondaryId : industry.id;
+    const title = growth ? variant.title : industry.title;
+    const design: TemplateDesign = { templateId: id, revision: 1, artwork: artwork[industry.category],
+      frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color };
+    return { ...industry, id, industryId: industry.id, title,
+      plannedTier: growth ? "Growth" as const : industry.plannedTier,
+      recommendedOutcome: growth ? variant.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
+      description: growth ? variant.summary : industry.description, state: "released" as const,
+      slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
+      design, artworkSource: "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
+    };
+  };
+  return [build(false), build(true)];
+});
+const officialById = new Map(officialTemplates.map((entry) => [entry.id, entry]));
+
+function industryQuote(id: string, country: string): Quote | undefined {
+  if (id === homeCleaningTemplate.id) return structuredClone(homeCleaning);
   const entry = byId.get(id);
   if (!entry) return undefined;
   const { defaults } = entry;
@@ -293,6 +332,37 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
   };
 }
 
+export function catalogueQuote(id: string, country: string): Quote | undefined {
+  const entry = officialById.get(id);
+  if (!entry) return undefined;
+  const quote = industryQuote(entry.industryId, country);
+  if (!quote || !quote.pricingModel) return undefined;
+  const design = structuredClone(entry.design);
+  const experience = { privacyNotice: "Your details are shared with the business so it can respond to your enquiry.",
+    confirmation: "The business will respond using the contact details you supplied.",
+    disclaimer: "Final scope and availability are confirmed by the business.",
+    formalTerms: "Review the confirmed scope, availability and quotation validity with the business before booking.", validityDays: 30 };
+  if (id === entry.industryId) return { ...quote, design, experience };
+
+  const variant = templateVariants[id.split("-")[1]];
+  const [scope, standard, extended, rate] = variant.scope;
+  const [extraLabel, extraRate, followUp] = variant.extra;
+  const fields = quote.fields.map((field) => {
+    const value = variant.defaults?.[field.id];
+    return value === undefined ? field : { ...field, settings: { preset: fieldPreset(field), ...field.settings, defaultValue: value } };
+  });
+  fields.push({ id: "template-services", label: "Service options", kind: "content", rate: 0,
+    required: false, options: [], settings: { preset: "heading" } },
+    choice("template-scope", scope, [["standard",standard],["extended",extended,rate]]),
+    ...extras("template-extra", extraLabel, extraRate, followUp));
+  return { ...quote, industry: id, title: entry.title, design, experience, fields,
+    pricing: { ...quote.pricing, base: variant.base },
+    pricingModel: { ...quote.pricingModel, outcome: entry.recommendedOutcome, deposit: variant.deposit ?? quote.pricingModel.deposit,
+      rangeAllowance: variant.allowance ?? quote.pricingModel.rangeAllowance },
+  };
+}
+
 export function industryRecommendations(id: string) {
-  return id === homeCleaningTemplate.id ? ["PC23", "PC24", "PC20"] as const : byId.get(id)?.defaults.suggestions ?? [];
+  const industry = officialById.get(id)?.industryId ?? id;
+  return industry === homeCleaningTemplate.id ? ["PC23", "PC24", "PC20"] as const : byId.get(industry)?.defaults.suggestions ?? [];
 }

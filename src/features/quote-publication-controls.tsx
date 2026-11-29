@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Copy, Globe, Plus } from "lucide-react";
 import type { QuoteFormSummary, QuoteVersionSummary } from "../domain/quote-publication";
-import { templates } from "../domain/templates";
+import { officialTemplates, templateFor, templates } from "../domain/templates";
 import { industryCategories } from "../domain/industry-configs/catalogue";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
@@ -18,6 +18,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
   const route = `/api/workspaces/${workspaceId}/forms`;
   const [creating, setCreating] = useState(false);
   const [template, setTemplate] = useState(suggestedTemplate ?? templates[0].id);
+  const [previewedTemplate, setPreviewedTemplate] = useState("");
   const [checkedRevision, setCheckedRevision] = useState<number>();
   const [history, setHistory] = useState<QuoteVersionSummary[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,6 +38,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
 
   async function create(event?: FormEvent) {
     event?.preventDefault();
+    if (event && template !== "blank" && !window.confirm("Create a new draft using the selected template?")) return;
     setBusy(true);
     setError("");
     try {
@@ -127,10 +129,15 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
       <label className="input-field"><span>Starting template</span><select value={template} onChange={(event) => setTemplate(event.target.value)}>
         <option value="blank">Blank form</option>
         {industryCategories.map((category) => <optgroup key={category} label={category}>
-          {templates.filter((item) => item.category === category).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          {officialTemplates.filter((item) => item.category === category).map((item) => <option key={item.id} value={item.id}>
+            {item.title} · {item.plannedTier}
+          </option>)}
         </optgroup>)}
       </select></label>
-      <button className="button button-primary" type="submit" disabled={busy}>Create draft</button>
+      {templateFor(template) && <Link className="text-link" target="_blank" rel="noopener"
+        href={`/templates/${templateFor(template)?.slug}`} onClick={() => setPreviewedTemplate(template)}>Preview template</Link>}
+      <button className="button button-primary" type="submit"
+        disabled={busy || (template !== "blank" && previewedTemplate !== template)}>Create draft</button>
     </form>}
     {canEdit && <div className="quote-publication-actions">
       <label className="check-field">

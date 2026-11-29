@@ -18,7 +18,9 @@ import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-condit
 import { QuoteCustomerSettings } from "./quote-customer-settings";
 import { saveSetupCheck } from "./guided-setup";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
-import { templateFor, templates } from "../domain/templates";
+import { officialTemplates, templateFor, templates } from "../domain/templates";
+import { templateTierRestriction } from "../domain/pricing-entitlements";
+import type { TemplateDesign } from "../domain/template-design";
 import { publicationError } from "../domain/quote-publication";
 import type { BasePrice, Field, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
@@ -155,6 +157,8 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
   const [error, setError] = useState("");
   const [mobilePanel, setMobilePanel] = useState<"edit" | "preview">("edit");
   const [testMode, setTestMode] = useState(false);
+  const [selectedAppearance, setSelectedAppearance] = useState("");
+  const [appearancePreview, setAppearancePreview] = useState<TemplateDesign>();
   const [history, setHistory] = useState<{ undo: DraftConfiguration[]; redo: DraftConfiguration[] }>({ undo: [], redo: [] });
   const previewRef = useRef<HTMLDivElement>(null);
   const publicationRef = useRef<HTMLDivElement>(null);
@@ -303,6 +307,20 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
               <label className="check-field"><input type="checkbox" checked={draft.experience?.showCover !== false}
                 onChange={(event) => editDraft({ experience: { ...draft.experience, showCover: event.target.checked } })} /> Show business cover</label>
             </div>
+            <label className="input-field"><span>Template appearance</span><select value={selectedAppearance} onChange={(event) => {
+              setSelectedAppearance(event.target.value);
+              setAppearancePreview(undefined);
+            }}>
+              <option value="">Choose a design</option>
+              {officialTemplates.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.plannedTier}</option>)}
+            </select></label>
+            <button type="button" className="button button-outline" disabled={!selectedAppearance} onClick={() => {
+              const design = templateFor(selectedAppearance)?.design;
+              if (!design) return;
+              setAppearancePreview(design);
+              setTestMode(false);
+              openPreview();
+            }}>Preview appearance</button>
             <BrandAppearance value={resolveBrandTheme(draft.color, draft.branding)} resetLabel="Use workspace defaults"
               change={(key, value) => {
                 const current = draftEditor?.snapshot().configuration ?? configuration;
@@ -323,7 +341,21 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           <button type="button" className="text-link" onClick={() => publicationRef.current?.focus()}>Publication controls</button>
         </div>}
         {testMode && !savedPreview && <p className="notice">Save your latest changes to run the isolated pricing test.</p>}
-        <BrandPreview quote={draft} setupTest={testMode ? savedPreview : undefined} />
+        {appearancePreview && <div className="notice space-y-2">
+          <p role="status">Previewing {templateFor(appearancePreview.templateId)?.title}</p>
+          {templateTierRestriction(appearancePreview.templateId, pricingAccess) &&
+            <p>{templateFor(appearancePreview.templateId)?.plannedTier} or higher is needed to publish this design.</p>}
+          <div className="inline-actions flex-wrap">
+            <button type="button" className="button button-primary"
+              disabled={!canEdit || Boolean(templateTierRestriction(appearancePreview.templateId, pricingAccess))}
+              onClick={() => {
+                editDraft({ design: appearancePreview });
+                setAppearancePreview(undefined);
+              }}>Apply appearance</button>
+            <button type="button" className="text-link" onClick={() => setAppearancePreview(undefined)}>Cancel preview</button>
+          </div>
+        </div>}
+        <BrandPreview quote={appearancePreview ? { ...draft, design: appearancePreview } : draft} setupTest={testMode ? savedPreview : undefined} />
       </div>
     </div>
   </>;

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { TemplateCards } from "../components/ui";
-import { templateFor, templates } from "../domain/templates";
+import { officialTemplates, templateFor, templates } from "../domain/templates";
 
 export function IndustryPicker({ selected, onSelect, root, readOnly }: {
   selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean;
@@ -14,8 +14,8 @@ export function IndustryPicker({ selected, onSelect, root, readOnly }: {
   const featured = templates.slice(0, 3);
   if (active && !featured.some(({ id }) => id === active.id)) featured.push(active);
   const query = search.trim().toLowerCase();
-  const results = templates.filter((item) => query
-    ? [item.name, item.category, item.description].some((text) => text.toLowerCase().includes(query))
+  const results = officialTemplates.filter((item) => query
+    ? [item.name, item.title, item.category, item.description].some((text) => text.toLowerCase().includes(query))
     : !featured.some(({ id }) => id === item.id));
 
   return <div className="space-y-4">

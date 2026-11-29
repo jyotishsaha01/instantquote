@@ -4,7 +4,9 @@ import type { DraftConfiguration } from "./quote-draft.ts";
 import { templateFor } from "./templates.ts";
 import { activeDeposit, activePriceValue, activeQuantityTiers, activeTip } from "./pricing-model.ts";
 
-export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean; authorConditions: boolean };
+type TemplatePlan = "free" | "starter" | "growth" | "agency";
+export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean;
+  authorConditions: boolean; plan?: TemplatePlan };
 export const existingPricingAccess: PricingAccess = {
   allowed: pricingCapabilities.filter(({ entitlement }) => entitlement === "existing").map(({ id }) => id),
   compositions: false, templates: [], premium: false, authorConditions: false,
@@ -13,11 +15,21 @@ export const existingPricingAccess: PricingAccess = {
 export function configuredPricingAccess(policy: unknown): PricingAccess {
   if (policy === null) return existingPricingAccess;
   if (!policy || typeof policy !== "object") throw new Error("Pricing policy is unavailable.");
-  const { allowed, premium, allowCompositions, templates, authorConditions } = policy as Record<string, unknown>;
+  const { allowed, premium, allowCompositions, templates, authorConditions, plan } = policy as Record<string, unknown>;
   if (!Array.isArray(allowed) || !allowed.every(isPricingCapability) || !Array.isArray(templates)
     || !templates.every((template) => typeof template === "string") || typeof premium !== "boolean"
     || typeof allowCompositions !== "boolean") throw new Error("Pricing policy is unavailable.");
-  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates, premium, authorConditions: authorConditions === true };
+  const effectivePlan = premium && (plan === "starter" || plan === "growth" || plan === "agency") ? plan : "free";
+  return { allowed: [...new Set(allowed)], compositions: premium && allowCompositions, templates, premium,
+    authorConditions: authorConditions === true, plan: effectivePlan };
+}
+
+export function templateTierRestriction(id: string, access: PricingAccess) {
+  const template = templateFor(id);
+  if (!template || template.plannedTier === "Free") return null;
+  const plan = access.plan ?? "free";
+  if (plan === "growth" || plan === "agency" || (plan === "starter" && template.plannedTier === "Starter")) return null;
+  return `${template.title} requires ${template.plannedTier} or higher to publish. You can keep working in the draft.`;
 }
 
 function usedPricing(configuration: DraftConfiguration) {
@@ -67,6 +79,10 @@ function usedPricing(configuration: DraftConfiguration) {
 }
 
 export function pricingRestriction(configuration: DraftConfiguration, access: PricingAccess, origin = "custom") {
+  for (const id of new Set([origin, configuration.industry, configuration.design?.templateId ?? ""])) {
+    const issue = templateTierRestriction(id, access);
+    if (issue) return issue;
+  }
   const templateKey = (value: string) => templateFor(value)?.id ?? value;
   const approvedTemplates = new Set(access.templates.map(templateKey));
   if (approvedTemplates.size && (!approvedTemplates.has(templateKey(origin)) ||

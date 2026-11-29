@@ -4,6 +4,7 @@ import { builderConditionPolicy } from "../../../../../src/server/pricing-entitl
 import { draftUpdate, quoteDraft } from "../../../../../src/domain/quote-draft";
 import { pricingDependencyProblem, reenablePricingProblem } from "../../../../../src/domain/pricing-lifecycle";
 import { fromTemplate, templateFor } from "../../../../../src/domain/templates";
+import { sameDesign } from "../../../../../src/domain/template-design";
 import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { sameOrigin } from "../../../../../src/server/supabase";
@@ -36,6 +37,10 @@ export async function PUT(request: Request, { params }: Context) {
     let policyToken: string | undefined;
     const before = await readQuoteDraft(access.supabase, access.row.id, form);
     const previous = before?.configuration ?? null;
+    const design = draft.configuration.design;
+    if (design && !sameDesign(design, previous?.design) && !sameDesign(design, templateFor(design.templateId)?.design)) {
+      return json({ error: "Choose a released template appearance." }, 422);
+    }
     const dependency = pricingDependencyProblem(draft.configuration)
       ?? reenablePricingProblem(draft.configuration, previous);
     if (dependency) return json({ error: dependency }, 422);

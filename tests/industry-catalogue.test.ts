@@ -56,7 +56,7 @@ test("F36-01–03/F36-23 · 30 stable configuration IDs preserve the 60-template
   for (const item of templates) {
     assert.equal(item.revision, 1);
     assert.equal(item.secondaryId, item.id.replace("-001", "-002"));
-    assert.equal(templateFor(item.secondaryId), undefined);
+    assert.equal(templateFor(item.secondaryId)?.plannedTier, "Growth");
     assert.ok(industryRecommendations(item.id).every(isPricingCapability));
     assert.ok(industryRecommendations(item.id).length > 1);
   }
@@ -99,7 +99,7 @@ test("F36-08–10/F36-16/F36-19/F36-33/F36-36 · regional samples round trip and
     assert.equal(saved.fieldRegion?.countryCode, country);
     assert.deepEqual(saved.fields, quote.fields);
     assert.equal(publicationError(saved), null, template.id + " " + country);
-    assert.equal(pricingRestriction(saved, existingPricingAccess, template.id), null);
+    assert.equal(pricingRestriction(saved, { ...existingPricingAccess, plan: "starter" }, template.id), null);
     assert.ok(enquiryEstimate(quote, defaultAnswers(quote.fields)));
   }
   const america = fromTemplateWithConditions("TPL-PAINT-001", "USD", "US");

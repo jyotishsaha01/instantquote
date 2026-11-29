@@ -24,7 +24,7 @@ export function QuoteCustomerSettings({ quote, change }: {
   return <div className="space-y-4">
     <div className="input-grid">
       <label className="input-field"><span>Customer layout</span>
-        <select value={settings.layout ?? "single"} onChange={(event) => update({ layout: event.target.value as CustomerExperience["layout"] })}>
+        <select value={settings.layout ?? quote.design?.layout ?? "single"} onChange={(event) => update({ layout: event.target.value as CustomerExperience["layout"] })}>
           {Object.entries(quoteLayouts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       <label className="input-field"><span>Estimate summary</span>

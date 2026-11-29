@@ -1,0 +1,28 @@
+import { quoteLayouts } from "./quote-experience.ts";
+
+export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets"] as const;
+export const templateFrames = ["panel", "split", "editorial", "ledger", "bold"] as const;
+export type TemplateDesign = {
+  templateId: string;
+  revision: number;
+  artwork: typeof templateArtwork[number];
+  frame: typeof templateFrames[number];
+  layout: keyof typeof quoteLayouts;
+  accent: string;
+};
+
+export function templateDesign(value: unknown): value is TemplateDesign {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { templateId, revision, artwork, frame, layout, accent } = value as Record<string, unknown>;
+  return Object.keys(value).length === 6 && typeof templateId === "string" && /^TPL-[A-Z0-9]{1,16}-[0-9]{3,6}$/.test(templateId)
+    && typeof revision === "number" && Number.isSafeInteger(revision) && revision > 0
+    && templateArtwork.some((entry) => entry === artwork) && templateFrames.some((entry) => entry === frame)
+    && typeof layout === "string" && Object.hasOwn(quoteLayouts, layout)
+    && typeof accent === "string" && /^#[0-9a-f]{6}$/i.test(accent);
+}
+
+export function sameDesign(first?: TemplateDesign, second?: TemplateDesign) {
+  return first === second || Boolean(first && second && first.templateId === second.templateId &&
+    first.revision === second.revision && first.artwork === second.artwork &&
+    first.frame === second.frame && first.layout === second.layout && first.accent === second.accent);
+}

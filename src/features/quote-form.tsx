@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
+import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
@@ -49,6 +50,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
   const experience = quote.experience;
+  const layout = experience?.layout ?? quote.design?.layout ?? "single";
   const theme = resolveBrandTheme(quote.color, quote.branding);
   function toContact() {
     setContactStep(true);
@@ -77,7 +79,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     return rule?.capability === "PC31" ? rule.inputUnit : undefined;
   };
   const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? activeTip(quote.pricingModel) : null;
-  const stepFlow = (publication || preview) && !setupTest && experience?.layout === "steps"
+  const stepFlow = (publication || preview) && !setupTest && layout === "steps"
     && (Boolean(options) || groupRules.length > 0 || shownFields.some(({ kind }) => kind !== "content"));
   const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
   const invalidTip = Boolean(options && tip === "custom" && customAmount === null);
@@ -181,8 +183,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     setSampleSaved(true);
   }
 
-  return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={experience?.layout ?? "single"} style={brandPresentation(theme) as CSSProperties}>
+  return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
+    data-template-frame={quote.design?.frame} style={brandPresentation(theme) as CSSProperties}>
     {quote.cover && experience?.showCover !== false && <img className="brand-cover" src={quote.cover} alt="" />}
+    {!quote.cover && quote.design && experience?.showCover !== false && <TemplateArtwork design={quote.design} />}
     <div className="customer-brand">{experience?.showLogo !== false && <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />}<strong>{quote.business.trim() || "Your business"}</strong></div>
     {receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
@@ -206,7 +210,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
         <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>
         <div className="quote-field-grid">{shownFields.map((field) => <QuoteFieldInput
-          key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")} field={experience?.layout === "packages" && field.kind === "select" && !field.settings?.presentation
+          key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")} field={layout === "packages" && field.kind === "select" && !field.settings?.presentation
             ? { ...field, settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" } } : field}
           value={answers[field.id] ?? ""} change={(value) => set(field.id, value)} quote={quote}
           disabled={inputLocked} unit={measurementUnit(field.id)} />)}</div>

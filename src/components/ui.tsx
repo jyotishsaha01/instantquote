@@ -27,7 +27,8 @@ export function TemplateCards({ selected, onSelect, root = "/app", readOnly = fa
         template.id === "TPL-AUT-001" ? "detailing" : template.id === "TPL-PW-001" ? "washing" : "";
       const body = <>
         <span className={`template-icon ${style}`}><TemplateIcon id={template.id} /></span>
-        <span className="template-text"><strong>{template.name}</strong><span>{template.description}</span></span>
+        <span className="template-text"><strong>{template.id === template.industryId ? template.name : template.title}</strong>
+          <span>{template.description}</span></span>
         {onSelect ? <span className="radio-mark" /> : !readOnly && <ArrowUpRight size={17} className="template-arrow" />}
       </>;
       if (readOnly) return <div className="template-card" key={template.id}>{body}</div>;

@@ -129,13 +129,11 @@ export async function POST(request: Request, { params }: Context) {
       const policy = await workspacePricingAccess(workspace);
       policyToken = policy.token;
       let pricingOrigin = "custom";
-      if (policy.access.templates.length || action === "publish") {
-        const { data: sourceForm, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
-          .eq("workspace_id", workspace).eq("id", form).maybeSingle();
-        if (error) return failed(503);
-        if (!sourceForm) return failed(404);
-        pricingOrigin = sourceForm.pricing_origin;
-      }
+      const { data: sourceForm, error: sourceError } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+        .eq("workspace_id", workspace).eq("id", form).maybeSingle();
+      if (sourceError) return failed(503);
+      if (!sourceForm) return failed(404);
+      pricingOrigin = sourceForm.pricing_origin;
       if (action === "publish") {
         if (!version(revision) || input.pricingChecked !== true) return invalid();
         const draft = await readQuoteDraft(access.supabase, workspace, form);

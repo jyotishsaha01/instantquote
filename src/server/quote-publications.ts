@@ -40,7 +40,7 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   const { data, error } = await privilegedSupabase().rpc("current_workspace_quote", { p_slug: slug });
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
-  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience, conditions } = legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency);
+  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience, conditions, design } = legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency);
   const active = new Set(fields.filter(activeField).map(({ id }) => id));
   const publicFields = fields.filter((field) => active.has(field.id)
     && (!field.settings?.serviceAddressFor || active.has(field.settings.serviceAddressFor))
@@ -59,7 +59,7 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   };
   const currentPricing = { base: activePriceValue(pricing, "base"), minimum: activePriceValue(pricing, "minimum"),
     surcharge: activePriceValue(pricing, "surcharge"), discount: activePriceValue(pricing, "discount") };
-  const quote = { industry, title, fields: publicFields, pricing: currentPricing, fieldRegion, experience: publicExperience(experience),
+  const quote = { industry, title, fields: publicFields, pricing: currentPricing, fieldRegion, experience: publicExperience(experience), design,
     ...(conditions && { conditions: { ...conditions, rules: conditions.rules.map((rule) => ({ ...rule, name: "Customer condition" })) } }),
     pricingModel: publicPricing, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined,
     countryCode: workspaceCountry(undefined, data.timeZone ?? "UTC"), business: data.business, color: data.color, currency: data.currency,

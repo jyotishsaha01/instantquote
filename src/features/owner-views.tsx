@@ -19,6 +19,7 @@ import { BusinessForm } from "./business-form";
 import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
 import { writeDraft } from "./quote-draft-editor";
 import { IndustryPicker } from "./industry-picker";
+import { TemplateGallery } from "./template-gallery";
 import type { Lead, Status } from "./workspace";
 
 export function Onboarding({ industry, formId }: { industry?: string; formId?: string }) {
@@ -30,7 +31,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
   const previousIndustry = saved?.configuration?.industry;
   const usingOfficialTemplate = Boolean(selected && templateFor(selected)?.id === selected);
   const previousWasOfficial = Boolean(previousIndustry && templateFor(previousIndustry)?.id === previousIndustry);
-  const useIndependentForm = (usingOfficialTemplate || previousWasOfficial) && (!formId || previousIndustry !== selected);
+  const useIndependentForm = usingOfficialTemplate || (previousWasOfficial && previousIndustry !== selected);
   const step = quote ? 2 : 1;
 
   return <>
@@ -67,11 +68,14 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
       </> : <>
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
         <IndustryPicker selected={selected} onSelect={setSelected} />
+        {usingOfficialTemplate && <Link className="text-link" target="_blank" rel="noopener"
+          href={`/templates/${templateFor(selected)?.slug}`}>Preview selected template</Link>}
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
         <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected || saved?.status === "unavailable"} onClick={() => {
           if (!quote) {
+            if (usingOfficialTemplate && root === "/app" && !window.confirm("Create a new draft from this template?")) return;
             if (!useIndependentForm && canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
             setQuote(fromTemplate(selected, profile?.countryCode));
           }
@@ -247,7 +251,7 @@ export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSum
 export function Templates() {
   const { root, canEditProfile } = useWorkspaceContext();
   const readOnly = root === "/app" && !canEditProfile;
-  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div></div><IndustryPicker root={root} readOnly={readOnly} /></>;
+  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div></div><TemplateGallery workspace={!readOnly && root === "/app"} /></>;
 }
 
 export function Settings() {

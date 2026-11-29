@@ -30,7 +30,7 @@ export default function Home() {
         </div>
       </section>
       <section className="template-section" id="templates"><div className="site-wrap">
-        <div className="section-heading"><div><span className="eyebrow"><span /> INDUSTRY TEMPLATES</span><h2>Start with what you do best.</h2></div><Link className="text-link" href="/sample">Explore templates <ArrowRight size={16} /></Link></div>
+        <div className="section-heading"><div><span className="eyebrow"><span /> INDUSTRY TEMPLATES</span><h2>Start with what you do best.</h2></div><Link className="text-link" href="/templates">Explore templates <ArrowRight size={16} /></Link></div>
         <TemplateCards destination="/sample" />
       </div></section>
       <section className="site-wrap how-section" id="how-it-works">

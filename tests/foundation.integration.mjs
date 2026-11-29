@@ -3978,7 +3978,7 @@ test("Phase 3.6 Home Cleaning template", async (t) => {
   const outsider = await owner("other-studio");
   const create = (template) => tab.save(path + "/forms", "POST", { action: "create", template });
   const template = "TPL-CLN-001";
-  assert.equal((await create("TPL-CLN-002")).status, 400);
+  assert.equal((await create("TPL-CLN-002")).status, 201);
   const created = await create(template);
   assert.equal(created.status, 201);
   const { id } = await created.json();
@@ -4264,5 +4264,128 @@ test("Phase 3.7 configurable pricing lifecycle", async (t) => {
     const result = await submit(4, {});
     assert.equal(result.status, 201);
     assert.equal((await result.json()).receipt.totalCents, 11200);
+  });
+});
+
+test("Phase 3.8 public template catalogue and eligibility", async (t) => {
+  const { templateFor } = await import("../src/domain/templates.ts");
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const accounts = [];
+  const workspaces = [];
+  const fixture = "template-catalogue-" + nonce;
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${fixture}';`);
+    for (const id of accounts) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function actor(plan) {
+    const email = `templates-${plan}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { plan: "agency" } });
+    assert.equal(account.error, null);
+    accounts.push(account.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const workspace = randomUUID();
+    const result = await tab.save("/api/workspaces", "POST", {
+      ...businessB, requestId: workspace, name: "Fictional Template Studio " + plan, industry: "Services",
+      countryCode: "US", contactEmail: "",
+    });
+    assert.equal(result.status, 201);
+    workspaces.push(workspace);
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${fixture}','${plan}',1,${plan !== "free"},array[${capabilities}],'Synthetic template tier verification');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${workspace}','${fixture}','${plan}','Synthetic template tier verification');`);
+    return { tab, workspace, userId: account.data.user.id, path: "/api/workspaces/" + workspace };
+  }
+  const [free, starter, growth, agency] = await Promise.all(["free", "starter", "growth", "agency"].map(actor));
+  async function form(owner, template) {
+    const forms = owner.path + "/forms";
+    const created = await owner.tab.save(forms, "POST", { action: "create", template });
+    assert.equal(created.status, 201);
+    const { id } = await created.json();
+    const draft = owner.path + "/draft?form=" + id;
+    const { slug } = (await (await owner.tab.request(forms)).json()).find((record) => record.id === id);
+    return { id, forms, draft, slug, ...(await (await owner.tab.request(draft)).json()) };
+  }
+  function publish(owner, record, revision = record.revision, last = 0, checked = true) {
+    return owner.tab.save(record.forms, "POST", {
+      action: "publish", form: record.id, lastVersion: last, publishedVersion: last || null, revision, pricingChecked: checked,
+    });
+  }
+  const guest = browser();
+  const send = (record, version, answers) => guest.save(`/api/public-quotes/${record.slug}/enquiries`, "POST", {
+    version, submissionKey: randomUUID(), name: "Fictional Template Customer",
+    email: "template-customer@example.com", consent: true, answers,
+  });
+
+  await t.test("F38-04/F38-07–08/F38-21/F38-28/F38-34 · samples are open and tiered publication is enforced", async () => {
+    const wedding = templateFor("TPL-EVT-002");
+    const preview = await guest.request("/templates/" + wedding.slug);
+    assert.equal(preview.status, 200);
+    const html = await preview.text();
+    assert.match(html, /Sample quotation/);
+    assert.match(html, /Wedding photography/);
+    assert.doesNotMatch(html, /name="email"|name="website"/);
+    const starterDraft = await form(free, "TPL-CER-001");
+    const deniedStarter = await publish(free, starterDraft);
+    assert.equal(deniedStarter.status, 403);
+    assert.match((await deniedStarter.json()).error, /Starter/);
+    const restricted = await form(free, "TPL-WEB-002");
+    const unavailable = await guest.request("/quote/" + restricted.slug);
+    assert.match(await unavailable.text(), /Quote unavailable/);
+    assert.equal((await send(restricted, 1, {})).status, 404);
+    const forged = { ...restricted.configuration, industry: "TPL-WEB-001", design: templateFor("TPL-WEB-001").design };
+    assert.equal((await free.tab.save(restricted.draft, "PUT", { revision: restricted.revision, configuration: forged })).status, 200);
+    const deniedGrowth = await publish(free, restricted, 2);
+    assert.equal(deniedGrowth.status, 403);
+    assert.match((await deniedGrowth.json()).error, /Growth/);
+    const standard = await form(starter, "TPL-DEL-001");
+    assert.equal((await publish(starter, standard, 1, 0, false)).status, 400);
+    assert.equal((await publish(starter, standard)).status, 200);
+    const starterGrowth = await form(starter, "TPL-EVT-002");
+    assert.equal((await publish(starter, starterGrowth)).status, 403);
+    const storefront = await form(growth, "TPL-WEB-002");
+    assert.equal((await publish(growth, storefront)).status, 200);
+    const sent = await send(storefront, 1, { pages: "4", design: "existing", revisions: "0", "template-scope": "standard" });
+    assert.equal(sent.status, 201);
+    const { receipt } = await sent.json();
+    assert.equal(receipt.totalCents, 82000);
+    assert.equal(receipt.estimate.upperCents, 107000);
+    const signature = await form(agency, "TPL-EVT-002");
+    assert.equal((await publish(agency, signature)).status, 200);
+    const photographed = await send(signature, 1, { package: "wedding", "wedding-hours": "2", "wedding-album": true, "template-scope": "standard" });
+    assert.equal(photographed.status, 201);
+    const prepared = (await photographed.json()).receipt;
+    assert.equal(prepared.totalCents, 199900);
+    assert.equal(prepared.estimate.depositCents, 49975);
+  });
+
+  await t.test("F38-22/F38-24–28/F38-34 · appearance-only changes preserve prices, history and tenant boundaries", async () => {
+    const selected = await form(free, "TPL-CLN-001");
+    assert.equal((await publish(free, selected)).status, 200);
+    assert.equal((await starter.tab.request(selected.draft)).status, 404);
+    assert.equal((await starter.tab.save(selected.draft, "PUT", { configuration: selected.configuration, revision: 1 })).status, 404);
+    const appearance = templateFor("TPL-AUT-001").design;
+    const edited = { ...selected.configuration, design: appearance };
+    assert.equal((await free.tab.save(selected.draft, "PUT", { revision: 1, configuration: { ...edited, design: { ...appearance, accent: "#000000" } } })).status, 422);
+    assert.equal((await free.tab.save(selected.draft, "PUT", { revision: 1, configuration: edited })).status, 200);
+    assert.deepEqual((await (await free.tab.request(selected.draft)).json()).configuration, edited);
+    const before = await (await guest.request("/quote/" + selected.slug)).text();
+    assert.match(before, /data-artwork="cleaning"/);
+    assert.doesNotMatch(before, /data-artwork="auto"/);
+    assert.equal((await publish(free, selected, 2, 1)).status, 200);
+    const embed = await (await guest.request("/embed/" + selected.slug)).text();
+    assert.match(embed, /data-artwork="auto"/);
+    const quote = await send(selected, 2, { bedrooms: "2", bathrooms: "1", cleaning_type: "standard", frequency: "one_time" });
+    assert.equal(quote.status, 201);
+    assert.equal((await quote.json()).receipt.totalCents, 12000);
+    const original = await service.from("workspace_quote_versions").select("configuration")
+      .eq("workspace_id", free.workspace).eq("form_id", selected.id).eq("version", 1).single();
+    assert.equal(original.error, null);
+    assert.deepEqual(original.data.configuration, selected.configuration);
   });
 });

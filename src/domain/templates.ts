@@ -1,5 +1,5 @@
-import { homeCleaning, homeCleaningTemplate } from "./industry-configs/home-cleaning.ts";
-import { catalogueQuote, industryCatalogue } from "./industry-configs/catalogue.ts";
+import { homeCleaningTemplate } from "./industry-configs/home-cleaning.ts";
+import { catalogueQuote, officialTemplates } from "./industry-configs/catalogue.ts";
 import { quoteCurrencyChange, type Currency, type Field, type Quote } from "./quote.ts";
 
 const quantity = (id: string, label: string, rate: number): Field =>
@@ -37,7 +37,8 @@ const legacyTemplates = [
     ] },
 ];
 
-export const templates = industryCatalogue;
+export const templates = officialTemplates.filter(({ id, industryId }) => id === industryId);
+export { officialTemplates };
 const templateAliases: Readonly<Record<string, string>> = {
   cleaning: homeCleaningTemplate.id,
   detailing: "TPL-AUT-001",
@@ -46,12 +47,12 @@ const templateAliases: Readonly<Record<string, string>> = {
 
 export function templateFor(industry?: string) {
   const key = industry && Object.hasOwn(templateAliases, industry) ? templateAliases[industry] : industry;
-  return templates.find(({ id }) => id === key);
+  return officialTemplates.find(({ id, slug }) => id === key || slug === key);
 }
 
 export function fromTemplate(industry: string, country = "US"): Quote {
-  if (industry === homeCleaningTemplate.id) return structuredClone(homeCleaning);
-  const official = catalogueQuote(industry, country);
+  const id = Object.hasOwn(templateAliases, industry) ? industry : templateFor(industry)?.id ?? industry;
+  const official = catalogueQuote(id, country);
   if (official) return official;
   const template = legacyTemplates.find((item) => item.id === industry) ?? legacyTemplates[0];
   return {
@@ -63,7 +64,7 @@ export function fromTemplate(industry: string, country = "US"): Quote {
 
 export function fromTemplateWithConditions(industry: string, currency: Currency = "USD", country = "US"): Quote {
   const quote = fromTemplate(industry, country);
-  if (templateFor(industry)?.id === industry) {
+  if (quote.design) {
     return currency === quote.currency ? quote : { ...quote, ...quoteCurrencyChange(quote, currency) };
   }
   const id = quote.industry as "cleaning" | "detailing" | "washing";

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.7 is the latest completed development checkpoint. Use [Section 8 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#8-stage-37--configurable-pricing-capabilities). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.8 is the latest implementation checkpoint for founder review. Use [Section 9 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#9-stage-38--industry-template-configuration). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -38,18 +38,19 @@ Phase 3.7 is the latest completed development checkpoint. Use [Section 8 of the 
 
 **Completed · 3.6 Industry-Specific Pricing Defaults.** The [Phase 3.6 checkpoint at `9c617bb`](https://github.com/jyotishsaha01/instantquote/blob/9c617bb4a0c618600cb11612778910dc05ba127a/docs/STATUS.md) records the 30 configurations and five-market evidence. Home Cleaning remains at its verified configuration from [`11ff905`](https://github.com/jyotishsaha01/instantquote/commit/11ff905a2ac9839f7871cfba9b4be41b7260f245).
 
-**Completed · 3.7 Configurable Pricing Capabilities.** Implemented and verified locally. Awaiting founder review.
+**Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Next · 3.8 Industry Template Configuration.** Await founder approval.
+**Implemented locally · 3.8 Industry Template Configuration.** Ready for founder review with the remaining verification and Founder Studio work below.
 
-## Stage 3.7 progress
+**Next · 3.9 Private Reusable Templates.** Await founder approval.
 
-- F37-01–12, F37-17–21, F37-27–30 · Businesses can create named fixed, optional, per-unit and package services. Pricing options can be edited, copied, paused, resumed or removed. Copies start paused with independent references. Pausing a service hides related address questions and excludes its charge. Bulk pricing can fall back to the saved single rate. Currency changes require confirmation and exact unit conversions protect linked prices.
-- F37-07, F37-13–16, F37-22–23, F37-25–26 · Recommendations are optional, premium previews remain subject to publication policy, and custom conditions require authorized Agency or founder access. Draft restores and edits preserve prior published prices and issued quotations.
+## Stage 3.8 progress
+
+- F38-01–21, F38-30–33, F38-35–36, F38-44 · Released 60 working configurations across 30 industries (20 Free, 10 Starter, 30 Growth). Each uses the shared pricing and form schemas with a versioned design, configured services, fields, conditions and exact, range or manual outcomes. The searchable public gallery opens an interactive sample for each template without an account. Original CSS artwork and bundled Lucide icons have a linked asset notice.
+- F38-22–28, F38-34, F38-41, F38-43 · Preview and confirm before creating a draft from a full template. Appearance-only changes preserve prices, fields and explicit overrides. Published forms and historical quotations keep their snapshots. Server checks template tier, provenance and pricing entitlements before publishing. Hosted and embedded forms share the renderer.
 
 ## Latest checks and blockers
 
-- 61 focused unit tests passed with `node --test tests/pricing-lifecycle.test.ts tests/pricing-library.test.ts tests/industry-catalogue.test.ts tests/universal-pricing.test.ts tests/quote-conditions.test.ts`.
-- 24 targeted integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.7 configurable pricing lifecycle|Phase 3.6 catalogue defaults and reset|Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms)$' tests/foundation.integration.mjs`. Coverage includes unauthorized roles and workspaces, preview and publication policy, saved pauses, valid resumes, hidden answer rejection and immutable quotations.
-- Chrome checks at 1320 px and 320 px covered service creation, dependent addresses, pause/resume, paused copies, bulk pricing and reviewed currency changes. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
-- No local blocker for Phase 3.7. Commercial entitlement allocations remain pending. Founder-managed definitions and policies (F37-24) are scheduled for 3.15 and full regression for 3.16.
+- 101 focused unit checks and 23 targeted integration checks passed. Coverage includes independently calculated pricing for all 60 templates, 300 template-market combinations, synthetic Free/Starter/Growth/Agency workspaces, unauthorized publication, cross-workspace access and immutable snapshots. Type checking, production build and local Supabase security advisors passed.
+- Chrome on macOS rendered all 60 previews at 320 and 1320 px with expected prices, themes and layouts, labelled controls and no horizontal scrolling. Also verified gallery filtering, appearance preview and apply, creation confirmation, price review before publication and a 320 px embed. Safari on macOS verified the gallery and interactive Growth cleaning sample. The final local Chrome run opened the sample in 162 ms after clicking Preview, with 352 ms LCP and zero layout shift in that run.
+- F38-29 and F38-37 · Founder Studio catalogue management and authoring without redeployment are scheduled for 3.15. F38-38, F38-40 and F38-42 still need supported Windows and mobile device checks, remaining browsers, WCAG 2.2 AA verification, real-user performance and timed onboarding and first publication. Full regression remains scheduled for 3.16. Commercial capability allocations remain pending.

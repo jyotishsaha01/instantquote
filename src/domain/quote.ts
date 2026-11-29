@@ -8,6 +8,7 @@ import { redenominateLibrary } from "./pricing-library.ts";
 import { activeField, activeOptions, fieldDefault, multipleChoices, sellingField, type FieldRegion, type FieldSettings } from "./field-library.ts";
 import type { CustomerExperience } from "./quote-experience.ts";
 import type { BrandTheme } from "./branding.ts";
+import type { TemplateDesign } from "./template-design.ts";
 
 export type FieldKind = "quantity" | "select" | "checkbox" | "text" | "date" | "multi" | "content";
 export type Option = { id: string; label: string; cents: number; description?: string; disabled?: boolean; image?: "cover" | "logo" };
@@ -45,6 +46,7 @@ export type Quote = {
   fieldRegion?: FieldRegion;
   experience?: CustomerExperience;
   conditions?: Conditions;
+  design?: TemplateDesign;
 };
 export type Line = { label: string; cents: number; kind?: "charge" | "discount" | "minimum" | "cap" | "tax" | "tip" };
 
