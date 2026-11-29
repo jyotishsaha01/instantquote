@@ -1254,3 +1254,142 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="fence-and-gate"] img { object-position: 52% 55%; }
 .template-photo[data-artwork="hourly-handyman"] img { object-position: 54% 53%; }
 .template-photo[data-artwork="multi-task-repairs"] img { object-position: 54% 57%; }
+
+.customer-card[data-quote-presentation="screening"] .customer-portfolio-header[data-cover="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.customer-card[data-quote-presentation="screening"] .customer-portfolio-intro { padding-block: clamp(18px, 3.4cqi, 42px); }
+.customer-card[data-quote-presentation="screening"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  aspect-ratio: 2.3;
+  height: auto;
+  min-height: 0;
+  grid-row: 1;
+}
+.customer-card[data-quote-presentation="screening"] .quote-project-section {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  border-bottom: 1px solid var(--portfolio-rule);
+}
+.customer-card[data-quote-presentation="screening"] .customer-portfolio-intro .customer-brand { margin-bottom: 5px; }
+.customer-card[data-quote-presentation="menu"] .quote-project-section {
+  border: 1px solid var(--portfolio-rule);
+  border-block-start: 3px double var(--brand-color);
+  border-radius: 0 0 8px 8px;
+}
+.customer-card[data-quote-presentation="menu"] .estimate { border-radius: 12px 12px 0 0; }
+.customer-card[data-quote-presentation="agenda"] .quote-project-section {
+  border: 0;
+  border-radius: 0;
+  border-inline-start: 2px solid var(--portfolio-rule);
+  padding-block: 3px 12px;
+}
+.customer-card[data-quote-presentation="agenda"] .quote-project-section > header h2 {
+  line-height: 1.24;
+}
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="screening"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+    aspect-ratio: 3.05;
+    max-height: 330px;
+  }
+  .customer-card[data-quote-presentation="screening"] .customer-portfolio-intro {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr);
+    align-items: end;
+    column-gap: 22px;
+  }
+  .customer-card[data-quote-presentation="screening"] .customer-portfolio-intro :is(.customer-brand, .sample-stamp, h1, h2) {
+    grid-column: 1;
+  }
+  .customer-card[data-quote-presentation="screening"] .customer-description { grid-column: 1; }
+  .customer-card[data-quote-presentation="screening"] .quote-journey-action { grid-column: 2; grid-row: 3 / span 2; justify-self: end; }
+  .customer-card[data-quote-presentation="menu"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  }
+  .customer-card[data-quote-presentation="menu"] .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro {
+    grid-row: 1; grid-column: 2;
+  }
+  .customer-card[data-quote-presentation="menu"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+    grid-row: 1; grid-column: 1;
+  }
+  .customer-card[data-quote-presentation="agenda"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  }
+}
+@container quote-portfolio (min-width: 1010px) {
+  .customer-card[data-quote-presentation="agenda"] .quote-project-section {
+    grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+    gap: 18px;
+  }
+  .customer-card[data-quote-presentation="agenda"] .quote-project-section .quote-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.customer-card[data-quote-presentation][data-template-artwork="event-film-crew"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #3c2b3f;
+  --portfolio-surface: #36283d;
+  --portfolio-hero-ink: #fbeee5;
+  --portfolio-card: #fcf8fb;
+  --portfolio-rule: #e0d1da;
+  --portfolio-estimate-surface: #efe5ec;
+  --portfolio-action-background: #efc4b3;
+  --portfolio-action-ink: #3b293b;
+}
+.customer-card[data-quote-presentation][data-template-artwork="commercial-film-set"][data-branded="false"] {
+  --portfolio-heading-weight: 770;
+  --portfolio-text: #222b41;
+  --portfolio-surface: #19253c;
+  --portfolio-hero-ink: #f3f5ff;
+  --portfolio-card: #f8faff;
+  --portfolio-rule: #ccd5e8;
+  --portfolio-estimate-surface: #e3ebfd;
+  --portfolio-action-background: #c5d6ff;
+  --portfolio-action-ink: #1c2f53;
+}
+.customer-card[data-quote-presentation][data-template-artwork="per-guest-catering"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #4d332b;
+  --portfolio-surface: #f4e4d5;
+  --portfolio-card: #fffaf4;
+  --portfolio-rule: #e4d1c2;
+  --portfolio-estimate-surface: #f4e7d9;
+}
+.customer-card[data-quote-presentation][data-template-artwork="wedding-reception-catering"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #4a2a34;
+  --portfolio-surface: #592f3c;
+  --portfolio-hero-ink: #fff1e4;
+  --portfolio-card: #fdf9f5;
+  --portfolio-rule: #e2cece;
+  --portfolio-estimate-surface: #f4e3de;
+  --portfolio-action-background: #f8ddc4;
+  --portfolio-action-ink: #4e2938;
+}
+.customer-card[data-quote-presentation][data-template-artwork="event-day-coordination"][data-branded="false"] {
+  --portfolio-text: #373e31;
+  --portfolio-surface: #eaece0;
+  --portfolio-card: #fdfcf9;
+  --portfolio-rule: #d1d6c8;
+  --portfolio-estimate-surface: #eae6ef;
+}
+.customer-card[data-quote-presentation][data-template-artwork="full-event-staging"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #46343f;
+  --portfolio-surface: #382b3a;
+  --portfolio-hero-ink: #faeee0;
+  --portfolio-card: #fdf9f6;
+  --portfolio-rule: #dfd1d5;
+  --portfolio-estimate-surface: #f2e5db;
+  --portfolio-action-background: #ead7c0;
+  --portfolio-action-ink: #382937;
+}
+.template-photo[data-artwork="event-film-crew"] img { object-position: 53% 50%; }
+.template-photo[data-artwork="commercial-film-set"] img { object-position: 53% 55%; }
+.template-photo[data-artwork="per-guest-catering"] img { object-position: 53% 59%; }
+.template-photo[data-artwork="wedding-reception-catering"] img { object-position: 51% 58%; }
+.template-photo[data-artwork="event-day-coordination"] img { object-position: 53% 53%; }
+.template-photo[data-artwork="full-event-staging"] img { object-position: 52% 46%; }

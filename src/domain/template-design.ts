@@ -7,6 +7,7 @@ const templatePhotos = [
   "mobile-car-wash", "fleet-depot-wash", "ceramic-coating-studio", "multi-stage-coating", "garden-maintenance", "landscape-project",
   "lawn-mowing", "seasonal-lawn-care", "pest-inspection", "recurring-pest-treatment", "room-painting", "whole-home-painting",
   "oak-floor-surfaces", "subfloor-to-finish", "cedar-fence-install", "fence-and-gate", "hourly-handyman", "multi-task-repairs",
+  "event-film-crew", "commercial-film-set", "per-guest-catering", "wedding-reception-catering", "event-day-coordination", "full-event-staging",
 ] as const;
 export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", ...templatePhotos] as const;
 
