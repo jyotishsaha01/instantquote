@@ -56,3 +56,9 @@ Original fictional exterior-washing scene generated for InstantQuote with OpenAI
 
 Batch 1 cleaning and detailing covers (standard-home, deep-home, standard-detail and premium-detail WebP files)
 Original fictional scenes generated for InstantQuote with OpenAI image generation.
+
+Batch 2 covers (driveway-wash, portrait-studio, office-cleaning, contract-cleaning,
+website-studio and commerce-studio WebP files)
+Original fictional scenes generated for InstantQuote with OpenAI image generation:
+a sunlit driveway wash, a portrait session, a daylight office clean, a commercial
+lobby clean, a website designer's workspace and a ceramics storefront presentation.

@@ -1,6 +1,9 @@
 import { quoteLayouts } from "./quote-experience.ts";
 
-const templatePhotos = ["wedding-colonnade", "clearstone-patio", "standard-home", "deep-home", "standard-detail", "premium-detail"] as const;
+const templatePhotos = [
+  "wedding-colonnade", "clearstone-patio", "standard-home", "deep-home", "standard-detail", "premium-detail",
+  "driveway-wash", "portrait-studio", "office-cleaning", "contract-cleaning", "website-studio", "commerce-studio",
+] as const;
 export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", ...templatePhotos] as const;
 
 export function isTemplatePhoto(artwork: TemplateDesign["artwork"]): artwork is typeof templatePhotos[number] {

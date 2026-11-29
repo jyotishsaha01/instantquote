@@ -801,3 +801,65 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="deep-home"] img { object-position: 64% 50%; }
 .template-photo[data-artwork="standard-detail"] img { object-position: 59% 62%; }
 .template-photo[data-artwork="premium-detail"] img { object-position: 57% 55%; }
+
+.customer-card[data-template-frame="portfolio"][data-template-artwork="driveway-wash"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 730;
+  --portfolio-text: #133e50;
+  --portfolio-surface: #e3f2fa;
+  --portfolio-card: #f9fcff;
+  --portfolio-rule: #c2dae7;
+  --portfolio-estimate-surface: #dfeff7;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="portrait-studio"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-text: #462e25;
+  --portfolio-surface: #efdfc7;
+  --portfolio-card: #fffcf7;
+  --portfolio-rule: #e0c9aa;
+  --portfolio-estimate-surface: #f2e7d7;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="office-cleaning"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 660;
+  --portfolio-text: #203c36;
+  --portfolio-surface: #e4efe6;
+  --portfolio-card: #f9fcfa;
+  --portfolio-rule: #cbded2;
+  --portfolio-estimate-surface: #e1eee5;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="contract-cleaning"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 700;
+  --portfolio-text: #1a3532;
+  --portfolio-surface: #12302f;
+  --portfolio-card: #f9fcfa;
+  --portfolio-rule: #ceddd8;
+  --portfolio-hero-ink: #f8f8f1;
+  --portfolio-estimate-surface: #f0e5d3;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="website-studio"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 720;
+  --portfolio-text: #203659;
+  --portfolio-surface: #e1eafa;
+  --portfolio-card: #fbfcff;
+  --portfolio-rule: #ced9ee;
+  --portfolio-estimate-surface: #f6e7d5;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="commerce-studio"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 700;
+  --portfolio-text: #392950;
+  --portfolio-surface: #302242;
+  --portfolio-card: #fcf9fe;
+  --portfolio-rule: #e0d1e7;
+  --portfolio-hero-ink: #fff2f6;
+  --portfolio-estimate-surface: #f0e4f3;
+}
+.template-photo[data-artwork="driveway-wash"] img { object-position: 61% 56%; }
+.template-photo[data-artwork="portrait-studio"] img { object-position: 61% 48%; }
+.template-photo[data-artwork="office-cleaning"] img { object-position: 61% 53%; }
+.template-photo[data-artwork="contract-cleaning"] img { object-position: 66% 53%; }
+.template-photo[data-artwork="website-studio"] img { object-position: 61% 49%; }
+.template-photo[data-artwork="commerce-studio"] img { object-position: 60% 52%; }

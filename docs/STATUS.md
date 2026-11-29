@@ -40,9 +40,9 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Visual review open · 3.8 Industry Template Configuration.** Batch 1 of 10 is implemented and verified locally. Wedding Photography is the approved visual reference. The other five designs in Batch 1 await founder review. The remaining 54 templates have working configurations and are pending visual redesign.
+**Current · Phase 3.8 Batch 2 of 10.** Implementation complete for founder visual review. 12 templates completed across Batches 1–2. 48 templates remain for visual redesign. Wedding Photography remains the approved reference.
 
-**Next · Phase 3.8 Batch 2.** Await founder review of Batch 1. Phase 3.9 Private Reusable Templates remains queued.
+**Queued · Phase 3.9 Private Reusable Templates.**
 
 ## Stage 3.8 progress
 
@@ -50,8 +50,10 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 - F38-05–08, F38-15–18, F38-30–31, F38-35, F38-38–39 · Batch 1 includes Standard Home Cleaning, Deep and Recurring Cleaning, Car Detailing Estimate, Premium Interior and Exterior Detailing, Exterior and Patio Washing Bundle, and Wedding Photography. Each opens from an ordinary gallery card into an interactive sample with original AI artwork, an estimate that updates, and a workspace setup link. The gallery displays six cards at a time. Artwork provenance and third-party icon notices are centralized in `public/template-artwork-license.txt`.
 - F38-22–28, F38-34, F38-41, F38-43 · Appearance changes preserve pricing, saved overrides and historical snapshots. The server still validates publishing entitlements and prices. The [wedding checkpoint at `586fe69`](https://github.com/jyotishsaha01/instantquote/blob/586fe69995cddfbc5fde430912ed3ea2cc35fa43/docs/STATUS.md) and [Clearstone checkpoint at `daa0550`](https://github.com/jyotishsaha01/instantquote/blob/daa0550846e95791b97801a707cd3ce53e4eabe9/docs/STATUS.md) retain earlier evidence.
 
+- Batch 2 completed templates · Driveway Washing Estimate, Photography Package Estimate, Office Cleaning Estimate, Commercial Cleaning Contract, Small Website Estimate, E-commerce Website Estimate.
+
 ## Latest checks and blockers
 
 - 104 focused unit checks and 15 targeted integration checks passed, including catalogue order, workspace preview navigation, publication and pricing authorization, and snapshot preservation. Type checking and the production build passed.
 - All six batch previews loaded their original covers and repriced correctly at 320 and 1320 px with no horizontal overflow. Verified ordinary gallery cards, workspace return and setup links, and removal of the customer-facing credits link. The centralized notices remain available.
-- The remaining 54 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
+- The remaining 48 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
