@@ -1,5 +1,5 @@
 import { groupPrefix, groupSummary } from "./pricing-library.ts";
-import { tipAnswer, type EstimateDetails } from "./pricing-model.ts";
+import { activeTip, tipAnswer, type EstimateDetails } from "./pricing-model.ts";
 import { validateFieldAnswer } from "./field-library.ts";
 import { resolveQuoteConditions, type ConditionResolution } from "./quote-conditions.ts";
 import { priceEstimate } from "./quote.ts";
@@ -43,7 +43,7 @@ export function enquiryText(value: unknown, length: number): value is string {
 export function enquiryEstimate(quote: Quote, answers: Answers, onInvalid?: (fieldId: string, message: string) => void, resolved?: ConditionResolution) {
   const fields = new Map(quote.fields.map((field) => [field.id, field]));
   const groups = quote.pricingModel?.library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
-  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && quote.pricingModel?.tip)
+  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && activeTip(quote.pricingModel))
     && !groups.some((rule) => id === groupPrefix + rule.id))) return null;
   const resolution = resolved ?? resolveQuoteConditions(quote, answers);
   if (resolution.conflict) return null;

@@ -2,6 +2,7 @@ import { isPricingCapability, pricingCapabilities, type PricingCapabilityId } fr
 import { activeField, activeOptions, sellingField } from "./field-library.ts";
 import type { DraftConfiguration } from "./quote-draft.ts";
 import { templateFor } from "./templates.ts";
+import { activeDeposit, activePriceValue, activeQuantityTiers, activeTip } from "./pricing-model.ts";
 
 export type PricingAccess = { allowed: PricingCapabilityId[]; compositions: boolean; templates: string[]; premium: boolean; authorConditions: boolean };
 export const existingPricingAccess: PricingAccess = {
@@ -22,24 +23,25 @@ export function configuredPricingAccess(policy: unknown): PricingAccess {
 function usedPricing(configuration: DraftConfiguration) {
   const used = new Set<PricingCapabilityId>();
   const { pricing, pricingModel, fields } = configuration;
-  if (pricing.base) used.add("PC01");
-  if (pricing.minimum) used.add("PC11");
-  if (pricing.surcharge) used.add("PC08");
-  if (pricing.discount) used.add("PC10");
+  if (activePriceValue(pricing, "base")) used.add("PC01");
+  if (activePriceValue(pricing, "minimum")) used.add("PC11");
+  if (activePriceValue(pricing, "surcharge")) used.add("PC08");
+  if (activePriceValue(pricing, "discount")) used.add("PC10");
 
+  const activeLibrary = new Set(pricingModel?.library?.rules.filter(({ enabled }) => enabled).map(({ id }) => id));
   for (const field of fields) {
-    if (!activeField(field)) continue;
+    if (!activeField(field) || (field.settings?.pricingInputFor && !activeLibrary.has(field.settings.pricingInputFor))) continue;
     if (field.when) used.add("PC12");
     if (!sellingField(field)) continue;
     if ((field.kind === "select" || field.kind === "multi") && activeOptions(field).some(({ cents }) => cents > 0)) {
       used.add(field.kind === "select" ? "PC05" : "PC06");
     }
     if (field.kind === "checkbox" && field.rate) used.add("PC06");
-    if (field.kind === "quantity" && (field.rate || field.measure?.tiers?.length)) {
+    if (field.kind === "quantity" && (field.rate || activeQuantityTiers(field.measure)?.length)) {
       const unit = field.measure?.unit;
       used.add(unit === "hours" ? "PC03" : unit === "sq ft" || unit === "m²" || unit === "sq yd" ? "PC04" :
         unit === "days" || unit === "minutes" ? "PC15" : unit === "miles" || unit === "km" ? "PC16" : "PC02");
-      if (field.measure?.tiers?.length) used.add("PC13");
+      if (activeQuantityTiers(field.measure)?.length) used.add("PC13");
     }
   }
   for (const { then } of configuration.conditions?.rules ?? []) {
@@ -48,17 +50,17 @@ function usedPricing(configuration: DraftConfiguration) {
     if (then.action === "outcome" && then.outcome === "manual") used.add("PC19");
   }
   if (pricingModel) {
-    for (const rule of pricingModel.rules) {
+    for (const rule of pricingModel.rules.filter(({ enabled }) => enabled !== false)) {
       if (rule.when) used.add("PC12");
       if (rule.season) used.add("PC17");
       if (rule.direction === "discount") used.add(rule.mode === "percent" ? "PC10" : "PC09");
       else used.add(rule.mode === "percent" ? "PC08" : "PC07");
       if (rule.quantityField) used.add("PC02");
     }
-    if (pricingModel.deposit) used.add("PC18");
+    if (activeDeposit(pricingModel)) used.add("PC18");
     if (pricingModel.outcome === "range") used.add("PC14");
     if (pricingModel.outcome === "manual") used.add("PC19");
-    if (pricingModel.taxes.length || pricingModel.tip) used.add("PC20");
+    if (pricingModel.taxes.some(({ enabled }) => enabled !== false) || activeTip(pricingModel)) used.add("PC20");
     for (const rule of pricingModel.library?.rules ?? []) if (rule.enabled) used.add(rule.capability);
   }
   return used;
@@ -79,5 +81,6 @@ export function pricingRestriction(configuration: DraftConfiguration, access: Pr
   }
   const allowed = new Set(access.allowed);
   const restricted = [...usedPricing(configuration)].filter((id) => !allowed.has(id));
-  return restricted.length ? `Publishing ${restricted.join(", ")} requires an approved workspace pricing policy. Your draft is saved.` : null;
+  const labels = restricted.map((id) => pricingCapabilities.find((entry) => entry.id === id)!.label.toLowerCase());
+  return labels.length ? `Publishing ${labels.join(", ")} requires an approved workspace pricing policy. Your draft is saved.` : null;
 }

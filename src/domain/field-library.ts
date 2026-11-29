@@ -52,6 +52,8 @@ export type FieldSettings = {
   spacing?: "standard" | "compact";
   disabled?: boolean;
   informationOnly?: boolean;
+  serviceAddressFor?: string;
+  pricingInputFor?: string;
 };
 
 export const fieldLimit = 12;
@@ -112,7 +114,8 @@ export function fieldSettings(field: Field) {
   if (settings === undefined) return true;
   if (!settings || typeof settings !== "object" || Array.isArray(settings)) return false;
   const keys = ["preset", "description", "placeholder", "help", "defaultValue", "minimum", "maximum", "minimumDate", "maximumDate",
-    "textLimit", "minimumChoices", "maximumChoices", "presentation", "width", "spacing", "disabled", "informationOnly"];
+    "textLimit", "minimumChoices", "maximumChoices", "presentation", "width", "spacing", "disabled", "informationOnly",
+    "serviceAddressFor", "pricingInputFor"];
   if (Object.keys(settings).some((key) => !keys.includes(key)) || !Object.hasOwn(fieldPresets, settings.preset)
     || fieldPresets[settings.preset].kind !== field.kind) return false;
   const number = field.kind === "quantity";
@@ -123,6 +126,9 @@ export function fieldSettings(field: Field) {
     && (settings.spacing === undefined || settings.spacing === "standard" || settings.spacing === "compact")
     && (settings.disabled === undefined || typeof settings.disabled === "boolean")
     && (settings.informationOnly === undefined || typeof settings.informationOnly === "boolean")
+    && (settings.serviceAddressFor === undefined || (settings.preset === "address" && settings.informationOnly === true
+      && fieldId(settings.serviceAddressFor) && settings.pricingInputFor === undefined))
+    && (settings.pricingInputFor === undefined || (fieldId(settings.pricingInputFor) && (field.kind === "quantity" || field.kind === "select" || field.kind === "checkbox")))
     && (settings.presentation === undefined || presentations(field).includes(settings.presentation))
     && ((input && (typeof settings.defaultValue === "boolean" || optionalText(settings.defaultValue, fieldAnswerLimit, true)))
       || settings.defaultValue === undefined)

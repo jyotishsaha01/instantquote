@@ -7,6 +7,7 @@ import { activeField, activeOptions, choiceField, fieldConfigurationProblem, fie
 import { copyField, dropFieldOrSection, fieldSections } from "../domain/field-sections";
 import { conditionAccessMessage } from "../domain/condition-access";
 import { changeFieldUnit, suggestedFieldUnits } from "../domain/field-units";
+import { managedFieldDependency, pricingDependencyProblem, serviceFieldsWithout } from "../domain/pricing-lifecycle";
 import { regionalSettings, workspaceCountry } from "../domain/markets";
 import { libraryFieldIds } from "../domain/pricing-library";
 import { pricingModel, standardPricing, type PricingUnit } from "../domain/pricing-model";
@@ -122,7 +123,7 @@ function Settings({ field, quote, country, canAuthorConditions, update, report }
       <NumberSetting label="Minimum value" value={settings.minimum} minimum={preset === "number" ? -999000 : 0} maximum={999000} fraction={1000} update={(minimum) => set({ minimum })} />
       <NumberSetting label="Maximum value" value={settings.maximum} minimum={preset === "number" ? -999000 : 0} maximum={999000} fraction={1000} update={(maximum) => set({ maximum })} />
       {preset !== "number" && <label className="input-field"><span>Measurement unit</span><select value={field.measure?.unit ?? "items"} onChange={(event) => {
-        const next = changeFieldUnit(field, event.target.value as PricingUnit, quote.pricingModel);
+        const next = changeFieldUnit(field, event.target.value as PricingUnit, quote.pricingModel, quote.conditions);
         if (typeof next === "string") report(next);
         else if (!field.rate || window.confirm("Convert the selling rate and compatible bounds to the new unit? Review the customer estimate after saving.")) update(next);
       }}>{suggestedFieldUnits(country).filter((unit) => preset !== "duration" || ["minutes", "hours", "days"].includes(unit)).map((unit) => <option key={unit}>{unit}</option>)}</select></label>}
@@ -172,6 +173,8 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
   const country = workspaceCountry(quote.fieldRegion?.countryCode ?? quote.countryCode, timeZone);
 
   function apply(fields: Field[]) {
+    const dependency = pricingDependencyProblem({ ...quote, fields });
+    if (dependency) return report(dependency);
     if (quote.pricingModel && !pricingModel(quote.pricingModel, fields)) {
       return report("Resolve the linked pricing rules or visibility conditions before deleting or changing this field or option.");
     }
@@ -192,7 +195,11 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
     const references = quote.pricingModel?.library?.rules.filter((rule) => libraryFieldIds(rule).includes(field.id)).map(({ name }) => name) ?? [];
     if (references.length) return report(`Review or remove ${references.join(", ")} in Pricing before ${reset ? "resetting" : "deleting"} this field.`);
     if (reset) replace(reset);
-    else apply(quote.fields.filter((row) => row.id !== field.id));
+    else {
+      const dependency = managedFieldDependency(quote, field.id);
+      if (dependency) return report(dependency);
+      apply(serviceFieldsWithout(quote.fields, field.id));
+    }
   }
   function add(selected: FieldPreset) {
     if (selected === "repeat") {
@@ -290,7 +297,8 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
               }}>Duplicate section</button>
             </div>}
             <div className="inline-actions flex-wrap">
-              <button className="button button-outline" type="button" disabled={quote.fields.length >= fieldLimit} onClick={() => {
+              <button className="button button-outline" type="button"
+                disabled={quote.fields.length >= fieldLimit || Boolean(field.settings?.pricingInputFor || field.settings?.serviceAddressFor)} onClick={() => {
                 const copy = copyField(field, () => crypto.randomUUID(), " copy");
                 apply([...quote.fields, copy]);
                 setExpanded(copy.id);

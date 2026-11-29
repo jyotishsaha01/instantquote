@@ -81,7 +81,10 @@ function legacyVisibleFields(fields: Field[], answers: Answers, library?: Pricin
     memo.set(field.id, false);
     const condition = field.when;
     const source = condition ? byId.get(condition.field) : undefined;
-    const result = activeField(field) && (!condition || Boolean(source && visible(source) && Object.hasOwn(answers, condition.field)
+    const service = field.settings?.serviceAddressFor;
+    const parent = service ? byId.get(service) : undefined;
+    const result = activeField(field) && (!service || Boolean(parent && visible(parent) && answers[service] === true))
+      && (!condition || Boolean(source && visible(source) && Object.hasOwn(answers, condition.field)
       && answers[condition.field] === condition.equals
       && (source.kind !== "select" || activeOptions(source).some(({ id }) => id === condition.equals))));
     memo.set(field.id, result);
@@ -95,8 +98,11 @@ function legacyVisibleFields(fields: Field[], answers: Answers, library?: Pricin
 }
 
 export function resolveQuoteConditions(context: ConditionContext, answers: Answers): ConditionResolution {
+  const library = context.pricingModel?.library;
+  const activePricing = new Set(library?.rules.filter(({ enabled }) => enabled).map(({ id }) => id));
+  const fieldsWithActivePrices = context.fields.filter(({ settings }) => !settings?.pricingInputFor || activePricing.has(settings.pricingInputFor));
   if (!context.conditions) return {
-    fields: legacyVisibleFields(context.fields, answers, context.pricingModel?.library),
+    fields: legacyVisibleFields(fieldsWithActivePrices, answers, library),
     conflict: false, messages: [], allowsRule: () => true,
   };
   const timeZone = context.fieldRegion?.timeZone ?? context.timeZone ?? "UTC";
@@ -104,7 +110,7 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
   const indexed = effectsFor(context, rules);
   const template = context.conditions.template;
   const turnedOff = template && !template.followUps ? industryFollowUpFields[template.id] : undefined;
-  const byId = new Map(context.fields.map((field) => [field.id, field]));
+  const byId = new Map(fieldsWithActivePrices.map((field) => [field.id, field]));
   const bundles = bundleLinks(context);
   const memo = new Map<string, Field | null>();
   const compared = new Map<string, MatchValue>();
@@ -145,6 +151,8 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
     if (!field || !activeField(field) || id === turnedOff) return null;
     visiting.add(id);
     let result: Field | null = field;
+    const parent = field.settings?.serviceAddressFor;
+    const owner = field.settings?.pricingInputFor;
     const applicable = indexed.get(id) ?? [];
     const visibility = new Map<string, boolean>();
     for (const condition of applicable) {
@@ -163,6 +171,7 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
       return read(parent)?.value === true && Boolean(bundle && enabled(bundle.id));
     });
     if (hide || [...visibility.values()].includes(false) || hiddenByBundle ||
+      (parent && read(parent)?.value !== true) || (owner && !enabled(owner)) ||
       (field.when && read(field.when.field)?.value !== field.when.equals)) {
       result = null;
     } else if (effects.length) {
@@ -189,7 +198,7 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
 function pricingTargets(context: ConditionContext) {
   return new Map([
     ...(context.pricingModel?.rules.map((rule) => [rule.id, rule.name] as const) ?? []),
-    ...(context.pricingModel?.library?.rules.filter((rule) => rule.enabled).map((rule) => [rule.id, rule.name] as const) ?? []),
+    ...(context.pricingModel?.library?.rules.map((rule) => [rule.id, rule.name] as const) ?? []),
   ]);
 }
 
@@ -233,7 +242,10 @@ export function conditionProblem(context: ConditionContext) {
     ids.forEach((id) => set.add(id));
     dependencies.set(target, set);
   }
-  for (const field of context.fields) if (field.when) link(field.id, [field.when.field]);
+  for (const field of context.fields) {
+    if (field.when) link(field.id, [field.when.field]);
+    if (field.settings?.serviceAddressFor) link(field.id, [field.settings.serviceAddressFor]);
+  }
   const effects = effectsFor(context, rules);
   for (const [target, sources] of bundleLinks(context)) link(target, sources);
 
@@ -249,6 +261,7 @@ export function conditionProblem(context: ConditionContext) {
     }
     if (then.action === "enable" || then.action === "disable") {
       if (!priceTargets.has(then.target)) return `Choose an available pricing rule for “${rule.name}”.`;
+      for (const field of context.fields) if (field.settings?.pricingInputFor === then.target) link(field.id, ids);
       const bundle = context.pricingModel?.library?.rules.find((entry) => entry.id === then.target && entry.enabled);
       if (bundle?.capability === "PC24") for (const id of bundle.components) link(id, ids);
     } else if ("target" in then) {

@@ -1,7 +1,7 @@
 import { capabilityRevision, type LibraryCapability } from "./pricing-capabilities.ts";
 import { minorDecimal, parseDecimal } from "./currency.ts";
 import { activeOptions, sellingField } from "./field-library.ts";
-import { quantityValue, type PriceRule, type PricingModel } from "./pricing-model.ts";
+import { activePriceValue, activeQuantityTiers, quantityValue, type PriceRule, type PricingModel } from "./pricing-model.ts";
 import type { Answers, Field, Quote } from "./quote.ts";
 
 type LibraryRuleBase = { id: string; capability: LibraryCapability; revision: 1; enabled: boolean; name: string; taxable: boolean };
@@ -129,7 +129,7 @@ export function libraryProblem(library: PricingLibrary, fields: Field[], minimum
     switch (rule.capability) {
       case "PC21": {
         const measure = map.get(rule.field)?.measure;
-        if (!quantity(rule.field) || rule.bands.length < 2 || measure?.tiers
+        if (!quantity(rule.field) || rule.bands.length < 2 || activeQuantityTiers(measure)
           || rule.bands.some(({ from }) => from % (measure?.step ?? 1000)) || !use([rule.field])) {
           return `Use a quantity field and at least two ordered graduated bands for ${rule.name}.`;
         }
@@ -192,10 +192,10 @@ export function libraryProblem(library: PricingLibrary, fields: Field[], minimum
         break;
     }
   }
-  if (adjustments.some(({ quantityField }) => quantityField && used.has(quantityField))) {
+  if (adjustments.some(({ quantityField, enabled }) => enabled !== false && quantityField && used.has(quantityField))) {
     return "A field priced by the library cannot also drive a per-unit adjustment.";
   }
-  if (adjustments.some(({ when }) => when && includedExtras.has(when.field))) {
+  if (adjustments.some(({ when, enabled }) => enabled !== false && when && includedExtras.has(when.field))) {
     return "Bundle extras cannot trigger separate adjustments. Configure them as part of the bundle price.";
   }
   return null;
@@ -256,7 +256,7 @@ export function evaluateLibrary(quote: Quote, model: PricingModel, answers: Answ
   const result: LibraryPrices = { replace: new Set(), charges: [], rateDiscount: 0 };
   const library = model.library;
   if (!library) return result;
-  if (libraryProblem(library, quote.fields, quote.pricing.minimum, "read", model.rules)) return null;
+  if (libraryProblem(library, quote.fields, activePriceValue(quote.pricing, "minimum"), "read", model.rules)) return null;
   const fields = new Map(visible.map((field) => [field.id, field]));
   const amount = (id: string) => {
     const field = fields.get(id);

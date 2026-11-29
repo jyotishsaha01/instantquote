@@ -1,6 +1,6 @@
 import { enquiryEstimate } from "../../../../../src/domain/quote-enquiry";
 import { groupPrefix } from "../../../../../src/domain/pricing-library";
-import { tipAnswer } from "../../../../../src/domain/pricing-model";
+import { activeTip, tipAnswer } from "../../../../../src/domain/pricing-model";
 import { resolveQuoteConditions } from "../../../../../src/domain/quote-conditions";
 import { publishedSlug } from "../../../../../src/domain/quote-publication";
 import { enquirySubmission, submitQuoteEnquiry } from "../../../../../src/server/quote-enquiries";
@@ -24,12 +24,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       if (submission.marketingConsent && !publication.quote.experience?.marketingOptIn) return json({ error: "Marketing consent is unavailable on this form." }, 422);
       const quote = publication.quote;
       const resolved = resolveQuoteConditions(quote, submission.answers);
-      if (quote.conditions) {
+      if (quote.conditions || quote.fields.some(({ settings }) => settings?.serviceAddressFor || settings?.pricingInputFor)) {
         const available = new Set(resolved.fields.filter(({ kind }) => kind !== "content").map(({ id }) => id));
         for (const rule of quote.pricingModel?.library?.rules ?? []) {
           if (rule.enabled && rule.capability === "PC28" && resolved.allowsRule(rule.id)) available.add(groupPrefix + rule.id);
         }
-        if (quote.pricingModel?.tip && (!resolved.outcomes || resolved.outcomes.outcome === "exact")) available.add(tipAnswer);
+        if (activeTip(quote.pricingModel) && (!resolved.outcomes || resolved.outcomes.outcome === "exact")) available.add(tipAnswer);
         if (Object.keys(submission.answers).some((id) => !available.has(id))) {
           return json({ error: "Some answers are no longer applicable. Check the current form and try again." }, 422);
         }

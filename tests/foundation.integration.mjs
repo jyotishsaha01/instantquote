@@ -4127,3 +4127,142 @@ test("Phase 3.6 catalogue defaults and reset", async (t) => {
     assert.equal((await publish(free, restricted, 2)).status, 403);
   });
 });
+
+test("Phase 3.7 configurable pricing lifecycle", async (t) => {
+  const admin = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  const fixture = "lifecycle-fixture-" + nonce;
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${fixture}';`);
+    for (const id of users) assert.equal((await admin.auth.admin.deleteUser(id)).error, null);
+  });
+  async function action(tag) {
+    const email = `lifecycle-${tag}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    users.push(account.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { tab, id: account.data.user.id, email, password };
+  }
+  const owner = await action("owner");
+  const other = await action("other");
+  const workspace = randomUUID();
+  const created = await owner.tab.save("/api/workspaces", "POST", {
+    ...businessB, requestId: workspace, name: "Fictional Lifecycle Workshop", industry: "Delivery",
+    countryCode: "US", contactEmail: "",
+  });
+  assert.equal(created.status, 201);
+  workspaces.push(workspace);
+  const prefix = "/api/workspaces/" + workspace;
+  const forms = prefix + "/forms";
+  const createdForm = await owner.tab.save(forms, "POST", { action: "create", template: "blank" });
+  assert.equal(createdForm.status, 201);
+  const { id } = await createdForm.json();
+  const path = prefix + "/draft?form=" + id;
+  const { configuration } = await (await owner.tab.request(path)).json();
+  const { slug } = (await (await owner.tab.request(forms)).json()).find((form) => form.id === id);
+  const active = {
+    ...configuration, pricing: { base: 10000, minimum: 0, surcharge: 0, discount: 0 },
+    fields: [{ id: "delivery", label: "Local delivery", kind: "checkbox", required: false, rate: 2500, options: [] },
+      { id: "address", label: "Service address", kind: "text", required: true, rate: 0, options: [],
+        settings: { preset: "address", informationOnly: true, serviceAddressFor: "delivery" } }],
+    pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0,
+      rules: [{ id: "inspection", name: "Fictional inspection fee", mode: "fixed", direction: "charge", value: 1000, taxable: true }],
+      taxes: [{ id: "tax", name: "Fictional tax", mode: "exclusive", value: 500 }], tip: null, deposit: 2500,
+      library: { version: 1, rules: [{ id: "setup", capability: "PC32", revision: 1, enabled: false,
+        name: "Fictional private setup", taxable: true, field: "", price: 1200 }] },
+    },
+    automaticIssuance: { validityDays: 30, terms: "Fictional service terms", acceptanceEnabled: false, maxTotalCents: 30000 },
+  };
+  const save = (data, revision, actor = owner) => actor.tab.save(path, "PUT", { revision, configuration: data });
+  const publish = (revision, last) => owner.tab.save(forms, "POST", {
+    action: "publish", form: id, lastVersion: last, publishedVersion: last || null, revision, pricingChecked: true,
+  });
+  const submit = (version, answers) => browser().save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+    version, submissionKey: randomUUID(), name: "Fictional Customer", email: "pricing-lifecycle@example.com", consent: true, answers,
+  });
+
+  await t.test("F37-01/F37-08/F37-17/F37-21/F37-26 · scoped services persist and reject malformed links", async () => {
+    const malformed = structuredClone(active);
+    malformed.fields[1].settings.serviceAddressFor = "outside-service";
+    assert.equal((await save(malformed, 1)).status, 422);
+    assert.equal((await save(active, 1, other)).status, 404);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role) values ('${workspace}','${other.id}','member');`);
+    assert.equal((await save(active, 1, other)).status, 403);
+    assert.equal((await save(active, 1)).status, 200);
+    assert.equal((await publish(2, 0)).status, 200);
+    assert.equal((await submit(1, { delivery: true })).status, 422);
+    const page = await browser().request("/quote/" + slug);
+    assert.doesNotMatch(await page.text(), /Fictional private setup/);
+  });
+
+  const paused = structuredClone(active);
+  paused.fields[0].settings = { preset: "checkbox", disabled: true };
+  paused.pricingModel.rules[0].enabled = false;
+  paused.pricingModel.taxes[0].enabled = false;
+  paused.pricingModel.depositEnabled = false;
+  await t.test("F37-03/F37-18/F37-20–23 · pausing is persistent and leaves published and issued prices intact", async () => {
+    const customer = { delivery: true, address: "123 Fictional Road" };
+    const sent = await submit(1, customer);
+    assert.equal(sent.status, 201);
+    const original = (await sent.json()).receipt;
+    assert.equal(original.totalCents, 14175);
+    assert.equal(original.estimate.depositCents, 3544);
+    assert.ok(original.formalQuotationUrl);
+    const quotationPath = prefix + "/enquiries/" + original.reference + "/quotation";
+    const issued = (await (await owner.tab.request(quotationPath)).json()).quotation;
+    assert.equal(issued.totalCents, 14175);
+    assert.equal((await save(paused, 2)).status, 200);
+    assert.equal(location(await owner.tab.auth("login", { email: owner.email, password: owner.password })).pathname, "/app");
+    const stored = await (await owner.tab.request(path)).json();
+    assert.equal(stored.configuration.fields[0].rate, 2500);
+    assert.equal(stored.configuration.fields[0].settings.disabled, true);
+    assert.equal((await (await submit(1, customer)).json()).receipt.totalCents, 14175);
+    assert.equal((await publish(3, 1)).status, 200);
+    assert.equal((await submit(2, customer)).status, 422);
+    const current = (await (await submit(2, {})).json()).receipt;
+    assert.equal(current.totalCents, 10000);
+    assert.equal(current.estimate.depositCents, undefined);
+    const page = await (await browser().request("/quote/" + slug)).text();
+    assert.doesNotMatch(page, /Local delivery|Service address|Fictional inspection fee|Fictional tax|Fictional private setup/);
+    assert.deepEqual((await (await owner.tab.request(quotationPath)).json()).quotation, issued);
+  });
+
+  await t.test("F37-04–06/F37-14–16/F37-28 · premium changes remain preview-only and invalid resumes fail", async () => {
+    const premium = structuredClone(paused);
+    premium.pricingModel.library.rules[0].enabled = true;
+    assert.equal((await save(premium, 3)).status, 200);
+    const attempt = await publish(4, 2);
+    assert.equal(attempt.status, 403);
+    assert.match((await attempt.json()).error, /setup fee/);
+    const duplicate = structuredClone(premium);
+    duplicate.pricingModel.library.rules.push({ ...duplicate.pricingModel.library.rules[0], id: "second-setup", enabled: false });
+    assert.equal((await save(duplicate, 4)).status, 200);
+    duplicate.pricingModel.library.rules[1].enabled = true;
+    assert.equal((await save(duplicate, 5)).status, 422);
+    assert.equal((await save(active, 5)).status, 200);
+    assert.equal((await publish(6, 2)).status, 200);
+    const resumed = await submit(3, { delivery: true, address: "123 Fictional Road" });
+    assert.equal(resumed.status, 201);
+    assert.equal((await resumed.json()).receipt.totalCents, 14175);
+  });
+
+  await t.test("F37-04/F37-14/F37-28 · an approved synthetic workspace can publish the re-enabled option", async () => {
+    const allowed = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+    localSql(`insert into public.pricing_capability_policies (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${fixture}','agency',1,true,array[${allowed},'PC32'],'Synthetic lifecycle test');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${workspace}','${fixture}','agency','Synthetic lifecycle test');`);
+    const authorized = structuredClone(paused);
+    authorized.pricingModel.library.rules[0].enabled = true;
+    assert.equal((await save(authorized, 6)).status, 200);
+    assert.equal((await publish(7, 3)).status, 200);
+    const result = await submit(4, {});
+    assert.equal(result.status, 201);
+    assert.equal((await result.json()).receipt.totalCents, 11200);
+  });
+});

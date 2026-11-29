@@ -4,7 +4,8 @@ import { useState } from "react";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { sellingField } from "../domain/field-library";
 import { pricingCapabilities, type LibraryCapability } from "../domain/pricing-capabilities";
-import { libraryProblem, projectedSellingRate, type LibraryRule, type PricingLibrary } from "../domain/pricing-library";
+import { libraryFieldIds, projectedSellingRate, type LibraryRule, type PricingLibrary } from "../domain/pricing-library";
+import { copyPricingOption, pricingLibraryProblem, removePricingOption } from "../domain/pricing-lifecycle";
 import type { Field, Quote } from "../domain/quote";
 import { AmountInput } from "./pricing-amount";
 import { useWorkspaceContext } from "./workspace";
@@ -13,7 +14,7 @@ const ruleDescriptor = (id: LibraryCapability) => pricingCapabilities.find((entr
 
 export function newLibraryRule(capability: LibraryCapability, fields: Field[]): LibraryRule {
   const base = { id: crypto.randomUUID(), revision: 1 as const, enabled: true, name: ruleDescriptor(capability).label, taxable: true };
-  const eligible = fields.filter(sellingField);
+  const eligible = fields.filter((field) => sellingField(field) && !field.settings?.pricingInputFor);
   const quantity = eligible.find(({ kind }) => kind === "quantity")?.id ?? "";
   const choice = eligible.find(({ kind }) => kind === "select");
   switch (capability) {
@@ -94,7 +95,7 @@ function SellingRate({ rule, digits, change }: {
 
 function ConfiguredRule({ rule, quote, change }: { rule: LibraryRule; quote: Quote; change: (rule: LibraryRule) => void }) {
   const digits = currencyDigits[quote.currency];
-  const eligible = quote.fields.filter(sellingField);
+  const eligible = quote.fields.filter((field) => sellingField(field) && (!field.settings?.pricingInputFor || field.settings.pricingInputFor === rule.id));
   const numbers = eligible.filter(({ kind }) => kind === "quantity");
   const extras = eligible.filter(({ kind }) => kind === "checkbox");
   const choices = eligible.filter(({ kind }) => kind === "select");
@@ -214,30 +215,63 @@ function ConfiguredRule({ rule, quote, change }: { rule: LibraryRule; quote: Quo
   }
 }
 
-export function PricingLibraryEditor({ quote, library, change }: { quote: Quote; library?: PricingLibrary; change: (library: PricingLibrary) => void }) {
+export function PricingLibraryEditor({ quote, library, change }: {
+  quote: Quote; library?: PricingLibrary; change: (library: PricingLibrary, fields?: Field[]) => void;
+}) {
   const { pricingAccess } = useWorkspaceContext();
   const current = library ?? { version: 1 as const, rules: [] };
-  const problem = libraryProblem(current, quote.fields, quote.pricing.minimum, "publish", quote.pricingModel?.rules);
-  return <section className="space-y-3" aria-label="Versioned pricing rules">
-    <h3>Versioned pricing rules</h3>
+  const [feedback, setFeedback] = useState("");
+  const problem = pricingLibraryProblem(quote, current);
+  return <section className="space-y-3" aria-label="Additional pricing options">
+    <h3>Additional pricing options</h3>
     {problem && <p role="status" className="notice">{problem} You can keep working on this draft.</p>}
+    {feedback && <p role="status" className="notice">{feedback}</p>}
     {current.rules.map((rule) => {
       const descriptor = ruleDescriptor(rule.capability);
-      const update = (next: LibraryRule) => change({ ...current, rules: current.rules.map((item) => item.id === rule.id ? next : item) });
+      const update = (next: LibraryRule) => {
+        const rules = { ...current, rules: current.rules.map((item) => item.id === rule.id ? next : item) };
+        const fields = quote.fields.map((field) => {
+          if (field.settings?.pricingInputFor !== rule.id || libraryFieldIds(next).includes(field.id)) return field;
+          const { pricingInputFor: _owner, ...settings } = field.settings;
+          return { ...field, settings: { ...settings, disabled: true } };
+        });
+        if (!rule.enabled && next.enabled) {
+          const blocked = pricingLibraryProblem({ ...quote, fields }, rules);
+          if (blocked) { setFeedback(blocked); return; }
+        }
+        setFeedback("");
+        change(rules, fields);
+      };
       const eligible = pricingAccess.allowed.includes(rule.capability) && (rule.capability !== "PC28" || pricingAccess.premium);
       return <details className="panel space-y-3 p-3" key={rule.id}>
-        <summary>{rule.name} · {rule.capability} r{rule.revision} · {rule.enabled ? eligible ? "Available" : "Preview only" : "Disabled"}</summary>
+        <summary>{rule.name} · {rule.enabled ? eligible ? "Active" : "Preview only" : "Paused"}</summary>
         <p>{descriptor.help}</p>
-        <label className="check-field"><input type="checkbox" checked={rule.enabled}
-          onChange={(event) => update({ ...rule, enabled: event.target.checked })} /> Enable {descriptor.label}</label>
-        <fieldset className="space-y-3" disabled={!rule.enabled}>
+        <fieldset className="space-y-3">
           <label className="input-field"><span>Rule name</span><input value={rule.name} maxLength={70}
             onChange={(event) => { if (event.target.value.trim()) update({ ...rule,name: event.target.value }); }} /></label>
           {!(["PC22","PC23"] as LibraryCapability[]).includes(rule.capability) && <label className="check-field"><input type="checkbox" checked={rule.taxable}
             onChange={(event) => update({ ...rule,taxable: event.target.checked })} /> Include charge in taxable subtotal</label>}
           <ConfiguredRule rule={rule} quote={quote} change={update} />
         </fieldset>
-        <button type="button" className="text-link" onClick={() => change({ ...current, rules: current.rules.filter(({ id }) => id !== rule.id) })}>Remove rule</button>
+        <div className="inline-actions flex-wrap">
+          <button type="button" className="button button-outline" aria-label={(rule.enabled ? "Pause " : "Resume ") + rule.name}
+            onClick={() => update({ ...rule, enabled: !rule.enabled })}>{rule.enabled ? "Pause" : eligible ? "Resume" : "Try in preview"}</button>
+          <button type="button" className="text-link" aria-label={"Duplicate " + rule.name} disabled={current.rules.length >= 12}
+            onClick={() => {
+              const copied = copyPricingOption(quote, rule, () => crypto.randomUUID(), pricingAccess.authorConditions);
+              if (typeof copied === "string") { setFeedback(copied); return; }
+              change({ ...current, rules: [...current.rules, copied.rule] }, copied.fields);
+              setFeedback("Copy saved and paused. Review its questions and amounts before enabling it.");
+            }}>Duplicate</button>
+          <button type="button" className="text-link" aria-label={"Remove " + rule.name} onClick={() => {
+            const fields = removePricingOption(quote, rule);
+            if (typeof fields === "string") { setFeedback(fields); return; }
+            if (window.confirm(`Remove “${rule.name}” from this draft?`)) {
+              setFeedback("");
+              change({ ...current, rules: current.rules.filter(({ id }) => id !== rule.id) }, fields);
+            }
+          }}>Remove option</button>
+        </div>
       </details>;
     })}
     <details className="space-y-2"><summary>Named advanced composition · {pricingAccess.compositions ? "Available" : "Premium preview"}</summary>

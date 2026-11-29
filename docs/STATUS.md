@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.6 is the latest completed development checkpoint. Use [Section 7 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#7-stage-36--industry-specific-pricing-defaults) and Appendix A. Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.7 is the latest completed development checkpoint. Use [Section 8 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#8-stage-37--configurable-pricing-capabilities). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
 ## Current and next stage
 
@@ -36,18 +36,20 @@ Phase 3.6 is the latest completed development checkpoint. Use [Section 7 of the 
 
 **Completed · 3.5 Conditional Logic and Dependencies.** The [Phase 3.5 checkpoint at `d761d32`](https://github.com/jyotishsaha01/instantquote/blob/d761d326aac2124f27f1e9deeec4e7709fedd4ef/docs/STATUS.md) retains the browser and security evidence. Reverified from `11ff905`: 17 focused unit tests passed with `node --test tests/quote-conditions.test.ts tests/home-cleaning.test.ts tests/dynamic-builder.test.ts`, including scoped charge removal, discount and conflict fixtures. Four local checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase 3.5 conditions, plans and immutable outcomes$' tests/foundation.integration.mjs`, covering synthetic Free, Starter, Growth and Agency plans, founder MFA, tenant and role boundaries, and immutable outcomes.
 
-**Completed · 3.6 Industry-Specific Pricing Defaults.** All 30 approved segments have a functional starter configuration and anonymous sample. Home Cleaning remains at its verified configuration from [`11ff905`](https://github.com/jyotishsaha01/instantquote/commit/11ff905a2ac9839f7871cfba9b4be41b7260f245).
+**Completed · 3.6 Industry-Specific Pricing Defaults.** The [Phase 3.6 checkpoint at `9c617bb`](https://github.com/jyotishsaha01/instantquote/blob/9c617bb4a0c618600cb11612778910dc05ba127a/docs/STATUS.md) records the 30 configurations and five-market evidence. Home Cleaning remains at its verified configuration from [`11ff905`](https://github.com/jyotishsaha01/instantquote/commit/11ff905a2ac9839f7871cfba9b4be41b7260f245).
 
-**Next · 3.7 Configurable Pricing Capabilities.** Await founder approval.
+**Completed · 3.7 Configurable Pricing Capabilities.** Implemented and verified locally. Awaiting founder review.
 
-## Stage 3.6 progress
+**Next · 3.8 Industry Template Configuration.** Await founder approval.
 
-- F36-01–17, F36-22–23, F36-26, F36-28–33 · Shared defaults include editable fields, services, conditions, exact/range/manual outcomes and optional pricing recommendations. The catalogue retains all 60 planned IDs and tiers. All 30 configurations were checked across the five enabled launch markets.
-- F36-18–19, F36-24–25, F36-27, F36-34–36 · Authorized users can add independent cross-industry services and restore defaults to a draft with confirmation. Template provenance and capability policy still control publishing. Saved and published pricing stays bound to its configuration and currency.
+## Stage 3.7 progress
+
+- F37-01–12, F37-17–21, F37-27–30 · Businesses can create named fixed, optional, per-unit and package services. Pricing options can be edited, copied, paused, resumed or removed. Copies start paused with independent references. Pausing a service hides related address questions and excludes its charge. Bulk pricing can fall back to the saved single rate. Currency changes require confirmation and exact unit conversions protect linked prices.
+- F37-07, F37-13–16, F37-22–23, F37-25–26 · Recommendations are optional, premium previews remain subject to publication policy, and custom conditions require authorized Agency or founder access. Draft restores and edits preserve prior published prices and issued quotations.
 
 ## Latest checks and blockers
 
-- 61 focused unit tests passed with `node --test tests/industry-catalogue.test.ts tests/home-cleaning.test.ts tests/quote-conditions.test.ts tests/dynamic-builder.test.ts tests/universal-pricing.test.ts tests/quote-fields.test.ts`. Coverage includes 30 independent pricing fixtures, 150 market/template combinations and Wedding Signature pricing.
-- 19 integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.6 catalogue defaults and reset|Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.4 dynamic builder, sample handoff and Agency access|Phase 3.2 pricing library policies and restricted data)$' tests/foundation.integration.mjs`. Verified all four synthetic plans, founder MFA regression, hidden-answer rejection, template relabel protection, scoped reset authorization and immutable live prices.
-- Chrome at 320 px verified industry search and conditional regional prices. At 1320 px it verified workspace template selection, cross-industry services and confirmed draft reset. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
-- No local blocker in 3.5 or 3.6. Precise commercial allocations and Europe market activation remain pending. Detailed template designs, founder catalogue editing and full regression remain in 3.8, 3.15 and 3.16 respectively.
+- 61 focused unit tests passed with `node --test tests/pricing-lifecycle.test.ts tests/pricing-library.test.ts tests/industry-catalogue.test.ts tests/universal-pricing.test.ts tests/quote-conditions.test.ts`.
+- 24 targeted integration checks passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.7 configurable pricing lifecycle|Phase 3.6 catalogue defaults and reset|Phase 3.6 Home Cleaning template|Phase 3.5 conditions, plans and immutable outcomes|Phase 3.2 pricing library policies and restricted data|Phase 3.1 trusted, versioned pricing on published forms)$' tests/foundation.integration.mjs`. Coverage includes unauthorized roles and workspaces, preview and publication policy, saved pauses, valid resumes, hidden answer rejection and immutable quotations.
+- Chrome checks at 1320 px and 320 px covered service creation, dependent addresses, pause/resume, paused copies, bulk pricing and reviewed currency changes. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
+- No local blocker for Phase 3.7. Commercial entitlement allocations remain pending. Founder-managed definitions and policies (F37-24) are scheduled for 3.15 and full regression for 3.16.

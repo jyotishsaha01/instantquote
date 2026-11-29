@@ -11,7 +11,7 @@ import { activeField, activeOptions, fieldPreset } from "../domain/field-library
 import { QuoteFieldInput } from "./quote-field-input";
 import { RepeatableMeasurements } from "./repeatable-measurements";
 import { previewConditionAnswers, retainConditionAnswers } from "../domain/quote-conditions";
-import { tipAnswer } from "../domain/pricing-model";
+import { activeTip, tipAnswer } from "../domain/pricing-model";
 import { defaultAnswers, estimateLabel, money } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
@@ -76,7 +76,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       entry.enabled && entry.capability === "PC31" && resolution.allowsRule(entry.id) && (entry.length === id || entry.width === id));
     return rule?.capability === "PC31" ? rule.inputUnit : undefined;
   };
-  const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? quote.pricingModel?.tip : null;
+  const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? activeTip(quote.pricingModel) : null;
   const stepFlow = (publication || preview) && !setupTest && experience?.layout === "steps"
     && (Boolean(options) || groupRules.length > 0 || shownFields.some(({ kind }) => kind !== "content"));
   const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);

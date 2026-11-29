@@ -1,7 +1,7 @@
 import { conditionsConfiguration } from "./condition-rules.ts";
 import { experienceConfiguration } from "./quote-experience.ts";
 import { fieldLimit, fieldRegion, fieldSettings, optionConfiguration, optionLimit } from "./field-library.ts";
-import { priceCondition, pricingModel, quantityPricing } from "./pricing-model.ts";
+import { basePrices, priceCondition, pricingModel, quantityPricing } from "./pricing-model.ts";
 import { automaticQuotationSettings, type AutomaticQuotationSettings } from "./automatic-quotation.ts";
 import { brandOverrides, type BrandOverrides } from "./branding.ts";
 import { currencies } from "./business-profile.ts";
@@ -61,7 +61,10 @@ function field(value: unknown): value is Field {
 }
 
 function pricing(value: unknown): value is Pricing {
-  return objectWith(value, ["base", "minimum", "surcharge", "discount"])
+  const disabled = value && typeof value === "object" && Object.hasOwn(value, "disabled");
+  return objectWith(value, disabled ? [...basePrices, "disabled"] : [...basePrices])
+    && (!disabled || (Array.isArray(value.disabled) && new Set(value.disabled).size === value.disabled.length
+      && value.disabled.every((key) => basePrices.includes(key))))
     && integer(value.base, maxCents) && integer(value.minimum, maxCents)
     && integer(value.surcharge, 10_000) && integer(value.discount, 10_000);
 }

@@ -2,6 +2,7 @@ import { regionalSettings } from "./markets.ts";
 import { libraryFieldIds } from "./pricing-library.ts";
 import { pricingUnits, type PricingModel, type PricingUnit } from "./pricing-model.ts";
 import type { Field } from "./quote.ts";
+import { conditionPredicates, operatorNeedsValue, type Conditions } from "./condition-rules.ts";
 
 const measurement: Partial<Record<PricingUnit, [string, bigint]>> = {
   mm: ["length", 1000000n], cm: ["length", 10000000n], m: ["length", 1000000000n],
@@ -30,11 +31,14 @@ export function linkedSellingRates(id: string, model?: PricingModel) {
   ];
 }
 
-export function changeFieldUnit(field: Field, unit: PricingUnit, model?: PricingModel): Field | string {
+export function changeFieldUnit(field: Field, unit: PricingUnit, model?: PricingModel, conditions?: Conditions): Field | string {
   const current = field.measure ?? { unit: "items", step: 1000 };
   if (unit === current.unit) return field;
   const references = linkedSellingRates(field.id, model);
   if (references.length) return `Review or unlink ${references.join(", ")} in Pricing before changing this unit.`;
+  if (conditions?.rules.some(({ when }) => conditionPredicates(when).some(({ field: id, operator }) => id === field.id && operatorNeedsValue(operator)))) {
+    return `Review the conditions for ${field.label} before changing its unit.`;
+  }
   const settings = field.settings;
   const source = measurement[current.unit];
   const target = measurement[unit];

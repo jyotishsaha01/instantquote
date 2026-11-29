@@ -1,5 +1,5 @@
 import { currencyDigits, formatMoney, minorDecimal, parseDecimal, type Currency } from "./currency.ts";
-import { calculateConfiguredPrice, pricingLimit,
+import { activePriceValue, calculateConfiguredPrice, pricingLimit,
   type EvaluatedPrice, type PriceCondition, type PricingModel, type QuantityPricing } from "./pricing-model.ts";
 export type { Currency } from "./currency.ts";
 import type { Conditions } from "./condition-rules.ts";
@@ -24,7 +24,8 @@ export type Field = {
   settings?: FieldSettings;
 };
 export type Answers = Record<string, string | boolean>;
-export type Pricing = { base: number; minimum: number; surcharge: number; discount: number };
+export type BasePrice = "base" | "minimum" | "surcharge" | "discount";
+export type Pricing = Record<BasePrice, number> & { disabled?: BasePrice[] };
 export type Quote = {
   industry: string;
   title: string;
@@ -65,7 +66,7 @@ export function priceEstimate(quote: Quote, answers: Answers, resolved: Conditio
     const baseline = quote.pricingModel;
     const model = {
       ...baseline,
-      rules: baseline.rules.filter(({ id }) => resolved.allowsRule(id)),
+      rules: baseline.rules.filter(({ id, enabled }) => enabled !== false && resolved.allowsRule(id)),
       ...(baseline.library && { library: { ...baseline.library, rules: baseline.library.rules.filter(({ id }) => resolved.allowsRule(id)) } }),
       ...(override && { outcome: override.outcome, rangeAllowance: override.allowance ?? 0,
         ...(override.outcome !== "exact" && { deposit: 0, tip: null }) }),
@@ -93,7 +94,7 @@ export function legacyCurrencyPrices<T extends Pick<Quote, "fields" | "pricing" 
 }
 
 export function calculate(quote: Quote, answers: Answers) {
-  const lines: Line[] = [{ label: "Base price", cents: quote.pricing.base }];
+  const lines: Line[] = [{ label: "Base price", cents: activePriceValue(quote.pricing, "base") }];
   for (const field of quote.fields) {
     if (!sellingField(field)) continue;
     const answer = answers[field.id];
@@ -114,14 +115,15 @@ export function calculate(quote: Quote, answers: Answers) {
   const subtotal = lines.reduce((sum, line) => sum + line.cents, 0);
   // Carry the two percentage operations at full precision until the final rounding.
   const adjustmentDenominator = 100_000_000n;
-  const surcharge = BigInt(subtotal) * BigInt(10_000 + quote.pricing.surcharge);
-  const discounted = surcharge * BigInt(10_000 - quote.pricing.discount);
+  const surcharge = BigInt(subtotal) * BigInt(10_000 + activePriceValue(quote.pricing, "surcharge"));
+  const discounted = surcharge * BigInt(10_000 - activePriceValue(quote.pricing, "discount"));
   const adjusted = Number((discounted + adjustmentDenominator / 2n) / adjustmentDenominator);
   if (adjusted !== subtotal) lines.push({ label: "Pricing adjustments", cents: adjusted - subtotal });
-  if (quote.pricing.minimum > adjusted) {
-    lines.push({ label: "Minimum charge adjustment", cents: quote.pricing.minimum - adjusted });
+  const minimum = activePriceValue(quote.pricing, "minimum");
+  if (minimum > adjusted) {
+    lines.push({ label: "Minimum charge adjustment", cents: minimum - adjusted });
   }
-  return { total: Math.max(adjusted, quote.pricing.minimum), lines };
+  return { total: Math.max(adjusted, minimum), lines };
 }
 
 export function defaultAnswers(fields: Field[]): Answers {

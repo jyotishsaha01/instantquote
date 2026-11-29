@@ -1,10 +1,12 @@
 import { conditionProblem } from "./quote-conditions.ts";
 import { draftConfiguration, type DraftConfiguration } from "./quote-draft.ts";
-import { activeField, activeOptions, fieldConfigurationProblem, sellingField } from "./field-library.ts";
+import { activeField, fieldConfigurationProblem, sellingField } from "./field-library.ts";
 import { defaultAnswers, legacyCurrencyPrices, priceEstimate } from "./quote.ts";
 import { libraryProblem } from "./pricing-library.ts";
 import { currencyDigits, type Currency } from "./currency.ts";
 import type { Quote } from "./quote.ts";
+import { activePriceValue } from "./pricing-model.ts";
+import { pricingDependencyProblem } from "./pricing-lifecycle.ts";
 
 export const publishedSlug = /^q-[0-9a-f]{32}$/;
 export type QuoteFormSummary = { id: string; title: string; slug: string; lastVersion: number; publishedVersion: number | null };
@@ -24,17 +26,19 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
     return "Add the terms customers will receive with an automatically issued quotation.";
   }
   if (!configuration.title.trim()) return "Give the quote a title before publishing.";
+  const dependency = pricingDependencyProblem(configuration);
+  if (dependency) return dependency;
   const fields = new Map(configuration.fields.map((field) => [field.id, field]));
   function conditionAvailable(condition: { field: string; equals: string | boolean }) {
     const source = fields.get(condition.field);
-    return source && activeField(source) && (source.kind !== "select" || activeOptions(source).some(({ id }) => id === condition.equals));
+    return source && (source.kind !== "select" || source.options.some(({ id }) => id === condition.equals));
   }
   for (const field of configuration.fields) {
     const issue = fieldConfigurationProblem(field, configuration.fieldRegion?.timeZone ?? timeZone);
     if (issue) return issue;
     if (activeField(field) && field.when && !conditionAvailable(field.when)) return `Review the unavailable condition for ${field.label}.`;
   }
-  for (const rule of configuration.pricingModel?.rules ?? []) {
+  for (const rule of configuration.pricingModel?.rules.filter(({ enabled }) => enabled !== false) ?? []) {
     const quantity = rule.quantityField && fields.get(rule.quantityField);
     const serviceDate = rule.season && fields.get(rule.season.field);
     if ((rule.when && (!conditionAvailable(rule.when) || fields.get(rule.when.field)?.settings?.informationOnly)) || (rule.quantityField && (!quantity || !sellingField(quantity)))
@@ -44,7 +48,7 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
   if (conditionIssue) return conditionIssue;
   const library = configuration.pricingModel?.library;
   if (library) {
-    const problem = libraryProblem(library, configuration.fields, configuration.pricing.minimum, "publish", configuration.pricingModel?.rules);
+    const problem = libraryProblem(library, configuration.fields, activePriceValue(configuration.pricing, "minimum"), "publish", configuration.pricingModel?.rules);
     // Default answers may deliberately select a missing matrix cell or an empty
     // repeatable group. Compatibility is checked against the configuration itself.
     if (problem) return problem;

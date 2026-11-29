@@ -2,6 +2,7 @@ import { conditionProblem } from "../../../../../src/domain/quote-conditions";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { builderConditionPolicy } from "../../../../../src/server/pricing-entitlements";
 import { draftUpdate, quoteDraft } from "../../../../../src/domain/quote-draft";
+import { pricingDependencyProblem, reenablePricingProblem } from "../../../../../src/domain/pricing-lifecycle";
 import { fromTemplate, templateFor } from "../../../../../src/domain/templates";
 import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { readJsonObject } from "../../../../../src/server/request-json";
@@ -35,6 +36,9 @@ export async function PUT(request: Request, { params }: Context) {
     let policyToken: string | undefined;
     const before = await readQuoteDraft(access.supabase, access.row.id, form);
     const previous = before?.configuration ?? null;
+    const dependency = pricingDependencyProblem(draft.configuration)
+      ?? reenablePricingProblem(draft.configuration, previous);
+    if (dependency) return json({ error: dependency }, 422);
     const rulesChanged = addsCustomConditions(draft.configuration, previous)
       || (previous !== null && addsCustomConditions(previous, draft.configuration));
     if (rulesChanged) {

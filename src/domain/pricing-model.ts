@@ -1,7 +1,7 @@
 import { evaluateLibrary, libraryConfiguration, type PricingLibrary } from "./pricing-library.ts";
 import { activeOptions, multipleChoices, quantityBounds, sellingField } from "./field-library.ts";
 import { parseDecimal } from "./currency.ts";
-import type { Answers, Field, Line, Quote } from "./quote.ts";
+import type { Answers, BasePrice, Field, Line, Pricing, Quote } from "./quote.ts";
 
 export const pricingLimit = 100_000_000;
 export const quantityLimit = 999_000;
@@ -13,17 +13,17 @@ export const pricingUnits = ["items", "hours", "sq ft", "m²", "days", "miles", 
   "minutes", "in", "ft", "yd", "mm", "cm", "m", "sq yd", "oz", "lb", "g", "kg", "US gal", "L"] as const;
 export type PricingUnit = typeof pricingUnits[number];
 export type PriceCondition = { field: string; equals: string | boolean };
-export type QuantityPricing = { unit: PricingUnit; step: number; tiers?: { from: number; rate: number }[] };
+export type QuantityPricing = { unit: PricingUnit; step: number; tiers?: { from: number; rate: number }[]; tiersEnabled?: boolean };
 export type PriceRule = {
   id: string; name: string; direction: "charge" | "discount"; mode: "fixed" | "percent" | "units";
-  value: number; taxable?: boolean; quantityField?: string; when?: PriceCondition;
+  value: number; taxable?: boolean; quantityField?: string; when?: PriceCondition; enabled?: boolean;
   season?: { field: string; from: string; through: string };
 };
-export type PriceTax = { id: string; name: string; mode: "inclusive" | "exclusive" | "fixed"; value: number };
-export type PriceTip = { fixed: number[]; percentages: number[]; customMaximum: number };
+export type PriceTax = { id: string; name: string; mode: "inclusive" | "exclusive" | "fixed"; value: number; enabled?: boolean };
+export type PriceTip = { fixed: number[]; percentages: number[]; customMaximum: number; enabled?: boolean };
 export type PricingModel = {
   version: 2; outcome: "exact" | "range" | "manual"; rangeAllowance: number;
-  rules: PriceRule[]; taxes: PriceTax[]; deposit: number; tip: PriceTip | null; library?: PricingLibrary;
+  rules: PriceRule[]; taxes: PriceTax[]; deposit: number; depositEnabled?: boolean; tip: PriceTip | null; library?: PricingLibrary;
 };
 export type EstimateDetails = { conditionVersion?: 1; outcome: "exact" | "range" | "manual"; upperCents?: number; depositCents?: number; tipCents?: number; libraryVersion?: number };
 export type EvaluatedPrice = EstimateDetails & { total: number | null; lines: Line[] };
@@ -31,6 +31,12 @@ export type EvaluatedPrice = EstimateDetails & { total: number | null; lines: Li
 export function standardPricing(): PricingModel {
   return { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null };
 }
+
+export const basePrices = ["base", "minimum", "surcharge", "discount"] as const;
+export const activePriceValue = (pricing: Pricing, key: BasePrice) => pricing.disabled?.includes(key) ? 0 : pricing[key];
+export const activeTip = (model?: PricingModel) => model?.tip?.enabled === false ? null : model?.tip ?? null;
+export const activeDeposit = (model: PricingModel) => model.depositEnabled === false ? 0 : model.deposit;
+export const activeQuantityTiers = (measure?: QuantityPricing) => measure?.tiersEnabled === false ? undefined : measure?.tiers;
 
 const records = (value: unknown, allowed: readonly string[]): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -54,7 +60,8 @@ export function priceCondition(value: unknown): value is PriceCondition {
 }
 
 export function quantityPricing(value: unknown): value is QuantityPricing {
-  if (!records(value, ["unit", "step", "tiers"]) || !pricingUnits.some((unit) => unit === value.unit)
+  if (!records(value, ["unit", "step", "tiers", "tiersEnabled"]) || !pricingUnits.some((unit) => unit === value.unit)
+    || (value.tiersEnabled !== undefined && typeof value.tiersEnabled !== "boolean")
     || !bounded(value.step, 1000, 1) || 1000 % value.step !== 0) return false;
   if (value.tiers === undefined) return true;
   if (!Array.isArray(value.tiers) || !value.tiers.length || value.tiers.length > 8) return false;
@@ -65,8 +72,9 @@ export function quantityPricing(value: unknown): value is QuantityPricing {
 }
 
 function priceRule(value: unknown): value is PriceRule {
-  return records(value, ["id","name","direction","mode","value","taxable","quantityField","when","season"])
+  return records(value, ["id","name","direction","mode","value","taxable","quantityField","when","season","enabled"])
     && identifier(value.id) && named(value.name)
+    && (value.enabled === undefined || typeof value.enabled === "boolean")
     && (value.direction === "charge" || value.direction === "discount")
     && (value.mode === "fixed" || value.mode === "percent" || value.mode === "units")
     && bounded(value.value, value.mode === "percent" ? Number(bps) : pricingLimit)
@@ -79,27 +87,30 @@ function priceRule(value: unknown): value is PriceRule {
 }
 
 export function pricingModel(value: unknown, fields: Field[]): value is PricingModel {
-  if (!records(value, ["version","outcome","rangeAllowance","rules","taxes","deposit","tip","library"]) || value.version !== 2
+  if (!records(value, ["version","outcome","rangeAllowance","rules","taxes","deposit","depositEnabled","tip","library"]) || value.version !== 2
     || (value.outcome !== "exact" && value.outcome !== "range" && value.outcome !== "manual")
     || !bounded(value.rangeAllowance, pricingLimit, value.outcome === "range" ? 1 : 0)
-    || !bounded(value.deposit, Number(bps)) || !Array.isArray(value.rules) || value.rules.length > 16
+    || !bounded(value.deposit, Number(bps)) || (value.depositEnabled !== undefined && typeof value.depositEnabled !== "boolean")
+    || !Array.isArray(value.rules) || value.rules.length > 16
     || !value.rules.every(priceRule) || !Array.isArray(value.taxes) || value.taxes.length > 6
     || !unique(value.rules.map((rule) => rule.id))
     || (value.library !== undefined && !libraryConfiguration(value.library))) return false;
 
   const taxes = value.taxes as PriceTax[];
-  if (!taxes.every((tax) => records(tax, ["id","name","mode","value"]) && identifier(tax.id) && named(tax.name)
+  if (!taxes.every((tax) => records(tax, ["id","name","mode","value","enabled"]) && identifier(tax.id) && named(tax.name)
+    && (tax.enabled === undefined || typeof tax.enabled === "boolean")
     && (tax.mode === "fixed" || tax.mode === "inclusive" || tax.mode === "exclusive")
     && bounded(tax.value, tax.mode === "fixed" ? pricingLimit : Number(bps)))
     || !unique(taxes.map(({ id }) => id)) || !unique(taxes.map(({ name }) => name.trim().toLowerCase()))) return false;
 
-  if (value.outcome !== "exact" && (value.deposit !== 0 || value.tip !== null)) return false;
   const tip = value.tip;
-  if (tip !== null && (!records(tip, ["fixed","percentages","customMaximum"]) || !Array.isArray(tip.fixed)
+  if (tip !== null && (!records(tip, ["fixed","percentages","customMaximum","enabled"]) || !Array.isArray(tip.fixed)
+    || (tip.enabled !== undefined && typeof tip.enabled !== "boolean")
     || tip.fixed.length > 4 || !unique(tip.fixed) || !tip.fixed.every((choice) => bounded(choice, pricingLimit, 1))
     || !Array.isArray(tip.percentages) || tip.percentages.length > 4 || !unique(tip.percentages)
     || !tip.percentages.every((choice) => bounded(choice, Number(bps), 1))
     || !bounded(tip.customMaximum, pricingLimit) || !(tip.fixed.length || tip.percentages.length || tip.customMaximum))) return false;
+  if (value.outcome !== "exact" && ((value.depositEnabled !== false && value.deposit !== 0) || (tip !== null && tip.enabled !== false))) return false;
 
   const byId = new Map(fields.map((field) => [field.id, field]));
   function validCondition(condition: PriceCondition) {
@@ -118,11 +129,12 @@ export function pricingModel(value: unknown, fields: Field[]): value is PricingM
   }
   const rules: PriceRule[] = value.rules;
   return rules.every((rule, index) => {
+    if (rule.enabled === false) return true;
     if (rule.when && !validCondition(rule.when)) return false;
     if (rule.quantityField && byId.get(rule.quantityField)?.kind !== "quantity") return false;
     const season = rule.season;
-    return !season || (byId.get(season.field)?.kind === "date" && !rules.slice(0, index).some(({ season: other }) =>
-      other && other.field === season.field && other.from <= season.through && season.from <= other.through));
+    return !season || (byId.get(season.field)?.kind === "date" && !rules.slice(0, index).some(({ season: other, enabled }) =>
+      enabled !== false && other && other.field === season.field && other.from <= season.through && season.from <= other.through));
   });
 }
 
@@ -135,8 +147,8 @@ export function quantityValue(answer: string | boolean, field: Field): number | 
 }
 
 export function fallingTierTotal(measure?: QuantityPricing) {
-  return measure?.tiers?.some((tier, i, tiers) => i > 0
-    && BigInt(tiers[i - 1].rate) * BigInt(tier.from - measure.step) > BigInt(tier.rate) * BigInt(tier.from)) ?? false;
+  return activeQuantityTiers(measure)?.some((tier, i, tiers) => i > 0
+    && BigInt(tiers[i - 1].rate) * BigInt(tier.from - (measure?.step ?? 1000)) > BigInt(tier.rate) * BigInt(tier.from)) ?? false;
 }
 
 function round(numerator: bigint, denominator: bigint) {
@@ -169,7 +181,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
     if (amount) amounts.push({ label, cents: amount, kind });
   }
 
-  const base = advanced.base ?? BigInt(quote.pricing.base);
+  const base = advanced.base ?? BigInt(activePriceValue(quote.pricing, "base"));
   add("Base price", base, "charge", base);
   for (const field of visible) {
     if (!sellingField(field) || !Object.hasOwn(answers, field.id)) continue;
@@ -181,7 +193,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
       if (units === null) return null;
       const count = BigInt(units);
       quantities.set(field.id, count);
-      const rate = field.measure?.tiers?.findLast(({ from }) => units >= from)?.rate ?? field.rate;
+      const rate = activeQuantityTiers(field.measure)?.findLast(({ from }) => units >= from)?.rate ?? field.rate;
       charge = round(count * BigInt(rate), thousand);
       label += ` × ${units / 1000}${field.measure ? " " + field.measure.unit : ""}`;
     } else if (field.kind === "checkbox" && answer === true) charge = BigInt(field.rate);
@@ -199,8 +211,8 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
     if (!advanced.replace.has(field.id)) add(label, charge, "charge", field.taxable === false ? 0n : charge);
   }
 
-  const rules = model.rules.filter(({ when, season, quantityField }) =>
-    (!when || (visibleIds.has(when.field) && answers[when.field] === when.equals))
+  const rules = model.rules.filter(({ when, season, quantityField, enabled }) =>
+    enabled !== false && (!when || (visibleIds.has(when.field) && answers[when.field] === when.equals))
     && (!season || (visibleIds.has(season.field) && pricingDate(answers[season.field])
       && (answers[season.field] as string) >= season.from && (answers[season.field] as string) <= season.through))
     && (!quantityField || quantities.has(quantityField)));
@@ -212,7 +224,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   }
   for (const charge of advanced.charges) add(charge.name, charge.cents, "charge", charge.taxable ? charge.cents : 0n);
   const subtotal = gross;
-  const baseSurcharge = round(subtotal * BigInt(quote.pricing.surcharge), bps);
+  const baseSurcharge = round(subtotal * BigInt(activePriceValue(quote.pricing, "surcharge")), bps);
   add("Surcharge", baseSurcharge, "charge", baseSurcharge);
   for (const rule of rules) {
     if (rule.direction !== "charge" || rule.mode !== "percent") continue;
@@ -226,14 +238,14 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   for (const rule of rules) {
     if (rule.direction === "discount" && rule.mode === "fixed") discount(rule.name, BigInt(rule.value));
   }
-  discount("Discount", gross - round(gross * (bps - BigInt(quote.pricing.discount)), bps));
+  discount("Discount", gross - round(gross * (bps - BigInt(activePriceValue(quote.pricing, "discount"))), bps));
   for (const rule of rules) {
     if (rule.direction === "discount" && rule.mode === "percent") {
       discount(rule.name, gross - round(gross * (bps - BigInt(rule.value)), bps));
     }
   }
   if (advanced.rateDiscount > 0) discount("Frequency discount", gross - round(gross * (bps - BigInt(advanced.rateDiscount)), bps));
-  const minimum = BigInt(quote.pricing.minimum);
+  const minimum = BigInt(activePriceValue(quote.pricing, "minimum"));
   if (minimum > gross) add("Minimum charge adjustment", minimum - gross, "minimum", minimum - gross);
 
   if (advanced.cap !== undefined && gross > advanced.cap) {
@@ -242,7 +254,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   }
 
   function taxesFor(base: bigint) {
-    const inclusive = model.taxes.filter(({ mode }) => mode === "inclusive");
+    const inclusive = model.taxes.filter(({ mode, enabled }) => mode === "inclusive" && enabled !== false);
     const denominator = bps + inclusive.reduce((sum, row) => sum + BigInt(row.value), 0n);
     const net = round(base * bps, denominator);
     const included = base - net;
@@ -257,7 +269,7 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
     });
     let added = 0n;
     for (const tax of model.taxes) {
-      if (tax.mode === "inclusive") continue;
+      if (tax.mode === "inclusive" || tax.enabled === false) continue;
       const amount = tax.mode === "exclusive" ? round(net * BigInt(tax.value), bps) : base ? BigInt(tax.value) : 0n;
       added += amount;
       namedTaxes.push({ label: tax.name, amount });
@@ -275,8 +287,9 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   const net = gross - taxes.included;
   add("Separate included taxes", -taxes.included, "tax");
   for (const tax of taxes.namedTaxes) add(tax.label, tax.amount, "tax");
-  const deposit = round(gross * BigInt(model.deposit), bps);
-  const tip = tipAmount(model.tip, Object.hasOwn(answers, tipAnswer) ? answers[tipAnswer] : undefined, net);
+  const depositRate = activeDeposit(model);
+  const deposit = round(gross * BigInt(depositRate), bps);
+  const tip = tipAmount(activeTip(model), Object.hasOwn(answers, tipAnswer) ? answers[tipAnswer] : undefined, net);
   if (tip === null) return null;
   add("Voluntary tip", tip, "tip");
   const safe = BigInt(Number.MAX_SAFE_INTEGER);
@@ -284,5 +297,5 @@ export function calculateConfiguredPrice(quote: Quote, model: PricingModel, answ
   return { outcome: model.outcome, total: Number(gross), lines: amounts.map((line) => ({ ...line, cents: Number(line.cents) })),
     ...(libraryVersion && { libraryVersion }),
     ...(upper !== undefined && { upperCents: Number(upper) }),
-    ...(model.deposit > 0 && { depositCents: Number(deposit) }), ...(tip > 0n && { tipCents: Number(tip) }) };
+    ...(depositRate > 0 && { depositCents: Number(deposit) }), ...(tip > 0n && { tipCents: Number(tip) }) };
 }

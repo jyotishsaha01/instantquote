@@ -4,7 +4,7 @@ import { useState } from "react";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { defaultQuotationValidity } from "../domain/business-profile";
 import { homeCleaningTemplate } from "../domain/industry-configs/home-cleaning";
-import { fallingTierTotal, pricingModel, quantityLimit, standardPricing, type PriceCondition,
+import { activeDeposit, activeTip, fallingTierTotal, pricingModel, quantityLimit, standardPricing, type PriceCondition,
   type PriceRule, type PriceTax, type PricingModel, type PricingUnit } from "../domain/pricing-model";
 import { activeOptions, sellingField } from "../domain/field-library";
 import { industryRecommendations } from "../domain/industry-configs/catalogue";
@@ -17,6 +17,8 @@ import { useWorkspaceContext } from "./workspace";
 import { AmountInput } from "./pricing-amount";
 import { templateFor } from "../domain/templates";
 import { CatalogueServices } from "./catalogue-services";
+import { pricingLibraryProblem, pricingRuleDependency } from "../domain/pricing-lifecycle";
+import { regionalSettings } from "../domain/markets";
 
 type Capability = PricingCapabilityId | "tip" | "unit-charge";
 const capabilities: [Capability, string, string][] = [
@@ -54,8 +56,8 @@ export function ConditionPicker({ label, fields, value, change }: {
   </label>;
 }
 
-function MeasureEditor({ field, digits, country, model, change }: {
-  field: Field; digits: number; country: string; model: PricingModel; change: (field: Field) => void;
+function MeasureEditor({ field, digits, country, model, conditions, change }: {
+  field: Field; digits: number; country: string; model: PricingModel; conditions?: Quote["conditions"]; change: (field: Field) => void;
 }) {
   const [notice, setNotice] = useState("");
   const measure = field.measure ?? { unit: "items", step: 1000 };
@@ -64,7 +66,7 @@ function MeasureEditor({ field, digits, country, model, change }: {
     <div className="input-grid">
       <label className="input-field"><span>Unit</span><select value={measure.unit}
         onChange={(event) => {
-          const next = changeFieldUnit(field, event.target.value as PricingUnit, model);
+          const next = changeFieldUnit(field, event.target.value as PricingUnit, model, conditions);
           if (typeof next === "string") setNotice(next);
           else if (
             !field.rate || window.confirm("Convert the selling rate to the new unit? Review the customer estimate after saving.")
@@ -88,7 +90,14 @@ function MeasureEditor({ field, digits, country, model, change }: {
         change({ ...field, measure: { ...measure, tiers: tiers.filter((_, i) => i !== index) } })}>Remove band</button>}
     </div>)}
     {fallingTierTotal(measure) && <p className="notice" role="status">The total can decrease at a band boundary. One rate applies to the whole quantity.</p>}
-    {measure.tiers && <button type="button" className="text-link" onClick={() => change({ ...field, measure: { unit: measure.unit, step: measure.step } })}>Use a single rate</button>}
+    {measure.tiers && <div className="inline-actions flex-wrap">
+      <button type="button" className="text-link" onClick={() => change({ ...field, measure: { ...measure, tiersEnabled: measure.tiersEnabled === false } })}>
+        {measure.tiersEnabled === false ? "Resume bulk pricing" : "Pause bulk pricing"}
+      </button>
+      <button type="button" className="text-link" onClick={() => {
+        if (window.confirm("Remove the bulk price bands from this draft?")) change({ ...field, measure: { unit: measure.unit, step: measure.step } });
+      }}>Remove price bands</button>
+    </div>}
     <button type="button" className="text-link" disabled={(measure.tiers?.length ?? 0) >= 8} onClick={() => {
       const tiers = measure.tiers ?? [{ from: 0, rate: field.rate }];
       const from = (tiers.at(-1)?.from ?? 0) + measure.step;
@@ -105,6 +114,8 @@ export function PricingOptions({ quote, industry, taxName, change }: {
   const [error, setError] = useState("");
   const model = quote.pricingModel ?? standardPricing();
   const digits = currencyDigits[quote.currency];
+  const country = quote.fieldRegion?.countryCode ?? quote.countryCode ?? "";
+  const imperial = regionalSettings(country).measurement === "imperial";
   const templateKey = quote.industry === homeCleaningTemplate.id ? "cleaning" : quote.industry;
   const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[templateKey] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
   const official = templateFor(quote.industry);
@@ -120,14 +131,21 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     change({ pricingModel: next, fields });
   }
   const setOutcome = (outcome: PricingModel["outcome"]) => {
-    if (outcome !== "exact" && (model.tip || model.deposit > 0)) {
-      setError("Turn off tips and the deposit estimate before using a range or manual review.");
+    if (outcome !== "exact" && (activeTip(model) || activeDeposit(model) > 0)) {
+      setError("Pause tips and the deposit estimate before using a range or manual review.");
       return;
     }
     update({ ...model, outcome, rangeAllowance: outcome === "range" ? Math.max(1, model.rangeAllowance) : 0 });
   };
-  const saveLibrary = (library: PricingLibrary) => update({ ...model, library });
-  const setField = (field: Field) => update(model, quote.fields.map((other) => other.id === field.id ? field : other));
+  const saveLibrary = (library: PricingLibrary, fields = quote.fields) => update({ ...model, library }, fields);
+  const setField = (field: Field) => {
+    const fields = quote.fields.map((other) => other.id === field.id ? field : other);
+    if (model.library && field.measure?.tiers?.length && field.measure.tiersEnabled !== false) {
+      const problem = pricingLibraryProblem({ ...quote, fields }, model.library);
+      if (problem && problem !== pricingLibraryProblem(quote, model.library)) { setError(problem); return; }
+    }
+    update(model, fields);
+  };
 
   function addRule(capability: Capability, name: string) {
     if (model.rules.length >= 16) { setError("This form already has 16 pricing adjustments."); return; }
@@ -160,13 +178,16 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     if (isLibraryCapability(capability)) {
       const library = model.library ?? { version: 1, rules: [] };
       if (library.rules.length >= 12) { setError("This form already has twelve versioned rules."); return; }
-      saveLibrary({ ...library, rules: [...library.rules, newLibraryRule(capability, quote.fields)] });
+      const rule = newLibraryRule(capability, quote.fields);
+      const next = { ...library, rules: [...library.rules, rule] };
+      const problem = pricingLibraryProblem(quote, next);
+      saveLibrary(problem ? { ...library, rules: [...library.rules, { ...rule, enabled: false }] } : next);
       return;
     }
     if (capability === "PC14" || capability === "PC19") { setOutcome(capability === "PC14" ? "range" : "manual"); return; }
     if (capability === "PC18" || capability === "tip") {
       if (model.outcome !== "exact") { setError("Choose an exact estimate to offer a deposit or tip."); return; }
-      update({ ...model, ...(capability === "PC18" ? { deposit: 2500 } : { tip: { fixed: [], percentages: [], customMaximum: 100 * 10 ** digits } }) });
+      update({ ...model, ...(capability === "PC18" ? { deposit: 2500, depositEnabled: true } : { tip: { fixed: [], percentages: [], customMaximum: 100 * 10 ** digits } }) });
       return;
     }
     if (capability === "PC20") {
@@ -175,7 +196,16 @@ export function PricingOptions({ quote, industry, taxName, change }: {
       update({ ...model, taxes: [...model.taxes, { id, name, mode: "exclusive", value: 0 }] });
       return;
     }
-    const unit = ({ PC03: "hours", PC04: "sq ft", PC15: "days", PC16: "miles", PC13: "items" } as Partial<Record<Capability, PricingUnit>>)[capability];
+    if (capability === "PC13") {
+      const quantity = quantities.find(({ measure }) => !measure?.tiers && (measure?.step ?? 1000) <= 1000);
+      if (quantity) {
+        const measure = quantity.measure ?? { unit: "items" as const, step: 1000 };
+        setField({ ...quantity, measure: { ...measure, tiers: [{ from: 0, rate: quantity.rate }, { from: 10000, rate: quantity.rate }] } });
+        return;
+      }
+    }
+    const unit = ({ PC03: "hours", PC04: imperial ? "sq ft" : "m²", PC15: "days", PC16: imperial ? "miles" : "km",
+      PC13: "items" } as Partial<Record<Capability, PricingUnit>>)[capability];
     if (unit) {
       if (quote.fields.length >= 12) { setError("This form already has 12 fields."); return; }
       const field: Field = { id: crypto.randomUUID(), label: name, kind: "quantity", required: true, rate: 0, options: [],
@@ -188,8 +218,11 @@ export function PricingOptions({ quote, industry, taxName, change }: {
 
   function inUse(id: Capability) {
     if (isLibraryCapability(id)) return model.library?.rules.some((rule) => rule.capability === id) ?? false;
-    const unit = ({ PC03: "hours", PC04: "sq ft", PC15: "days", PC16: "miles" } as Partial<Record<Capability, PricingUnit>>)[id];
-    if (unit) return quote.fields.some((field) => field.measure?.unit === unit);
+    const capabilityUnits: Partial<Record<Capability, PricingUnit[]>> = {
+      PC03: ["hours"], PC04: ["sq ft", "sq yd", "m²"], PC15: ["days", "minutes"], PC16: ["miles", "km"],
+    };
+    const units = capabilityUnits[id];
+    if (units) return quote.fields.some((field) => field.measure && units.includes(field.measure.unit));
     if (id === "PC13") return quote.fields.some((field) => field.measure?.tiers);
     if (id === "PC14") return model.outcome === "range";
     if (id === "PC19") return model.outcome === "manual";
@@ -229,7 +262,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     {pricingAccess.allowed.includes("PC06") && <CatalogueServices quote={quote} add={(field) => change({ fields: [...quote.fields, field] })} />}
     <details className="space-y-2"><summary>Browse all pricing options</summary>
       <label className="input-field"><span>Search pricing options</span><input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id !== "PC12" || pricingAccess.authorConditions) && (id + " " + name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))
+      <ul className="space-y-2">{capabilities.filter(([id,name,help]) => (id !== "PC12" || pricingAccess.authorConditions) && (name + " " + help).toLowerCase().includes(search.trim().toLowerCase()))
         .map(([id,name,help]) => <li key={id} className="space-y-1">
           <div className="inline-actions flex-wrap"><strong>{name}</strong><small>{available(id) ? "Available" : "Preview only"}</small>
             {basics.has(id) ? <small>Use the basic field and pricing controls</small> : inUse(id)
@@ -241,7 +274,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
       <p className="muted">Preview-only options can be saved in a draft. Publishing requires an approved workspace pricing policy.</p>
     </details>
     {quantities.map((field) => <MeasureEditor key={field.id} field={field} digits={digits}
-      country={quote.fieldRegion?.countryCode ?? quote.countryCode ?? ""} model={model} change={setField} />)}
+      country={country} model={model} conditions={quote.conditions} change={setField} />)}
     {pricingAccess.authorConditions && quote.fields.some(({ kind }) => kind === "select" || kind === "checkbox") && <details className="space-y-2">
       <summary>Field applicability</summary>
       {quote.fields.map((field) => <ConditionPicker key={field.id} label={field.label + " is shown when"} fields={quote.fields.filter(({ id }) => id !== field.id)}
@@ -253,6 +286,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
     {model.rules.length > 0 && <div className="space-y-3"><h3>Adjustments and additional charges</h3>
       <p>Charges without a condition are mandatory. Add a customer checkbox to offer an optional charge.</p>
       {model.rules.map((rule) => <div key={rule.id} className="field-prices space-y-2">
+        {rule.enabled === false && <small>Paused · saved settings</small>}
         <div className="input-grid"><label className="input-field"><span>Adjustment name</span>
           <input value={rule.name} maxLength={70} onChange={(event) => ruleChange({ ...rule, name: event.target.value })} /></label>
           <AmountInput label={rule.mode === "percent" ? "Percentage" : rule.mode === "units" ? "Charge per unit" : "Amount"}
@@ -274,7 +308,24 @@ export function PricingOptions({ quote, industry, taxName, change }: {
             <span>{key === "from" ? "Season starts" : "Season ends (inclusive)"}</span><input type="date" value={rule.season?.[key]}
               onChange={(event) => ruleChange({ ...rule, season: { ...rule.season!, [key]: event.target.value } })} /></label>)}
         </div>}
-        <button type="button" className="text-link" onClick={() => update({ ...model, rules: model.rules.filter(({ id }) => id !== rule.id) })}>Remove adjustment</button>
+        <div className="inline-actions flex-wrap">
+          <button type="button" className="text-link" aria-label={(rule.enabled === false ? "Resume " : "Pause ") + rule.name}
+            onClick={() => ruleChange({ ...rule, enabled: rule.enabled === false })}>{rule.enabled === false ? "Resume" : "Pause"}</button>
+          <button type="button" className="text-link" aria-label={"Duplicate " + rule.name}
+            disabled={model.rules.length >= 16 || Boolean(rule.when && !pricingAccess.authorConditions)} onClick={() => {
+              const issue = pricingRuleDependency(quote, rule.id);
+              if (issue) { setError(issue); return; }
+              update({ ...model, rules: [...model.rules, { ...structuredClone(rule), id: crypto.randomUUID(),
+                name: rule.name.slice(0, 65) + " copy", enabled: false }] });
+            }}>Duplicate</button>
+          <button type="button" className="text-link" aria-label={"Remove " + rule.name} onClick={() => {
+            const issue = pricingRuleDependency(quote, rule.id);
+            if (issue) { setError(issue); return; }
+            if (window.confirm(`Remove “${rule.name}” from this draft?`)) {
+              update({ ...model, rules: model.rules.filter(({ id }) => id !== rule.id) });
+            }
+          }}>Remove adjustment</button>
+        </div>
       </div>)}
       <div className="inline-actions flex-wrap">{capabilities.filter(([id]) => ["PC07","PC08","PC09","PC10","PC17","unit-charge"].includes(id))
         .map(([id,name]) => <button key={id} type="button" className="text-link" onClick={() => addRule(id, name)}>Add {name.toLowerCase()}</button>)}</div>
@@ -289,7 +340,16 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         </select></label>
         <AmountInput label={tax.mode === "fixed" ? "Tax amount" : "Tax rate (%)"} value={tax.value} digits={tax.mode === "fixed" ? digits : 2}
           max={tax.mode === "fixed" ? undefined : 10000} change={(value) => taxChange({ ...tax, value })} />
-        <button className="text-link" type="button" onClick={() => update({ ...model, taxes: model.taxes.filter(({ id }) => id !== tax.id) })}>Remove tax</button>
+        <div className="inline-actions flex-wrap">
+          <button className="text-link" type="button" aria-label={(tax.enabled === false ? "Resume " : "Pause ") + tax.name}
+            onClick={() => taxChange({ ...tax, enabled: tax.enabled === false })}>{tax.enabled === false ? "Resume tax" : "Pause tax"}</button>
+          <button className="text-link" type="button" disabled={model.taxes.length >= 6}
+            onClick={() => update({ ...model, taxes: [...model.taxes, { ...tax, id: crypto.randomUUID(),
+              name: tax.name.slice(0, 59) + " copy " + (model.taxes.length + 1), enabled: false }] })}>Duplicate tax</button>
+          <button className="text-link" type="button" onClick={() => {
+            if (window.confirm(`Remove “${tax.name}” from this draft?`)) update({ ...model, taxes: model.taxes.filter(({ id }) => id !== tax.id) });
+          }}>Remove tax</button>
+        </div>
       </div>)}
       {model.taxes.length < 6 && <button className="text-link" type="button" onClick={() => activate("PC20","Named tax")}>Add another tax</button>}
       <details><summary>Tax exemptions for fields</summary>{quote.fields.filter(sellingField).map((field) =>
@@ -297,8 +357,13 @@ export function PricingOptions({ quote, industry, taxName, change }: {
           onChange={(event) => setField({ ...field, taxable: !event.target.checked })} /> Exempt {field.label}</label>)}</details>
     </div>}
     <PricingLibraryEditor quote={quote} library={model.library} change={saveLibrary} />
-    {model.deposit > 0 && <AmountInput label="Indicative deposit (%)" value={model.deposit} max={10000}
-      change={(deposit) => update({ ...model, deposit })} hint="Based on the tax-inclusive total before tips. Set to zero to turn it off." />}
+    {model.deposit > 0 && <div className="space-y-2"><AmountInput label="Indicative deposit (%)" value={model.deposit} max={10000}
+      change={(deposit) => update({ ...model, deposit })} hint="Based on the tax-inclusive total before tips." />
+      <button type="button" className="text-link" disabled={model.depositEnabled === false && model.outcome !== "exact"}
+        onClick={() => update({ ...model, depositEnabled: model.depositEnabled === false })}>
+        {model.depositEnabled === false ? "Resume deposit" : "Pause deposit"}
+      </button>
+    </div>}
     {tip && <div className="space-y-2"><h3>Voluntary tips</h3><p>Starts at zero. Tips are excluded from tax and the deposit.</p>
       <div className="input-grid">
         <label className="input-field"><span>Suggested fixed tips ({quote.currency})</span>
@@ -310,7 +375,13 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         <AmountInput label="Maximum custom tip" value={tip.customMaximum} digits={digits}
           hint="Set to zero to turn off custom tips." change={(customMaximum) => update({ ...model, tip: { ...tip, customMaximum } })} />
       </div>
-      <button type="button" className="text-link" onClick={() => update({ ...model, tip: null })}>Turn off tips</button>
+      <div className="inline-actions flex-wrap">
+        <button type="button" className="text-link" disabled={tip.enabled === false && model.outcome !== "exact"}
+          onClick={() => update({ ...model, tip: { ...tip, enabled: tip.enabled === false } })}>{tip.enabled === false ? "Resume tips" : "Pause tips"}</button>
+        <button type="button" className="text-link" onClick={() => {
+          if (window.confirm("Remove the tip settings from this draft?")) update({ ...model, tip: null });
+        }}>Remove tips</button>
+      </div>
     </div>}
   </section>;
 

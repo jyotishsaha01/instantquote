@@ -148,11 +148,11 @@ test("versions, private projections and pricing policies fail closed without cha
   assert.match(pricingRestriction(draft(q),free,"cleaning") ?? "", /premium/);
   assert.equal(q.pricingModel!.library!.rules[0].enabled,true);
   delete q.pricingModel!.library!.composition;
-  assert.match(pricingRestriction(draft(q),free,"cleaning") ?? "", /PC25/);
+  assert.match(pricingRestriction(draft(q),free,"cleaning") ?? "", /cost-plus markup/);
   q.pricingModel!.library!.rules[0].enabled = false;
   assert.equal(pricingRestriction(draft(q),free,"cleaning"),null);
   q.pricingModel!.tip = { fixed: [500], percentages: [], customMaximum: 0 };
-  assert.match(pricingRestriction(draft(q),free,"cleaning") ?? "", /PC20/);
+  assert.match(pricingRestriction(draft(q),free,"cleaning") ?? "", /named tax/);
   assert.deepEqual(publicPricingLibrary(q.pricingModel!.library!),{version:1,rules:[]});
   assert.throws(() => configuredPricingAccess({premium:true,allowCompositions:true,allowed:["PC99"],templates:[]}));
   assert.equal(libraryConfiguration({version:1,rules:[{...q.pricingModel!.library!.rules[0],revision:99}]}),false);

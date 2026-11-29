@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CircleCheck, Eye, Globe, GitBranch, ListChecks, Mail, Paintbrush, Redo2, Settings2, Undo2 } from "lucide-react";
 import { currencies, currencyDigits, regionalPricing } from "../domain/currency";
 import { pricedDraft, quoteDraft, type DraftConfiguration } from "../domain/quote-draft";
-import { standardPricing } from "../domain/pricing-model";
+import { activePriceValue, basePrices, standardPricing } from "../domain/pricing-model";
 import { AmountInput } from "./pricing-amount";
 import { PricingOptions } from "./pricing-options";
 import { money, quoteCurrencyChange } from "../domain/quote";
-import { choiceField, sellingField } from "../domain/field-library";
+import { activeField, choiceField, fieldPreset } from "../domain/field-library";
+import { copyPricedField, managedFieldDependency, pricingLibraryProblem, serviceFieldsWithout } from "../domain/pricing-lifecycle";
+import { conditionProblem } from "../domain/quote-conditions";
 import { QuoteFieldsEditor } from "./quote-fields-editor";
 import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-conditions-editor";
 import { QuoteCustomerSettings } from "./quote-customer-settings";
@@ -18,7 +20,7 @@ import { saveSetupCheck } from "./guided-setup";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import { templateFor, templates } from "../domain/templates";
 import { publicationError } from "../domain/quote-publication";
-import type { Pricing, Quote } from "../domain/quote";
+import type { BasePrice, Field, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
 import type { QuoteFormSummary } from "../domain/quote-publication";
@@ -26,6 +28,7 @@ import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
 import { resolveBrandTheme } from "../domain/branding";
 import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { BrandEditor } from "./brand-editor";
+import { NamedServiceEditor } from "./named-service-editor";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
 import { QuotePublicationControls } from "./quote-publication-controls";
 
@@ -39,22 +42,36 @@ const tabs = [
 type Tab = typeof tabs[number]["id"];
 
 function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void; maximum?: number | null }) {
-  const { profile } = useWorkspaceContext();
+  const { profile, pricingAccess } = useWorkspaceContext();
   const [currencyError, setCurrencyError] = useState("");
+  const [serviceError, setServiceError] = useState("");
   const digits = currencyDigits[quote.currency];
   const region = profile ? regionalPricing[profile.countryCode] : undefined;
-  function setPricing(key: keyof Pricing, value: number) {
+  const labels: Record<BasePrice, string> = { base: "Base price", minimum: "Minimum service price", surcharge: "Surcharge", discount: "Discount" };
+  function setPricing(key: BasePrice, value: number) {
     editDraft({ pricing: { ...quote.pricing, [key]: value } });
+  }
+  function setServices(fields: Field[]) {
+    const next = { ...quote, fields };
+    const library = quote.pricingModel?.library;
+    const problem = conditionProblem(next) ?? (library && pricingLibraryProblem(next, library));
+    const existing = conditionProblem(quote) ?? (library && pricingLibraryProblem(quote, library));
+    if (problem && problem !== existing) { setServiceError(problem); return; }
+    setServiceError("");
+    editDraft({ fields });
   }
 
   return <div className="pricing-editor">
     <label className="input-field"><span>Currency</span><select value={quote.currency} onChange={(event) => {
       const currency = event.target.value as Quote["currency"];
       try {
+        if (currency === quote.currency) return;
         if (maximum !== null && maximum !== undefined && currencyDigits[currency] !== digits) {
           throw new Error("Clear the automatic issuance maximum before changing to a currency with different precision.");
         }
-        editDraft(quoteCurrencyChange(quote, currency));
+        const next = quoteCurrencyChange(quote, currency);
+        if (!window.confirm(`Change this draft to ${currency}? Review each rate and the customer estimate in the new currency before publishing.`)) return;
+        editDraft(next);
         setCurrencyError("");
       } catch (issue) { setCurrencyError((issue as Error).message); }
     }}>
@@ -62,15 +79,39 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
     </select><small>{region ? `Suggested for your business country · ${region.currency}. ` : ""}Changing currency does not apply an exchange rate.</small></label>
     {currencyError && <p role="alert" className="notice error-notice">{currencyError}</p>}
     <div className="input-grid">
-      <AmountInput label="Base price" digits={digits} value={quote.pricing.base} change={(value) => setPricing("base", value)} hint="Starting price for every estimate." />
-      <AmountInput label="Minimum charge" digits={digits} value={quote.pricing.minimum} change={(value) => setPricing("minimum", value)} hint="Applied after adjustments." />
-      <AmountInput label="Surcharge (%)" value={quote.pricing.surcharge} max={10000} change={(value) => setPricing("surcharge", value)} />
-      <AmountInput label="Discount (%)" value={quote.pricing.discount} max={10000} change={(value) => setPricing("discount", value)} />
+      {basePrices.map((key) => {
+        const percent = key === "discount" || key === "surcharge";
+        const disabled = quote.pricing.disabled ?? [];
+        const paused = disabled.includes(key);
+        return <div className="space-y-1" key={key}>
+          <AmountInput label={labels[key] + (percent ? " (%)" : "")} digits={percent ? 2 : digits}
+            value={quote.pricing[key]} max={percent ? 10000 : undefined} change={(value) => setPricing(key, value)} />
+          {quote.pricing[key] > 0 && <button className="text-link" type="button" aria-label={(paused ? "Resume " : "Pause ") + labels[key].toLowerCase()}
+            onClick={() => {
+              const next = paused ? disabled.filter((item) => item !== key) : [...disabled, key];
+              const pricing = { ...quote.pricing, disabled: next };
+              const library = quote.pricingModel?.library;
+              const problem = library && pricingLibraryProblem({ ...quote, pricing }, library);
+              if (problem && problem !== pricingLibraryProblem(quote, library!)) { setServiceError(problem); return; }
+              setServiceError("");
+              editDraft({ pricing });
+            }}>{paused ? "Resume" : "Pause"}</button>}
+        </div>;
+      })}
     </div>
+    <NamedServiceEditor quote={quote} change={editDraft} />
     <h3>Field prices</h3>
-    {quote.fields.filter(sellingField).map((field) => (
+    {serviceError && <p role="alert" className="notice error-notice">{serviceError}</p>}
+    {quote.fields.filter((field) => !field.settings?.informationOnly && !field.settings?.pricingInputFor
+      && (field.kind === "quantity" || field.kind === "checkbox" || choiceField(field.kind))).map((field) => (
       <div className="field-prices" key={field.id}>
-        <strong>{field.label}</strong>
+        <label className="input-field"><span>Service name</span><input defaultValue={field.label} maxLength={60}
+          onBlur={(event) => {
+            const label = event.currentTarget.value.trim();
+            if (!label) { event.currentTarget.value = field.label; return; }
+            if (label !== field.label) editDraft({ fields: quote.fields.map((item) => item.id === field.id ? { ...item, label } : item) });
+          }} /></label>
+        {!activeField(field) && <small>Paused</small>}
         {choiceField(field.kind)
           ? field.options.map((option) => <AmountInput key={option.id} label={option.label} digits={digits} value={option.cents}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id !== field.id ? item : {
@@ -78,9 +119,27 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
             }) })} />)
           : <AmountInput digits={digits} label={field.kind === "quantity" ? "Price per unit" : "Add-on price"} value={field.rate}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id === field.id ? { ...item, rate: value } : item) })} />}
+        <div className="inline-actions flex-wrap">
+          <button type="button" className="text-link" aria-label={(activeField(field) ? "Pause " : "Resume ") + field.label}
+            onClick={() => setServices(quote.fields.map((item) => item.id === field.id ? { ...item,
+              settings: { preset: fieldPreset(item), ...item.settings, disabled: activeField(item) },
+            } : item))}>{activeField(field) ? "Pause" : "Resume"}</button>
+          <button type="button" className="text-link" aria-label={"Duplicate " + field.label} onClick={() => {
+            const next = copyPricedField(quote, field, () => crypto.randomUUID(), pricingAccess.authorConditions);
+            if (typeof next === "string") setServiceError(next);
+            else setServices(next);
+          }}>Duplicate</button>
+          <button type="button" className="text-link" aria-label={"Remove " + field.label} onClick={() => {
+            const blocked = managedFieldDependency(quote, field.id);
+            if (blocked) { setServiceError(blocked); return; }
+            if (window.confirm(`Remove “${field.label}” and its related service questions from this draft?`)) {
+              setServices(serviceFieldsWithout(quote.fields, field.id));
+            }
+          }}>Remove</button>
+        </div>
       </div>
     ))}
-    <small className="muted">The minimum applies if the adjusted total is below {money(quote.pricing.minimum, quote.currency, quote.locale)}.</small>
+    <small className="muted">Current minimum · {money(activePriceValue(quote.pricing, "minimum"), quote.currency, quote.locale)}.</small>
     <PricingOptions quote={quote} industry={profile?.industry} taxName={region?.tax ?? "Tax"} change={editDraft} />
   </div>;
 }
