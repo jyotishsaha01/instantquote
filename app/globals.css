@@ -1544,3 +1544,127 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="retainer-studio"] img { object-position: 59% 55%; }
 .template-photo[data-artwork="consultation-desk"] img { object-position: 53% 56%; }
 .template-photo[data-artwork="advisory-workshop"] img { object-position: 53% 56%; }
+
+.customer-card[data-quote-presentation="equipment"] .customer-portfolio-header { border-bottom: 4px solid var(--brand-color); }
+.customer-card[data-quote-presentation="equipment"] .quote-project-section {
+  border-radius: 3px;
+  border-inline-start: 4px solid var(--brand-color);
+}
+.customer-card[data-quote-presentation="equipment"] .quote-option-card { border-radius: 4px; }
+.customer-card[data-quote-presentation="equipment"] .estimate { border-radius: 3px; }
+
+.customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-header {
+  padding: clamp(10px, 2.2cqi, 24px);
+  gap: clamp(10px, 1.8cqi, 24px);
+}
+.customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-intro { padding: clamp(12px, 3cqi, 43px); }
+.customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  border-radius: 28px 28px 4px 4px;
+}
+.customer-card[data-quote-presentation="furniture-hire"] .quote-project-section {
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding-inline: 0;
+}
+.customer-card[data-quote-presentation="furniture-hire"] .quote-option-card { padding-block: 16px; }
+.customer-card[data-quote-presentation="furniture-hire"] .estimate { border-radius: 20px 20px 4px 4px; }
+
+.customer-card[data-quote-presentation="moving-plan"] .quote-project-section {
+  background: color-mix(in srgb, var(--portfolio-card) 76%, var(--portfolio-estimate-surface, var(--portfolio-surface)));
+  border-radius: 14px;
+  border-inline-start: 4px solid var(--brand-color);
+}
+.customer-card[data-quote-presentation="moving-plan"] .quote-project-section > header { border-block-end: 1px solid var(--portfolio-rule); padding-block-end: 12px; }
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="equipment"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+  }
+  .customer-card[data-quote-presentation="equipment"] .customer-form {
+    grid-template-columns: minmax(178px, .82fr) minmax(0, 2fr);
+  }
+  .customer-card[data-quote-presentation="equipment"] .customer-form > :not(.estimate) { grid-column: 2; }
+  .customer-card[data-quote-presentation="equipment"] .customer-form > .estimate { grid-column: 1; }
+  .customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
+  }
+  .customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro {
+    grid-column: 2; grid-row: 1;
+  }
+  .customer-card[data-quote-presentation="furniture-hire"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+    grid-column: 1; grid-row: 1;
+  }
+  .customer-card[data-quote-presentation="moving-plan"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.21fr) minmax(0, .79fr);
+  }
+  .customer-card[data-quote-presentation="moving-plan"][data-template-artwork="room-by-room-moving"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .customer-card[data-quote-presentation="moving-plan"][data-template-artwork="room-by-room-moving"]
+    .customer-portfolio-header :is(.template-artwork, .brand-cover) { aspect-ratio: 3.75; height: auto; min-height: 0; }
+  .customer-card[data-quote-presentation="moving-plan"][data-template-artwork="room-by-room-moving"] .customer-portfolio-intro {
+    padding-block: clamp(20px, 3.2cqi, 36px);
+  }
+}
+
+.customer-card[data-quote-presentation][data-template-artwork="equipment-hire-yard"][data-branded="false"] {
+  --portfolio-heading-weight: 770;
+  --portfolio-text: #383122;
+  --portfolio-surface: #eee5d1;
+  --portfolio-card: #fdfbf6;
+  --portfolio-rule: #d8cbb1;
+  --portfolio-estimate-surface: #f2e5c7;
+}
+.customer-card[data-quote-presentation][data-template-artwork="equipment-hire-fleet"][data-branded="false"] {
+  --portfolio-heading-weight: 750;
+  --portfolio-text: #263a43;
+  --portfolio-surface: #26343e;
+  --portfolio-hero-ink: #f0f3ed;
+  --portfolio-card: #f7fafb;
+  --portfolio-rule: #c6d5db;
+  --portfolio-estimate-surface: #dee9ed;
+  --portfolio-action-background: #f1ca87;
+  --portfolio-action-ink: #333625;
+}
+.customer-card[data-quote-presentation][data-template-artwork="furniture-hire-showroom"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #4e372e;
+  --portfolio-surface: #f2e2d5;
+  --portfolio-card: #fffaf5;
+  --portfolio-rule: #ddcbbe;
+  --portfolio-estimate-surface: #eee0cf;
+}
+.customer-card[data-quote-presentation][data-template-artwork="event-hire-installation"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #48323a;
+  --portfolio-surface: #f0dedc;
+  --portfolio-card: #fcf8f4;
+  --portfolio-rule: #d7c6c9;
+  --portfolio-estimate-surface: #ebdee1;
+}
+.customer-card[data-quote-presentation][data-template-artwork="local-moving-crew"][data-branded="false"] {
+  --portfolio-heading-weight: 720;
+  --portfolio-text: #253d55;
+  --portfolio-surface: #e1edf5;
+  --portfolio-card: #f9fcff;
+  --portfolio-rule: #c3d6e3;
+  --portfolio-estimate-surface: #deeef7;
+}
+.customer-card[data-quote-presentation][data-template-artwork="room-by-room-moving"][data-branded="false"] {
+  --portfolio-heading-weight: 730;
+  --portfolio-text: #38334c;
+  --portfolio-surface: #343047;
+  --portfolio-hero-ink: #fbebd5;
+  --portfolio-card: #fbf9f6;
+  --portfolio-rule: #d8cfe2;
+  --portfolio-estimate-surface: #eee8f4;
+  --portfolio-action-background: #edd4b6;
+  --portfolio-action-ink: #3c3448;
+}
+.template-photo[data-artwork="equipment-hire-yard"] img { object-position: 55% 58%; }
+.template-photo[data-artwork="equipment-hire-fleet"] img { object-position: 54% 58%; }
+.template-photo[data-artwork="furniture-hire-showroom"] img { object-position: 52% 52%; }
+.template-photo[data-artwork="event-hire-installation"] img { object-position: 54% 55%; }
+.template-photo[data-artwork="local-moving-crew"] img { object-position: 54% 53%; }
+.template-photo[data-artwork="room-by-room-moving"] img { object-position: 52% 53%; }

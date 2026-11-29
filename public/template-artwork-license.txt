@@ -96,3 +96,9 @@ Batch 8 completion covers (retainer-studio, consultation-desk and
 advisory-workshop WebP files, including their -small variants)
 Original fictional marketing and consulting scenes generated for InstantQuote
 with OpenAI image generation.
+
+Batch 9 covers (equipment-hire-yard, equipment-hire-fleet,
+furniture-hire-showroom, event-hire-installation, local-moving-crew and
+room-by-room-moving WebP files, including their -small variants)
+Original fictional rental and moving scenes generated for InstantQuote with
+OpenAI image generation.

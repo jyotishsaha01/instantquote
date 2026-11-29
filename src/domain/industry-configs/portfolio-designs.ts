@@ -33,6 +33,7 @@ export const templateDesignBatches: readonly (readonly string[])[] = [
   ["TPL-FLOOR-001", "TPL-FLOOR-002", "TPL-FENCE-001", "TPL-FENCE-002", "TPL-HAND-001", "TPL-HAND-002"],
   ["TPL-VID-001", "TPL-VID-002", "TPL-CAT-001", "TPL-CAT-002", "TPL-EVENT-001", "TPL-EVENT-002"],
   ["TPL-GRAPH-001", "TPL-GRAPH-002", "TPL-MKT-001", "TPL-MKT-002", "TPL-CONS-001", "TPL-CONS-002"],
+  ["TPL-EQ-001", "TPL-EQ-002", "TPL-FURN-001", "TPL-FURN-002", "TPL-MOVE-001", "TPL-MOVE-002"],
 ];
 
 export const portfolioDesigns: Partial<Record<string, PortfolioDesign>> = {

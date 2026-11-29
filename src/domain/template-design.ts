@@ -10,6 +10,7 @@ const templatePhotos = [
   "event-film-crew", "commercial-film-set", "per-guest-catering", "wedding-reception-catering", "event-day-coordination", "full-event-staging",
   "logo-design-worktable", "brand-identity-system", "campaign-operations",
   "retainer-studio", "consultation-desk", "advisory-workshop",
+  "equipment-hire-yard", "equipment-hire-fleet", "furniture-hire-showroom", "event-hire-installation", "local-moving-crew", "room-by-room-moving",
 ] as const;
 export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", ...templatePhotos] as const;
 
