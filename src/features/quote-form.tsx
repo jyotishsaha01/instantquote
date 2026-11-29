@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
@@ -47,6 +47,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const [marketing, setMarketing] = useState(false);
   const [contactStep, setContactStep] = useState(false);
   const contactHeading = useRef<HTMLHeadingElement>(null);
+  const estimateId = useId();
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
   const experience = quote.experience;
@@ -93,6 +94,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const previewPrice = verified ? {
     total: verified.totalCents, lines: verified.lineItems, outcome: "exact" as const, ...verified.estimate,
   } : null;
+  const estimateValue = previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale)
+    : unavailableMatrixChoice(library, visibleAnswers) ? "This combination is unavailable" : "Complete the required details";
   const label = (cents: number) => money(cents, quote.currency, quote.locale);
   const set = (id: string, value: string | boolean) => {
     setChanged((current) => retainConditionAnswers(quote, defaults, { ...current, [id]: value }));
@@ -100,7 +103,19 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   };
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
-  const Title = onEnquiry || publication ? "h1" : "h2";
+  const portfolio = quote.design?.frame === "portfolio";
+  const Title = onEnquiry || publication || (portfolio && sample) ? "h1" : "h2";
+  const cover = experience?.showCover !== false && (quote.cover
+    ? <img className="brand-cover" src={quote.cover} alt="" />
+    : quote.design && <TemplateArtwork design={quote.design} />);
+  const brand = <div className="customer-brand">{experience?.showLogo !== false
+    && <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />}
+    <strong>{quote.business.trim() || "Your business"}</strong></div>;
+  const introduction = <>
+    {sample && <p className="sample-stamp">Sample quotation</p>}
+    <Title>{quote.title.trim() || "Your service estimate"}</Title>
+    <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
+  </>;
 
   async function sendEnquiry(submission: QuoteEnquirySubmission) {
     if (!publication || inFlight.current) return;
@@ -185,9 +200,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
     data-template-frame={quote.design?.frame} style={brandPresentation(theme) as CSSProperties}>
-    {quote.cover && experience?.showCover !== false && <img className="brand-cover" src={quote.cover} alt="" />}
-    {!quote.cover && quote.design && experience?.showCover !== false && <TemplateArtwork design={quote.design} />}
-    <div className="customer-brand">{experience?.showLogo !== false && <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />}<strong>{quote.business.trim() || "Your business"}</strong></div>
+    {portfolio ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
+      <div className="customer-portfolio-intro">{brand}{!receipt && !sampleSaved && introduction}</div>
+      {cover}
+    </header> : <>{cover}{brand}</>}
     {receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
       {receipt.formalQuotationUrl ? <>
@@ -203,10 +219,11 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         setSampleSaved(false); setChanged({}); setName(""); setEmail("");
       }}>Start another quote</button>
     </div> : <>
-      {sample && <p className="sample-stamp">Sample quotation</p>}
-      <Title>{quote.title.trim() || "Your service estimate"}</Title>
-      <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
+      {!portfolio && introduction}
       <form onSubmit={submit} className="customer-form">
+        {portfolio && <div className="customer-portfolio-quick-estimate">
+          <span>{estimateValue}</span><a href={"#" + estimateId}>Estimate details</a>
+        </div>}
         {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
         <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>
         <div className="quote-field-grid">{shownFields.map((field) => <QuoteFieldInput
@@ -232,9 +249,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         {resolution.messages.length > 0 && <div className="space-y-1" aria-live="polite">
           {resolution.messages.map((message) => <p className="customer-disclaimer" key={message}>{message}</p>)}
         </div>}
-        <div className="estimate" aria-live="polite">
+        <div id={estimateId} tabIndex={portfolio ? -1 : undefined} className="estimate" aria-live="polite">
           <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
-            <strong>{previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale) : unavailableMatrixChoice(library, visibleAnswers) ? "This combination is unavailable" : "Complete the required details"}</strong></div>
+            <strong>{estimateValue}</strong></div>
           {previewPrice && previewPrice.total !== null && <>
             {recurring && <p>Price per visit.</p>}
             {experience?.summary !== "total" && <details><summary>{previewPrice.outcome === "range" ? "View lower estimate breakdown" : "View breakdown"}</summary>

@@ -40,7 +40,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Implemented locally · 3.8 Industry Template Configuration.** Ready for founder review with the remaining verification and Founder Studio work below.
+**Visual review open · 3.8 Industry Template Configuration.** All 60 configurations function locally. Founder feedback found the initial designs too similar. The revised wedding portfolio is available for review as a visual benchmark, with the remaining catalogue's design review still open.
 
 **Next · 3.9 Private Reusable Templates.** Await founder approval.
 
@@ -49,8 +49,12 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 - F38-01–21, F38-30–33, F38-35–36, F38-44 · Released 60 working configurations across 30 industries (20 Free, 10 Starter, 30 Growth). Each uses the shared pricing and form schemas with a versioned design, configured services, fields, conditions and exact, range or manual outcomes. The searchable public gallery opens an interactive sample for each template without an account. Original CSS artwork and bundled Lucide icons have a linked asset notice.
 - F38-22–28, F38-34, F38-41, F38-43 · Preview and confirm before creating a draft from a full template. Appearance-only changes preserve prices, fields and explicit overrides. Published forms and historical quotations keep their snapshots. Server checks template tier, provenance and pricing entitlements before publishing. Hosted and embedded forms share the renderer.
 
+- F38-15–18, F38-25, F38-27, F38-33, F38-35 · Wedding photography revision 2 adds the Everlasting & Light photo-led design, original cover artwork, three priced coverage packages, and a live estimate. Earlier snapshots remain readable under their saved revision.
+
 ## Latest checks and blockers
 
 - 101 focused unit checks and 23 targeted integration checks passed. Coverage includes independently calculated pricing for all 60 templates, 300 template-market combinations, synthetic Free/Starter/Growth/Agency workspaces, unauthorized publication, cross-workspace access and immutable snapshots. Type checking, production build and local Supabase security advisors passed.
 - Chrome on macOS rendered all 60 previews at 320 and 1320 px with expected prices, themes and layouts, labelled controls and no horizontal scrolling. Also verified gallery filtering, appearance preview and apply, creation confirmation, price review before publication and a 320 px embed. Safari on macOS verified the gallery and interactive Growth cleaning sample. The final local Chrome run opened the sample in 162 ms after clicking Preview, with 352 ms LCP and zero layout shift in that run.
 - F38-29 and F38-37 · Founder Studio catalogue management and authoring without redeployment are scheduled for 3.15. F38-38, F38-40 and F38-42 still need supported Windows and mobile device checks, remaining browsers, WCAG 2.2 AA verification, real-user performance and timed onboarding and first publication. Full regression remains scheduled for 3.16. Commercial capability allocations remain pending.
+
+- Wedding revision checks: 102 focused unit checks and 13 integration checks passed. Browser checks at 320 and 1320 px confirmed the responsive layout and the Signature quote with two extra hours and an album at USD 1,999.00, with a USD 499.75 indicative deposit. Type checking and production build passed.

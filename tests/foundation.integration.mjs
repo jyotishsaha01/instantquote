@@ -4329,6 +4329,8 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     const html = await preview.text();
     assert.match(html, /Sample quotation/);
     assert.match(html, /Wedding photography/);
+    assert.match(html, /data-template-frame="portfolio"/);
+    assert.match(html, /wedding-colonnade-small.webp/);
     assert.doesNotMatch(html, /name="email"|name="website"/);
     const starterDraft = await form(free, "TPL-CER-001");
     const deniedStarter = await publish(free, starterDraft);
@@ -4357,7 +4359,7 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.equal(receipt.estimate.upperCents, 107000);
     const signature = await form(agency, "TPL-EVT-002");
     assert.equal((await publish(agency, signature)).status, 200);
-    const photographed = await send(signature, 1, { package: "wedding", "wedding-hours": "2", "wedding-album": true, "template-scope": "standard" });
+    const photographed = await send(signature, 1, { package: "wedding", "wedding-hours": "2", "wedding-album": true });
     assert.equal(photographed.status, 201);
     const prepared = (await photographed.json()).receipt;
     assert.equal(prepared.totalCents, 199900);

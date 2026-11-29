@@ -5,6 +5,7 @@ import { standardPricing, type PricingModel, type PricingUnit } from "../pricing
 import type { Field, Quote } from "../quote.ts";
 import { homeCleaning, homeCleaningTemplate } from "./home-cleaning.ts";
 import { templateVariants } from "./template-variants.ts";
+import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
 import { fieldPreset } from "../field-library.ts";
 import type { TemplateDesign } from "../template-design.ts";
 
@@ -301,15 +302,16 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
   const variant = templateVariants[stem];
   const build = (growth: boolean) => {
     const id = growth ? industry.secondaryId : industry.id;
-    const title = growth ? variant.title : industry.title;
-    const design: TemplateDesign = { templateId: id, revision: 1, artwork: artwork[industry.category],
+    const wedding = id === weddingPhotographyDesign.templateId;
+    const title = wedding ? "Wedding photography" : growth ? variant.title : industry.title;
+    const design: TemplateDesign = wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
       frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color };
-    return { ...industry, id, industryId: industry.id, title,
+    return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
-      recommendedOutcome: growth ? variant.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
-      description: growth ? variant.summary : industry.description, state: "released" as const,
+      recommendedOutcome: growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
+      description: wedding ? "Explore photography packages, extra coverage, and albums for your wedding." : growth ? variant.summary : industry.description, state: "released" as const,
       slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
-      design, artworkSource: "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
+      design, artworkSource: wedding ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };
   };
   return [build(false), build(true)];
@@ -343,6 +345,12 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
     disclaimer: "Final scope and availability are confirmed by the business.",
     formalTerms: "Review the confirmed scope, availability and quotation validity with the business before booking.", validityDays: 30 };
   if (id === entry.industryId) return { ...quote, design, experience };
+  if (id === weddingPhotographyDesign.templateId) {
+    return { ...quote, industry: id, title: entry.title, design, business: weddingPhotography.business,
+      description: weddingPhotography.description, color: design.accent, fields: structuredClone(weddingPhotography.fields),
+      pricing: { ...quote.pricing, base: 0 }, pricingModel: { ...standardPricing(), deposit: 2500 },
+      conditions: { version: 1, rules: [] }, experience: { ...experience, ...weddingPhotography.experience } };
+  }
 
   const variant = templateVariants[id.split("-")[1]];
   const [scope, standard, extended, rate] = variant.scope;

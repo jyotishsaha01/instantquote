@@ -543,3 +543,112 @@ h1, h2, h3, p { margin: 0; }
   .customer-card .template-artwork { height: 76px; }
   .customer-card[data-layout="calculator"] .estimate { position: static; }
 }
+
+/* A photo-led quotation layout with a live estimate beside the coverage choices. */
+.template-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 65% 58%; }
+.sample-shell[data-portfolio="true"] { width: min(1370px, 100%); }
+.sample-shell[data-portfolio="true"] .sample-nav { margin-bottom: clamp(14px, 3vw, 30px); }
+.sample-shell[data-portfolio="true"] .sample-nav .text-link { margin-inline-start: auto; }
+.sample-shell[data-portfolio="true"] .sample-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.sample-shell[data-portfolio="true"] .sample-controls { grid-row: 2; grid-template-columns: minmax(0, 1fr) auto; }
+.sample-shell[data-portfolio="true"] .sample-controls details { grid-area: 1 / 1; }
+.sample-shell[data-portfolio="true"] .sample-controls .text-link { grid-area: 1 / 2; }
+.sample-shell[data-portfolio="true"] .sample-controls :is(input, select) { max-width: 28rem; }
+
+.customer-card[data-template-frame="portfolio"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-text: #32281d;
+  --portfolio-surface: #faf6ef;
+  --portfolio-card: #fffdf9;
+  --portfolio-rule: #dfd3c4;
+  container: quote-portfolio / inline-size;
+  padding: 0;
+  color: var(--portfolio-text);
+  background: var(--portfolio-card);
+  border: 1px solid var(--portfolio-rule);
+  border-radius: 12px;
+  overflow: clip;
+}
+.customer-card[data-template-frame="portfolio"][data-branded="true"] {
+  --portfolio-heading: var(--brand-font);
+  --portfolio-text: var(--brand-text);
+  --portfolio-surface: var(--brand-background);
+  --portfolio-card: var(--brand-background);
+  --portfolio-rule: color-mix(in srgb, var(--brand-text) 22%, var(--brand-background));
+}
+.customer-portfolio-header { display: grid; background: var(--portfolio-surface); border-bottom: 1px solid var(--portfolio-rule); }
+.customer-portfolio-intro { display: grid; align-content: center; gap: 12px; padding: clamp(19px, 5cqi, 70px); }
+.customer-portfolio-intro .customer-brand { font: 400 clamp(1rem, 2cqi, 1.4rem) var(--portfolio-heading); margin: 0 0 clamp(7px, 2cqi, 26px); }
+.customer-portfolio-intro .customer-brand strong { font-weight: inherit; }
+.customer-portfolio-intro .brand-icon { border: 1px solid var(--portfolio-rule); border-radius: 50%; font-family: var(--portfolio-heading); }
+.customer-portfolio-intro .sample-stamp { background: transparent; color: var(--portfolio-text); padding: 0; letter-spacing: .14em; font-size: .66rem; }
+.customer-card[data-template-frame="portfolio"] .customer-portfolio-intro :is(h1, h2) {
+  margin: 0;
+  font: 400 clamp(2.35rem, 6.6cqi, 5.25rem)/.99 var(--portfolio-heading);
+  letter-spacing: -.055em;
+  color: var(--portfolio-text);
+  text-wrap: balance;
+}
+.customer-portfolio-intro .customer-description { margin: 5px 0 0; color: var(--portfolio-text); font-size: clamp(.92rem, 1.6cqi, 1.14rem); max-width: 28ch; }
+.customer-portfolio-header :is(.template-artwork, .brand-cover) { margin: 0; width: 100%; height: auto; min-height: 0; aspect-ratio: 2.05; border-radius: 0; }
+.customer-portfolio-header .template-photo img { position: absolute; inset: 0; }
+
+.customer-card[data-template-frame="portfolio"] .customer-form { gap: 22px; margin: 0; padding: clamp(17px, 3.6cqi, 38px); }
+.customer-card[data-template-frame="portfolio"] :is(.quote-field-grid, .quote-input-step) { gap: 18px; }
+.customer-card[data-template-frame="portfolio"] .quote-field :is(h3, legend) {
+  color: var(--portfolio-text);
+  font: 400 clamp(1.55rem, 2.8cqi, 2.2rem)/1.15 var(--portfolio-heading);
+  letter-spacing: -.025em;
+}
+.customer-card[data-template-frame="portfolio"] .quote-field h3 { padding-top: 12px; border-top: 1px solid var(--portfolio-rule); }
+.customer-card[data-template-frame="portfolio"] .quote-option-cards { grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr)); gap: 8px; }
+.customer-card[data-template-frame="portfolio"] .quote-option-card {
+  display: flex; flex-wrap: nowrap; gap: 8px; padding: 13px 11px;
+  border: 1px solid var(--portfolio-rule); background: var(--portfolio-card); cursor: pointer;
+}
+.customer-card[data-template-frame="portfolio"] .quote-option-card:has(:checked) {
+  background: color-mix(in srgb, var(--brand-color) 7%, var(--portfolio-card));
+  border-color: var(--brand-color);
+  box-shadow: inset 0 0 0 1px var(--brand-color);
+}
+.customer-card[data-template-frame="portfolio"] .quote-option-card:focus-within { outline: 2px solid var(--brand-color); outline-offset: 2px; }
+.customer-card[data-template-frame="portfolio"] .quote-option-card span { display: grid; gap: 5px; }
+.customer-card[data-template-frame="portfolio"] .quote-option-card strong { font: 400 1.18rem / 1.1 var(--portfolio-heading); }
+.customer-card[data-template-frame="portfolio"] .quote-option-card small { line-height: 1.42; }
+.customer-card[data-template-frame="portfolio"] .quote-option-card small:last-child { font-weight: 650; }
+.customer-card[data-template-frame="portfolio"] .customer-form > .estimate {
+  align-self: start; padding: clamp(15px, 2.7cqi, 27px); gap: 10px; border-color: var(--portfolio-rule);
+}
+.customer-portfolio-quick-estimate {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 3px 12px; min-height: 44px; border: 1px solid var(--portfolio-rule); border-radius: 8px;
+  background: var(--portfolio-surface); color: var(--portfolio-text);
+}
+.customer-portfolio-quick-estimate a { font-size: .86rem; color: inherit; text-decoration: underline; padding-block: 8px; }
+.customer-portfolio-quick-estimate span { font-weight: 650; font-variant-numeric: tabular-nums; }
+.customer-card[data-template-frame="portfolio"] .estimate > div:first-child { display: grid; justify-items: start; gap: 8px; }
+.customer-card[data-template-frame="portfolio"] .estimate :is(span, summary) { color: inherit; font-size: .86rem; }
+.customer-card[data-template-frame="portfolio"] .estimate strong { color: inherit; font: 400 clamp(1.45rem, 3.5cqi, 2.8rem)/1 var(--portfolio-heading); }
+.customer-card[data-template-frame="portfolio"] .estimate p { font-size: .83rem; }
+.customer-card[data-template-frame="portfolio"] .estimate p strong { font: inherit; font-weight: 700; }
+.customer-card[data-template-frame="portfolio"] .check-field:has(input) { min-height: 44px; padding-block: 9px; border-bottom: 1px solid var(--portfolio-rule); }
+.customer-card[data-template-frame="portfolio"] input:is([type="checkbox"], [type="radio"]) { accent-color: var(--brand-color); }
+.customer-card[data-template-frame="portfolio"] > :is(.customer-disclaimer, .estimate-note, .enquiry-success) {
+  padding-inline: clamp(17px, 3.6cqi, 38px);
+}
+.customer-card[data-template-frame="portfolio"] > .estimate-note { margin-bottom: 23px; font-size: .79rem; }
+
+@container quote-portfolio (min-width: 710px) {
+  .customer-portfolio-header[data-cover="true"] { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+  .customer-portfolio-header :is(.template-artwork, .brand-cover) { height: 100%; min-height: 300px; aspect-ratio: 1.7; }
+  .customer-portfolio-quick-estimate { display: none; }
+  .customer-card[data-template-frame="portfolio"] .customer-form { grid-template-columns: minmax(0, 2.15fr) minmax(190px, 1fr); }
+  .customer-card[data-template-frame="portfolio"] .customer-form > * { grid-column: 1; min-width: 0; }
+  .customer-card[data-template-frame="portfolio"] .customer-form > .estimate { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 18px; }
+}
+@media (max-width: 520px) {
+  .sample-shell[data-portfolio="true"] .sample-nav { gap: 7px; }
+  .sample-shell[data-portfolio="true"] .sample-nav > .button { width: 100%; justify-content: center; }
+  .sample-shell[data-portfolio="true"] .sample-controls { grid-template-columns: minmax(0, 1fr); }
+  .sample-shell[data-portfolio="true"] .sample-controls .text-link { grid-area: 2 / 1; justify-self: start; }
+}

@@ -29,7 +29,7 @@ const prices: Record<string, [first: Expected, second: Expected, upgrade: number
   FLOOR: [[122000,142000], [128500,153500],18500], // $185 + 200 × $5.50
   FENCE: [[87000,103000], [94000,116000],16000], // $220 + 30 × $24
   HAND: [[17000], [21500], 3800],          // $85 + 2 × $65
-  EVT: [[25000], [149900], 35000],         // $250 + $1,249 Wedding Signature
+  EVT: [[25000], [149900], 0],             // $1,499 Signature package
   VID: [[52000,64000], [63000,81000],18000], // $330 + 3 × $100
   CAT: [[59000], [67000], 16000],          // $190 + 20 × $24
   EVENT: [[45000,65000], [60000,85000],18500], // $400 + 40 × $5
@@ -55,12 +55,12 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
     [tier, officialTemplates.filter(({ plannedTier }) => plannedTier === tier).length]));
   assert.deepEqual(counts, { Free: 20, Starter: 10, Growth: 30 });
   for (const item of officialTemplates) {
-    assert.equal(item.revision, 1);
+    assert.equal(item.revision, item.id === "TPL-EVT-002" ? 2 : 1);
     assert.equal(item.state, "released");
     assert.equal(templateFor(item.slug)?.id, item.id);
     assert.ok(templateDesign(item.design));
     assert.equal(item.artworkLicense, "/template-artwork-license.txt");
-    assert.match(item.artworkSource, /InstantQuote CSS.*Lucide/);
+    assert.match(item.artworkSource, item.id === "TPL-EVT-002" ? /Original InstantQuote cover/ : /InstantQuote CSS.*Lucide/);
   }
 });
 
@@ -83,12 +83,13 @@ for (const item of officialTemplates) {
     const driver = resolution.fields.find(({ required, kind }) => required && (kind === "quantity" || kind === "select"));
     assert.ok(driver);
     assert.equal(enquiryEstimate(quote, { ...input, [driver.id]: "tampered-input" }), null);
-    const followUp = quote.fields.find((field) => growth ? field.id === "template-extra-details" : field.when && field.kind === "text");
+    const followUp = quote.fields.find((field) => field.when && field.kind === "text"
+      && (!growth || item.id === "TPL-EVT-002" || field.id === "template-extra-details"));
     assert.ok(followUp?.when);
     assert.ok(!resolution.fields.some(({ id }) => id === followUp.id));
     const withExtra = enquiryEstimate(quote, { ...input, [followUp.when.field]: true, [followUp.id]: "Fictional preference" });
     assert.ok(withExtra?.answers.some(({ fieldId }) => fieldId === followUp.id));
-    if (growth && expected !== null) {
+    if (growth && item.id !== "TPL-EVT-002" && expected !== null) {
       const extended = enquiryEstimate(quote, { ...input, "template-scope": "extended" });
       assert.equal(extended?.totalCents, expected + upgrade);
       if (upper !== undefined) assert.equal(extended?.estimate?.upperCents, upper + upgrade);
@@ -140,4 +141,25 @@ test("F38-04/F38-28/F38-34 · tier, template provenance and capability permissio
   assert.match(pricingRestriction(base, existingPricingAccess, lifted.id) ?? "", /Growth/);
   assert.match(pricingRestriction({ ...base, design: lifted.design }, existingPricingAccess, base.industry) ?? "", /Growth/);
   assert.match(pricingRestriction(base, { ...existingPricingAccess, plan: "agency", templates: ["TPL-CLN-001"] }, base.industry) ?? "", /outside/);
+});
+
+test("F38-15–18/F38-25/F38-27/F38-33 · wedding portfolio packages, add-ons, deposit and saved design compatibility", () => {
+  const quote = fromTemplateWithConditions("TPL-EVT-002");
+  const defaults = defaultAnswers(quote.fields);
+  const price = (answers: typeof defaults) => enquiryEstimate(quote, { ...defaults, ...answers });
+  assert.equal(price({ package: "essential" })?.totalCents, 79900);
+  assert.equal(price({ package: "luxury" })?.totalCents, 249900);
+  const signature = price({ "wedding-hours": "2", "wedding-album": true });
+  assert.equal(signature?.totalCents, 199900);
+  assert.equal(signature?.estimate?.depositCents, 49975);
+  assert.equal(price({ "wedding-hours": "9" }), null);
+  const hidden = price({ "wedding-drone-details": "Hidden data" });
+  assert.equal(hidden?.totalCents, 149900);
+  assert.ok(!hidden?.answers.some(({ fieldId }) => fieldId === "wedding-drone-details"));
+  assert.equal(quote.design?.frame, "portfolio");
+  const draft = quoteDraft(quote, "USD");
+  const previousDesign = { templateId: "TPL-EVT-002", revision: 1, artwork: "events",
+    frame: "editorial", layout: "packages", accent: "#6b5845" } as const;
+  assert.ok(draftConfiguration({ ...draft, design: previousDesign }));
+  assert.notDeepEqual(draft.design, previousDesign);
 });

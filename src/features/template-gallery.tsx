@@ -30,7 +30,7 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
     <p className="muted" aria-live="polite">{results.length === 1 ? "1 template" : `${results.length} templates`}</p>
     {results.length ? <div className="template-gallery-grid">
       {results.slice(0, limit).map((item) => <article className="template-gallery-card" key={item.id}>
-        <TemplateArtwork design={item.design} />
+        <TemplateArtwork design={item.design} thumbnail />
         <div className="template-gallery-copy">
           <div className="inline-actions flex-wrap"><span>{item.name}</span><span className="template-tier">{item.plannedTier}</span></div>
           <h2>{item.title}</h2><p>{item.description}</p>
