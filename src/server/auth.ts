@@ -77,7 +77,9 @@ export async function canRecover(supabase: Awaited<ReturnType<typeof serverSupab
   const { data } = await supabase.auth.getClaims();
   const sessionId = data?.claims.session_id;
   if (typeof sessionId !== "string") return false;
-  return timingSafeEqual(Buffer.from(match[2], "hex"), Buffer.from(recoveryProof(sessionId, Number(match[1])), "hex"));
+  if (!timingSafeEqual(Buffer.from(match[2], "hex"), Buffer.from(recoveryProof(sessionId, Number(match[1])), "hex"))) return false;
+  const { data: verified, error } = await supabase.auth.getUser();
+  return !error && Boolean(verified.user && verified.user.id === data?.claims.sub);
 }
 
 export async function clearRecovery() {

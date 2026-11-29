@@ -28,8 +28,8 @@ const resetPassword = `R-${randomUUID()}`;
 const businessA = { name: "QA Juniper Auto", contactEmail: emailA, locale: "en-GB", timeZone: "Europe/London", currency: "GBP", color: "#214e75" };
 const businessB = { name: "QA Clearwater Services", contactEmail: emailB, locale: "en-US", timeZone: "America/New_York", currency: "USD", color: "#69448d" };
 
-function browser() {
-  const cookies = new Map();
+function browser(initialCookies) {
+  const cookies = new Map(initialCookies);
   async function request(path, init = {}) {
     const url = new URL(path, app);
     assert.equal(url.origin, app);
@@ -47,6 +47,7 @@ function browser() {
   }
   return {
     request,
+    copy: () => browser(cookies),
     auth: (intent, form = {}) => request("/auth/session", { method: "POST", body: new URLSearchParams({ intent, ...form }) }),
     save: (path, method, body) => request(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   };
@@ -119,7 +120,10 @@ function localSql(sql, allowFailure = false) {
 }
 
 function transaction(role, userId, statements, allowFailure = false) {
-  const claims = JSON.stringify({ role, sub: userId });
+  assert.match(userId, /^[a-f0-9-]{36}$/);
+  const sessionId = localSql(`select id from auth.sessions where user_id = '${userId}' order by created_at desc limit 1;`);
+  assert.match(sessionId, /^[a-f0-9-]{36}$/);
+  const claims = JSON.stringify({ role, sub: userId, session_id: sessionId });
   return localSql(`begin; set local role ${role}; set local request.jwt.claims = '${claims}'; ${statements} rollback;`, allowFailure);
 }
 
@@ -825,12 +829,26 @@ test("business workspace management", async (t) => {
     assert.equal((await owner.tab.save(formUrl, "POST", {
       action: "publish", form: formId, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true,
     })).status, 200);
-    const submitted = await browser().save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+    const customer = browser();
+    const publicPath = `/api/public-quotes/${slug}/enquiries`;
+    const payload = {
       version: 1, submissionKey: randomUUID(), name: "Fictional North Enquiry", email: "north-customer@example.com",
       answers: { rooms: "2", service: "deep", oven: true }, consent: true,
-    });
+    };
+    assert.equal((await customer.save(publicPath, "POST", { ...payload, totalCents: 1 })).status, 400);
+    const submitted = await customer.save(publicPath, "POST", payload);
     assert.equal(submitted.status, 201);
-    const { receipt: { reference } } = await submitted.json();
+    const { receipt } = await submitted.json();
+    const { reference } = receipt;
+    assert.ok(receipt.totalCents > 1);
+    const duplicate = await customer.save(publicPath, "POST", payload);
+    assert.equal(duplicate.status, 200);
+    assert.deepEqual((await duplicate.json()).receipt, receipt);
+    for (const page of [`/quote/${slug}`, `/embed/${slug}`]) {
+      const internal = await customer.request(page);
+      assert.equal(internal.status, 200);
+      assert.doesNotMatch(await internal.text(), /Private North draft|Fictional North Enquiry|north-customer@example\.com/);
+    }
     const suffix = `/enquiries/${reference}/quotation`;
     assert.equal((await owner.tab.save(endpoint(firstId, suffix), "POST", { validUntil: "2099-12-31", terms: "Fictional workspace test" })).status, 201);
 
@@ -855,6 +873,19 @@ test("business workspace management", async (t) => {
       assert.equal((await quotations.json()).usage.used, expected);
     }
     assert.equal((await guest.tab.request(endpoint(firstId, suffix))).status, 404);
+    const shareUrl = endpoint(firstId, suffix + "/share");
+    const share = await owner.tab.save(shareUrl, "POST", { action: "create", generation: null });
+    assert.equal(share.status, 200);
+    const { token, generation } = await share.json();
+    const view = (candidate) => customer.save("/api/public-quotations/access", "POST", { action: "view", token: candidate });
+    assert.equal((await view(randomUUID().replaceAll("-", "").padEnd(43, "a"))).status, 404);
+    const customerQuote = await view(token);
+    assert.equal(customerQuote.status, 200);
+    assert.equal(customerQuote.headers.get("cache-control"), "private, no-store");
+    assert.equal(customerQuote.headers.get("referrer-policy"), "no-referrer");
+    assert.doesNotMatch(JSON.stringify(await customerQuote.json()), /north-customer@example\.com|workspace_id|token/i);
+    assert.equal((await owner.tab.save(shareUrl, "POST", { action: "revoke", generation })).status, 200);
+    assert.equal((await view(token)).status, 404);
     assert.equal((await activate(owner, secondId)).status, 200);
   });
 
@@ -2481,6 +2512,68 @@ test("quotation email templates", async (t) => {
     assert.ok(!capture.HTML);
     assert.match(capture.Text, /127[.]0[.]0[.]1:3014\/quotation/);
   });
+});
+
+test("F26-01/F26-02/F26-04/F26-05 revoked workspace sessions", async (t) => {
+  const fixtures = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const email = `revoked-session-${nonce}@example.com`;
+  const password = `S-${randomUUID()}`;
+  const created = await fixtures.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.equal(created.error, null);
+  const actor = created.data.user.id;
+  const tab = browser();
+  let workspaceId, logoPath;
+  t.after(async () => {
+    if (logoPath) assert.equal((await fixtures.storage.from(bucket).remove([logoPath])).error, null);
+    if (workspaceId) localSql(`delete from public.workspaces where id = '${workspaceId}';`);
+    assert.equal((await fixtures.auth.admin.deleteUser(actor)).error, null);
+  });
+  assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+  const workspace = await tab.save("/api/workspaces", "POST", { ...businessA, contactEmail: "" });
+  assert.equal(workspace.status, 200);
+  workspaceId = (await workspace.json()).id;
+  assert.match(workspaceId, /^[a-f0-9-]{36}$/);
+  const base = `/api/workspaces/${workspaceId}`;
+  const image = await sharp({ create: { width: 24, height: 24, channels: 3, background: "#225642" } }).png().toBuffer();
+  const uploaded = await tab.request(base + "/logo", { method: "POST", body: logoBody(image) });
+  assert.equal(uploaded.status, 200);
+  const { logoUrl } = await uploaded.json();
+  logoPath = `${workspaceId}/${new URL(logoUrl, app).searchParams.get("v")}`;
+  assert.equal((await tab.request(base + "/active", { method: "POST" })).status, 200);
+
+  const client = anonymousClient();
+  const { data: { session }, error } = await client.auth.signInWithPassword({ email, password });
+  assert.equal(error, null);
+  const sessionClient = createClient(api, publishable, { accessToken: async () => session.access_token });
+  const list = (connection) => connection.from("workspaces").select("id").eq("id", workspaceId);
+  assert.deepEqual((await list(sessionClient)).data, [{ id: workspaceId }]);
+  assert.ok((await sessionClient.rpc("workspace_team", { p_workspace_id: workspaceId })).data);
+  assert.equal((await sessionClient.storage.from(bucket).download(logoPath)).error, null);
+
+  assert.equal((await client.auth.signOut({ scope: "local" })).error, null);
+  const result = await list(sessionClient);
+  assert.equal(result.error, null);
+  assert.deepEqual(result.data, []);
+  assert.deepEqual((await sessionClient.from("workspace_memberships").select("workspace_id")).data, []);
+  assert.deepEqual((await sessionClient.from("workspace_preferences").select("workspace_id")).data, []);
+  assert.ok((await sessionClient.storage.from(bucket).download(logoPath)).error);
+  assert.equal((await sessionClient.rpc("workspace_team", { p_workspace_id: workspaceId })).data, null);
+  assert.equal((await sessionClient.rpc("change_workspace_membership", {
+    p_workspace_id: workspaceId, p_action: "leave", p_target_id: null,
+  })).data, "not-found");
+  assert.equal((await sessionClient.rpc("create_initial_workspace", {
+    p_name: businessA.name, p_contact_email: "", p_locale: businessA.locale, p_time_zone: businessA.timeZone,
+    p_currency: businessA.currency, p_brand_color: businessA.color,
+  })).error?.code, "42501");
+
+  const live = await tab.request(base);
+  assert.equal(live.status, 200);
+  assert.equal(live.headers.get("cache-control"), "private, no-store");
+  const oldBrowser = tab.copy();
+  assert.equal(location(await tab.auth("logout")).searchParams.get("notice"), "logged-out");
+  assert.equal((await oldBrowser.request(logoUrl)).status, 401);
+  assert.equal((await oldBrowser.save(base + "/team", "POST", { action: "revoke", id: randomUUID() })).status, 401);
+  assert.equal(location(await oldBrowser.request("/app")).pathname, "/login");
 });
 
 test("account management and secure auth changes", async (t) => {

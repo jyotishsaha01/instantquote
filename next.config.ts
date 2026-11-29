@@ -4,7 +4,8 @@ import { readAppEnvironment } from "./src/config/environment.ts";
 const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
-  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/] } },
+  // Private enquiry searches can contain customer names or email addresses.
+  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/, /^\/api\/workspaces(?:\/|\?|$)/] } },
   serverExternalPackages: ["pdfkit", "fontkit"],
   outputFileTracingIncludes: {
     "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf"],
