@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, createElement, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
+import { quoteDraft, type SavedDraft } from "../domain/quote-draft";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
+import { createDraftEditor } from "./quote-draft-editor";
 
 export const statuses = ["New", "Contacted", "Won", "Lost"] as const;
 export type Status = typeof statuses[number];
@@ -70,7 +72,8 @@ export function createDemoStore(scope?: string) {
   function sampleOnly(draft: Quote): Quote {
     if (!scope) return draft;
     const { business, logo, color, currency } = fromTemplate(draft.industry);
-    return { ...draft, business, logo, color, currency };
+    const { branding: _branding, cover: _cover, description: _description, ...sample } = draft;
+    return { ...sample, business, logo, color, currency };
   }
 
   return {
@@ -82,12 +85,12 @@ export function createDemoStore(scope?: string) {
     editDraft(patch: Partial<Quote>) {
       update((state) => ({ ...state, draft: sampleOnly({ ...state.draft, ...patch }), quoteCurrencyOverride: patch.currency ?? state.quoteCurrencyOverride }));
     },
-    publishDraft(currency: Currency) {
-      const { draft, activeSlug } = snapshot();
+    publishDraft(draft: Quote) {
+      const { activeSlug } = snapshot();
       const slug = activeSlug || (scope ? "sample-quote" : draft.business.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55)) || "demo-quote";
       update((state) => ({
         ...state, activeSlug: slug,
-        publications: { ...state.publications, [slug]: { slug, quote: structuredClone({ ...draft, currency }), date: new Date().toISOString() } },
+        publications: { ...state.publications, [slug]: { slug, quote: structuredClone({ ...sampleOnly(draft), currency: draft.currency }), date: new Date().toISOString() } },
       }));
       return slug;
     },
@@ -103,22 +106,51 @@ export function createDemoStore(scope?: string) {
   };
 }
 
-type WorkspaceContext = { root: "/app" | "/demo"; profile: BusinessProfile | null; store: ReturnType<typeof createDemoStore> };
-const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, store: createDemoStore() });
+type WorkspaceContext = {
+  root: "/app" | "/demo"; profile: BusinessProfile | null; canEditProfile: boolean; store: ReturnType<typeof createDemoStore>;
+  draftEditor?: ReturnType<typeof createDraftEditor>;
+};
+const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore() });
 
-export function WorkspaceProvider({ root, profile, scope, children }: Omit<WorkspaceContext, "store"> & { scope?: string; children: ReactNode }) {
+type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor"> & {
+  scope?: string; canEditProfile?: boolean; children: ReactNode; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string;
+};
+
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
-  return createElement(Context.Provider, { value: { root, profile, store } }, children);
+  const [draftEditor] = useState(() => profile && initialDraft !== undefined
+    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId) : undefined);
+  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor } }, children);
 }
 
 export function useWorkspaceContext() {
   return useContext(Context);
 }
 
+const noDraft = () => undefined;
+const noSubscription = () => () => undefined;
+
 export function useWorkspace() {
-  const { store, profile } = useWorkspaceContext();
+  const { store, profile, canEditProfile, draftEditor } = useWorkspaceContext();
   const state = useSyncExternalStore(store.subscribe, store.snapshot, () => initial);
-  return profile ? { ...state, draft: applyBusiness({ ...state.draft, currency: state.quoteCurrencyOverride ?? profile.currency }, profile) } : state;
+  const saved = useSyncExternalStore(draftEditor?.subscribe ?? noSubscription,
+    draftEditor?.snapshot ?? noDraft, draftEditor?.serverSnapshot ?? noDraft);
+  const starter = profile ? initial : state;
+  const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
+  const { industry, title, fields, pricing, currencyOverride } = configuration;
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
+    profile, configuration.appearance) : state.draft;
+
+  function editDraft(patch: Partial<Quote>) {
+    if (!profile) {
+      store.editDraft(patch);
+    } else if (canEditProfile && draftEditor) {
+      const current = draftEditor.snapshot().configuration ?? quoteDraft(initial.draft);
+      draftEditor.replace(quoteDraft({ ...current, ...patch }, patch.currency ?? current.currencyOverride));
+    }
+  }
+
+  return { ...state, draft, saved, editDraft, configuration };
 }
 
 export function quotePath(root: WorkspaceContext["root"], slug: string, embed = false) {

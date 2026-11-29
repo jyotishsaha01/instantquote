@@ -1,24 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
+import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { calculate, defaultAnswers, money } from "../domain/quote";
-import type { Answers, Quote } from "../domain/quote";
+import type { Answers, Currency, Quote } from "../domain/quote";
+import type { PublicQuote } from "../domain/quote-publication";
+import { enquiryEstimate } from "../domain/quote-enquiry";
+import { useQuoteTraffic } from "./use-quote-traffic";
+import type { QuoteEnquiryReceipt, QuoteEnquirySubmission } from "../domain/quote-enquiry";
 
-export type Enquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
+type SampleEnquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
 
-function readableInk(hex: string) {
-  const rgb = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255);
-  const rgbLinear = rgb.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  const luminance = rgbLinear[0] * 0.2126 + rgbLinear[1] * 0.7152 + rgbLinear[2] * 0.0722;
-  return luminance > 0.179 ? "#111111" : "#ffffff";
-}
+type SetupTest = {
+  action: "pricing" | "enquiry";
+  run: (answers: Answers) => Promise<{ totalCents: number; currency: Currency }>;
+};
 
-export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enquiry: Enquiry) => void }) {
+export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false, setupTest }: {
+  quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
+  preview?: boolean; setupTest?: SetupTest;
+}) {
   const [changed, setChanged] = useState<Answers>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [activePublication, setActivePublication] = useState<PublicQuote>();
+  const [sampleSaved, setSampleSaved] = useState(false);
+  const [receipt, setReceipt] = useState<QuoteEnquiryReceipt>();
+  const [retrySubmission, setRetrySubmission] = useState<QuoteEnquirySubmission>();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [verifiedEstimate, setVerifiedEstimate] = useState<Awaited<ReturnType<SetupTest["run"]>>>();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const inFlight = useRef(false);
+  const quote = activePublication?.quote ?? initialQuote;
+  const theme = resolveBrandTheme(quote.color, quote.branding);
+  const inputLocked = sending || Boolean(retrySubmission);
   const defaults = defaultAnswers(quote.fields);
   const answers = Object.fromEntries(quote.fields.map((field) => {
     const answer = changed[field.id];
@@ -27,48 +46,126 @@ export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enq
     return [field.id, valid ? answer : defaults[field.id]];
   }));
   const { total, lines } = calculate(quote, answers);
-  const set = (id: string, value: string | boolean) => setChanged((current) => ({ ...current, [id]: value }));
-  const Title = onEnquiry ? "h1" : "h2";
+  const set = (id: string, value: string | boolean) => {
+    setChanged((current) => ({ ...current, [id]: value }));
+    if (setupTest) setVerifiedEstimate(undefined);
+  };
+  const personalized = publication && Object.keys(changed).length > 0 && Boolean(enquiryEstimate(quote, answers));
+  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
+  const Title = onEnquiry || publication ? "h1" : "h2";
+
+  async function sendEnquiry(submission: QuoteEnquirySubmission) {
+    if (!publication || inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
+    setRetrySubmission(undefined);
+    setError("");
+    try {
+      const response = await fetch(`/api/public-quotes/${publication.slug}/enquiries`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(submission),
+      });
+      const result = await response.json();
+      if (response.ok && result.receipt) {
+        setReceipt(result.receipt);
+        setName("");
+        setEmail("");
+      } else if (response.status === 409 && result.code === "stale") {
+        const latest = result.publication as PublicQuote;
+        const priorFields = new Map(quote.fields.map((field) => [field.id, field]));
+        setChanged((edits) => Object.fromEntries(latest.quote.fields.flatMap((field) => {
+          if (!Object.hasOwn(edits, field.id) || priorFields.get(field.id)?.kind !== field.kind) return [];
+          const answer = edits[field.id];
+          if (field.kind === "select" && !field.options.some(({ id }) => id === answer)) return [];
+          return [[field.id, answer]];
+        })));
+        setActivePublication(latest);
+        setConsent(false);
+        setError(result.error);
+      } else if (response.status >= 500 || response.ok) {
+        throw new Error();
+      } else {
+        setError(result.error ?? "Check your details and try again.");
+      }
+    } catch {
+      setRetrySubmission(submission);
+      setError("We couldn’t confirm this enquiry. Retry the same submission to check whether it was received.");
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
+  }
+
+  async function testQuote(test: SetupTest) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
+    setError("");
+    setVerifiedEstimate(undefined);
+    try {
+      setVerifiedEstimate(await test.run(answers));
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : "The test couldn’t be completed.");
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!onEnquiry || submitted) return;
+    if (setupTest) { void testQuote(setupTest); return; }
+    if (inputLocked || receipt || sampleSaved || !name.trim() || !email.trim()) return;
     const customer = new FormData(event.currentTarget);
-    const name = String(customer.get("name") ?? "").trim();
-    const email = String(customer.get("email") ?? "").trim();
-    if (!name || !email) return;
+    if (publication) {
+      if (!consent || inFlight.current) return;
+      void sendEnquiry({ version: activePublication?.version ?? publication.version, submissionKey: crypto.randomUUID(),
+        name, email, answers, consent: true, website: String(customer.get("website") ?? "") });
+      return;
+    }
+    if (!onEnquiry) return;
     const details = quote.fields.map((field) => {
       const answer = answers[field.id];
       const value = field.kind === "select" ? field.options.find((option) => option.id === answer)?.label ?? ""
         : typeof answer === "boolean" ? (answer ? "Yes" : "No") : String(answer ?? "").trim();
       return { label: field.label, value };
     }).filter(({ value }) => value !== "");
-    onEnquiry({ name, email, total, answers: details });
-    setSubmitted(true);
+    onEnquiry({ name: name.trim(), email: email.trim(), total, answers: details });
+    setSampleSaved(true);
   }
 
-  return <section className="customer-card" style={{ "--brand-color": quote.color, "--brand-ink": readableInk(quote.color) } as CSSProperties}>
-    <div className="customer-brand"><BrandIcon logo={quote.logo} color={quote.color} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
-    {submitted ? <div className="enquiry-success" role="status">
+  return <section className="customer-card" data-branded={Boolean(quote.branding)} style={brandPresentation(theme) as CSSProperties}>
+    {quote.cover && <img className="brand-cover" src={quote.cover} alt="" />}
+    <div className="customer-brand"><BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
+    {receipt ? <div className="enquiry-success" role="status">
+      <CheckCircle2 size={36} /><h1>Enquiry received</h1>
+      {receipt.formalQuotationUrl ? <>
+        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>
+        <a className="button brand-button" href={receipt.formalQuotationUrl}
+          target={publication?.embed ? "_blank" : undefined} rel={publication?.embed ? "noopener noreferrer" : undefined}>View formal quotation <ArrowRight size={17} /></a>
+      </> : <p>{quote.business} can review your enquiry. Your saved estimate is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>}
+      <p className="enquiry-reference">Reference {receipt.reference}</p>
+    </div> : sampleSaved ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry saved</h1><p>Your sample enquiry is now in the local workspace.</p>
-      <button className="button button-outline" type="button" onClick={() => { setSubmitted(false); setChanged({}); }}>Start another quote</button>
+      <button className="button button-outline" type="button" onClick={() => {
+        setSampleSaved(false); setChanged({}); setName(""); setEmail("");
+      }}>Start another quote</button>
     </div> : <>
       <Title>{quote.title.trim() || "Your service estimate"}</Title>
-      <p className="customer-description">Choose what you need to see your estimate.</p>
+      <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
       <form onSubmit={submit} className="customer-form">
         {quote.fields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
           {field.kind === "checkbox" ? <>
-            <input type="checkbox" checked={answers[field.id] === true} required={field.required} onChange={(event) => set(field.id, event.target.checked)} />
+            <input type="checkbox" checked={answers[field.id] === true} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.checked)} />
             <span>{field.label || "Optional extra"}</span><span>{money(field.rate, quote.currency)}</span>
           </> : <>
             <span>{field.label || "Untitled field"}</span>
             {field.kind === "select"
-              ? <select value={String(answers[field.id] ?? "")} required={field.required} onChange={(event) => set(field.id, event.target.value)}>
+              ? <select value={String(answers[field.id] ?? "")} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)}>
                 {field.options.length === 0 && <option value="">No options yet</option>}
                 {field.options.map((option) => <option key={option.id} value={option.id}>{option.label || "Untitled option"}</option>)}
               </select>
               : <input type={field.kind === "quantity" ? "number" : "text"} min={field.kind === "quantity" ? 0 : undefined} max={field.kind === "quantity" ? 999 : undefined} step={field.kind === "quantity" ? 1 : undefined} maxLength={field.kind === "text" ? 160 : undefined} required={field.required}
-                value={String(answers[field.id] ?? "")} onChange={(event) => set(field.id, event.target.value)} />}
+                value={String(answers[field.id] ?? "")} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)} />}
           </>}
         </label>)}
         <div className="estimate" aria-live="polite"><div><span>Estimated total</span><strong>{money(total, quote.currency)}</strong></div>
@@ -76,13 +173,35 @@ export function QuoteForm({ quote, onEnquiry }: { quote: Quote; onEnquiry?: (enq
             {lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{money(line.cents, quote.currency)}</span></div>)}
           </details>
         </div>
-        {onEnquiry && <div className="enquiry-fields">
-          <label className="input-field"><span>Sample name</span><input name="name" placeholder="Taylor Morgan" autoComplete="off" maxLength={100} required /></label>
-          <label className="input-field"><span>Sample email</span><input name="email" type="email" placeholder="taylor@example.com" autoComplete="off" maxLength={160} required /></label>
-          <button className="button brand-button" type="submit">Send sample enquiry <ArrowRight size={17} /></button>
+        {setupTest && <div className="enquiry-fields">
+          {error && <p className="notice error-notice" role="alert">{error}</p>}
+          {verifiedEstimate && <p className="notice" role="status">
+            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified estimate {money(verifiedEstimate.totalCents, verifiedEstimate.currency)}.
+          </p>}
+          <button className="button brand-button" type="submit" disabled={sending}>
+            {sending ? "Checking…" : setupTest.action === "pricing" ? "Verify estimate" : "Send test enquiry"} <ArrowRight size={17} />
+          </button>
+        </div>}
+        {(onEnquiry || publication || preview) && <div className="enquiry-fields">
+          {error && <div className="notice error-notice" role="alert"><span>{error}</span>
+            {retrySubmission && <button type="button" className="button button-outline" onClick={() => void sendEnquiry(retrySubmission)}>Retry enquiry</button>}
+          </div>}
+          <label className="input-field"><span>{publication || preview ? "Your name" : "Sample name"}</span>
+            <input name="name" value={name} onChange={(event) => setName(event.target.value)} autoComplete={publication ? "name" : "off"} maxLength={100} required disabled={inputLocked} /></label>
+          <label className="input-field"><span>{publication || preview ? "Email address" : "Sample email"}</span>
+            <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete={publication ? "email" : "off"} maxLength={160} required disabled={inputLocked} /></label>
+          {(publication || preview) && <>
+            {publication && <input className="enquiry-website" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />}
+            <p className="muted">Your answers and contact details are shared with {quote.business} so they can respond to this enquiry.</p>
+            <label className="check-field"><input type="checkbox" checked={consent} required disabled={inputLocked}
+              onChange={(event) => setConsent(event.target.checked)} /> I agree to share my details for this enquiry</label>
+          </>}
+          <button className="button brand-button" type={preview ? "button" : "submit"} disabled={inputLocked}>{sending ? "Sending…" : publication || preview ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
         </div>}
       </form>
-      <p className="estimate-note"><ShieldCheck size={14} /> This estimate is for demonstration.</p>
+      <p className="estimate-note"><ShieldCheck size={14} /> {publication || preview
+        ? "This is an estimate. The business confirms the final price and any booking."
+        : setupTest ? "This check is private to your workspace." : "This estimate is for demonstration."}</p>
     </>}
   </section>;
 }

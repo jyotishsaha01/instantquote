@@ -1,15 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Eye, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CircleCheck, Globe, ListChecks, Paintbrush, Plus, Settings2, Trash2 } from "lucide-react";
 import { amount, money } from "../domain/quote";
 import type { Field, FieldKind, Pricing, Quote } from "../domain/quote";
+import { hasUnsavedDraft } from "./draft-autosave";
+import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
+import type { QuoteFormSummary } from "../domain/quote-publication";
+import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
+import { resolveBrandTheme } from "../domain/branding";
+import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { BrandEditor } from "./brand-editor";
-import { QuoteForm } from "./quote-form";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
-import { BusinessForm } from "./business-form";
+import { QuotePublicationControls } from "./quote-publication-controls";
 
 const tabs = [
   { id: "fields", title: "Form fields", icon: ListChecks },
@@ -37,9 +42,9 @@ const kinds: Record<FieldKind, string> = {
   quantity: "Quantity", select: "Single choice", checkbox: "Extra / checkbox", text: "Short text",
 };
 
-function Fields({ quote, onFields }: { quote: Quote; onFields: (fields: Field[]) => void }) {
-  const { store: { editDraft } } = useWorkspaceContext();
+function Fields({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void }) {
   const [expanded, setExpanded] = useState<string | null>(quote.fields[0]?.id ?? null);
+  const onFields = (fields: Field[]) => editDraft({ fields });
   function changeField(id: string, patch: Partial<Field>) {
     onFields(quote.fields.map((field) => field.id === id ? { ...field, ...patch } : field));
   }
@@ -89,8 +94,7 @@ function Fields({ quote, onFields }: { quote: Quote; onFields: (fields: Field[])
   </div>;
 }
 
-function PricingEditor({ quote }: { quote: Quote }) {
-  const { store: { editDraft } } = useWorkspaceContext();
+function PricingEditor({ quote, editDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void }) {
   function setPricing(key: keyof Pricing, value: number) {
     editDraft({ pricing: { ...quote.pricing, [key]: value } });
   }
@@ -123,13 +127,22 @@ function PricingEditor({ quote }: { quote: Quote }) {
   </div>;
 }
 
-export function Builder({ initialTab }: { initialTab?: string }) {
-  const { draft } = useWorkspace();
+export function Builder({ initialTab, forms = [], selectedForm }: {
+  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
+}) {
+  const { draft, saved, editDraft, configuration } = useWorkspace();
   const router = useRouter();
-  const { root, profile, store: { publishDraft, editDraft } } = useWorkspaceContext();
+  const { root, profile, canEditProfile, draftEditor, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
+  const status = saved?.status;
+  const ready = status !== "unavailable" && status !== "loading";
+  const canEdit = !profile || (canEditProfile && ready);
+
+  const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status), [draftEditor]);
+  useUnsavedDraftWarning(shouldWarn);
+
   function publish() {
     if (!draft.title.trim() || !draft.business.trim()) {
       setError("Enter a quote title and business name before publishing.");
@@ -140,12 +153,33 @@ export function Builder({ initialTab }: { initialTab?: string }) {
       return;
     }
     setError("");
-    setPublished(publishDraft(draft.currency));
+    setPublished(publishDraft(draft));
   }
 
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>Quote builder</h1><p>Make the form yours and try the estimate as a customer.</p></div>
-      <button className="button button-primary" type="button" onClick={publish}><Globe size={17} /> Publish local demo</button></div>
+      <button className="button button-primary" type="button" onClick={publish} disabled={!ready}><Globe size={17} /> Publish local demo</button></div>
+    {profile && !canEditProfile && <p className="notice">You can preview this draft. <Link href="/demo/builder">Try editing a sample quote</Link></p>}
+    {(status === "idle" || status === "pending" || status === "saving" || status === "saved" || status === "loading") &&
+      <div className="draft-status" aria-live="polite">
+        <span>{status === "idle" ? canEditProfile ? "Changes save automatically." : "No saved draft yet."
+          : status === "saved" ? "Draft saved."
+          : status === "loading" ? "Loading saved draft…" : "Saving draft…"}</span>
+        {status === "idle" && canEditProfile && <button type="button" className="button button-outline" onClick={() => {
+          draftEditor?.replace(configuration);
+          void draftEditor?.save();
+        }}>Save draft</button>}
+      </div>}
+    {(status === "error" || status === "conflict" || status === "unavailable") &&
+      <div className="notice error-notice" role="alert">
+        <span>{saved?.error ?? "The saved draft couldn’t be loaded."}{status === "conflict" && " Your edits are still visible in this tab."}</span>
+        {status === "error"
+          ? <button type="button" className="button button-outline" onClick={() => void draftEditor?.save()}>Retry save</button>
+          : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
+            {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
+      </div>}
+    {profile && <QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
+      revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved"} canEdit={canEditProfile} beforeSwitch={draftEditor?.flush} />}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
     <div className="builder-grid">
@@ -154,14 +188,31 @@ export function Builder({ initialTab }: { initialTab?: string }) {
           {tabs.map(({ id, title, icon: Icon }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}><Icon size={16} /> {title}</button>)}
         </div>
         <div className="builder-content">
-          {tab === "fields" && <Fields quote={draft} onFields={(fields) => editDraft({ fields })} />}
-          {tab === "pricing" && <PricingEditor quote={draft} />}
-          {tab === "branding" && (profile ? <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} /> : <BrandEditor quote={draft} onChange={editDraft} />)}
+          {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><Fields quote={draft} editDraft={editDraft} /></fieldset>}
+          {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
+            <PricingEditor quote={draft} editDraft={editDraft} />
+            {profile && <AutomaticQuotationEditor currency={draft.currency} settings={configuration.automaticIssuance} onChange={(automaticIssuance) => {
+              const { automaticIssuance: _previous, ...fresh } = draftEditor?.snapshot().configuration ?? configuration;
+              draftEditor?.replace(automaticIssuance ? { ...fresh, automaticIssuance } : fresh);
+            }} />}
+          </fieldset>}
+          {tab === "branding" && (profile ? <fieldset disabled={!canEdit} className="draft-fields space-y-4">
+            <h3>Form appearance</h3>
+            <p>{configuration.appearance ? "This draft has form-specific appearance settings." : "This draft inherits the workspace appearance."} <Link href="/app/settings" className="text-link">Business settings</Link></p>
+            <BrandAppearance value={resolveBrandTheme(draft.color, draft.branding)} resetLabel="Use workspace defaults"
+              change={(key, value) => {
+                const current = draftEditor?.snapshot().configuration ?? configuration;
+                draftEditor?.replace({ ...current, appearance: { ...current.appearance, [key]: value } });
+              }}
+              reset={() => {
+                const { appearance: _appearance, ...current } = draftEditor?.snapshot().configuration ?? configuration;
+                draftEditor?.replace(current);
+              }} />
+          </fieldset> : <BrandEditor quote={draft} onChange={editDraft} />)}
         </div>
       </section>
       <div className="preview-panel">
-        <div className="preview-label"><span><Eye size={17} /> Customer preview</span><span className="status-pill status-won"><i /> Updates as you edit</span></div>
-        <QuoteForm key={draft.industry} quote={draft} />
+        <BrandPreview quote={draft} />
       </div>
     </div>
   </>;

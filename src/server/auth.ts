@@ -1,13 +1,14 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { appOrigin, privilegedKey, serverSupabase } from "./supabase";
+import { appOrigin, privilegedKey, secureCookies, serverSupabase, supabaseConfig } from "./supabase";
 
 const recoveryCookie = "instantquote-recovery";
 const nextCookie = "instantquote-next";
-const cookieSettings = { httpOnly: true, sameSite: "lax", path: "/" } as const;
+const cookieSettings = { httpOnly: true, sameSite: "lax", secure: secureCookies, path: "/" } as const;
 const maxRecoverySeconds = 900;
 
 export function formValue(form: FormData, name: string) {
@@ -16,6 +17,7 @@ export function formValue(form: FormData, name: string) {
 }
 
 export function safeNext(value: string | undefined, fallback = "/app") {
+  if (value === "/invite") return value;
   if (typeof value !== "string" || !value || value.length > 256 || !/^\/app(?:\/|\?|$)/.test(value) || /[\\\x00-\x20]/.test(value)) return fallback;
   const target = new URL(value, appOrigin);
   return target.origin === appOrigin && /^\/app(?:\/|$)/.test(target.pathname) ? target.pathname + target.search : fallback;
@@ -34,6 +36,16 @@ export function validEmail(value: string) {
 
 export function validPassword(value: string) {
   return value.length >= 12 && Buffer.byteLength(value) <= 72;
+}
+
+export function personalName(value: unknown) {
+  return typeof value === "string" && value.length <= 100 && value.isWellFormed() && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value)
+    ? value.trim() : null;
+}
+
+export function temporaryAuthClient() {
+  const { url, key } = supabaseConfig();
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
 }
 
 export async function rememberSignupDestination(next: string) {
@@ -65,7 +77,9 @@ export async function canRecover(supabase: Awaited<ReturnType<typeof serverSupab
   const { data } = await supabase.auth.getClaims();
   const sessionId = data?.claims.session_id;
   if (typeof sessionId !== "string") return false;
-  return timingSafeEqual(Buffer.from(match[2], "hex"), Buffer.from(recoveryProof(sessionId, Number(match[1])), "hex"));
+  if (!timingSafeEqual(Buffer.from(match[2], "hex"), Buffer.from(recoveryProof(sessionId, Number(match[1])), "hex"))) return false;
+  const { data: verified, error } = await supabase.auth.getUser();
+  return !error && Boolean(verified.user && verified.user.id === data?.claims.sub);
 }
 
 export async function clearRecovery() {

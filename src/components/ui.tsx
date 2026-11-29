@@ -14,14 +14,15 @@ export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
   return <Icon size={size} strokeWidth={1.75} />;
 }
 
-export function TemplateCards({ selected, onSelect, root = "/app" }: { selected?: string; onSelect?: (id: string) => void; root?: string }) {
+export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false }: { selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean }) {
   return <div className="template-grid">
     {templates.map((template) => {
       const body = <>
         <span className={`template-icon ${template.id}`}><TemplateIcon id={template.id} /></span>
         <span className="template-text"><strong>{template.name}</strong><span>{template.description}</span></span>
-        {onSelect ? <span className="radio-mark" /> : <ArrowUpRight size={17} className="template-arrow" />}
+        {onSelect ? <span className="radio-mark" /> : !readOnly && <ArrowUpRight size={17} className="template-arrow" />}
       </>;
+      if (readOnly) return <div className="template-card" key={template.id}>{body}</div>;
       return onSelect
         ? <button key={template.id} type="button" aria-pressed={selected === template.id} className={`template-card ${selected === template.id ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
         : <Link className="template-card" key={template.id} href={`${root}/onboarding?industry=${template.id}`}>{body}</Link>;

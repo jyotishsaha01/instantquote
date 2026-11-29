@@ -1,3 +1,5 @@
+import type { BrandTheme } from "./branding.ts";
+
 export type FieldKind = "quantity" | "select" | "checkbox" | "text";
 export type Option = { id: string; label: string; cents: number };
 export type Field = {
@@ -17,13 +19,16 @@ export type Quote = {
   business: string;
   color: string;
   logo: string;
+  branding?: BrandTheme;
+  cover?: string;
+  description?: string;
   currency: Currency;
   fields: Field[];
   pricing: Pricing;
 };
 export type Line = { label: string; cents: number };
 
-const maxCents = 100_000_000;
+export const maxCents = 100_000_000;
 
 export function amount(raw: string, max = maxCents) {
   if (!/^\d{1,7}(\.\d{0,2})?$/.test(raw)) return 0;

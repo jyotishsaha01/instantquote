@@ -1,22 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, Download, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BrandIcon, TemplateCards, TemplateIcon } from "../components/ui";
 import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
+import type { QuoteFormSummary } from "../domain/quote-publication";
+import { quoteDraft } from "../domain/quote-draft";
 import { fromTemplate, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
-import { createDemoStore, quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
+import { quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
+import { saveSetupCheck } from "./guided-setup";
 import { BusinessForm } from "./business-form";
+import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
+import { writeDraft } from "./quote-draft-editor";
 import type { Lead, Status } from "./workspace";
 
-export function Onboarding({ industry }: { industry?: string }) {
+export function Onboarding({ industry, formId }: { industry?: string; formId?: string }) {
   const router = useRouter();
-  const { root, profile, store } = useWorkspaceContext();
+  const { root, profile, canEditProfile, store } = useWorkspaceContext();
+  const { saved } = useWorkspace();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
   const step = quote ? 2 : 1;
@@ -33,10 +39,9 @@ export function Onboarding({ industry }: { industry?: string }) {
         <h2>Make it yours</h2><p>These details appear at the top of the customer quote.</p>
         {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
           next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
-          onSaved={(saved) => {
-            createDemoStore(saved.id).saveDraft(quote);
-            router.push("/app/builder?tab=pricing");
-            router.refresh();
+          onSaved={async (business) => {
+            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(quote) }, formId);
+            window.location.assign(`/app/builder?tab=pricing${formId ? `&form=${formId}` : ""}`);
           }} /> :
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
@@ -45,11 +50,17 @@ export function Onboarding({ industry }: { industry?: string }) {
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
-        <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected} onClick={() => {
-          if (!quote) setQuote(fromTemplate(selected));
+        <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected || saved?.status === "unavailable"} onClick={() => {
+          if (!quote) {
+            if (canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
+            setQuote(fromTemplate(selected));
+          }
           else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
         }}>{quote ? "Continue to pricing" : "Continue to branding"} <ArrowRight size={17} /></button>
       </div>}
+      {!quote && saved?.status === "unavailable" && <p className="notice error-notice" role="alert">
+        The saved draft couldn’t be loaded. <Link href="/app/builder">Open the quote builder to retry</Link>.
+      </p>}
     </section>
   </>;
 }
@@ -74,30 +85,35 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
   </table></div>;
 }
 
-export function Overview() {
+export function DemoOverview() {
   const { draft, activeSlug, leads } = useWorkspace();
-  const { root, profile } = useWorkspaceContext();
+  const { root } = useWorkspaceContext();
   const industry = templates.find((item) => item.id === draft.industry);
+  const demoPublication = root === "/demo" && Boolean(activeSlug);
   const metrics = [
-    { label: "Published quote pages", value: activeSlug ? 1 : 0, icon: Globe, caption: activeSlug ? "Available in this browser" : "Publish from the quote builder" },
-    { label: "Enquiries", value: leads.length, icon: UsersRound, caption: "Includes sample enquiries" },
-    { label: "New enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "Ready for follow-up" },
+    { label: "Published quote pages", value: demoPublication ? 1 : 0, icon: Globe,
+      caption: demoPublication ? "Available in this browser" : "Publish from the quote builder" },
+    { label: "Sample enquiries", value: leads.length, icon: UsersRound, caption: "For the local demonstration" },
+    { label: "New sample enquiries", value: leads.filter((lead) => lead.status === "New").length, icon: Inbox, caption: "For the local demonstration" },
   ];
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / OVERVIEW</p><h1>Business overview</h1><p>{profile ? `Manage ${profile.name} and try the sample quote workflow.` : "Everything you need to set up quotes and keep track of enquiries."}</p></div><Link href={`${root}/onboarding`} className="button button-primary"><Plus size={17} /> Start guided setup</Link></div>
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / OVERVIEW</p><h1>Business overview</h1><p>Everything you need to set up quotes and keep track of enquiries.</p></div><Link href={`${root}/onboarding`} className="button button-primary"><Plus size={17} /> Start guided setup</Link></div>
     <div className="metrics-grid">{metrics.map(({ label, value, icon: Icon, caption }) => <article className="panel metric" key={label}>
       <div><span>{label}</span><span className="metric-icon"><Icon size={19} /></span></div><strong>{value}</strong><small>{caption}</small>
     </article>)}</div>
     <section className="draft-banner"><span className="draft-icon"><TemplateIcon id={draft.industry} size={26} /></span><div>
       <span>{industry?.name ?? "Quote template"}</span><h2>{draft.title || "Untitled quote"}</h2><p>Customize your draft and test your prices before sharing.</p>
     </div><Link href={`${root}/builder`} className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
-    <section className="panel"><header className="panel-heading"><div><h2>Recent enquiries</h2><p>Sample activity and new enquiries from your published demo.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
+    <section className="panel"><header className="panel-heading"><div><h2>Recent sample enquiries</h2><p>Sample activity from the browser demonstration.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
   </>;
 }
 
-export function Leads() {
+export function Leads({ canManageEnquiries, canIssue, canExport }: {
+  canManageEnquiries?: boolean; canIssue: boolean; canExport: boolean;
+}) {
   const { leads } = useWorkspace();
-  const { store: { updateLead } } = useWorkspaceContext();
+  const { root, profile, store: { updateLead } } = useWorkspaceContext();
+  const workspaceId = canManageEnquiries ? profile?.id : undefined;
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status | "All">("All");
   const [selected, setSelected] = useState<Lead>();
@@ -113,11 +129,18 @@ export function Leads() {
   }
 
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>Find a sample enquiry, record a follow-up, or change its status.</p></div></div>
-    <section className="panel"><header className="lead-filters">
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>{workspaceId
+      ? "Review requests submitted from your published quotations."
+      : "Find a sample enquiry, record a follow-up, or change its status."}</p></div>
+      {workspaceId && canExport && <a href={`/api/workspaces/${workspaceId}/export?kind=enquiries`} className="button button-outline" download>
+        <Download size={17} /> Export enquiries
+      </a>}
+    </div>
+    {workspaceId && profile && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} timeSettings={profile} canIssue={canIssue} />}
+    {root === "/demo" && <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
       <label className="search-field"><Search size={17} /><input aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as Status | "All")}><option value="All">All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select>
-    </header><LeadTable leads={visible} onOpen={setSelected} /></section>
+    </div><LeadTable leads={visible} onOpen={setSelected} /></section>}
     {selected && <section className="panel lead-detail" aria-label="Enquiry detail">
       <header className="panel-heading"><div><h2>{selected.name}</h2><p>{selected.email} · {selected.service}</p></div><StatusPill status={selected.status} /></header>
       {selected.answers && selected.answers.length > 0 && <dl className="lead-answers">
@@ -131,15 +154,19 @@ export function Leads() {
   </>;
 }
 
-export function Integration() {
+export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary }) {
+  const router = useRouter();
   const { activeSlug, publications } = useWorkspace();
-  const { root } = useWorkspaceContext();
+  const { root, profile, canEditProfile } = useWorkspaceContext();
   const [feedback, setFeedback] = useState("");
   const [mode, setMode] = useState<"link" | "inline">("inline");
-  const publication = activeSlug ? publications[activeSlug] : undefined;
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const hostedPath = quotePath(root, activeSlug);
-  const embedPath = quotePath(root, activeSlug, true);
+  const demonstration = activeSlug ? publications[activeSlug] : undefined;
+  const live = selectedForm?.publishedVersion ? selectedForm : undefined;
+  const publication = live || demonstration;
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const hostedPath = live ? `/quote/${live.slug}` : quotePath(root, activeSlug);
+  const embedPath = live ? `/embed/${live.slug}` : quotePath(root, activeSlug, true);
   const code = mode === "inline"
     ? `<iframe src="${origin}${embedPath}"\n  title="Service quotation" width="100%" height="760"\n  loading="lazy" style="border:0"></iframe>`
     : `${origin}${hostedPath}`;
@@ -150,6 +177,15 @@ export function Integration() {
       setFeedback(mode === "inline" ? "Embed code copied." : "Quote link copied.");
     } catch {
       setFeedback("Select the example and copy it manually.");
+      return;
+    }
+    if (profile && canEditProfile && live?.publishedVersion) {
+      try {
+        await saveSetupCheck(profile.id, live.id, "share", live.publishedVersion);
+        router.refresh();
+      } catch {
+        setFeedback("Copied. Setup progress couldn’t be saved. Reload this page and try again.");
+      }
     }
   }
 
@@ -158,12 +194,17 @@ export function Integration() {
       {publication && <Link className="button button-primary" href={hostedPath} target="_blank">Open quote page <ArrowUpRight size={17} /></Link>}
     </div>
     {!publication ? <section className="panel integration-empty">
-      <span className="template-icon"><CodeXml size={25} /></span><h2>Publish a quote to get your embed code</h2><p>The builder creates a local page and an example snippet for it.</p>
+      <span className="template-icon"><CodeXml size={25} /></span><h2>Publish a quote to get your embed code</h2><p>Open the builder to publish a quotation and share it on your website.</p>
       <Link className="button button-primary" href={`${root}/builder`}>Open quote builder <ArrowRight size={17} /></Link>
     </section> : <>
       <div className="integration-grid">
         <section className="panel integration-panel">
-          <div className="published-name"><BrandIcon {...publication.quote} /><div><h2>{publication.quote.title}</h2><p>Published local demo</p></div></div>
+          {live ? <label className="input-field"><span>Published quotation</span>
+            <select value={live.id} onChange={(event) => window.location.assign(`/app/integration?form=${event.target.value}`)}>
+              {forms.filter((form) => form.publishedVersion !== null).map((form) => <option key={form.id} value={form.id}>{form.title}</option>)}
+            </select>
+          </label> : demonstration && <div className="published-name"><BrandIcon {...demonstration.quote} />
+            <div><h2>{demonstration.quote.title}</h2><p>Published local demo</p></div></div>}
           <div className="builder-tabs" aria-label="Integration method">
             <button type="button" aria-pressed={mode === "inline"} onClick={() => { setMode("inline"); setFeedback(""); }}><CodeXml size={17} /> Inline embed</button>
             <button type="button" aria-pressed={mode === "link"} onClick={() => { setMode("link"); setFeedback(""); }}><Link2 size={17} /> Hosted link</button>
@@ -173,7 +214,7 @@ export function Integration() {
           </label>
           <div className="inline-actions"><button className="button button-primary" type="button" onClick={copy}><Copy size={17} /> {mode === "inline" ? "Copy embed code" : "Copy quote link"}</button><span role="status">{feedback}</span></div>
           <div className="embed-instructions"><h3>Try it on your site</h3><ol><li>Copy the iframe example.</li><li>Paste it into an HTML block where the quote should appear.</li><li>Preview the page and include a direct link as a fallback.</li></ol></div>
-          <p className="muted">This simulated preview uses a loopback URL and browser-local sample data.</p>
+          <p className="muted">{live ? "The embed and hosted link show the same published version." : "This simulated preview uses a loopback URL and browser-local sample data."}</p>
         </section>
         <section className="panel embed-panel"><header className="panel-heading"><div><h2>Inline preview</h2><p>Try it inside the same iframe used by the example.</p></div><Link aria-label="Open iframe separately" className="icon-button" href={embedPath} target="_blank"><ExternalLink size={17} /></Link></header>
           <iframe title="Inline quote demo" src={embedPath} />
@@ -184,8 +225,9 @@ export function Integration() {
 }
 
 export function Templates() {
-  const { root } = useWorkspaceContext();
-  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>Pick a starting point for guided setup.</p></div></div><TemplateCards root={root} /></>;
+  const { root, canEditProfile } = useWorkspaceContext();
+  const readOnly = root === "/app" && !canEditProfile;
+  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div></div><TemplateCards root={root} readOnly={readOnly} /></>;
 }
 
 export function Settings() {
@@ -195,7 +237,7 @@ export function Settings() {
   if (!profile) return null;
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / SETTINGS</p><h1>Business settings</h1>
-      <p>Save your business identity, logo and default currency.</p></div></div>
+      <p>Manage your business details, default currency and time zone for quotations.</p></div></div>
     <section className="panel setup-card settings-card">
       <BusinessForm profile={profile} initialQuote={draft} onSaved={() => router.refresh()} />
     </section>

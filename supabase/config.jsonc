@@ -22,11 +22,14 @@
     "email": {
       "enabled": true,
       "enable_confirmations": true,
+      "double_confirm_changes": true,
       "secure_password_change": true,
+      "require_current_password": true,
       "otp_expiry": 900,
       "template": {
         "confirmation": { "subject": "Verify your InstantQuote email", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Reset your InstantQuote password", "content_path": "./supabase/templates/recovery.html" }
+        "recovery": { "subject": "Reset your InstantQuote password", "content_path": "./supabase/templates/recovery.html" },
+        "email_change": { "subject": "Confirm your InstantQuote email change", "content_path": "./supabase/templates/email-change.html" }
       }
     }
   }

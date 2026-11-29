@@ -1,32 +1,16 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { appOrigin, secureCookies, supabaseConfig } from "./supabase-config";
 
-export const appOrigin = "http://127.0.0.1:3014";
-
-export function supabaseConfig() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key || !/^http:\/\/127\.0\.0\.1:\d+$/.test(url)) {
-    throw new Error("Configure the isolated local Supabase stack.");
-  }
-  return { url, key };
-}
-
-export function privilegedKey() {
-  supabaseConfig();
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!key) throw new Error("Configure the isolated local Supabase key.");
-  return key;
-}
+export { appOrigin, privilegedKey, privilegedSupabase, secureCookies, supabaseConfig } from "./supabase-config";
 
 export async function serverSupabase() {
   const { url, key } = supabaseConfig();
   const jar = await cookies();
   return createServerClient(url, key, {
-    cookieOptions: { httpOnly: true, sameSite: "lax" },
+    cookieOptions: { httpOnly: true, sameSite: "lax", secure: secureCookies },
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (entries) => {
@@ -37,12 +21,6 @@ export async function serverSupabase() {
         }
       },
     },
-  });
-}
-
-export function logoAdmin() {
-  return createClient(supabaseConfig().url, privilegedKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 

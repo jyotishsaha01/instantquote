@@ -6,7 +6,7 @@
 
 InstantQuote is a universal, no-code quotation and sales conversion automation SaaS for service businesses. It covers website visitor → estimate → lead → issued quotation → follow-up → acceptance → booking request → manual confirmation and conversion reporting. One responsive, tenant-isolated platform serves businesses and agencies. Industry differences belong in editable templates, rules and branding. The product boundary excludes a full CRM, ERP, accounting, employee management, per-customer development and a mandatory AI API.
 
-Retain F01–F40, R01–R13, N01–N10 and T01–T09. Add F41–F47 for popup embedding, quotation management, sharing individual quotations, digital acceptance, manual booking workflow, full-funnel measurement and additional templates. The [requirements matrix](../requirements-traceability.md) records the acceptance criteria and planned evidence.
+Retain F01–F40, R01–R13, N01–N10 and T01–T09. Add F41–F47 for popup embedding, quotation management, sharing individual quotations, digital acceptance, manual booking workflow, full-funnel measurement and additional templates. The [requirements matrix](../../../docs/requirements-traceability.md) records the acceptance criteria and planned evidence.
 
 ## Changes to the v1.0 baseline
 
@@ -22,4 +22,4 @@ Retain F01–F40, R01–R13, N01–N10 and T01–T09. Add F41–F47 for popup em
 | All 22 work packages and phase exits refer to the former release split. | Retain the eight phases, original IDs and minimum exits. Add 13 work packages. Phase 4 proves pre-beta security and basic analytics. Phase 5 verifies the expanded beta journey before recruiting. Phase 6 adds the promoted commercial capabilities before release review. |
 | Blueprint describes managed services and table candidates. | Phase 1 reviews access, retention, immutable revisions, acceptance, booking, audit and costs before selecting a physical model. No schema is approved here. |
 
-The [decision register](../decisions/D08-scope-amendment.md) records the open decisions and approval dependencies. The [implementation plan](../implementation-plan.md) records the release map and budget assumptions.
+The [decision register](../../../docs/decisions/D08-scope-amendment.md) records the open decisions and approval dependencies. The [implementation plan](../../../docs/implementation-plan.md) records the release map and budget assumptions.
