@@ -1,12 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { TemplateSpotlight } from "../components/template-spotlight";
 import { TemplateCards } from "../components/ui";
 import { officialTemplates, templateFor, templates } from "../domain/templates";
 
-export function IndustryPicker({ selected, onSelect, root, readOnly, showPreview = false }: {
-  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; showPreview?: boolean;
+export function IndustryPicker({ selected, onSelect, root, readOnly }: {
+  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [visible, setVisible] = useState(12);
@@ -20,9 +19,7 @@ export function IndustryPicker({ selected, onSelect, root, readOnly, showPreview
     ? [item.name, item.title, item.category, item.description].some((text) => text.toLowerCase().includes(query))
     : !featured.some(({ id }) => id === item.id));
 
-  const spotlight = showPreview && active && (active.design.frame === "showcase" || active.design.frame === "portfolio") ? active : undefined;
   return <div className="industry-picker space-y-4">
-    {spotlight && <TemplateSpotlight template={spotlight} preview={`/templates/${spotlight.slug}?workspace=1`} selected />}
     <TemplateCards selected={selected} onSelect={onSelect} root={root} readOnly={readOnly} items={featured} />
     <details ref={details} className="industry-picker-library space-y-3">
       <summary ref={summary}>Browse all industries</summary>

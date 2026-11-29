@@ -202,7 +202,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   }
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
-    data-template-frame={quote.design?.frame} style={brandPresentation(theme) as CSSProperties}>
+    data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork} style={brandPresentation(theme) as CSSProperties}>
     {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
       <div className="customer-portfolio-intro">
         {brand}

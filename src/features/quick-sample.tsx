@@ -56,7 +56,7 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
 
   const quoteForm = <QuoteForm key={sample.template + ":" + sample.country} quote={quote} sample />;
   return <main className="sample-shell" data-portfolio={photoLed} data-sample-frame={frame}>
-    <header className="sample-nav"><Wordmark /><Link className="text-link" href="/templates">Browse templates</Link>
+    <header className="sample-nav"><Wordmark /><Link className="text-link" href={workspacePreview ? "/app/templates" : "/templates"}>Browse templates</Link>
       {photoLed && sampleAction}
     </header>
     {photoLed ? error && <p className="notice error-notice" role="alert">{error}</p>

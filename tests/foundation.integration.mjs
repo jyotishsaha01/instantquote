@@ -4333,13 +4333,13 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.match(html, /wedding-colonnade-small.webp/);
     assert.doesNotMatch(html, /name="email"|name="website"/);
     const clearstone = templateFor("TPL-PW-002");
-    const showcase = await guest.request("/templates/" + clearstone.slug);
-    assert.equal(showcase.status, 200);
-    assert.match(await showcase.text(), /data-template-frame="showcase"[\s\S]*clearstone-patio-small.webp/);
+    const clearstonePreview = await guest.request("/templates/" + clearstone.slug);
+    assert.equal(clearstonePreview.status, 200);
+    assert.match(await clearstonePreview.text(), /data-template-frame="portfolio"[\s\S]*clearstone-patio-small.webp/);
     const onboarding = await growth.tab.request("/app/onboarding?industry=" + clearstone.id);
     const picker = await onboarding.text();
     assert.equal(onboarding.status, 200);
-    assert.match(picker, /class="template-spotlight" data-frame="showcase"/);
+    assert.doesNotMatch(picker, /class="template-spotlight"/);
     assert.match(picker, /data-industry="PW"/);
     assert.match(picker, /exterior-and-patio-washing-bundle-pw-002\?workspace=1/);
     const growthDraft = await form(growth, clearstone.id);
@@ -4383,6 +4383,34 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.equal(prepared.estimate.depositCents, 49975);
   });
 
+  await t.test("F38-07/F38-15/F38-16/F38-35 · six photo-led designs use ordinary cards and the workspace sample flow", async () => {
+    const { templateDesignBatches } = await import("../src/domain/industry-configs/portfolio-designs.ts");
+    const response = await growth.tab.request("/app/templates");
+    assert.equal(response.status, 200);
+    const gallery = await response.text();
+    assert.doesNotMatch(gallery, /class="template-spotlight"|Artwork credits|href="\/template-artwork-license\.txt"/);
+    const firstCards = [...gallery.matchAll(/class="template-gallery-card" data-template-id="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(firstCards, templateDesignBatches[0]);
+    for (const id of firstCards) {
+      const template = templateFor(id);
+      const sample = await growth.tab.request("/templates/" + template.slug + "?workspace=1");
+      assert.equal(sample.status, 200);
+      const html = await sample.text();
+      assert.match(html, /data-template-frame="portfolio"/);
+      assert.ok(html.includes(template.design.artwork + "-small.webp"));
+      assert.match(html, /href="\/app\/templates">Browse templates/);
+      assert.ok(html.includes('/app/onboarding?industry=' + id));
+      assert.match(html, /Use this template/);
+      assert.doesNotMatch(html, /name="email"|name="website"|Artwork credits|href="\/template-artwork-license\.txt"/);
+    }
+    const notice = await guest.request("/template-artwork-license.txt");
+    assert.equal(notice.status, 200);
+    const credits = await notice.text();
+    assert.match(credits, /Lucide Icons and Contributors/);
+    assert.match(credits, /Feather project/);
+    assert.match(credits, /OpenAI image generation/);
+  });
+
   await t.test("F38-22/F38-24–28/F38-34 · appearance-only changes preserve prices, history and tenant boundaries", async () => {
     const selected = await form(free, "TPL-CLN-001");
     assert.equal((await publish(free, selected)).status, 200);
@@ -4394,11 +4422,11 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.equal((await free.tab.save(selected.draft, "PUT", { revision: 1, configuration: edited })).status, 200);
     assert.deepEqual((await (await free.tab.request(selected.draft)).json()).configuration, edited);
     const before = await (await guest.request("/quote/" + selected.slug)).text();
-    assert.match(before, /data-artwork="cleaning"/);
-    assert.doesNotMatch(before, /data-artwork="auto"/);
+    assert.ok(before.includes('data-artwork="' + selected.configuration.design.artwork + '"'));
+    assert.ok(!before.includes('data-artwork="' + appearance.artwork + '"'));
     assert.equal((await publish(free, selected, 2, 1)).status, 200);
     const embed = await (await guest.request("/embed/" + selected.slug)).text();
-    assert.match(embed, /data-artwork="auto"/);
+    assert.ok(embed.includes('data-artwork="' + appearance.artwork + '"'));
     const quote = await send(selected, 2, { bedrooms: "2", bathrooms: "1", cleaning_type: "standard", frequency: "one_time" });
     assert.equal(quote.status, 201);
     assert.equal((await quote.json()).receipt.totalCents, 12000);

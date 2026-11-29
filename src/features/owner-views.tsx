@@ -68,9 +68,9 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
-        <IndustryPicker selected={selected} onSelect={setSelected} showPreview={root === "/app"} />
-        {usingOfficialTemplate && (root !== "/app" || !["showcase", "portfolio"].includes(templateFor(selected)?.design.frame ?? "")) && <Link className="text-link" target="_blank" rel="noopener"
-          href={`/templates/${templateFor(selected)?.slug}`}>Preview selected template</Link>}
+        <IndustryPicker selected={selected} onSelect={setSelected} />
+        {usingOfficialTemplate && <Link className="text-link" target="_blank" rel="noopener"
+          href={`/templates/${templateFor(selected)?.slug}${root === "/app" ? "?workspace=1" : ""}`}>Preview selected template</Link>}
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}

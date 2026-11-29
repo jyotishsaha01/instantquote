@@ -8,7 +8,8 @@ import { enquiryEstimate } from "../src/domain/quote-enquiry.ts";
 import { publicationError } from "../src/domain/quote-publication.ts";
 import { defaultAnswers } from "../src/domain/quote.ts";
 import { resolveQuoteConditions } from "../src/domain/quote-conditions.ts";
-import { templateDesign } from "../src/domain/template-design.ts";
+import { isTemplatePhoto, templateDesign } from "../src/domain/template-design.ts";
+import { templateDesignBatches } from "../src/domain/industry-configs/portfolio-designs.ts";
 import { fromTemplateWithConditions, officialTemplates, templateFor, templates } from "../src/domain/templates.ts";
 
 type Expected = [total: number | null, upper?: number];
@@ -55,8 +56,9 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
     [tier, officialTemplates.filter(({ plannedTier }) => plannedTier === tier).length]));
   assert.deepEqual(counts, { Free: 20, Starter: 10, Growth: 30 });
   for (const item of officialTemplates) {
-    const photographed = ["TPL-EVT-002", "TPL-PW-002"].includes(item.id);
-    assert.equal(item.revision, photographed ? 2 : 1);
+    const photographed = templateDesignBatches.some((batch) => batch.includes(item.id));
+    assert.equal(isTemplatePhoto(item.design.artwork), photographed);
+    assert.equal(item.revision, photographed ? item.id === "TPL-PW-002" ? 3 : 2 : 1);
     assert.equal(item.state, "released");
     assert.equal(templateFor(item.slug)?.id, item.id);
     assert.ok(templateDesign(item.design));
@@ -165,10 +167,10 @@ test("F38-15–18/F38-25/F38-27/F38-33 · wedding portfolio packages, add-ons, d
   assert.notDeepEqual(draft.design, previousDesign);
 });
 
-test("F38-15–18/F38-25/F38-27 · Clearstone showcase preserves configured rates and previous design compatibility", () => {
+test("F38-15–18/F38-25/F38-27 · Clearstone portfolio preserves configured rates and previous design compatibility", () => {
   const quote = fromTemplateWithConditions("TPL-PW-002");
-  assert.equal(quote.design?.frame, "showcase");
-  assert.equal(quote.design?.revision, 2);
+  assert.equal(quote.design?.frame, "portfolio");
+  assert.equal(quote.design?.revision, 3);
   assert.equal(quote.fields.find(({ id }) => id === "surface")?.settings?.presentation, "cards");
   const defaults = defaultAnswers(quote.fields);
   assert.equal(enquiryEstimate(quote, defaults)?.totalCents, 21750);
@@ -177,5 +179,25 @@ test("F38-15–18/F38-25/F38-27 · Clearstone showcase preserves configured rate
   assert.equal(enquiryEstimate(quote, { ...defaults, area: "-1" }), null);
   const previousDesign = { templateId: "TPL-PW-002", revision: 1, artwork: "property",
     frame: "bold", layout: "calculator", accent: "#255480" } as const;
-  assert.ok(draftConfiguration({ ...quoteDraft(quote, "USD"), design: previousDesign }));
+  const draft = quoteDraft(quote, "USD");
+  assert.ok(draftConfiguration({ ...draft, design: previousDesign }));
+  assert.ok(draftConfiguration({ ...draft, design: {
+    templateId: quote.industry, revision: 2, artwork: "clearstone-patio", frame: "showcase", layout: "calculator", accent: "#2359d2",
+  } }));
+});
+
+test("F38-15–16/F38-30/F38-35 · every review batch contains six unique photo-led templates", () => {
+  const ordered = templateDesignBatches.flat();
+  assert.equal(new Set(ordered).size, ordered.length);
+  for (const batch of templateDesignBatches) {
+    assert.equal(batch.length, 6);
+    const photos = batch.map((id) => {
+      const template = templateFor(id);
+      assert.ok(template);
+      assert.equal(template.design.frame, "portfolio");
+      assert.ok(isTemplatePhoto(template.design.artwork));
+      return template.design.artwork;
+    });
+    assert.equal(new Set(photos).size, 6);
+  }
 });

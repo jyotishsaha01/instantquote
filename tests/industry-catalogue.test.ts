@@ -54,7 +54,7 @@ test("F36-01–03/F36-23 · 30 stable configuration IDs preserve the 60-template
   assert.equal(new Set(templates.flatMap(({ id, secondaryId }) => [id, secondaryId])).size, 60);
   assert.equal(templates.filter(({ plannedTier }) => plannedTier === "Free").length, 20);
   for (const item of templates) {
-    assert.equal(item.revision, 1);
+    assert.equal(item.revision, item.design.revision);
     assert.equal(item.secondaryId, item.id.replace("-001", "-002"));
     assert.equal(templateFor(item.secondaryId)?.plannedTier, "Growth");
     assert.ok(industryRecommendations(item.id).every(isPricingCapability));

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Camera, CarFront, Compass, House, Package, PawPrint, Sparkles } from "lucide-react";
 import { IndustryMark } from "./industry-mark";
-import type { TemplateDesign } from "../domain/template-design";
+import { isTemplatePhoto, type TemplateDesign } from "../domain/template-design";
 
 // Original InstantQuote CSS compositions. Icons come from the pinned Lucide package (ISC).
 const icons = { cleaning: Sparkles, auto: CarFront, property: House, events: Camera, studio: Compass, logistics: Package, pets: PawPrint };
@@ -9,7 +9,7 @@ const icons = { cleaning: Sparkles, auto: CarFront, property: House, events: Cam
 export function TemplateArtwork({ design, thumbnail = false, industryId }: {
   design: TemplateDesign; thumbnail?: boolean; industryId?: string;
 }) {
-  if (design.artwork === "wedding-colonnade" || design.artwork === "clearstone-patio") return <div aria-hidden="true" className="template-artwork template-photo"
+  if (isTemplatePhoto(design.artwork)) return <div aria-hidden="true" className="template-artwork template-photo"
     data-artwork={design.artwork} data-frame={design.frame}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img src={`/templates/${design.artwork}-small.webp`}

@@ -5,9 +5,10 @@ import { standardPricing, type PricingModel, type PricingUnit } from "../pricing
 import type { Field, Quote } from "../quote.ts";
 import { homeCleaning, homeCleaningTemplate } from "./home-cleaning.ts";
 import { templateVariants } from "./template-variants.ts";
+import { portfolioDesigns } from "./portfolio-designs.ts";
 import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
 import { fieldDefault, fieldPreset } from "../field-library.ts";
-import type { TemplateDesign } from "../template-design.ts";
+import { isTemplatePhoto, type TemplateDesign } from "../template-design.ts";
 
 export const industryCategories = ["Cleaning", "Automotive", "Property services", "Events and media", "Professional services", "Rental and logistics", "Pet services"] as const;
 type Category = typeof industryCategories[number];
@@ -304,10 +305,11 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
     const id = growth ? industry.secondaryId : industry.id;
     const wedding = id === weddingPhotographyDesign.templateId;
     const title = wedding ? "Wedding photography" : growth ? variant.title : industry.title;
+    const portrait = portfolioDesigns[id];
     const design: TemplateDesign = wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
       frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color,
-      ...(growth && variant.presentation?.design) };
-    const photo = design.frame === "portfolio" || design.frame === "showcase";
+      ...(portrait && { ...portrait.design, frame: "portfolio" }) };
+    const photo = isTemplatePhoto(design.artwork);
     return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
       recommendedOutcome: growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
@@ -346,7 +348,18 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
     confirmation: "The business will respond using the contact details you supplied.",
     disclaimer: "Final scope and availability are confirmed by the business.",
     formalTerms: "Review the confirmed scope, availability and quotation validity with the business before booking.", validityDays: 30 };
-  if (id === entry.industryId) return { ...quote, design, experience };
+  const portrait = portfolioDesigns[id];
+  const decorate = (field: Field, value?: string) => {
+    const appearance = portrait?.fields?.[field.id];
+    if (!appearance && value === undefined) return field;
+    return { ...field, settings: { preset: fieldPreset(field), ...field.settings, ...appearance,
+      defaultValue: value ?? fieldDefault(field) } };
+  };
+  const presentation = portrait && {
+    business: portrait.business, title: portrait.title, description: portrait.description, color: design.accent,
+  };
+  if (id === entry.industryId) return { ...quote, ...presentation, design, experience,
+    fields: quote.fields.map((field) => decorate(field)) };
   if (id === weddingPhotographyDesign.templateId) {
     return { ...quote, industry: id, title: entry.title, design, business: weddingPhotography.business,
       description: weddingPhotography.description, color: design.accent, fields: structuredClone(weddingPhotography.fields),
@@ -357,19 +370,12 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
   const variant = templateVariants[id.split("-")[1]];
   const [scope, standard, extended, rate] = variant.scope;
   const [extraLabel, extraRate, followUp] = variant.extra;
-  const fields = quote.fields.map((field) => {
-    const value = variant.defaults?.[field.id];
-    const appearance = variant.presentation?.fields?.[field.id];
-    return value === undefined && !appearance ? field : { ...field,
-      settings: { preset: fieldPreset(field), ...field.settings, ...appearance, defaultValue: value ?? fieldDefault(field) } };
-  });
+  const fields = quote.fields.map((field) => decorate(field, variant.defaults?.[field.id]));
   fields.push({ id: "template-services", label: "Service options", kind: "content", rate: 0,
     required: false, options: [], settings: { preset: "heading" } },
-    choice("template-scope", scope, [["standard",standard],["extended",extended,rate]]),
+    decorate(choice("template-scope", scope, [["standard",standard],["extended",extended,rate]])),
     ...extras("template-extra", extraLabel, extraRate, followUp));
-  const presentation = variant.presentation;
-  return { ...quote, industry: id, title: presentation?.title ?? entry.title, design, experience, fields,
-    ...(presentation && { business: presentation.business, description: presentation.description, color: design.accent }),
+  return { ...quote, industry: id, title: entry.title, ...presentation, design, experience, fields,
     pricing: { ...quote.pricing, base: variant.base },
     pricingModel: { ...quote.pricingModel, outcome: entry.recommendedOutcome, deposit: variant.deposit ?? quote.pricingModel.deposit,
       rangeAllowance: variant.allowance ?? quote.pricingModel.rangeAllowance },

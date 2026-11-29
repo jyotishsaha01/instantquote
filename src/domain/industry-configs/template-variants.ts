@@ -1,7 +1,5 @@
 import type { CustomerExperience } from "../quote-experience.ts";
 import type { PricingModel } from "../pricing-model.ts";
-import type { FieldSettings } from "../field-library.ts";
-import type { TemplateDesign } from "../template-design.ts";
 
 type Variant = {
   title: string;
@@ -14,13 +12,6 @@ type Variant = {
   allowance?: number;
   defaults?: Record<string, string>;
   deposit?: number;
-  presentation?: {
-    design: Pick<TemplateDesign, "revision" | "artwork" | "frame" | "accent">;
-    business: string;
-    title: string;
-    description: string;
-    fields?: Record<string, Pick<FieldSettings, "description" | "presentation">>;
-  };
 };
 
 export const templateVariants: Record<string, Variant> = {
@@ -50,18 +41,7 @@ export const templateVariants: Record<string, Variant> = {
     extra: ["Trim protection", 4800, "Areas of trim to protect"], layout: "packages", allowance: 15000 },
   PW: { title: "Exterior and patio washing bundle", summary: "Scope patios, exterior paths and surface treatment in one visit.",
     base: 9500, scope: ["Exterior scope", "Patio and main approach", "Include low exterior walls", 8500],
-    extra: ["Patio joint resanding", 6500, "Paver dimensions and joint material"], layout: "calculator",
-    presentation: {
-      design: { revision: 2, artwork: "clearstone-patio", frame: "showcase", accent: "#2359d2" },
-      business: "Clearstone Exterior Care",
-      title: "Exterior & patio washing",
-      description: "Refresh your patio, driveway or exterior paths. Choose your surface and scope for an instant estimate.",
-      fields: {
-        area: { description: "Enter the total area you’d like cleaned." },
-        surface: { presentation: "cards", description: "Choose the main material in the area." },
-      },
-    },
-  },
+    extra: ["Patio joint resanding", 6500, "Paver dimensions and joint material"], layout: "calculator" },
   LAND: { title: "Landscape project estimate", summary: "Plan a site refresh with labour, materials and access considerations.",
     base: 14500, scope: ["Project scope", "Garden refresh", "Garden refresh and planting beds", 18000],
     extra: ["Mulch installation", 6500, "Mulch depth or material preference"], layout: "steps", allowance: 14000 },

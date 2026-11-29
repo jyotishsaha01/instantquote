@@ -1,3 +1,9 @@
+InstantQuote template artwork and third-party notices
+
+The following ISC and MIT license texts apply to the Lucide icons and the
+Feather-derived icons identified below. InstantQuote source code remains
+proprietary. AI artwork provenance appears at the end of this notice.
+
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors
@@ -47,3 +53,6 @@ Original fictional wedding scene generated for InstantQuote with OpenAI image ge
 
 Exterior washing cover (clearstone-patio.webp and clearstone-patio-small.webp)
 Original fictional exterior-washing scene generated for InstantQuote with OpenAI image generation.
+
+Batch 1 cleaning and detailing covers (standard-home, deep-home, standard-detail and premium-detail WebP files)
+Original fictional scenes generated for InstantQuote with OpenAI image generation.
