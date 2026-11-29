@@ -25,6 +25,9 @@
     "qa:regression": "playwright test --config tests/automation/playwright.config.ts --grep @regression",
     "qa:failed": "playwright test --config tests/automation/playwright.config.ts --last-failed",
     "qa:report": "playwright show-report reports/html",
+    "qa:dashboard": "node tests/automation/scripts/generate-dashboard.mjs",
+    "qa:dashboard:open": "node tests/automation/scripts/open-dashboard.mjs",
+    "qa:pipeline": "node tests/automation/scripts/run-qa-pipeline.mjs",
     "qa:all": "npm test && npm run test:integration && npm run qa:phase2"
   },
   "dependencies": {

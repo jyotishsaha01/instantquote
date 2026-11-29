@@ -1,0 +1,83 @@
+name: QA Automation Pipeline
+
+on:
+  push:
+    branches:
+      - qa-automation
+  pull_request:
+    branches:
+      - qa-automation
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Playwright tag filter (@phase2 or @smoke)"
+        required: false
+        default: "@phase2"
+        type: choice
+        options:
+          - "@phase2"
+          - "@smoke"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-automation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa-pipeline:
+    name: Isolated QA Execution & Dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      INSTANTQUOTE_ENV: local
+      CI: "true"
+
+    steps:
+      - name: Checkout qa-automation branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Ensure PostgreSQL client is available
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated temporary local Supabase & Mailpit stack
+        run: npm run backend:start
+
+      - name: Verify TypeScript and production build
+        run: |
+          npm run typecheck
+          npm run build -- --webpack
+
+      - name: Run full QA pipeline and generate dashboard
+        env:
+          QA_PW_GREP: ${{ inputs.suite || '@phase2' }}
+        run: npm run qa:pipeline
+
+      - name: Stop isolated temporary local Supabase stack
+        if: always()
+        run: npm run backend:stop
+
+      - name: Upload QA dashboard and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-reports-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

@@ -27,6 +27,9 @@ Playwright Test (TypeScript) framework under `tests/automation/` aligned to `res
 - `npm run qa:regression` — Run regression-tagged specifications (`@regression`)
 - `npm run qa:failed` — Rerun only failed tests from the last run (`--last-failed`)
 - `npm run qa:report` — Open the HTML report in `reports/html/`
+- `npm run qa:dashboard` — Generate consolidated self-contained `reports/dashboard.html` from available run evidence
+- `npm run qa:dashboard:open` — Open `reports/dashboard.html` locally
+- `npm run qa:pipeline` — Execute unit, integration/database, and Playwright suites and generate `reports/dashboard.html` (preserving nonzero exit on failures)
 - `npm run qa:all` — Run existing unit tests (`npm test`), integration tests (`npm run test:integration`), and `npm run qa:phase2`
 
 ## Configuration & Isolation
