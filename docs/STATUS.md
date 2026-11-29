@@ -40,7 +40,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Current · Phase 3.8 Batch 8 of 10 (3 of 6).** 45 of 60 templates redesigned. 15 remain.
+**Current · Phase 3.8 Batch 8 of 10.** 48 of 60 templates redesigned. 12 remain.
 
 **Queued · Phase 3.9 Private Reusable Templates.**
 
@@ -62,11 +62,11 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 - Batch 7 · Event Filming Estimate, Commercial Video Production, Per-guest Catering Estimate, Wedding Catering Package, Event Coordination Estimate, Full Event Planning.
 
-- Batch 8 checkpoint · Logo Design Estimate, Brand Identity Package, Campaign Setup Estimate.
+- Batch 8 · Logo Design Estimate, Brand Identity Package, Campaign Setup Estimate, Monthly Marketing Retainer, Consultation Estimate, Project Advisory Estimate.
 
 ## Latest checks and blockers
 
 - Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.
 - Browser check confirmed 45 distinct preview links and 45 loaded thumbnails in the redesigned public catalogue, the 45-design count in the signed-in gallery, and the correct artwork and quote sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
 - Earlier Batch 1 evidence · 104 focused unit checks, 15 targeted integration checks, type checking and production build passed. Six previews rendered and repriced at 320 and 1320 px with no horizontal overflow.
-- The remaining 15 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
+- The remaining 12 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.

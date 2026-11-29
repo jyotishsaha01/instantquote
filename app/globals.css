@@ -1468,3 +1468,79 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="logo-design-worktable"] img { object-position: 54% 56%; }
 .template-photo[data-artwork="brand-identity-system"] img { object-position: 53% 55%; }
 .template-photo[data-artwork="campaign-operations"] img { object-position: 51% 58%; }
+
+/* Service quotation themes */
+.customer-card[data-quote-presentation="retainer"] .customer-portfolio-header {
+  gap: clamp(8px, 1.8cqi, 22px);
+  padding: clamp(10px, 2.2cqi, 27px);
+}
+.customer-card[data-quote-presentation="retainer"] .customer-portfolio-intro { padding: clamp(11px, 3.2cqi, 45px); }
+.customer-card[data-quote-presentation="retainer"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  border-radius: 4px 20px 4px 4px;
+}
+.customer-card[data-quote-presentation="retainer"] .quote-project-section {
+  border-inline-start: 4px solid var(--brand-color);
+  background: color-mix(in srgb, var(--portfolio-card) 75%, var(--portfolio-estimate-surface, var(--portfolio-surface)));
+}
+.customer-card[data-quote-presentation="retainer"] .estimate { border-top: 4px solid var(--brand-color); }
+.customer-card[data-quote-presentation="consultation"] .quote-project-section {
+  padding-inline: 0;
+  border: 0;
+  border-block-end: 1px solid var(--portfolio-rule);
+  border-radius: 0;
+}
+.customer-card[data-quote-presentation="consultation"] .quote-project-section .quote-option-card { border-radius: 4px; }
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="retainer"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .customer-card[data-quote-presentation="consultation"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  }
+  .customer-card[data-quote-presentation="consultation"][data-template-artwork="advisory-workshop"]
+    .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro { grid-column: 2; grid-row: 1; }
+  .customer-card[data-quote-presentation="consultation"][data-template-artwork="advisory-workshop"]
+    .customer-portfolio-header :is(.template-artwork, .brand-cover) { grid-column: 1; grid-row: 1; }
+}
+@container quote-portfolio (min-width: 930px) {
+  .customer-card[data-quote-presentation="consultation"] .quote-project-section:has(> header) {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.45fr);
+    gap: 20px;
+  }
+  .customer-card[data-quote-presentation="consultation"] .quote-project-section .quote-field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.customer-card[data-quote-presentation][data-template-artwork="retainer-studio"][data-branded="false"] {
+  --portfolio-heading-weight: 760;
+  --portfolio-text: #27422f;
+  --portfolio-surface: #273d30;
+  --portfolio-hero-ink: #eef2df;
+  --portfolio-card: #fafbf5;
+  --portfolio-rule: #ccdac9;
+  --portfolio-estimate-surface: #e6edda;
+  --portfolio-action-background: #dbe7a9;
+  --portfolio-action-ink: #2d432e;
+}
+.customer-card[data-quote-presentation][data-template-artwork="consultation-desk"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #25364d;
+  --portfolio-surface: #e7edf2;
+  --portfolio-card: #fdfcf8;
+  --portfolio-rule: #cdd6df;
+  --portfolio-estimate-surface: #e6edf2;
+}
+.customer-card[data-quote-presentation][data-template-artwork="advisory-workshop"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #333545;
+  --portfolio-surface: #272c3b;
+  --portfolio-hero-ink: #fff2e2;
+  --portfolio-card: #fbf9f5;
+  --portfolio-rule: #ddd4c6;
+  --portfolio-estimate-surface: #efe3d4;
+  --portfolio-action-background: #eacdad;
+  --portfolio-action-ink: #3d3031;
+}
+.template-photo[data-artwork="retainer-studio"] img { object-position: 59% 55%; }
+.template-photo[data-artwork="consultation-desk"] img { object-position: 53% 56%; }
+.template-photo[data-artwork="advisory-workshop"] img { object-position: 53% 56%; }

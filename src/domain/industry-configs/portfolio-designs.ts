@@ -1,10 +1,12 @@
 import type { FieldSettings } from "../field-library.ts";
 import type { TemplateDesign } from "../template-design.ts";
 import { projectPortfolioDesigns } from "./portfolio-projects.ts";
+import { servicePortfolioDesigns } from "./portfolio-services.ts";
 
 type PortfolioJourney = {
   composition?: "split" | "photo-first" | "framed";
-  presentation?: "materials" | "work-order" | "screening" | "menu" | "agenda" | "design-brief" | "campaign";
+  presentation?: "materials" | "work-order" | "screening" | "menu" | "agenda" | "design-brief" | "campaign"
+    | "retainer" | "consultation" | "equipment" | "furniture-hire" | "moving-plan" | "dispatch" | "print-spec" | "grooming";
   estimateHeading?: string;
   estimateAction: string;
   estimateNote: string;
@@ -30,11 +32,12 @@ export const templateDesignBatches: readonly (readonly string[])[] = [
   ["TPL-LAWN-001", "TPL-LAWN-002", "TPL-PEST-001", "TPL-PEST-002", "TPL-PAINT-001", "TPL-PAINT-002"],
   ["TPL-FLOOR-001", "TPL-FLOOR-002", "TPL-FENCE-001", "TPL-FENCE-002", "TPL-HAND-001", "TPL-HAND-002"],
   ["TPL-VID-001", "TPL-VID-002", "TPL-CAT-001", "TPL-CAT-002", "TPL-EVENT-001", "TPL-EVENT-002"],
-  ["TPL-GRAPH-001", "TPL-GRAPH-002", "TPL-MKT-001"],
+  ["TPL-GRAPH-001", "TPL-GRAPH-002", "TPL-MKT-001", "TPL-MKT-002", "TPL-CONS-001", "TPL-CONS-002"],
 ];
 
 export const portfolioDesigns: Partial<Record<string, PortfolioDesign>> = {
   ...projectPortfolioDesigns,
+  ...servicePortfolioDesigns,
   "TPL-CLN-001": {
     design: { revision: 2, artwork: "standard-home", accent: "#087362" },
     business: "Stillroom Housekeeping",

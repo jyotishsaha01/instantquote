@@ -91,3 +91,8 @@ Batch 8 checkpoint covers (logo-design-worktable, brand-identity-system
 and campaign-operations WebP files, including their -small variants)
 Original fictional design-studio and marketing scenes generated for
 InstantQuote with OpenAI image generation.
+
+Batch 8 completion covers (retainer-studio, consultation-desk and
+advisory-workshop WebP files, including their -small variants)
+Original fictional marketing and consulting scenes generated for InstantQuote
+with OpenAI image generation.
