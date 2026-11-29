@@ -40,7 +40,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Current · Phase 3.8 Batch 2 of 10.** Implementation complete for founder visual review. 12 templates completed across Batches 1–2. 48 templates remain for visual redesign. Wedding Photography remains the approved reference.
+**Current · Phase 3.8 Batch 3 of 10.** Implementation complete for founder visual review. 18 templates completed across Batches 1–3. 42 templates remain for visual redesign. Wedding Photography remains the approved reference.
 
 **Queued · Phase 3.9 Private Reusable Templates.**
 
@@ -52,8 +52,10 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 - Batch 2 completed templates · Driveway Washing Estimate, Photography Package Estimate, Office Cleaning Estimate, Commercial Cleaning Contract, Small Website Estimate, E-commerce Website Estimate.
 
+- Batch 3 completed templates · Carpet Cleaning Estimate, Carpet and Upholstery Packages, Residential Window Cleaning Estimate, Multi-storey Window Cleaning, Move-out Cleaning Estimate, End-of-tenancy Deep Clean. Segments covered · carpet cleaning, window cleaning, and move-in/out cleaning.
+
 ## Latest checks and blockers
 
 - 104 focused unit checks and 15 targeted integration checks passed, including catalogue order, workspace preview navigation, publication and pricing authorization, and snapshot preservation. Type checking and the production build passed.
 - All six batch previews loaded their original covers and repriced correctly at 320 and 1320 px with no horizontal overflow. Verified ordinary gallery cards, workspace return and setup links, and removal of the customer-facing credits link. The centralized notices remain available.
-- The remaining 48 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
+- The remaining 42 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.

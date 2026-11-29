@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { ArrowDownRight, ArrowRight, CheckCircle2, ShieldCheck, Waves } from "lucide-react";
 import { BrandIcon } from "../components/ui";
 import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
+import { portfolioJourney } from "../domain/industry-configs/portfolio-designs";
 import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
 import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
 import { QuoteFieldInput } from "./quote-field-input";
@@ -106,6 +107,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
   const showcase = quote.design?.frame === "showcase";
   const photoLed = showcase || quote.design?.frame === "portfolio";
+  const journey = portfolioJourney(quote.industry, quote.design);
+  const estimateAction = journey?.estimateAction ?? (showcase ? "Build your estimate" : undefined);
   const Title = onEnquiry || publication || (photoLed && sample) ? "h1" : "h2";
   const cover = experience?.showCover !== false && (quote.cover
     ? <img className="brand-cover" src={quote.cover} alt="" />
@@ -208,7 +211,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         {brand}
         {!receipt && !sampleSaved && <>
           {introduction}
-          {showcase && <a className="button quote-showcase-action" href={"#" + optionsId}>Build your estimate <ArrowDownRight size={17} aria-hidden="true" /></a>}
+          {estimateAction && <a className={showcase ? "button quote-showcase-action" : "button quote-journey-action"} href={"#" + optionsId}>
+            {estimateAction} <ArrowDownRight size={17} aria-hidden="true" />
+          </a>}
         </>}
       </div>
       {cover}
@@ -229,17 +234,32 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       }}>Start another quote</button>
     </div> : <>
       {!photoLed && introduction}
-      <form onSubmit={submit} className="customer-form" id={showcase ? optionsId : undefined}>
+      <form onSubmit={submit} className="customer-form" id={estimateAction ? optionsId : undefined}>
         {photoLed && <div className="customer-portfolio-quick-estimate">
           <span>{estimateValue}</span><a href={"#" + estimateId}>Estimate details</a>
         </div>}
         {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
         <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>
-        <div className="quote-field-grid">{shownFields.map((field) => <QuoteFieldInput
-          key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")} field={layout === "packages" && field.kind === "select" && !field.settings?.presentation
-            ? { ...field, settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" } } : field}
-          value={answers[field.id] ?? ""} change={(value) => set(field.id, value)} quote={quote}
-          disabled={inputLocked} unit={measurementUnit(field.id)} />)}</div>
+        <div className="quote-field-grid">{shownFields.map((field) => {
+          const key = field.id + ":" + (activePublication?.version ?? publication?.version ?? "");
+          const optionDescriptions = journey?.optionDescriptions?.[field.id];
+          const showCards = layout === "packages" && field.kind === "select" && !field.settings?.presentation;
+          const displayedField = {
+            ...field,
+            ...(optionDescriptions && { options: field.options.map((option) => {
+              const description = option.description ?? optionDescriptions[option.id];
+              return description ? { ...option, description } : option;
+            }) }),
+            ...(showCards && { settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" as const } }),
+          };
+          const section = field.kind !== "content" || field.label === "Service options" ? journey?.sections[field.id] : undefined;
+          return <Fragment key={key}>
+            {section && <div className="quote-journey-heading"><h3>{section.title}</h3><p>{section.detail}</p></div>}
+            {(!section || field.kind !== "content") && <QuoteFieldInput field={displayedField}
+              value={answers[field.id] ?? ""} change={(value) => set(field.id, value)} quote={quote}
+              disabled={inputLocked} unit={measurementUnit(field.id)} />}
+          </Fragment>;
+        })}</div>
         {groupRules.map((group) => <RepeatableMeasurements key={group.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
           rule={group} disabled={inputLocked} onChange={(value) => set(groupPrefix + group.id, value)} />)}
         {options && <div className="input-grid">
@@ -262,6 +282,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
           <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
             <strong>{estimateValue}</strong></div>
           {previewPrice && previewPrice.total !== null && <>
+            {journey && <p className="quote-journey-note">{journey.estimateNote}</p>}
             {recurring && <p>Price per visit.</p>}
             {experience?.summary !== "total" && <details><summary>{previewPrice.outcome === "range" ? "View lower estimate breakdown" : "View breakdown"}</summary>
               {previewPrice.lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{label(line.cents)}</span></div>)}

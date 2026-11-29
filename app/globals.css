@@ -863,3 +863,90 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="contract-cleaning"] img { object-position: 66% 53%; }
 .template-photo[data-artwork="website-studio"] img { object-position: 61% 49%; }
 .template-photo[data-artwork="commerce-studio"] img { object-position: 60% 52%; }
+
+.quote-journey-action {
+  justify-self: start;
+  margin-top: 5px;
+  min-height: 44px;
+  color: var(--portfolio-action-ink, var(--brand-ink));
+  background: var(--portfolio-action-background, var(--brand-color));
+  border-radius: var(--brand-radius);
+}
+.quote-journey-action:hover { filter: brightness(.93); }
+.quote-journey-action:focus-visible { outline-color: var(--portfolio-hero-ink, var(--brand-color)); }
+.customer-form:has(.quote-journey-heading) { scroll-margin-top: 12px; }
+.quote-journey-heading { grid-column: 1 / -1; padding-top: 16px; border-top: 1px solid var(--portfolio-rule); }
+.quote-journey-heading:first-child { padding-top: 0; border-top: 0; }
+.quote-journey-heading h3 {
+  color: var(--portfolio-text);
+  font: var(--portfolio-heading-weight, 500) clamp(1.22rem, 2.5cqi, 1.85rem)/1.16 var(--portfolio-heading);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.quote-journey-heading p { margin: 6px 0 0; color: var(--portfolio-text); font-size: .88rem; line-height: 1.48; }
+.quote-journey-note { max-width: 32ch; line-height: 1.48; }
+
+.customer-card[data-template-frame="portfolio"][data-template-artwork="carpet-refresh"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-text: #402b25;
+  --portfolio-surface: #eedacf;
+  --portfolio-card: #fffaf7;
+  --portfolio-rule: #dec9bd;
+  --portfolio-estimate-surface: #f0e0d7;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="carpet-upholstery"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 670;
+  --portfolio-text: #2c3656;
+  --portfolio-surface: #e7e9f3;
+  --portfolio-card: #fbfaff;
+  --portfolio-rule: #d2d8e9;
+  --portfolio-estimate-surface: #e3e8f3;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="residential-glass"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 690;
+  --portfolio-text: #153c50;
+  --portfolio-surface: #dfeff2;
+  --portfolio-card: #f9fcfc;
+  --portfolio-rule: #c8dce1;
+  --portfolio-estimate-surface: #e0f0f0;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="high-access-glass"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 740;
+  --portfolio-text: #1c3256;
+  --portfolio-surface: #182742;
+  --portfolio-card: #f7faff;
+  --portfolio-rule: #cfd8eb;
+  --portfolio-hero-ink: #f2f7ff;
+  --portfolio-estimate-surface: #e4ebf9;
+  --portfolio-action-background: #dce9fe;
+  --portfolio-action-ink: #172e55;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="moveout-reset"][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 675;
+  --portfolio-text: #4d3027;
+  --portfolio-surface: #f4e6d8;
+  --portfolio-card: #fffcf8;
+  --portfolio-rule: #e2d3c2;
+  --portfolio-estimate-surface: #f5e7dc;
+}
+.customer-card[data-template-frame="portfolio"][data-template-artwork="tenancy-handover"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-text: #303d28;
+  --portfolio-surface: #333d2c;
+  --portfolio-card: #fbfbf3;
+  --portfolio-rule: #d7dbc9;
+  --portfolio-hero-ink: #fcf5e4;
+  --portfolio-estimate-surface: #e9ebd9;
+  --portfolio-action-background: #f3e7c7;
+  --portfolio-action-ink: #35402d;
+}
+.template-photo[data-artwork="carpet-refresh"] img { object-position: 64% 61%; }
+.template-photo[data-artwork="carpet-upholstery"] img { object-position: 61% 59%; }
+.template-photo[data-artwork="residential-glass"] img { object-position: 63% 52%; }
+.template-photo[data-artwork="high-access-glass"] img { object-position: 64% 44%; }
+.template-photo[data-artwork="moveout-reset"] img { object-position: 60% 52%; }
+.template-photo[data-artwork="tenancy-handover"] img { object-position: 63% 58%; }

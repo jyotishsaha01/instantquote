@@ -374,7 +374,7 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
   fields.push({ id: "template-services", label: "Service options", kind: "content", rate: 0,
     required: false, options: [], settings: { preset: "heading" } },
     decorate(choice("template-scope", scope, [["standard",standard],["extended",extended,rate]])),
-    ...extras("template-extra", extraLabel, extraRate, followUp));
+    ...extras("template-extra", extraLabel, extraRate, followUp).map((field) => decorate(field)));
   return { ...quote, industry: id, title: entry.title, ...presentation, design, experience, fields,
     pricing: { ...quote.pricing, base: variant.base },
     pricingModel: { ...quote.pricingModel, outcome: entry.recommendedOutcome, deposit: variant.deposit ?? quote.pricingModel.deposit,
