@@ -855,7 +855,11 @@ test("business workspace management", async (t) => {
     for (const [actor, id, expected] of [[owner, firstId, 1], [owner, secondId, 0], [guest, guestId, 0], [owner, firstId, 1]]) {
       assert.equal((await activate(actor, id)).status, 200);
       const dashboard = await (await actor.tab.request("/app")).text();
-      assert.ok(dashboard.includes("Recent sample enquiries") && dashboard.includes("Olivia Martin"));
+      assert.doesNotMatch(dashboard, /Recent sample enquiries|Olivia Martin|north-customer@example\.com/);
+      assert.match(dashboard, expected ? /Fictional North Enquiry/ : /No customer enquiries yet/);
+      assert.equal(dashboard.includes("Fictional North Enquiry"), Boolean(expected));
+      assert.equal(dashboard.includes("Published version 1"), Boolean(expected));
+      assert.doesNotMatch(await (await actor.tab.request("/app/leads")).text(), /Sample enquiries|Olivia Martin/);
       assert.ok(dashboard.includes(`<span>Customer enquiries</span>`));
       for (const metric of ["Customer enquiries", "Published quote pages"]) {
         const html = dashboard.split(`<span>${metric}</span>`)[1]?.split("</article>")[0];
@@ -887,6 +891,75 @@ test("business workspace management", async (t) => {
     assert.equal((await owner.tab.save(shareUrl, "POST", { action: "revoke", generation })).status, 200);
     assert.equal((await view(token)).status, 404);
     assert.equal((await activate(owner, secondId)).status, 200);
+  });
+
+  await t.test("F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity", async () => {
+    assert.equal((await activate(owner, secondId)).status, 200);
+    const formsUrl = endpoint(secondId, "/forms");
+    const setupUrl = endpoint(secondId, "/quote-setup");
+    const demo = await browser().request("/demo");
+    assert.match(await demo.text(), /Recent sample enquiries.*Olivia Martin/);
+    assert.match(await (await owner.tab.request("/app/onboarding")).text(), /Choose a template/);
+
+    const created = await owner.tab.save(formsUrl, "POST", { action: "create", template: "cleaning" });
+    assert.equal(created.status, 201);
+    const { id: form } = await created.json();
+    const draftPath = endpoint(secondId, "/draft") + "?form=" + form;
+    const guide = "/app/onboarding?form=" + form;
+    const dashboard = await owner.tab.request("/app");
+    assert.match(dashboard.headers.get("cache-control"), /private.*no-store/);
+    assert.match(await dashboard.text(), /Draft forms.*<strong>1<\/strong>.*No publications yet/);
+    assert.match(await (await owner.tab.request(guide)).text(), /2 of .*6.* steps complete/);
+
+    const answers = { rooms: "2", service: "deep", oven: true };
+    const check = (action, version = 1, input = answers) => ({ action, form, version, answers: input });
+    const send = (payload, actor = owner, path = setupUrl) => actor.tab.save(path, "POST", payload);
+    assert.equal((await browser().save(setupUrl, "POST", check("pricing"))).status, 401);
+    assert.equal((await send(check("pricing"), guest)).status, 404);
+    assert.equal((await owner.tab.request(setupUrl, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await send(check("pricing"), owner, endpoint(firstId, "/quote-setup"))).status, 404);
+    assert.equal((await send({ ...check("pricing"), totalCents: 1 })).status, 400);
+    assert.equal((await send(check("pricing", 1, { rooms: "2", service: "invalid" }))).status, 422);
+    assert.equal((await send({ action: "share", form, version: 1 })).status, 409);
+    assert.equal((await send(check("enquiry"))).status, 409);
+    const checked = await send(check("pricing"));
+    assert.equal(checked.status, 200);
+    assert.deepEqual(await checked.json(), { complete: true, estimate: { totalCents: 17500, currency: "AUD" } });
+    assert.equal((await send(check("pricing"))).status, 200);
+    assert.match(await (await owner.tab.request(guide)).text(), /3 of .*6.* steps complete/);
+
+    const previous = await (await owner.tab.request(draftPath)).json();
+    assert.equal((await owner.tab.save(draftPath, "PUT", { ...previous,
+      configuration: { ...previous.configuration, title: "Fictional South estimate" } })).status, 200);
+    assert.equal((await send(check("pricing"))).status, 409);
+    assert.match(await (await owner.tab.request(guide)).text(), /2 of .*6.* steps complete/);
+    const settings = { action: "publish", form, lastVersion: 0, publishedVersion: null, revision: 2, pricingChecked: true };
+    assert.equal((await owner.tab.save(formsUrl, "POST", settings)).status, 200);
+    assert.match(await (await owner.tab.request(guide)).text(), /4 of .*6.* steps complete/);
+    assert.equal((await send({ action: "share", form, version: 1 })).status, 200);
+    const tested = await send(check("enquiry"));
+    assert.deepEqual(await tested.json(), { complete: true, estimate: { totalCents: 17500, currency: "AUD" } });
+    const rows = "from public.workspace_quote_enquiries where workspace_id = '" + secondId + "'";
+    assert.equal(localSql("select count(*) " + rows), "0");
+    assert.equal(localSql("select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '" + secondId + "'"), "0");
+    const fresh = browser();
+    assert.equal(location(await fresh.auth("login", { email: owner.email, password: owner.password })).pathname, "/app");
+    assert.match(await (await fresh.request(guide)).text(), /Your quotation form is ready/);
+    const overview = await (await fresh.request("/app")).text();
+    assert.match(overview, /Published quote pages.*<strong>1<\/strong>.*Customer enquiries.*<strong>0<\/strong>/);
+    assert.doesNotMatch(overview, /Setup test|Fictional North Enquiry|Olivia Martin/);
+    assert.match(overview, /Recent business activity.*Fictional South estimate/);
+
+    const checks = "workspace_quote_setup_checks";
+    const own = await owner.client.from(checks).select("check_kind").eq("workspace_id", secondId);
+    assert.equal(own.error, null);
+    assert.deepEqual(own.data.map(({ check_kind }) => check_kind).sort(), ["enquiry", "pricing", "share"]);
+    assert.deepEqual((await guest.client.from(checks).select("version").eq("workspace_id", secondId)).data, []);
+    assert.equal((await owner.client.from(checks).update({ version: 99 }).eq("form_id", form)).error?.code, "42501");
+
+    assert.equal((await owner.tab.save(formsUrl, "POST", { ...settings, lastVersion: 1, publishedVersion: 1 })).status, 200);
+    assert.equal((await send(check("enquiry"))).status, 409);
+    assert.match(await (await owner.tab.request(guide)).text(), /4 of .*6.* steps complete/);
   });
 
   await t.test("F24-06 transfers ownership or leaves with current membership checks and an authorized fallback", async () => {
@@ -946,6 +1019,13 @@ test("business workspace management", async (t) => {
     assert.equal((await (await owner.tab.request(endpoint(firstId, followUp))).json()).followUp.notes, details.notes);
     assert.equal((await guest.tab.request(endpoint(firstId, `/enquiries/${enquiry.reference}/quotation`))).status, 403);
     assert.equal((await guest.tab.save(endpoint(firstId, "/forms"), "POST", { action: "create", template: "cleaning" })).status, 403);
+    assert.equal((await guest.tab.save(endpoint(firstId, "/quote-setup"), "POST",
+      { action: "share", form: firstId, version: 1 })).status, 403);
+    assert.equal((await activate(guest, firstId)).status, 200);
+    assert.equal((await guest.tab.request("/app/onboarding")).status, 404);
+    const memberDashboard = await (await guest.tab.request("/app")).text();
+    assert.match(memberDashboard, /View quote forms.*Fictional North Enquiry/);
+    assert.doesNotMatch(memberDashboard, /Browse templates|Resume setup|Create or edit forms/);
     for (const path of ["/team", "/services", "/conversion", "/quotation-email-template"]) {
       assert.equal((await guest.tab.request(endpoint(firstId, path))).status, 403);
     }

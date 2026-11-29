@@ -6,8 +6,10 @@ import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
 import { WorkspaceProvider } from "../../../src/features/workspace";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
-import { workspaceEnquiryCount } from "../../../src/server/quote-enquiries";
-import { quoteForms } from "../../../src/server/quote-publications";
+import { quoteSetupProgress } from "../../../src/domain/quote-setup";
+import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
+import { readWorkspaceDashboard } from "../../../src/server/workspace-dashboard";
+import { quoteForms, readPublishedQuote } from "../../../src/server/quote-publications";
 import { currentAccount, initialWorkspace } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
@@ -23,6 +25,7 @@ export default async function Page(props: OwnerRoute) {
     if (route.industry) query.set("industry", route.industry);
     if (route.tab) query.set("tab", route.tab);
     if (route.form) query.set("form", route.form);
+    if (route.setup) query.set("setup", route.setup);
     const destination = ["/app", ...route.section].join("/") + (query.size ? `?${query}` : "");
     redirect(`/login?next=${encodeURIComponent(destination)}`);
   }
@@ -31,18 +34,42 @@ export default async function Page(props: OwnerRoute) {
   if (!profile && !["onboarding", "account", "workspaces"].includes(route.active)) redirect("/app/onboarding");
   const permission = protectedSections[route.active];
   if (permission && (!workspace || !hasWorkspacePermission(workspace.role, permission))) notFound();
-  const tracksDraft = !route.publicDemo && ["overview", "builder", "onboarding"].includes(route.active);
-  const tracksForms = !route.publicDemo && ["overview", "builder", "integration"].includes(route.active);
-  const forms = profile && tracksForms ? await quoteForms(account.supabase, profile.id) : [];
-  const enquiryCount = profile && workspace && hasWorkspacePermission(workspace.role, "manageEnquiries") && route.active === "overview"
-    ? await workspaceEnquiryCount(account.supabase, profile.id).catch(() => undefined) : undefined;
+  const canManageForms = Boolean(workspace && hasWorkspacePermission(workspace.role, "manageForms"));
+  if (route.active === "onboarding" && profile && !canManageForms) notFound();
+  const isOverview = route.active === "overview";
+  const isOnboarding = route.active === "onboarding";
+  const tracksDraft = route.active === "builder" || (canManageForms && (isOverview || isOnboarding));
+  const tracksForms = route.active === "builder" || route.active === "integration" || (canManageForms && (isOverview || isOnboarding));
+  const dashboard = profile && isOverview ? readWorkspaceDashboard(account.supabase, profile.id) : undefined;
+  const formResult = profile && tracksForms ? await quoteForms(account.supabase, profile.id).catch((error: unknown) => {
+    if (!isOverview && !isOnboarding) throw error;
+    return null;
+  }) : [];
+  const forms = formResult ?? [];
   const selectable = route.active === "integration" ? forms.filter((form) => form.publishedVersion !== null) : forms;
-  if (tracksForms && route.form && !selectable.some((form) => form.id === route.form)) notFound();
+  if (formResult && tracksForms && route.form && !selectable.some((form) => form.id === route.form)) notFound();
   const selected = selectable.find((form) => form.id === route.form)
+    ?? ((isOnboarding || isOverview) && !route.industry ? selectable.find((form) => form.publishedVersion !== null) : undefined)
     ?? selectable.find((form) => form.id === profile?.id) ?? selectable[0];
-  const formId = route.active === "onboarding" ? profile?.id : selected?.id ?? profile?.id;
-  const result = profile && tracksDraft ? await readQuoteDraft(account.supabase, profile.id, formId)
-    .then((record) => ({ record, failed: false })).catch(() => ({ record: null, failed: true })) : undefined;
+  const formId = isOnboarding && route.industry && !route.form ? profile?.id : selected?.id ?? profile?.id;
+  const [result, checks] = await Promise.all([
+    profile && tracksDraft ? readQuoteDraft(account.supabase, profile.id, formId)
+      .then((record) => ({ record, failed: false })).catch(() => ({ record: null, failed: true })) : undefined,
+    profile && formId && selected && canManageForms && (isOverview || isOnboarding)
+      ? readQuoteSetupChecks(account.supabase, profile.id, formId).catch(() => null) : {},
+  ]);
+  const progress = canManageForms && formResult && !result?.failed && checks
+    ? quoteSetupProgress(result?.record?.revision ?? 0, selected?.publishedVersion ?? null, checks) : null;
+  const guideForm = isOnboarding && !route.industry ? selected : undefined;
+  let setupCheck;
+  if (guideForm && profile && route.setup === "pricing" && result?.record) {
+    setupCheck = { workspaceId: profile.id, action: route.setup, version: result.record.revision, quote: quoteFromSavedDraft(result.record, profile) } as const;
+  } else if (guideForm && profile && route.setup === "enquiry" && guideForm.publishedVersion) {
+    const publication = await readPublishedQuote(guideForm.slug).catch(() => null);
+    if (publication?.version === guideForm.publishedVersion) {
+      setupCheck = { workspaceId: profile.id, action: route.setup, version: publication.version, quote: publication.quote } as const;
+    }
+  }
   const management = route.active === "workspaces" ? await Promise.all([
     account.supabase.rpc("can_create_workspace"),
     workspace?.canManageTeam && profile ? account.supabase.rpc("workspace_team", { p_workspace_id: profile.id }) : null,
@@ -62,6 +89,8 @@ export default async function Page(props: OwnerRoute) {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
         role={workspace?.role} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected}
-        enquiryCount={enquiryCount} management={management} />}
+        dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
+        guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
+        setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}
   </WorkspaceProvider>;
 }

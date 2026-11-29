@@ -409,3 +409,31 @@ h1, h2, h3, p { margin: 0; }
   .owner-header-actions .text-link, .owner-topbar > span { font-size: 11px; }
   .owner-header-actions svg { width: 13px; height: 13px; }
 }
+
+.dashboard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px; }
+.dashboard-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; align-items: start; }
+.dashboard-feed .panel-heading .text-link { flex-shrink: 0; }
+.dashboard-list { padding: 0; margin: 0; list-style: none; }
+.dashboard-list li { display: flex; justify-content: space-between; gap: 14px; padding: 13px 20px; border-top: 1px solid var(--line); }
+.dashboard-list li > div { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.dashboard-list li > div + div { text-align: right; }
+.dashboard-list strong { font-size: 13px; }
+.dashboard-list small { font-size: 11px; color: var(--muted); }
+.setup-dismiss { color: white; }
+.setup-dismiss:hover { color: var(--ink); }
+.setup-card progress { vertical-align: middle; margin-inline-end: 7px; accent-color: var(--green); width: 94px; }
+.setup-checklist { padding: 0; margin: 14px 0; list-style: none; }
+.setup-checklist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.setup-checklist li > div { display: grid; gap: 3px; }
+.setup-checklist small, .setup-optional span { color: var(--muted); font-size: 12px; }
+.setup-check-icon { display: grid; place-items: center; width: 28px; aspect-ratio: 1; border-radius: 50%; background: #eef4eb; color: var(--green); font-size: 12px; font-weight: 700; }
+.setup-check-icon[data-complete="true"] { background: var(--green); color: white; }
+.setup-checklist .setup-check-links { gap: 8px; }
+.setup-optional { display: grid; gap: 4px; }
+.setup-test { display: grid; gap: 14px; justify-items: start; }
+.setup-test .customer-card { width: min(100%, 580px); }
+@media (max-width: 760px) {
+  .dashboard-feed { grid-template-columns: 1fr; }
+  .setup-checklist li { grid-template-columns: auto minmax(0, 1fr); }
+  .setup-check-links { grid-column: 2; }
+}

@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BrandIcon } from "../components/ui";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { calculate, defaultAnswers, money } from "../domain/quote";
-import type { Answers, Quote } from "../domain/quote";
+import type { Answers, Currency, Quote } from "../domain/quote";
 import type { PublicQuote } from "../domain/quote-publication";
 import { enquiryEstimate } from "../domain/quote-enquiry";
 import { useQuoteTraffic } from "./use-quote-traffic";
@@ -14,9 +14,14 @@ import type { QuoteEnquiryReceipt, QuoteEnquirySubmission } from "../domain/quot
 
 type SampleEnquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
 
-export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false }: {
+type SetupTest = {
+  action: "pricing" | "enquiry";
+  run: (answers: Answers) => Promise<{ totalCents: number; currency: Currency }>;
+};
+
+export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false, setupTest }: {
   quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
-  preview?: boolean;
+  preview?: boolean; setupTest?: SetupTest;
 }) {
   const [changed, setChanged] = useState<Answers>({});
   const [activePublication, setActivePublication] = useState<PublicQuote>();
@@ -25,6 +30,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const [retrySubmission, setRetrySubmission] = useState<QuoteEnquirySubmission>();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [verifiedEstimate, setVerifiedEstimate] = useState<Awaited<ReturnType<SetupTest["run"]>>>();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -40,7 +46,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     return [field.id, valid ? answer : defaults[field.id]];
   }));
   const { total, lines } = calculate(quote, answers);
-  const set = (id: string, value: string | boolean) => setChanged((current) => ({ ...current, [id]: value }));
+  const set = (id: string, value: string | boolean) => {
+    setChanged((current) => ({ ...current, [id]: value }));
+    if (setupTest) setVerifiedEstimate(undefined);
+  };
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(enquiryEstimate(quote, answers));
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
   const Title = onEnquiry || publication ? "h1" : "h2";
@@ -86,8 +95,25 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     }
   }
 
+  async function testQuote(test: SetupTest) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setSending(true);
+    setError("");
+    setVerifiedEstimate(undefined);
+    try {
+      setVerifiedEstimate(await test.run(answers));
+    } catch (issue) {
+      setError(issue instanceof Error ? issue.message : "The test couldn’t be completed.");
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (setupTest) { void testQuote(setupTest); return; }
     if (inputLocked || receipt || sampleSaved || !name.trim() || !email.trim()) return;
     const customer = new FormData(event.currentTarget);
     if (publication) {
@@ -147,6 +173,15 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
             {lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{money(line.cents, quote.currency)}</span></div>)}
           </details>
         </div>
+        {setupTest && <div className="enquiry-fields">
+          {error && <p className="notice error-notice" role="alert">{error}</p>}
+          {verifiedEstimate && <p className="notice" role="status">
+            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified estimate {money(verifiedEstimate.totalCents, verifiedEstimate.currency)}.
+          </p>}
+          <button className="button brand-button" type="submit" disabled={sending}>
+            {sending ? "Checking…" : setupTest.action === "pricing" ? "Verify estimate" : "Send test enquiry"} <ArrowRight size={17} />
+          </button>
+        </div>}
         {(onEnquiry || publication || preview) && <div className="enquiry-fields">
           {error && <div className="notice error-notice" role="alert"><span>{error}</span>
             {retrySubmission && <button type="button" className="button button-outline" onClick={() => void sendEnquiry(retrySubmission)}>Retry enquiry</button>}
@@ -166,7 +201,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       </form>
       <p className="estimate-note"><ShieldCheck size={14} /> {publication || preview
         ? "This is an estimate. The business confirms the final price and any booking."
-        : "This estimate is for demonstration."}</p>
+        : setupTest ? "This check is private to your workspace." : "This estimate is for demonstration."}</p>
     </>}
   </section>;
 }

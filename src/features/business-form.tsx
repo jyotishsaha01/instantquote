@@ -44,7 +44,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
       const { branding: _branding, info: _info, coverUrl: _cover, logoUrl: _logo, id: _id, ...fields } = profile;
       return { ...fields, countryCode: profile.countryCode || countryForTimeZone(profile.timeZone) };
     }
-    return { ...businessDefaults, ...businessDetailDefaults, name: workspaceSetup ? "" : initialQuote.business,
+    return { ...businessDefaults, ...businessDetailDefaults,
       industry: workspaceSetup ? "" : templates.find((template) => template.id === initialQuote.industry)?.name ?? "" };
   });
   const [logo, setLogo] = useState(profile?.logoUrl ?? "");

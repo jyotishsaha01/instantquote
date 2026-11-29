@@ -42,13 +42,6 @@ export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquiryS
   return { ...result, formalQuotationUrl: result.data?.formalQuotationAvailable ? "/quotation#" + linkToken : undefined };
 }
 
-export async function workspaceEnquiryCount(client: Client, workspaceId: string) {
-  const { count, error } = await client.from("workspace_quote_enquiries").select("id", { count: "exact", head: true })
-    .eq("workspace_id", workspaceId);
-  if (error) throw error;
-  return count ?? 0;
-}
-
 export async function workspaceEnquiries(client: Client, workspaceId: string, search: string, status: EnquiryStatus | null, before?: string) {
   let beforeAt: string | null = null;
   if (before) {

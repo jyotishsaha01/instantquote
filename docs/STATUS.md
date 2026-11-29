@@ -18,22 +18,24 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.6 Multi-tenant Security and Isolation.** Founder approved the [verification at `6a7b8c8`](https://github.com/jyotishsaha01/instantquote/blob/6a7b8c885dd402d3b1c6a73945bf33691541dd30/docs/STATUS.md).
 
-**Current · 2.7 Business Profile and Branding.** Local implementation and targeted verification are complete. Founder sign-off is pending.
+**Signed off for local development · 2.7 Business Profile and Branding.** Founder approved the [branding checkpoint at `1a5721d`](https://github.com/jyotishsaha01/instantquote/blob/1a5721dcf3d658362e10c2efee7e3d9fda0ae5fe/docs/STATUS.md).
 
-**Next · 2.8 Dashboard and Onboarding.** Begin only after explicit approval.
+**Current · 2.8 Business Dashboard and Customer Onboarding.** Local implementation and targeted verification are complete. Founder sign-off is pending.
 
-## Stage 2.7 progress
+**Next · 2.9 Persistent Storage and Data Management.** Begin only after explicit approval.
+
+## Stage 2.8 progress
 
 | Requirement | Result |
 | --- | --- |
-| F27-01 | Optional business phone, address, description, tax registration, validity and terms persist. New quotation drafts use the workspace validity and terms. Customer documents show the applicable issuer details. |
-| F27-02–F27-05 | Workspace palette, fonts, button style and CTA persist, with per-form overrides and reset to inheritance. Desktop and mobile previews use the customer renderer with readable contrast. Logos and covers use workspace-scoped WebP storage and retain the 250 KB and 1 MB limits. |
-| F27-06 | Hosted and embedded forms, confirmations, issued quotation pages and PDFs use saved branding. New publications and issued documents snapshot their appearance and keep referenced images. Local Mailpit previews carry branded HTML and a plain-text alternative. |
-| F27-07 | Paid brand removal and advanced subscription customization remain deferred to billing. |
+| F28-01, F28-04, F28-05 · M06-R02 | Responsive dashboard displays workspace identity, live and draft form counts, customer enquiries and recent publications. Quick actions respect roles. Demo records stay out of live activity, counts and the enquiry inbox. |
+| F28-02 · M06-R01, PESR CD01/UX04 | Guided setup resumes from saved drafts and published versions, tracks pricing checks and copying a live link or embed, and validates a private test enquiry without creating a customer record or sending email. Branding is optional and the dashboard prompt can be dismissed per user and workspace. |
+| F28-03, F28-06–F28-08 | Timing targets await real-user measurement. Advanced analytics, billing allowances and future notification features stay in their respective phases. Contextual guidance links to existing workflows. |
 
 ## Latest checks and blockers
 
-- `npm run typecheck`, `npm run build -- --webpack` and 12 targeted unit tests passed. Run `node --test tests/branding.test.ts tests/business-profile.test.ts tests/quotation-email-template.test.ts`. Migration `20261129033837` applied locally. Supabase security advisors reported no warnings.
-- 11 targeted integration scenarios passed. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(F27 workspace branding and immutable customer outputs|versioned quote forms and publication|quotation email templates|F26-01/F26-02/F26-04/F26-05 revoked workspace sessions)$' tests/foundation.integration.mjs`. The branding suite also passed with explicit PDF cover verification.
-- Chrome at 360 px and desktop passed image uploads, reset and inheritance, settings persistence, quotation defaults, hosted and embedded forms, enquiry confirmation and branded issued quotation.
-- No local implementation blockers. Production email delivery remains subject to the existing release gates.
+- Applied migration `20261129040000` to the isolated local Supabase stack. `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed.
+- Nine unit tests passed. Run `node --test tests/quote-setup.test.ts tests/pricing.test.ts tests/workspace-timestamps.test.ts`.
+- 40 targeted integration scenarios passed across three suites. Run `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(business workspace management|versioned quote forms and publication|published quote enquiries)$' tests/foundation.integration.mjs`. Verified workspace switching, role and cross-tenant rejection, stale versions, immutable publications and exclusion of test enquiries from the inbox and notification outbox.
+- Chrome at 1180 px and 360 px passed dashboard and setup flows, resume after sign-in, embed copying, test and genuine enquiries, Member actions and demo separation.
+- No local implementation blockers. Existing production release gates remain in effect.

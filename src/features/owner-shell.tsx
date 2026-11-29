@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { Suspense, useEffect, type ComponentProps } from "react";
 import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
 import { AccountSettings, type AccountSettingsValues } from "./account-settings";
 import { Builder } from "./builder";
-import { Integration, Leads, Onboarding, Overview, Settings, Templates } from "./owner-views";
+import { DemoOverview, Integration, Leads, Onboarding, Settings, Templates } from "./owner-views";
+import { GuidedSetup, type SetupProgress } from "./guided-setup";
+import { WorkspaceDashboard } from "./workspace-dashboard";
+import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
 import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
@@ -24,13 +27,20 @@ const links = [
   { id: "integration", path: "/integration", label: "Website", icon: CodeXml },
 ] as const;
 
-export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, enquiryCount, accountSettings, management }: {
+export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard,
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
-  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; enquiryCount?: number; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; setupProgress?: SetupProgress | null;
+  setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
+  setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
+  accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile } = useWorkspaceContext();
   const authenticated = root === "/app";
+  const identity = profile ? { logo: profile.logoUrl, business: profile.name, color: profile.color }
+    : authenticated ? { logo: "", business: "Your business", color: "#225642" } : draft;
+  const canManageForms = Boolean(role && hasWorkspacePermission(role, "manageForms"));
   const canManageTeam = role && hasWorkspacePermission(role, "manageTeam");
   const canManageQuotations = role && hasWorkspacePermission(role, "manageQuotations");
   const canPrepareQuotations = role && hasWorkspacePermission(role, "prepareQuotations");
@@ -45,10 +55,11 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
   }, [authenticated]);
   return <div className="owner-shell">
     <aside className="owner-sidebar">
-      <div className="sidebar-top"><Wordmark /><Link href={`${root}/onboarding`} className="sidebar-new"><Plus size={17} /> Guided setup</Link></div>
+      <div className="sidebar-top"><Wordmark />{(!authenticated || !profile || canManageForms) &&
+        <Link href={`${root}/onboarding`} className="sidebar-new" aria-current={section === "onboarding" ? "page" : undefined}><Plus size={17} /> Guided setup</Link>}</div>
       {authenticated && <WorkspacePicker choices={workspaceChoices} />}
       <p className="sidebar-label">WORKSPACE</p>
-      <nav aria-label="Workspace navigation">{links.map(({ path, id, label, icon: Icon }) =>
+      <nav aria-label="Workspace navigation">{(!authenticated || profile) && links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
@@ -58,7 +69,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-profile"><BrandIcon {...draft} /><div><strong>{draft.business.trim() || "Your business"}</strong><small>{authenticated ? "Development workspace" : "Local prototype"}</small></div></div>
+        <div className="sidebar-profile"><BrandIcon {...identity} /><div><strong>{identity.business.trim() || "Your business"}</strong><small>{authenticated ? "Development workspace" : "Local prototype"}</small></div></div>
       </div>
     </aside>
     <div className="owner-main"><header className="owner-topbar"><span><Sparkles size={15} /> {authenticated ? "Local development" : "Local prototype"}</span><div className="owner-header-actions">
@@ -66,9 +77,18 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
-        {section === "onboarding" && <Onboarding key={industry} industry={industry} />}
+        {section === "onboarding" && (setupUnavailable
+          ? <div className="notice error-notice" role="alert">Guided setup couldn’t be loaded. <a className="text-link" href="/app/onboarding">Try again</a>.</div>
+          : guideForm ? <>
+            {setupCheckUnavailable && <p className="notice" role="status">This check isn’t available for the current form version. Follow the steps below.</p>}
+            <GuidedSetup form={guideForm} progress={setupProgress} check={setupCheck} />
+          </> : <Onboarding key={industry} industry={industry} formId={onboardingFormId} />)}
         {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
-        {section === "overview" && <Overview enquiryCount={enquiryCount} liveCount={forms.filter((form) => form.publishedVersion !== null).length} />}
+        {section === "overview" && (authenticated ? profile && dashboard &&
+          <Suspense fallback={<p className="notice" role="status">Loading dashboard…</p>}>
+            <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
+          </Suspense>
+          : <DemoOverview />)}
         {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} />}
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
