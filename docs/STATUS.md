@@ -40,7 +40,7 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Current · Phase 3.8 Batch 5 of 10.** 30 of 60 templates completed across Batches 1–5. 30 templates remain for visual redesign.
+**Current · Phase 3.8 Batch 6 of 10.** 36 of 60 templates redesigned. 24 remain.
 
 **Queued · Phase 3.9 Private Reusable Templates.**
 
@@ -58,8 +58,10 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 - Batch 5 completed templates · Lawn Mowing Estimate, Seasonal Lawn Care Plan, Pest Inspection Enquiry, Recurring Treatment Estimate, Room Painting Estimate, Whole-home Paint Estimate. Segments covered · lawn care, pest control and painting.
 
+- Batch 6 · Flooring Area Estimate, Floor Removal and Installation, Fence Installation Estimate, Fence Replacement and Gates, Hourly Handyman Estimate, Multi-task Repair Estimate.
+
 ## Latest checks and blockers
 
 - 104 focused unit checks and 15 targeted integration checks passed, including catalogue order, workspace preview navigation, publication and pricing authorization, and snapshot preservation. Type checking and the production build passed.
 - All six batch previews loaded their original covers and repriced correctly at 320 and 1320 px with no horizontal overflow. Verified ordinary gallery cards, workspace return and setup links, and removal of the customer-facing credits link. The centralized notices remain available.
-- The remaining 30 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.
+- The remaining 24 visual redesigns and founder review are open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Native Windows/mobile browser testing, WCAG 2.2 AA verification and real-user performance and timing targets remain open. Full regression remains scheduled for 3.16.

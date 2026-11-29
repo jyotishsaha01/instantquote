@@ -1115,3 +1115,142 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="recurring-pest-treatment"] img { object-position: 52% 60%; }
 .template-photo[data-artwork="room-painting"] img { object-position: 58% 49%; }
 .template-photo[data-artwork="whole-home-painting"] img { object-position: 53% 49%; }
+
+/* Configured project quote layouts */
+.customer-card[data-quote-presentation][data-branded="false"] {
+  --portfolio-heading: "Geist Variable", Inter, system-ui, sans-serif;
+  --portfolio-heading-weight: 680;
+}
+.customer-card[data-quote-presentation] .customer-portfolio-intro :is(h1, h2) {
+  font-size: clamp(2rem, 5.1cqi, 4.4rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.customer-card[data-quote-presentation] .customer-portfolio-intro .customer-description { max-width: 43ch; line-height: 1.5; }
+.customer-card[data-quote-presentation] .customer-form { scroll-margin-top: 12px; }
+.customer-card[data-quote-presentation] .quote-journey-action { max-width: 100%; }
+.customer-card[data-quote-presentation] .quote-journey-action svg { flex: none; }
+
+.quote-project-section {
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+  padding: clamp(12px, 2.3cqi, 24px);
+  border: 1px solid var(--portfolio-rule);
+  border-radius: 8px;
+}
+.quote-project-section > header h2 {
+  margin: 0;
+  color: var(--portfolio-text);
+  font: var(--portfolio-heading-weight, 500) clamp(1.25rem, 2.6cqi, 1.95rem)/1.14 var(--portfolio-heading);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.quote-project-section > header p { margin: 6px 0 0; max-width: 58ch; font-size: .9rem; line-height: 1.5; }
+.customer-card[data-quote-presentation] .quote-project-section .quote-field legend { font-size: clamp(1rem, 1.65cqi, 1.28rem); }
+.customer-card[data-quote-presentation] .quote-project-section .quote-option-card strong { font-size: 1.02rem; }
+@container quote-portfolio (max-width: 639px) {
+  .quote-project-section .quote-field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.customer-card[data-quote-presentation="materials"] .customer-portfolio-header {
+  padding: clamp(10px, 2.1cqi, 26px);
+}
+.customer-card[data-quote-presentation="materials"] .customer-portfolio-intro { padding: clamp(14px, 3.7cqi, 54px); }
+.customer-card[data-quote-presentation="materials"] .customer-portfolio-header :is(.template-artwork, .brand-cover) {
+  border-radius: 3px 15px 3px 15px;
+}
+.customer-card[data-quote-presentation="materials"] .quote-project-section {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
+.customer-card[data-quote-presentation="materials"] .quote-option-card { border-radius: 4px; }
+.customer-card[data-quote-presentation="work-order"] .quote-project-section {
+  border-inline-start: 4px solid var(--brand-color);
+  background: color-mix(in srgb, var(--portfolio-estimate-surface, var(--portfolio-surface)) 30%, var(--portfolio-card));
+}
+.customer-card[data-quote-presentation="work-order"] .estimate {
+  border-radius: 4px;
+  border-top: 3px solid var(--brand-color);
+}
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="materials"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  }
+  .customer-card[data-quote-presentation="work-order"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  }
+  .customer-card[data-template-artwork="subfloor-to-finish"] .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro {
+    grid-column: 2; grid-row: 1;
+  }
+  .customer-card[data-template-artwork="subfloor-to-finish"] .customer-portfolio-header[data-cover="true"] :is(.template-artwork, .brand-cover) {
+    grid-column: 1; grid-row: 1;
+  }
+}
+
+.customer-card[data-quote-presentation][data-template-artwork="oak-floor-surfaces"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #46352b;
+  --portfolio-surface: #f1e7d7;
+  --portfolio-card: #fdfaf5;
+  --portfolio-rule: #d9c9b4;
+  --portfolio-estimate-surface: #eee4d2;
+}
+.customer-card[data-quote-presentation][data-template-artwork="subfloor-to-finish"][data-branded="false"] {
+  --portfolio-heading-weight: 740;
+  --portfolio-text: #382c25;
+  --portfolio-surface: #3f3029;
+  --portfolio-hero-ink: #fbefdf;
+  --portfolio-card: #fcf8f2;
+  --portfolio-rule: #dacabd;
+  --portfolio-estimate-surface: #f1dfcc;
+  --portfolio-action-background: #f0d0a7;
+  --portfolio-action-ink: #3d2b24;
+}
+.customer-card[data-quote-presentation][data-template-artwork="cedar-fence-install"][data-branded="false"] {
+  --portfolio-heading: Georgia, "Times New Roman", serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #303c2c;
+  --portfolio-surface: #e6e9d6;
+  --portfolio-card: #fafbf5;
+  --portfolio-rule: #c8d2b9;
+  --portfolio-estimate-surface: #e9e7d0;
+}
+.customer-card[data-quote-presentation][data-template-artwork="fence-and-gate"][data-branded="false"] {
+  --portfolio-heading-weight: 715;
+  --portfolio-text: #273c36;
+  --portfolio-surface: #263c37;
+  --portfolio-hero-ink: #f3f4e6;
+  --portfolio-card: #f7faf6;
+  --portfolio-rule: #cbd8cb;
+  --portfolio-estimate-surface: #e1ece4;
+  --portfolio-action-background: #dce7cc;
+  --portfolio-action-ink: #23372f;
+}
+.customer-card[data-quote-presentation][data-template-artwork="hourly-handyman"][data-branded="false"] {
+  --portfolio-heading-weight: 730;
+  --portfolio-text: #27394a;
+  --portfolio-surface: #e6edf3;
+  --portfolio-card: #f9fbfd;
+  --portfolio-rule: #cad8e2;
+  --portfolio-estimate-surface: #e6edf4;
+}
+.customer-card[data-quote-presentation][data-template-artwork="multi-task-repairs"][data-branded="false"] {
+  --portfolio-heading-weight: 770;
+  --portfolio-text: #343649;
+  --portfolio-surface: #222937;
+  --portfolio-hero-ink: #fbf2e2;
+  --portfolio-card: #fcfaf6;
+  --portfolio-rule: #e0d5c1;
+  --portfolio-estimate-surface: #f3e5cb;
+  --portfolio-action-background: #f3ca88;
+  --portfolio-action-ink: #2d2b32;
+}
+.template-photo[data-artwork="oak-floor-surfaces"] img { object-position: 52% 60%; }
+.template-photo[data-artwork="subfloor-to-finish"] img { object-position: 54% 59%; }
+.template-photo[data-artwork="cedar-fence-install"] img { object-position: 55% 54%; }
+.template-photo[data-artwork="fence-and-gate"] img { object-position: 52% 55%; }
+.template-photo[data-artwork="hourly-handyman"] img { object-position: 54% 53%; }
+.template-photo[data-artwork="multi-task-repairs"] img { object-position: 54% 57%; }

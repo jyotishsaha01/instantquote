@@ -75,3 +75,8 @@ multi-stage-coating, garden-maintenance, landscape-project, lawn-mowing,
 seasonal-lawn-care, pest-inspection, recurring-pest-treatment, room-painting
 and whole-home-painting WebP files, including their -small variants)
 Original fictional service scenes generated for InstantQuote with OpenAI image generation.
+
+Batch 6 covers (oak-floor-surfaces, subfloor-to-finish, cedar-fence-install,
+fence-and-gate, hourly-handyman and multi-task-repairs WebP files, including
+their -small variants)
+Original fictional flooring, fencing and repair scenes generated for InstantQuote with OpenAI image generation.

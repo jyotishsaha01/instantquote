@@ -108,6 +108,33 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const showcase = quote.design?.frame === "showcase";
   const photoLed = showcase || quote.design?.frame === "portfolio";
   const journey = portfolioJourney(quote.industry, quote.design);
+  const sectionFor = (field: Quote["fields"][number]) => field.kind !== "content" || field.label === "Service options"
+    ? journey?.sections[field.id] : undefined;
+  const fieldGroups = journey?.presentation ? shownFields.reduce<Array<{
+    id: string;
+    section?: { title: string; detail: string };
+    fields: Quote["fields"];
+  }>>((groups, field) => {
+    const section = sectionFor(field);
+    if (section || !groups.length) groups.push({ id: field.id, section, fields: [] });
+    if (!section || field.kind !== "content") groups[groups.length - 1].fields.push(field);
+    return groups;
+  }, []) : undefined;
+  function renderQuoteField(field: Quote["fields"][number]) {
+    const optionDescriptions = journey?.optionDescriptions?.[field.id];
+    const showCards = layout === "packages" && field.kind === "select" && !field.settings?.presentation;
+    const displayedField = {
+      ...field,
+      ...(optionDescriptions && { options: field.options.map((option) => {
+        const description = option.description ?? optionDescriptions[option.id];
+        return description ? { ...option, description } : option;
+      }) }),
+      ...(showCards && { settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" as const } }),
+    };
+    return <QuoteFieldInput key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
+      field={displayedField} value={answers[field.id] ?? ""} change={(value) => set(field.id, value)}
+      quote={quote} disabled={inputLocked} unit={measurementUnit(field.id)} />;
+  }
   const estimateAction = journey?.estimateAction ?? (showcase ? "Build your estimate" : undefined);
   const Title = onEnquiry || publication || (photoLed && sample) ? "h1" : "h2";
   const cover = experience?.showCover !== false && (quote.cover
@@ -206,7 +233,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
     data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork}
-    data-quote-composition={journey?.composition} style={brandPresentation(theme) as CSSProperties}>
+    data-quote-composition={journey?.composition} data-quote-presentation={journey?.presentation}
+    style={brandPresentation(theme) as CSSProperties}>
     {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
       <div className="customer-portfolio-intro">
         {brand}
@@ -241,26 +269,16 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         </div>}
         {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
         <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>
-        <div className="quote-field-grid">{shownFields.map((field) => {
-          const key = field.id + ":" + (activePublication?.version ?? publication?.version ?? "");
-          const optionDescriptions = journey?.optionDescriptions?.[field.id];
-          const showCards = layout === "packages" && field.kind === "select" && !field.settings?.presentation;
-          const displayedField = {
-            ...field,
-            ...(optionDescriptions && { options: field.options.map((option) => {
-              const description = option.description ?? optionDescriptions[option.id];
-              return description ? { ...option, description } : option;
-            }) }),
-            ...(showCards && { settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" as const } }),
-          };
-          const section = field.kind !== "content" || field.label === "Service options" ? journey?.sections[field.id] : undefined;
-          return <Fragment key={key}>
+        {fieldGroups ? fieldGroups.map(({ id, section, fields }) => <section className="quote-project-section" key={id}>
+          {section && <header><h2>{section.title}</h2><p>{section.detail}</p></header>}
+          <div className="quote-field-grid">{fields.map(renderQuoteField)}</div>
+        </section>) : <div className="quote-field-grid">{shownFields.map((field) => {
+          const section = sectionFor(field);
+          return <Fragment key={field.id}>
             {section && <div className="quote-journey-heading"><h3>{section.title}</h3><p>{section.detail}</p></div>}
-            {(!section || field.kind !== "content") && <QuoteFieldInput field={displayedField}
-              value={answers[field.id] ?? ""} change={(value) => set(field.id, value)} quote={quote}
-              disabled={inputLocked} unit={measurementUnit(field.id)} />}
+            {(!section || field.kind !== "content") && renderQuoteField(field)}
           </Fragment>;
-        })}</div>
+        })}</div>}
         {groupRules.map((group) => <RepeatableMeasurements key={group.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
           rule={group} disabled={inputLocked} onChange={(value) => set(groupPrefix + group.id, value)} />)}
         {options && <div className="input-grid">
@@ -280,7 +298,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
           {resolution.messages.map((message) => <p className="customer-disclaimer" key={message}>{message}</p>)}
         </div>}
         <div id={estimateId} tabIndex={photoLed ? -1 : undefined} className="estimate" aria-live="polite">
-          <div><span>{previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total"}</span>
+          <div><span>{journey?.estimateHeading ?? (previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total")}</span>
             <strong>{estimateValue}</strong></div>
           {previewPrice && previewPrice.total !== null && <>
             {journey && <p className="quote-journey-note">{journey.estimateNote}</p>}

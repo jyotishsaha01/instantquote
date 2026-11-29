@@ -1,15 +1,18 @@
 import type { FieldSettings } from "../field-library.ts";
 import type { TemplateDesign } from "../template-design.ts";
+import { projectPortfolioDesigns } from "./portfolio-projects.ts";
 
 type PortfolioJourney = {
   composition?: "split" | "photo-first" | "framed";
+  presentation?: "materials" | "work-order" | "screening" | "menu" | "agenda" | "design-brief" | "campaign";
+  estimateHeading?: string;
   estimateAction: string;
   estimateNote: string;
   sections: Readonly<Record<string, { title: string; detail: string }>>;
   optionDescriptions?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 };
 
-type PortfolioDesign = {
+export type PortfolioDesign = {
   design: Pick<TemplateDesign, "revision" | "artwork" | "accent">;
   business: string;
   title: string;
@@ -25,9 +28,11 @@ export const templateDesignBatches: readonly (readonly string[])[] = [
   ["TPL-CRP-001", "TPL-CRP-002", "TPL-WIN-001", "TPL-WIN-002", "TPL-MOVC-001", "TPL-MOVC-002"],
   ["TPL-WASH-001", "TPL-WASH-002", "TPL-CER-001", "TPL-CER-002", "TPL-LAND-001", "TPL-LAND-002"],
   ["TPL-LAWN-001", "TPL-LAWN-002", "TPL-PEST-001", "TPL-PEST-002", "TPL-PAINT-001", "TPL-PAINT-002"],
+  ["TPL-FLOOR-001", "TPL-FLOOR-002", "TPL-FENCE-001", "TPL-FENCE-002", "TPL-HAND-001", "TPL-HAND-002"],
 ];
 
 export const portfolioDesigns: Partial<Record<string, PortfolioDesign>> = {
+  ...projectPortfolioDesigns,
   "TPL-CLN-001": {
     design: { revision: 2, artwork: "standard-home", accent: "#087362" },
     business: "Stillroom Housekeeping",
