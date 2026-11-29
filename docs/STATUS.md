@@ -24,7 +24,9 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 **Signed off for local development · 2.9 Persistent Database Storage and Data Management.** The [persistence checkpoint at `ef6e4f1`](https://github.com/jyotishsaha01/instantquote/blob/ef6e4f1609292ab2d265e1c781aaf3259f879042/docs/STATUS.md) records the verified autosave, export and deletion behavior.
 
-**Current · 2.10 Testing and Technical Sign-off.** All local closure gates passed. Awaiting founder review and final technical sign-off under the addendum.
+**Signed off for local development · 2.10 Testing and Technical Sign-off.** Phase 2 foundation is signed off for local development at [`1486408`](https://github.com/jyotishsaha01/instantquote/commit/1486408).
+
+**Current · QA Automation Framework (Phase 2 Smoke Baseline).** Lightweight Playwright Test (TypeScript) framework established under `tests/automation/` on `qa-automation` with workbook traceability (`resources/qa/InstantQuote_Phase_2_Test_Traceability_and_Manual_Cases.xlsx`), machine-readable coverage matrix (`tests/automation/traceability/coverage-matrix.json`), reporting (`reports/`), and representative smoke suite (`npm run qa:smoke`). Awaiting founder approval before expanding coverage or adding CI.
 
 **Next · Founder review.** Later-phase development remains paused at the preserved Phase 5.10 checkpoint.
 
@@ -40,7 +42,8 @@ Phase 2 foundation is the only active development priority. Use the [Phase 2 Imp
 
 ## Latest checks and blockers
 
-- `npm test` passed 38 tests. `npm run test:integration` passed 83 tests against the existing isolated Supabase and Mailpit stack. Neither run skipped tests.
+- `npm test` passed 38 tests. `npm run test:integration` passed 83 tests against the existing isolated Supabase and Mailpit stack at `1486408`. Neither run skipped tests.
+- `npm run qa:smoke` passed 15 representative Phase 2 Playwright UI/API smoke tests against an isolated local Next.js + Supabase + Mailpit stack (`reports/html/`, `reports/results.json`, `reports/junit.xml`, `reports/failed-tests.json`, `reports/failed-tests.csv`; screenshots/video/trace disabled).
 - `npm run typecheck`, `npm run build -- --webpack` and `git diff --check` passed. All 27 migrations match the local database. Supabase security advisors reported no warnings. Checked 72 static browser assets for privileged local credentials and verified private environment files are untracked.
 - Ten desktop and mobile Chrome scenarios passed from 320 to 1180 px. Regression probes forced inbox errors on both refresh and pagination and checked that downloading a PDF leaves one of each quotation control.
-- No local technical blockers. Production SMTP, founder MFA, approved retention and erasure procedures, backup and restore verification, billing entitlements and external release checks remain release gates.
+- No local technical blockers. Production SMTP, founder MFA, approved retention and erasure procedures, backup and restore verification, billing entitlements, real-user onboarding timing and external release checks remain release gates.

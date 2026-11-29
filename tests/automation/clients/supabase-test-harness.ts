@@ -1,0 +1,228 @@
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { QaEnvironment } from "../config/env.ts";
+import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../factories/test-data.ts";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+export type WorkspaceDbRole = "owner" | "admin" | "member";
+
+export interface ProvisionedUser {
+  id: string;
+  email: string;
+  password: string;
+}
+
+export interface ProvisionedWorkspace {
+  id: string;
+  name: string;
+  currency: "USD" | "GBP" | "EUR" | "AUD";
+}
+
+export interface MailpitMessageSummary {
+  ID: string;
+  Subject: string;
+  To: { Address: string }[];
+}
+
+export interface MailpitMessageDetail {
+  ID: string;
+  Subject: string;
+  Text: string;
+  HTML: string;
+}
+
+export class MailpitClient {
+  constructor(
+    private readonly mailpitUrl: string,
+    private readonly appBaseUrl: string,
+  ) {}
+
+  async waitForLink(email: string, type: "email" | "recovery" | "email_change"): Promise<URL> {
+    const subjectByType: Record<typeof type, string> = {
+      email: "Verify your InstantQuote email",
+      recovery: "Reset your InstantQuote password",
+      email_change: "Confirm your InstantQuote email change",
+    };
+    const expectedSubject = subjectByType[type];
+    const normalizedEmail = email.toLowerCase();
+
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const response = await fetch(`${this.mailpitUrl}/api/v1/messages`);
+      if (response.ok) {
+        const list = (await response.json()) as { messages?: MailpitMessageSummary[] };
+        const hit = list.messages?.find(
+          (message) =>
+            message.Subject === expectedSubject &&
+            message.To.some((recipient) => recipient.Address.toLowerCase() === normalizedEmail),
+        );
+        if (hit) {
+          const detailResponse = await fetch(`${this.mailpitUrl}/api/v1/message/${hit.ID}`);
+          const detail = (await detailResponse.json()) as MailpitMessageDetail;
+          const rawHref = detail.HTML.match(/href="([^"]+)"/u)?.[1]?.replaceAll("&amp;", "&");
+          if (!rawHref) {
+            throw new Error(`Mailpit message for ${type} did not contain an anchor href.`);
+          }
+          const parsed = new URL(rawHref);
+          return new URL(`${parsed.pathname}${parsed.search}`, this.appBaseUrl);
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+
+    throw new Error(`Timed out waiting for Mailpit ${type} email for ${email}.`);
+  }
+}
+
+export class SupabaseTestHarness {
+  readonly admin: SupabaseClient;
+  readonly mailpit: MailpitClient;
+  private readonly createdUserIds = new Set<string>();
+  private readonly createdWorkspaceIds = new Set<string>();
+
+  constructor(private readonly env: QaEnvironment) {
+    this.admin = createClient(env.supabaseUrl, env.supabaseSecretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    this.mailpit = new MailpitClient(env.mailpitUrl, env.baseURL);
+  }
+
+  trackUser(userId: string): void {
+    if (UUID_PATTERN.test(userId)) {
+      this.createdUserIds.add(userId);
+    }
+  }
+
+  trackWorkspace(workspaceId: string): void {
+    if (UUID_PATTERN.test(workspaceId)) {
+      this.createdWorkspaceIds.add(workspaceId);
+    }
+  }
+
+  async createConfirmedUser(options?: {
+    email?: string;
+    password?: string;
+    workspaceAllowance?: number;
+  }): Promise<ProvisionedUser> {
+    const email = (options?.email ?? syntheticEmail("user")).toLowerCase();
+    const password = options?.password ?? syntheticPassword();
+    const { data, error } = await this.admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      ...(options?.workspaceAllowance
+        ? { app_metadata: { workspace_creation_allowance: options.workspaceAllowance } }
+        : {}),
+    });
+    if (error || !data.user) {
+      throw new Error(`Failed to create synthetic test user: ${error?.message ?? "unknown error"}`);
+    }
+    this.trackUser(data.user.id);
+    return { id: data.user.id, email, password };
+  }
+
+  async registerUserIdByEmail(email: string): Promise<string | null> {
+    const normalized = email.toLowerCase();
+    const { data, error } = await this.admin.auth.admin.listUsers({ perPage: 200 });
+    if (error) return null;
+    const match = data.users.find((user) => user.email?.toLowerCase() === normalized);
+    if (match) this.trackUser(match.id);
+    return match?.id ?? null;
+  }
+
+  async createWorkspaceForOwner(
+    owner: ProvisionedUser,
+    overrides?: {
+      name?: string;
+      currency?: "USD" | "GBP" | "EUR" | "AUD";
+      countryCode?: string;
+      timeZone?: string;
+      locale?: string;
+      industry?: string;
+    },
+  ): Promise<ProvisionedWorkspace> {
+    const profile = buildBusinessProfile({
+      contactEmail: owner.email,
+      ...overrides,
+    });
+    const workspaceId = randomUUID();
+    const userClient = createClient(this.env.supabaseUrl, this.env.supabasePublishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error: signInError } = await userClient.auth.signInWithPassword({
+      email: owner.email,
+      password: owner.password,
+    });
+    if (signInError) {
+      throw new Error(`Failed to sign in synthetic owner for workspace setup: ${signInError.message}`);
+    }
+
+    const { data, error } = await userClient.rpc("create_workspace", {
+      p_id: workspaceId,
+      p_name: profile.name,
+      p_contact_email: profile.contactEmail,
+      p_locale: profile.locale,
+      p_time_zone: profile.timeZone,
+      p_currency: profile.currency,
+      p_brand_color: profile.color,
+      p_industry: profile.industry,
+      p_country_code: profile.countryCode,
+      p_website_url: profile.website,
+    });
+    await userClient.auth.signOut({ scope: "local" });
+
+    if (error || typeof data !== "string") {
+      throw new Error(`Failed to provision workspace via RPC: ${error?.message ?? "missing id"}`);
+    }
+    this.trackWorkspace(data);
+    return { id: data, name: profile.name, currency: profile.currency };
+  }
+
+  addMembership(workspaceId: string, userId: string, role: WorkspaceDbRole): void {
+    if (!UUID_PATTERN.test(workspaceId) || !UUID_PATTERN.test(userId)) {
+      throw new Error("Invalid workspace or user UUID for membership setup.");
+    }
+    this.execSql(
+      `insert into public.workspace_memberships (workspace_id, user_id, role) values ('${workspaceId}', '${userId}', '${role}');`,
+    );
+  }
+
+  async cleanup(): Promise<void> {
+    for (const workspaceId of this.createdWorkspaceIds) {
+      for (const bucket of ["workspace-logos", "workspace-covers"]) {
+        const { data } = await this.admin.storage.from(bucket).list(workspaceId);
+        if (data?.length) {
+          await this.admin.storage.from(bucket).remove(data.map((item) => `${workspaceId}/${item.name}`));
+        }
+      }
+      this.execSql(`delete from public.workspaces where id = '${workspaceId}';`);
+    }
+    this.createdWorkspaceIds.clear();
+
+    for (const userId of this.createdUserIds) {
+      await this.admin.auth.admin.deleteUser(userId);
+    }
+    this.createdUserIds.clear();
+  }
+
+  private execSql(sql: string): string {
+    const db = new URL(this.env.testDbUrl);
+    const result = spawnSync("psql", ["--no-psqlrc", "-Atq", "-v", "ON_ERROR_STOP=1"], {
+      input: sql,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PGHOST: db.hostname,
+        PGPORT: db.port,
+        PGDATABASE: db.pathname.slice(1),
+        PGUSER: decodeURIComponent(db.username),
+        PGPASSWORD: decodeURIComponent(db.password),
+      },
+    });
+    if (result.error || result.status !== 0) {
+      throw new Error(`Test database helper failed: ${result.error?.message || result.stderr}`);
+    }
+    return result.stdout.trim();
+  }
+}
