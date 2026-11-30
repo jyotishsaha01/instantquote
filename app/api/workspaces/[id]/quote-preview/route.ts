@@ -8,7 +8,7 @@ import { publicationError } from "../../../../../src/domain/quote-publication";
 import { defaultQuotationEmailTemplate, issuedQuotationEmailValues, renderQuotationEmail } from "../../../../../src/domain/quotation-email-template";
 import type { Answers, Quote } from "../../../../../src/domain/quote";
 import { downloadQuotationImage } from "../../../../../src/server/formal-quotations";
-import { readPublishedQuote } from "../../../../../src/server/quote-publications";
+import { readHistoricalQuote, readPublishedQuote } from "../../../../../src/server/quote-publications";
 import { quoteFromSavedDraft } from "../../../../../src/server/quote-setup";
 import { reserveQuotationPreview } from "../../../../../src/server/quotation-pdf-limit";
 import { renderQuotationPdf, UnsupportedQuotationGlyphs } from "../../../../../src/server/quotation-pdf";
@@ -33,8 +33,25 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const access = await workspaceAccess((await params).id, "read");
     if (access.status !== 200) return failed(access.status);
-    const form = new URL(request.url).searchParams.get("form");
-    if (!form || !workspaceIdFormat.test(form)) return failed(400);
+    const query = new URL(request.url).searchParams;
+    const form = query.get("form");
+    const version = query.get("version");
+    const image = query.get("image");
+    if (!form || !workspaceIdFormat.test(form) || image !== null && image !== "logo" && image !== "cover") return failed(400);
+    if (version !== null) {
+      if (!/^[1-9][0-9]{0,9}$/.test(version) || Number(version) >= 2_147_483_647) return failed(400);
+      const historical = await readHistoricalQuote(access.supabase, access.row.id, form, Number(version));
+      if (!historical) return failed(404);
+      if (image) {
+        const path = image === "logo" ? historical.logoPath : historical.coverPath;
+        const asset = path ? await downloadQuotationImage(access.row.id, path, image) : null;
+        return asset ? new Response(asset, { headers: {
+          "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        } }) : failed(404);
+      }
+      return json({ quote: historical.quote, version: historical.version });
+    }
+    if (image) return failed(400);
     const published = await publishedPreview(access, form);
     return published ? json({ quote: published.quote, version: published.version }) : failed(404);
   } catch {

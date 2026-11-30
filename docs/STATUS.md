@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.13 is complete for local review. See [Phase 3, section 14](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#14-stage-313--autosave-recovery-and-conflict-protection). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.14 is complete for local review. See [Phase 3, section 15](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#15-stage-314--publishing-version-history-and-restoration). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -58,7 +58,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Completed for local review · Phase 3.13 Autosave, Recovery and Conflict Protection.** F313-01–32 add 1.4-second autosave, bounded retries, explicit offline and save-failure states, and encrypted same-device recovery for up to 24 hours. Recovery is scoped to the signed-in editor, workspace and form or private template. A stale write still returns HTTP 409. Editors can open the latest revision or save their changes as a separate unpublished draft subject to workspace authorization and pricing policy. Verified the existing undo and redo flow.
 
-**Next · Phase 3.14 Publishing, version history and restoration.** Await founder approval.
+**Completed for local review · Phase 3.14 Publishing, Version Management and Restoration.** F314-01–38 add atomic publication and safe retries, automatic required pricing checks, and stable hosted and embed links. Version history records the publisher, timestamp and change categories. Restoration stages an editable draft and backs up displaced edits. Pause, resume and archive preserve the link and provide a configurable unavailable message. Stale submissions require review of the current estimate. Free, Starter, Growth and Agency can restore 5, 15, 30 and 50 previous versions per form respectively, excluding the current version. Downgrades preserve snapshots and issued quotations.
+
+**Next · Phase 3.15 Founder Product Management Studio.** Await founder approval.
 
 ## Stage 3.8 progress
 
@@ -93,9 +95,12 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 ## Latest checks and blockers
 
+- Phase 3.14 · 31 focused integration tests passed across publishing, branding, pricing policy, preview, Pricing Testing Studio and autosave conflict recovery. Verified concurrent and duplicate requests, failed publication, tenant access, retention and stale submissions. TypeScript and all three local migrations passed.
+- Chrome at 1440 and 390 px verified publishing, copying the stable link, version history, restoring to draft, pause and resume. A customer with the older version reviewed and confirmed the updated estimate, retained contact details and submitted at the updated price. No local blockers. Commercial policy for live premium forms after downgrade remains pending.
+
 - Phase 3.13 · 8 passed with `node --test tests/draft-autosave.test.ts tests/draft-recovery.test.ts`. 10 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(persistent workspace quote drafts|Phase 3.13 draft conflict recovery)' tests/foundation.integration.mjs`. TypeScript and the local recovery migration passed.
 - Chrome at 1440 and 390 px verified that three rapid edits made one write, undo and redo worked, and encrypted offline edits survived reopening. Session loss, sign-out and workspace switching preserved pending work. A reconnect conflict created a separate unpublished draft. Integration checks covered same-workspace concurrency, role revocation, account mismatch, tenant isolation, private templates, and preservation of the published version.
-- No local Phase 3.13 blockers. Phase 3.16 follow-up includes the existing artwork batch-size assertion and review of publication restrictions against approved entitlement policies.
+- Phase 3.16 follow-up includes the existing artwork batch-size assertion and review of publication restrictions against approved entitlement policies.
 
 - Phase 2 exploratory follow-up · Reviewed sanitized QA commit `a07ac5b` against baseline `960f355` and reproduced all four findings. FND-006 now rejects identical and changed stale drafts with HTTP 409 while preserving initial saves and concurrent-write protection. The previous 200 acknowledged an identical retry without modifying data. Autosave confirms lost responses by reading back the committed revision.
 - FND-002 wraps navigation on narrow screens and keeps the sidebar scrollable when space is limited. FND-004 preserves the entered email in the sign-in form and clears the password on failure. FND-005 adds direct landing-page sign-in and signup links alongside the existing sample and demo.

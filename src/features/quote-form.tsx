@@ -17,7 +17,8 @@ import { previewConditionAnswers, retainConditionAnswers } from "../domain/quote
 import { activeTip, tipAnswer } from "../domain/pricing-model";
 import { defaultAnswers, estimateLabel, money } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
-import type { PublicQuote } from "../domain/quote-publication";
+import { defaultUnavailable, quoteUnavailable, type PublicQuote, type QuoteUnavailable } from "../domain/quote-publication";
+import { QuoteUnavailableMessage } from "./quote-unavailable";
 import { enquiryEstimate } from "../domain/quote-enquiry";
 import { previewContact, retainPreviewAnswers, type QuotePreviewResult } from "../domain/quote-preview";
 import { useQuoteTraffic } from "./use-quote-traffic";
@@ -49,6 +50,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const [tip, setTip] = useState("none");
   const [customTip, setCustomTip] = useState("");
   const [activePublication, setActivePublication] = useState<PublicQuote>();
+  const [unavailable, setUnavailable] = useState<QuoteUnavailable>();
+  const [reviewRequired, setReviewRequired] = useState(false);
+  const reviewNotice = useRef<HTMLDivElement>(null);
   const [sampleSaved, setSampleSaved] = useState(false);
   const [receipt, setReceipt] = useState<QuoteEnquiryReceipt>();
   const [retrySubmission, setRetrySubmission] = useState<QuoteEnquirySubmission>();
@@ -217,20 +221,17 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
         setEmail("");
       } else if (response.status === 409 && result.code === "stale") {
         const latest = result.publication as PublicQuote;
-        const priorFields = new Map(quote.fields.map((field) => [field.id, field]));
-        setChanged((edits) => Object.fromEntries(latest.quote.fields.flatMap((field) => {
-          if (!activeField(field) || !Object.hasOwn(edits, field.id) || priorFields.get(field.id)?.kind !== field.kind) return [];
-          const answer = edits[field.id];
-          if (field.kind === "select" && !activeOptions(field).some(({ id }) => id === answer)) return [];
-          return [[field.id, answer]];
-        })));
+        setChanged((edits) => retainPreviewAnswers(quote, latest.quote, edits));
         setActivePublication(latest);
         setTip("none");
         setCustomTip("");
         setConsent(false);
         setMarketing(false);
         setContactStep(false);
-        setError(result.error);
+        setReviewRequired(true);
+        requestAnimationFrame(() => reviewNotice.current?.focus());
+      } else if (response.status === 404 && result.code === "unavailable") {
+        setUnavailable(quoteUnavailable(result.unavailable) ?? defaultUnavailable);
       } else if (response.status >= 500 || response.ok) {
         throw new Error();
       } else {
@@ -263,6 +264,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (reviewRequired || unavailable) return;
     if (inputLocked || invalidTip || !previewPrice) return;
     if (testing) {
       if (stepFlow && !contactStep) { toContact(); return; }
@@ -288,6 +290,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
     onEnquiry({ name: name.trim(), email: email.trim(), total: previewPrice.total ?? 0, answers: details });
     setSampleSaved(true);
   }
+
+  if (unavailable) return <QuoteUnavailableMessage settings={unavailable} />;
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
     data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork}
@@ -392,7 +396,11 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
             {sending ? "Checking…" : setupTest.action === "pricing" ? "Verify estimate" : "Send test enquiry"} <ArrowRight size={17} />
           </button>
         </div>}
-        {stepFlow && !contactStep && <button type="button" className="button brand-button" disabled={inputLocked || !previewPrice}
+        {reviewRequired && <div className="notice space-y-2" tabIndex={-1} ref={reviewNotice}>
+          <p role="status">The business updated this form. Review the current estimate and check any changed questions before continuing.</p>
+          <button type="button" className="button button-outline" disabled={!previewPrice} onClick={() => setReviewRequired(false)}>Confirm updated estimate</button>
+        </div>}
+        {stepFlow && !contactStep && <button type="button" className="button brand-button" disabled={inputLocked || !previewPrice || reviewRequired}
           onClick={toContact}>Continue to your details <ArrowRight size={17} /></button>}
         {tradeSample && <button type="button" className="button brand-button" disabled={!previewPrice} onClick={() => setSampleSaved(true)}>
           Finish sample <ArrowRight size={17} />
@@ -416,7 +424,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
             {experience?.marketingOptIn && <label className="check-field"><input type="checkbox" checked={marketing} disabled={inputLocked}
               onChange={(event) => setMarketing(event.target.checked)} /> Send me occasional marketing updates (optional)</label>}
           </>}
-          <button className="button brand-button" type={preview && !customerTest ? "button" : "submit"} disabled={inputLocked || !previewPrice}>{testing ? "Complete test enquiry" : sending ? "Sending…" : publication || previewForm ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
+          <button className="button brand-button" type={preview && !customerTest ? "button" : "submit"} disabled={inputLocked || !previewPrice || reviewRequired}>{testing ? "Complete test enquiry" : sending ? "Sending…" : publication || previewForm ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
         </div>}
       </form>
       {experience?.disclaimer && <p className="customer-disclaimer">{experience.disclaimer}</p>}

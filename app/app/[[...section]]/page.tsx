@@ -107,7 +107,9 @@ export default async function Page(props: OwnerRoute) {
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        role={workspace?.role} canUseStudio={canUseStudio} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
+        role={workspace?.role} canUseStudio={canUseStudio}
+        restoredDraft={route.active === "builder" && route.notice === "restored-draft"}
+        restoreBackup={route.notice === "restored-draft" && forms.some(({ id }) => id === route.backup) ? route.backup : undefined} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
         dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}

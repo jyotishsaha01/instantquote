@@ -10,9 +10,37 @@ import { activePriceValue } from "./pricing-model.ts";
 import { pricingDependencyProblem } from "./pricing-lifecycle.ts";
 
 export const publishedSlug = /^q-[0-9a-f]{32}$/;
-export type QuoteFormSummary = { id: string; title: string; slug: string; lastVersion: number; publishedVersion: number | null };
-export type QuoteVersionSummary = { version: number; title: string; createdAt: string; timeZone: string | null; restoredFrom: number | null };
+export type QuoteFormSummary = { id: string; title: string; slug: string; lastVersion: number; publishedVersion: number | null; pausedVersion?: number | null; unavailable?: QuoteUnavailable };
+export type QuoteVersionSummary = { version: number; title: string; createdAt: string; timeZone: string | null; restoredFrom: number | null; publishedBy?: string; changes?: string[]; restorable?: boolean };
 export type PublicQuote = { quote: Quote; version: number };
+
+export type QuoteUnavailable = {
+  message: string;
+  contact?: { kind: "email" | "phone"; value: string };
+};
+export const defaultUnavailable: QuoteUnavailable = { message: "This business isn’t accepting quote requests through this page right now." };
+
+export function quoteUnavailable(value: unknown): QuoteUnavailable | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const { message, contact } = value as Record<string, unknown>;
+  if (Object.keys(value).some((key) => !["message", "contact"].includes(key))
+    || typeof message !== "string" || message.length > 280 || !message.isWellFormed() || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(message)) return null;
+  if (contact === undefined) return { message: message.trim() };
+  if (!contact || typeof contact !== "object" || Array.isArray(contact) || Object.keys(contact).length !== 2) return null;
+  const { kind, value: input } = contact as Record<string, unknown>;
+  if (typeof input !== "string" || input.length > 160) return null;
+  const address = input.trim();
+  if (kind === "email" && /^[a-z0-9][a-z0-9._+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(address)
+    || kind === "phone" && /^\+?[0-9(). -]{7,40}$/.test(address)
+      && /^\+?[0-9]{7,15}$/.test(address.replace(/[(). -]/g, ""))) {
+    return { message: message.trim(), contact: { kind, value: address } };
+  }
+  return null;
+}
+
+export function unavailableContactHref(contact: NonNullable<QuoteUnavailable["contact"]>) {
+  return contact.kind === "email" ? `mailto:${contact.value}` : `tel:${contact.value.replace(/[(). -]/g, "")}`;
+}
 
 export function publicationError(configuration: DraftConfiguration, defaultCurrency: Currency = "USD", timeZone = "UTC") {
   if (!draftConfiguration(configuration)) return "Check the form structure and prices before publishing.";

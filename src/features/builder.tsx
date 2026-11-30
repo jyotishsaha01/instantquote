@@ -156,8 +156,8 @@ function PricingEditor({ quote, editDraft, maximum, libraryDraft }: { quote: Quo
   </div>;
 }
 
-export function Builder({ initialTab, forms = [], selectedForm, editingTemplate, startCustom, canUseStudio }: {
-  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; canUseStudio?: boolean;
+export function Builder({ initialTab, forms = [], selectedForm, editingTemplate, startCustom, canUseStudio, restoredDraft, restoreBackup }: {
+  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; canUseStudio?: boolean; restoredDraft?: boolean; restoreBackup?: string;
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
@@ -256,7 +256,9 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
       resetHistory={() => setHistory({ undo: [], redo: [] })} />}
     {profile && !editingTemplate && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
       revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved" && !readiness} canEdit={canEditProfile}
-      beforeSwitch={draftEditor?.flush} beforeNavigate={prepareDraftExit} suggestedTemplate={matchingTemplate} startCustom={startCustom}
+      beforeSwitch={draftEditor?.flush} beforeNavigate={prepareDraftExit}
+      prepareRestore={draftEditor ? async () => await draftEditor.flush() ? draftEditor.snapshot().revision : null : undefined}
+      restored={restoredDraft} backup={restoreBackup} suggestedTemplate={matchingTemplate} startCustom={startCustom}
       canReset={status === "saved" && templateFor(draft.industry)?.id === draft.industry} />
       {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
     </div>}

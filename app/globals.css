@@ -2025,3 +2025,8 @@ h1, h2, h3, p { margin: 0; }
   background: var(--brand-background); color: var(--brand-text); font-family: var(--brand-font); overflow-wrap: anywhere;
 }
 .live-preview-email > p:last-child { white-space: pre-wrap; }
+
+
+.publication-preview-dialog { width: min(960px, calc(100% - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; margin: auto; padding: clamp(12px, 3vw, 30px); border: 1px solid var(--line); border-radius: 14px; }
+.publication-preview-dialog::backdrop { background: #14231ebb; }
+.publication-preview-dialog > header { justify-content: space-between; margin-bottom: 14px; }

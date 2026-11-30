@@ -5,13 +5,15 @@ import type { BusinessProfile } from "../domain/business-profile";
 import { estimateLabel } from "../domain/quote";
 import { enquiryStatusLabels } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import type { QuoteFormSummary } from "../domain/quote-publication";
 import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
 import { SetupPrompt, type SetupProgress } from "./guided-setup";
 
-export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, setup, preferenceKey }: {
-  profile: BusinessProfile; data: Promise<WorkspaceDashboardData>; canManageForms: boolean; setup: SetupProgress | null; preferenceKey: string;
+export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, forms = [], setup, preferenceKey }: {
+  profile: BusinessProfile; data: Promise<WorkspaceDashboardData>; canManageForms: boolean; forms?: QuoteFormSummary[]; setup: SetupProgress | null; preferenceKey: string;
 }) {
   const data = use(dashboard);
+  const publicForms = forms.filter(({ publishedVersion }) => publishedVersion !== null).slice(0, 4);
   const metrics = [
     { label: "Published quote pages", value: data.publishedCount, caption: "Live quotation forms", icon: Globe },
     { label: "Draft forms", value: data.draftCount, caption: "Forms with no live version", icon: FileText },
@@ -34,6 +36,14 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, s
     {canManageForms && <SetupPrompt preferenceKey={preferenceKey} progress={setup} />}
     <nav className="dashboard-actions" aria-label="Quick actions">{quickActions.map(({ href, label, icon: Icon }) =>
       <Link key={href} href={href} className="button button-outline"><Icon size={16} aria-hidden="true" />{label}</Link>)}</nav>
+    {publicForms.length > 0 && <section className="panel" aria-label="Live quote form links">
+      <header className="panel-heading"><h2>Live quote forms</h2><Link href="/app/builder" className="text-link">Manage forms</Link></header>
+      <ul className="team-list">
+        {publicForms.map(({ id, title, slug }) => <li className="team-row" key={id}>
+          <Link href={`/quote/${slug}`} target="_blank" rel="noopener" className="text-link">{title}<ArrowRight size={15} aria-hidden="true" /></Link>
+        </li>)}
+      </ul>
+    </section>}
     <div className="dashboard-feed">
       <section className="panel">
         <header className="panel-heading"><div><h2>Recent enquiries</h2></div><Link href="/app/leads" className="text-link">All enquiries <ArrowRight size={15} /></Link></header>

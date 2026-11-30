@@ -4,18 +4,21 @@ import { activeTip, tipAnswer } from "../../../../../src/domain/pricing-model";
 import { resolveQuoteConditions } from "../../../../../src/domain/quote-conditions";
 import { publishedSlug } from "../../../../../src/domain/quote-publication";
 import { enquirySubmission, submitQuoteEnquiry } from "../../../../../src/server/quote-enquiries";
-import { readPublishedQuote } from "../../../../../src/server/quote-publications";
+import { readPublishedQuote, readUnavailableQuote } from "../../../../../src/server/quote-publications";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { sameOrigin } from "../../../../../src/server/supabase";
 import { failed, json } from "../../../../../src/server/workspaces";
 
-const unavailable = () => json({ error: "This quotation is no longer available. Ask the business for its current link." }, 404);
+async function unavailable(slug: string) {
+  const settings = await readUnavailableQuote(slug).catch(() => undefined);
+  return json({ code: "unavailable", unavailable: settings, error: "This quotation is currently unavailable." }, 404);
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (!sameOrigin(request)) return failed(403);
   try {
     const { slug } = await params;
-    if (!publishedSlug.test(slug)) return unavailable();
+    if (!publishedSlug.test(slug)) return unavailable(slug);
     const submission = enquirySubmission(await readJsonObject(request, 16 * 1024));
     if (!submission) return json({ error: "Check your contact details and confirm you want to share them." }, 400);
     const publication = await readPublishedQuote(slug);
@@ -52,11 +55,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
           ...(formalQuotationUrl && { formalQuotationUrl }) } },
           data.status === "saved" ? 201 : 200);
       case "unavailable":
-        return unavailable();
+        return unavailable(slug);
       case "stale": {
         const active = await readPublishedQuote(slug);
         return active ? json({ code: "stale", publication: { quote: active.quote, version: active.version },
-          error: "The business updated this quote. Review the new estimate before sending your enquiry." }, 409) : unavailable();
+          error: "The business updated this quote. Review the new estimate before sending your enquiry." }, 409) : unavailable(slug);
       }
       case "submission-conflict":
         return json({ code: "submission-conflict", error: "This submission reference was already used for different details." }, 409);

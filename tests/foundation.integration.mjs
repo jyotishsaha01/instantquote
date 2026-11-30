@@ -1355,7 +1355,7 @@ test("versioned quote forms and publication", async (t) => {
   const draftPath = (workspace, form) => `${workspace.base}/draft?form=${form.id}`;
   const command = (workspace, input) => workspace.actor.tab.save(`${workspace.base}/forms`, "POST", input);
   const publication = (workspace, form, action, extra = {}) => command(workspace, {
-    action, form: form.id, lastVersion: form.lastVersion, publishedVersion: form.publishedVersion, ...extra,
+    action, form: form.id, lastVersion: form.lastVersion, publishedVersion: form.publishedVersion, pausedVersion: form.pausedVersion, ...extra,
   });
   async function forms(workspace) {
     const response = await workspace.actor.tab.request(`${workspace.base}/forms`);
@@ -1405,7 +1405,8 @@ test("versioned quote forms and publication", async (t) => {
     assert.equal((await one.actor.tab.request(`${one.base}/logo`, { method: "POST", body: logoBody(logos[0]) })).status, 200);
     const action = { revision: original.revision, pricingChecked: true, configuration: { title: "Forged public title" } };
     const race = await Promise.all([publication(one, first, "publish", action), publication(one, first, "publish", action)]);
-    assert.deepEqual(race.map(({ status }) => status).sort(), [200, 409]);
+    assert.deepEqual(race.map(({ status }) => status).sort(), [200, 200]);
+    assert.deepEqual((await Promise.all(race.map((response) => response.json()))).map(({ outcome }) => outcome).sort(), ["replay", "saved"]);
     await refreshFirst();
     assert.equal(first.publishedVersion, 1);
     const hosted = `/quote/${first.slug}`;
@@ -1449,18 +1450,24 @@ test("versioned quote forms and publication", async (t) => {
     assert.equal((await (await two.actor.tab.request(two.base)).json()).timeZone, businessB.timeZone);
   });
 
-  await t.test("TC-M10-R03-02 archive removes public access and restore creates a new version without replacing drafts", async () => {
+  await t.test("TC-M10-R03-02 archive removes public access and restore stages a draft before republishing", async () => {
     assert.equal((await publication(one, first, "archive")).status, 200);
     await refreshFirst();
     assert.equal(first.publishedVersion, null);
     assert.match(await (await guest.request(`/quote/${first.slug}`)).text(), /Quote unavailable/);
     assert.match(await (await guest.request(`/embed/${first.slug}`)).text(), /Quote unavailable/);
     assert.equal((await guest.request(`/api/public-quotes/${first.slug}/logo?v=2`)).status, 404);
-    assert.equal((await publication(one, first, "restore", { restoreVersion: 1 })).status, 200);
+    assert.equal((await publication(one, first, "restore", { restoreVersion: 1, revision: revised.revision, confirmed: true })).status, 200);
+    await refreshFirst();
+    assert.equal(first.publishedVersion, null);
+    assert.match(await (await guest.request(`/quote/${first.slug}`)).text(), /Quote unavailable/);
+    const restored = await draft(one, first);
+    assert.equal(restored.revision, revised.revision + 1);
+    assert.equal(restored.configuration.title, "Public original version");
+    assert.equal((await publication(one, first, "publish", { revision: restored.revision })).status, 200);
     await refreshFirst();
     assert.equal(first.publishedVersion, 3);
     assert.match(await (await guest.request(`/quote/${first.slug}`)).text(), /Public original version/);
-    assert.deepEqual(await draft(one, first), revised);
     const historyResponse = await one.actor.tab.request(`${one.base}/forms?form=${first.id}`);
     assert.equal(historyResponse.status, 200);
     const history = await historyResponse.json();
@@ -2368,8 +2375,14 @@ test("published quote enquiries", async (t) => {
     const traffic = `/api/public-quotes/${form.slug}/traffic`;
     const archived = await currentForm();
     assert.equal((await guest.save(traffic, "POST", { version: 2, visitId: randomUUID(), estimated: false })).status, 404);
+    const draftPath = owner.base + "/draft?form=" + form.id;
+    const before = await (await owner.actor.tab.request(draftPath)).json();
     assert.equal((await owner.actor.tab.save(formsUrl, "POST", {
       action: "restore", form: form.id, lastVersion: archived.lastVersion, publishedVersion: null, restoreVersion: 2,
+      revision: before.revision, confirmed: true,
+    })).status, 200);
+    assert.equal((await owner.actor.tab.save(formsUrl, "POST", {
+      action: "publish", form: form.id, lastVersion: archived.lastVersion, publishedVersion: null, revision: before.revision + 1,
     })).status, 200);
     const live = await currentForm();
     const record = { version: live.publishedVersion, visitId: randomUUID(), estimated: false };
@@ -2887,11 +2900,16 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
     assert.equal((await owner.tab.request(cover)).status, 404);
     assert.deepEqual(Buffer.from(await (await publicAsset(token, "cover")).arrayBuffer()), originalCover);
     const restored = await owner.tab.save(forms, "POST", {
-      action: "restore", form: customized.id, lastVersion: 2, publishedVersion: 2, restoreVersion: 1,
+      action: "restore", form: customized.id, lastVersion: 2, publishedVersion: 2, restoreVersion: 1, revision: 3, confirmed: true,
     });
     assert.equal(restored.status, 200);
+    assert.ok((await markup("embed")).includes("New workspace estimate"));
+    const past = await (await owner.tab.request(owner.base + "/quote-preview?form=" + customized.id + "&version=1")).json();
+    assert.deepEqual(Buffer.from(await (await owner.tab.request(past.quote.cover)).arrayBuffer()), originalCover);
+    assert.equal((await anonymous.request(past.quote.cover)).status, 401);
+    assert.equal((await publish(customized, 2, 2, 4)).status, 200);
     assert.ok((await markup("embed")).includes("Request cleaning"));
-    assert.deepEqual(Buffer.from(await (await anonymous.request(image + "?v=3")).arrayBuffer()), originalCover);
+    assert.equal((await anonymous.request(image + "?v=3")).status, 404);
   });
 });
 
@@ -3373,7 +3391,7 @@ test("Phase 3.2 pricing library policies and restricted data", async (t) => {
     assert.equal(retry.status,200);
     assert.deepEqual((await retry.json()).receipt,original);
     assert.deepEqual((await (await owner.tab.request(quotation)).json()).quotation,issued);
-    const restore = await owner.tab.save(forms,"POST",{ action:"restore",form:first,lastVersion:1,publishedVersion:1,restoreVersion:1 });
+    const restore = await owner.tab.save(forms,"POST",{ action:"restore",form:first,lastVersion:1,publishedVersion:1,restoreVersion:1,revision:2,confirmed:true });
     assert.equal(restore.status,403);
     const retained = (await (await owner.tab.request(draft(first))).json()).configuration;
     assert.deepEqual(retained.pricingModel.library,configuration.pricingModel.library);
@@ -5396,5 +5414,191 @@ test("Phase 3.13 draft conflict recovery and authorization", async (t) => {
     assert.equal((await recover(owner, separate)).status, 201);
     assert.equal((await body(await owner.tab.request(owner.base + "/draft?form=" + separate.id), 200)).revision, 1);
     assert.equal((await body(await owner.tab.request(templateUrl + "?template=" + id), 200)).configuration.title, updated.title);
+  });
+});
+
+test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const policy = "publication-" + nonce;
+  const plans = { free: 5, starter: 15, growth: 30, agency: 50 };
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const workspace of workspaces) localSql(`delete from public.workspaces where id = '${workspace}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${policy}';`);
+    for (const user of users) assert.equal((await service.auth.admin.deleteUser(user)).error, null);
+  });
+  async function identity(label, workspace = false) {
+    const email = `generator-${label}-${nonce}@example.test`;
+    const password = "G-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: "Fictional " + label } });
+    assert.equal(account.error, null);
+    const id = account.data.user.id;
+    users.push(id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    if (!workspace) return { tab, id };
+    const scope = randomUUID();
+    assert.equal((await tab.save("/api/workspaces", "POST", { ...businessB, requestId: scope, countryCode: "US",
+      industry: "Home cleaning", name: "Fictional publication workspace " + label, contactEmail: "",
+    })).status, 201);
+    workspaces.push(scope);
+    return { tab, id, scope, base: "/api/workspaces/" + scope };
+  }
+  const [owner, manager, guest] = await Promise.all([identity("owner", true), identity("manager"), identity("other", true)]);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values ('${owner.scope}','${manager.id}','admin');`);
+  const check = async (res, status) => {
+    const data = await res.json();
+    assert.equal(res.status, status, JSON.stringify(data));
+    return data;
+  };
+  const post = (data, actor = owner) => actor.tab.save(owner.base + "/forms", "POST", data);
+  const { id: form } = await check(await post({ action: "create", template: "cleaning" }), 201);
+  const get = () => owner.tab.request(owner.base + "/forms").then((res) => check(res, 200)).then((forms) => forms.find(({ id }) => id === form));
+  let state = await get();
+  const slug = state.slug;
+  const draft = owner.base + "/draft?form=" + form;
+  let saved = await check(await owner.tab.request(draft), 200);
+  let restoredFrom;
+  const edit = async (configuration) => {
+    saved = await check(await owner.tab.save(draft, "PUT", { revision: saved.revision, configuration: { ...saved.configuration, ...configuration } }), 200);
+  };
+  const action = (action, extra = {}) => ({ action, form, lastVersion: state.lastVersion, publishedVersion: state.publishedVersion,
+    pausedVersion: state.pausedVersion, revision: saved.revision, ...extra });
+  const publish = async () => {
+    await check(await post(action("publish", { pricingChecked: true })), 200);
+    state = await get();
+    assert.equal(state.slug, slug);
+  };
+  const enquiry = (version) => ({ version, submissionKey: randomUUID(), name: "Fictional lead", email: "example@example.test",
+    answers: { rooms: "2", service: "regular", oven: false }, consent: true });
+  const history = () => owner.tab.request(owner.base + "/forms?form=" + form).then((res) => check(res, 200));
+  const publicPath = "/api/public-quotes/" + slug + "/enquiries";
+  const guestBrowser = browser();
+
+  await t.test("F314-01–12/17–18/30–33 · concurrent publish, stable link, failed update and stale enquiry", async () => {
+    const required = randomUUID();
+    localSql(`insert into public.workspace_pricing_scenarios(workspace_id,id,source_kind,source_id,name,answers,expected,required)
+      values ('${owner.scope}','${required}','form','${form}','Independently calculated standard clean',
+        '{"rooms":"2","service":"regular","oven":false}','{"outcome":"exact","total":10001}',true);`);
+    assert.equal((await post(action("publish", { pricingChecked: true }))).status, 422);
+    assert.equal((await get()).publishedVersion, null);
+    assert.equal(localSql(`select result->>'passed' from public.workspace_pricing_scenarios where id='${required}';`), "false");
+    localSql(`update public.workspace_pricing_scenarios set expected='{"outcome":"exact","total":10000}',result=null,
+      revision=revision+1 where id='${required}';`);
+    await publish();
+    assert.equal(localSql(`select result->>'passed' from public.workspace_pricing_scenarios where id='${required}';`), "true");
+    localSql(`delete from public.workspace_pricing_scenarios where id='${required}';`);
+    const first = saved.configuration;
+    assert.equal((await check(await post(action("publish")), 200)).outcome, "unchanged");
+    const initialHistory = await history();
+    assert.equal(initialHistory.length, 1);
+    assert.deepEqual(initialHistory[0].changes, ["First publication"]);
+    await edit({ title: "", pricing: { ...first.pricing, base: 9000 } });
+    assert.equal((await post(action("publish"))).status, 422);
+    assert.match(await (await guestBrowser.request("/quote/" + slug)).text(), new RegExp(first.title));
+    await edit({ title: "Updated service estimate" });
+    const request = action("publish");
+    const responses = await Promise.all([post(request), post(request, manager)]);
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 409]);
+    state = await get();
+    assert.equal(state.publishedVersion, 2);
+    assert.equal(state.slug, slug);
+
+    assert.deepEqual((await history())[0].changes, ["Pricing", "Form settings"]);
+
+    const stale = await check(await guestBrowser.save(publicPath, "POST", enquiry(1)), 409);
+    assert.equal(stale.code, "stale");
+    assert.equal(stale.publication.version, 2);
+    assert.equal(stale.publication.quote.pricing.base, 9000);
+    assert.doesNotMatch(JSON.stringify(stale), /automaticIssuance|publication_intent|publisher_label|reusableCopies/);
+    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${owner.scope}'`), "0");
+    assert.equal((await guestBrowser.save(publicPath, "POST", enquiry(2))).status, 201);
+    assert.match(await (await owner.tab.request("/app")).text(), new RegExp("/quote/" + slug));
+  });
+
+  await t.test("F314-13–16 · authorized snapshot preview and independent draft restoration with displaced edits kept", async () => {
+    const preview = owner.base + "/quote-preview?form=" + form + "&version=1";
+    const previous = await check(await owner.tab.request(preview), 200);
+    assert.equal(previous.quote.pricing.base, 5000);
+    assert.equal((await guest.tab.request(preview)).status, 404);
+    assert.equal((await guestBrowser.request(preview)).status, 401);
+    await edit({ title: "Pending edits to keep" });
+    assert.equal((await post(action("restore", { restoreVersion: 1 }))).status, 400);
+    const { backup } = await check(await post(action("restore", { restoreVersion: 1, confirmed: true })), 200);
+    assert.ok(backup);
+    const displaced = await check(await owner.tab.request(owner.base + "/draft?form=" + backup), 200);
+    assert.equal(displaced.configuration.title, "Pending edits to keep (before restore)");
+    assert.equal((await get()).publishedVersion, 2);
+    assert.match(await (await guestBrowser.request("/embed/" + slug)).text(), /Updated service estimate/);
+    saved = await check(await owner.tab.request(draft), 200);
+    assert.equal(saved.configuration.pricing.base, 5000);
+    await publish();
+    const latest = (await history())[0];
+    restoredFrom = latest.restoredFrom;
+    assert.equal(restoredFrom, 1);
+    assert.equal(latest.changes[0], "Restored draft");
+  });
+
+  await t.test("F314-20–23/26/28 · paused and archived links render the safe message and resume uses the same snapshot", async () => {
+    assert.equal((await post(action("availability", { unavailable: { message: "Closed for the season", contact: { kind: "email", value: "a@test.example?subject=Injected" } } }))).status, 400);
+    await check(await post(action("availability", { unavailable: { message: "Closed for the season", contact: { kind: "phone", value: "+1 (202) 555-0123" } } })), 200);
+    await check(await post(action("pause")), 200);
+    state = await get();
+    assert.equal(state.publishedVersion, null);
+    assert.equal(state.pausedVersion, 3);
+    for (const prefix of ["/quote/", "/embed/"]) {
+      const html = await (await guestBrowser.request(prefix + slug)).text();
+      assert.match(html, /Closed for the season/);
+      assert.match(html, /tel:\+12025550123/);
+    }
+    const unavailable = await check(await guestBrowser.save(publicPath, "POST", enquiry(3)), 404);
+    assert.equal(unavailable.code, "unavailable");
+    assert.equal(unavailable.unavailable.message, "Closed for the season");
+    localSql(`update public.workspaces set quote_form_publish_limit=0 where id='${owner.scope}';`);
+    assert.equal((await post(action("resume"))).status, 409);
+    localSql(`update public.workspaces set quote_form_publish_limit=null where id='${owner.scope}';`);
+    assert.equal((await post(action("resume"), guest)).status, 404);
+    await check(await post(action("resume")), 200);
+    state = await get();
+    assert.equal(state.publishedVersion, 3);
+    assert.equal(state.slug, slug);
+    assert.doesNotMatch(await (await guestBrowser.request("/quote/" + slug)).text(), /Closed for the season/);
+    await check(await post(action("archive")), 200);
+    state = await get();
+    assert.match(await (await guestBrowser.request("/quote/" + slug)).text(), /Closed for the season/);
+    assert.equal((await post(action("resume"))).status, 400);
+    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${owner.scope}'`), "1");
+    await publish();
+  });
+
+  await t.test("F314-24–29/35 · limits exclude current and downgrade retains all protected records", async () => {
+    for (const [plan] of Object.entries(plans)) {
+      localSql(`insert into public.pricing_capability_policies(industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+        values ('${policy}','${plan}',1,${plan !== "free"},array[${capabilities}],'Synthetic retention policy');`);
+    }
+    for (let index = state.lastVersion + 1; index <= 7; index++) {
+      await edit({ title: "Retention version " + index });
+      await publish();
+    }
+    const assign = (plan) => localSql(`insert into public.workspace_pricing_assignments(workspace_id,industry_key,plan_key,decision_reference)
+      values ('${owner.scope}','${policy}','${plan}','Synthetic retention assignment');`);
+    for (const [plan, allowance] of Object.entries(plans)) {
+      assign(plan);
+      const result = await service.rpc("quote_restore_limit", { p_workspace_id: owner.scope });
+      assert.equal(result.data, allowance);
+    }
+    assert.equal((await history()).filter(({ restorable }) => restorable).length, 6);
+    assign("free");
+    const versions = await history();
+    assert.equal(versions.length, 7);
+    assert.equal(versions.filter(({ restorable }) => restorable).length, 5);
+    assert.equal(versions.find(({ version }) => version === 7).restorable, false);
+    assert.equal(versions.find(({ version }) => version === 2).restorable, true);
+    assert.equal(versions.find(({ version }) => version === 1).restorable, false);
+    assert.equal((await post(action("restore", { restoreVersion: 1, confirmed: true }))).status, 409);
+    await check(await post(action("restore", { restoreVersion: 2, confirmed: true })), 200);
+    assert.equal((await get()).publishedVersion, 7);
   });
 });

@@ -96,10 +96,11 @@ export function pricingDigest(configuration: DraftConfiguration, currency: strin
     currency: configuration.currencyOverride ?? currency, timeZone: fieldRegion?.timeZone ?? timeZone, country: fieldRegion?.countryCode })).digest("hex");
 }
 
-export async function studioCases(workspace: string, source: StudioSource, ids?: string[]) {
+export async function studioCases(workspace: string, source: StudioSource, ids?: string[], requiredOnly = false) {
   const query = privilegedSupabase().from("workspace_pricing_scenarios")
     .select("id,name,answers,expected,required,revision,result,pricing_digest,run_at,tested_revision")
     .eq("workspace_id", workspace).eq("source_kind", source.kind).eq("source_id", source.id);
+  if (requiredOnly) query.eq("required", true);
   const { data, error } = await (ids ? query.in("id", ids) : query.order("name").order("id")).returns<ScenarioRow[]>();
   if (error) throw error;
   return data;
