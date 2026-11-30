@@ -42,7 +42,7 @@ Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.
 
 **Phase 3.8 design checkpoint.** The [original 60 redesigns at `c281f52`](https://github.com/jyotishsaha01/instantquote/commit/c281f52c9834b6f6de26d1991253745123f1d1a9) await founder review.
 
-**Current · Phase 3.8.1.** 35 industries and 70 templates configured, including ten additions for Junk Removal, HVAC, Plumbing, Electrical Services and Roofing. Thirteen focused domain checks passed. Browser and server verification are in progress.
+**Current · Phase 3.8.1.** 35 industries and 70 official templates. All ten additions are configured, rendered and checked locally. Founder visual review pending.
 
 **Queued · Phase 3.9 Private Reusable Templates and F38-45–50 search.**
 
@@ -70,10 +70,17 @@ Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.
 
 - Batch 10 · Local Delivery Estimate, Multi-stop Courier Estimate, Standard Print Estimate, Bulk Print Production, Pet Grooming Estimate, Multi-pet Grooming Package.
 
+## Stage 3.8.1 evidence
+
+- F381-01–11, F381-27–30, F381-34–44 · Added Household and Commercial Junk Removal, AC Servicing and HVAC Installation, Plumbing Service and Installation, Electrical Service and Installation, and Roof Repair Enquiry and Replacement. Catalogue tiers are 25 Free, 10 Starter and 35 Growth. New templates use the existing onboarding, editable defaults, reviewed publish, sample transfer and enquiry paths. Search metadata is ready. F38-45–50 remain queued for 3.9.
+- F381-12–26, F381-45–46, F381-48 · All ten independent pricing fixtures matched the published server results. Checked exact, range and manual outcomes, hidden inputs, inclusion fees, bounds, synthetic local pricing in the five enabled markets and synthetic EUR, plus plan and workspace restrictions, private terms, stale/tampered requests and version preservation. Roof measurements use labelled local area blocks within existing limits. Optional advanced capabilities remain policy-gated.
+- F381-31–33, F381-47, F381-49–50 · All ten cards and quotation previews loaded original WebPs at 320 and 1320 px in the local in-app browser without horizontal overflow. Verified the ten workspace setup links and sample-only HVAC repricing and manual review.
+- Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
+
 ## Latest checks and blockers
 
 - Batch 10 browser spot check · All 60 gallery thumbnails loaded. The 60 distinct preview links matched their template IDs. Opened Marketing Retainer, Multi-equipment Rental, Bulk Print Production and Multi-pet Grooming with their intended art and layouts. Changing the grooming package updated the sample from $84.00 to $116.00. Test suites, TypeScript checks and production builds were deferred.
 - Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.
 - Earlier gallery fix evidence · 45 loaded thumbnails and preview links, the 45-design count in the signed-in gallery, and linked artwork and sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
 - Earlier Batch 1 evidence · 104 focused unit checks, 15 targeted integration checks, type checking and production build passed. Six previews rendered and repriced at 320 and 1320 px with no horizontal overflow.
-- Founder visual review, native Windows/mobile browser checks, WCAG 2.2 AA verification and real-user performance targets remain open. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15. Full regression remains scheduled for 3.16.
+- Founder visual review remains open for the original 60 and the ten additions. Native device/browser, WCAG 2.2 AA, real-user performance and full integrated regression remain in 3.16, covering all 70 templates. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15.

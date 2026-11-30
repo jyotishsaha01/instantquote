@@ -14,18 +14,7 @@ import { fromTemplateWithConditions, officialTemplates, templateFor, templates }
 import { tradeTemplate } from "../src/domain/industry-configs/trades.ts";
 import { portfolioJourney } from "../src/domain/industry-configs/portfolio-designs.ts";
 
-const fixtures: { id: string; answer: Answers; expected: number | null; standard: number | null }[] = [
-  { id: "TPL-JUNK-001", answer: { "additional-item": true }, expected: 19_500, standard: 16_000 }, // $160 + $35
-  { id: "TPL-JUNK-002", answer: { handling: "charge" }, expected: 35_000, standard: 31_000 }, // 4 × $30 + 2 × $45 + 2 × $50 + $40
-  { id: "TPL-HVAC-001", answer: { filter: true }, expected: 19_000, standard: 16_000 }, // 2 × ($80 + $15)
-  { id: "TPL-HVAC-002", answer: { scope: "validated", installation: "replacement", removal: true }, expected: 240_000, standard: 220_000 }, // 2 × ($900 + $250) + $100
-  { id: "TPL-PLUMB-001", answer: { visit: "separate" }, expected: 17_500, standard: 14_000 }, // 2 × $70 + $35
-  { id: "TPL-PLUMB-002", answer: { removal: true }, expected: 45_000, standard: 42_000 }, // 2 × $120 + 3 × $60 + $30
-  { id: "TPL-ELEC-001", answer: { visit: "separate" }, expected: 16_000, standard: 13_500 }, // 3 × $45 + $25
-  { id: "TPL-ELEC-002", answer: { scope: "validated", materials: "separate" }, expected: 60_000, standard: 54_000 }, // 6 × $40 + 4 × $75 + $60
-  { id: "TPL-ROOF-001", answer: { problem: "leak", inspection: true }, expected: null, standard: null },
-  { id: "TPL-ROOF-002", answer: { scope: "validated", removal: true, disposal: true }, expected: 520_000, standard: 480_000 }, // 10 × ($400 + $100) + $200
-];
+import { tradeFixtures as fixtures } from "./trade-fixtures.ts";
 
 function estimate(id: string, answer: Answers = {}) {
   const quote = fromTemplateWithConditions(id);
@@ -63,6 +52,9 @@ test("F381-11–25 · unknown work, quantity bounds and mutually exclusive charg
     assert.deepEqual(review?.lineItems, []);
   }
   assert.equal(estimate("TPL-HVAC-002")?.estimate?.upperCents, 280_000);
+  const unknownHvac = estimate("TPL-HVAC-002", { scope: "unknown", units: "999", removal: true });
+  assert.equal(unknownHvac?.estimate?.outcome, "manual");
+  assert.ok(!unknownHvac?.answers.some(({ fieldId }) => ["units", "removal"].includes(fieldId)));
   assert.equal(estimate("TPL-PLUMB-002", { supplier: "customer", removal: true })?.totalCents, 21_000);
   assert.equal(estimate("TPL-ELEC-002", { scope: "validated", access: "restricted" })?.estimate?.outcome, "manual");
   assert.equal(estimate("TPL-ROOF-002", { scope: "validated", removal: false, disposal: true })?.totalCents, 400_000);
@@ -81,6 +73,7 @@ test("F381-01–06/F381-27–28/F381-34–38 · IDs, searchable metadata, region
   for (const { id } of fixtures) {
     const template = templateFor(id);
     assert.ok(template?.search?.aliases.length && template.search.services.length);
+    assert.equal(template.search.normalizedName, template.title.toLowerCase());
     assert.equal(templateFor(template.slug)?.id, id);
     assert.ok(template.search.related.every((related) => templateFor(related)));
     assert.ok(portfolioJourney(id, template.design));

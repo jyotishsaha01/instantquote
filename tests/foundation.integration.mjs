@@ -4435,4 +4435,94 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.equal(original.error, null);
     assert.deepEqual(original.data.configuration, selected.configuration);
   });
+
+  await t.test("F381 · ten official trade samples and authoritative pricing", async () => {
+    const { tradeFixtures } = await import("./trade-fixtures.ts");
+    const { defaultAnswers } = await import("../src/domain/quote.ts");
+    const { resolveQuoteConditions } = await import("../src/domain/quote-conditions.ts");
+    function customerAnswers(configuration, changes = {}) {
+      const input = { ...defaultAnswers(configuration.fields), ...changes };
+      return Object.fromEntries(resolveQuoteConditions(configuration, input).fields
+        .filter(({ kind }) => kind !== "content").map(({ id }) => [id, input[id]]));
+    }
+    const created = new Map();
+    for (const fixture of tradeFixtures) {
+      const template = templateFor(fixture.id);
+      const growthOnly = template.plannedTier === "Growth";
+      const owner = growthOnly ? growth : free;
+      const preview = await guest.request("/templates/" + template.slug);
+      assert.equal(preview.status, 200, fixture.id);
+      const html = await preview.text();
+      assert.ok(html.includes(`data-template-artwork="${template.design.artwork}"`));
+      assert.doesNotMatch(html, /name="email"|name="website"/);
+      if (!growthOnly) {
+        const onboarding = await owner.tab.request("/app/onboarding?industry=" + fixture.id);
+        assert.equal(onboarding.status, 200);
+        assert.ok((await onboarding.text()).includes(template.slug + "?workspace=1"));
+      }
+      const record = await form(owner, fixture.id);
+      created.set(fixture.id, record);
+      assert.equal((await publish(owner, record, record.revision, 0, false)).status, 400);
+      const published = await publish(owner, record);
+      assert.equal(published.status, 200, fixture.id + " " + await published.text());
+      const answers = customerAnswers(record.configuration, fixture.answer);
+      const response = await send(record, 1, answers);
+      assert.equal(response.status, 201, fixture.id + " " + await response.clone().text());
+      const { receipt } = await response.json();
+      assert.equal(receipt.totalCents, fixture.expected, fixture.id);
+      const publicForm = await guest.request("/quote/" + record.slug);
+      assert.match(await publicForm.text(), /data-template-frame="portfolio"/);
+    }
+
+    const premium = await form(free, "TPL-HVAC-002");
+    assert.equal((await publish(free, premium)).status, 403);
+    assert.equal((await publish(starter, await form(starter, "TPL-ELEC-002"))).status, 403);
+    const electrical = created.get("TPL-ELEC-002");
+    assert.equal((await free.tab.request(electrical.draft)).status, 404);
+    assert.equal((await free.tab.save(electrical.draft, "PUT", { revision: 1, configuration: electrical.configuration })).status, 404);
+    const hvac = created.get("TPL-HVAC-001");
+    const prepared = await free.tab.save("/api/sample", "POST", {
+      template: "TPL-HVAC-002", country: "GB", timeZone: "Europe/London", business: "Fictional Trade Sample",
+    });
+    assert.equal(prepared.status, 200);
+    assert.equal((await free.tab.save(growth.path + "/sample", "POST", {})).status, 404);
+    const imported = await free.tab.save(free.path + "/sample", "POST", {});
+    assert.equal(imported.status, 201);
+    const transferred = await imported.json();
+    assert.match(transferred.notice, /Growth/);
+    const saved = await (await free.tab.request(free.path + "/draft?form=" + transferred.id)).json();
+    assert.equal(saved.configuration.currencyOverride, "GBP");
+    assert.equal(saved.configuration.design.templateId, "TPL-HVAC-002");
+    assert.match((await (await free.tab.request("/app/templates")).text()), /70 redesigned/);
+    const valid = customerAnswers(hvac.configuration);
+    assert.equal((await send(hvac, 1, { ...valid, units: "999" })).status, 422);
+    const tampered = await guest.save(`/api/public-quotes/${hvac.slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), name: "Fictional Customer", email: "fixture@example.com",
+      consent: true, answers: valid, totalCents: 1,
+    });
+    assert.equal(tampered.status, 400);
+    assert.equal((await send(hvac, 7, valid)).status, 409);
+    const review = customerAnswers(hvac.configuration, { scope: "unknown" });
+    assert.equal((await send(hvac, 1, { ...review, units: "999", filter: true })).status, 422);
+    const manual = await send(hvac, 1, review);
+    assert.equal(manual.status, 201);
+    assert.equal((await manual.json()).receipt.totalCents, null);
+    const edit = { ...hvac.configuration,
+      experience: { ...hvac.configuration.experience, formalTerms: "Fictional internal terms for issued quotations" },
+      fields: hvac.configuration.fields.map((field) => field.id === "units" ? { ...field, rate: 9000 } : field) };
+    const custom = { ...edit, conditions: { ...edit.conditions, rules: [...edit.conditions.rules, {
+      id: "custom-unit-review", name: "Review larger jobs", when: { field: "units", operator: "gt", value: "10" },
+      then: { action: "outcome", outcome: "manual" },
+    }] } };
+    assert.equal((await free.tab.save(hvac.draft, "PUT", { revision: 1, configuration: custom })).status, 403);
+    assert.equal((await free.tab.save(hvac.draft, "PUT", { revision: 1, configuration: edit })).status, 200);
+    const original = await service.from("workspace_quote_versions").select("configuration")
+      .eq("workspace_id", free.workspace).eq("form_id", hvac.id).eq("version", 1).single();
+    assert.deepEqual(original.data?.configuration, hvac.configuration);
+    assert.equal((await publish(free, hvac, 2, 1)).status, 200);
+    const current = await guest.request("/quote/" + hvac.slug);
+    assert.doesNotMatch(await current.text(), /Fictional internal terms for issued quotations/);
+    assert.equal((await send(hvac, 1, valid)).status, 409);
+    assert.equal((await (await send(hvac, 2, valid)).json()).receipt.totalCents, 18000);
+  });
 });

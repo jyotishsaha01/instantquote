@@ -11,7 +11,7 @@ const rateMarkets: Record<string, number> = { US: 0, GB: 1, AU: 2, IN: 3, AE: 4,
 const amount = (country: string, rates: MarketRate) => rates[rateMarkets[country] ?? 0];
 type OptionSeed = [id: string, label: string, cents?: number];
 type TradeConfig = { fields: Field[]; pricingModel: PricingModel; conditions: Conditions; minimum?: number };
-type SearchMetadata = { version: 1; aliases: readonly string[]; services: readonly string[]; related: readonly string[] };
+type SearchMetadata = { version: 1; normalizedName: string; aliases: readonly string[]; services: readonly string[]; related: readonly string[] };
 type TradeTemplate = {
   title: string; layout: NonNullable<CustomerExperience["layout"]>; outcome: PricingModel["outcome"];
   configure: (country: string) => TradeConfig; services: readonly string[]; disclaimer: string; confirmation: string;
@@ -54,6 +54,10 @@ const equals = (field: string, value: string | boolean): Match => ({ field, oper
 const manual = (when: Match): Conditions["rules"][number] => ({
   id: "review-scope", name: "Review uncertain scope", when, then: { action: "outcome", outcome: "manual" },
 });
+const hideWhenUnknown = (...targets: string[]): Conditions["rules"] => targets.map((target) => ({
+  id: "hide-unknown-" + target, name: "Skip " + target + " for unknown scope",
+  when: equals("scope", "unknown"), then: { action: "hide", target },
+}));
 const charge = (id: string, name: string, value: number, when: PriceCondition, quantityField?: string): PriceRule => ({
   id, name, direction: "charge", mode: quantityField ? "units" : "fixed", value, when, taxable: true,
   ...(quantityField && { quantityField }),
@@ -107,6 +111,7 @@ export const tradeIndustries: Record<string, TradeIndustry> = {
         ], [
           manual({ match: "any", terms: [equals("scope", "unknown"), equals("scope", "estimated"), equals("access", "restricted"),
             { match: "all", terms: [equals("desks", "0"), equals("cabinets", "0")] }] }),
+          ...hideWhenUnknown("desks", "cabinets", "labour", "handling"),
         ]);
       },
     }],
@@ -155,6 +160,7 @@ export const tradeIndustries: Record<string, TradeIndustry> = {
           manual(equals("scope", "unknown")),
           { ...manual(equals("complexity", "variable")), id: "review-access" },
           { id: "assessed-install", name: "Price assessed standard installation", when: { match: "all", terms: [equals("scope", "validated"), equals("complexity", "standard")] }, then: { action: "outcome", outcome: "exact" } },
+          ...hideWhenUnknown("system", "capacity", "units", "installation", "accessories"),
         ], { outcome: "range", rangeAllowance: amount(country, [60000, 51000, 90000, 2200000, 205000, 57000]),
           rules: [
             charge("install-labour", "Assessed installation labour per unit", amount(country, [25000, 22000, 36500, 850000, 84000, 23500]), { field: "scope", equals: "validated" }, "units"),
@@ -257,6 +263,7 @@ export const tradeIndustries: Record<string, TradeIndustry> = {
           { ...manual(equals("system", "circuits")), id: "review-circuits" },
           { id: "assessed-electrical", name: "Price assessed installation", when: { match: "all", terms: [equals("scope", "validated"),
             equals("access", "clear"), equals("system", "lighting")] }, then: { action: "outcome", outcome: "exact" } },
+          ...hideWhenUnknown("fixtures", "additional-fixtures", "labour", "materials", "removal"),
         ], { outcome: "range", rangeAllowance: amount(country, [12000, 9500, 18000, 360000, 35500, 11300]) });
       },
     }],
@@ -305,7 +312,7 @@ export const tradeIndustries: Record<string, TradeIndustry> = {
           manual(equals("scope", "unknown")),
           { ...manual(equals("access", "restricted")), id: "review-access" },
           { id: "assessed-roof", name: "Price assessed roof replacement", when: { match: "all", terms: [equals("scope", "validated"), equals("access", "clear")] }, then: { action: "outcome", outcome: "exact" } },
-          { id: "hide-unknown-area", name: "Skip unconfirmed measurements", when: equals("scope", "unknown"), then: { action: "hide", target: "area" } },
+          ...hideWhenUnknown("area", "material", "removal"),
         ], { outcome: "range", rangeAllowance: amount(country, [100000, 85000, 155000, 3800000, 340000, 94000]), rules: [
           charge("roof-removal", "Tear-off per measured block", amount(country, imperial ? [10000, 8200, 14500, 395000, 33000, 9400]
             : [10800, 9100, 16500, 460000, 36500, 10200]), { field: "removal", equals: true }, "area"),
@@ -322,5 +329,6 @@ export function tradeTemplate(id: string): (TradeTemplate & { search: SearchMeta
   if (!match) return;
   const industry = tradeIndustries[match[1]];
   const template = industry.templates[match[2] === "001" ? 0 : 1];
-  return { ...template, search: { version: 1, aliases: industry.aliases, services: template.services, related: industry.related } };
+  return { ...template, search: { version: 1, normalizedName: template.title.toLowerCase(),
+    aliases: industry.aliases.map((alias) => alias.toLowerCase()), services: template.services, related: industry.related } };
 }
