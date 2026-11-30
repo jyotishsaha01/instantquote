@@ -15,7 +15,7 @@ import { readPrivateTemplate } from "../../../src/server/private-templates";
 import { currentAccount, initialWorkspace, workspaceAccess } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
-  "private-templates": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+  "private-templates": "manageForms", "service-library": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
 };
 
 export default async function Page(props: OwnerRoute) {
@@ -47,7 +47,7 @@ export default async function Page(props: OwnerRoute) {
   const isOverview = route.active === "overview";
   const isOnboarding = route.active === "onboarding";
   const tracksDraft = (route.active === "builder" && !editingTemplate) || (canManageForms && (isOverview || isOnboarding));
-  const tracksForms = (route.active === "builder" && !editingTemplate) || route.active === "integration" || (canManageForms && (isOverview || isOnboarding));
+  const tracksForms = (route.active === "builder" && !editingTemplate) || route.active === "integration" || route.active === "service-library" || (canManageForms && (isOverview || isOnboarding));
   const dashboard = profile && isOverview ? readWorkspaceDashboard(account.supabase, profile.id) : undefined;
   const formResult = profile && tracksForms ? await quoteForms(account.supabase, profile.id).catch((error: unknown) => {
     if (!isOverview && !isOnboarding) throw error;
@@ -65,7 +65,7 @@ export default async function Page(props: OwnerRoute) {
       .then((record) => ({ record, failed: false })).catch(() => ({ record: null, failed: true })) : undefined,
     profile && formId && selected && canManageForms && (isOverview || isOnboarding)
       ? readQuoteSetupChecks(account.supabase, profile.id, formId).catch(() => null) : {},
-    profile && canManageForms && route.active === "builder"
+    profile && canManageForms && (route.active === "builder" || route.active === "service-library")
       ? builderPricingAccess(profile.id, account).catch(() => ({ allowed: [], compositions: false, templates: [], premium: false, authorConditions: false }))
       : undefined,
   ]);

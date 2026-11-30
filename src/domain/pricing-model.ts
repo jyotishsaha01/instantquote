@@ -151,6 +151,8 @@ export function fallingTierTotal(measure?: QuantityPricing) {
     && BigInt(tiers[i - 1].rate) * BigInt(tier.from - (measure?.step ?? 1000)) > BigInt(tier.rate) * BigInt(tier.from)) ?? false;
 }
 
+export { round as roundPricing };
+
 function round(numerator: bigint, denominator: bigint) {
   return (numerator + denominator / 2n) / denominator;
 }

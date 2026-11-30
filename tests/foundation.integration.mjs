@@ -4723,3 +4723,250 @@ test("Phase 3.9 private reusable templates, quotas and tenant isolation", async 
     assert.equal((await list(owner)).allowance.plan, "free");
   });
 });
+
+test("Phase 3.10 reusable services, packages and additional capacity", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  const policy = "reusable-services-" + nonce;
+  const agencyPool = randomUUID();
+  t.after(async () => {
+    localSql(`delete from template_library.package_capacity_entitlements where pool in (${[...workspaces, agencyPool].map((id) => "'"+id+"'").join(",")});`);
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${policy}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  const capabilities = Array.from({ length: 32 }, (_, index) => "PC" + String(index + 1).padStart(2, "0"));
+  localSql(`insert into public.pricing_capability_policies
+    (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+    values ${["free","starter","growth","agency"].map((plan) => `('${policy}','${plan}',1,${plan !== "free"},
+      array[${capabilities.slice(0, plan === "free" ? 20 : undefined).map((id) => "'"+id+"'").join(",")}],'Local 3.10 fixture')`).join(",")};`);
+  function assign(owner, plan, pool = null) {
+    localSql(`insert into public.workspace_pricing_assignments(workspace_id,industry_key,plan_key,decision_reference,template_pool_key)
+      values ('${owner.id}','${policy}','${plan}','Local 3.10 entitlement fixture',${pool ? `'${pool}'` : "null"});`);
+  }
+  async function account(label, workspace = false, settings = businessB) {
+    const email = `service-library-${label}-${nonce}@example.com`;
+    const password = "Q-" + randomUUID();
+    const added = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(added.error, null);
+    users.push(added.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const identity = await userClient(email, password);
+    if (!workspace) return { ...identity, tab };
+    const id = randomUUID();
+    const result = await tab.save("/api/workspaces", "POST", { ...settings, name: `Reusable library ${label}`,
+      requestId: id, countryCode: settings.currency === "GBP" ? "GB" : "US", industry: "Photography", contactEmail: "",
+    });
+    assert.equal(result.status, 201);
+    workspaces.push(id);
+    return { ...identity, id, tab, path: "/api/workspaces/" + id, library: `/api/workspaces/${id}/service-library` };
+  }
+  const [owner, agencyClient, stranger, member] = await Promise.all([
+    account("studio", true), account("client", true, businessA), account("stranger", true), account("member"),
+  ]);
+  assign(owner,"free");
+  assign(agencyClient,"agency",agencyPool);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values
+    ('${agencyClient.id}','${owner.userId}','admin'),('${owner.id}','${member.userId}','member');`);
+  async function checked(response, expected) {
+    const result = await response.json();
+    assert.equal(response.status, expected, JSON.stringify(result));
+    return result;
+  }
+  const action = (workspace, action, data) => workspace.tab.save(workspace.library,"POST", { action, ...data });
+  const execute = (workspace, verb, data, status = 200) => action(workspace, verb, data).then((r) => checked(r, status));
+  const list = (workspace) => workspace.tab.request(workspace.library).then((r) => checked(r, 200));
+  const createItem = (definition, workspace = owner) => execute(workspace, "create", { definition }, 201);
+  const createDraft = (workspace, template = "blank") =>
+    workspace.tab.save(workspace.path+"/forms","POST",{ action:"create",template }).then((r) => checked(r,201));
+  const draftUri = (workspace, form) => workspace.path + "/draft?form=" + form;
+  const readDraft = (workspace, form) => workspace.tab.request(draftUri(workspace,form)).then((r) => checked(r,200));
+  const hours = { kind: "service", name: "Coverage", description: "", category: "Events", currency: "USD",
+    rate: { method:"hourly", amount:15000, measure:{ unit:"hours",step:250 }, taxable:true } };
+  let coverage;
+  let packageId;
+  let workingForm;
+  let version;
+  let offer;
+  let sourceAfterUpdate;
+
+  await t.test("Protects workspace access and rate data, and enforces concurrent Free service limits", async () => {
+    coverage = (await createItem(hours)).id;
+    const attempts = await Promise.all(Array.from({length:10}, (_, index) => action(owner, "create", {
+      definition: { ...hours, name:"Coverage option " + index },
+    })));
+    assert.equal(attempts.filter(({ status }) => status === 201).length, 9);
+    assert.equal(attempts.filter(({ status }) => status === 409).length, 1);
+    assert.deepEqual((await list(owner)).allowance.services,{ used:10,limit:10 });
+    assert.equal((await member.tab.request(owner.library)).status,403);
+    assert.equal((await stranger.tab.request(owner.library)).status,404);
+    assert.equal((await browser().request(owner.library)).status,401);
+    assert.equal((await member.client.from("workspace_reusable_items").select("*").eq("workspace_id",owner.id)).data.length,0);
+    assert.equal((await stranger.client.from("workspace_reusable_items").select("*").eq("workspace_id",owner.id)).data.length,0);
+    assert.equal((await owner.client.from("workspace_reusable_items").delete().eq("workspace_id",owner.id)).error.code,"42501");
+    assert.equal((await owner.client.rpc("reusable_allowance",{p_workspace_id:owner.id,p_actor_id:owner.userId})).error.code,"42501");
+    await execute(owner,"create",{ definition:{...hours, rate:{...hours.rate,cost:1}} },400);
+    await execute(owner,"create",{ definition:{...hours, rate:{...hours.rate,measure:{unit:"kg",step:250}}} },400);
+    await execute(owner,"request-capacity",{ blocks:1 },403);
+    const blank = await createDraft(owner);
+    assert.equal((await readDraft(owner,blank.id)).revision,1);
+  });
+
+  await t.test("Applies fixed package once, protects linked services and independently verifies extra-hour quotes", async () => {
+    offer = { kind:"package", name:"Photography package", description:"Complete coverage", category:"Events", currency:"USD",
+      price:{ mode:"fixed",amount:149900,taxable:true }, discount:null,
+      components: [
+        { id:randomUUID(),serviceId:coverage,name:"Coverage",rate:hours.rate,included:8000,extra:true },
+        { id:randomUUID(),name:"Album",rate:{method:"fixed",amount:25000,taxable:true},included:1000,extra:false },
+        { id:randomUUID(),name:"Drone",rate:{method:"fixed",amount:35000,taxable:true},included:1000,extra:false },
+      ],
+    };
+    await execute(owner,"create",{ definition:{...offer,components:[...offer.components,{...offer.components[0],id:randomUUID()}]} },400);
+    await execute(owner,"create",{ definition:{...offer,components:[{...offer.components[0],serviceId:randomUUID()}]} },422);
+    packageId = (await createItem(offer)).id;
+    const second = await createItem({...offer,name:"Premium package"});
+    await execute(owner,"duplicate",{id:packageId,revision:1},409);
+    await execute(owner,"delete",{id:coverage,revision:1,confirmed:true},409);
+    await execute(owner,"archive",{id:second.id,revision:1});
+    await execute(owner,"duplicate",{id:packageId,revision:1},409);
+    await execute(owner,"restore",{id:second.id,revision:2});
+    await execute(owner,"delete",{id:second.id,revision:3,confirmed:true});
+    workingForm = (await createDraft(owner)).id;
+    const placement = { id:packageId,revision:1,form:workingForm,draftRevision:1,replaceOverrides:false,confirmed:true };
+    assert.deepEqual((await execute(owner,"preview",placement)).changes.map(({after})=>after),[149900,15000]);
+    assert.equal((await readDraft(owner,workingForm)).revision,1);
+    await execute(owner,"apply",placement);
+    await execute(owner,"apply",placement,409);
+    const updated = await readDraft(owner,workingForm);
+    assert.equal(updated.revision,2);
+    await execute(owner,"preview",{...placement,draftRevision:2,id:coverage,revision:1},422);
+    await checked(await owner.tab.save(owner.path+"/forms","POST",{action:"publish",form:workingForm,lastVersion:0,
+      publishedVersion:null,revision:2,pricingChecked:true}),200);
+    const { slug } = (await (await owner.tab.request(owner.path+"/forms")).json()).find(({id})=>id===workingForm);
+    const publicQuote = await browser().request("/quote/"+slug);
+    assert.equal(publicQuote.status,200);
+    const html = await publicQuote.text();
+    assert.match(html,/Photography package/);
+    assert.doesNotMatch(html,/reusableCopies|"serviceId"|Service library/);
+    const answers = Object.fromEntries(updated.configuration.fields.map((field)=>[field.id,field.kind==="select"?"included":"2"]));
+    const receipt = await checked(await browser().save(`/api/public-quotes/${slug}/enquiries`,"POST",{
+      version:1, submissionKey:randomUUID(), name:"Synthetic Package Enquiry", email:"package@example.com", consent:true, answers,
+    }),201);
+    assert.equal(receipt.receipt.totalCents,179900);
+    version = (await service.from("workspace_quote_versions").select("configuration").eq("workspace_id",owner.id)
+      .eq("form_id",workingForm).single()).data.configuration;
+  });
+
+  await t.test("Updates only a selected draft and preserves overrides, price snapshots and library lifecycle", async () => {
+    const saved = await readDraft(owner,workingForm);
+    const adjusted = await checked(await owner.tab.save(draftUri(owner,workingForm),"PUT",{ revision:saved.revision,
+      configuration:{...saved.configuration,fields:saved.configuration.fields.map((f)=>f.kind==="quantity"?{...f,rate:18000}:f)},
+    }),200);
+    sourceAfterUpdate = {...offer,price:{...offer.price,amount:159900}};
+    await execute(owner,"edit",{id:packageId,revision:1,definition:sourceAfterUpdate});
+    const updated = { id:packageId,revision:2,form:workingForm,draftRevision:adjusted.revision,replaceOverrides:false,confirmed:true };
+    const review = await execute(owner,"preview",updated);
+    assert.deepEqual(review.changes.map(({after,kept})=>[after,kept]),[[159900,false],[18000,true]]);
+    await execute(owner,"apply",updated);
+    const repriced = await readDraft(owner,workingForm);
+    assert.equal(repriced.configuration.fields[1].rate,18000);
+    assert.equal(repriced.configuration.fields[0].options[0].cents,159900);
+    assert.deepEqual((await service.from("workspace_quote_versions").select("configuration").eq("workspace_id",owner.id)
+      .eq("form_id",workingForm).single()).data.configuration,version);
+    await execute(owner,"disable",{id:packageId,revision:2});
+    await execute(owner,"preview",{...updated,revision:3,draftRevision:repriced.revision},422);
+    await execute(owner,"enable",{id:packageId,revision:3});
+    await execute(owner,"archive",{id:packageId,revision:4});
+    await execute(owner,"restore",{id:packageId,revision:5});
+    const dup = await execute(owner,"duplicate",{id:packageId,revision:6},201);
+    assert.notEqual(dup.id,packageId);
+    await execute(owner,"delete",{id:dup.id,revision:1,confirmed:true});
+    const snapshot = await execute(owner,"save-from-draft",{ form:workingForm,draftRevision:repriced.revision,
+      field:repriced.configuration.fields[0].id,option:"included" },201);
+    const savedPackage = (await list(owner)).items.find(({id})=>id===snapshot.id).definition;
+    assert.equal(savedPackage.components.length,3);
+    assert.equal(savedPackage.components[0].rate.amount,18000);
+    assert.equal(savedPackage.price.amount,159900);
+    await execute(owner,"delete",{id:snapshot.id,revision:1,confirmed:true});
+    const nativeForm = (await createDraft(owner,"cleaning")).id;
+    const source = (await readDraft(owner,nativeForm)).configuration.fields.find(({kind})=>kind==="quantity");
+    await execute(owner,"save-from-draft",{form:nativeForm,draftRevision:1,field:source.id},409);
+    const spare = (await list(owner)).items.find(({definition})=>definition.name==="Coverage option 0")
+      ?? (await list(owner)).items.find(({definition})=>definition.name.startsWith("Coverage option"));
+    await execute(owner,"delete",{id:spare.id,revision:1,confirmed:true});
+    await execute(owner,"save-from-draft",{form:nativeForm,draftRevision:1,field:source.id},201);
+    await execute(owner,"save-from-draft",{form:nativeForm,draftRevision:1,field:source.id},409);
+    await execute(owner,"save-from-draft",{form:nativeForm,draftRevision:2,field:source.id},409);
+  });
+
+  await t.test("Requests, grants and cancels add-ons independently of billing and preserves work after downgrade", async () => {
+    assign(owner,"starter");
+    assert.equal((await list(owner)).allowance.services.limit,30);
+    assert.equal((await list(owner)).allowance.packages.limit,10);
+    await execute(owner,"request-capacity",{blocks:1},403);
+    assign(owner,"growth");
+    assert.equal((await list(owner)).allowance.services.limit,100);
+    assert.equal((await list(owner)).allowance.packages.limit,30);
+    const withoutLinks = {...offer,components:offer.components.map(({serviceId,...component})=>component)};
+    localSql(`insert into public.workspace_reusable_items(workspace_id,id,kind,definition)
+      select '${owner.id}',gen_random_uuid(),'package',$definition$${JSON.stringify(withoutLinks)}$definition$::jsonb from generate_series(1,29);`);
+    await execute(owner,"request-capacity",{blocks:1});
+    assert.deepEqual((await list(owner)).allowance.capacity,{blockSize:10,blockPrice:200,currency:"USD",activeBlocks:0,requestedBlocks:1});
+    await execute(owner,"create",{definition:withoutLinks},409);
+    localSql(`insert into template_library.package_capacity_entitlements(scope,pool,blocks) values ('workspace','${owner.id}',1);`);
+    assert.deepEqual((await list(owner)).allowance.packages,{used:30,limit:40});
+    const overflow = await createItem({...withoutLinks,name:"Extra-capacity package"});
+    localSql(`update template_library.package_capacity_entitlements set blocks=0 where scope='workspace' and pool='${owner.id}';`);
+    assert.deepEqual((await list(owner)).allowance.packages,{used:31,limit:30});
+    assert.equal((await list(owner)).allowance.capacity.requestedBlocks,0);
+    await execute(owner,"create",{ definition:withoutLinks },409);
+    await execute(owner,"delete",{id:overflow.id,revision:1,confirmed:true});
+    assign(owner,"free");
+    assert.deepEqual((await list(owner)).allowance.packages,{used:30,limit:2});
+    assert.ok((await list(owner)).items.some(({id})=>id===packageId));
+    await createDraft(owner);
+  });
+
+  await t.test("Enforces pooled Agency limits, copies independently and requires explicitly repriced currency", async () => {
+    assign(owner,"agency",agencyPool);
+    const bundleForm = (await createDraft(owner)).id;
+    const bundleDraft = await readDraft(owner,bundleForm);
+    await checked(await owner.tab.save(draftUri(owner,bundleForm),"PUT",{revision:1,configuration:{
+      ...bundleDraft.configuration,
+      fields:[{id:"camera",label:"Camera package",kind:"checkbox",required:false,rate:0,options:[]},
+        {id:"album",label:"Album",kind:"checkbox",required:false,rate:10000,options:[]}],
+      pricingModel:{version:2,outcome:"exact",rangeAllowance:0,rules:[],taxes:[],deposit:0,tip:null,
+        library:{version:1,rules:[{id:"photo-bundle",name:"Optional photo bundle",capability:"PC24",revision:1,
+          enabled:true,taxable:true,field:"camera",components:["album"],price:25000}]}},
+    }}),200);
+    const savedBundle = await execute(owner,"save-from-draft",{form:bundleForm,draftRevision:2,field:"photo-bundle",option:"bundle"},201);
+    const bundle = (await list(owner)).items.find(({id})=>id===savedBundle.id).definition;
+    assert.deepEqual(bundle.price,{mode:"fixed",amount:25000,taxable:true,optional:true});
+    assert.equal(bundle.components[0].name,"Album");
+    await execute(owner,"delete",{id:savedBundle.id,revision:1,confirmed:true});
+    const pooled = (await list(agencyClient)).allowance;
+    assert.equal(pooled.services.limit,300);
+    assert.deepEqual(pooled.packages,{used:30,limit:75});
+    await execute(owner,"request-capacity",{blocks:2});
+    assert.equal((await list(agencyClient)).allowance.capacity.requestedBlocks,2);
+    localSql(`insert into template_library.package_capacity_entitlements(scope,pool,blocks) values ('agency_pool','${agencyPool}',2);`);
+    assert.equal((await list(agencyClient)).allowance.packages.limit,95);
+    await execute(owner,"copy",{id:packageId,revision:6,destination:stranger.id,confirmed:true},404);
+    await execute(owner,"copy",{id:packageId,revision:6,destination:agencyClient.id,confirmed:false},400);
+    const copy = await execute(owner,"copy",{id:packageId,revision:6,destination:agencyClient.id,confirmed:true},201);
+    const imported = (await list(agencyClient)).items.find(({id})=>id===copy.id);
+    assert.notEqual(imported.id,packageId);
+    assert.equal(imported.definition.currency,"USD");
+    assert.ok(imported.definition.components.every(({serviceId})=>serviceId===undefined));
+    assert.equal((await list(agencyClient)).allowance.packages.used,31);
+    const foreignForm = (await createDraft(agencyClient)).id;
+    await execute(agencyClient,"preview",{id:copy.id,revision:1,form:foreignForm,draftRevision:1,replaceOverrides:false,confirmed:true},422);
+    await execute(agencyClient,"edit",{id:copy.id,revision:1,definition:{...imported.definition,name:"Client package"}});
+    assert.equal((await list(owner)).items.find(({id})=>id===packageId).definition.name,sourceAfterUpdate.name);
+    await execute(owner,"delete",{id:packageId,revision:6,confirmed:true});
+    assert.equal((await list(agencyClient)).items.find(({id})=>id===copy.id).definition.name,"Client package");
+    assert.equal((await readDraft(owner,workingForm)).configuration.fields[0].options[0].cents,159900);
+  });
+});

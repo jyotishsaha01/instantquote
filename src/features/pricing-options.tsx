@@ -20,6 +20,8 @@ import { CatalogueServices } from "./catalogue-services";
 import { pricingLibraryProblem, pricingRuleDependency } from "../domain/pricing-lifecycle";
 import { regionalSettings } from "../domain/markets";
 
+import { SaveDraftLibraryItem, type BuilderLibraryDraft } from "./service-library-apply";
+
 type Capability = PricingCapabilityId | "tip" | "unit-charge";
 const capabilities: [Capability, string, string][] = [
   ...pricingCapabilities.map(({ id, label, help }): [Capability,string,string] => [id,label,help]),
@@ -106,8 +108,8 @@ function MeasureEditor({ field, digits, country, model, conditions, change }: {
   </details>;
 }
 
-export function PricingOptions({ quote, industry, taxName, change }: {
-  quote: Quote; industry?: string; taxName: string; change: (patch: Partial<Quote>) => void;
+export function PricingOptions({ quote, industry, taxName, change, libraryDraft }: {
+  quote: Quote; industry?: string; libraryDraft?: BuilderLibraryDraft; taxName: string; change: (patch: Partial<Quote>) => void;
 }) {
   const { pricingAccess } = useWorkspaceContext();
   const [search, setSearch] = useState("");
@@ -309,6 +311,8 @@ export function PricingOptions({ quote, industry, taxName, change }: {
               onChange={(event) => ruleChange({ ...rule, season: { ...rule.season!, [key]: event.target.value } })} /></label>)}
         </div>}
         <div className="inline-actions flex-wrap">
+          {libraryDraft && rule.enabled !== false && rule.direction === "charge" && rule.mode === "fixed" &&
+            <SaveDraftLibraryItem draft={libraryDraft} field={rule.id} />}
           <button type="button" className="text-link" aria-label={(rule.enabled === false ? "Resume " : "Pause ") + rule.name}
             onClick={() => ruleChange({ ...rule, enabled: rule.enabled === false })}>{rule.enabled === false ? "Resume" : "Pause"}</button>
           <button type="button" className="text-link" aria-label={"Duplicate " + rule.name}
@@ -356,7 +360,7 @@ export function PricingOptions({ quote, industry, taxName, change }: {
         <label key={field.id} className="check-field"><input type="checkbox" checked={field.taxable === false}
           onChange={(event) => setField({ ...field, taxable: !event.target.checked })} /> Exempt {field.label}</label>)}</details>
     </div>}
-    <PricingLibraryEditor quote={quote} library={model.library} change={saveLibrary} />
+    <PricingLibraryEditor quote={quote} library={model.library} change={saveLibrary} libraryDraft={libraryDraft} />
     {model.deposit > 0 && <div className="space-y-2"><AmountInput label="Indicative deposit (%)" value={model.deposit} max={10000}
       change={(deposit) => update({ ...model, deposit })} hint="Based on the tax-inclusive total before tips." />
       <button type="button" className="text-link" disabled={model.depositEnabled === false && model.outcome !== "exact"}

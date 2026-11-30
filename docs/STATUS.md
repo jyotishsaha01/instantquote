@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.9 is complete for local review. See [Phase 3, section 10](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md) and [Phase 3.8.1, section 5](../resources/product/InstantQuote_Phase_3.8.1_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.10 is complete for local review. See [Phase 3, section 11](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -48,7 +48,11 @@ Phase 3.9 is complete for local review. See [Phase 3, section 10](../resources/p
 
 F38-45–50 add ranked catalogue search across 35 industries and 70 official templates using versioned service and alias metadata. Bounded typo corrections and related results are labelled. Unrelated queries offer catalogue browsing or a blank quotation. Founder-managed keywords remain scheduled for 3.15.
 
-**Next · Phase 3.10 Reusable Services and Packages.** Await founder review.
+**Completed for local review · Phase 3.10 Reusable Services and Packages.** F310-01–24 and F310-27–38 cover the optional workspace library, builder save and reuse, fixed or calculated package prices, scoped discounts, separate extras, dependency-aware deletion and authorized Agency copies. Selected drafts can preview and apply price updates while retaining independent quantities and overrides. Published versions and issued quotation history keep their snapshots.
+
+**F310-25–26 · Revised library allowances.** Free 10 services and 2 packages, Starter 30 and 10, Growth 100 and 30, Agency 300 and 75. Growth and Agency can request centrally configured blocks of 10 additional packages at USD $2 per month per block. Approved entitlements increase capacity. Downgrade or cancellation preserves existing items. Billing and payment collection are scheduled for the billing phase.
+
+**Next · Phase 3.11 Real-time Live Preview.** Await founder approval.
 
 ## Stage 3.8 progress
 
@@ -82,6 +86,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 3.10 · 4 passed with `node --test tests/reusable-services.test.ts`. 15 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.10|3.9 private reusable|3.5 conditions)' tests/foundation.integration.mjs`. TypeScript passed. A published $1,499 package plus two $150 extra hours recalculated server-side to $1,799.
+- Desktop and 360 px browser checks covered service and package creation, a calculated quantity override, preview, draft application and persistence in the builder. The mobile library fit the viewport. No local implementation blockers. Full integrated regression remains scheduled for 3.16.
 
 - Phase 3.9 · 3 focused search tests passed across all 70 titles, required synonyms, misspellings, filters and unrelated queries. 5 local integration checks passed, covering concurrent quota enforcement, direct database policies, source/destination authorization, independent copies, premium downgrade behavior and immutable published records. TypeScript passed.
 - The public and signed-in galleries returned the expected electrical and HVAC templates. A 360 px browser check verified private-template search, touch targets and independent draft creation without horizontal overflow. The empty-state action opened the blank-form editor.

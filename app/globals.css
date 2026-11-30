@@ -1962,3 +1962,27 @@ h1, h2, h3, p { margin: 0; }
 .private-template-options { padding-top: .65rem; border-top: 1px solid var(--line); }
 .private-template-options > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 650; }
 .private-template-card :is(button, a), .private-template-save > summary { min-height: 44px; }
+
+.reusable-editor, .reusable-capacity, .reusable-row { padding: clamp(1rem, 2vw, 1.5rem); }
+.reusable-editor summary, .reusable-capacity summary, .reusable-management summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+  align-content: center;
+}
+.reusable-editor h2, .reusable-row h2 { font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.reusable-capacity > div, .reusable-controller { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.reusable-controller { justify-content: space-between; }
+.reusable-list { display: grid; gap: .75rem; }
+.reusable-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(7rem, 1fr) minmax(0, 1.4fr); gap: 1rem; align-items: start; }
+.reusable-row-name { overflow-wrap: anywhere; }
+.reusable-row-rate small { display: block; }
+.reusable-review { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1rem; }
+.reusable-component { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: .8rem; }
+.reusable-component legend { padding-inline: .35rem; font-weight: 650; }
+.reusable-management { min-width: 0; }
+.reusable-management[open] { width: 100%; }
+.reusable-management .text-link, .reusable-library .button { min-height: 44px; }
+@media (max-width: 680px) {
+  .reusable-row { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+}

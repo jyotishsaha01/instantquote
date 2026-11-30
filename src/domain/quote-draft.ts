@@ -7,18 +7,19 @@ import { brandOverrides, type BrandOverrides } from "./branding.ts";
 import { currencies } from "./business-profile.ts";
 import { legacyCurrencyPrices, legacyMinorAmount, maxCents } from "./quote.ts";
 import { templateDesign } from "./template-design.ts";
+import { reusableCopies as validReusableCopies, type ReusableCopy } from "./reusable-service.ts";
 import type { Currency, Field, Pricing, Quote } from "./quote.ts";
 
 type QuoteConfiguration = Pick<Quote, "industry" | "title" | "fields" | "pricing" | "pricingModel" | "fieldRegion" | "experience" | "conditions" | "design">;
-export type DraftConfiguration = QuoteConfiguration & { schemaVersion: 1; currencyOverride: Currency | null;
+export type DraftConfiguration = QuoteConfiguration & { schemaVersion: 1; currencyOverride: Currency | null; reusableCopies?: ReusableCopy[];
   automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides };
 export type SavedDraft = { configuration: DraftConfiguration; revision: number };
 
-export function quoteDraft(quote: QuoteConfiguration & { automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides }, currencyOverride: Currency | null = null): DraftConfiguration {
-  const { industry, title, fields, pricing, pricingModel, automaticIssuance, appearance, fieldRegion, experience, conditions, design } = quote;
+export function quoteDraft(quote: QuoteConfiguration & { automaticIssuance?: AutomaticQuotationSettings; appearance?: BrandOverrides; reusableCopies?: ReusableCopy[] }, currencyOverride: Currency | null = null): DraftConfiguration {
+  const { industry, title, fields, pricing, pricingModel, automaticIssuance, appearance, fieldRegion, experience, conditions, design, reusableCopies } = quote;
   return { schemaVersion: 1, industry, title, fields, pricing, currencyOverride,
     ...(fieldRegion && { fieldRegion }), ...(experience && { experience }), ...(conditions && { conditions }), ...(design && { design }),
-    ...(pricingModel && { pricingModel }), ...(automaticIssuance && { automaticIssuance }), ...(appearance && { appearance }) };
+    ...(reusableCopies && { reusableCopies }), ...(pricingModel && { pricingModel }), ...(automaticIssuance && { automaticIssuance }), ...(appearance && { appearance }) };
 }
 
 function objectWith(value: unknown, keys: string[]): value is Record<string, unknown> {
@@ -80,7 +81,9 @@ export function draftConfiguration(value: unknown): value is DraftConfiguration 
   if (value && typeof value === "object" && Object.hasOwn(value, "experience")) keys.push("experience");
   if (value && typeof value === "object" && Object.hasOwn(value, "conditions")) keys.push("conditions");
   if (value && typeof value === "object" && Object.hasOwn(value, "design")) keys.push("design");
+  if (value && typeof value === "object" && Object.hasOwn(value, "reusableCopies")) keys.push("reusableCopies");
   return objectWith(value, keys)
+    && (!keys.includes("reusableCopies") || validReusableCopies(value.reusableCopies))
     && (!keys.includes("design") || templateDesign(value.design))
     && (!keys.includes("conditions") || conditionsConfiguration(value.conditions))
     && (!keys.includes("experience") || experienceConfiguration(value.experience))

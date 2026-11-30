@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, type ComponentProps } from "react";
-import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
+import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound, Wrench } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
@@ -17,6 +17,7 @@ import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
+import { ServiceLibrary } from "./service-library";
 import { PrivateTemplateLibrary } from "./private-template-library";
 import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
 
@@ -67,6 +68,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
         {profile && canManageForms && <Link className="sidebar-link" href="/app/private-templates" aria-current={section === "private-templates" || editingTemplate ? "page" : undefined}><Bookmark size={18} /><span>Private templates</span></Link>}
+        {profile && canManageForms && <Link className="sidebar-link" href="/app/service-library" aria-current={section === "service-library" ? "page" : undefined}><Wrench size={18} /><span>Services and packages</span></Link>}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
@@ -99,6 +101,8 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
         {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}
+        {section === "service-library" && profile && canManageForms && <ServiceLibrary key={profile.id} profile={profile} forms={forms}
+          workspaces={workspaceChoices} owner={role === "owner"} />}
         {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canViewAnalytics && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}

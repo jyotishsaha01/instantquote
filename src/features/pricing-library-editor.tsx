@@ -7,6 +7,7 @@ import { pricingCapabilities, type LibraryCapability } from "../domain/pricing-c
 import { libraryFieldIds, projectedSellingRate, type LibraryRule, type PricingLibrary } from "../domain/pricing-library";
 import { copyPricingOption, pricingLibraryProblem, removePricingOption } from "../domain/pricing-lifecycle";
 import type { Field, Quote } from "../domain/quote";
+import { SaveDraftLibraryItem, type BuilderLibraryDraft } from "./service-library-apply";
 import { AmountInput } from "./pricing-amount";
 import { useWorkspaceContext } from "./workspace";
 
@@ -215,8 +216,8 @@ function ConfiguredRule({ rule, quote, change }: { rule: LibraryRule; quote: Quo
   }
 }
 
-export function PricingLibraryEditor({ quote, library, change }: {
-  quote: Quote; library?: PricingLibrary; change: (library: PricingLibrary, fields?: Field[]) => void;
+export function PricingLibraryEditor({ quote, library, change, libraryDraft }: {
+  quote: Quote; library?: PricingLibrary; libraryDraft?: BuilderLibraryDraft; change: (library: PricingLibrary, fields?: Field[]) => void;
 }) {
   const { pricingAccess } = useWorkspaceContext();
   const current = library ?? { version: 1 as const, rules: [] };
@@ -252,6 +253,8 @@ export function PricingLibraryEditor({ quote, library, change }: {
           {!(["PC22","PC23"] as LibraryCapability[]).includes(rule.capability) && <label className="check-field"><input type="checkbox" checked={rule.taxable}
             onChange={(event) => update({ ...rule,taxable: event.target.checked })} /> Include charge in taxable subtotal</label>}
           <ConfiguredRule rule={rule} quote={quote} change={update} />
+          {libraryDraft && rule.enabled && rule.capability === "PC24" && rule.field && rule.components.length > 0 &&
+            <SaveDraftLibraryItem draft={libraryDraft} field={rule.id} option="bundle" />}
         </fieldset>
         <div className="inline-actions flex-wrap">
           <button type="button" className="button button-outline" aria-label={(rule.enabled ? "Pause " : "Resume ") + rule.name}

@@ -37,8 +37,8 @@ All allowances centrally configurable, enforced by server (including atomic chec
 | Additional seat USD/month | — | — | 5 | 5 | Growth approved; Agency provisional |
 | Workspace allowance | 1 | 1 | 1 | Up to 10 | Agency proposed, final commercial activation pending |
 | Private templates | 3 | 25 | 50 | 100 | Approved 3.9; Agency shared pool |
-| Reusable services | 20 | 100 | 300 | 1000 | Approved 3.10; Agency shared pool is consolidation interpretation, confirm before activation |
-| Reusable packages | 5 | 25 | 50 | 100 | Approved 3.10; Agency shared pool is consolidation interpretation |
+| Reusable services | 10 | 30 | 100 | 300 | Revised Phase 3.10 allowance. Agency shares a pool across authorized workspaces. |
+| Reusable packages | 2 | 10 | 30 | 75 | Revised Phase 3.10 allowance. Agency shares a pool across authorized workspaces. |
 | Restorable previous published versions per generator (excluding live) | 5 | 15 | 30 | 50 | Approved 3.14; protected historical data not pruned |
 | Advanced custom condition editor | No | No | No | Yes | Agency and founder only |
 | Advanced Pricing Testing Studio | No | No | No | Yes | Agency and founder only |
@@ -644,8 +644,8 @@ Work only on this authorized stage; inspect affected code, reuse verified implem
 | F310-22 | Edit and duplicate independent service/package config; revalidate references. |
 | F310-23 | Disable/re-enable, archive/restore with saved settings and current eligibility; no quota bypass. |
 | F310-24 | Dependency-aware deletion; preserve existing copied configurations and historical records; protect package references. |
-| F310-25 | Approved service limits 20/100/300/1000 and package limits 5/25/50/100 for Free/Starter/Growth/Agency; centrally configurable, distinct from form/template limits; Agency shared across authorized workspaces (interpretation for consistency). |
-| F310-26 | Downgrade preserves work; restrict new creation/use as current policy requires; no silent price mutation. |
+| F310-25 | Service limits 10/30/100/300 and package limits 2/10/30/75 for Free/Starter/Growth/Agency. Apply centrally configurable limits only to reusable libraries. Share Agency capacity across authorized workspaces. |
+| F310-26 | Downgrades and add-on cancellations preserve saved items. Restrict creation above capacity and reuse of ineligible pricing capabilities. Preserve draft and historical prices. |
 | F310-27 | Agency master service/package library across explicitly authorized client workspaces. |
 | F310-28 | Authorized cross-workspace copies validate source/destination rights, current plan, assets and references; no implicit access. |
 | F310-29 | Each client has independent prices, currency, tax, data and branding; no cross-client auto-sync. |
@@ -660,6 +660,8 @@ Work only on this authorized stage; inspect affected code, reuse verified implem
 | F310-38 | Reuse shared pricing, template, condition and persistence infrastructure; no new paid service. |
 
 ### 11.2 Stage implementation and closure boundary
+
+Growth and Agency can request additional package capacity in blocks of 10 at USD $2 per month per block. Keep block size, price and active entitlement centrally configurable. Pending requests do not increase capacity. Enforce active capacity server-side and defer payment collection and subscription billing to the billing phase.
 
 Services and packages reuse supported calculations. Photography package $1,499 plus two $150 extra hours = $1,799 if drone and album are included. Explicit copy/update selected drafts with no override loss; no automatic live price propagation. Test plan limits with synthetic users; no inventory/ERP.
 

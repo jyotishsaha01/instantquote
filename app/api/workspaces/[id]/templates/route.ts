@@ -92,6 +92,7 @@ export async function POST(request: Request, { params }: Context) {
     configuration = reusableConfiguration(configuration, access.row.currency, {
       countryCode: access.row.country_code, timeZone: access.row.time_zone,
     });
+    if (action === "copy") delete configuration.reusableCopies;
     if (action === "edit" && source.revision !== revision) {
       // A lost response may cause the autosaver to retry a write that already committed.
       if (!source.archived_at && source.revision === Number(revision) + 1 && isDeepStrictEqual(source.configuration, configuration)) {

@@ -30,6 +30,9 @@ import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
 import { resolveBrandTheme } from "../domain/branding";
 import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { BrandEditor } from "./brand-editor";
+import { packageOptionsFromField, serviceRateFromField } from "../domain/reusable-service";
+import { SaveDraftLibraryItem, type BuilderLibraryDraft } from "./service-library-apply";
+import { BuilderServiceLibrary } from "./service-library";
 import { NamedServiceEditor } from "./named-service-editor";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
 import { SavePrivateTemplate } from "./private-template-library";
@@ -44,7 +47,7 @@ const tabs = [
 ] as const;
 type Tab = typeof tabs[number]["id"];
 
-function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void; maximum?: number | null }) {
+function PricingEditor({ quote, editDraft, maximum, libraryDraft }: { quote: Quote; editDraft: (patch: Partial<Quote>) => void; maximum?: number | null; libraryDraft?: BuilderLibraryDraft }) {
   const { profile, pricingAccess } = useWorkspaceContext();
   const [currencyError, setCurrencyError] = useState("");
   const [serviceError, setServiceError] = useState("");
@@ -103,6 +106,7 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
       })}
     </div>
     <NamedServiceEditor quote={quote} change={editDraft} />
+    {profile && libraryDraft && <BuilderServiceLibrary profile={profile} draft={libraryDraft} industry={quote.industry} />}
     <h3>Field prices</h3>
     {serviceError && <p role="alert" className="notice error-notice">{serviceError}</p>}
     {quote.fields.filter((field) => !field.settings?.informationOnly && !field.settings?.pricingInputFor
@@ -122,7 +126,11 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
             }) })} />)
           : <AmountInput digits={digits} label={field.kind === "quantity" ? "Price per unit" : "Add-on price"} value={field.rate}
             change={(value) => editDraft({ fields: quote.fields.map((item) => item.id === field.id ? { ...item, rate: value } : item) })} />}
+        {libraryDraft && packageOptionsFromField(field).map((option) => <div className="inline-actions flex-wrap" key={option.id}>
+          <small>{option.label}</small><SaveDraftLibraryItem draft={libraryDraft} field={field.id} option={option.id} />
+        </div>)}
         <div className="inline-actions flex-wrap">
+          {libraryDraft && serviceRateFromField(field) && <SaveDraftLibraryItem draft={libraryDraft} field={field.id} />}
           <button type="button" className="text-link" aria-label={(activeField(field) ? "Pause " : "Resume ") + field.label}
             onClick={() => setServices(quote.fields.map((item) => item.id === field.id ? { ...item,
               settings: { preset: fieldPreset(item), ...item.settings, disabled: activeField(item) },
@@ -143,7 +151,7 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
       </div>
     ))}
     <small className="muted">Current minimum · {money(activePriceValue(quote.pricing, "minimum"), quote.currency, quote.locale)}.</small>
-    <PricingOptions quote={quote} industry={profile?.industry} taxName={region?.tax ?? "Tax"} change={editDraft} />
+    <PricingOptions quote={quote} industry={profile?.industry} taxName={region?.tax ?? "Tax"} change={editDraft} libraryDraft={libraryDraft} />
   </div>;
 }
 
@@ -285,7 +293,13 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
           {tab === "fields" && <fieldset className="draft-fields" disabled={!canEdit}><QuoteFieldsEditor quote={draft} editDraft={editDraft} /></fieldset>}
           {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
             <TemplateConditionSettings quote={draft} change={editDraft} />
-            <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents} />
+            <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents}
+              libraryDraft={profile && canEdit && selectedForm && draftEditor && !editingTemplate ? {
+                workspace: profile.id, form: selectedForm.id, prepare: async () => {
+                  if (!await draftEditor.flush() || !draftEditor.snapshot().revision) throw new Error("Save this draft before using the library.");
+                  return { form: selectedForm.id, draftRevision: draftEditor.snapshot().revision };
+                },
+              } : undefined} />
             {profile && !editingTemplate && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {
               const current = draftEditor?.snapshot().configuration ?? configuration;
               const { automaticIssuance: _previous, ...fresh } = pricedDraft(current, draft.currency);
