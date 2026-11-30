@@ -9,6 +9,7 @@ const config: NextConfig = {
   serverExternalPackages: ["pdfkit", "fontkit"],
   outputFileTracingIncludes: {
     "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf"],
+    "/api/workspaces/*/quote-preview": ["./src/server/assets/geist-regular.ttf"],
     "/api/workspaces/*/quotations/*/pdf": ["./src/server/assets/geist-regular.ttf"],
     "/api/public-quotations/access": ["./src/server/assets/geist-regular.ttf"],
   },

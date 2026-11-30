@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.10 is complete for local review. See [Phase 3, section 11](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.11 is complete for local review. See [Phase 3, section 12](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -52,7 +52,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **F310-25–26 · Revised library allowances.** Free 10 services and 2 packages, Starter 30 and 10, Growth 100 and 30, Agency 300 and 75. Growth and Agency can request centrally configured blocks of 10 additional packages at USD $2 per month per block. Approved entitlements increase capacity. Downgrade or cancellation preserves existing items. Billing and payment collection are scheduled for the billing phase.
 
-**Next · Phase 3.11 Real-time Live Preview.** Await founder approval.
+**Completed for local review · Phase 3.11 Real-time Live Preview.** F311-01–38 reuse the customer renderer and pricing engine for live draft and published-version previews, separate layout and customer-test modes, desktop/tablet/mobile/embed viewports, and full screen. Compatible selections survive changes, and reset clears test inputs. Invalid prices are withheld. The test journey supports exact, range and manual-review outcomes, marked sample PDFs, and exact-result quotation email previews. Preview activity stays outside live records, analytics and allowances.
+
+**Next · Phase 3.12 Pricing Testing Studio.** Await founder approval.
 
 ## Stage 3.8 progress
 
@@ -86,6 +88,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 3.11 · 19 passed with `node --test tests/quote-preview.test.ts tests/quote-conditions.test.ts tests/reusable-services.test.ts tests/quotation-email-template.test.ts`. 14 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.11 preview|3.8 public template catalogue|3.9 private reusable)' tests/foundation.integration.mjs`. TypeScript passed.
+- Browser checks covered desktop, tablet, 320 px mobile, embedded and full-screen modes, live edits, draft/published separation, selection retention/reset and all three outcomes. Checked the three rendered sample PDFs. The browser fixture created no enquiries, quotations, visits or setup-check records. The server checks also confirmed usage, analytics and Mailpit stayed unchanged.
+- Representative local calculation p95 was 0.08 ms across 70 official templates. The browser checks observed live repricing in 61 ms and a configuration update in 109 ms. Production Core Web Vitals and integrated regression remain scheduled for 3.16. No local implementation blockers.
 
 - Phase 3.10 · 4 passed with `node --test tests/reusable-services.test.ts`. 15 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.10|3.9 private reusable|3.5 conditions)' tests/foundation.integration.mjs`. TypeScript passed. A published $1,499 package plus two $150 extra hours recalculated server-side to $1,799.
 - Desktop and 360 px browser checks covered service and package creation, a calculated quantity override, preview, draft application and persistence in the builder. The mobile library fit the viewport. No local implementation blockers. Full integrated regression remains scheduled for 3.16.

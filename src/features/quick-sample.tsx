@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Wordmark } from "../components/ui";
 import { launchMarkets, regionalSettings } from "../domain/markets";
-import { tradeTemplate } from "../domain/industry-configs/trades";
 import { currencyDigits } from "../domain/currency";
 import { sampleQuote, type QuickSample } from "../domain/quick-sample";
 import { AmountInput } from "./pricing-amount";
@@ -20,18 +19,12 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const result = useRef<HTMLElement>(null);
-  const tracked = useRef(false);
   const quote = sampleQuote(sample);
   const region = regionalSettings(sample.country);
 
   useEffect(() => {
-    if (!shown) return;
-    if (!immediate) result.current?.focus();
-    if (tracked.current || workspacePreview || tradeTemplate(sample.template)) return;
-    tracked.current = true;
-    void fetch("/api/sample", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "sample" }), keepalive: true }).catch(() => undefined);
-  }, [shown, immediate, workspacePreview, sample.template]);
+    if (shown && !immediate) result.current?.focus();
+  }, [shown, immediate]);
 
   async function continueToAccount() {
     setBusy(true);

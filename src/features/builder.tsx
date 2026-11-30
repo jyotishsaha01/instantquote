@@ -16,7 +16,6 @@ import { conditionProblem } from "../domain/quote-conditions";
 import { QuoteFieldsEditor } from "./quote-fields-editor";
 import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-conditions-editor";
 import { QuoteCustomerSettings } from "./quote-customer-settings";
-import { saveSetupCheck } from "./guided-setup";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
 import { officialTemplates, templateFor, templates } from "../domain/templates";
 import { templateTierRestriction } from "../domain/pricing-entitlements";
@@ -165,7 +164,6 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
   const [mobilePanel, setMobilePanel] = useState<"edit" | "preview">("edit");
-  const [testMode, setTestMode] = useState(false);
   const [selectedAppearance, setSelectedAppearance] = useState("");
   const [appearancePreview, setAppearancePreview] = useState<TemplateDesign>();
   const [history, setHistory] = useState<{ undo: DraftConfiguration[]; redo: DraftConfiguration[] }>({ undo: [], redo: [] });
@@ -208,15 +206,6 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
     setMobilePanel("preview");
     requestAnimationFrame(() => previewRef.current?.focus());
   }
-
-  const savedPreview = profile && selectedForm && status === "saved" && saved?.revision ? {
-    action: "pricing" as const,
-    run: async (answers: import("../domain/quote").Answers) => {
-      const estimate = await saveSetupCheck(profile.id, selectedForm.id, "pricing", saved.revision, answers);
-      if (!estimate) throw new Error("The pricing check couldn’t be confirmed.");
-      return estimate;
-    },
-  } : undefined;
 
   const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status), [draftEditor]);
   useUnsavedDraftWarning(shouldWarn);
@@ -343,7 +332,6 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
               const design = templateFor(selectedAppearance)?.design;
               if (!design) return;
               setAppearancePreview(design);
-              setTestMode(false);
               openPreview();
             }}>Preview appearance</button>
             <BrandAppearance value={resolveBrandTheme(draft.color, draft.branding)} resetLabel="Use workspace defaults"
@@ -361,11 +349,10 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
       </section>
       <div ref={previewRef} tabIndex={-1} className="preview-panel">
         {profile && canEdit && !editingTemplate && <div className="inline-actions flex-wrap builder-preview-tools">
-          <button type="button" className="button button-outline" aria-pressed={testMode} disabled={!savedPreview}
-            onClick={() => setTestMode(!testMode)}>{testMode ? "Exit pricing test" : "Test saved prices"}</button>
+          {selectedForm && status === "saved" && <Link className="text-link" href={`/app/onboarding?form=${selectedForm.id}&setup=pricing`}>
+            Verify saved prices</Link>}
           <button type="button" className="text-link" onClick={() => publicationRef.current?.focus()}>Publication controls</button>
         </div>}
-        {testMode && !savedPreview && <p className="notice">Save your latest changes to run the isolated pricing test.</p>}
         {appearancePreview && <div className="notice space-y-2">
           <p role="status">Previewing {templateFor(appearancePreview.templateId)?.title}</p>
           {templateTierRestriction(appearancePreview.templateId, pricingAccess) &&
@@ -380,7 +367,10 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
             <button type="button" className="text-link" onClick={() => setAppearancePreview(undefined)}>Cancel preview</button>
           </div>
         </div>}
-        <BrandPreview quote={appearancePreview ? { ...draft, design: appearancePreview } : draft} setupTest={testMode ? savedPreview : undefined} />
+        <BrandPreview initialDevice="mobile" quote={appearancePreview ? { ...draft, design: appearancePreview } : draft}
+          issue={!ready ? "The saved draft is unavailable." : check()}
+          versions={profile ? { workspace: profile.id, form: selectedForm, canGenerate: canEdit,
+            configuration: appearancePreview ? { ...configuration, design: appearancePreview } : configuration } : undefined} />
       </div>
     </div>
   </>;

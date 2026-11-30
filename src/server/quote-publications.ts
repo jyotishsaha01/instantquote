@@ -1,10 +1,7 @@
 import "server-only";
 
-import { publicExperience } from "../domain/quote-experience";
+import { customerQuote } from "../domain/customer-quote";
 import { workspaceCountry } from "../domain/markets";
-import { activeField, activeOptions } from "../domain/field-library";
-import { publicPricingLibrary } from "../domain/pricing-library";
-import { activeDeposit, activePriceValue, activeTip } from "../domain/pricing-model";
 import { legacyCurrencyPrices } from "../domain/quote";
 import { draftConfiguration, type DraftConfiguration } from "../domain/quote-draft";
 import { resolveBrandTheme } from "../domain/branding";
@@ -40,33 +37,14 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   const { data, error } = await privilegedSupabase().rpc("current_workspace_quote", { p_slug: slug });
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
-  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience, conditions, design } = legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency);
-  const active = new Set(fields.filter(activeField).map(({ id }) => id));
-  const publicFields = fields.filter((field) => active.has(field.id)
-    && (!field.settings?.serviceAddressFor || active.has(field.settings.serviceAddressFor))
-    && (!field.settings?.pricingInputFor || pricingModel?.library?.rules.some(({ id, enabled }) => enabled && id === field.settings?.pricingInputFor)))
-    .map((field) => {
-      const options = activeOptions(field);
-      if (field.measure?.tiersEnabled !== false) return { ...field, options };
-      const { tiers: _tiers, tiersEnabled: _enabled, ...measure } = field.measure;
-      return { ...field, measure, options };
-    });
-  const publicPricing = pricingModel && { ...pricingModel,
-    rules: pricingModel.rules.filter(({ enabled }) => enabled !== false),
-    taxes: pricingModel.taxes.filter(({ enabled }) => enabled !== false),
-    tip: activeTip(pricingModel), deposit: activeDeposit(pricingModel),
-    ...(pricingModel.library && { library: publicPricingLibrary(pricingModel.library, publicFields) }),
-  };
-  const currentPricing = { base: activePriceValue(pricing, "base"), minimum: activePriceValue(pricing, "minimum"),
-    surcharge: activePriceValue(pricing, "surcharge"), discount: activePriceValue(pricing, "discount") };
-  const quote = { industry, title, fields: publicFields, pricing: currentPricing, fieldRegion, experience: publicExperience(experience), design,
-    ...(conditions && { conditions: { ...conditions, rules: conditions.rules.map((rule) => ({ ...rule, name: "Customer condition" })) } }),
-    pricingModel: publicPricing, locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined,
+  const quote = customerQuote({
+    ...legacyCurrencyPrices<DraftConfiguration>(data.configuration, data.currency),
+    locale: data.locale ?? undefined, timeZone: data.timeZone ?? undefined,
     countryCode: workspaceCountry(undefined, data.timeZone ?? "UTC"), business: data.business, color: data.color, currency: data.currency,
     logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
     ...(data.branding && { branding: resolveBrandTheme(data.color, data.branding) }),
     ...(data.coverPath && { cover: `/api/public-quotes/${slug}/cover?v=${data.version}` }),
-    ...(data.description && { description: data.description }) };
+    ...(data.description && { description: data.description }) });
   return { quote, version: data.version, logoPath: data.logoPath, coverPath: data.coverPath };
 }
 

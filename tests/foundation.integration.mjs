@@ -4970,3 +4970,121 @@ test("Phase 3.10 reusable services, packages and additional capacity", async (t)
     assert.equal((await readDraft(owner,workingForm)).configuration.fields[0].options[0].cents,159900);
   });
 });
+
+test("Phase 3.11 preview parity and side-effect isolation", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function account(label, makeWorkspace) {
+    const email = `preview-${label}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const added = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(added.error, null);
+    users.push(added.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    if (!makeWorkspace) return { tab, user: added.data.user.id };
+    const id = randomUUID();
+    const response = await tab.save("/api/workspaces", "POST", { ...businessB, name: "Preview " + label,
+      requestId: id, countryCode: "US", industry: "Home cleaning", contactEmail: "",
+    });
+    assert.equal(response.status, 201);
+    workspaces.push(id);
+    return { tab, id, path: "/api/workspaces/" + id, user: added.data.user.id };
+  }
+  const [owner, unrelated, teammate] = await Promise.all([
+    account("studio", true), account("other", true), account("member", false),
+  ]);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values ('${owner.id}','${teammate.user}','member');`);
+  const draftRequest = await owner.tab.save(owner.path + "/forms", "POST", { action: "create", template: "cleaning" });
+  assert.equal(draftRequest.status, 201);
+  const { id: form } = await draftRequest.json();
+  const draftUrl = owner.path + "/draft?form=" + form;
+  const { configuration } = await (await owner.tab.request(draftUrl)).json();
+  const published = await owner.tab.save(owner.path + "/forms", "POST", {
+    action: "publish", form, revision: 1, lastVersion: 0, publishedVersion: null, pricingChecked: true,
+  });
+  assert.equal(published.status, 200);
+  const { slug } = (await (await owner.tab.request(owner.path + "/forms")).json()).find(({ id }) => id === form);
+  const previewUrl = owner.path + "/quote-preview";
+  const publicationPreview = previewUrl + "?form=" + form;
+  const answers = { rooms: "3", service: "regular", oven: false };
+  const draftSample = { ...configuration, title: "Unpublished preview title", pricing: { ...configuration.pricing, base: 8000 } };
+  const output = (body, tab = owner.tab, path = previewUrl) => tab.save(path, "POST", body);
+  const raw = (name) => localSql(`select count(*) from public.${name} where workspace_id = '${owner.id}';`);
+  const tracked = ["workspace_quote_enquiries", "workspace_quote_enquiry_outbox", "workspace_quotation_versions",
+    "workspace_quote_form_visits", "workspace_quotation_share_links", "workspace_quotation_acceptances", "workspace_quote_setup_checks"];
+  const counters = () => tracked.map(raw);
+  const funnel = () => localSql("select event,event_count from public.product_funnel_counts order by day,event;");
+  const captures = () => fetch(mail + "/api/v1/messages").then((response) => response.json()).then(({ messages }) => messages.map(({ ID }) => ID).sort());
+  const usage = () => localSql(`select used,allowance from public.workspace_quotation_usage('${owner.id}');`);
+  const before = { counts: counters(), events: funnel(), mail: await captures(), usage: usage(), draft: await (await owner.tab.request(draftUrl)).json() };
+
+  await t.test("Uses the published snapshot and server-calculates the unsaved draft separately", async () => {
+    const response = await owner.tab.request(publicationPreview);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    const snapshot = await response.json();
+    assert.equal(snapshot.version, 1);
+    assert.equal(snapshot.quote.title, configuration.title);
+    assert.equal(snapshot.quote.pricing.base, 5000);
+    assert.doesNotMatch(JSON.stringify(snapshot), /reusableCopies|formalTerms|automaticIssuance/);
+    for (const body of [
+      { kind: "email", configuration: draftSample, answers },
+      { kind: "email", form, version: 1, answers },
+    ]) {
+      const result = await output(body);
+      assert.equal(result.status, 200);
+      const { subject, body: message } = await result.json();
+      assert.match(subject, /^\[Sample\]/);
+      assert.match(message, /Alex Taylor/);
+      assert.match(message, body.configuration ? /155\.00/ : /125\.00/);
+      assert.match(message, /example\.test\/quotation/);
+      assert.doesNotMatch(message, new RegExp(owner.id));
+    }
+    assert.equal((await output({ kind: "email", form, version: 2, answers })).status, 409);
+    const page = await (await owner.tab.request("/app/builder?form=" + form)).text();
+    assert.match(page, /Customer preview/);
+    assert.match(page, /Test as customer/);
+    assert.match(page, /Published v/);
+    assert.equal((await browser().request("/templates/roof-repair-enquiry-roof-001")).status, 200);
+  });
+
+  await t.test("Renders labelled PDFs for all three outcomes and rejects missing or forged inputs", async () => {
+    for (const outcome of ["exact", "range", "manual"]) {
+      const fixed = { ...draftSample, pricingModel: { version: 2, outcome, rangeAllowance: outcome === "range" ? 5000 : 0,
+        rules: [], taxes: [], deposit: 0, tip: null } };
+      const result = await output({ kind: "pdf", configuration: fixed, answers });
+      assert.equal(result.status, 200, `${outcome}: ${result.ok ? "" : await result.clone().text()}`);
+      assert.equal(result.headers.get("content-type"), "application/pdf");
+      assert.match(result.headers.get("content-disposition"), /sample-quotation\.pdf/);
+      assert.match(Buffer.from(await result.arrayBuffer()).toString("ascii", 0, 8), /^%PDF-/);
+      if (outcome !== "exact") assert.equal((await output({ kind: "email", configuration: fixed, answers })).status, 422);
+    }
+    const input = { kind: "email", configuration: draftSample, answers: { ...answers, rooms: "" } };
+    assert.equal((await output(input)).status, 422);
+    assert.equal((await output({ ...input, answers, total: 1 })).status, 400);
+    assert.equal((await output({ ...input, answers, customerEmail: "person@example.test" })).status, 400);
+  });
+
+  await t.test("Enforces workspace scopes and creates no live records, usage, analytics or deliveries", async () => {
+    assert.equal((await browser().request(publicationPreview)).status, 401);
+    assert.equal((await unrelated.tab.request(publicationPreview)).status, 404);
+    assert.equal((await unrelated.tab.request(unrelated.path + "/quote-preview?form=" + form)).status, 404);
+    assert.equal((await teammate.tab.request(publicationPreview)).status, 200);
+    assert.equal((await output({ kind: "email", form, version: 1, answers }, teammate.tab)).status, 403);
+    assert.equal((await output({ kind: "pdf", form, version: 1, answers }, unrelated.tab, unrelated.path + "/quote-preview")).status, 404);
+    assert.equal((await owner.tab.request(previewUrl, { method: "POST", headers: { Origin: "https://example.test" } })).status, 403);
+    assert.deepEqual(counters(), before.counts);
+    assert.equal(funnel(), before.events);
+    assert.deepEqual(await captures(), before.mail);
+    assert.equal(usage(), before.usage);
+    assert.deepEqual(await (await owner.tab.request(draftUrl)).json(), before.draft);
+    const quote = await (await browser().request("/quote/" + slug)).text();
+    assert.doesNotMatch(quote, /Unpublished preview title|Test enquiry complete|alex@example.test/);
+  });
+});

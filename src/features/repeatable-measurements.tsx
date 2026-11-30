@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { LibraryRule } from "../domain/pricing-library";
+import { repeatRows, type LibraryRule } from "../domain/pricing-library";
 
-export function RepeatableMeasurements({ rule, disabled, onChange }: {
-  rule: Extract<LibraryRule, { capability: "PC28" }>; disabled: boolean; onChange: (value: string) => void;
+export function RepeatableMeasurements({ rule, disabled, onChange, initial }: {
+  rule: Extract<LibraryRule, { capability: "PC28" }>; disabled: boolean; onChange: (value: string) => void; initial?: string | boolean;
 }) {
-  const [rows, setRows] = useState<{ id: string; length: string; width: string }[]>([]);
+  const [rows, setRows] = useState<{ id: string; length: string; width: string }[]>(() => repeatRows(initial, rule.max) ?? []);
   function update(next: typeof rows) {
     setRows(next);
     onChange(JSON.stringify(next));

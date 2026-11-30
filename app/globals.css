@@ -1986,3 +1986,39 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 680px) {
   .reusable-row { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
 }
+
+.live-quote-preview {
+  border: 0;
+  color: var(--text);
+  max-width: none;
+  padding: 0;
+  width: 100%;
+}
+.live-quote-preview:not([open]) { position: relative; inset: auto; display: grid; background: transparent; }
+.live-quote-preview[open] {
+  position: fixed; inset: 0; margin: 0; display: grid; align-content: start; max-height: none; height: 100dvh;
+  padding: clamp(.65rem, 2vw, 1.5rem); overflow: auto; background: #f2f5ef;
+}
+.live-preview-toolbar { display: grid; gap: .6rem; padding: .3rem; }
+.live-preview-heading, .live-preview-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.live-preview-heading { justify-content: space-between; }
+.live-preview-heading p, .live-preview-toolbar > p, .quote-preview-size { font-size: .83rem; }
+.live-preview-controls { align-items: end; }
+.live-preview-controls .input-field { flex: 1 1 7rem; max-width: 11rem; }
+.live-preview-toolbar :is(button, select), .live-preview-documents .button { min-height: 44px; }
+.live-preview-toolbar .button { white-space: normal; }
+.live-preview-controls .text-link { padding-inline: .35rem; }
+.quote-preview-device { min-width: 0; }
+.quote-preview-size { text-align: center; padding-block: .25rem; }
+.quote-preview-window {
+  position: relative; max-width: 100%; margin-inline: auto; overflow: hidden; border-radius: 12px;
+  background: #edf3e9; border: 1px solid var(--line); box-sizing: content-box;
+}
+.quote-preview-iframe { display: block; position: absolute; inset: 0; transform-origin: top left; border: 0; max-width: none; }
+.quote-preview-canvas { overflow-wrap: anywhere; }
+.live-preview-documents { padding: clamp(.8rem, 2vw, 1.2rem); }
+.live-preview-email {
+  padding: .9rem; border: 1px solid var(--line); border-block-start: 4px solid var(--brand-color); border-radius: 12px;
+  background: var(--brand-background); color: var(--brand-text); font-family: var(--brand-font); overflow-wrap: anywhere;
+}
+.live-preview-email > p:last-child { white-space: pre-wrap; }
