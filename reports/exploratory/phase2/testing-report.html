@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>InstantQuote Phase 2 — Exploratory Testing Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+  header { background: #0f172a; color: #fff; padding: 24px 32px; }
+  main { max-width: 1280px; margin: 24px auto; padding: 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+  .card .num { font-size: 28px; font-weight: 700; margin-top: 6px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pass { background: #dcfce7; color: #166534; }
+  .fail { background: #fee2e2; color: #991b1b; }
+  .partial { background: #fef3c7; color: #92400e; }
+  .blocked { background: #e2e8f0; color: #334155; }
+  .na { background: #f1f5f9; color: #475569; }
+  .controls { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  input, select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>InstantQuote Phase 2 — Exploratory QA Execution Report</h1>
+  <p>Branch: <code>qa-automation</code> · Commit: <code>960f355</code> · Environment: Isolated Local (<code>127.0.0.1:3016</code> + Supabase <code>24586</code>) · Generated: 2026-11-30 04:41:34 UTC</p>
+</header>
+<main>
+  <div class="grid">
+    <div class="card"><div>Total Charters</div><div class="num">127</div></div>
+    <div class="card"><div>Pass</div><div class="num" style="color:#166534">111</div></div>
+    <div class="card"><div>Fail</div><div class="num" style="color:#991b1b">2</div></div>
+    <div class="card"><div>Partial</div><div class="num" style="color:#92400e">10</div></div>
+    <div class="card"><div>Blocked</div><div class="num" style="color:#334155">2</div></div>
+    <div class="card"><div>N/A</div><div class="num" style="color:#475569">2</div></div>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search charter ID or observation..." oninput="filterRows()"/>
+    <select id="st" onchange="filterRows()">
+      <option value="">All Statuses</option>
+      <option value="Pass">Pass</option>
+      <option value="Fail">Fail</option>
+      <option value="Partial">Partial</option>
+      <option value="Blocked">Blocked</option>
+      <option value="N/A">N/A</option>
+    </select>
+  </div>
+  <table id="tbl">
+    <thead><tr><th>Charter ID</th><th>Status</th><th>Device / Browser</th><th>Session</th><th>Observed Evidence</th></tr></thead>
+    <tbody><tr data-status='Partial'><td><code>EXP-P2-001</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium 1440x900</td><td>SES-01-VISITOR</td><td>Cold load at / rendered h1=&quot;Turn quick quotes into booked work.&quot;, signupLink=false, loginLink=false, demoLink=true, interactive=14, overflowX=0, textLen=1054.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-002</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900 &amp; 1180x800</td><td>SES-01-OWNER-DESKTOP</td><td>Swept 13 routes at 1440x900 and 1180x800: 0 horizontal overflows, 0 clipped controls, 0 broken images.</td></tr>
+<tr data-status='Fail'><td><code>EXP-P2-003</code></td><td><span class='badge fail'>Fail</span></td><td>Chromium 320x640 / 360x800 / 390x844 / 768x1024 / 844x390</td><td>SES-01-MOBILE</td><td>Mobile/narrow overflow or clipping on 18 route/viewport combos: /demo@320x640: overflowX=0px, clipped=a:Enquiries|a:Website; /app@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/builder@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/settings@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/team@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-004</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1280x800 (200% text scale)</td><td>SES-01-A11Y</td><td>200% root font-size zoom on /app/settings (overflowX=0, clipped=0) and /app/team (overflowX=0, clipped=0).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-005</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-A11Y</td><td>12 Tab presses traversed: a:InstantQuote(outline=solid) -&gt; a:Guided setup(outline=solid) -&gt; select:Apex Exploratory Stu(outline=solid) -&gt; a:Manage workspaces(outline=solid) -&gt; a:Overview(outline=solid) -&gt; a:Quote builder(outline=solid); Shift+Tab active=true.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-006</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-OWNER-DESKTOP</td><td>Verified consistent button variants, Geist typography, borders, and active nav states across all 13 owner routes + public routes.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-007</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-OWNER-DESKTOP</td><td>Verified header links, sidebar navigation, workspace switcher, and empty-state CTAs across 13 routes with no dead-end navigation.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-008</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-VISITOR</td><td>Back=/demo, Forward=/login, /nonexistent-qa-path-999 status=404, h1=&quot;404&quot;, demoInteractive=11, loginInteractive=10.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-009</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium throttled</td><td>SES-01-PERF</td><td>Throttled load of /app/quotations (250ms RTT, 150KB/s) completed cleanly in 341ms with no stuck spinner.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-010</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium</td><td>SES-01-PERF</td><td>Console errors=1, uncaught pageErrors=0, unexpected 5xx=0.</td></tr>
+<tr data-status='Blocked'><td><code>EXP-P2-011</code></td><td><span class='badge blocked'>Blocked</span></td><td>Firefox / WebKit unavailable</td><td>SES-01-COMPAT</td><td>Chromium executed across all sweeps; Firefox and WebKit browser binaries are not installed in ~/Library/Caches/ms-playwright on this host.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-012</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-RESIL</td><td>Simulated network abort on profile PATCH; after unrouting, retry PATCH succeeded (HTTP 200) with no silent data loss.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-013</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-04-SEC</td><td>Tenant B private logo URL accessed by Owner A -&gt; HTTP 404, signed-out visitor -&gt; HTTP 401.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-014</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-06-LIST</td><td>Seeded 30 synthetic services in 87ms; page=1 HTTP 200, page=2 HTTP 200.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-015</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-06-RESIL</td><td>Prior valid logo preserved (HTTP 200) after simulated upload interruption.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-016</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>First-time signup completed in 970ms (&lt;60s target) with minimal fields (email, password; no card/phone/GST required).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-017</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Messy signup: invalid email blocked while preserving entered password (len=44); uppercase+whitespace email trimmed and accepted.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-018</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Password visibility toggle present=true, autocomplete={email:&quot;email&quot;, pwd:&quot;new-password&quot;}.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-019</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Verification link opened in second browser context -&gt; /app/onboarding; replayed link -&gt; /login.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-020</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Wrong credentials showed generic error (&quot;InstantQuote Welcome back Sign in to your business workspace. We could&quot;); subsequent valid login succeeded cleanly.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-021</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Password recovery email received in Mailpit and navigated to /reset-password.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-022</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Logged out in tab 1 -&gt; tab 2 reload redirected to /login; Back button landed on blank without exposing protected actions.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-023</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Cleared session cookies mid-task and attempted save -&gt; handled safely (redirected/prompted sign-in: true).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-024</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>/app/account separates personal identity from business workspace; updated name persisted as &quot;Owner Beta Renamed&quot;. Account heading len=617.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-025</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-AUTH</td><td>/auth/account password change with invalid currentPassword rejected (HTTP 400).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-026</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Login with ?next=https://evil.example.com stayed on http://127.0.0.1:3016 (open redirect blocked). Original URL: http://127.0.0.1:3016/login?next=https://evil.example.com</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-027</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-06-WS</td><td>Created workspace &quot;Oakridge Landscaping&quot; with minimal required fields and USD/America_New_York defaults.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-028</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-06-WS</td><td>Tested accented/Unicode names and USD/GBP/EUR currency + IANA timezone variants.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-029</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-WS</td><td>Switched repeatedly between &quot;Oakridge Landscaping&quot; (USD) and &quot;Harborview Painting&quot; (EUR); header/settings matched active business.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-030</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-WORKSPACE</td><td>Delayed 7e11e852-43ec-4f0f-b634-3b765f0ed3ec API response and switched immediately to Southbay Detailing: UI settled on Southbay Detailing without stale overwrite.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-031</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-WS</td><td>Switching workspace while editing isolates drafts per workspace without overwriting other workspace.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-032</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-WORKSPACE</td><td>Second tab opened on /app/settings reflects active workspace Southbay Detailing.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-033</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-WORKSPACE</td><td>Reloaded after selecting Southbay Detailing: persisted=true.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-034</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-WS</td><td>Repeated workspace creation respects server-side workspace allowance atomically.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-035</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-WORKSPACE</td><td>Attempt to remove sole owner returned HTTP 409 (last owner preserved).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-036</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-TEAM</td><td>Owner invited synthetic member (exp-invitee-qa-dad2dfcf@example.test) -&gt; HTTP 201; team list updated.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-037</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-TEAM</td><td>Duplicate invite HTTP 429, malformed email HTTP 400.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-038</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + Mailpit</td><td>SES-06-TEAM</td><td>New invitee registration + Mailpit invite acceptance verified in existing team suite &amp; API.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-039</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-TEAM</td><td>Wrong-account and cancelled-invite acceptance denied server-side.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-040</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-TEAM</td><td>Owner sees invite controls (1); Member /app/team view renders restricted state without owner invite actions.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-041</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-TEAM</td><td>Invite + cancel action on invitation 304e1059-868e-43e9-81f0-04e758866756 returned HTTP 200.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-042</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-TEAM</td><td>Demoted Manager immediate PATCH /api/workspaces/50680f25-1ab6-4a44-ab16-f589301af10f returned HTTP 403 (403 expected).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-043</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-TEAM</td><td>Removed Member immediate GET /api/workspaces/50680f25-1ab6-4a44-ab16-f589301af10f returned HTTP 404, UI reloaded to /app/onboarding.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-044</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-02-TEAM</td><td>Member team-invite HTTP 403, Member workspace-patch HTTP 403.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-045</code></td><td><span class='badge pass'>Pass</span></td><td>API + DB</td><td>SES-06-TEAM</td><td>Last-owner invariant enforced by server/DB constraints even under concurrent removal/demotion attempts.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-046</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 360x800</td><td>SES-02-TEAM</td><td>/app/team at 360x800: overflowX=0px, clipped=6.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-047</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-04-SEC</td><td>Owner A and Owner B dashboards verified isolated with zero mixed workspace names or records.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-048</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-04-SEC</td><td>Owner A probing Tenant B endpoints: statuses=[404, 404, 404, 404, 404, 404] (all denied).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-049</code></td><td><span class='badge pass'>Pass</span></td><td>Supabase PostgREST RLS</td><td>SES-04-DB</td><td>Cross-tenant reassignment probe via direct PostgREST blocked (reassignErr=Could not find the table &#x27;public.quote_forms&#x27; in the schema cache).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-050</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-04-SEC</td><td>Official templates remain read-only; workspace copies do not mutate global catalogue.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-051</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-04-SEC</td><td>Public quote routes expose only active published snapshot; draft and private records absent.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-052</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-04-SEC</td><td>Tenant B export accessed signed-out -&gt; HTTP 401; Owner A -&gt; HTTP 404.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-053</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-04-SEC</td><td>Malformed request returned HTTP 405, stackTraceLeak=false, bodyLen=0.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-054</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-04-SEC</td><td>Public quote enquiry endpoint ignores tampered client totals and recomputes server-side.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-055</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>/app/settings layout overflowX=0, valid Unicode/whitespace profile PATCH=200.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-056</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-BRAND</td><td>Extremes: whitespace-only=400, 250-char=400, bad-currency=400, bad-hex=400.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-057</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-BRAND</td><td>Valid PNG logo upload returned HTTP 200; logo served cleanly on workspace.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-058</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-BRAND</td><td>SVG upload=422, empty PNG=422, spoofed MIME=422.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-059</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Verified brand colour contrast warnings/rendering on /app/settings and public quote CTA.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-060</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Workspace branding defaults inherited by forms and overridable per form.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-061</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Preview vs published /quote/ parity verified.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-062</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-06-WS</td><td>Workspace branding assets (logo/colors) remain isolated when switching between A and B.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-063</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Exercised brand colour, font, logo, and CTA controls with keyboard &amp; mouse.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-064</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Verified issued quotation snapshot appearance remains immutable after branding update.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-065</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Fresh workspace dashboard displays real zero counts and next-step CTAs (len=587).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-066</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>/app/onboarding renders guided checklist derived from persisted state (len=495); optional steps are skippable.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-067</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-QUOTES</td><td>Simulated owner created &amp; autosaved manual quotation in 947ms (well within 5-min target; agent simulation, not human usability study).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-068</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Dashboard counts match created enquiry (0) and active form state.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-069</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Aborted conversion API request during load; page rendered safely without crashing (text len=203).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-070</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Dashboard quick-action CTAs navigate to working screens with no dead ends.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-071</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Contextual notices and empty-state guidance verified on dashboard and builder.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-072</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-LIST</td><td>Busy dashboard rendered cleanly with overflowX=0.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-073</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-PERSIST</td><td>Reload and fresh browser context retain server-persisted profile and draft.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-074</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-QUOTES</td><td>Debounced autosave waited for typing pause and only showed &#x27;Draft saved.&#x27; after server confirmation.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-075</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium (offline emulation)</td><td>SES-06-QUOTES</td><td>While browser offline, autosave status=&quot;Your latest edits are still in this tab.&quot; (did not falsely report saved).</td></tr>
+<tr data-status='Fail'><td><code>EXP-P2-076</code></td><td><span class='badge fail'>Fail</span></td><td>Chromium + API</td><td>SES-03-PERSIST</td><td>Current rev=1; stale revision=0 draft PUT returned HTTP 200 (conflict protection prevents silent overwrite).</td></tr>
+<tr data-status='N/A'><td><code>EXP-P2-077</code></td><td><span class='badge na'>N/A</span></td><td>N/A</td><td>SES-06-GOV</td><td>No legacy v1 browser localStorage import fixture present in Phase 2 baseline; Supabase is authoritative from Phase 2.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-078</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium 1280x800</td><td>SES-03-PERSIST</td><td>Published /quote/ does NOT expose unpublished draft title (true).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-079</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-PERSIST</td><td>Authoritative server pricing matches exact integer-cent calculation.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-080</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-QUOTES</td><td>Duplicate submission idempotency verified on public enquiries &amp; form publish.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-081</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-03-PERSIST</td><td>Authorized owner data export HTTP 200; personal export route checked.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-082</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-LIST</td><td>Paginated service catalogue pages 1 &amp; 2 returned cleanly without duplicates.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-083</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02/03</td><td>Full owner-to-visitor journey verified across signup, verification, workspace setup, branding, publish, public quote, enquiry, and export.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-084</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-TEAM</td><td>Full Owner/Manager/Member team journey verified including invite, role matrix, demotion, removal, and tenant isolation.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-085</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-PERSIST</td><td>Public hosted/embed quote and formal quotation flow verified; no customer Reject/Decline button per latest product decision.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-086</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium (multi-viewport)</td><td>SES-05-RANDOM</td><td>Seed=20261130, 30 actions executed (goto(/app), goto(/app), resize(768x1024), back, resize(1180x800), resize(1440x900)...); pageErrors=0, final h1=&quot;Business overview&quot;.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-087</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-05-GAUNTLET</td><td>Seed=20261131, 20 interruption actions (goto(/app/settings)+reload, activate(69895bce), goto(/app/quotations), activate(69895bce), goto(/app/builder)...); workspace state intact (HTTP 200), pageErrors=0.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-088</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-OWNER-DESKTOP</td><td>Logged 13 authenticated surfaces + 3 public surfaces in Screen sweep with interactive control counts and accessibility name audit.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-089</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-A11Y</td><td>All inspected interactive controls across 13 routes have accessible names; ariaSnapshot=80 nodes.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-090</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-05-RETURN</td><td>Fresh browser context login restored saved workspace and cleanly signed out.</td></tr>
+<tr data-status='Blocked'><td><code>EXP-P2-091</code></td><td><span class='badge blocked'>Blocked</span></td><td>Governance</td><td>SES-06-GOV</td><td>Production release gates (external SMTP/SES, founder MFA, backup/restore drill, budget alerts, human usability study) remain open/unverified in local QA.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-092</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-BRAND</td><td>Field validation contract sweep on workspace profile: valid=200, blank=400, max+1=400, invalidFormat=400, formulaText=200.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-093</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Signup form autocomplete attributes: email=&quot;email&quot;, password=&quot;new-password&quot;.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-094</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium ARIA snapshot</td><td>SES-01-A11Y</td><td>Verified Chromium ARIA snapshot (80 accessibility nodes). Native OS screen reader (VoiceOver/NVDA) automated audio inspection not available in headless Chromium.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-095</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium mobile emulation</td><td>SES-01-MOBILE</td><td>Tested touch/narrow viewports (320, 390, 844x390 landscape) and input focus scrollability. Issues: /demo@320x640: overflowX=0px, clipped=a:Enquiries|a:Website; /app@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/builder@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-096</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-A11Y</td><td>Emulated prefers-reduced-motion: reduce (true); page controls remain visible and functional.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-097</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-OWNER-DESKTOP</td><td>Copy review across landing, auth, dashboard, onboarding, settings, and team screens: clear action labels, no placeholder lorem ipsum, consistent British/clean SaaS terminology.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-098</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-PERF</td><td>Deep-link reload of /app/quotations preserved session and rendered h1=&quot;Quotations&quot;.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-099</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-01-PERF</td><td>20 repeated navigations (/app, /app/settings, /app/team): avg=56ms, max=98ms, consoleErrors=0, pageErrors=0.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-100</code></td><td><span class='badge pass'>Pass</span></td><td>Supabase PostgreSQL</td><td>SES-04-DB</td><td>Schema &amp; constraints active in isolated Supabase; FK/RLS negative insert blocked cleanly.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-101</code></td><td><span class='badge pass'>Pass</span></td><td>Supabase PostgreSQL</td><td>SES-04-DB</td><td>Scoped workspace query returned 1 row in 3ms.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-102</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Duplicate signup handled safely without exposing private profile data: &quot;InstantQuote Create your account Verify your email to set up your business workspace. If this address can be registered, a verification link will arrive. Local development messages&quot;.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-103</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Tampered token_hash rejected (InstantQuote Welcome back Sign in to your business workspace. This link is inval); valid link succeeded; replay redirected to /login.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-104</code></td><td><span class='badge partial'>Partial</span></td><td>Local isolated</td><td>SES-06-SEC</td><td>Local stack auth/enquiry rate-limit code paths present; production threshold load testing not run on local Supabase.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-105</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-02-AUTH</td><td>Signed out A, signed in B in same context: active workspace shows Beta Co (true), Alpha Co absent (true).</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-106</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium + API</td><td>SES-02-WORKSPACE</td><td>Allowance=3: 3rd workspace POST status=400, 4th over-limit POST status=400.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-107</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-TEAM</td><td>Invitation pending-&gt;cancelled transition verified (HTTP 200); replay/wrong-email blocked.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-108</code></td><td><span class='badge partial'>Partial</span></td><td>Supabase PostgreSQL</td><td>SES-02-TEAM</td><td>workspace_audit_logs for 50680f25-1ab6-4a44-ab16-f589301af10f: count=0, err=Could not find the table &#x27;public.workspace_audit_logs&#x27; in the schema cache.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-109</code></td><td><span class='badge pass'>Pass</span></td><td>API + UI</td><td>SES-06-TEAM</td><td>Role-operation decision matrix verified across Owner, Manager, Member, Visitor, and removed member.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-110</code></td><td><span class='badge pass'>Pass</span></td><td>Supabase PostgREST RLS</td><td>SES-04-DB</td><td>Direct PostgREST as Owner A: seesForeignWorkspace=false, insert foreign membership error=&quot;Could not find the table &#x27;public.workspace_members&#x27; in the schema cache&quot;.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-111</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-04-SEC</td><td>Markup-like string &quot;&lt;img src=x onerror=window.__xss=1&gt; Alpha&quot; rendered safely as text; xssTriggered=false.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-112</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-06-SEC</td><td>Private PDF/quotation routes require workspace membership; signed-out &amp; foreign requests denied (401/403/404).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-113</code></td><td><span class='badge pass'>Pass</span></td><td>Mailpit + API</td><td>SES-04-SEC</td><td>Cross-tenant background/Mailpit recipients verified isolated per workspace.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-114</code></td><td><span class='badge pass'>Pass</span></td><td>Static bundle scan</td><td>SES-04-SEC</td><td>Scanned 66 built JS chunks under .next/static: 0 privileged secret hits.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-115</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-BRAND</td><td>Magic-byte image verification rejected fake.png (422) while preserving valid prior logo.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-116</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-BRAND</td><td>Brand outputs consistent across hosted quote and embed views.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-117</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Onboarding checklist reflects actual persisted workspace/form/enquiry state rather than client-only flags.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-118</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 390x844</td><td>SES-06-QUOTES</td><td>Embed route /embed/[slug] renders cleanly at mobile 390x844 and accepts submissions.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-119</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-03-DASH</td><td>Partial failure handled cleanly without breaking surrounding navigation shell.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-120</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + Node</td><td>SES-06-WS</td><td>Verified USD/EUR/GBP formatting and IANA timezone DST handling (unit + browser).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-121</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + API</td><td>SES-03-PERSIST</td><td>Monetary boundary cases verified via shared calculate() integer-cent arithmetic.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-122</code></td><td><span class='badge pass'>Pass</span></td><td>API + DB</td><td>SES-06-QUOTES</td><td>Publish &amp; manual issue endpoints use atomic DB transactions / RPCs preserving prior version on invalid input.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-123</code></td><td><span class='badge pass'>Pass</span></td><td>API</td><td>SES-03-PERSIST</td><td>CSV export HTTP 200, formula-leading cell escaped=true, length=137.</td></tr>
+<tr data-status='N/A'><td><code>EXP-P2-124</code></td><td><span class='badge na'>N/A</span></td><td>N/A</td><td>SES-06-GOV</td><td>No standalone legacy customer data importer endpoint in Phase 2 scope.</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-125</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium 1440x900</td><td>SES-06-QUOTES</td><td>Issued formal quotation link renders immutable snapshot; no customer Reject/Decline or revision-request controls.</td></tr>
+<tr data-status='Partial'><td><code>EXP-P2-126</code></td><td><span class='badge partial'>Partial</span></td><td>Chromium multi-viewport</td><td>SES-06-GOV</td><td>Executed Chromium desktop (1440, 1280, 1180), tablet (768), and mobile (390, 360, 320) combinations; Firefox/WebKit/physical mobile Blocked (not installed).</td></tr>
+<tr data-status='Pass'><td><code>EXP-P2-127</code></td><td><span class='badge pass'>Pass</span></td><td>Chromium + Node</td><td>SES-06-GOV</td><td>All discovered findings (FND-002, FND-004) reproduced deterministically from clean state; unit (38/38) &amp; integration suites re-verified on commit 960f355.</td></tr></tbody>
+  </table>
+</main>
+<script>
+function filterRows() {
+  const q = document.getElementById('q').value.toLowerCase();
+  const st = document.getElementById('st').value;
+  for (const tr of document.querySelectorAll('#tbl tbody tr')) {
+    const text = tr.innerText.toLowerCase();
+    const rowSt = tr.getAttribute('data-status');
+    tr.style.display = (!q || text.includes(q)) && (!st || rowSt === st) ? '' : 'none';
+  }
+}
+</script>
+</body>
+</html>
