@@ -4526,3 +4526,200 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
     assert.equal((await (await send(hvac, 2, valid)).json()).receipt.totalCents, 18000);
   });
 });
+
+test("Phase 3.9 private reusable templates, quotas and tenant isolation", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const actors = [];
+  const workspaces = [];
+  const fixture = "private-templates-" + nonce;
+  const workspacePool = randomUUID();
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${fixture}';`);
+    for (const id of actors) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  const capabilities = Array.from({ length: 20 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  localSql(`insert into public.pricing_capability_policies
+    (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+    values ${["free", "starter", "growth", "agency"].map((plan) =>
+      `('${fixture}','${plan}',1,${plan !== "free"},array[${capabilities}],'Local 3.9 entitlement fixture')`).join(",")};`);
+  function assign(w, plan, pool = null) {
+    localSql(`insert into public.workspace_pricing_assignments(workspace_id,industry_key,plan_key,decision_reference,template_pool_key)
+      values ('${w.id}','${fixture}','${plan}','Local 3.9 entitlement fixture',${pool ? `'${pool}'` : "null"});`);
+  }
+  async function actor(label, workspace = false) {
+    const email = `private-template-${label}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const added = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(added.error, null);
+    actors.push(added.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const account = await userClient(email, password);
+    if (!workspace) return { ...account, tab };
+    const id = randomUUID();
+    const result = await tab.save("/api/workspaces", "POST", { ...businessB, name: `Private Template ${label}`,
+      requestId: id, countryCode: "US", industry: "Services", contactEmail: "",
+    });
+    assert.equal(result.status, 201);
+    workspaces.push(id);
+    const path = "/api/workspaces/" + id;
+    return { ...account, tab, id, path, templates: path + "/templates" };
+  }
+  const [owner, client, member, outsider] = await Promise.all([
+    actor("owner", true), actor("client", true), actor("member"), actor("outsider", true),
+  ]);
+  assign(owner, "free");
+  assign(client, "agency", workspacePool);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values
+    ('${owner.id}','${member.userId}','member'), ('${client.id}','${owner.userId}','admin');`);
+
+  const verb = (context, action, body) => context.tab.save(context.templates, "POST", { action, ...body });
+  const checked = async (response, expected) => {
+    const body = await response.json();
+    assert.equal(response.status, expected, JSON.stringify(body));
+    return body;
+  };
+  const list = (context, tab = context.tab) => tab.request(context.templates).then((r) => checked(r, 200));
+  const read = (context, id, tab = context.tab) => tab.request(context.templates + "?template=" + id).then((r) => checked(r, 200));
+  const formId = (await checked(await owner.tab.save(owner.path + "/forms", "POST", { action: "create", template: "cleaning" }), 201)).id;
+  const draftUrl = (id) => owner.path + "/draft?form=" + id;
+  const draft = await checked(await owner.tab.request(draftUrl(formId)), 200);
+  const terms = "Deposit due at booking.";
+  const settings = { preset: "shortText", defaultValue: "Fictional actual contact" };
+  const initialDraft = {
+    ...draft.configuration, currencyOverride: "USD",
+    title: "Seasonal home service", experience: { confirmation: "Thank you for your request." },
+    appearance: { primary: "#162144" },
+    automaticIssuance: { terms, validityDays: 21, maxTotalCents: null, acceptanceEnabled: true },
+    fields: [...draft.configuration.fields, { id: "fixture_contact", label: "Contact", kind: "text", required: false, rate: 0, options: [], settings }],
+  };
+  const saved = await checked(await owner.tab.save(draftUrl(formId), "PUT", { revision: draft.revision, configuration: initialDraft }), 200);
+  const source = { id: formId, revision: saved.revision };
+  const save = (name) => verb(owner, "save", { ...source, details: { name, category: "Residential" } });
+  let templateId;
+  let independentFormId;
+
+  await t.test("Serializes quota, persists safe configuration and isolates tenants and roles", async () => {
+    const responses = await Promise.all(Array.from({ length: 4 }, (_, index) => save(`Seasonal service ${index + 1}`)));
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [201, 201, 201, 409], JSON.stringify(await Promise.all(responses.map((r) => r.clone().json()))));
+    templateId = (await responses.find((r) => r.status === 201).json()).id;
+    const { configuration } = await read(owner, templateId);
+    assert.equal(configuration.title, initialDraft.title);
+    assert.equal(configuration.automaticIssuance, undefined);
+    assert.equal(configuration.experience.formalTerms, terms);
+    assert.equal(configuration.experience.validityDays, 21);
+    assert.equal(configuration.experience.confirmation, initialDraft.experience.confirmation);
+    assert.deepEqual(configuration.appearance, initialDraft.appearance);
+    assert.equal(configuration.fields.at(-1).settings.defaultValue, undefined);
+    assert.match(JSON.stringify((await checked(await owner.tab.request(draftUrl(formId)), 200)).configuration), /Fictional actual contact/);
+    const library = await list(owner);
+    assert.deepEqual(library.allowance, { plan: "free", limit: 3, used: 3 });
+    assert.equal(library.templates.find(({ id }) => id === templateId).industry, "cleaning");
+    assert.equal((await browser().request(owner.templates)).status, 401);
+    assert.equal((await outsider.tab.request(owner.templates)).status, 404);
+    assert.equal((await member.tab.request(owner.templates)).status, 403);
+    assert.equal((await owner.tab.request(client.templates + "?template=" + templateId)).status, 404);
+    assert.equal((await outsider.tab.request(`/app/builder?template=${templateId}`)).status, 404);
+    assert.equal((await outsider.client.from("workspace_quote_templates").select("*").eq("workspace_id", owner.id)).data.length, 0);
+    assert.equal((await member.client.from("workspace_quote_templates").select("*").eq("workspace_id", owner.id)).data.length, 0);
+    assert.equal((await owner.client.from("workspace_quote_templates").delete().eq("id", templateId)).error.code, "42501");
+    assert.equal((await owner.client.rpc("quote_template_allowance", { p_workspace_id: owner.id, p_actor_id: owner.userId })).error.code, "42501");
+    assert.equal((await owner.tab.request(owner.templates, { method: "POST", headers: { Origin: "https://example.org" } })).status, 403);
+    assert.equal((await verb(owner, "copy", { id: templateId, revision: 1, destination: client.id, confirmed: true })).status, 403);
+  });
+
+  await t.test("Reuses independently, manages favourites, edits, archives and restores with revision checks", async () => {
+    const editor = await owner.tab.request(`/app/builder?template=${templateId}`);
+    assert.equal(editor.status, 200);
+    assert.match(await editor.text(), /Edit private template/);
+    const libraryPage = await owner.tab.request("/app/private-templates");
+    assert.equal(libraryPage.status, 200);
+    assert.match(await libraryPage.text(), /Search private templates|Private templates/);
+    const formSummary = (await checked(await owner.tab.request(owner.path + "/forms"), 200)).find(({ id }) => id === formId);
+    await checked(await owner.tab.save(owner.path + "/forms", "POST", {
+      action: "publish", form: formId, revision: saved.revision, lastVersion: 0, publishedVersion: null, pricingChecked: true,
+    }), 200);
+    const published = (await service.from("workspace_quote_versions").select("configuration").eq("workspace_id", owner.id)
+      .eq("form_id", formId).single()).data.configuration;
+    assert.ok(formSummary.slug);
+    const before = await read(owner, templateId);
+    await checked(await verb(owner, "favourite", { id: templateId, favourite: true }), 200);
+    assert.equal((await list(owner)).templates.find(({ id }) => id === templateId).favourite, true);
+    localSql(`update public.workspace_memberships set role = 'admin' where workspace_id = '${owner.id}' and user_id = '${member.userId}';`);
+    assert.equal((await list(owner, member.tab)).templates.find(({ id }) => id === templateId).favourite, false);
+    const generated = await checked(await verb(owner, "use", { id: templateId, revision: 1 }), 201);
+    independentFormId = generated.id;
+    assert.notEqual(independentFormId, formId);
+    assert.deepEqual((await checked(await owner.tab.request(draftUrl(independentFormId)), 200)).configuration, before.configuration);
+    await checked(await verb(owner, "details", { id: templateId, revision: 1, details: { name: "Quarterly home care", category: "Recurring" } }), 200);
+    const changed = { ...before.configuration, title: "Quarterly home care" };
+    const payload = { id: templateId, revision: 2, configuration: changed };
+    assert.equal((await checked(await verb(owner, "edit", payload), 200)).revision, 3);
+    assert.equal((await checked(await verb(owner, "edit", payload), 200)).revision, 3);
+    await checked(await verb(owner, "edit", { ...payload, configuration: { ...changed, title: "Stale edit" } }), 409);
+    assert.equal((await read(owner, templateId)).configuration.title, "Quarterly home care");
+    assert.equal((await checked(await owner.tab.request(draftUrl(independentFormId)), 200)).configuration.title, "Seasonal home service");
+    await checked(await verb(owner, "archive", { id: templateId, revision: 3 }), 200);
+    assert.equal((await list(owner)).allowance.used, 3);
+    assert.equal((await read(owner, templateId)).archived, true);
+    assert.match(await (await owner.tab.request(`/app/builder?template=${templateId}`)).text(), /View private template/);
+    await checked(await save("Cannot bypass with archive"), 409);
+    await checked(await verb(owner, "use", { id: templateId, revision: 4 }), 409);
+    await checked(await verb(owner, "restore", { id: templateId, revision: 4 }), 200);
+    assert.deepEqual((await service.from("workspace_quote_versions").select("configuration").eq("workspace_id", owner.id)
+      .eq("form_id", formId).single()).data.configuration, published);
+    localSql(`update public.workspace_memberships set role = 'member' where workspace_id = '${owner.id}' and user_id = '${member.userId}';`);
+    assert.equal((await member.tab.request(owner.templates)).status, 403);
+  });
+
+  await t.test("Enforces Starter, Growth and pooled Agency allowances, explicit copying and downgrade behavior", async () => {
+    assign(owner, "starter");
+    assert.deepEqual((await list(owner)).allowance, { plan: "starter", limit: 25, used: 3 });
+    assign(owner, "growth");
+    assert.deepEqual((await list(owner)).allowance, { plan: "growth", limit: 50, used: 3 });
+    const duplicate = await checked(await verb(owner, "duplicate", { id: templateId, revision: 5 }), 201);
+    assert.notEqual(duplicate.id, templateId);
+    assert.match((await read(owner, duplicate.id)).name, / copy$/);
+    assign(owner, "agency", workspacePool);
+    assert.deepEqual((await list(client)).allowance, { plan: "agency", limit: 100, used: 4 });
+    const copy = (destination, confirmed) => verb(owner, "copy", { id: templateId, revision: 5, destination, confirmed });
+    await checked(await copy(client.id, false), 400);
+    await checked(await copy(outsider.id, true), 404);
+    const copied = await checked(await copy(client.id, true), 201);
+    assert.notEqual(copied.id, templateId);
+    const clientCopy = await read(client, copied.id);
+    assert.deepEqual(clientCopy.configuration, (await read(owner, templateId)).configuration);
+    assert.deepEqual((await list(client)).allowance, { plan: "agency", limit: 100, used: 5 });
+    assert.equal((await client.tab.request(owner.templates + "?template=" + templateId)).status, 404);
+    await checked(await verb(owner, "archive", { id: templateId, revision: 5 }), 200);
+    assign(owner, "free");
+    assert.deepEqual((await list(owner)).allowance, { plan: "free", limit: 3, used: 4 });
+    await checked(await save("Downgrade cannot create"), 409);
+    await checked(await verb(owner, "restore", { id: templateId, revision: 6 }), 409);
+    await checked(await verb(owner, "delete", { id: duplicate.id, revision: 1, confirmed: true }), 200);
+    await checked(await verb(owner, "restore", { id: templateId, revision: 6 }), 200);
+    await checked(await verb(owner, "delete", { id: templateId, revision: 7, confirmed: true }), 200);
+    assert.equal((await read(client, copied.id)).configuration.title, "Quarterly home care");
+    assert.equal((await checked(await owner.tab.request(draftUrl(independentFormId)), 200)).configuration.title, "Seasonal home service");
+  });
+
+  await t.test("Preserves downgraded premium configurations and checks destination eligibility", async () => {
+    assign(owner, "agency");
+    assign(client, "starter");
+    const premium = (await checked(await owner.tab.save(owner.path + "/forms", "POST", { action: "create", template: "TPL-PW-002" }), 201)).id;
+    const premiumDraft = await checked(await owner.tab.request(draftUrl(premium)), 200);
+    const entry = (await checked(await verb(owner, "save", { id: premium, revision: premiumDraft.revision,
+      details: { name: "Patio services bundle" } }), 201)).id;
+    await checked(await verb(owner, "copy", { id: entry, revision: 1, destination: client.id, confirmed: true }), 403);
+    assign(owner, "free");
+    assert.equal((await read(owner, entry)).configuration.design.templateId, "TPL-PW-002");
+    await checked(await verb(owner, "use", { id: entry, revision: 1 }), 403);
+    await checked(await verb(owner, "delete", { id: entry, revision: 1, confirmed: true }), 200);
+    localSql(`insert into public.pricing_capability_policies
+      (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${fixture}','agency',2,false,array[${capabilities}],'Inactive Agency verification');`);
+    assign(owner, "agency");
+    assert.equal((await list(owner)).allowance.plan, "free");
+  });
+});

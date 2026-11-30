@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3.8.1_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.9 is complete for local review. See [Phase 3, section 10](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md) and [Phase 3.8.1, section 5](../resources/product/InstantQuote_Phase_3.8.1_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -42,9 +42,13 @@ Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.
 
 **Phase 3.8 design checkpoint.** The [original 60 redesigns at `c281f52`](https://github.com/jyotishsaha01/instantquote/commit/c281f52c9834b6f6de26d1991253745123f1d1a9) await founder review.
 
-**Current · Phase 3.8.1.** 35 industries and 70 official templates. All ten additions are configured, rendered and checked locally. Founder visual review pending.
+**Completed · Phase 3.8.1.** The [checkpoint at `15fc806`](https://github.com/jyotishsaha01/instantquote/commit/15fc80689bfd978ecc658000f2562c7c6e022770) records the 35 industries, 70 templates and focused verification. Founder visual review pending.
 
-**Queued · Phase 3.9 Private Reusable Templates and F38-45–50 search.**
+**Completed for local review · Phase 3.9.** F39-01–28 cover workspace-private save, edit, reuse, favourites, archive, restore, duplicate and deletion. Independent forms preserve reusable settings. Customer response defaults and automatic issuance are excluded. Free 3, Starter 25, Growth 50 and Agency 100 are enforced transactionally. Archived templates count. Agency workspaces share capacity by ownership or explicitly assigned pool, with permission and eligibility checks for cross-workspace copies.
+
+F38-45–50 add ranked catalogue search across 35 industries and 70 official templates using versioned service and alias metadata. Bounded typo corrections and related results are labelled. Unrelated queries offer catalogue browsing or a blank quotation. Founder-managed keywords remain scheduled for 3.15.
+
+**Next · Phase 3.10 Reusable Services and Packages.** Await founder review.
 
 ## Stage 3.8 progress
 
@@ -72,12 +76,15 @@ Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.
 
 ## Stage 3.8.1 evidence
 
-- F381-01–11, F381-27–30, F381-34–44 · Added Household and Commercial Junk Removal, AC Servicing and HVAC Installation, Plumbing Service and Installation, Electrical Service and Installation, and Roof Repair Enquiry and Replacement. Catalogue tiers are 25 Free, 10 Starter and 35 Growth. New templates use the existing onboarding, editable defaults, reviewed publish, sample transfer and enquiry paths. Search metadata is ready. F38-45–50 remain queued for 3.9.
+- F381-01–11, F381-27–30, F381-34–44 · Added Household and Commercial Junk Removal, AC Servicing and HVAC Installation, Plumbing Service and Installation, Electrical Service and Installation, and Roof Repair Enquiry and Replacement. Catalogue tiers are 25 Free, 10 Starter and 35 Growth. New templates use the existing onboarding, editable defaults, reviewed publish, sample transfer and enquiry paths. Search metadata was prepared for Phase 3.9.
 - F381-12–26, F381-45–46, F381-48 · All ten independent pricing fixtures matched the published server results. Checked exact, range and manual outcomes, hidden inputs, inclusion fees, bounds, synthetic local pricing in the five enabled markets and synthetic EUR, plus plan and workspace restrictions, private terms, stale/tampered requests and version preservation. Roof measurements use labelled local area blocks within existing limits. Optional advanced capabilities remain policy-gated.
 - F381-31–33, F381-47, F381-49–50 · All ten cards and quotation previews loaded original WebPs at 320 and 1320 px in the local in-app browser without horizontal overflow. Verified the ten workspace setup links and sample-only HVAC repricing and manual review.
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 3.9 · 3 focused search tests passed across all 70 titles, required synonyms, misspellings, filters and unrelated queries. 5 local integration checks passed, covering concurrent quota enforcement, direct database policies, source/destination authorization, independent copies, premium downgrade behavior and immutable published records. TypeScript passed.
+- The public and signed-in galleries returned the expected electrical and HVAC templates. A 360 px browser check verified private-template search, touch targets and independent draft creation without horizontal overflow. The empty-state action opened the blank-form editor.
 
 - Batch 10 browser spot check · All 60 gallery thumbnails loaded. The 60 distinct preview links matched their template IDs. Opened Marketing Retainer, Multi-equipment Rental, Bulk Print Production and Multi-pet Grooming with their intended art and layouts. Changing the grooming package updated the sample from $84.00 to $116.00. Test suites, TypeScript checks and production builds were deferred.
 - Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.

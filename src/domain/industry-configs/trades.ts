@@ -3,6 +3,7 @@ import { regionalSettings } from "../markets.ts";
 import type { PricingCapabilityId } from "../pricing-capabilities.ts";
 import { standardPricing, type PriceCondition, type PriceRule, type PricingModel, type PricingUnit } from "../pricing-model.ts";
 import type { CustomerExperience } from "../quote-experience.ts";
+import type { TemplateSearchMetadata } from "./template-search-metadata.ts";
 import type { Field } from "../quote.ts";
 
 type MarketRate = [USD: number, GBP: number, AUD: number, INR: number, AED: number, EUR: number];
@@ -11,7 +12,6 @@ const rateMarkets: Record<string, number> = { US: 0, GB: 1, AU: 2, IN: 3, AE: 4,
 const amount = (country: string, rates: MarketRate) => rates[rateMarkets[country] ?? 0];
 type OptionSeed = [id: string, label: string, cents?: number];
 type TradeConfig = { fields: Field[]; pricingModel: PricingModel; conditions: Conditions; minimum?: number };
-type SearchMetadata = { version: 1; normalizedName: string; aliases: readonly string[]; services: readonly string[]; related: readonly string[] };
 type TradeTemplate = {
   title: string; layout: NonNullable<CustomerExperience["layout"]>; outcome: PricingModel["outcome"];
   configure: (country: string) => TradeConfig; services: readonly string[]; disclaimer: string; confirmation: string;
@@ -324,7 +324,7 @@ export const tradeIndustries: Record<string, TradeIndustry> = {
   },
 };
 
-export function tradeTemplate(id: string): (TradeTemplate & { search: SearchMetadata }) | undefined {
+export function tradeTemplate(id: string): (TradeTemplate & { search: TemplateSearchMetadata }) | undefined {
   const match = /^TPL-(JUNK|HVAC|PLUMB|ELEC|ROOF)-(001|002)$/.exec(id);
   if (!match) return;
   const industry = tradeIndustries[match[1]];

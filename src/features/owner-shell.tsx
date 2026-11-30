@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useRef, type ComponentProps } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
+import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
@@ -17,6 +17,7 @@ import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
+import { PrivateTemplateLibrary } from "./private-template-library";
 import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
 
 const links = [
@@ -28,15 +29,15 @@ const links = [
 ] as const;
 
 export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard,
-  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management }: {
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
-  accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
-  const { root, profile } = useWorkspaceContext();
+  const { root, profile, draftEditor } = useWorkspaceContext();
   const authenticated = root === "/app";
   const identity = profile ? { logo: profile.logoUrl, business: profile.name, color: profile.color }
     : authenticated ? { logo: "", business: "Your business", color: "#225642" } : draft;
@@ -60,11 +61,12 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
     <aside className="owner-sidebar">
       <div className="sidebar-top"><Wordmark />{(!authenticated || !profile || canManageForms) &&
         <Link href={`${root}/onboarding`} className="sidebar-new" aria-current={section === "onboarding" ? "page" : undefined}><Plus size={17} /> Guided setup</Link>}</div>
-      {authenticated && <WorkspacePicker choices={workspaceChoices} beforeSwitch={() => manualDraftGuard.current?.()} />}
+      {authenticated && <WorkspacePicker choices={workspaceChoices} beforeSwitch={() => editingTemplate ? draftEditor?.flush() : manualDraftGuard.current?.()} />}
       <p className="sidebar-label">WORKSPACE</p>
       <nav aria-label="Workspace navigation">{(!authenticated || profile) && links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
+        {profile && canManageForms && <Link className="sidebar-link" href="/app/private-templates" aria-current={section === "private-templates" || editingTemplate ? "page" : undefined}><Bookmark size={18} /><span>Private templates</span></Link>}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
@@ -86,7 +88,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             {setupCheckUnavailable && <p className="notice" role="status">This check isn’t available for the current form version. Follow the steps below.</p>}
             <GuidedSetup form={guideForm} progress={setupProgress} check={setupCheck} />
           </> : <Onboarding key={industry} industry={industry} formId={onboardingFormId} />)}
-        {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
+        {section === "builder" && <Builder key={startCustom ? "custom" : initialTab} initialTab={initialTab} startCustom={startCustom} forms={forms} selectedForm={selectedForm} editingTemplate={editingTemplate} />}
         {section === "overview" && (authenticated ? profile && dashboard &&
           <Suspense fallback={<p className="notice" role="status">Loading dashboard…</p>}>
             <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
@@ -96,6 +98,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
+        {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}
         {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canViewAnalytics && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}

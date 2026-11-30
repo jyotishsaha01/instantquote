@@ -252,7 +252,7 @@ export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSum
 export function Templates() {
   const { root, canEditProfile } = useWorkspaceContext();
   const readOnly = root === "/app" && !canEditProfile;
-  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div></div><TemplateGallery workspace={!readOnly && root === "/app"} /></>;
+  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div>{root === "/app" && !readOnly && <Link className="button button-outline" href="/app/private-templates">Private templates</Link>}</div><TemplateGallery workspace={!readOnly && root === "/app"} canStartCustom={!readOnly} /></>;
 }
 
 export function Settings() {

@@ -10,14 +10,14 @@ import { officialTemplates, templateFor, templates } from "../domain/templates";
 import { industryCategories } from "../domain/industry-configs/catalogue";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, suggestedTemplate }: {
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, suggestedTemplate, startCustom = false }: {
   workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
-  revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string;
+  revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string; startCustom?: boolean;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
-  const [creating, setCreating] = useState(false);
-  const [template, setTemplate] = useState(suggestedTemplate ?? templates[0].id);
+  const [creating, setCreating] = useState(startCustom);
+  const [template, setTemplate] = useState(startCustom ? "blank" : suggestedTemplate ?? templates[0].id);
   const [previewedTemplate, setPreviewedTemplate] = useState("");
   const [checkedRevision, setCheckedRevision] = useState<number>();
   const [history, setHistory] = useState<QuoteVersionSummary[] | null>(null);
@@ -116,7 +116,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
           {forms.map((form) => <option key={form.id} value={form.id}>{form.title}</option>)}
         </select>
       </label>
-      {canEdit && <button className="button button-outline" type="button" aria-expanded={creating}
+      {canEdit && <button className="button button-outline" type="button" id="new-quote-form" aria-expanded={creating}
         onClick={() => setCreating(!creating)}><Plus size={16} /> New form</button>}
       {canEdit && selectedForm && <button className="button button-outline" type="button" disabled={busy}
         onClick={() => void create()}><Copy size={15} /> Duplicate form</button>}

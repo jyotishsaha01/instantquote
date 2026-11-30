@@ -1949,3 +1949,16 @@ h1, h2, h3, p { margin: 0; }
   --portfolio-action-ink: #344355;
 }
 .template-photo[data-artwork="roof-replacement"] img { object-position: 53% 49%; }
+
+.private-template-save, .private-template-card, .private-template-allowance { padding: clamp(1rem, 2vw, 1.5rem); }
+.private-template-save { margin-block: 1rem; }
+.private-template-save > summary { display: flex; align-items: center; gap: .55rem; font-weight: 700; cursor: pointer; }
+.private-template-save > form { max-width: 32rem; }
+.private-template-save[open] > :not(summary), .private-template-options > :not(summary) { margin-top: .9rem; }
+.private-template-allowance, .private-template-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.private-template-allowance { flex-wrap: wrap; }
+.private-template-card h2, .private-template-card p, .private-template-options { overflow-wrap: anywhere; }
+.private-template-card h2 { font-size: clamp(1.15rem, 2vw, 1.4rem); letter-spacing: -.025em; }
+.private-template-options { padding-top: .65rem; border-top: 1px solid var(--line); }
+.private-template-options > summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 650; }
+.private-template-card :is(button, a), .private-template-save > summary { min-height: 44px; }

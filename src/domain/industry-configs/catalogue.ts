@@ -9,6 +9,7 @@ import { portfolioDesigns } from "./portfolio-designs.ts";
 import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
 import { fieldDefault, fieldPreset } from "../field-library.ts";
 import { isTemplatePhoto, type TemplateDesign } from "../template-design.ts";
+import { templateSearchMetadata } from "./template-search-metadata.ts";
 import { tradeIndustries, tradeTemplate } from "./trades.ts";
 
 export const industryCategories = ["Cleaning", "Automotive", "Property services", "Events and media", "Professional services", "Rental and logistics", "Pet services"] as const;
@@ -323,7 +324,10 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
       recommendedOutcome: trade?.outcome ?? (growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome),
       description: portrait?.summary ?? (wedding ? "Explore photography packages, extra coverage, and albums for your wedding."
         : trade?.services.join(" · ") ?? (growth ? variant.summary : industry.description)), state: "released" as const,
-      search: trade?.search,
+      search: trade?.search ?? templateSearchMetadata(id, stem, title, [
+        ...industry.description.split(" · "),
+        ...(growth && variant ? [variant.scope[1], variant.scope[2], variant.extra[0]] : []),
+      ]),
       slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
       design, artworkSource: photo ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };

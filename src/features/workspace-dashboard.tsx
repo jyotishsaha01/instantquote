@@ -19,7 +19,8 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, s
   ];
   const quickActions = [
     { href: "/app/builder", label: canManageForms ? "Create or edit forms" : "View quote forms", icon: FileText },
-    ...(canManageForms ? [{ href: "/app/templates", label: "Browse templates", icon: Layers3 }] : []),
+    ...(canManageForms ? [{ href: "/app/templates", label: "Browse templates", icon: Layers3 },
+      { href: "/app/private-templates", label: "Private templates", icon: Layers3 }] : []),
     { href: "/app/leads", label: "View enquiries", icon: Inbox },
     { href: "/app/integration", label: "Website integration", icon: CodeXml },
   ];

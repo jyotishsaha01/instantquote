@@ -11,10 +11,11 @@ import { quoteSetupProgress } from "../../../src/domain/quote-setup";
 import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
 import { readWorkspaceDashboard } from "../../../src/server/workspace-dashboard";
 import { quoteForms, readPublishedQuote } from "../../../src/server/quote-publications";
-import { currentAccount, initialWorkspace } from "../../../src/server/workspaces";
+import { readPrivateTemplate } from "../../../src/server/private-templates";
+import { currentAccount, initialWorkspace, workspaceAccess } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
-  quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+  "private-templates": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
 };
 
 export default async function Page(props: OwnerRoute) {
@@ -26,6 +27,8 @@ export default async function Page(props: OwnerRoute) {
     if (route.industry) query.set("industry", route.industry);
     if (route.tab) query.set("tab", route.tab);
     if (route.form) query.set("form", route.form);
+    if (route.template) query.set("template", route.template);
+    if (route.startCustom) query.set("new", "custom");
     if (route.setup) query.set("setup", route.setup);
     const destination = ["/app", ...route.section].join("/") + (query.size ? `?${query}` : "");
     redirect(`/login?next=${encodeURIComponent(destination)}`);
@@ -37,10 +40,14 @@ export default async function Page(props: OwnerRoute) {
   if (permission && (!workspace || !hasWorkspacePermission(workspace.role, permission))) notFound();
   const canManageForms = Boolean(workspace && hasWorkspacePermission(workspace.role, "manageForms"));
   if (route.active === "onboarding" && profile && !canManageForms) notFound();
+  if (route.startCustom && !canManageForms) notFound();
+  const templateAccess = route.template && profile && canManageForms ? await workspaceAccess(profile.id, "manageForms") : null;
+  const editingTemplate = route.template && templateAccess?.status === 200 ? await readPrivateTemplate(templateAccess, route.template) : null;
+  if (route.template && !editingTemplate) notFound();
   const isOverview = route.active === "overview";
   const isOnboarding = route.active === "onboarding";
-  const tracksDraft = route.active === "builder" || (canManageForms && (isOverview || isOnboarding));
-  const tracksForms = route.active === "builder" || route.active === "integration" || (canManageForms && (isOverview || isOnboarding));
+  const tracksDraft = (route.active === "builder" && !editingTemplate) || (canManageForms && (isOverview || isOnboarding));
+  const tracksForms = (route.active === "builder" && !editingTemplate) || route.active === "integration" || (canManageForms && (isOverview || isOnboarding));
   const dashboard = profile && isOverview ? readWorkspaceDashboard(account.supabase, profile.id) : undefined;
   const formResult = profile && tracksForms ? await quoteForms(account.supabase, profile.id).catch((error: unknown) => {
     if (!isOverview && !isOnboarding) throw error;
@@ -85,14 +92,14 @@ export default async function Page(props: OwnerRoute) {
     };
   }) : undefined;
   const scope = profile?.id ?? `pending-${account.user.id}`;
-  return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${formId ?? ""}`} root="/app" profile={profile}
-    canEditProfile={workspace?.canEditProfile ?? true} scope={scope} pricingAccess={pricing} initialDraft={result?.record} draftLoadFailed={result?.failed} formId={formId}>
+  return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}`} root="/app" profile={profile}
+    canEditProfile={!editingTemplate?.archived_at && (workspace?.canEditProfile ?? true)} scope={scope} pricingAccess={pricing} initialDraft={editingTemplate ? { configuration: editingTemplate.configuration, revision: editingTemplate.revision } : result?.record} templateId={editingTemplate?.id} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        role={workspace?.role} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected}
+        role={workspace?.role} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
         dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}

@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { TemplateArtwork } from "../components/template-artwork";
 import { officialTemplates, templates } from "../domain/templates";
 import { templateDesignBatches } from "../domain/industry-configs/portfolio-designs";
+import { searchOfficialTemplates } from "../domain/template-search";
 import { isTemplatePhoto } from "../domain/template-design";
 
 const pageSize = 6;
@@ -13,23 +14,30 @@ const designOrder = new Map(templateDesignBatches.flat().map((id, index) => [id,
 const galleryTemplates = [...officialTemplates].sort((first, second) =>
   (designOrder.get(first.id) ?? Number.MAX_SAFE_INTEGER) - (designOrder.get(second.id) ?? Number.MAX_SAFE_INTEGER));
 
-export function TemplateGallery({ workspace = false }: { workspace?: boolean }) {
+export function TemplateGallery({ workspace = false, canStartCustom = true }: { workspace?: boolean; canStartCustom?: boolean }) {
   const [search, setSearch] = useState("");
   const [industry, setIndustry] = useState("");
   const [tier, setTier] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const [redesignedOnly, setRedesignedOnly] = useState(false);
-  const query = search.trim().toLowerCase();
   const matchingTemplates = galleryTemplates.filter((item) =>
-    (!industry || item.industryId === industry) && (!tier || item.plannedTier === tier)
-    && (!query || [item.title, item.name, item.description, ...(item.search?.services ?? [])].some((value) => value.toLowerCase().includes(query))));
-  const redesigned = matchingTemplates.filter(({ design }) => isTemplatePhoto(design.artwork));
-  const results = redesignedOnly ? redesigned : matchingTemplates;
+    (!industry || item.industryId === industry) && (!tier || item.plannedTier === tier));
+  const eligible = redesignedOnly ? matchingTemplates.filter(({ design }) => isTemplatePhoto(design.artwork)) : matchingTemplates;
+  const { matches, related } = searchOfficialTemplates(eligible, search);
+  const results = matches.length ? matches : related;
+  const redesigned = results.filter(({ design }) => isTemplatePhoto(design.artwork));
+  function browseAll() {
+    setSearch("");
+    setIndustry("");
+    setTier("");
+    setRedesignedOnly(false);
+    setLimit(pageSize);
+  }
   const visible = redesignedOnly ? results : results.slice(0, limit);
   const preview = (slug: string) => `/templates/${slug}${workspace ? "?workspace=1" : ""}`;
   return <section aria-label="Template gallery" className="space-y-5">
     <div className="template-gallery-filters">
-      <label className="input-field"><span>Search templates</span><input type="search" value={search}
+      <label className="input-field"><span>Search templates</span><input type="search" value={search} placeholder="Search by service or industry"
         onChange={(event) => { setSearch(event.target.value); setLimit(pageSize); }} /></label>
       <label className="input-field"><span>Industry</span><select value={industry} onChange={(event) => { setIndustry(event.target.value); setLimit(pageSize); }}>
         <option value="">All industries</option>
@@ -48,6 +56,7 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
         Show all redesigned templates
       </label>
     </div>
+    {related.length > 0 && <p className="notice" role="status">No exact matches. These related templates may fit your business.</p>}
     {visible.length ? <div className="template-gallery-grid">
       {visible.map((item) => <article className="template-gallery-card" key={item.id} data-template-id={item.id}>
         <TemplateArtwork design={item.design} industryId={item.industryId} thumbnail />
@@ -59,7 +68,14 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
           </Link>
         </div>
       </article>)}
-    </div> : <p>No templates match these filters.</p>}
+    </div> : <div className="panel space-y-3">
+      <h2>No relevant templates found</h2>
+      <p>Try another search or browse the complete catalogue.</p>
+      <div className="inline-actions flex-wrap">
+        <button className="button button-outline" type="button" onClick={browseAll}>Browse all templates</button>
+        {canStartCustom && <Link className="button button-primary" href="/app/builder?new=custom#new-quote-form">Create a custom quotation</Link>}
+      </div>
+    </div>}
     {visible.length < results.length && <button className="button button-outline" type="button"
       onClick={() => setLimit((count) => count + pageSize)}>Show more templates</button>}
   </section>;

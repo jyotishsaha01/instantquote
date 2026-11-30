@@ -32,6 +32,7 @@ import { BrandAppearance, BrandPreview } from "./brand-appearance";
 import { BrandEditor } from "./brand-editor";
 import { NamedServiceEditor } from "./named-service-editor";
 import { quotePath, useWorkspace, useWorkspaceContext } from "./workspace";
+import { SavePrivateTemplate } from "./private-template-library";
 import { QuotePublicationControls } from "./quote-publication-controls";
 
 const tabs = [
@@ -146,8 +147,8 @@ function PricingEditor({ quote, editDraft, maximum }: { quote: Quote; editDraft:
   </div>;
 }
 
-export function Builder({ initialTab, forms = [], selectedForm }: {
-  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
+export function Builder({ initialTab, forms = [], selectedForm, editingTemplate, startCustom }: {
+  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean;
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
@@ -227,14 +228,21 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
   }
 
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>Quote builder</h1><p>Make the form yours and try the estimate as a customer.</p></div>
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>{editingTemplate ? editingTemplate.archived ? "View private template" : "Edit private template" : "Quote builder"}</h1>
+      <p>{editingTemplate?.name || "Make the form yours and try the estimate as a customer."}</p>
+      {editingTemplate && <Link className="text-link" href="/app/private-templates" onClick={async (event) => {
+        event.preventDefault();
+        if (await draftEditor?.flush()) router.push("/app/private-templates");
+      }}>Back to private templates</Link>}</div>
       {profile ? <button className="button button-outline" type="button" onClick={openPreview}><Eye size={17} /> Preview quote</button>
         : <button className="button button-primary" type="button" onClick={publish} disabled={!ready}><Globe size={17} /> Publish local demo</button>}</div>
-    {profile && !canEditProfile && <p className="notice">You can preview this draft. <Link href="/demo/builder">Try editing a sample quote</Link></p>}
-    {(status === "idle" || status === "pending" || status === "saving" || status === "saved" || status === "loading") &&
+    {editingTemplate?.archived
+      ? <p className="notice">Restore this template from the library to edit or reuse it.</p>
+      : profile && !canEditProfile && <p className="notice">You can preview this draft. <Link href="/demo/builder">Try editing a sample quote</Link></p>}
+    {!editingTemplate?.archived && (status === "idle" || status === "pending" || status === "saving" || status === "saved" || status === "loading") &&
       <div className="draft-status" aria-live="polite">
         <span>{status === "idle" ? canEditProfile ? "Changes save automatically." : "No saved draft yet."
-          : status === "saved" ? "Draft saved."
+          : status === "saved" ? editingTemplate ? "Template saved." : "Draft saved."
           : status === "loading" ? "Loading saved draft…" : "Saving draft…"}</span>
         {status === "idle" && canEditProfile && <button type="button" className="button button-outline" onClick={() => {
           draftEditor?.replace(configuration);
@@ -249,12 +257,15 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
             {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
       </div>}
-    {profile && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
+    {profile && !editingTemplate && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
       revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved" && !readiness} canEdit={canEditProfile}
-      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate}
+      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate} startCustom={startCustom}
       canReset={status === "saved" && templateFor(draft.industry)?.id === draft.industry} />
       {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
     </div>}
+    {profile && !editingTemplate && canEditProfile && draftEditor && selectedForm && <SavePrivateTemplate key={selectedForm.id}
+      workspaceId={profile.id} formId={selectedForm.id} canSave={canEdit && Boolean(saved?.revision)}
+      prepare={async () => await draftEditor.flush() ? draftEditor.snapshot().revision : null} />}
     {error && <p className="notice error-notice" role="alert">{error}</p>}
     {published && <div className="notice" role="status"><CircleCheck size={19} /><span>Local demo published.</span><Link href={quotePath(root, published)}>Open quote page <ArrowRight size={15} /></Link><Link href={`${root}/integration`}>Website integration <ArrowRight size={15} /></Link></div>}
     {profile && <div className="builder-mobile-toggle" aria-label="Mobile builder view">
@@ -275,7 +286,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
           {tab === "pricing" && <fieldset className="draft-fields space-y-6" disabled={!canEdit}>
             <TemplateConditionSettings quote={draft} change={editDraft} />
             <PricingEditor quote={draft} editDraft={editDraft} maximum={priced.automaticIssuance?.maxTotalCents} />
-            {profile && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {
+            {profile && !editingTemplate && <AutomaticQuotationEditor key={draft.currency} currency={draft.currency} settings={priced.automaticIssuance} onChange={(automaticIssuance) => {
               const current = draftEditor?.snapshot().configuration ?? configuration;
               const { automaticIssuance: _previous, ...fresh } = pricedDraft(current, draft.currency);
               const next = { ...fresh, automaticIssuance };
@@ -335,7 +346,7 @@ export function Builder({ initialTab, forms = [], selectedForm }: {
         </div>
       </section>
       <div ref={previewRef} tabIndex={-1} className="preview-panel">
-        {profile && canEdit && <div className="inline-actions flex-wrap builder-preview-tools">
+        {profile && canEdit && !editingTemplate && <div className="inline-actions flex-wrap builder-preview-tools">
           <button type="button" className="button button-outline" aria-pressed={testMode} disabled={!savedPreview}
             onClick={() => setTestMode(!testMode)}>{testMode ? "Exit pricing test" : "Test saved prices"}</button>
           <button type="button" className="text-link" onClick={() => publicationRef.current?.focus()}>Publication controls</button>

@@ -1,4 +1,5 @@
 import type { SavedDraft } from "../domain/quote-draft";
+import { mutatePrivateTemplate, privateTemplateUrl } from "./private-template-client";
 import { createDraftAutosave, DraftRequestError } from "./draft-autosave";
 
 const draftUrl = (workspaceId: string, formId?: string) =>
@@ -14,12 +15,13 @@ export async function writeDraft(workspaceId: string, draft: SavedDraft, formId?
   throw new DraftRequestError(message, response.status);
 }
 
-export function createDraftEditor(workspaceId: string, draft: SavedDraft | null, unavailable: boolean, formId?: string) {
+export function createDraftEditor(workspaceId: string, draft: SavedDraft | null, unavailable: boolean, formId?: string, templateId?: string) {
   return createDraftAutosave({
     draft, unavailable,
-    write: (next) => writeDraft(workspaceId, next, formId),
+    write: (next) => templateId ? mutatePrivateTemplate<SavedDraft>(workspaceId, { action: "edit", id: templateId, ...next })
+      : writeDraft(workspaceId, next, formId),
     read: async () => {
-      const response = await fetch(draftUrl(workspaceId, formId), { cache: "no-store" });
+      const response = await fetch(templateId ? `${privateTemplateUrl(workspaceId)}?template=${templateId}` : draftUrl(workspaceId, formId), { cache: "no-store" });
       if (!response.ok) throw new Error();
       return await response.json() as SavedDraft | null;
     },
