@@ -3,7 +3,7 @@ import {
   Armchair, BrushCleaning, Bug, Building2, CalendarDays, Camera, CarFront, DoorOpen,
   Drill, Droplets, Fence, Grid2X2, Hammer, Layers, LayoutTemplate, Megaphone,
   Monitor, PackageCheck, PaintRoller, PanelsTopLeft, PawPrint, PenTool, Presentation,
-  Printer, ShieldCheck, Shovel, Sprout, Truck, Utensils, Video, Waves,
+  Printer, ShieldCheck, Shovel, Sprout, Truck, Utensils, Video, Waves, Wind, Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,6 +38,11 @@ const industryMarks: Record<string, [LucideIcon, ink: string, surface: string]> 
   DEL: [PackageCheck, "#0b5b4b", "#c6f0da"],
   PRINT: [Printer, "#53419c", "#e7deff"],
   PET: [PawPrint, "#a02f43", "#ffdacd"],
+  JUNK: [Truck, "#315a46", "#e1eee2"],
+  HVAC: [Wind, "#255781", "#dbeaf6"],
+  PLUMB: [Droplets, "#22696e", "#dbefed"],
+  ELEC: [Zap, "#3452a0", "#e1e9ff"],
+  ROOF: [Layers, "#6c4a40", "#f2e0d6"],
 };
 
 export function IndustryMark({ industryId }: { industryId: string }) {

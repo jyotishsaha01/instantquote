@@ -1796,3 +1796,156 @@ h1, h2, h3, p { margin: 0; }
 .template-photo[data-artwork="bulk-print-production"] img { object-position: 52% 58%; }
 .template-photo[data-artwork="pet-grooming-salon"] img { object-position: 55% 51%; }
 .template-photo[data-artwork="multi-pet-grooming"] img { object-position: 53% 52%; }
+
+/* Trade quote presentations */
+.customer-card[data-quote-presentation="clearance"] .quote-project-section,
+.customer-card[data-quote-presentation="electrical"] .quote-project-section { border-inline-start: 4px solid var(--brand-color); border-radius: 4px; }
+.customer-card[data-quote-presentation="clearance"] .estimate { border-radius: 4px; border-block-start: 4px solid var(--brand-color); }
+.customer-card[data-quote-presentation="mechanical"] .quote-project-section {
+  background: color-mix(in srgb, var(--portfolio-card) 78%, var(--portfolio-estimate-surface, var(--portfolio-surface)));
+}
+.customer-card[data-quote-presentation="mechanical"] .quote-project-section > header { border-bottom: 1px solid var(--portfolio-rule); padding-bottom: 12px; }
+.customer-card[data-quote-presentation="waterworks"] .customer-portfolio-header { padding: clamp(10px, 2cqi, 25px); gap: 12px; }
+.customer-card[data-quote-presentation="waterworks"] .customer-portfolio-intro { padding: clamp(12px, 3.4cqi, 44px); }
+.customer-card[data-quote-presentation="waterworks"] .customer-portfolio-header :is(.template-artwork, .brand-cover) { border-radius: 4px 22px 4px 22px; }
+.customer-card[data-quote-presentation="waterworks"] .quote-project-section {
+  padding-inline: 0; border: 0; border-bottom: 1px solid var(--portfolio-rule); border-radius: 0;
+}
+.customer-card[data-quote-presentation="electrical"] .customer-portfolio-header { border-bottom: 4px solid var(--brand-color); }
+.customer-card[data-quote-presentation="electrical"] .quote-option-card { border-radius: 3px; }
+.customer-card[data-quote-presentation="roofing"] .quote-project-section { border-radius: 0; border-width: 0 0 1px; padding-inline: 0; }
+.customer-card[data-quote-presentation="roofing"] .quote-project-section > header { border-inline-start: 3px solid var(--brand-color); padding-inline-start: 14px; }
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-quote-presentation="clearance"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+  }
+  .customer-card[data-quote-presentation="mechanical"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  }
+  .customer-card[data-quote-presentation="waterworks"] .customer-portfolio-header[data-cover="true"] {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .customer-card:is([data-template-artwork="plumbing-installation"],[data-template-artwork="electrical-installation"]) .customer-portfolio-header[data-cover="true"] .customer-portfolio-intro {
+    grid-column: 2; grid-row: 1;
+  }
+  .customer-card:is([data-template-artwork="plumbing-installation"],[data-template-artwork="electrical-installation"]) .customer-portfolio-header[data-cover="true"] :is(.template-artwork,.brand-cover) {
+    grid-column: 1; grid-row: 1;
+  }
+  .customer-card[data-quote-presentation="electrical"] .customer-form { grid-template-columns: minmax(180px,.84fr) minmax(0,2fr); }
+  .customer-card[data-quote-presentation="electrical"] .customer-form > :not(.estimate) { grid-column: 2; }
+  .customer-card[data-quote-presentation="electrical"] .customer-form > .estimate { grid-column: 1; }
+  .customer-card[data-template-artwork="roof-replacement"] .customer-portfolio-header[data-cover="true"] { grid-template-columns: minmax(0,1fr); }
+  .customer-card[data-template-artwork="roof-replacement"] .customer-portfolio-header :is(.template-artwork,.brand-cover) {
+    grid-row: 1; aspect-ratio: 3.1; height: auto; min-height: 0;
+  }
+  .customer-card[data-template-artwork="roof-replacement"] .customer-portfolio-intro { padding-block: clamp(20px,3.6cqi,44px); }
+}
+.customer-card[data-quote-presentation][data-template-artwork="household-junk"][data-branded="false"] {
+  --portfolio-heading: Georgia, 'Times New Roman', serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #284237;
+  --portfolio-surface: #ebeee1;
+  --portfolio-card: #fdfcf5;
+  --portfolio-rule: #d1dec9;
+  --portfolio-estimate-surface: #e7edda;
+}
+.template-photo[data-artwork="household-junk"] img { object-position: 54% 57%; }
+.customer-card[data-quote-presentation][data-template-artwork="commercial-clearance"][data-branded="false"] {
+  --portfolio-heading-weight: 745;
+  --portfolio-text: #342e27;
+  --portfolio-surface: #272921;
+  --portfolio-card: #fcf9f2;
+  --portfolio-rule: #d9cdb7;
+  --portfolio-estimate-surface: #eee2ca;
+  --portfolio-hero-ink: #fff2d9;
+  --portfolio-action-background: #ebcb93;
+  --portfolio-action-ink: #30291c;
+}
+.template-photo[data-artwork="commercial-clearance"] img { object-position: 53% 56%; }
+.customer-card[data-quote-presentation][data-template-artwork="ac-service"][data-branded="false"] {
+  --portfolio-heading-weight: 660;
+  --portfolio-text: #243d53;
+  --portfolio-surface: #e7f1f6;
+  --portfolio-card: #fcfdff;
+  --portfolio-rule: #c9dce6;
+  --portfolio-estimate-surface: #e4f0f6;
+}
+.template-photo[data-artwork="ac-service"] img { object-position: 54% 55%; }
+.customer-card[data-quote-presentation][data-template-artwork="hvac-installation"][data-branded="false"] {
+  --portfolio-heading-weight: 725;
+  --portfolio-text: #26394d;
+  --portfolio-surface: #23364b;
+  --portfolio-card: #f8fafc;
+  --portfolio-rule: #ccd8e3;
+  --portfolio-estimate-surface: #e4ecf6;
+  --portfolio-hero-ink: #edf5fd;
+  --portfolio-action-background: #c8e1f4;
+  --portfolio-action-ink: #233c52;
+}
+.template-photo[data-artwork="hvac-installation"] img { object-position: 52% 56%; }
+.customer-card[data-quote-presentation][data-template-artwork="plumbing-service"][data-branded="false"] {
+  --portfolio-heading: Georgia, 'Times New Roman', serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #294153;
+  --portfolio-surface: #edf1f4;
+  --portfolio-card: #fbfcfc;
+  --portfolio-rule: #cedbe3;
+  --portfolio-estimate-surface: #e8eff4;
+}
+.template-photo[data-artwork="plumbing-service"] img { object-position: 54% 58%; }
+.customer-card[data-quote-presentation][data-template-artwork="plumbing-installation"][data-branded="false"] {
+  --portfolio-heading-weight: 700;
+  --portfolio-text: #253d3c;
+  --portfolio-surface: #244440;
+  --portfolio-card: #f8fcfa;
+  --portfolio-rule: #c8ddd6;
+  --portfolio-estimate-surface: #e2eee8;
+  --portfolio-hero-ink: #ebf7ef;
+  --portfolio-action-background: #bfe9d5;
+  --portfolio-action-ink: #24463e;
+}
+.template-photo[data-artwork="plumbing-installation"] img { object-position: 55% 55%; }
+.customer-card[data-quote-presentation][data-template-artwork="electrical-service"][data-branded="false"] {
+  --portfolio-heading-weight: 745;
+  --portfolio-text: #26364e;
+  --portfolio-surface: #e9eefb;
+  --portfolio-card: #fbfcff;
+  --portfolio-rule: #cbd6ee;
+  --portfolio-estimate-surface: #e5edfb;
+}
+.template-photo[data-artwork="electrical-service"] img { object-position: 56% 55%; }
+.customer-card[data-quote-presentation][data-template-artwork="electrical-installation"][data-branded="false"] {
+  --portfolio-heading-weight: 700;
+  --portfolio-text: #392e31;
+  --portfolio-surface: #312c33;
+  --portfolio-card: #fcf9f6;
+  --portfolio-rule: #dbcfd4;
+  --portfolio-estimate-surface: #f1e5dc;
+  --portfolio-hero-ink: #f9ecd9;
+  --portfolio-action-background: #efc4a0;
+  --portfolio-action-ink: #3d2d32;
+}
+.template-photo[data-artwork="electrical-installation"] img { object-position: 54% 57%; }
+.customer-card[data-quote-presentation][data-template-artwork="roof-repair-review"][data-branded="false"] {
+  --portfolio-heading: Georgia, 'Times New Roman', serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #503c31;
+  --portfolio-surface: #efe5d9;
+  --portfolio-card: #fbf9f3;
+  --portfolio-rule: #dfd2c3;
+  --portfolio-estimate-surface: #efe5d8;
+}
+.template-photo[data-artwork="roof-repair-review"] img { object-position: 52% 54%; }
+.customer-card[data-quote-presentation][data-template-artwork="roof-replacement"][data-branded="false"] {
+  --portfolio-heading: Georgia, 'Times New Roman', serif;
+  --portfolio-heading-weight: 400;
+  --portfolio-text: #354457;
+  --portfolio-surface: #2e3d50;
+  --portfolio-card: #fcfaf4;
+  --portfolio-rule: #d4d7d4;
+  --portfolio-estimate-surface: #ede9de;
+  --portfolio-hero-ink: #f8eee0;
+  --portfolio-action-background: #e4d5b9;
+  --portfolio-action-ink: #344355;
+}
+.template-photo[data-artwork="roof-replacement"] img { object-position: 53% 49%; }

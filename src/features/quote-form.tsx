@@ -8,6 +8,7 @@ import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { portfolioJourney } from "../domain/industry-configs/portfolio-designs";
+import { tradeTemplate } from "../domain/industry-configs/trades";
 import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
 import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
 import { QuoteFieldInput } from "./quote-field-input";
@@ -52,6 +53,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const optionsId = useId();
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
+  const tradeSample = sample && Boolean(tradeTemplate(quote.industry));
   const experience = quote.experience;
   const layout = experience?.layout ?? quote.design?.layout ?? "single";
   const theme = resolveBrandTheme(quote.color, quote.branding);
@@ -70,7 +72,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   }));
   const library = quote.pricingModel?.library;
   const { answers, resolution } = previewConditionAnswers(quote, rawAnswers);
-  const shownFields = resolution.fields;
+  const shownFields = tradeSample ? resolution.fields.filter((field) => fieldPreset(field) !== "address") : resolution.fields;
   useEffect(() => {
     setChanged((current) => retainConditionAnswers(quote, defaultAnswers(quote.fields), current));
   }, [quote]);
@@ -257,7 +259,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
       {experience?.confirmation && <p>{experience.confirmation}</p>}
       <p className="enquiry-reference">Reference {receipt.reference}</p>
     </div> : sampleSaved ? <div className="enquiry-success" role="status">
-      <CheckCircle2 size={36} /><h1>Enquiry saved</h1><p>Your sample enquiry is now in the local workspace.</p>
+      <CheckCircle2 size={36} /><h1>{tradeSample ? "Sample complete" : "Enquiry saved"}</h1>
+      <p>{tradeSample ? "This sample creates no enquiry or booking. On a live form, the business reviews the request before responding."
+        : "Your sample enquiry is now in the local workspace."}</p>
       <button className="button button-outline" type="button" onClick={() => {
         setSampleSaved(false); setChanged({}); setName(""); setEmail("");
       }}>Start another quote</button>
@@ -322,6 +326,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         </div>}
         {stepFlow && !contactStep && <button type="button" className="button brand-button" disabled={!previewPrice}
           onClick={toContact}>Continue to your details <ArrowRight size={17} /></button>}
+        {tradeSample && <button type="button" className="button brand-button" disabled={!previewPrice} onClick={() => setSampleSaved(true)}>
+          Finish sample <ArrowRight size={17} />
+        </button>}
         {(onEnquiry || publication || preview) && (!stepFlow || contactStep) && <div className="enquiry-fields">
           {stepFlow && <><h3 ref={contactHeading} tabIndex={-1}>Your details</h3>
             <button type="button" className="text-link" onClick={() => setContactStep(false)}>Back to estimate</button></>}

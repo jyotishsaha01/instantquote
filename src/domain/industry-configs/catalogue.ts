@@ -9,6 +9,7 @@ import { portfolioDesigns } from "./portfolio-designs.ts";
 import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
 import { fieldDefault, fieldPreset } from "../field-library.ts";
 import { isTemplatePhoto, type TemplateDesign } from "../template-design.ts";
+import { tradeIndustries, tradeTemplate } from "./trades.ts";
 
 export const industryCategories = ["Cleaning", "Automotive", "Property services", "Events and media", "Professional services", "Rental and logistics", "Pet services"] as const;
 type Category = typeof industryCategories[number];
@@ -282,6 +283,12 @@ export const industryCatalogue = [
   ...industryDefaults.map(({ defaults, ...metadata }) => ({
     ...metadata, recommendedOutcome: defaults.outcome ?? "exact", example: "Sample " + metadata.name.toLowerCase(),
   })),
+  ...Object.entries(tradeIndustries).map(([stem, trade]) => ({
+    id: `TPL-${stem}-001`, secondaryId: `TPL-${stem}-002`, revision: 1, name: trade.name,
+    category: "Property services" as const, title: trade.templates[0].title, plannedTier: "Free" as const,
+    color: trade.color, description: trade.templates[0].services.join(" · "),
+    recommendedOutcome: trade.templates[0].outcome, example: "Sample " + trade.name.toLowerCase(),
+  })),
 ];
 
 const artwork: Record<Category, TemplateDesign["artwork"]> = {
@@ -304,17 +311,19 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
   const build = (growth: boolean) => {
     const id = growth ? industry.secondaryId : industry.id;
     const wedding = id === weddingPhotographyDesign.templateId;
-    const title = wedding ? "Wedding photography" : growth ? variant.title : industry.title;
+    const trade = tradeTemplate(id);
+    const title = trade?.title ?? (wedding ? "Wedding photography" : growth ? variant.title : industry.title);
     const portrait = portfolioDesigns[id];
     const design: TemplateDesign = wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
-      frame: frames[industry.category][growth ? 1 : 0], layout: growth ? variant.layout : layouts[industry.category], accent: industry.color,
+      frame: frames[industry.category][growth ? 1 : 0], layout: trade?.layout ?? (growth ? variant.layout : layouts[industry.category]), accent: industry.color,
       ...(portrait && { ...portrait.design, frame: "portfolio" }) };
     const photo = isTemplatePhoto(design.artwork);
     return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
-      recommendedOutcome: growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome,
+      recommendedOutcome: trade?.outcome ?? (growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome),
       description: portrait?.summary ?? (wedding ? "Explore photography packages, extra coverage, and albums for your wedding."
-        : growth ? variant.summary : industry.description), state: "released" as const,
+        : trade?.services.join(" · ") ?? (growth ? variant.summary : industry.description)), state: "released" as const,
+      search: trade?.search,
       slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
       design, artworkSource: photo ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };
@@ -342,7 +351,14 @@ function industryQuote(id: string, country: string): Quote | undefined {
 export function catalogueQuote(id: string, country: string): Quote | undefined {
   const entry = officialById.get(id);
   if (!entry) return undefined;
-  const quote = industryQuote(entry.industryId, country);
+  const trade = tradeTemplate(id);
+  const configured = trade?.configure(country);
+  const quote: Quote | undefined = configured ? {
+    industry: id, title: entry.title, business: entry.example, color: entry.color, logo: "",
+    currency: regionalSettings(country).currency ?? "USD", fields: configured.fields,
+    pricing: { base: 0, minimum: configured.minimum ?? 0, surcharge: 0, discount: 0 },
+    pricingModel: configured.pricingModel, conditions: configured.conditions,
+  } : industryQuote(entry.industryId, country);
   if (!quote || !quote.pricingModel) return undefined;
   const design = structuredClone(entry.design);
   const experience = { privacyNotice: "Your details are shared with the business so it can respond to your enquiry.",
@@ -359,6 +375,10 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
   const presentation = portrait && {
     business: portrait.business, title: portrait.title, description: portrait.description, color: design.accent,
   };
+  if (trade) return { ...quote, ...presentation, design, experience: { ...experience,
+    disclaimer: trade.disclaimer, confirmation: trade.confirmation,
+    formalTerms: trade.disclaimer + " The business confirms scope, availability and quotation validity before any work is scheduled.",
+  }, fields: quote.fields.map((field) => decorate(field)) };
   if (id === entry.industryId) return { ...quote, ...presentation, design, experience,
     fields: quote.fields.map((field) => decorate(field)) };
   if (id === weddingPhotographyDesign.templateId) {
@@ -385,5 +405,7 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
 
 export function industryRecommendations(id: string) {
   const industry = officialById.get(id)?.industryId ?? id;
+  const stem = industry.split("-")[1];
+  if (Object.hasOwn(tradeIndustries, stem)) return tradeIndustries[stem].suggestions;
   return industry === homeCleaningTemplate.id ? ["PC23", "PC24", "PC20"] as const : byId.get(industry)?.defaults.suggestions ?? [];
 }

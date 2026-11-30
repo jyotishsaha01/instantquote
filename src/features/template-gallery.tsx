@@ -22,7 +22,7 @@ export function TemplateGallery({ workspace = false }: { workspace?: boolean }) 
   const query = search.trim().toLowerCase();
   const matchingTemplates = galleryTemplates.filter((item) =>
     (!industry || item.industryId === industry) && (!tier || item.plannedTier === tier)
-    && (!query || [item.title, item.name, item.description].some((value) => value.toLowerCase().includes(query))));
+    && (!query || [item.title, item.name, item.description, ...(item.search?.services ?? [])].some((value) => value.toLowerCase().includes(query))));
   const redesigned = matchingTemplates.filter(({ design }) => isTemplatePhoto(design.artwork));
   const results = redesignedOnly ? redesigned : matchingTemplates;
   const visible = redesignedOnly ? results : results.slice(0, limit);

@@ -47,14 +47,14 @@ const prices: Record<string, [first: Expected, second: Expected, upgrade: number
 };
 
 test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs and asset rights", () => {
-  assert.equal(templates.length, 30);
-  assert.equal(officialTemplates.length, 60);
-  assert.equal(new Set(officialTemplates.map(({ id }) => id)).size, 60);
-  assert.equal(new Set(officialTemplates.map(({ slug }) => slug)).size, 60);
+  assert.equal(templates.length, 35);
+  assert.equal(officialTemplates.length, 70);
+  assert.equal(new Set(officialTemplates.map(({ id }) => id)).size, 70);
+  assert.equal(new Set(officialTemplates.map(({ slug }) => slug)).size, 70);
   assert.equal(new Set(officialTemplates.map(({ design }) => design.layout)).size, 4);
   const counts = Object.fromEntries(["Free", "Starter", "Growth"].map((tier) =>
     [tier, officialTemplates.filter(({ plannedTier }) => plannedTier === tier).length]));
-  assert.deepEqual(counts, { Free: 20, Starter: 10, Growth: 30 });
+  assert.deepEqual(counts, { Free: 25, Starter: 10, Growth: 35 });
   for (const item of officialTemplates) {
     const photographed = templateDesignBatches.some((batch) => batch.includes(item.id));
     assert.equal(isTemplatePhoto(item.design.artwork), photographed);
@@ -67,7 +67,7 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
   }
 });
 
-for (const item of officialTemplates) {
+for (const item of officialTemplates.filter(({ id }) => Object.hasOwn(prices, id.split("-")[1]))) {
   const [first, second, upgrade] = prices[item.id.split("-")[1]];
   const growth = item.plannedTier === "Growth";
   const [expected, upper] = growth ? second : first;

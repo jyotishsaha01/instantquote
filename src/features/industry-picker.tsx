@@ -16,7 +16,7 @@ export function IndustryPicker({ selected, onSelect, root, readOnly }: {
   if (active && !featured.some(({ id }) => id === active.id)) featured.push(active);
   const query = search.trim().toLowerCase();
   const results = officialTemplates.filter((item) => query
-    ? [item.name, item.title, item.category, item.description].some((text) => text.toLowerCase().includes(query))
+    ? [item.name, item.title, item.category, item.description, ...(item.search?.services ?? [])].some((text) => text.toLowerCase().includes(query))
     : !featured.some(({ id }) => id === item.id));
 
   return <div className="industry-picker space-y-4">

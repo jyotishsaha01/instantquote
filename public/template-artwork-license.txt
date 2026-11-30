@@ -108,3 +108,9 @@ bulk-print-production, pet-grooming-salon and multi-pet-grooming WebP files,
 including their -small variants)
 Original fictional courier, printing and grooming scenes generated for
 InstantQuote with OpenAI image generation.
+
+Stage 3.8.1 trade covers (household-junk, commercial-clearance, ac-service,
+hvac-installation, plumbing-service, plumbing-installation, electrical-service,
+electrical-installation, roof-repair-review and roof-replacement WebP files,
+including -small variants)
+Original fictional trade imagery generated for InstantQuote with OpenAI image generation.

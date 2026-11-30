@@ -2,11 +2,13 @@ import type { FieldSettings } from "../field-library.ts";
 import type { TemplateDesign } from "../template-design.ts";
 import { projectPortfolioDesigns } from "./portfolio-projects.ts";
 import { servicePortfolioDesigns } from "./portfolio-services.ts";
+import { tradePortfolioDesigns } from "./trade-designs.ts";
 
 type PortfolioJourney = {
   composition?: "split" | "photo-first" | "framed";
   presentation?: "materials" | "work-order" | "screening" | "menu" | "agenda" | "design-brief" | "campaign"
-    | "retainer" | "consultation" | "equipment" | "furniture-hire" | "moving-plan" | "dispatch" | "print-spec" | "grooming";
+    | "retainer" | "consultation" | "equipment" | "furniture-hire" | "moving-plan" | "dispatch" | "print-spec" | "grooming"
+    | "clearance" | "mechanical" | "waterworks" | "electrical" | "roofing";
   estimateHeading?: string;
   estimateAction: string;
   estimateNote: string;
@@ -35,11 +37,14 @@ export const templateDesignBatches: readonly (readonly string[])[] = [
   ["TPL-GRAPH-001", "TPL-GRAPH-002", "TPL-MKT-001", "TPL-MKT-002", "TPL-CONS-001", "TPL-CONS-002"],
   ["TPL-EQ-001", "TPL-EQ-002", "TPL-FURN-001", "TPL-FURN-002", "TPL-MOVE-001", "TPL-MOVE-002"],
   ["TPL-DEL-001", "TPL-DEL-002", "TPL-PRINT-001", "TPL-PRINT-002", "TPL-PET-001", "TPL-PET-002"],
+  ["TPL-JUNK-001", "TPL-JUNK-002", "TPL-HVAC-001", "TPL-HVAC-002", "TPL-PLUMB-001", "TPL-PLUMB-002"],
+  ["TPL-ELEC-001", "TPL-ELEC-002", "TPL-ROOF-001", "TPL-ROOF-002"],
 ];
 
 export const portfolioDesigns: Partial<Record<string, PortfolioDesign>> = {
   ...projectPortfolioDesigns,
   ...servicePortfolioDesigns,
+  ...tradePortfolioDesigns,
   "TPL-CLN-001": {
     design: { revision: 2, artwork: "standard-home", accent: "#087362" },
     business: "Stillroom Housekeeping",

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.8 is the latest implementation checkpoint for founder review. Use [Section 9 of the Phase 3 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#9-stage-38--industry-template-configuration). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
+Phase 3.8.1 is active. See the [Phase 3.8.1 Implementation Addendum, Revision 1.0](../resources/product/InstantQuote_Phase_3.8.1_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -40,9 +40,11 @@ Phase 3.8 is the latest implementation checkpoint for founder review. Use [Secti
 
 **Completed · 3.7 Configurable Pricing Capabilities.** The [Phase 3.7 checkpoint at `b4f3e71`](https://github.com/jyotishsaha01/instantquote/blob/b4f3e71a67a83b55a85eb2f341c1a81f08a48252/docs/STATUS.md) retains pricing lifecycle and verification evidence.
 
-**Current · Phase 3.8 Batch 10 of 10.** All 60 templates redesigned across 30 industries. Founder review pending.
+**Phase 3.8 design checkpoint.** The [original 60 redesigns at `c281f52`](https://github.com/jyotishsaha01/instantquote/commit/c281f52c9834b6f6de26d1991253745123f1d1a9) await founder review.
 
-**Queued · Phase 3.9 Private Reusable Templates.**
+**Current · Phase 3.8.1.** 35 industries and 70 templates configured, including ten additions for Junk Removal, HVAC, Plumbing, Electrical Services and Roofing. Thirteen focused domain checks passed. Browser and server verification are in progress.
+
+**Queued · Phase 3.9 Private Reusable Templates and F38-45–50 search.**
 
 ## Stage 3.8 progress
 

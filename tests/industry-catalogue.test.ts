@@ -48,11 +48,12 @@ const fixtures: Fixture[] = [
   ["PET", 5800],                  // 38 + 20
 ];
 
-test("F36-01–03/F36-23 · 30 stable configuration IDs preserve the 60-template catalogue", () => {
-  assert.deepEqual(new Set(templates.map(({ id }) => id)), new Set(fixtures.map(([stem]) => `TPL-${stem}-001`)));
-  assert.equal(templates.length, 30);
-  assert.equal(new Set(templates.flatMap(({ id, secondaryId }) => [id, secondaryId])).size, 60);
-  assert.equal(templates.filter(({ plannedTier }) => plannedTier === "Free").length, 20);
+test("F36-01–03/F36-23/F381-01 · original IDs and the expanded catalogue", () => {
+  const originalTemplates = templates.filter(({ search }) => !search);
+  assert.deepEqual(new Set(originalTemplates.map(({ id }) => id)), new Set(fixtures.map(([stem]) => `TPL-${stem}-001`)));
+  assert.equal(templates.length, 35);
+  assert.equal(new Set(templates.flatMap(({ id, secondaryId }) => [id, secondaryId])).size, 70);
+  assert.equal(templates.filter(({ plannedTier }) => plannedTier === "Free").length, 25);
   for (const item of templates) {
     assert.equal(item.revision, item.design.revision);
     assert.equal(item.secondaryId, item.id.replace("-001", "-002"));
