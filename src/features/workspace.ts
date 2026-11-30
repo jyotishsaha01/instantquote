@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, createElement, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
 import { pricedDraft, quoteDraft, type SavedDraft } from "../domain/quote-draft";
 import { currencyDigits } from "../domain/currency";
@@ -8,6 +8,8 @@ import { existingPricingAccess, type PricingAccess } from "../domain/pricing-ent
 import { standardPricing } from "../domain/pricing-model";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
+import type { DraftRecoverySeal } from "../domain/draft-recovery";
+import { createDraftRecovery } from "./draft-recovery";
 import { createDraftEditor } from "./quote-draft-editor";
 
 export const statuses = ["New", "Contacted", "Won", "Lost"] as const;
@@ -111,19 +113,41 @@ export function createDemoStore(scope?: string) {
 
 type WorkspaceContext = {
   root: "/app" | "/demo"; profile: BusinessProfile | null; canEditProfile: boolean; store: ReturnType<typeof createDemoStore>;
-  draftEditor?: ReturnType<typeof createDraftEditor>; pricingAccess: PricingAccess;
+  draftEditor?: ReturnType<typeof createDraftEditor>; recovery?: ReturnType<typeof createDraftRecovery>; pricingAccess: PricingAccess; prepareDraftExit?: () => Promise<boolean>;
 };
 const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore(), pricingAccess: existingPricingAccess });
 
-type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor" | "pricingAccess"> & {
-  scope?: string; canEditProfile?: boolean; children: ReactNode; pricingAccess?: PricingAccess; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string; templateId?: string;
+type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor" | "pricingAccess" | "recovery" | "prepareDraftExit"> & {
+  scope?: string; canEditProfile?: boolean; children: ReactNode; pricingAccess?: PricingAccess; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string; templateId?: string; recoverySeal?: DraftRecoverySeal; editorAccount?: string;
 };
 
-export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId, templateId, pricingAccess = existingPricingAccess }: WorkspaceProviderProps) {
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId, templateId, recoverySeal, editorAccount, pricingAccess = existingPricingAccess }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
   const [draftEditor] = useState(() => profile && initialDraft !== undefined
-    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId, templateId) : undefined);
-  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor, pricingAccess } }, children);
+    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId, templateId, editorAccount) : undefined);
+  const [recovery] = useState(() => draftEditor && recoverySeal ? createDraftRecovery(draftEditor, recoverySeal) : undefined);
+  useEffect(() => {
+    if (!draftEditor || !recovery) return;
+    const network = () => draftEditor.setOnline(navigator.onLine);
+    draftEditor.resume();
+    network();
+    window.addEventListener("online", network);
+    window.addEventListener("offline", network);
+    let disconnect: (() => void) | undefined;
+    try {
+      if (crypto.subtle) disconnect = recovery.connect(window.localStorage);
+    } catch { /* Storage can be disabled by the browser. */ }
+    window.addEventListener("focus", recovery.refresh);
+    return () => {
+      draftEditor.pause();
+      disconnect?.();
+      window.removeEventListener("online", network);
+      window.removeEventListener("offline", network);
+      window.removeEventListener("focus", recovery.refresh);
+    };
+  }, [draftEditor, recovery]);
+  const prepareDraftExit = draftEditor && (async () => Boolean(await recovery?.checkpoint()) || await draftEditor.flush());
+  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor, recovery, pricingAccess, prepareDraftExit } }, children);
 }
 
 export function useWorkspaceContext() {

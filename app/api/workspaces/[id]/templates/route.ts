@@ -1,3 +1,4 @@
+import { draftAccountHeader } from "../../../../../src/domain/draft-recovery";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
@@ -25,6 +26,8 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
+    const editorAccount = request.headers.get(draftAccountHeader);
+    if (editorAccount !== null && editorAccount !== access.user.id) return failed(401);
     const id = new URL(request.url).searchParams.get("template");
     if (id !== null) {
       if (!validId(id)) return missing();
@@ -56,6 +59,8 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
+    const editorAccount = request.headers.get(draftAccountHeader);
+    if (editorAccount !== null && editorAccount !== access.user.id) return failed(401);
     const body = await readJsonObject(request, 64 * 1024);
     if (!body || typeof body.action !== "string" || !Object.hasOwn(keySets, body.action) || !validId(body.id)) return invalid();
     const action = body.action as keyof typeof keySets;
@@ -114,7 +119,7 @@ export async function POST(request: Request, { params }: Context) {
           addsCustomConditions(source.configuration, configuration, baseline)
         : addsCustomConditions(configuration, baseline);
       if (unauthorizedConditions && !targetPolicy.access.authorConditions)
-        return json({ error: conditionAccessMessage }, 403);
+        return json({ error: conditionAccessMessage, code: "pricing-policy" }, 403);
       const restriction = (action === "copy" && policy ? pricingRestriction(configuration, policy.access, source.pricing_origin) : null)
         ?? pricingRestriction(configuration, targetPolicy.access, source.pricing_origin);
       if (restriction) return json({ error: restriction, code: "pricing-policy" }, 403);
@@ -134,7 +139,8 @@ export async function POST(request: Request, { params }: Context) {
     });
     if (error) return failed(503);
     if (data === "not-found") return missing();
-    if (data === "conflict" || data === "policy-conflict") return conflict();
+    if (data === "policy-conflict") return json({ error: "Your pricing access changed. Reload before saving.", code: "policy-conflict" }, 409);
+    if (data === "conflict") return conflict();
     if (data === "limit") return json({ error: "Your private template allowance is full. Archived templates still count. Delete a template to free a slot.", code: "limit" }, 409);
     if (data === "forbidden") return failed(403);
     if (data !== "saved") return invalid();

@@ -41,7 +41,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
   canUseStudio?: boolean; studioForm?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
-  const { root, profile, draftEditor } = useWorkspaceContext();
+  const { root, profile, prepareDraftExit } = useWorkspaceContext();
   const authenticated = root === "/app";
   const identity = profile ? { logo: profile.logoUrl, business: profile.name, color: profile.color }
     : authenticated ? { logo: "", business: "Your business", color: "#225642" } : draft;
@@ -65,7 +65,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
     <aside className="owner-sidebar">
       <div className="sidebar-top"><Wordmark />{(!authenticated || !profile || canManageForms) &&
         <Link href={`${root}/onboarding`} className="sidebar-new" aria-current={section === "onboarding" ? "page" : undefined}><Plus size={17} /> Guided setup</Link>}</div>
-      {authenticated && <WorkspacePicker choices={workspaceChoices} beforeSwitch={() => editingTemplate ? draftEditor?.flush() : manualDraftGuard.current?.()} />}
+      {authenticated && <WorkspacePicker choices={workspaceChoices} beforeSwitch={() => manualDraftGuard.current?.()} />}
       <p className="sidebar-label">WORKSPACE</p>
       <nav aria-label="Workspace navigation">{(!authenticated || profile) && links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
@@ -84,7 +84,12 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
     </aside>
     <div className="owner-main"><header className="owner-topbar"><span><Sparkles size={15} /> {authenticated ? "Local development" : "Local prototype"}</span><div className="owner-header-actions">
         <Link className="text-link" href="/">Product home <ArrowUpRight size={15} /></Link>
-        {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
+        {authenticated && <form action="/auth/session" method="post" onSubmit={async (event) => {
+          if (!prepareDraftExit) return;
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (await prepareDraftExit() || window.confirm("Sign out and leave without saving your latest edits?")) form.submit();
+        }}><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
         {section === "onboarding" && (setupUnavailable

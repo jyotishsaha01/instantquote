@@ -5293,3 +5293,108 @@ test("Phase 3.12 pricing studio validation, permissions and isolation", async (t
     assert.deepEqual({ counts: counters(), events: funnel(), mail: await capture(), usage: usage() }, previous);
   });
 });
+
+test("Phase 3.13 draft conflict recovery and authorization", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const workspace of workspaces) localSql(`delete from public.workspaces where id = '${workspace}';`);
+    for (const user of users) assert.equal((await service.auth.admin.deleteUser(user)).error, null);
+  });
+  async function actor(label, createWorkspace = false) {
+    const email = `recovery-${label}-${nonce}@example.test`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(account.error, null);
+    const actor = account.data.user.id;
+    users.push(actor);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    if (!createWorkspace) return { actor, tab };
+    const workspace = randomUUID();
+    assert.equal((await tab.save("/api/workspaces", "POST", { ...businessB, name: "Recovery sample workspace",
+      requestId: workspace, countryCode: "US", industry: "Home cleaning", contactEmail: "",
+    })).status, 201);
+    workspaces.push(workspace);
+    return { actor, tab, workspace, base: "/api/workspaces/" + workspace };
+  }
+  const [owner, manager, outside] = await Promise.all([actor("owner", true), actor("manager"), actor("outside", true)]);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values ('${owner.workspace}','${manager.actor}','admin');`);
+  async function body(response, status) {
+    const result = await response.json();
+    assert.equal(response.status, status, JSON.stringify(result));
+    return result;
+  }
+  const newForm = async (workspace) => (await body(await workspace.tab.save(workspace.base + "/forms", "POST",
+    { action: "create", template: "cleaning" }), 201)).id;
+  const form = await newForm(owner);
+  const foreign = await newForm(outside);
+  const draftUrl = owner.base + "/draft?form=" + form;
+  const initial = await body(await owner.tab.request(draftUrl), 200);
+  const published = await owner.tab.save(owner.base + "/forms", "POST", {
+    action: "publish", form, revision: initial.revision, lastVersion: 0, publishedVersion: null, pricingChecked: true,
+  });
+  assert.equal(published.status, 200);
+  const recover = (who, payload, as = who.actor, base = owner.base, origin = app) => who.tab.request(base + "/draft/recover", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-InstantQuote-Editor-Account": as, Origin: origin }, body: JSON.stringify(payload),
+  });
+  const local = { kind: "form", source: form, id: randomUUID(), revision: initial.revision,
+    configuration: { ...initial.configuration, title: "Offline option", pricing: { ...initial.configuration.pricing, base: 8000 } } };
+
+  await t.test("keeps concurrent edits separate and never overwrites the source or its publication", async () => {
+    assert.equal((await recover(owner, local)).status, 409);
+    const results = await Promise.all([
+      owner.tab.save(draftUrl, "PUT", { ...initial, configuration: { ...initial.configuration, title: "Owner title" } }),
+      manager.tab.save(draftUrl, "PUT", { ...initial, configuration: { ...initial.configuration, title: "Manager title" } }),
+    ]);
+    assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+    const current = await body(await owner.tab.request(draftUrl), 200);
+    assert.equal(current.revision, 2);
+    assert.equal((await owner.tab.save(draftUrl, "PUT", { ...current, revision: 1 })).status, 409);
+
+    assert.deepEqual(await body(await recover(owner, local), 201), { id: local.id });
+    assert.deepEqual(await body(await recover(owner, local), 201), { id: local.id });
+    const copy = await body(await owner.tab.request(owner.base + "/draft?form=" + local.id), 200);
+    assert.equal(copy.revision, 1);
+    assert.equal(copy.configuration.title, "Offline option (recovered)");
+    assert.equal(copy.configuration.pricing.base, 8000);
+    assert.deepEqual(await body(await owner.tab.request(draftUrl), 200), current);
+    const snapshots = await body(await owner.tab.request(owner.base + "/forms"), 200);
+    assert.equal(snapshots.find(({ id }) => id === local.id).publishedVersion, null);
+    assert.equal(snapshots.find(({ id }) => id === form).publishedVersion, 1);
+    assert.equal((await body(await owner.tab.request(owner.base + "/quote-preview?form=" + form), 200)).quote.title, initial.configuration.title);
+  });
+
+  await t.test("rejects switched sessions, foreign sources, revoked roles, and direct writes", async () => {
+    const header = { "X-InstantQuote-Editor-Account": owner.actor, "Content-Type": "application/json" };
+    assert.equal((await manager.tab.request(draftUrl, { headers: header })).status, 401);
+    assert.equal((await manager.tab.request(draftUrl, { method: "PUT", headers: header, body: JSON.stringify(initial) })).status, 401);
+    assert.equal((await recover(manager, { ...local, id: randomUUID() }, owner.actor)).status, 401);
+    assert.equal((await recover(owner, { ...local, source: foreign, id: randomUUID() })).status, 404);
+    assert.equal((await recover(outside, local)).status, 404);
+    assert.equal((await recover(owner, local, owner.actor, owner.base, "https://example.test")).status, 403);
+    localSql(`update public.workspace_memberships set role = 'member' where workspace_id = '${owner.workspace}' and user_id = '${manager.actor}';`);
+    assert.equal((await recover(manager, { ...local, id: randomUUID() })).status, 403);
+    assert.equal((await manager.tab.save(draftUrl, "PUT", initial)).status, 403);
+    const direct = await anonymousClient().rpc("recover_quote_draft", {
+      p_workspace_id: owner.workspace, p_actor_id: owner.actor, p_kind: "form", p_source: form,
+      p_source_revision: 2, p_form_id: randomUUID(), p_configuration: local.configuration, p_policy_token: "legacy",
+    });
+    assert.ok(direct.error);
+  });
+
+  await t.test("recovers a private template conflict into an unpublished quotation draft", async () => {
+    const templateUrl = owner.base + "/templates";
+    const { id } = await body(await owner.tab.save(templateUrl, "POST", { action: "save", id: form, revision: 2,
+      details: { name: "Private recovery test" },
+    }), 201);
+    const template = await body(await owner.tab.request(templateUrl + "?template=" + id), 200);
+    const updated = { ...template.configuration, title: "New private template title" };
+    assert.equal((await owner.tab.save(templateUrl, "POST", { action: "edit", id, revision: template.revision, configuration: updated })).status, 200);
+    const separate = { kind: "template", source: id, id: randomUUID(), revision: template.revision, configuration: template.configuration };
+    assert.equal((await recover(owner, separate)).status, 201);
+    assert.equal((await body(await owner.tab.request(owner.base + "/draft?form=" + separate.id), 200)).revision, 1);
+    assert.equal((await body(await owner.tab.request(templateUrl + "?template=" + id), 200)).configuration.title, updated.title);
+  });
+});

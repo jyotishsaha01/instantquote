@@ -13,12 +13,14 @@ export type PrivateTemplateMutation =
 
 export const privateTemplateUrl = (workspaceId: string) => `/api/workspaces/${workspaceId}/templates`;
 
-export async function mutatePrivateTemplate<Result = { id: string }>(workspaceId: string, action: PrivateTemplateMutation): Promise<Result> {
+export async function mutatePrivateTemplate<Result = { id: string }>(workspaceId: string, action: PrivateTemplateMutation, options?: Pick<RequestInit, "headers" | "signal">): Promise<Result> {
+  const headers = new Headers(options?.headers);
+  headers.set("Content-Type", "application/json");
   const response = await fetch(privateTemplateUrl(workspaceId), {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action),
+    method: "POST", headers, signal: options?.signal, body: JSON.stringify(action),
   });
   if (response.ok) return await response.json() as Result;
   const body = await response.json().catch(() => null);
   throw new DraftRequestError(response.status < 500 && typeof body?.error === "string" ? body.error
-    : "The private template couldn’t be saved. Try again.", response.status);
+    : "The private template couldn’t be saved. Try again.", response.status, body?.code);
 }

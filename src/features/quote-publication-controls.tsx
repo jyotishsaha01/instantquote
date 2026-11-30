@@ -10,9 +10,9 @@ import { officialTemplates, templateFor, templates } from "../domain/templates";
 import { industryCategories } from "../domain/industry-configs/catalogue";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
-export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, suggestedTemplate, startCustom = false }: {
+export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, beforeNavigate, suggestedTemplate, startCustom = false }: {
   workspaceId: string; timeSettings: WorkspaceTimeSettings; forms: QuoteFormSummary[]; selectedForm?: QuoteFormSummary;
-  revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; suggestedTemplate?: string; startCustom?: boolean;
+  revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; beforeNavigate?: () => Promise<boolean>; suggestedTemplate?: string; startCustom?: boolean;
 }) {
   const router = useRouter();
   const route = `/api/workspaces/${workspaceId}/forms`;
@@ -108,7 +108,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
         <select value={id} disabled={busy} onChange={async (event) => {
           const form = event.target.value;
           setBusy(true);
-          if (!beforeSwitch || await beforeSwitch()) window.location.assign(`/app/builder?form=${form}`);
+          if (!beforeNavigate || await beforeNavigate()) window.location.assign(`/app/builder?form=${form}`);
           else setError("Save or resolve the current draft before switching forms.");
           setBusy(false);
         }}>

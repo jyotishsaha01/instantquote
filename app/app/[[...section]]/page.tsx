@@ -7,6 +7,7 @@ import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes"
 import { WorkspaceProvider } from "../../../src/features/workspace";
 import { builderPricingAccess } from "../../../src/server/pricing-entitlements";
 import { pricingStudioAccess } from "../../../src/server/pricing-studio";
+import { draftRecoverySeal } from "../../../src/server/draft-recovery";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { quoteSetupProgress } from "../../../src/domain/quote-setup";
 import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
@@ -96,8 +97,11 @@ export default async function Page(props: OwnerRoute) {
     };
   }) : undefined;
   const scope = profile?.id ?? `pending-${account.user.id}`;
-  return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}`} root="/app" profile={profile}
-    canEditProfile={!editingTemplate?.archived_at && (workspace?.canEditProfile ?? true)} scope={scope} pricingAccess={pricing} initialDraft={editingTemplate ? { configuration: editingTemplate.configuration, revision: editingTemplate.revision } : result?.record} templateId={editingTemplate?.id} draftLoadFailed={result?.failed} formId={formId}>
+  const canRecoverDraft = route.active === "builder" && canManageForms && !editingTemplate?.archived_at && profile && formId;
+  const recoverySeal = canRecoverDraft ? draftRecoverySeal(account.user.id, profile.id, editingTemplate ? "template" : "form",
+    editingTemplate?.id ?? formId) : undefined;
+  return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}:${Boolean(recoverySeal)}`} root="/app" profile={profile}
+    editorAccount={recoverySeal ? account.user.id : undefined} recoverySeal={recoverySeal} canEditProfile={!editingTemplate?.archived_at && (workspace?.canEditProfile ?? true)} scope={scope} pricingAccess={pricing} initialDraft={editingTemplate ? { configuration: editingTemplate.configuration, revision: editingTemplate.revision } : result?.record} templateId={editingTemplate?.id} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
         accountSettings={route.active === "account" ? {

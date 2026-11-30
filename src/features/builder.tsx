@@ -24,6 +24,7 @@ import { pricingSuggestions } from "../domain/pricing-readiness";
 import { publicationError } from "../domain/quote-publication";
 import type { BasePrice, Field, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
+import { DraftRecoveryControls } from "./draft-recovery-controls";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { AutomaticQuotationEditor } from "./automatic-quotation-settings";
@@ -160,7 +161,7 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
-  const { root, profile, canEditProfile, draftEditor, pricingAccess, store: { publishDraft } } = useWorkspaceContext();
+  const { root, profile, canEditProfile, draftEditor, recovery, prepareDraftExit, pricingAccess, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
   const [error, setError] = useState("");
@@ -172,7 +173,7 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
   const publicationRef = useRef<HTMLDivElement>(null);
   const status = saved?.status;
   const ready = status !== "unavailable" && status !== "loading";
-  const canEdit = !profile || (canEditProfile && ready);
+  const canEdit = !profile || (canEditProfile && ready && status !== "blocked");
   const check = useCallback(() => publicationError(configuration, draft.currency, draft.timeZone), [configuration, draft.currency, draft.timeZone]);
   const readiness = profile && ready && saved?.configuration ? check() : null;
   const suggestions = profile && canEdit && tab === "pricing"
@@ -186,8 +187,10 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
     setHistory((state) => ({ undo: [...state.undo.slice(-19), previous], redo: [] }));
   }
   function editDraft(patch: Partial<Quote>) {
-    if (draftEditor && canEdit) remember(currentDraft());
+    const previous = draftEditor?.snapshot().configuration;
+    const before = currentDraft();
     applyDraft(patch);
+    if (draftEditor && canEdit && previous !== draftEditor.snapshot().configuration) remember(before);
   }
   function replaceDraft(next: DraftConfiguration) {
     if (!draftEditor || !canEdit) return;
@@ -210,7 +213,7 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
     requestAnimationFrame(() => previewRef.current?.focus());
   }
 
-  const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status), [draftEditor]);
+  const shouldWarn = useCallback(() => hasUnsavedDraft(draftEditor?.snapshot().status) && !recovery?.hasCheckpoint(), [draftEditor, recovery]);
   useUnsavedDraftWarning(shouldWarn);
 
   function publish() {
@@ -232,7 +235,7 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
       <p>{editingTemplate?.name || "Make the form yours and try the estimate as a customer."}</p>
       {editingTemplate && <Link className="text-link" href="/app/private-templates" onClick={async (event) => {
         event.preventDefault();
-        if (await draftEditor?.flush()) router.push("/app/private-templates");
+        if (await prepareDraftExit?.()) router.push("/app/private-templates");
       }}>Back to private templates</Link>}</div>
       {profile ? <div className="inline-actions flex-wrap">
         {canUseStudio && !editingTemplate && <Link className="button button-outline"
@@ -249,27 +252,11 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
     {editingTemplate?.archived
       ? <p className="notice">Restore this template from the library to edit or reuse it.</p>
       : profile && !canEditProfile && <p className="notice">You can preview this draft. <Link href="/demo/builder">Try editing a sample quote</Link></p>}
-    {!editingTemplate?.archived && (status === "idle" || status === "pending" || status === "saving" || status === "saved" || status === "loading") &&
-      <div className="draft-status" aria-live="polite">
-        <span>{status === "idle" ? canEditProfile ? "Changes save automatically." : "No saved draft yet."
-          : status === "saved" ? editingTemplate ? "Template saved." : "Draft saved."
-          : status === "loading" ? "Loading saved draft…" : "Saving draft…"}</span>
-        {status === "idle" && canEditProfile && <button type="button" className="button button-outline" onClick={() => {
-          draftEditor?.replace(configuration);
-          void draftEditor?.save();
-        }}>Save draft</button>}
-      </div>}
-    {(status === "error" || status === "conflict" || status === "unavailable") &&
-      <div className="notice error-notice" role="alert">
-        <span>{saved?.error ?? "The saved draft couldn’t be loaded."}{status === "conflict" && " Your edits are still visible in this tab."}</span>
-        {status === "error"
-          ? <button type="button" className="button button-outline" onClick={() => void draftEditor?.save()}>Retry save</button>
-          : <button type="button" className="button button-outline" onClick={() => void draftEditor?.loadLatest()}>
-            {status === "conflict" ? "Discard edits and load saved draft" : "Retry loading"}</button>}
-      </div>}
+    {draftEditor && canEditProfile && !editingTemplate?.archived && <DraftRecoveryControls privateTemplate={Boolean(editingTemplate)}
+      resetHistory={() => setHistory({ undo: [], redo: [] })} />}
     {profile && !editingTemplate && <div ref={publicationRef} tabIndex={-1}><QuotePublicationControls workspaceId={profile.id} timeSettings={profile} forms={forms} selectedForm={selectedForm}
       revision={saved?.revision ?? 0} canPublish={canEditProfile && status === "saved" && !readiness} canEdit={canEditProfile}
-      beforeSwitch={draftEditor?.flush} suggestedTemplate={matchingTemplate} startCustom={startCustom}
+      beforeSwitch={draftEditor?.flush} beforeNavigate={prepareDraftExit} suggestedTemplate={matchingTemplate} startCustom={startCustom}
       canReset={status === "saved" && templateFor(draft.industry)?.id === draft.industry} />
       {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
     </div>}

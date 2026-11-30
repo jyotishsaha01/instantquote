@@ -1,3 +1,4 @@
+import { draftAccountHeader } from "../../../../../src/domain/draft-recovery";
 import { conditionProblem } from "../../../../../src/domain/quote-conditions";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { builderConditionPolicy } from "../../../../../src/server/pricing-entitlements";
@@ -17,6 +18,8 @@ export async function GET(request: Request, { params }: Context) {
   try {
     const access = await workspaceAccess((await params).id, "read");
     if (access.status !== 200) return failed(access.status);
+    const editorAccount = request.headers.get(draftAccountHeader);
+    if (editorAccount !== null && editorAccount !== access.user.id) return failed(401);
     const form = new URL(request.url).searchParams.get("form") ?? access.row.id;
     if (!workspaceIdFormat.test(form)) return failed(404);
     const draft = await readQuoteDraft(access.supabase, access.row.id, form);
@@ -31,6 +34,8 @@ export async function PUT(request: Request, { params }: Context) {
   try {
     const access = await workspaceAccess((await params).id, "manageForms");
     if (access.status !== 200) return failed(access.status);
+    const editorAccount = request.headers.get(draftAccountHeader);
+    if (editorAccount !== null && editorAccount !== access.user.id) return failed(401);
     const form = new URL(request.url).searchParams.get("form") ?? access.row.id;
     if (!workspaceIdFormat.test(form)) return failed(404);
     const draft = draftUpdate(await readJsonObject(request, 64 * 1024));
@@ -57,7 +62,7 @@ export async function PUT(request: Request, { params }: Context) {
       if (addsCustomConditions(draft.configuration, previous, defaults)
         || (previous && addsCustomConditions(previous, draft.configuration, defaults))) {
         const policy = await builderConditionPolicy(access.row.id, access);
-        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage }, 403);
+        if (!policy.access.authorConditions) return json({ error: conditionAccessMessage, code: "pricing-policy" }, 403);
         policyToken = policy.token;
       }
     }
@@ -67,7 +72,7 @@ export async function PUT(request: Request, { params }: Context) {
     }
     const { data, error } = await saveQuoteDraft(access.row.id, access.user.id, draft, form, policyToken);
     if (error) return failed(503);
-    if (data === "policy-conflict") return json({ error: "Your workspace’s pricing access changed. Reload before saving custom conditions." }, 409);
+    if (data === "policy-conflict") return json({ code: "policy-conflict", error: "Your workspace’s pricing access changed. Reload before saving custom conditions." }, 409);
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);
     if (data === "conflict") return conflict();
