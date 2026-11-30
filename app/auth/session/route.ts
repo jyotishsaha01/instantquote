@@ -1,6 +1,6 @@
 import { sampleDestination } from "../../../src/domain/quick-sample";
 import { bindSample } from "../../../src/server/quick-sample";
-import { canRecover, clearRecovery, formValue, go, rememberSignupDestination, safeNext, validEmail, validPassword } from "../../../src/server/auth";
+import { canRecover, clearRecovery, formValue, go, rememberSignupDestination, safeNext, signInToWorkspace, validEmail, validPassword } from "../../../src/server/auth";
 import { sameOrigin, serverSupabase } from "../../../src/server/supabase";
 
 export async function POST(request: Request) {
@@ -12,6 +12,9 @@ export async function POST(request: Request) {
   const next = safeNext(formValue(form, "next"));
   const email = formValue(form, "email").trim().toLowerCase();
   const password = formValue(form, "password");
+  if (intent === "login") {
+    return await signInToWorkspace(email, password, next) ? go(next) : go("/login", "login-failed", next);
+  }
   const supabase = await serverSupabase();
 
   if (intent === "logout") {
@@ -26,14 +29,6 @@ export async function POST(request: Request) {
     if (next === sampleDestination && !error && data.user) await bindSample(data.user.id);
     await rememberSignupDestination(next === "/app" ? "/app/onboarding" : next);
     return go("/signup", "check-email", next);
-  }
-  if (intent === "login") {
-    if (!validEmail(email) || !validPassword(password)) return go("/login", "login-failed", next);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return go("/login", "login-failed", next);
-    if (next === sampleDestination && data.user) await bindSample(data.user.id);
-    await clearRecovery();
-    return go(next);
   }
   if (intent === "forgot-password") {
     if (!validEmail(email)) return go("/forgot-password", "invalid");

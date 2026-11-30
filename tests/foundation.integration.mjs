@@ -1201,6 +1201,13 @@ test("persistent workspace quote drafts", async (t) => {
     assert.equal(response.status, 200);
     current = await response.json();
     assert.deepEqual(current, { revision: 1, configuration });
+    assert.equal((await write(owner, first, 0, configuration)).status, 409, "FND-006: an exact stale replay conflicts");
+    const stale = await fixtures.rpc("save_workspace_quote_draft", {
+      p_workspace_id: first.id, p_actor_id: owner.userId, p_revision: 0, p_configuration: configuration,
+    });
+    assert.equal(stale.error, null);
+    assert.equal(stale.data, "conflict");
+    assert.deepEqual(await get(owner, first), current);
     const tab = browser();
     assert.equal(location(await tab.auth("login", { email: owner.email, password: owner.password })).pathname, "/app");
     assert.deepEqual(await get({ tab }, first), current);
@@ -1223,8 +1230,8 @@ test("persistent workspace quote drafts", async (t) => {
     assert.equal(current.revision, 2);
     assert.deepEqual(await get(owner, first), current);
     const repeat = await write(owner, first, 1, current.configuration);
-    assert.equal(repeat.status, 200);
-    assert.deepEqual(await repeat.json(), current);
+    assert.equal(repeat.status, 409);
+    assert.match((await repeat.json()).error, /changed in another tab/);
     assert.deepEqual(await get(owner, first), current);
 
     const creation = await Promise.all([write(outsider, second, 0, edited), write(outsider, second, 0, competing)]);

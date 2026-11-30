@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, CirclePlay, CodeXml, Paintbrush, Zap } from "lucide-react";
+import { ArrowRight, Check, CirclePlay, CodeXml, Paintbrush, Zap } from "lucide-react";
 import { TemplateCards, Wordmark } from "../src/components/ui";
 import LandingExample from "../src/features/landing-example";
 
@@ -9,7 +9,10 @@ export default function Home() {
     <header className="site-header"><div className="site-wrap site-nav">
       <Wordmark />
       <nav aria-label="Main navigation"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></nav>
-      <Link className="button button-outline header-action" href="/app">Open workspace <ArrowUpRight size={15} /></Link>
+      <div className="site-account-actions">
+        <Link className="button button-quiet header-action" href="/login">Sign in</Link>
+        <Link className="button button-primary header-action" href="/signup">Create account</Link>
+      </div>
     </div></header>
     <main>
       <section className="site-wrap hero">
@@ -42,6 +45,6 @@ export default function Home() {
         </div>
       </section>
     </main>
-    <footer className="site-footer"><div className="site-wrap"><Wordmark /><span>Interactive local prototype</span><Link href="/app/onboarding">Start setup <ArrowRight size={15} /></Link></div></footer>
+    <footer className="site-footer"><div className="site-wrap"><Wordmark /><span>Interactive local prototype</span><div className="site-account-actions"><Link href="/app">Open workspace</Link><Link href="/app/onboarding">Start setup <ArrowRight size={15} /></Link></div></div></footer>
   </>;
 }

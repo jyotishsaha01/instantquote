@@ -11,6 +11,7 @@ import { sameOrigin } from "../../../../../src/server/supabase";
 import { failed, json, workspaceAccess, workspaceIdFormat } from "../../../../../src/server/workspaces";
 
 type Context = { params: Promise<{ id: string }> };
+const conflict = () => json({ error: "This draft changed in another tab or session." }, 409);
 
 export async function GET(request: Request, { params }: Context) {
   try {
@@ -36,6 +37,7 @@ export async function PUT(request: Request, { params }: Context) {
     if (!draft) return json({ error: "Some draft settings are invalid. Check the form fields and prices." }, 400);
     let policyToken: string | undefined;
     const before = await readQuoteDraft(access.supabase, access.row.id, form);
+    if (before && before.revision !== draft.revision) return conflict();
     const previous = before?.configuration ?? null;
     const design = draft.configuration.design;
     if (design && !sameDesign(design, previous?.design) && !sameDesign(design, templateFor(design.templateId)?.design)) {
@@ -47,7 +49,6 @@ export async function PUT(request: Request, { params }: Context) {
     const rulesChanged = addsCustomConditions(draft.configuration, previous)
       || (previous !== null && addsCustomConditions(previous, draft.configuration));
     if (rulesChanged) {
-      if (before && before.revision !== draft.revision) return json({ error: "This draft changed in another tab or session." }, 409);
       const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
         .eq("workspace_id", access.row.id).eq("id", form).maybeSingle();
       if (error) return failed(503);
@@ -69,7 +70,7 @@ export async function PUT(request: Request, { params }: Context) {
     if (data === "policy-conflict") return json({ error: "Your workspace’s pricing access changed. Reload before saving custom conditions." }, 409);
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);
-    if (data === "conflict") return json({ error: "This draft changed in another tab or session." }, 409);
+    if (data === "conflict") return conflict();
     if (data !== "saved") return failed(503);
     return json({ configuration: draft.configuration, revision: draft.revision + 1 });
   } catch {

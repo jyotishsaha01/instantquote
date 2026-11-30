@@ -10,6 +10,13 @@ export class DraftRequestError extends Error {
   }
 }
 
+// Drafts are JSON. Postgres may return object keys in a different order.
+function canonicalDraft(value: unknown) {
+  return JSON.stringify(value, (_, item: unknown) => item && typeof item === "object" && !Array.isArray(item)
+    ? Object.fromEntries(Object.entries(item).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))
+    : item);
+}
+
 export function hasUnsavedDraft(status?: DraftStatus) {
   return status === "pending" || status === "saving" || status === "error" || status === "conflict";
 }
@@ -35,6 +42,12 @@ export function createDraftAutosave<T>({ draft, unavailable = false, write, read
     listeners.forEach((listen) => listen());
   }
 
+  function acknowledge(attempted: DraftRevision<T>, saved: DraftRevision<T>) {
+    unconfirmed = undefined;
+    update(state.configuration === attempted.configuration ? { ...saved, status: "saved" }
+      : { ...state, revision: saved.revision, status: "pending" });
+  }
+
   async function persist() {
     clearTimeout(timer);
     if (state.configuration === null || (state.status !== "pending" && state.status !== "error")) return;
@@ -42,12 +55,23 @@ export function createDraftAutosave<T>({ draft, unavailable = false, write, read
     const attempted = unconfirmed ?? { revision: state.revision, configuration: state.configuration };
     update({ ...state, status: "saving", error: undefined });
     try {
-      const saved = await write(attempted);
-      unconfirmed = undefined;
-      update(state.configuration === attempted.configuration ? { ...saved, status: "saved" }
-        : { ...state, revision: saved.revision, status: "pending" });
+      acknowledge(attempted, await write(attempted));
     } catch (issue) {
       const response = issue instanceof DraftRequestError ? issue : null;
+      if (response?.status === 409 && unconfirmed === attempted) {
+        let latest: DraftRevision<T> | null;
+        try {
+          latest = await read();
+        } catch {
+          update({ ...state, status: "error", error: "The saved draft couldn’t be confirmed. Check your connection and retry." });
+          return;
+        }
+        if (latest?.revision === attempted.revision + 1
+          && canonicalDraft(latest.configuration) === canonicalDraft(attempted.configuration)) {
+          acknowledge(attempted, latest);
+          return;
+        }
+      }
       unconfirmed = !response || response.status >= 500 ? attempted : undefined;
       update({ ...state, status: response?.status === 409 || response?.status === 404 ? "conflict" : "error",
         error: response?.message ?? "The draft couldn’t be saved. Check your connection and retry." });

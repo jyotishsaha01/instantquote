@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { createDraftAutosave, DraftRequestError } from "../src/features/draft-autosave.ts";
 
 test("retries the unconfirmed revision before saving newer edits", async () => {
-  const initial = { configuration: { title: "Original" }, revision: 1 };
-  const first = { title: "First edit" };
-  const second = { title: "Newer edit" };
+  const initial = { configuration: { title: "Original", pricing: { base: 0, minimum: 0 } }, revision: 1 };
+  const first = { title: "First edit", pricing: { base: 5000, minimum: 1000 } };
+  const second = { title: "Newer edit", pricing: { base: 6500, minimum: 1000 } };
   const requests: (typeof initial)[] = [];
   let release: () => void = () => {};
   const responseLost = new Promise<void>((resolve) => { release = resolve; });
@@ -17,9 +17,10 @@ test("retries the unconfirmed revision before saving newer edits", async () => {
         await responseLost;
         throw new TypeError("response lost");
       }
+      if (requests.length === 2) throw new DraftRequestError("The draft changed.", 409);
       return { ...draft, revision: draft.revision + 1 };
     },
-    read: async () => initial,
+    read: async () => ({ configuration: { pricing: { minimum: 1000, base: 5000 }, title: "First edit" }, revision: 2 }),
   });
   editor.replace(first);
   const saving = editor.flush();
