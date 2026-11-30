@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Suspense, useEffect, useRef, type ComponentProps } from "react";
 import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound, Wrench } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
@@ -21,6 +22,8 @@ import { ServiceLibrary } from "./service-library";
 import { PrivateTemplateLibrary } from "./private-template-library";
 import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
 
+const PricingStudio = dynamic(() => import("./pricing-studio").then((module) => module.PricingStudio));
+
 const links = [
   { id: "overview", path: "", label: "Overview", icon: LayoutDashboard },
   { id: "builder", path: "/builder", label: "Quote builder", icon: FileText },
@@ -30,12 +33,12 @@ const links = [
 ] as const;
 
 export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard,
-  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom }: {
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, studioForm }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
-  editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  canUseStudio?: boolean; studioForm?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile, draftEditor } = useWorkspaceContext();
@@ -90,7 +93,8 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             {setupCheckUnavailable && <p className="notice" role="status">This check isn’t available for the current form version. Follow the steps below.</p>}
             <GuidedSetup form={guideForm} progress={setupProgress} check={setupCheck} />
           </> : <Onboarding key={industry} industry={industry} formId={onboardingFormId} />)}
-        {section === "builder" && <Builder key={startCustom ? "custom" : initialTab} initialTab={initialTab} startCustom={startCustom} forms={forms} selectedForm={selectedForm} editingTemplate={editingTemplate} />}
+        {section === "builder" && <Builder key={startCustom ? "custom" : initialTab} initialTab={initialTab} startCustom={startCustom} forms={forms} selectedForm={selectedForm} editingTemplate={editingTemplate} canUseStudio={canUseStudio} />}
+        {section === "pricing-studio" && profile && canUseStudio && <PricingStudio key={profile.id} workspace={profile.id} initialForm={studioForm} />}
         {section === "overview" && (authenticated ? profile && dashboard &&
           <Suspense fallback={<p className="notice" role="status">Loading dashboard…</p>}>
             <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} setup={setupProgress} preferenceKey={setupPreferenceKey} />

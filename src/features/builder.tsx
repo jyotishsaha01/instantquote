@@ -20,6 +20,7 @@ import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones
 import { officialTemplates, templateFor, templates } from "../domain/templates";
 import { templateTierRestriction } from "../domain/pricing-entitlements";
 import type { TemplateDesign } from "../domain/template-design";
+import { pricingSuggestions } from "../domain/pricing-readiness";
 import { publicationError } from "../domain/quote-publication";
 import type { BasePrice, Field, Quote } from "../domain/quote";
 import { hasUnsavedDraft } from "./draft-autosave";
@@ -154,8 +155,8 @@ function PricingEditor({ quote, editDraft, maximum, libraryDraft }: { quote: Quo
   </div>;
 }
 
-export function Builder({ initialTab, forms = [], selectedForm, editingTemplate, startCustom }: {
-  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean;
+export function Builder({ initialTab, forms = [], selectedForm, editingTemplate, startCustom, canUseStudio }: {
+  initialTab?: string; forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; canUseStudio?: boolean;
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
@@ -174,6 +175,8 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
   const canEdit = !profile || (canEditProfile && ready);
   const check = useCallback(() => publicationError(configuration, draft.currency, draft.timeZone), [configuration, draft.currency, draft.timeZone]);
   const readiness = profile && ready && saved?.configuration ? check() : null;
+  const suggestions = profile && canEdit && tab === "pricing"
+    ? pricingSuggestions(draft.pricing, draft.fields, draft.pricingModel) : [];
   const workspaceIndustry = profile?.industry.trim();
   const matchingTemplate = templateFor(workspaceIndustry)?.id
     ?? templates.find(({ name }) => name.toLowerCase() === workspaceIndustry?.toLowerCase())?.id;
@@ -231,7 +234,17 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
         event.preventDefault();
         if (await draftEditor?.flush()) router.push("/app/private-templates");
       }}>Back to private templates</Link>}</div>
-      {profile ? <button className="button button-outline" type="button" onClick={openPreview}><Eye size={17} /> Preview quote</button>
+      {profile ? <div className="inline-actions flex-wrap">
+        {canUseStudio && !editingTemplate && <Link className="button button-outline"
+          href={`/app/pricing-studio${selectedForm ? "?form=" + selectedForm.id : ""}`}
+          onClick={async (event) => {
+            if (!draftEditor || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const destination = event.currentTarget.getAttribute("href");
+            if (destination && await draftEditor.flush()) router.push(destination);
+          }}>Pricing Testing Studio</Link>}
+        <button className="button button-outline" type="button" onClick={openPreview}><Eye size={17} /> Preview quote</button>
+      </div>
         : <button className="button button-primary" type="button" onClick={publish} disabled={!ready}><Globe size={17} /> Publish local demo</button>}</div>
     {editingTemplate?.archived
       ? <p className="notice">Restore this template from the library to edit or reuse it.</p>
@@ -260,6 +273,9 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
       canReset={status === "saved" && templateFor(draft.industry)?.id === draft.industry} />
       {readiness && canEdit && <p className="notice" role="status">{readiness}</p>}
     </div>}
+    {suggestions.length > 0 && <aside className="notice" aria-label="Private pricing suggestions">
+      <ul className="list-disc pl-4">{suggestions.map((suggestion) => <li key={suggestion}>{suggestion}</li>)}</ul>
+    </aside>}
     {profile && !editingTemplate && canEditProfile && draftEditor && selectedForm && <SavePrivateTemplate key={selectedForm.id}
       workspaceId={profile.id} formId={selectedForm.id} canSave={canEdit && Boolean(saved?.revision)}
       prepare={async () => await draftEditor.flush() ? draftEditor.snapshot().revision : null} />}

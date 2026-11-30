@@ -4437,7 +4437,7 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
   });
 
   await t.test("F381 · ten official trade samples and authoritative pricing", async () => {
-    const { tradeFixtures } = await import("./trade-fixtures.ts");
+    const { tradeFixtures } = await import("../src/domain/template-pricing-fixtures.ts");
     const { defaultAnswers } = await import("../src/domain/quote.ts");
     const { resolveQuoteConditions } = await import("../src/domain/quote-conditions.ts");
     function customerAnswers(configuration, changes = {}) {
@@ -5086,5 +5086,203 @@ test("Phase 3.11 preview parity and side-effect isolation", async (t) => {
     assert.deepEqual(await (await owner.tab.request(draftUrl)).json(), before.draft);
     const quote = await (await browser().request("/quote/" + slug)).text();
     assert.doesNotMatch(quote, /Unpublished preview title|Test enquiry complete|alex@example.test/);
+  });
+});
+
+test("Phase 3.12 pricing studio validation, permissions and isolation", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  const industry = "pricing-studio-" + nonce;
+  const plans = ["free", "starter", "growth", "agency"];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
+    localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  const capabilities = Array.from({ length: 32 }, (_, index) => "'PC" + String(index + 1).padStart(2, "0") + "'").join(",");
+  for (const plan of plans) localSql(`insert into public.pricing_capability_policies
+    (industry_key,plan_key,version,premium,allow_compositions,allowed_capabilities,decision_reference)
+    values ('${industry}','${plan}',1,${plan !== "free"},${plan !== "free"},array[${capabilities}],'Synthetic pricing studio policy');`);
+  function assign(workspace, plan) {
+    localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${workspace}','${industry}','${plan}','Synthetic pricing studio assignment');`);
+  }
+  async function actor(label, plan, founder = false) {
+    const email = `studio-check-${label}-${nonce}@example.com`;
+    const password = "P-" + randomUUID();
+    const account = await service.auth.admin.createUser({ email, password, email_confirm: true,
+      ...(founder ? { app_metadata: { instantquote_founder: true } } : { user_metadata: { instantquote_founder: true, plan: "agency" } }),
+    });
+    assert.equal(account.error, null);
+    const user = account.data.user.id;
+    users.push(user);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    if (!plan) return { user, tab };
+    const id = randomUUID();
+    const request = await tab.save("/api/workspaces", "POST", { ...businessB, name: "Pricing check " + label,
+      requestId: id, countryCode: "US", industry: "Services", contactEmail: "",
+    });
+    assert.equal(request.status, 201);
+    workspaces.push(id);
+    assign(id, plan);
+    const path = "/api/workspaces/" + id;
+    return { user, id, tab, path, studio: path + "/pricing-studio", email, password };
+  }
+  const [agency, free, starter, growth, member, founder] = await Promise.all([
+    actor("agency", "agency"), actor("free", "free"), actor("starter", "starter"),
+    actor("growth", "growth"), actor("member"), actor("founder", "free", true),
+  ]);
+  localSql(`insert into public.workspace_memberships(workspace_id,user_id,role)
+    values ('${agency.id}','${member.user}','member');`);
+  const checked = async (response, status) => {
+    const body = await response.json();
+    assert.equal(response.status, status, JSON.stringify(body));
+    return body;
+  };
+  const form = (await checked(await agency.tab.save(agency.path + "/forms", "POST", { action: "create", template: "cleaning" }), 201)).id;
+  const draftUrl = agency.path + "/draft?form=" + form;
+  let draft = await checked(await agency.tab.request(draftUrl), 200);
+  const source = { kind: "form", source: form };
+  const read = (owner, { kind, source } = { kind: "form", source: form }) =>
+    owner.tab.request(owner.studio + "?" + new URLSearchParams({ kind, source }));
+  const act = (data, owner = agency) => owner.tab.save(owner.studio, "POST", { ...source, sourceRevision: draft.revision, ...data });
+  const answers = { rooms: "3", service: "regular", oven: false };
+  const save = (details) => act({ action: "save", name: "Required minimum case", answers, required: true,
+    expected: { outcome: "exact", total: 12500 }, ...details });
+  const publish = (lastVersion) => agency.tab.save(agency.path + "/forms", "POST", { action: "publish", form, revision: draft.revision,
+    lastVersion, publishedVersion: lastVersion || null, pricingChecked: true });
+  const run = (scenarios) => act({ action: "run", cases: scenarios.map(({ id, revision }) => ({ id, revision })) });
+
+  await t.test("F312-03/04/21/34 · Agency and MFA Founder authorized, other plans, forged metadata and tenants denied", async () => {
+    for (const actor of [free, starter, growth, founder]) {
+      assert.equal((await actor.tab.request(actor.studio)).status, 403);
+      assert.equal((await act({ action: "simulate", answers, expected: { outcome: "exact", total: 12500 } }, actor)).status, 403);
+      assert.equal((await actor.tab.request("/app/pricing-studio")).status, 404);
+    }
+    assert.equal((await browser().request(agency.studio)).status, 401);
+    assert.equal((await free.tab.request(agency.studio)).status, 404);
+    assert.equal((await member.tab.request(agency.studio)).status, 403);
+    assert.equal((await founder.tab.request(agency.studio)).status, 404);
+    const agencyData = await checked(await agency.tab.request(agency.studio), 200);
+    assert.equal(agencyData.sources.filter(({ kind }) => kind === "official").length, 70);
+    assert.match(await (await agency.tab.request("/app/builder?form=" + form)).text(), /Pricing Testing Studio/);
+    assert.equal((await agency.tab.request("/app/pricing-studio?form=" + form)).status, 200);
+    const raw = await userClient(agency.email, agency.password);
+    assert.ok((await raw.client.from("workspace_pricing_scenarios").select("id")).error);
+    assert.ok((await raw.client.rpc("change_pricing_scenarios", { p_workspace_id: agency.id })).error);
+
+    const jar = new Map();
+    const session = createServerClient(api, publishable, { cookies: {
+      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+      setAll: (entries) => entries.forEach(({ name, value }) => jar.set(name, value)),
+    } });
+    assert.equal((await session.auth.signInWithPassword({ email: founder.email, password: founder.password })).error, null);
+    const factor = await session.auth.mfa.enroll({ factorType: "totp", friendlyName: "Fictional pricing authenticator" });
+    assert.equal(factor.error, null);
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    const bits = [...factor.data.totp.secret].map((letter) => alphabet.indexOf(letter).toString(2).padStart(5, "0")).join("");
+    const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const hash = createHmac("sha1", key).update(counter).digest();
+    const code = ((hash.readUInt32BE(hash.at(-1) & 15) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
+    assert.equal((await session.auth.mfa.challengeAndVerify({ factorId: factor.data.id, code })).error, null);
+    const identity = { ...founder, tab: browser([...jar]) };
+    const official = { kind: "official", source: "TPL-EVT-002" };
+    const view = await checked(await read(identity, official), 200);
+    const preset = view.presets[0];
+    const simulated = await checked(await act({ ...official, sourceRevision: view.revision, action: "simulate",
+      answers: preset.answers, expected: preset.expected }, identity), 200);
+    assert.equal(simulated.result.actual.total, 149900);
+    assert.equal(simulated.result.passed, true);
+    assert.equal((await read(identity)).status, 404);
+  });
+
+  await t.test("F312-07/19/22–28/36 · mandatory tests use server results; appearance changes preserve them", async () => {
+    draft = await checked(await agency.tab.save(draftUrl, "PUT", { ...draft, configuration: {
+      ...draft.configuration, pricing: { ...draft.configuration.pricing, minimum: 0, discount: 7000 },
+    } }), 200);
+    const html = await (await agency.tab.request("/app/builder?tab=pricing&form=" + form)).text();
+    assert.match(html, /Your discount is unusually high/);
+    let view = await checked(await save(), 200);
+    assert.equal(view.scenarios.length, 1);
+    assert.equal((await publish(0)).status, 422);
+    const first = view.scenarios[0];
+    view = await checked(await run([first]), 200);
+    assert.equal(view.scenarios[0].result.passed, false);
+    assert.equal(view.scenarios[0].result.actual.total, 3750);
+    assert.equal((await publish(0)).status, 422);
+    assert.equal((await act({ action: "run", cases: [{ id: first.id, revision: first.revision, result: { passed: true } }] })).status, 400);
+    view = await checked(await save({ id: first.id, scenarioRevision: first.revision, expected: { outcome: "exact", total: 3750 } }), 200);
+    assert.equal(view.scenarios[0].result, null);
+    const second = view.scenarios[0];
+    assert.equal((await save({ id: first.id, scenarioRevision: first.revision })).status, 409);
+    assert.equal((await checked(await run([second]), 200)).scenarios[0].result.passed, true);
+
+    draft = await checked(await agency.tab.save(draftUrl, "PUT", { ...draft, configuration: {
+      ...draft.configuration, appearance: { primary: "#233344" },
+    } }), 200);
+    assert.equal((await checked(await read(agency), 200)).scenarios[0].stale, false);
+    assert.equal((await publish(0)).status, 200);
+    const { slug } = (await checked(await agency.tab.request(agency.path + "/forms"), 200)).find(({ id }) => id === form);
+    for (const path of ["/quote/", "/embed/"]) {
+      const page = await browser().request(path + slug);
+      assert.equal(page.status, 200);
+      assert.doesNotMatch(await page.text(), /Your discount is unusually high|Required minimum case|Pricing Testing Studio/);
+    }
+    draft = await checked(await agency.tab.save(draftUrl, "PUT", { ...draft, configuration: {
+      ...draft.configuration, pricing: { ...draft.configuration.pricing, base: 9000 },
+    } }), 200);
+    view = await checked(await read(agency), 200);
+    assert.equal(view.scenarios[0].stale, true);
+    assert.equal((await publish(1)).status, 422);
+    const snapshot = await checked(await agency.tab.request(agency.path + "/quote-preview?form=" + form), 200);
+    assert.equal(snapshot.version, 1);
+    assert.equal(snapshot.quote.pricing.base, 5000);
+    const official = await checked(await read(agency, { kind: "official", source: "TPL-CLN-001" }), 200);
+    assert.equal(official.scenarios.length, 0);
+  });
+
+  await t.test("F312-23/24/29–37 · saved/private/reusable checks and batches have no live side effects", async () => {
+    const tracked = ["workspace_quote_enquiries", "workspace_quote_enquiry_outbox", "workspace_quotation_versions",
+      "workspace_quote_form_visits", "workspace_quotation_acceptances", "workspace_quote_setup_checks"];
+    const counters = () => tracked.map((table) => localSql(`select count(*) from public.${table} where workspace_id = '${agency.id}';`));
+    const funnel = () => localSql("select event,event_count from public.product_funnel_counts order by day,event;");
+    const capture = () => fetch(mail + "/api/v1/messages").then((res) => res.json()).then(({ messages }) => messages.map(({ ID }) => ID).sort());
+    const usage = () => localSql(`select used,allowance from public.workspace_quotation_usage('${agency.id}');`);
+    const previous = { counts: counters(), events: funnel(), mail: await capture(), usage: usage() };
+
+    const { id: template } = await checked(await agency.tab.save(agency.path + "/templates", "POST", {
+      action: "save", id: form, revision: draft.revision, details: { name: "Fictional private configuration" },
+    }), 201);
+    const { id: reusable } = await checked(await agency.tab.save(agency.path + "/service-library", "POST", {
+      action: "create", definition: { kind: "service", name: "Fictional hourly labour", description: "", category: "", currency: "USD",
+        rate: { method: "hourly", amount: 2500, measure: { unit: "hours", step: 500 }, taxable: true } },
+    }), 201);
+    const { id: packageId } = await checked(await agency.tab.save(agency.path + "/service-library", "POST", {
+      action: "create", definition: { kind: "package", name: "Fictional service package", description: "", category: "", currency: "USD",
+        price: { mode: "fixed", amount: 9900, taxable: true }, discount: null,
+        components: [{ id: randomUUID(), name: "Included labour", included: 1000, extra: false,
+          rate: { method: "fixed", amount: 5500, taxable: true } }] },
+    }), 201);
+    for (const [sourceKind, id, amount] of [["private", template, 4950], ["reusable", reusable, 2500], ["reusable", packageId, 9900]]) {
+      const location = { kind: sourceKind, source: id };
+      const config = await checked(await read(agency, location), 200);
+      const sample = await checked(await act({ ...location, sourceRevision: config.revision,
+        action: "simulate", answers: sourceKind === "private" ? answers : config.presets[0].answers, expected: { outcome: "exact", total: amount },
+      }), 200);
+      assert.equal(sample.result.passed, true, JSON.stringify(sample));
+    }
+    const extra = await checked(await save({ name: "Fictional alternate case", required: false,
+      expected: { outcome: "exact", total: 4950 } }), 200);
+    const oversized = Array.from({ length: 11 }, () => ({ id: randomUUID(), revision: 1 }));
+    assert.equal((await act({ action: "run", cases: oversized })).status, 400);
+    const rerun = await checked(await run(extra.scenarios), 200);
+    assert.equal(rerun.scenarios.filter(({ result }) => result?.passed).length, 1);
+    const optional = rerun.scenarios.find(({ required }) => !required);
+    assert.equal((await act({ action: "delete", id: optional.id, scenarioRevision: optional.revision })).status, 200);
+    assert.deepEqual({ counts: counters(), events: funnel(), mail: await capture(), usage: usage() }, previous);
   });
 });

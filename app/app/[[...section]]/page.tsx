@@ -6,6 +6,7 @@ import PublicQuote from "../../../src/features/public-quote";
 import { ownerRoute, type OwnerRoute } from "../../../src/features/owner-routes";
 import { WorkspaceProvider } from "../../../src/features/workspace";
 import { builderPricingAccess } from "../../../src/server/pricing-entitlements";
+import { pricingStudioAccess } from "../../../src/server/pricing-studio";
 import { readQuoteDraft } from "../../../src/server/quote-drafts";
 import { quoteSetupProgress } from "../../../src/domain/quote-setup";
 import { quoteFromSavedDraft, readQuoteSetupChecks } from "../../../src/server/quote-setup";
@@ -15,7 +16,7 @@ import { readPrivateTemplate } from "../../../src/server/private-templates";
 import { currentAccount, initialWorkspace, workspaceAccess } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
-  "private-templates": "manageForms", "service-library": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+  "pricing-studio": "manageForms", "private-templates": "manageForms", "service-library": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
 };
 
 export default async function Page(props: OwnerRoute) {
@@ -39,6 +40,9 @@ export default async function Page(props: OwnerRoute) {
   const permission = protectedSections[route.active];
   if (permission && (!workspace || !hasWorkspacePermission(workspace.role, permission))) notFound();
   const canManageForms = Boolean(workspace && hasWorkspacePermission(workspace.role, "manageForms"));
+  const canUseStudio = Boolean(profile && canManageForms && ["builder", "pricing-studio"].includes(route.active)
+    && await pricingStudioAccess(profile.id, account).catch(() => null));
+  if (route.active === "pricing-studio" && !canUseStudio) notFound();
   if (route.active === "onboarding" && profile && !canManageForms) notFound();
   if (route.startCustom && !canManageForms) notFound();
   const templateAccess = route.template && profile && canManageForms ? await workspaceAccess(profile.id, "manageForms") : null;
@@ -99,7 +103,7 @@ export default async function Page(props: OwnerRoute) {
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        role={workspace?.role} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
+        role={workspace?.role} canUseStudio={canUseStudio} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
         dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}

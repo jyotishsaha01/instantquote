@@ -10,7 +10,7 @@ export async function ownerRoute({ params, searchParams }: OwnerRoute, authentic
   const [{ section = [] }, { industry, tab, form, template, new: newForm, notice, setup }] = await Promise.all([params, searchParams]);
   const active = section[0] ?? "overview";
   const publicDemo = authenticated && (active === "quote" || active === "embed") && section.length === 2 && /^[a-z0-9-]{1,55}$/.test(section[1]);
-  if (!publicDemo && (section.length > 1 || !["overview", "onboarding", "builder", "leads", "integration", "templates", ...(authenticated ? ["account", "settings", "team", "quotations", "conversion", "quotation-emails", "workspaces", "private-templates", "service-library"] : [])].includes(active))) notFound();
+  if (!publicDemo && (section.length > 1 || !["overview", "onboarding", "builder", "leads", "integration", "templates", ...(authenticated ? ["account", "settings", "team", "quotations", "conversion", "quotation-emails", "workspaces", "private-templates", "service-library", "pricing-studio"] : [])].includes(active))) notFound();
   const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
   if (template !== undefined && (!authenticated || active !== "builder" || form || typeof template !== "string" || !uuid.test(template))) notFound();
   return {

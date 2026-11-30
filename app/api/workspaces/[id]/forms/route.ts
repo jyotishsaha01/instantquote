@@ -7,6 +7,7 @@ import { publicationError } from "../../../../../src/domain/quote-publication";
 import { fromTemplate, fromTemplateWithConditions, templateFor } from "../../../../../src/domain/templates";
 import { readQuoteDraft, saveQuoteDraft } from "../../../../../src/server/quote-drafts";
 import { quoteForms, quoteHistory } from "../../../../../src/server/quote-publications";
+import { pricingDigest } from "../../../../../src/server/pricing-studio";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
 import { failed, json, workspaceAccess, workspaceIdFormat } from "../../../../../src/server/workspaces";
@@ -125,6 +126,7 @@ export async function POST(request: Request, { params }: Context) {
     if (typeof form !== "string" || !workspaceIdFormat.test(form) || !version(lastVersion, 0)
       || (publishedVersion !== null && !version(publishedVersion))) return invalid();
     let policyToken: string | null = null;
+    let validatedPricingDigest: string | null = null;
     if (action !== "archive") {
       const policy = await workspacePricingAccess(workspace);
       policyToken = policy.token;
@@ -144,6 +146,7 @@ export async function POST(request: Request, { params }: Context) {
         }
         const issue = publicationError(draft.configuration, access.row.currency, access.row.time_zone);
         if (issue) return json({ error: issue }, 422);
+        validatedPricingDigest = pricingDigest(draft.configuration, access.row.currency, access.row.time_zone);
         if (addsCustomConditions(draft.configuration) && !(await builderPricingAccess(workspace, access)).authorConditions) {
           const preset = templateFor(pricingOrigin) ? quoteDraft(fromTemplate(pricingOrigin)) : null;
           const { data: published, error } = lastVersion > 0 ? await access.supabase.from("workspace_quote_versions").select("configuration")
@@ -168,13 +171,18 @@ export async function POST(request: Request, { params }: Context) {
       }
     }
 
-    const { data, error } = await client.rpc("change_entitled_quote_publication", {
-      p_policy_token: policyToken,
-      p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: form, p_action: action,
+    const scope = {
+      p_policy_token: policyToken, p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: form,
       p_last_version: lastVersion, p_published_version: publishedVersion,
-      p_revision: action === "publish" ? revision : null,
-      p_restore_version: action === "restore" ? restoreVersion : null,
-    });
+    };
+    const { data, error } = action === "publish"
+      ? await client.rpc("publish_tested_quote", {
+        ...scope, p_revision: revision, p_pricing_digest: validatedPricingDigest,
+        p_workspace_currency: access.row.currency, p_workspace_time_zone: access.row.time_zone,
+      })
+      : await client.rpc("change_entitled_quote_publication", {
+        ...scope, p_action: action, p_revision: null, p_restore_version: action === "restore" ? restoreVersion : null,
+      });
     if (error?.code === "23514" && error.message.includes("quote_version_automatic_limit_precision")) {
       return json({ error: "Review and save the automatic issuance maximum in the current currency before publishing." }, 422);
     }
@@ -182,6 +190,7 @@ export async function POST(request: Request, { params }: Context) {
     if (data === "forbidden") return failed(403);
     if (data === "not-found") return failed(404);
     if (data === "conflict") return conflict();
+    if (data === "required-tests") return json({ code: "required-pricing-tests", error: "Run the required pricing tests for the current prices and resolve any failures before publishing." }, 422);
     if (data === "policy-conflict") return json({ error: "The workspace pricing policy changed. Reload before publishing." }, 409);
     if (data === "limit") return json({ error: "This workspace has reached its active form limit. Archive a published form to free a slot. Your draft is saved." }, 409);
     return data === "saved" ? json({ updated: true }) : failed(503);

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.11 is complete for local review. See [Phase 3, section 12](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.12 is complete for local review. See [Phase 3, section 13](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#13-stage-312--pricing-testing-studio). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -54,7 +54,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Completed for local review · Phase 3.11 Real-time Live Preview.** F311-01–38 reuse the customer renderer and pricing engine for live draft and published-version previews, separate layout and customer-test modes, desktop/tablet/mobile/embed viewports, and full screen. Compatible selections survive changes, and reset clears test inputs. Invalid prices are withheld. The test journey supports exact, range and manual-review outcomes, marked sample PDFs, and exact-result quotation email previews. Preview activity stays outside live records, analytics and allowances.
 
-**Next · Phase 3.12 Pricing Testing Studio.** Await founder approval.
+**Completed for local review · Phase 3.12 Pricing Testing Studio.** F312-01–40 add automatic pricing readiness checks and private advisory suggestions for all plans. Agency workspace editors and MFA-verified Founder administrators can save, duplicate and batch-run synthetic scenarios against drafts, official and private templates, and reusable services and packages. Server-calculated results cover exact, range and manual-review outcomes. Required results gate publication and become stale after material pricing changes. Appearance changes preserve valid results.
+
+**Next · Phase 3.13 Autosave, recovery and conflict protection.** Await founder approval.
 
 ## Stage 3.8 progress
 
@@ -88,6 +90,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 3.12 · 104 passed with `node --test --test-skip-pattern='every review batch' tests/pricing-studio.test.ts tests/universal-pricing.test.ts tests/pricing-library.test.ts tests/quote-conditions.test.ts tests/template-catalogue.test.ts tests/trade-catalogue.test.ts`, including 109 independent scenarios across all 70 official templates. 12 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.5 conditions|3.11 preview|3.12 pricing studio)' tests/foundation.integration.mjs`. TypeScript and the local migration passed.
+- Chrome at 1440 px verified a live sample total and deposit. At 390 px the Studio fit the viewport and saved and reran a scenario. Integration verified plan, role and tenant restrictions, publication gating, and unchanged live enquiries, quotations, email, analytics and allowance counts during simulation.
+- No Phase 3.12 blocker. The unrelated template artwork batch-size assertion also fails on `70e1cfb` and was excluded from focused pricing verification.
 
 - Phase 3.11 · 19 passed with `node --test tests/quote-preview.test.ts tests/quote-conditions.test.ts tests/reusable-services.test.ts tests/quotation-email-template.test.ts`. 14 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.11 preview|3.8 public template catalogue|3.9 private reusable)' tests/foundation.integration.mjs`. TypeScript passed.
 - Browser checks covered desktop, tablet, 320 px mobile, embedded and full-screen modes, live edits, draft/published separation, selection retention/reset and all three outcomes. Checked the three rendered sample PDFs. The browser fixture created no enquiries, quotations, visits or setup-check records. The server checks also confirmed usage, analytics and Mailpit stayed unchanged.

@@ -1,6 +1,6 @@
 import "server-only";
 
-function quotationRenderLimit() {
+function localWindowLimit(actorLimit = 12, totalLimit = 60) {
   const windowSeconds = 60;
   let minute = -1;
   let renders = 0;
@@ -16,7 +16,7 @@ function quotationRenderLimit() {
       actorRenders.clear();
     }
     const used = actorRenders.get(actorId) ?? 0;
-    if (used >= 12 || renders >= 60) return { retryAfter: windowSeconds - seconds % windowSeconds };
+    if (used >= actorLimit || renders >= totalLimit) return { retryAfter: windowSeconds - seconds % windowSeconds };
     if (active >= 4) return { retryAfter: 1 };
     active++;
     renders++;
@@ -25,5 +25,7 @@ function quotationRenderLimit() {
   };
 }
 
-export const reserveQuotationPdf = quotationRenderLimit();
-export const reserveQuotationPreview = quotationRenderLimit();
+export const reserveQuotationPdf = localWindowLimit();
+export const reserveQuotationPreview = localWindowLimit();
+
+export const reservePricingStudio = localWindowLimit(30, 120);

@@ -14,7 +14,7 @@ import { fromTemplateWithConditions, officialTemplates, templateFor, templates }
 import { tradeTemplate } from "../src/domain/industry-configs/trades.ts";
 import { portfolioJourney } from "../src/domain/industry-configs/portfolio-designs.ts";
 
-import { tradeFixtures as fixtures } from "./trade-fixtures.ts";
+import { tradeFixtures as fixtures } from "../src/domain/template-pricing-fixtures.ts";
 
 function estimate(id: string, answer: Answers = {}) {
   const quote = fromTemplateWithConditions(id);
