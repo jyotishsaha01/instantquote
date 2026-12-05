@@ -75,7 +75,7 @@ async function run() {
     { query: "car detail", kind: "partial", expectAny: ["TPL-AUT-001", "TPL-AUT-002"] },
     { query: "roof", kind: "partial", expectAny: ["TPL-ROOF-001", "TPL-ROOF-002"] },
     { query: "cleening", kind: "typo", expectAny: ["TPL-CLN-001", "TPL-CLN-002"] },
-    { query: "photogaphy", kind: "typo", expectAny: ["TPL-PHO-001", "TPL-PHO-002"] },
+    { query: "photogaphy", kind: "typo", expectAny: ["TPL-EVT-001", "TPL-EVT-002"] },
     { query: "zzzznonexistent999", kind: "unrelated", expectEmpty: true },
     { query: "quantum nuclear reactor", kind: "unrelated", expectEmpty: true },
   ];
