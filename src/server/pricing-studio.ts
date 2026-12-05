@@ -26,8 +26,8 @@ export async function pricingStudioAccess(workspace: string, account: Account) {
   const policy = await workspacePricingAccess(workspace);
   if (policy.access.plan === "agency") return { policy: policy.token, founder: false };
   if (account.user.app_metadata.instantquote_founder !== true) return null;
-  const { data, error } = await account.supabase.auth.getClaims();
-  return !error && data?.claims.aal === "aal2" ? { policy: policy.token, founder: true } : null;
+  const { data, error } = await account.supabase.rpc("founder_session_active");
+  return !error && data === true ? { policy: policy.token, founder: true } : null;
 }
 
 export async function studioSource(kind: unknown, id: unknown): Promise<StudioSource | null> {

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Wordmark } from "../../src/components/ui";
 import { TemplateGallery } from "../../src/features/template-gallery";
 
+export const dynamic = "force-dynamic";
+
 export default async function TemplatesPage() {
   return <main className="sample-shell template-gallery-shell">
     <header className="sample-nav"><Wordmark /><Link className="text-link" href="/app">Open workspace</Link></header>

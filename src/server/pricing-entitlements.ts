@@ -15,8 +15,8 @@ export async function workspacePricingAccess(workspaceId: string) {
 export async function builderConditionPolicy(workspaceId: string, account: NonNullable<Awaited<ReturnType<typeof currentAccount>>>) {
   const policy = await workspacePricingAccess(workspaceId);
   if (policy.access.authorConditions || account.user.app_metadata.instantquote_founder !== true) return policy;
-  const { data, error } = await account.supabase.auth.getClaims();
-  if (error || data?.claims.aal !== "aal2") return policy;
+  const { data, error } = await account.supabase.rpc("founder_session_active");
+  if (error || data !== true) return policy;
   return { ...policy, access: { ...policy.access, authorConditions: true } };
 }
 

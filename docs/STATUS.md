@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.15 is implemented for founder review. See [Phase 3, section 16](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#16-stage-315--founder-product-management-studio). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.16 local regression is complete. Founder sign-off remains open. See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -62,7 +62,7 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Implemented for founder review · Phase 3.15 Founder Product Management Studio.** F315-01–40 · Founder-only MFA, separate sandbox and live configuration, no-code industry and template authoring, validated activation, retirement, version history, restoration and change audit. The Studio uses the shared fields, pricing, conditions, themes, artwork, sample renderer and scenario evaluator. Managed releases feed the catalogue and workspace setup. The 35 industries, 70 official templates, 32 capability IDs and customer snapshots remain intact. Approved private template, service, package and restoration limits are editable, as is $2/month capacity per block of 10 for Growth and Agency. Pricing policies, market suggestions, supported discount features, search terms, contextual help and quotation email defaults use the same release workflow.
 
-**Next · Phase 3.16 Integrated Testing, Evidence and Sign-off.** Await founder approval.
+**Founder review · Phase 3.16 Integrated Testing, Evidence and Sign-off.** The 654-ID register is reconciled. Founder artwork upload, catalogue and QA checks are verified locally. The first unfinished items are independent QA, native device/browser coverage, manual accessibility and real-user onboarding. Phase 4 remains gated.
 
 ## Stage 3.8 progress
 
@@ -97,6 +97,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 ## Latest checks and blockers
 
+- Phase 3.16 · 217 unit and 157 integration tests passed with no skips. TypeScript, production build and local artwork migration passed. Chrome decoded all 70 official template previews at 320 px. Browser, pricing and allowance evidence is recorded in the [test register](phase-3-test-evidence.md).
+- Previous Phase 2 findings passed the local retest. The artwork batch assertion and publication checks now reflect approved behavior. Native device, independent QA, real-user, accessibility and commercial approval gaps remain open.
+
 - Phase 3.15 · 33 focused integration tests passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.4 dynamic builder|Phase 3.8 public template catalogue|Phase 3.9 private|Phase 3.10 reusable|Phase 3.12 pricing studio|Phase 3.14 generator lifecycle|Phase 3.15 Founder Studio)' tests/foundation.integration.mjs`. Verified MFA and role isolation, revision conflicts, audit, activation, restoration, transactional allowance changes and preservation of customer drafts. TypeScript and the local migration passed.
 - Seven focused unit checks passed with `node --test --test-name-pattern='F315|F38-01|Finds every|Resolves approved|Recommends relevant' tests/product-configuration.test.ts tests/template-catalogue.test.ts tests/template-search.test.ts`. The known artwork batch-size assertion still reports four entries where it expects six. Keep that and the publication-restriction review open for 3.16.
 - Chrome at 1440 and 390 px verified enrolment and MFA, no-code sandbox creation of Garment restoration and its quotation template, a $35 independent fixture, and a $50 live sample after selecting the $15 service. Activated the sandbox release and verified its history and absence from public catalogue and preview.
@@ -107,7 +110,7 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 - Phase 3.13 · 8 passed with `node --test tests/draft-autosave.test.ts tests/draft-recovery.test.ts`. 10 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(persistent workspace quote drafts|Phase 3.13 draft conflict recovery)' tests/foundation.integration.mjs`. TypeScript and the local recovery migration passed.
 - Chrome at 1440 and 390 px verified that three rapid edits made one write, undo and redo worked, and encrypted offline edits survived reopening. Session loss, sign-out and workspace switching preserved pending work. A reconnect conflict created a separate unpublished draft. Integration checks covered same-workspace concurrency, role revocation, account mismatch, tenant isolation, private templates, and preservation of the published version.
-- Phase 3.16 follow-up includes the existing artwork batch-size assertion and review of publication restrictions against approved entitlement policies.
+- Phase 3.16 reverified the original artwork group sizes, the trade groups and automatic publication checks. Live premium downgrade behavior remains an open commercial decision.
 
 - Phase 2 exploratory follow-up · Reviewed sanitized QA commit `a07ac5b` against baseline `960f355` and reproduced all four findings. FND-006 now rejects identical and changed stale drafts with HTTP 409 while preserving initial saves and concurrent-write protection. The previous 200 acknowledged an identical retry without modifying data. Autosave confirms lost responses by reading back the committed revision.
 - FND-002 wraps navigation on narrow screens and keeps the sidebar scrollable when space is limited. FND-004 preserves the entered email in the sign-in form and clears the password on failure. FND-005 adds direct landing-page sign-in and signup links alongside the existing sample and demo.

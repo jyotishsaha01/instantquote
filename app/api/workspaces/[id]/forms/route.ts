@@ -216,7 +216,7 @@ export async function POST(request: Request, { params }: Context) {
       if (staleCases.length > 0) {
         const quote = quoteFromSavedDraft(draft, asProfile(access.row));
         if (staleCases.some(({ answers }) => !studioAnswers(answers, quote))) {
-          return json({ code: "required-pricing-tests", error: "A required pricing check uses inputs that have changed. Update its scenario before publishing." }, 422);
+          return json({ code: "required-pricing-tests", error: "A required pricing check uses inputs that are missing or have changed. Restore the inputs or ask a teammate with Pricing Testing Studio access to update the scenario." }, 422);
         }
         const { data: checked, error: checkError } = await client.rpc("record_publication_scenario_checks", {
           p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: form, p_revision: revision,
@@ -237,7 +237,7 @@ export async function POST(request: Request, { params }: Context) {
       if (error?.code === "23514" && error.message.includes("quote_version_automatic_limit_precision"))
         return json({ error: "Review and save the automatic issuance maximum in the current currency before publishing." }, 422);
       if (error) return failed(503);
-      if (data === "required-tests") return json({ code: "required-pricing-tests", error: "A required pricing check didn’t pass. Review its expected result and the draft’s prices before publishing." }, 422);
+      if (data === "required-tests") return json({ code: "required-pricing-tests", error: "A required pricing check didn’t pass. Review the draft prices or ask a teammate with Pricing Testing Studio access to review the expected result." }, 422);
       if (data === "saved" || data === "replay" || data === "unchanged") {
         if (data !== "unchanged") invalidatePublic();
         return publicationResult(data);

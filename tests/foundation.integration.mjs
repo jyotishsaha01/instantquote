@@ -286,11 +286,22 @@ test("foundation works against two isolated fictional accounts", async (t) => {
 
   await t.test("anonymous landing, original demo builder and browser-only sample route remain available", async () => {
     const guest = browser();
-    for (const [path, text] of [["/", /Build my first quote/], ["/demo/builder", /Quote builder/], ["/quote/example", /Quote unavailable/]]) {
+    for (const [path, text] of [["/", /Try a sample quote/], ["/demo/builder", /Quote builder/], ["/quote/example", /Quote unavailable/]]) {
       const response = await guest.request(path);
       assert.equal(response.status, 200);
       assert.match(await response.text(), text);
     }
+    const landing = await (await guest.request("/")).text();
+    assert.match(landing, /href="\/login"[^>]*>Sign in<\/a>/, "FND-005: the landing page links directly to sign-in");
+    assert.match(landing, /href="\/signup"[^>]*>Create account<\/a>/, "FND-005: the landing page links directly to account creation");
+    const fictionalEmail = "phase-two-retest@example.test";
+    const invalidPassword = "Fictional-password-never-rendered";
+    const failedLogin = location(await guest.auth("login", { email: fictionalEmail, password: invalidPassword }));
+    assert.equal(failedLogin.searchParams.get("notice"), "login-failed");
+    assert.ok(!failedLogin.href.includes(fictionalEmail));
+    const failedPage = await (await guest.request(failedLogin.href)).text();
+    assert.match(failedPage,/We couldn.t sign you in/,"FND-004: the legacy redirect stays generic");
+    assert.ok(!failedPage.includes(invalidPassword), "FND-004: the typed password is never echoed");
   });
 });
 
@@ -1040,7 +1051,15 @@ test("business workspace management", async (t) => {
     assert.deepEqual((await guest.client.from(checks).select("version").eq("workspace_id", secondId)).data, []);
     assert.equal((await owner.client.from(checks).update({ version: 99 }).eq("form_id", form)).error?.code, "42501");
 
-    assert.equal((await owner.tab.save(formsUrl, "POST", { ...settings, lastVersion: 1, publishedVersion: 1 })).status, 200);
+    const unchanged = await owner.tab.save(formsUrl, "POST", { ...settings, lastVersion: 1, publishedVersion: 1 });
+    assert.equal(unchanged.status, 200);
+    assert.equal((await unchanged.json()).outcome, "unchanged");
+    assert.equal((await send(check("enquiry"))).status, 200);
+    const current = await (await owner.tab.request(draftPath)).json();
+    assert.equal((await owner.tab.save(draftPath,"PUT",{...current,
+      configuration:{...current.configuration,title:"Updated South estimate"},
+    })).status,200);
+    assert.equal((await owner.tab.save(formsUrl,"POST",{...settings,revision:3,lastVersion:1,publishedVersion:1})).status,200);
     assert.equal((await send(check("enquiry"))).status, 409);
     assert.match(await (await owner.tab.request(guide)).text(), /4 of .*6.* steps complete/);
   });
@@ -4293,7 +4312,7 @@ test("Phase 3.7 configurable pricing lifecycle", async (t) => {
 });
 
 test("Phase 3.8 public template catalogue and eligibility", async (t) => {
-  const { templateFor } = await import("../src/domain/templates.ts");
+  const { officialTemplates, templateFor } = await import("../src/domain/templates.ts");
   const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
   const accounts = [];
   const workspaces = [];
@@ -4427,6 +4446,21 @@ test("Phase 3.8 public template catalogue and eligibility", async (t) => {
       assert.ok(html.includes('/app/onboarding?industry=' + id));
       assert.match(html, /Use this template/);
       assert.doesNotMatch(html, /name="email"|name="website"|Artwork credits|href="\/template-artwork-license\.txt"/);
+    }
+    assert.equal(officialTemplates.length,70);
+    for (let index = 0; index < officialTemplates.length; index += 5) {
+      await Promise.all(officialTemplates.slice(index,index+5).map(async ({ slug, design }) => {
+        const preview = await guest.request("/templates/" + slug);
+        assert.equal(preview.status,200,slug);
+        const page = await preview.text();
+        assert.ok(page.includes('data-template-artwork="' + design.artwork + '"'),slug);
+        for (const path of [design.artwork + "-small",design.artwork]) {
+          const asset = await guest.request("/templates/" + path + ".webp");
+          assert.equal(asset.status,200,path);
+          assert.equal(asset.headers.get("content-type"),"image/webp",path);
+          assert.ok((await asset.arrayBuffer()).byteLength > 0,path);
+        }
+      }));
     }
     const notice = await guest.request("/template-artwork-license.txt");
     assert.equal(notice.status, 200);
@@ -4747,6 +4781,29 @@ test("Phase 3.9 private reusable templates, quotas and tenant isolation", async 
     assign(owner, "agency");
     assert.equal((await list(owner)).allowance.plan, "free");
   });
+  await t.test("F316-11 · private template boundaries for every plan, including concurrent duplication", async () => {
+    const configuration = {schemaVersion:1,industry:"custom",title:"Boundary draft",currencyOverride:null,
+      fields:[],pricing:{base:1000,minimum:0,surcharge:0,discount:0}};
+    const escaped = JSON.stringify(configuration);
+    // Keep case setup fast. The final slot and rejected request use the normal APIs.
+    for (const [plan,limit] of Object.entries({free:3,starter:25,growth:50,agency:100})) {
+      if (plan === "agency") localSql(`insert into public.pricing_capability_policies
+        (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+        values ('${fixture}','agency',3,true,array[${capabilities}],'Boundary fixture');`);
+      assign(outsider,plan);
+      localSql(`delete from public.workspace_quote_templates where workspace_id='${outsider.id}';
+        insert into public.workspace_quote_templates(workspace_id,id,name,configuration,pricing_origin)
+        select '${outsider.id}',gen_random_uuid(),'Boundary ' || n,$fixture$${escaped}$fixture$,'custom'
+        from generate_series(1,${limit-1}) n;`);
+      const before = await list(outsider);
+      assert.deepEqual(before.allowance,{plan,limit,used:limit-1});
+      const source = before.templates[0];
+      const requests = await Promise.all([1,2].map(() => verb(outsider,"duplicate",{id:source.id,revision:1})));
+      assert.deepEqual(requests.map(({status}) => status).sort(),[201,409],plan);
+      assert.deepEqual((await list(outsider)).allowance,{plan,limit,used:limit});
+    }
+  });
+
 });
 
 test("Phase 3.10 reusable services, packages and additional capacity", async (t) => {
@@ -4994,6 +5051,52 @@ test("Phase 3.10 reusable services, packages and additional capacity", async (t)
     assert.equal((await list(agencyClient)).items.find(({id})=>id===copy.id).definition.name,"Client package");
     assert.equal((await readDraft(owner,workingForm)).configuration.fields[0].options[0].cents,159900);
   });
+  await t.test("F316-11 · every service and package boundary rejects a concurrent extra item", async () => {
+    const independent = {...offer,components:offer.components.map(({serviceId,...item}) => item)};
+    for (const [plan,limits] of Object.entries({free:[10,2],starter:[30,10],growth:[100,30],agency:[300,75]})) {
+      assign(stranger,plan);
+      localSql(`delete from public.workspace_reusable_items where workspace_id='${stranger.id}';`);
+      for (const [position,kind] of ["service","package"].entries()) {
+        const limit = limits[position];
+        const item = kind === "service" ? hours : independent;
+        localSql(`insert into public.workspace_reusable_items(workspace_id,id,kind,definition)
+          select '${stranger.id}',gen_random_uuid(),'${kind}',$fixture$${JSON.stringify(item)}$fixture$::jsonb
+          from generate_series(1,${limit-1});`);
+        assert.deepEqual((await list(stranger)).allowance[kind === "service" ? "services" : "packages"],{limit,used:limit-1});
+        const results = await Promise.all([1,2].map((number) => action(stranger,"create",{
+          definition:{...item,name:"Boundary " + plan + " " + number},
+        })));
+        assert.deepEqual(results.map(({status}) => status).sort(),[201,409],plan+" "+kind);
+        const created = await results.find(({status}) => status === 201).json();
+        await execute(stranger,"duplicate",{id:created.id,revision:1},409);
+      }
+      if (plan === "growth" || plan === "agency") {
+        const scope = plan === "growth" ? "workspace" : "agency_owner";
+        const pool = plan === "growth" ? stranger.id : stranger.userId;
+        const limit = limits[1]+10;
+        await execute(stranger,"request-capacity",{blocks:1});
+        assert.equal((await list(stranger)).allowance.packages.limit,limits[1]);
+        const where = `scope='${scope}' and pool='${pool}'`;
+        try {
+          localSql(`insert into template_library.package_capacity_entitlements(scope,pool,blocks) values ('${scope}','${pool}',1);
+            insert into public.workspace_reusable_items(workspace_id,id,kind,definition)
+            select '${stranger.id}',gen_random_uuid(),'package',$fixture$${JSON.stringify(independent)}$fixture$::jsonb from generate_series(1,9);`);
+          assert.deepEqual((await list(stranger)).allowance.packages,{limit,used:limit-1});
+          const last = await Promise.all([1,2].map((number) => action(stranger,"create",{
+            definition:{...independent,name:"Extra capacity " + number},
+          })));
+          assert.deepEqual(last.map(({status}) => status).sort(),[201,409]);
+          assert.deepEqual((await list(stranger)).allowance.packages,{limit,used:limit});
+          localSql(`delete from template_library.package_capacity_entitlements where ${where};`);
+          assert.deepEqual((await list(stranger)).allowance.packages,{limit:limits[1],used:limit});
+          await execute(stranger,"create",{definition:independent},409);
+        } finally {
+          localSql(`delete from template_library.package_capacity_entitlements where ${where};`);
+        }
+      }
+    }
+  });
+
 });
 
 test("Phase 3.11 preview parity and side-effect isolation", async (t) => {
@@ -5601,6 +5704,38 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     await check(await post(action("restore", { restoreVersion: 2, confirmed: true })), 200);
     assert.equal((await get()).publishedVersion, 7);
   });
+  await t.test("F316-11 · all restoration windows enforce the older boundary",async () => {
+    // Seed immutable prior snapshots to test the real server boundary without
+    // publishing 45 unrelated templates via the browser.
+    localSql(`begin;
+      select set_config('instantquote.pricing_policy_token',public.workspace_pricing_policy('${owner.scope}')->>'token',true);
+      insert into public.workspace_quote_versions(workspace_id,form_id,version,draft_revision,configuration,business_name,brand_color,currency,published_by)
+        select workspace_id,form_id,i,draft_revision,jsonb_set(configuration,'{title}',to_jsonb('Boundary version '||i)),
+          business_name,brand_color,currency,published_by
+        from public.workspace_quote_versions cross join generate_series(8,52) i
+        where workspace_id='${owner.scope}' and form_id='${form}' and version=7;
+      update public.workspace_quote_forms set last_version=52,published_version=52
+        where workspace_id='${owner.scope}' and id='${form}';
+      commit;`);
+    state = await get();
+    saved = await check(await owner.tab.request(draft),200);
+    for (const [plan,limit] of Object.entries(plans)) {
+      localSql(`insert into public.workspace_pricing_assignments(workspace_id,industry_key,plan_key,decision_reference)
+        values ('${owner.scope}','${policy}','${plan}','Synthetic retention boundary');`);
+      const oldest = 52-limit;
+      const restore = (target) => post(action("restore",{restoreVersion:target,confirmed:true}));
+      await check(await restore(oldest-1),409);
+      const simultaneous = await Promise.all([restore(oldest),restore(oldest+1)]);
+      assert.deepEqual(simultaneous.map(({status})=>status).sort(),[200,409],plan);
+      saved = await check(await owner.tab.request(draft),200);
+      await check(await restore(oldest),200);
+      saved = await check(await owner.tab.request(draft),200);
+      assert.equal(saved.configuration.title,oldest === 2 ? "Updated service estimate" : "Boundary version "+oldest);
+      assert.equal((await get()).publishedVersion,52);
+    }
+    assert.equal(localSql(`select count(*) from public.workspace_quote_versions where workspace_id='${owner.scope}' and form_id='${form}';`),"52");
+  });
+
 });
 
 test("Phase 3.15 Founder Studio authorization and configuration lifecycle", async (t) => {
@@ -5610,10 +5745,15 @@ test("Phase 3.15 Founder Studio authorization and configuration lifecycle", asyn
   const template = "TPL-QA" + nonce.slice(0,8).toUpperCase() + "-001";
   const keys = "'"+industry+"','"+template+"'";
   const people = [];
+  let artworkId;
   const workspace = randomUUID();
   const policy = "agency-studio-" + nonce;
   const url = "/api/founder/product";
   t.after(async () => {
+    if (artworkId) {
+      await service.storage.from("product-artwork").remove(["small","cover"].map((size) => `sandbox/${artworkId.replaceAll("-","")}/${size}.webp`));
+      localSql(`delete from public.product_artwork where id='${artworkId}';`);
+    }
     localSql(`delete from public.workspaces where id='${workspace}';
       delete from public.pricing_capability_policies where industry_key='${policy}';
       update public.product_configurations set active_version=null where key in (${keys});
@@ -5680,6 +5820,38 @@ test("Phase 3.15 Founder Studio authorization and configuration lifecycle", asyn
     assert.equal((await founder.tab.request(url,{method:"POST",headers:{Origin:"https://example.test"}})).status,403);
   });
 
+  let sandboxArtwork;
+  await t.test("F315-14/23/25 · Founder artwork is optimized, scoped and private until release",async () => {
+    const endpoint = "/api/founder/artwork?environment=sandbox";
+    const formData = (buffer,type,rights) => {
+      const form = new FormData();
+      form.set("image",new File([buffer],"artwork-test.png",{type}));
+      form.set("title","Fictional image asset");
+      form.set("provenance","Synthetic colour fixture");
+      if (rights) form.set("rights","confirmed");
+      return form;
+    };
+    const png = await sharp({create:{width:1100,height:700,channels:3,background:"#255480"}}).png().toBuffer();
+    const send = (tab,body) => tab.request(endpoint,{method:"POST",body});
+    assert.equal((await send(agency.tab,formData(png,"image/png",true))).status,403);
+    assert.equal((await send(founder.tab,formData(png,"image/png",false))).status,422);
+    assert.equal((await send(founder.tab,formData(Buffer.from("not an image"),"image/png",true))).status,422);
+    const artwork = await checked(await send(founder.tab,formData(png,"image/png",true)),201);
+    sandboxArtwork = artwork.key;
+    const id = artwork.key.split("-")[2];
+    artworkId = id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5");
+    assert.equal((await browser().request("/api/catalogue-artwork/"+artwork.key+"/cover")).status,404);
+    assert.equal((await agency.tab.request("/api/catalogue-artwork/"+artwork.key+"/cover")).status,404);
+    for (const [size,width] of [["small",640],["cover",1100]]) {
+      const response = await founder.tab.request("/api/catalogue-artwork/"+artwork.key+"/"+size);
+      assert.equal(response.status,200);
+      assert.equal(response.headers.get("content-type"),"image/webp");
+      assert.match(response.headers.get("cache-control"),/no-store/);
+      assert.equal((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width,width);
+    }
+    assert.equal((await checked(await founder.tab.request(endpoint),200)).find(({key}) => key === artwork.key).provenance,"Synthetic colour fixture");
+  });
+
   await t.test("F315-02–04/16–20/25–26/29 · private release, revision checks, validation, activation and history", async () => {
     const name = "Synthetic Textile Restoration " + nonce;
     const industryData = {name:"Synthetic textile services",description:"Fictional services for verification",category:"Fabric care",
@@ -5692,10 +5864,11 @@ test("Phase 3.15 Founder Studio authorization and configuration lifecycle", asyn
     const configuration = {schemaVersion:1,industry:template,title:name,currencyOverride:"USD",
       pricing:{base:2000,minimum:0,surcharge:0,discount:0},
       fields:[{id:"items",label:"Garments",kind:"quantity",rate:5000,required:true,options:[]}],
-      design:{templateId:template,revision:1,artwork:"standard-home",frame:"panel",layout:"single",accent:"#225642"}};
+      design:{templateId:template,revision:1,artwork:sandboxArtwork,frame:"panel",layout:"single",accent:"#225642"}};
     const definition = {industry,name,description:"Fictional stain and fabric restoration",business:"Sample Textile Workshop",tier:"Free",theme:"",
       aliases:["mending service"],services:["garment restoration"],related:[],configuration,visualReview:true,
       fixtures:[{name:"Two garments",answers:{items:"2"},expected:{outcome:"exact",total:12345},plan:"free"}]};
+    await checked(await change("template",template,0,"save",{environment:"live",configuration:definition}),422);
     await checked(await change("template",template,0,"save",{configuration:definition}),200);
     await checked(await change("template",template,1,"activate"),422);
     const valid = {...definition,fixtures:[{...definition.fixtures[0],expected:{outcome:"exact",total:12000}}]};
