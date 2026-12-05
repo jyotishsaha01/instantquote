@@ -105,7 +105,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Start isolated temporary local Supabase & Mailpit stack
-        run: npm run backend:start
+        run: |
+          if [ ! -d /private/tmp ]; then
+            sudo mkdir -p /private/tmp && sudo chmod 1777 /private/tmp
+          fi
+          npm run backend:start
 
       - name: Verify TypeScript and production build
         run: |
