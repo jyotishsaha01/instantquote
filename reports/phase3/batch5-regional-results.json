@@ -1,0 +1,4044 @@
+{
+  "batch": "Batch 5: Regional cases (210) & Search",
+  "commit": "2b4d00f",
+  "summary": {
+    "total": 210,
+    "pass": 210,
+    "fail": 0,
+    "defects": 0,
+    "searchChecks": [
+      {
+        "query": "house cleaning",
+        "matches": 0,
+        "related": 0,
+        "top": null
+      },
+      {
+        "query": "cleening",
+        "matches": 0,
+        "related": 8,
+        "top": null
+      },
+      {
+        "query": "car detail",
+        "matches": 2,
+        "related": 0,
+        "top": "TPL-AUT-001"
+      },
+      {
+        "query": "photogaphy",
+        "matches": 0,
+        "related": 2,
+        "top": null
+      },
+      {
+        "query": "roof",
+        "matches": 2,
+        "related": 0,
+        "top": "TPL-ROOF-001"
+      },
+      {
+        "query": "zzzznonexistent999",
+        "matches": 0,
+        "related": 0,
+        "top": null
+      }
+    ],
+    "uiSearchOk": true
+  },
+  "cases": [
+    {
+      "caseId": "IQ-REG-0001",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0002",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0003",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0004",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0005",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0006",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0007",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0008",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0009",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0010",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0011",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0012",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0013",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0014",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0015",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0016",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0017",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0018",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0019",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0020",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0021",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0022",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0023",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0024",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0025",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0026",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0027",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0028",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0029",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0030",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0031",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0032",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0033",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0034",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0035",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0036",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0037",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0038",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0039",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0040",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0041",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0042",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0043",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0044",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0045",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0046",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0047",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0048",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0049",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0050",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0051",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0052",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0053",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0054",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0055",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0056",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0057",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0058",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0059",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0060",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0061",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0062",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0063",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0064",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0065",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0066",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0067",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0068",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0069",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0070",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0071",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0072",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0073",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0074",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0075",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0076",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0077",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0078",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0079",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0080",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0081",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0082",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0083",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0084",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0085",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0086",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0087",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0088",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0089",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0090",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0091",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0092",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0093",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0094",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0095",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0096",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0097",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0098",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0099",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0100",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0101",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0102",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0103",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0104",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0105",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0106",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0107",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0108",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0109",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0110",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0111",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0112",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0113",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0114",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0115",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0116",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0117",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0118",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0119",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0120",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0121",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0122",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0123",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0124",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0125",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0126",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0127",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0128",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0129",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0130",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0131",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0132",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0133",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0134",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0135",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0136",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0137",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0138",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0139",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0140",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0141",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0142",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0143",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0144",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0145",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0146",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0147",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0148",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0149",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0150",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0151",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0152",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0153",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0154",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0155",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0156",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0157",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0158",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0159",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0160",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0161",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0162",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0163",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0164",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0165",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0166",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0167",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0168",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0169",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0170",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0171",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0172",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0173",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0174",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0175",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0176",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0177",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0178",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0179",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0180",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0181",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0182",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0183",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0184",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0185",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0186",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0187",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0188",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0189",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0190",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0191",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0192",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0193",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0194",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0195",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0196",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0197",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0198",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0199",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0200",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0201",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0202",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0203",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0204",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0205",
+      "status": "Pass",
+      "actualResult": "US (USD/Sales Tax/America/New_York): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0206",
+      "status": "Pass",
+      "actualResult": "GB (GBP/VAT/Europe/London): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0207",
+      "status": "Pass",
+      "actualResult": "AU (AUD/GST/Australia/Sydney): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0208",
+      "status": "Pass",
+      "actualResult": "IN (INR/GST/Asia/Kolkata): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0209",
+      "status": "Pass",
+      "actualResult": "AE (AED/VAT/Asia/Dubai): pub=200, sub=201, total=14000",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    },
+    {
+      "caseId": "IQ-REG-0210",
+      "status": "Pass",
+      "actualResult": "Europe synthetic (FR): launchCountry=false, wsCreate=400 (not yet enabled), regional=EUR/VAT/metric",
+      "defectId": "",
+      "evidence": "batch5-regional.mjs @ 2b4d00f"
+    }
+  ],
+  "executionDetails": [
+    {
+      "runId": "B5-1",
+      "caseId": "IQ-REG-0001",
+      "variant": "Home cleaning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-2",
+      "caseId": "IQ-REG-0002",
+      "variant": "Home cleaning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-3",
+      "caseId": "IQ-REG-0003",
+      "variant": "Home cleaning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-4",
+      "caseId": "IQ-REG-0004",
+      "variant": "Home cleaning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-5",
+      "caseId": "IQ-REG-0005",
+      "variant": "Home cleaning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-6",
+      "caseId": "IQ-REG-0006",
+      "variant": "Home cleaning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-7",
+      "caseId": "IQ-REG-0007",
+      "variant": "Commercial cleaning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-8",
+      "caseId": "IQ-REG-0008",
+      "variant": "Commercial cleaning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-9",
+      "caseId": "IQ-REG-0009",
+      "variant": "Commercial cleaning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-10",
+      "caseId": "IQ-REG-0010",
+      "variant": "Commercial cleaning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-11",
+      "caseId": "IQ-REG-0011",
+      "variant": "Commercial cleaning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-12",
+      "caseId": "IQ-REG-0012",
+      "variant": "Commercial cleaning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-13",
+      "caseId": "IQ-REG-0013",
+      "variant": "Carpet cleaning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-14",
+      "caseId": "IQ-REG-0014",
+      "variant": "Carpet cleaning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-15",
+      "caseId": "IQ-REG-0015",
+      "variant": "Carpet cleaning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-16",
+      "caseId": "IQ-REG-0016",
+      "variant": "Carpet cleaning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-17",
+      "caseId": "IQ-REG-0017",
+      "variant": "Carpet cleaning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-18",
+      "caseId": "IQ-REG-0018",
+      "variant": "Carpet cleaning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-19",
+      "caseId": "IQ-REG-0019",
+      "variant": "Window cleaning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-20",
+      "caseId": "IQ-REG-0020",
+      "variant": "Window cleaning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-21",
+      "caseId": "IQ-REG-0021",
+      "variant": "Window cleaning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-22",
+      "caseId": "IQ-REG-0022",
+      "variant": "Window cleaning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-23",
+      "caseId": "IQ-REG-0023",
+      "variant": "Window cleaning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-24",
+      "caseId": "IQ-REG-0024",
+      "variant": "Window cleaning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-25",
+      "caseId": "IQ-REG-0025",
+      "variant": "Move-in/out cleaning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-26",
+      "caseId": "IQ-REG-0026",
+      "variant": "Move-in/out cleaning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-27",
+      "caseId": "IQ-REG-0027",
+      "variant": "Move-in/out cleaning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-28",
+      "caseId": "IQ-REG-0028",
+      "variant": "Move-in/out cleaning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-29",
+      "caseId": "IQ-REG-0029",
+      "variant": "Move-in/out cleaning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-30",
+      "caseId": "IQ-REG-0030",
+      "variant": "Move-in/out cleaning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-31",
+      "caseId": "IQ-REG-0031",
+      "variant": "Car detailing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-32",
+      "caseId": "IQ-REG-0032",
+      "variant": "Car detailing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-33",
+      "caseId": "IQ-REG-0033",
+      "variant": "Car detailing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-34",
+      "caseId": "IQ-REG-0034",
+      "variant": "Car detailing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-35",
+      "caseId": "IQ-REG-0035",
+      "variant": "Car detailing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-36",
+      "caseId": "IQ-REG-0036",
+      "variant": "Car detailing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-37",
+      "caseId": "IQ-REG-0037",
+      "variant": "Car washing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-38",
+      "caseId": "IQ-REG-0038",
+      "variant": "Car washing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-39",
+      "caseId": "IQ-REG-0039",
+      "variant": "Car washing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-40",
+      "caseId": "IQ-REG-0040",
+      "variant": "Car washing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-41",
+      "caseId": "IQ-REG-0041",
+      "variant": "Car washing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-42",
+      "caseId": "IQ-REG-0042",
+      "variant": "Car washing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-43",
+      "caseId": "IQ-REG-0043",
+      "variant": "Ceramic coating / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-44",
+      "caseId": "IQ-REG-0044",
+      "variant": "Ceramic coating / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-45",
+      "caseId": "IQ-REG-0045",
+      "variant": "Ceramic coating / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-46",
+      "caseId": "IQ-REG-0046",
+      "variant": "Ceramic coating / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-47",
+      "caseId": "IQ-REG-0047",
+      "variant": "Ceramic coating / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-48",
+      "caseId": "IQ-REG-0048",
+      "variant": "Ceramic coating / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-49",
+      "caseId": "IQ-REG-0049",
+      "variant": "Pressure washing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-50",
+      "caseId": "IQ-REG-0050",
+      "variant": "Pressure washing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-51",
+      "caseId": "IQ-REG-0051",
+      "variant": "Pressure washing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-52",
+      "caseId": "IQ-REG-0052",
+      "variant": "Pressure washing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-53",
+      "caseId": "IQ-REG-0053",
+      "variant": "Pressure washing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-54",
+      "caseId": "IQ-REG-0054",
+      "variant": "Pressure washing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-55",
+      "caseId": "IQ-REG-0055",
+      "variant": "Landscaping / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-56",
+      "caseId": "IQ-REG-0056",
+      "variant": "Landscaping / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-57",
+      "caseId": "IQ-REG-0057",
+      "variant": "Landscaping / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-58",
+      "caseId": "IQ-REG-0058",
+      "variant": "Landscaping / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-59",
+      "caseId": "IQ-REG-0059",
+      "variant": "Landscaping / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-60",
+      "caseId": "IQ-REG-0060",
+      "variant": "Landscaping / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-61",
+      "caseId": "IQ-REG-0061",
+      "variant": "Lawn care / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-62",
+      "caseId": "IQ-REG-0062",
+      "variant": "Lawn care / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-63",
+      "caseId": "IQ-REG-0063",
+      "variant": "Lawn care / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-64",
+      "caseId": "IQ-REG-0064",
+      "variant": "Lawn care / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-65",
+      "caseId": "IQ-REG-0065",
+      "variant": "Lawn care / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-66",
+      "caseId": "IQ-REG-0066",
+      "variant": "Lawn care / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-67",
+      "caseId": "IQ-REG-0067",
+      "variant": "Pest control / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-68",
+      "caseId": "IQ-REG-0068",
+      "variant": "Pest control / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-69",
+      "caseId": "IQ-REG-0069",
+      "variant": "Pest control / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-70",
+      "caseId": "IQ-REG-0070",
+      "variant": "Pest control / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-71",
+      "caseId": "IQ-REG-0071",
+      "variant": "Pest control / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-72",
+      "caseId": "IQ-REG-0072",
+      "variant": "Pest control / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-73",
+      "caseId": "IQ-REG-0073",
+      "variant": "Painting / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-74",
+      "caseId": "IQ-REG-0074",
+      "variant": "Painting / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-75",
+      "caseId": "IQ-REG-0075",
+      "variant": "Painting / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-76",
+      "caseId": "IQ-REG-0076",
+      "variant": "Painting / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-77",
+      "caseId": "IQ-REG-0077",
+      "variant": "Painting / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-78",
+      "caseId": "IQ-REG-0078",
+      "variant": "Painting / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-79",
+      "caseId": "IQ-REG-0079",
+      "variant": "Flooring / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-80",
+      "caseId": "IQ-REG-0080",
+      "variant": "Flooring / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-81",
+      "caseId": "IQ-REG-0081",
+      "variant": "Flooring / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-82",
+      "caseId": "IQ-REG-0082",
+      "variant": "Flooring / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-83",
+      "caseId": "IQ-REG-0083",
+      "variant": "Flooring / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-84",
+      "caseId": "IQ-REG-0084",
+      "variant": "Flooring / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-85",
+      "caseId": "IQ-REG-0085",
+      "variant": "Fencing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-86",
+      "caseId": "IQ-REG-0086",
+      "variant": "Fencing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-87",
+      "caseId": "IQ-REG-0087",
+      "variant": "Fencing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-88",
+      "caseId": "IQ-REG-0088",
+      "variant": "Fencing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-89",
+      "caseId": "IQ-REG-0089",
+      "variant": "Fencing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-90",
+      "caseId": "IQ-REG-0090",
+      "variant": "Fencing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-91",
+      "caseId": "IQ-REG-0091",
+      "variant": "Handyman / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-92",
+      "caseId": "IQ-REG-0092",
+      "variant": "Handyman / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-93",
+      "caseId": "IQ-REG-0093",
+      "variant": "Handyman / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-94",
+      "caseId": "IQ-REG-0094",
+      "variant": "Handyman / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-95",
+      "caseId": "IQ-REG-0095",
+      "variant": "Handyman / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-96",
+      "caseId": "IQ-REG-0096",
+      "variant": "Handyman / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-97",
+      "caseId": "IQ-REG-0097",
+      "variant": "Photography / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-98",
+      "caseId": "IQ-REG-0098",
+      "variant": "Photography / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-99",
+      "caseId": "IQ-REG-0099",
+      "variant": "Photography / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-100",
+      "caseId": "IQ-REG-0100",
+      "variant": "Photography / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-101",
+      "caseId": "IQ-REG-0101",
+      "variant": "Photography / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-102",
+      "caseId": "IQ-REG-0102",
+      "variant": "Photography / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-103",
+      "caseId": "IQ-REG-0103",
+      "variant": "Videography / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-104",
+      "caseId": "IQ-REG-0104",
+      "variant": "Videography / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-105",
+      "caseId": "IQ-REG-0105",
+      "variant": "Videography / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-106",
+      "caseId": "IQ-REG-0106",
+      "variant": "Videography / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-107",
+      "caseId": "IQ-REG-0107",
+      "variant": "Videography / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-108",
+      "caseId": "IQ-REG-0108",
+      "variant": "Videography / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-109",
+      "caseId": "IQ-REG-0109",
+      "variant": "Catering / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-110",
+      "caseId": "IQ-REG-0110",
+      "variant": "Catering / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-111",
+      "caseId": "IQ-REG-0111",
+      "variant": "Catering / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-112",
+      "caseId": "IQ-REG-0112",
+      "variant": "Catering / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-113",
+      "caseId": "IQ-REG-0113",
+      "variant": "Catering / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-114",
+      "caseId": "IQ-REG-0114",
+      "variant": "Catering / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-115",
+      "caseId": "IQ-REG-0115",
+      "variant": "Event planning / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-116",
+      "caseId": "IQ-REG-0116",
+      "variant": "Event planning / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-117",
+      "caseId": "IQ-REG-0117",
+      "variant": "Event planning / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-118",
+      "caseId": "IQ-REG-0118",
+      "variant": "Event planning / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-119",
+      "caseId": "IQ-REG-0119",
+      "variant": "Event planning / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-120",
+      "caseId": "IQ-REG-0120",
+      "variant": "Event planning / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-121",
+      "caseId": "IQ-REG-0121",
+      "variant": "Web design / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-122",
+      "caseId": "IQ-REG-0122",
+      "variant": "Web design / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-123",
+      "caseId": "IQ-REG-0123",
+      "variant": "Web design / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-124",
+      "caseId": "IQ-REG-0124",
+      "variant": "Web design / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-125",
+      "caseId": "IQ-REG-0125",
+      "variant": "Web design / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-126",
+      "caseId": "IQ-REG-0126",
+      "variant": "Web design / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-127",
+      "caseId": "IQ-REG-0127",
+      "variant": "Graphic design / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-128",
+      "caseId": "IQ-REG-0128",
+      "variant": "Graphic design / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-129",
+      "caseId": "IQ-REG-0129",
+      "variant": "Graphic design / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-130",
+      "caseId": "IQ-REG-0130",
+      "variant": "Graphic design / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-131",
+      "caseId": "IQ-REG-0131",
+      "variant": "Graphic design / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-132",
+      "caseId": "IQ-REG-0132",
+      "variant": "Graphic design / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-133",
+      "caseId": "IQ-REG-0133",
+      "variant": "Digital marketing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-134",
+      "caseId": "IQ-REG-0134",
+      "variant": "Digital marketing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-135",
+      "caseId": "IQ-REG-0135",
+      "variant": "Digital marketing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-136",
+      "caseId": "IQ-REG-0136",
+      "variant": "Digital marketing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-137",
+      "caseId": "IQ-REG-0137",
+      "variant": "Digital marketing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-138",
+      "caseId": "IQ-REG-0138",
+      "variant": "Digital marketing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-139",
+      "caseId": "IQ-REG-0139",
+      "variant": "Consulting / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-140",
+      "caseId": "IQ-REG-0140",
+      "variant": "Consulting / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-141",
+      "caseId": "IQ-REG-0141",
+      "variant": "Consulting / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-142",
+      "caseId": "IQ-REG-0142",
+      "variant": "Consulting / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-143",
+      "caseId": "IQ-REG-0143",
+      "variant": "Consulting / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-144",
+      "caseId": "IQ-REG-0144",
+      "variant": "Consulting / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-145",
+      "caseId": "IQ-REG-0145",
+      "variant": "Equipment rental / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-146",
+      "caseId": "IQ-REG-0146",
+      "variant": "Equipment rental / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-147",
+      "caseId": "IQ-REG-0147",
+      "variant": "Equipment rental / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-148",
+      "caseId": "IQ-REG-0148",
+      "variant": "Equipment rental / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-149",
+      "caseId": "IQ-REG-0149",
+      "variant": "Equipment rental / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-150",
+      "caseId": "IQ-REG-0150",
+      "variant": "Equipment rental / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-151",
+      "caseId": "IQ-REG-0151",
+      "variant": "Furniture/party rental / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-152",
+      "caseId": "IQ-REG-0152",
+      "variant": "Furniture/party rental / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-153",
+      "caseId": "IQ-REG-0153",
+      "variant": "Furniture/party rental / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-154",
+      "caseId": "IQ-REG-0154",
+      "variant": "Furniture/party rental / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-155",
+      "caseId": "IQ-REG-0155",
+      "variant": "Furniture/party rental / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-156",
+      "caseId": "IQ-REG-0156",
+      "variant": "Furniture/party rental / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-157",
+      "caseId": "IQ-REG-0157",
+      "variant": "Moving services / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-158",
+      "caseId": "IQ-REG-0158",
+      "variant": "Moving services / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-159",
+      "caseId": "IQ-REG-0159",
+      "variant": "Moving services / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-160",
+      "caseId": "IQ-REG-0160",
+      "variant": "Moving services / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-161",
+      "caseId": "IQ-REG-0161",
+      "variant": "Moving services / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-162",
+      "caseId": "IQ-REG-0162",
+      "variant": "Moving services / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-163",
+      "caseId": "IQ-REG-0163",
+      "variant": "Delivery/courier / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-164",
+      "caseId": "IQ-REG-0164",
+      "variant": "Delivery/courier / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-165",
+      "caseId": "IQ-REG-0165",
+      "variant": "Delivery/courier / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-166",
+      "caseId": "IQ-REG-0166",
+      "variant": "Delivery/courier / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-167",
+      "caseId": "IQ-REG-0167",
+      "variant": "Delivery/courier / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-168",
+      "caseId": "IQ-REG-0168",
+      "variant": "Delivery/courier / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-169",
+      "caseId": "IQ-REG-0169",
+      "variant": "Printing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-170",
+      "caseId": "IQ-REG-0170",
+      "variant": "Printing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-171",
+      "caseId": "IQ-REG-0171",
+      "variant": "Printing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-172",
+      "caseId": "IQ-REG-0172",
+      "variant": "Printing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-173",
+      "caseId": "IQ-REG-0173",
+      "variant": "Printing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-174",
+      "caseId": "IQ-REG-0174",
+      "variant": "Printing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-175",
+      "caseId": "IQ-REG-0175",
+      "variant": "Pet grooming / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-176",
+      "caseId": "IQ-REG-0176",
+      "variant": "Pet grooming / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-177",
+      "caseId": "IQ-REG-0177",
+      "variant": "Pet grooming / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-178",
+      "caseId": "IQ-REG-0178",
+      "variant": "Pet grooming / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-179",
+      "caseId": "IQ-REG-0179",
+      "variant": "Pet grooming / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-180",
+      "caseId": "IQ-REG-0180",
+      "variant": "Pet grooming / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-181",
+      "caseId": "IQ-REG-0181",
+      "variant": "Junk removal / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-182",
+      "caseId": "IQ-REG-0182",
+      "variant": "Junk removal / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-183",
+      "caseId": "IQ-REG-0183",
+      "variant": "Junk removal / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-184",
+      "caseId": "IQ-REG-0184",
+      "variant": "Junk removal / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-185",
+      "caseId": "IQ-REG-0185",
+      "variant": "Junk removal / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-186",
+      "caseId": "IQ-REG-0186",
+      "variant": "Junk removal / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-187",
+      "caseId": "IQ-REG-0187",
+      "variant": "HVAC / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-188",
+      "caseId": "IQ-REG-0188",
+      "variant": "HVAC / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-189",
+      "caseId": "IQ-REG-0189",
+      "variant": "HVAC / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-190",
+      "caseId": "IQ-REG-0190",
+      "variant": "HVAC / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-191",
+      "caseId": "IQ-REG-0191",
+      "variant": "HVAC / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-192",
+      "caseId": "IQ-REG-0192",
+      "variant": "HVAC / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-193",
+      "caseId": "IQ-REG-0193",
+      "variant": "Plumbing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-194",
+      "caseId": "IQ-REG-0194",
+      "variant": "Plumbing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-195",
+      "caseId": "IQ-REG-0195",
+      "variant": "Plumbing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-196",
+      "caseId": "IQ-REG-0196",
+      "variant": "Plumbing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-197",
+      "caseId": "IQ-REG-0197",
+      "variant": "Plumbing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-198",
+      "caseId": "IQ-REG-0198",
+      "variant": "Plumbing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-199",
+      "caseId": "IQ-REG-0199",
+      "variant": "Electrical services / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-200",
+      "caseId": "IQ-REG-0200",
+      "variant": "Electrical services / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-201",
+      "caseId": "IQ-REG-0201",
+      "variant": "Electrical services / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-202",
+      "caseId": "IQ-REG-0202",
+      "variant": "Electrical services / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-203",
+      "caseId": "IQ-REG-0203",
+      "variant": "Electrical services / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-204",
+      "caseId": "IQ-REG-0204",
+      "variant": "Electrical services / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-205",
+      "caseId": "IQ-REG-0205",
+      "variant": "Roofing / USA",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "US owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 USD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-206",
+      "caseId": "IQ-REG-0206",
+      "variant": "Roofing / UK",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "GB owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 GBP",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-207",
+      "caseId": "IQ-REG-0207",
+      "variant": "Roofing / Australia",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AU owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AUD",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-208",
+      "caseId": "IQ-REG-0208",
+      "variant": "Roofing / India",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "IN owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 INR",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-209",
+      "caseId": "IQ-REG-0209",
+      "variant": "Roofing / UAE",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "AE owner + anon",
+      "status": "Pass",
+      "actual": "total=14000 AED",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    },
+    {
+      "runId": "B5-210",
+      "caseId": "IQ-REG-0210",
+      "variant": "Roofing / Europe synthetic",
+      "commit": "2b4d00f",
+      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "actor": "Agency owner",
+      "status": "Pass",
+      "actual": "Synthetic EU isolated & gated (400)",
+      "defectId": "",
+      "evidence": "reports/phase3/batch5-regional-results.json @ 2b4d00f"
+    }
+  ],
+  "defects": []
+}

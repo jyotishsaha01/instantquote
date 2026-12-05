@@ -91,10 +91,17 @@ function clearStaleArtifacts() {
 async function main() {
   clearStaleArtifacts();
 
+  const scope = (process.env.QA_SCOPE || "phase2").toLowerCase();
+  const runUnit = true;
+  const runIntegration = true;
+  const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "all";
+  const runPhase3 = scope === "phase3" || scope === "all";
+
   const suites = {
     unit: { status: "not-run", exitCode: null, durationMs: 0, command: "npm test" },
     integration: { status: "not-run", exitCode: null, durationMs: 0, command: "npm run test:integration" },
-    playwright: { status: "not-run", exitCode: null, durationMs: 0, command: "npm run qa:phase2" },
+    playwright: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test (${scope})` },
+    phase3: { status: "not-run", exitCode: null, durationMs: 0, command: "node tests/automation/phase3/run-phase3.mjs" },
   };
 
   let managedServer = null;
@@ -184,17 +191,33 @@ async function main() {
       }
     }
 
-    console.log("\n=== [3/3] Running Playwright UI & API Suite ===");
-    const grep = process.env.QA_PW_GREP || "@phase2";
-    suites.playwright = runCommand(
-      resolve(repoRoot, "node_modules/.bin/playwright"),
-      ["test", "--config", "tests/automation/playwright.config.ts", "--grep", grep],
-      {
-        QA_RUN_ID: runId,
-        PW_BASE_URL: playwrightBaseUrl,
-        PW_REUSE_SERVER: playwrightReuse,
-      },
-    );
+    if (runPlaywright) {
+      console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
+      const defaultGrep = scope === "phase3" ? "@phase3" : scope === "all" ? ".*" : "@phase2";
+      const grep = process.env.QA_PW_GREP || defaultGrep;
+      suites.playwright = runCommand(
+        resolve(repoRoot, "node_modules/.bin/playwright"),
+        ["test", "--config", "tests/automation/playwright.config.ts", "--grep", grep],
+        {
+          QA_RUN_ID: runId,
+          PW_BASE_URL: playwrightBaseUrl,
+          PW_REUSE_SERVER: playwrightReuse,
+        },
+      );
+    }
+
+    if (runPhase3) {
+      console.log("\n=== [4/4] Running Phase 3 Comprehensive Suite ===");
+      suites.phase3 = runCommand(
+        process.execPath,
+        [resolve(repoRoot, "tests/automation/phase3/run-phase3.mjs")],
+        {
+          PW_BASE_URL: playwrightBaseUrl,
+          PLAYWRIGHT_BASE_URL: playwrightBaseUrl,
+          INSTANTQUOTE_APP_ORIGIN: playwrightBaseUrl,
+        },
+      );
+    }
   } catch (error) {
     console.error("QA pipeline error:", error);
     interrupted = true;
@@ -211,11 +234,13 @@ async function main() {
 
     const summaryPayload = {
       runId,
+      scope,
       startedAt,
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - startMs,
       branch: gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
-      commit: gitInfo(["rev-parse", "--short", "HEAD"]),
+      commit: process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
+      qaCommit: process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
       environment: {
         runner: process.env.GITHUB_ACTIONS ? "GitHub Actions (ubuntu-latest)" : "Local host",
         appOrigin: playwrightBaseUrl,
