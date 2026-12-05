@@ -190,7 +190,7 @@ export function FounderStudio({initial: seed,activity}: {initial:ProductRecord[]
       </div>}
       {error && <p role="alert" className="notice error-notice">{error}</p>}
       {!editor ? <p>Open a configuration or enter an ID to create a draft.</p> : <>
-        {kind === "template" ? <FounderTemplateEditor key={editor.key + generation} template={editor.data as ProductTemplate} records={records} update={update} />
+        {kind === "template" ? <FounderTemplateEditor key={editor.key + generation} template={editor.data as ProductTemplate} records={records} environment={environment} update={update} />
           : <ConfigurationEditor key={editor.key + generation} kind={kind} id={editor.key} data={editor.data} update={update} records={records} />}
         <div className="founder-toolbar">
           <button className="button button-primary" type="button" disabled={busy || Boolean(record && !dirty)} onClick={() => void run("save")}>Save draft</button>

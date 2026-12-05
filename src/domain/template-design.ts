@@ -17,14 +17,18 @@ const templatePhotos = [
 ] as const;
 export const templateArtwork = ["cleaning", "auto", "property", "events", "studio", "logistics", "pets", ...templatePhotos] as const;
 
-export function isTemplatePhoto(artwork: TemplateDesign["artwork"]): artwork is typeof templatePhotos[number] {
-  return templatePhotos.some((photo) => photo === artwork);
+export type StudioArtwork = `studio-${"sandbox" | "live"}-${string}`;
+export function studioArtwork(value: unknown): value is StudioArtwork {
+  return typeof value === "string" && /^studio-(sandbox|live)-[a-f0-9]{32}$/.test(value);
+}
+export function isTemplatePhoto(artwork: TemplateDesign["artwork"]): artwork is typeof templatePhotos[number] | StudioArtwork {
+  return studioArtwork(artwork) || templatePhotos.some((photo) => photo === artwork);
 }
 export const templateFrames = ["panel", "split", "editorial", "ledger", "bold", "portfolio", "showcase"] as const;
 export type TemplateDesign = {
   templateId: string;
   revision: number;
-  artwork: typeof templateArtwork[number];
+  artwork: typeof templateArtwork[number] | StudioArtwork;
   frame: typeof templateFrames[number];
   layout: keyof typeof quoteLayouts;
   accent: string;
@@ -35,7 +39,7 @@ export function templateDesign(value: unknown): value is TemplateDesign {
   const { templateId, revision, artwork, frame, layout, accent } = value as Record<string, unknown>;
   return Object.keys(value).length === 6 && typeof templateId === "string" && /^TPL-[A-Z0-9]{1,16}-[0-9]{3,6}$/.test(templateId)
     && typeof revision === "number" && Number.isSafeInteger(revision) && revision > 0
-    && templateArtwork.some((entry) => entry === artwork) && templateFrames.some((entry) => entry === frame)
+    && (studioArtwork(artwork) || templateArtwork.some((entry) => entry === artwork)) && templateFrames.some((entry) => entry === frame)
     && typeof layout === "string" && Object.hasOwn(quoteLayouts, layout)
     && typeof accent === "string" && /^#[0-9a-f]{6}$/i.test(accent);
 }

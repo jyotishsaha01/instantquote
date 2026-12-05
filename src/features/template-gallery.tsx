@@ -5,12 +5,12 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { TemplateArtwork } from "../components/template-artwork";
 import { ProductHelp, useProductCatalogue } from "./product-catalogue";
-import { templateDesignBatches } from "../domain/industry-configs/portfolio-designs";
+import { templateDesignBatches, tradeDesignBatches } from "../domain/industry-configs/portfolio-designs";
 import { searchOfficialTemplates } from "../domain/template-search";
 import { isTemplatePhoto } from "../domain/template-design";
 
 const pageSize = 6;
-const designOrder = new Map(templateDesignBatches.flat().map((id, index) => [id, index]));
+const designOrder = new Map([...templateDesignBatches,...tradeDesignBatches].flat().map((id, index) => [id, index]));
 
 export function TemplateGallery({ workspace = false, canStartCustom = true }: { workspace?: boolean; canStartCustom?: boolean }) {
   const [search, setSearch] = useState("");

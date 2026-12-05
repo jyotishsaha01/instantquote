@@ -16,14 +16,15 @@ import { launchMarkets } from "../domain/markets";
 import { currencies,currencyDigits } from "../domain/currency";
 import { customerQuote } from "../domain/customer-quote";
 import { activeField } from "../domain/field-library";
-import { applyProductDiscount, fixtureQuote, productPlans, productQuote, type ProductDiscount, type ProductFixture, type ProductIndustry, type ProductRecord, type ProductTemplate, type ProductTheme } from "../domain/product-configuration";
+import { applyProductDiscount, fixtureQuote, productPlans, productQuote, type ProductDiscount, type ProductEnvironment, type ProductFixture, type ProductIndustry, type ProductRecord, type ProductTemplate, type ProductTheme } from "../domain/product-configuration";
 import { pricingCapabilities } from "../domain/pricing-capabilities";
 import { outcomeLabel, studioDefaults, type StudioExpected } from "../domain/pricing-studio";
 import { quoteDraft } from "../domain/quote-draft";
 import { quoteLayouts } from "../domain/quote-experience";
 import { quoteCurrencyChange, type Quote } from "../domain/quote";
 import { officialTemplates, fromTemplateWithConditions } from "../domain/templates";
-import { templateArtwork,templateFrames } from "../domain/template-design";
+import { FounderArtwork } from "./founder-artwork";
+import { templateFrames } from "../domain/template-design";
 import { Field, NumberField, Select, Tags } from "./founder-inputs";
 
 const founderPricing = { allowed:pricingCapabilities.map(({id}) => id),templates:[],compositions:true,premium:true,authorConditions:true,plan:"agency" as const };
@@ -31,7 +32,7 @@ const panels = ["Details","Fields","Pricing","Conditions","Appearance","Customer
 const emptyExpected = {outcome:"exact" as const,total:0};
 type Edit = (value: ProductTemplate) => void;
 
-export function FounderTemplateEditor({ template, records, update }: { template: ProductTemplate; records: ProductRecord[]; update: Edit }) {
+export function FounderTemplateEditor({ template, records, update, environment }: { template: ProductTemplate; records: ProductRecord[]; update: Edit; environment: ProductEnvironment }) {
   const [panel,setPanel] = useState<typeof panels[number]>("Details");
   const [preview,setPreview] = useState<"desktop" | "mobile">("desktop");
   const [seed,setSeed] = useState("");
@@ -119,7 +120,7 @@ export function FounderTemplateEditor({ template, records, update }: { template:
       <div className="input-grid">
         <Select label="Reusable theme" value={template.theme} change={(theme) => update({...template,theme,visualReview:false})}
           options={[["","Template appearance"],...records.filter(({kind,active}) => kind === "theme" && active).map(({key,snapshot}):[string,string] => [key,(snapshot as ProductTheme).name])]} />
-        <Select label="Original artwork" value={design.artwork} options={templateArtwork} change={(artwork) => display({artwork:artwork as typeof design.artwork})} />
+        <FounderArtwork environment={environment} value={design.artwork} change={(artwork) => display({artwork})} />
         <Select label="Header style" value={design.frame} options={templateFrames} change={(frame) => display({frame:frame as typeof design.frame})} />
         <Select label="Quotation layout" value={design.layout} change={(layout) => display({layout:layout as typeof design.layout})} options={Object.entries(quoteLayouts)} />
       </div>

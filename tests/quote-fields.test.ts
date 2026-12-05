@@ -82,7 +82,11 @@ test("pricing uses eligible stable option IDs and excludes information and disab
   const conditional = { ...make("shortText"), when: { field: optional.id, equals: true }, required: true };
   quote.fields.push(conditional);
   assert.equal(enquiryEstimate(quote, { quantity: "3", checkbox: true })?.totalCents, 7500);
-  assert.match(publicationError(save(quote)) ?? "", /unavailable condition/);
+  // F37-03/17 supersede the earlier restriction for paused sources.
+  assert.equal(publicationError(save(quote)), null);
+  quote.fields = quote.fields.filter(({id}) => id !== optional.id);
+  assert.equal(draftConfiguration(save(quote)), false);
+  assert.equal(publicationError(save(quote)), "Check the form structure and prices before publishing.");
 });
 
 test("timezone conversion rejects daylight-saving gaps and ambiguities while date-only stays literal", () => {

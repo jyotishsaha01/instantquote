@@ -9,7 +9,7 @@ import { publicationError } from "../src/domain/quote-publication.ts";
 import { defaultAnswers } from "../src/domain/quote.ts";
 import { resolveQuoteConditions } from "../src/domain/quote-conditions.ts";
 import { isTemplatePhoto, templateDesign } from "../src/domain/template-design.ts";
-import { templateDesignBatches } from "../src/domain/industry-configs/portfolio-designs.ts";
+import { templateDesignBatches, tradeDesignBatches } from "../src/domain/industry-configs/portfolio-designs.ts";
 import { fromTemplateWithConditions, officialTemplates, templateFor, templates } from "../src/domain/templates.ts";
 
 import { officialPricingFixtures as prices } from "../src/domain/template-pricing-fixtures.ts";
@@ -24,7 +24,7 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
     [tier, officialTemplates.filter(({ plannedTier }) => plannedTier === tier).length]));
   assert.deepEqual(counts, { Free: 25, Starter: 10, Growth: 35 });
   for (const item of officialTemplates) {
-    const photographed = templateDesignBatches.some((batch) => batch.includes(item.id));
+    const photographed = [...templateDesignBatches,...tradeDesignBatches].some((batch) => batch.includes(item.id));
     assert.equal(isTemplatePhoto(item.design.artwork), photographed);
     assert.equal(item.revision, photographed ? item.id === "TPL-PW-002" ? 3 : 2 : 1);
     assert.equal(item.state, "released");
@@ -168,4 +168,18 @@ test("F38-15–16/F38-30/F38-35 · every review batch contains six unique photo-
     });
     assert.equal(new Set(photos).size, 6);
   }
+});
+
+test("F381-31–33 · both trade review groups complete all 70 unique designs", () => {
+  assert.deepEqual(tradeDesignBatches.map(({length}) => length), [6,4]);
+  const scheduled = [...templateDesignBatches,...tradeDesignBatches].flat();
+  const designs = scheduled.map((id) => {
+    const template = templateFor(id);
+    assert.ok(template);
+    assert.equal(template.design.frame,"portfolio");
+    assert.ok(isTemplatePhoto(template.design.artwork));
+    return template.design.artwork;
+  });
+  assert.deepEqual(new Set(scheduled),new Set(officialTemplates.map(({id}) => id)));
+  assert.equal(new Set(designs).size,70);
 });

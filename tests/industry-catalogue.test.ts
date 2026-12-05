@@ -49,7 +49,11 @@ const fixtures: Fixture[] = [
 ];
 
 test("F36-01–03/F36-23/F381-01 · original IDs and the expanded catalogue", () => {
-  const originalTemplates = templates.filter(({ search }) => !search);
+  // Search metadata is required on both the original and trade templates.
+  const tradeStems = new Set(["JUNK","HVAC","PLUMB","ELEC","ROOF"]);
+  const originalTemplates = templates.filter(({ id }) => !tradeStems.has(id.split("-")[1]));
+  assert.deepEqual(new Set(templates.filter(({id}) => tradeStems.has(id.split("-")[1])).map(({id}) => id)),
+    new Set([...tradeStems].map((stem) => `TPL-${stem}-001`)));
   assert.deepEqual(new Set(originalTemplates.map(({ id }) => id)), new Set(fixtures.map(([stem]) => `TPL-${stem}-001`)));
   assert.equal(templates.length, 35);
   assert.equal(new Set(templates.flatMap(({ id, secondaryId }) => [id, secondaryId])).size, 70);

@@ -1,3 +1,5 @@
+import { studioArtwork } from "../../../../src/domain/template-design";
+import { productArtRecord } from "../../../../src/server/product-artwork";
 import { configuredPricingAccess, existingPricingAccess, pricingRestriction } from "../../../../src/domain/pricing-entitlements";
 import { revalidatePath } from "next/cache";
 import { fixtureQuote, productActivationProblem, productKey, productKinds, productPayload, productQuote, releaseFeaturePlans, type ProductEntitlement, type ProductEnvironment, type ProductKind, type ProductTemplate } from "../../../../src/domain/product-configuration";
@@ -50,6 +52,9 @@ export async function POST(request: Request) {
       const source = action === "save" ? configuration : action === "retire" ? record?.snapshot : record?.draft;
       snapshot = productPayload(kind,key,source);
       if (!snapshot) return json({ error: "Check the supported fields and values in this configuration." },422);
+      const artwork = kind === "template" && (snapshot as ProductTemplate).configuration.design?.artwork;
+      if (studioArtwork(artwork) && (await productArtRecord(artwork))?.environment !== environment)
+        return json({error:"Choose artwork from this Studio environment."},422);
     }
     if (action === "restore" && (!revisionOf(version) || version === 0)) return failed(400);
     if (action === "test") {
