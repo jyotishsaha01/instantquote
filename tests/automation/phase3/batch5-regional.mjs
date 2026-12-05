@@ -82,7 +82,9 @@ async function run() {
   const searchChecks = [];
   const cards = builtInCatalogue.cards;
   let searchFailCount = 0;
-  for (const s of searchSpec) {
+  for (let sIdx = 0; sIdx < searchSpec.length; sIdx++) {
+    const s = searchSpec[sIdx];
+    const srchCaseId = `P3-SRCH-${String(sIdx + 1).padStart(3, "0")}`;
     const res = searchOfficialTemplates(cards, s.query);
     const ids = [...res.matches, ...res.related].map((c) => c.id);
     const ok = s.expectEmpty
@@ -90,16 +92,21 @@ async function run() {
       : s.expectAny.some((id) => ids.includes(id));
     if (!ok) {
       searchFailCount++;
-      addDefect(
+      const did = addDefect(
         `Template search ${s.kind} gap for "${s.query}"`,
         "Medium",
         `searchOfficialTemplates(cards, "${s.query}")`,
         s.expectEmpty ? "0 matches and 0 related" : `At least one of ${s.expectAny.join(", ")}`,
         `matches=${res.matches.length}, related=${res.related.length}, ids=[${ids.slice(0, 5).join(",")}]`,
-        "IQ-E2E-0014, IQ-E2E-0015",
+        `${srchCaseId}, IQ-E2E-0014, IQ-E2E-0015`,
       );
+      recordCase(srchCaseId, "Fail", `Query "${s.query}" (${s.kind}): matches=${res.matches.length}, related=${res.related.length}`, did);
+      recordDetail(srchCaseId, `Search ${s.kind}: ${s.query}`, "Anon/Catalogue", "Fail", `matches=${res.matches.length}, related=${res.related.length}`, did);
+    } else {
+      recordCase(srchCaseId, "Pass", `Query "${s.query}" (${s.kind}): matches=${res.matches.length}, related=${res.related.length}`);
+      recordDetail(srchCaseId, `Search ${s.kind}: ${s.query}`, "Anon/Catalogue", "Pass", `top=${res.matches[0]?.id ?? res.related[0]?.id ?? "none"}`);
     }
-    searchChecks.push({ query: s.query, kind: s.kind, ok, matches: res.matches.length, related: res.related.length, top: res.matches[0]?.id ?? res.related[0]?.id ?? null });
+    searchChecks.push({ caseId: srchCaseId, query: s.query, kind: s.kind, ok, matches: res.matches.length, related: res.related.length, top: res.matches[0]?.id ?? res.related[0]?.id ?? null });
   }
   const browser = await chromium.launch();
   let uiSearchOk = false;

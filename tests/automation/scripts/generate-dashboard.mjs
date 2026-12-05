@@ -211,6 +211,7 @@ export function generateDashboard(options = {}) {
   const integrationResults = readJsonIfExists(resolve(reportsDir, "integration-results.json"));
   const playwrightResults = readJsonIfExists(resolve(reportsDir, "results.json"));
   const playwrightFailures = readJsonIfExists(resolve(reportsDir, "failed-tests.json"));
+  const phase3Results = readJsonIfExists(resolve(reportsDir, "phase3-results.json"));
 
   const dbAnalysis = analyzeIntegrationDatabaseCoverage(repoRoot);
   const playwrightLeafTests = collectPlaywrightLeafTests(playwrightResults);
@@ -240,6 +241,20 @@ export function generateDashboard(options = {}) {
     },
     { key: "api", label: "API (Playwright)", ...summarizeLayerTests(apiTests, pipelineSummary?.suites?.playwright) },
     { key: "ui", label: "UI (Playwright)", ...summarizeLayerTests(uiTests, pipelineSummary?.suites?.playwright) },
+    ...(phase3Results?.totals
+      ? [
+          {
+            key: "phase3",
+            label: "Phase 3 Comprehensive Suite",
+            total: phase3Results.totals.total ?? 0,
+            passed: phase3Results.totals.pass ?? 0,
+            failed: phase3Results.totals.fail ?? 0,
+            skipped: (phase3Results.totals.blocked ?? 0) + (phase3Results.totals.deferred ?? 0),
+            status: pipelineSummary?.suites?.phase3?.status ?? ((phase3Results.totals.fail ?? 0) > 0 ? "failed" : "passed"),
+            durationMs: pipelineSummary?.suites?.phase3?.durationMs ?? 0,
+          },
+        ]
+      : []),
   ];
 
   // Index executed test outcomes for workbook traceability lookup
@@ -358,6 +373,26 @@ export function generateDashboard(options = {}) {
       stackTrace: redactSensitive(runnerTest.stack, secrets),
       scriptReference: runnerTest.line ? `${runnerTest.file}:${runnerTest.line}` : runnerTest.file,
       durationMs: runnerTest.durationMs,
+      finalStatus: "failed",
+    });
+  }
+
+  for (const p3d of phase3Results?.defects ?? []) {
+    failures.push({
+      runId: pipelineSummary?.runId ?? null,
+      timestamp: phase3Results.generatedAt ?? pipelineSummary?.finishedAt,
+      gitCommit: pipelineSummary?.commit ?? null,
+      module: `phase3 (${p3d.stage ?? "3.x"})`,
+      requirementId: p3d.defectId ?? "Phase 3",
+      scenarioId: p3d.caseIds ?? p3d.defectId,
+      testCaseId: `${p3d.defectId}: ${p3d.title}`,
+      failedTestStep: p3d.reproduction ?? null,
+      expectedResult: p3d.expected ?? null,
+      actualResult: p3d.actual ?? null,
+      assertionError: redactSensitive(`${p3d.title} — expected: ${p3d.expected}, actual: ${p3d.actual}`, secrets),
+      stackTrace: null,
+      scriptReference: "tests/automation/phase3/run-phase3.mjs",
+      durationMs: 0,
       finalStatus: "failed",
     });
   }
