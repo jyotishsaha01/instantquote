@@ -119,7 +119,7 @@ jobs:
       - name: Run QA pipeline and generate dashboard
         env:
           QA_SCOPE: ${{ inputs.scope || 'phase3' }}
-          QA_PW_GREP: ${{ inputs.suite == '@all' && '' || inputs.suite }}
+          QA_PW_GREP: ${{ inputs.suite != '@all' && inputs.suite || '' }}
           QA_PHASE3_BATCH: ${{ inputs.phase3_batch || 'all' }}
           QA_APP_COMMIT: ${{ steps.app_meta.outputs.commit }}
           QA_FRAMEWORK_COMMIT: ${{ steps.qa_meta.outputs.commit }}

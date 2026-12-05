@@ -88,19 +88,26 @@ function clearStaleArtifacts() {
   }
 }
 
+function resolvePlaywrightGrep(scope, rawGrep) {
+  const trimmed = String(rawGrep || "").trim();
+  if (trimmed && trimmed !== "@all") return trimmed;
+  if (scope === "phase3") return "@phase3";
+  if (scope === "phase2") return "@phase2";
+  return "";
+}
+
 async function main() {
   clearStaleArtifacts();
 
   const scope = (process.env.QA_SCOPE || "phase2").toLowerCase();
-  const runUnit = true;
-  const runIntegration = true;
+  const pwGrep = resolvePlaywrightGrep(scope, process.env.QA_PW_GREP);
   const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "all";
   const runPhase3 = scope === "phase3" || scope === "all";
 
   const suites = {
     unit: { status: "not-run", exitCode: null, durationMs: 0, command: "npm test" },
     integration: { status: "not-run", exitCode: null, durationMs: 0, command: "npm run test:integration" },
-    playwright: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test (${scope})` },
+    playwright: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test (${scope}${pwGrep ? `: ${pwGrep}` : ": all"})` },
     phase3: { status: "not-run", exitCode: null, durationMs: 0, command: "node tests/automation/phase3/run-phase3.mjs" },
   };
 
@@ -193,11 +200,11 @@ async function main() {
 
     if (runPlaywright) {
       console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
-      const defaultGrep = scope === "phase3" ? "@phase3" : scope === "all" ? ".*" : "@phase2";
-      const grep = process.env.QA_PW_GREP || defaultGrep;
+      const pwArgs = ["test", "--config", "tests/automation/playwright.config.ts"];
+      if (pwGrep) pwArgs.push("--grep", pwGrep);
       suites.playwright = runCommand(
         resolve(repoRoot, "node_modules/.bin/playwright"),
-        ["test", "--config", "tests/automation/playwright.config.ts", "--grep", grep],
+        pwArgs,
         {
           QA_RUN_ID: runId,
           PW_BASE_URL: playwrightBaseUrl,
