@@ -71,8 +71,9 @@ function main() {
     fail += s.fail || 0;
     blocked += s.blocked || 0;
     deferred += s.deferred || 0;
+    const batchDefects = Array.isArray(data.defects) ? data.defects.length : 0;
     if (Array.isArray(data.defects)) defects.push(...data.defects);
-    batchSummaries.push({ batch: item.key, status: (s.fail || 0) > 0 ? "failed" : "passed", ...s });
+    batchSummaries.push({ batch: item.key, status: ((s.fail || 0) > 0 || (s.searchFailCount || 0) > 0 || batchDefects > 0) ? "failed" : "passed", ...s });
   }
 
   const summary = {
@@ -85,7 +86,7 @@ function main() {
   writeFileSync(resolve(repoRoot, "reports/phase3-results.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
 
   console.log(`\nPhase 3 Consolidated Summary: total=${total}, pass=${pass}, fail=${fail}, blocked=${blocked}, deferred=${deferred}, defects=${defects.length}`);
-  if (executionError || fail > 0) {
+  if (executionError || fail > 0 || defects.length > 0) {
     process.exitCode = 1;
   }
 }

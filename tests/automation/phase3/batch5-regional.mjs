@@ -68,11 +68,38 @@ async function run() {
   };
 
   // Intelligent search verification (F38-45 - F38-50) via domain + Playwright UI
+  const searchSpec = [
+    { query: "marriage", kind: "synonym", expectAny: ["TPL-EVT-002", "TPL-CAT-002", "TPL-EVENT-002"] },
+    { query: "property maintenance", kind: "synonym", expectAny: ["TPL-HAND-001", "TPL-LAND-001"] },
+    { query: "house cleaning", kind: "synonym", expectAny: ["TPL-CLN-001", "TPL-CLN-002"] },
+    { query: "car detail", kind: "partial", expectAny: ["TPL-AUT-001", "TPL-AUT-002"] },
+    { query: "roof", kind: "partial", expectAny: ["TPL-ROOF-001", "TPL-ROOF-002"] },
+    { query: "cleening", kind: "typo", expectAny: ["TPL-CLN-001", "TPL-CLN-002"] },
+    { query: "photogaphy", kind: "typo", expectAny: ["TPL-PHO-001", "TPL-PHO-002"] },
+    { query: "zzzznonexistent999", kind: "unrelated", expectEmpty: true },
+    { query: "quantum nuclear reactor", kind: "unrelated", expectEmpty: true },
+  ];
   const searchChecks = [];
   const cards = builtInCatalogue.cards;
-  for (const q of ["house cleaning", "cleening", "car detail", "photogaphy", "roof", "zzzznonexistent999"]) {
-    const res = searchOfficialTemplates(cards, q);
-    searchChecks.push({ query: q, matches: res.matches.length, related: res.related.length, top: res.matches[0]?.id ?? null });
+  let searchFailCount = 0;
+  for (const s of searchSpec) {
+    const res = searchOfficialTemplates(cards, s.query);
+    const ids = [...res.matches, ...res.related].map((c) => c.id);
+    const ok = s.expectEmpty
+      ? res.matches.length === 0 && res.related.length === 0
+      : s.expectAny.some((id) => ids.includes(id));
+    if (!ok) {
+      searchFailCount++;
+      addDefect(
+        `Template search ${s.kind} gap for "${s.query}"`,
+        "Medium",
+        `searchOfficialTemplates(cards, "${s.query}")`,
+        s.expectEmpty ? "0 matches and 0 related" : `At least one of ${s.expectAny.join(", ")}`,
+        `matches=${res.matches.length}, related=${res.related.length}, ids=[${ids.slice(0, 5).join(",")}]`,
+        "IQ-E2E-0014, IQ-E2E-0015",
+      );
+    }
+    searchChecks.push({ query: s.query, kind: s.kind, ok, matches: res.matches.length, related: res.related.length, top: res.matches[0]?.id ?? res.related[0]?.id ?? null });
   }
   const browser = await chromium.launch();
   let uiSearchOk = false;
@@ -83,8 +110,12 @@ async function run() {
     if (await searchInput.count()) {
       await searchInput.fill("cleening");
       await page.waitForTimeout(300);
+      const typoHasCleaning = await page.evaluate(() => /cleaning/i.test(document.body.innerText));
       await page.screenshot({ path: "reports/phase3/evidence/batch5-template-search.png" });
-      uiSearchOk = true;
+      await searchInput.fill("zzzznonexistent999");
+      await page.waitForTimeout(300);
+      const emptyStateOk = await page.evaluate(() => !/Standard home cleaning/i.test(document.body.innerText));
+      uiSearchOk = typoHasCleaning && emptyStateOk;
     }
   } finally {
     await browser.close();
@@ -190,13 +221,13 @@ async function run() {
   const out = {
     batch: "Batch 5: Regional cases (210) & Search",
     commit: COMMIT,
-    summary: { total: cases.length, pass, fail, defects: defects.length, searchChecks, uiSearchOk },
+    summary: { total: cases.length, pass, fail, defects: defects.length, searchChecks, searchFailCount, uiSearchOk },
     cases,
     executionDetails,
     defects,
   };
   writeFileSync("reports/phase3/batch5-regional-results.json", JSON.stringify(out, null, 2));
-  console.log(`Batch 5 Regional complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}, uiSearchOk=${uiSearchOk}`);
+  console.log(`Batch 5 Regional complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}, searchFailCount=${searchFailCount}, uiSearchOk=${uiSearchOk}`);
   console.log("Search checks:", JSON.stringify(searchChecks));
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 10), null, 2));
 }
