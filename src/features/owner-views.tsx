@@ -20,6 +20,7 @@ import { BusinessForm } from "./business-form";
 import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
 import { writeDraft } from "./quote-draft-editor";
 import { IndustryPicker } from "./industry-picker";
+import { ProductHelp, useProductCatalogue } from "./product-catalogue";
 import { TemplateGallery } from "./template-gallery";
 import type { Lead, Status } from "./workspace";
 
@@ -27,11 +28,13 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
   const router = useRouter();
   const { root, profile, canEditProfile, store } = useWorkspaceContext();
   const { saved } = useWorkspace();
+  const { cards, samples } = useProductCatalogue();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
   const previousIndustry = saved?.configuration?.industry;
-  const usingOfficialTemplate = Boolean(selected && templateFor(selected)?.id === selected);
-  const previousWasOfficial = Boolean(previousIndustry && templateFor(previousIndustry)?.id === previousIndustry);
+  const official = cards.find(({id}) => id === selected);
+  const usingOfficialTemplate = Boolean(official);
+  const previousWasOfficial = Boolean(previousIndustry && (templateFor(previousIndustry)?.id === previousIndustry || cards.some(({id}) => id === previousIndustry)));
   const useIndependentForm = usingOfficialTemplate || (previousWasOfficial && previousIndustry !== selected);
   const step = quote ? 2 : 1;
 
@@ -70,7 +73,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
         <IndustryPicker selected={selected} onSelect={setSelected} />
         {usingOfficialTemplate && <Link className="text-link" target="_blank" rel="noopener"
-          href={`/templates/${templateFor(selected)?.slug}${root === "/app" ? "?workspace=1" : ""}`}>Preview selected template</Link>}
+          href={`/templates/${official?.slug}${root === "/app" ? "?workspace=1" : ""}`}>Preview selected template</Link>}
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
@@ -78,7 +81,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
           if (!quote) {
             if (usingOfficialTemplate && root === "/app" && !window.confirm("Create a new draft from this template?")) return;
             if (!useIndependentForm && canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
-            setQuote(fromTemplate(selected, profile?.countryCode));
+            setQuote(samples[selected] ?? fromTemplate(selected, profile?.countryCode));
           }
           else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
         }}>{quote ? "Continue to pricing" : "Continue to branding"} <ArrowRight size={17} /></button>
@@ -87,6 +90,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         The saved draft couldn’t be loaded. <Link href="/app/builder">Open the quote builder to retry</Link>.
       </p>}
     </section>
+    <ProductHelp context="onboarding" />
   </>;
 }
 

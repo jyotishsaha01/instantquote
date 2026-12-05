@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: Context) {
     if (!(await pricingStudioAccess(workspace, access))) return failed(403);
     const query = new URL(request.url).searchParams;
     if (!query.size) return json({ sources: await studioSources(access) });
-    const source = studioSource(query.get("kind"), query.get("source"));
+    const source = await studioSource(query.get("kind"), query.get("source"));
     if (!source) return invalid();
     const record = await studioConfiguration(access, source);
     if (!record) return missing();
@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: Context) {
     const input = await readJsonObject(request, 25 * 1024);
     if (!input) return invalid();
     const { action, id, answers, name, expected, required, cases, scenarioRevision } = input;
-    const source = studioSource(input.kind, input.source);
+    const source = await studioSource(input.kind, input.source);
     const allowed = action === "save" ? ["id", "scenarioRevision", "answers", "name", "expected", "required"]
       : action === "simulate" ? ["answers", "expected"]
         : action === "delete" ? ["id", "scenarioRevision"] : action === "run" ? ["cases"] : null;

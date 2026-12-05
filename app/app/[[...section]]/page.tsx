@@ -1,3 +1,5 @@
+import { catalogueView } from "../../../src/server/product-catalogue";
+import { ProductCatalogue } from "../../../src/features/product-catalogue";
 import { notFound, redirect } from "next/navigation";
 import { hasWorkspacePermission, type WorkspacePermission, type WorkspaceTeam } from "../../../src/domain/workspace-team";
 import { personalName } from "../../../src/server/auth";
@@ -100,18 +102,19 @@ export default async function Page(props: OwnerRoute) {
   const canRecoverDraft = route.active === "builder" && canManageForms && !editingTemplate?.archived_at && profile && formId;
   const recoverySeal = canRecoverDraft ? draftRecoverySeal(account.user.id, profile.id, editingTemplate ? "template" : "form",
     editingTemplate?.id ?? formId) : undefined;
-  return <WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}:${Boolean(recoverySeal)}`} root="/app" profile={profile}
+  const catalogue = ["templates","builder","onboarding","settings"].includes(route.active) ? await catalogueView() : undefined;
+  return <ProductCatalogue value={catalogue}><WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}:${Boolean(recoverySeal)}`} root="/app" profile={profile}
     editorAccount={recoverySeal ? account.user.id : undefined} recoverySeal={recoverySeal} canEditProfile={!editingTemplate?.archived_at && (workspace?.canEditProfile ?? true)} scope={scope} pricingAccess={pricing} initialDraft={editingTemplate ? { configuration: editingTemplate.configuration, revision: editingTemplate.revision } : result?.record} templateId={editingTemplate?.id} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
       <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}
-        role={workspace?.role} canUseStudio={canUseStudio}
+        role={workspace?.role} canUseStudio={canUseStudio} showFounderStudio={account.user.app_metadata.instantquote_founder === true}
         restoredDraft={route.active === "builder" && route.notice === "restored-draft"}
         restoreBackup={route.notice === "restored-draft" && forms.some(({ id }) => id === route.backup) ? route.backup : undefined} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
         dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}
-  </WorkspaceProvider>;
+  </WorkspaceProvider></ProductCatalogue>;
 }

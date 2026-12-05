@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 3.14 is complete for local review. See [Phase 3, section 15](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#15-stage-314--publishing-version-history-and-restoration). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 3.15 is implemented for founder review. See [Phase 3, section 16](../resources/product/InstantQuote_Phase_3_Implementation_Addendum.md#16-stage-315--founder-product-management-studio). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -46,7 +46,7 @@ Phase 3.14 is complete for local review. See [Phase 3, section 15](../resources/
 
 **Completed for local review · Phase 3.9.** F39-01–28 cover workspace-private save, edit, reuse, favourites, archive, restore, duplicate and deletion. Independent forms preserve reusable settings. Customer response defaults and automatic issuance are excluded. Free 3, Starter 25, Growth 50 and Agency 100 are enforced transactionally. Archived templates count. Agency workspaces share capacity by ownership or explicitly assigned pool, with permission and eligibility checks for cross-workspace copies.
 
-F38-45–50 add ranked catalogue search across 35 industries and 70 official templates using versioned service and alias metadata. Bounded typo corrections and related results are labelled. Unrelated queries offer catalogue browsing or a blank quotation. Founder-managed keywords remain scheduled for 3.15.
+F38-45–50 add ranked catalogue search across 35 industries and 70 official templates using versioned service and alias metadata. Bounded typo corrections and related results are labelled. Unrelated queries offer catalogue browsing or a blank quotation. Founder Studio now manages catalogue keywords and related templates.
 
 **Completed for local review · Phase 3.10 Reusable Services and Packages.** F310-01–24 and F310-27–38 cover the optional workspace library, builder save and reuse, fixed or calculated package prices, scoped discounts, separate extras, dependency-aware deletion and authorized Agency copies. Selected drafts can preview and apply price updates while retaining independent quantities and overrides. Published versions and issued quotation history keep their snapshots.
 
@@ -60,7 +60,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Completed for local review · Phase 3.14 Publishing, Version Management and Restoration.** F314-01–38 add atomic publication and safe retries, automatic required pricing checks, and stable hosted and embed links. Version history records the publisher, timestamp and change categories. Restoration stages an editable draft and backs up displaced edits. Pause, resume and archive preserve the link and provide a configurable unavailable message. Stale submissions require review of the current estimate. Free, Starter, Growth and Agency can restore 5, 15, 30 and 50 previous versions per form respectively, excluding the current version. Downgrades preserve snapshots and issued quotations.
 
-**Next · Phase 3.15 Founder Product Management Studio.** Await founder approval.
+**Implemented for founder review · Phase 3.15 Founder Product Management Studio.** F315-01–40 · Founder-only MFA, separate sandbox and live configuration, no-code industry and template authoring, validated activation, retirement, version history, restoration and change audit. The Studio uses the shared fields, pricing, conditions, themes, artwork, sample renderer and scenario evaluator. Managed releases feed the catalogue and workspace setup. The 35 industries, 70 official templates, 32 capability IDs and customer snapshots remain intact. Approved private template, service, package and restoration limits are editable, as is $2/month capacity per block of 10 for Growth and Agency. Pricing policies, market suggestions, supported discount features, search terms, contextual help and quotation email defaults use the same release workflow.
+
+**Next · Phase 3.16 Integrated Testing, Evidence and Sign-off.** Await founder approval.
 
 ## Stage 3.8 progress
 
@@ -95,6 +97,11 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 ## Latest checks and blockers
 
+- Phase 3.15 · 33 focused integration tests passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.4 dynamic builder|Phase 3.8 public template catalogue|Phase 3.9 private|Phase 3.10 reusable|Phase 3.12 pricing studio|Phase 3.14 generator lifecycle|Phase 3.15 Founder Studio)' tests/foundation.integration.mjs`. Verified MFA and role isolation, revision conflicts, audit, activation, restoration, transactional allowance changes and preservation of customer drafts. TypeScript and the local migration passed.
+- Seven focused unit checks passed with `node --test --test-name-pattern='F315|F38-01|Finds every|Resolves approved|Recommends relevant' tests/product-configuration.test.ts tests/template-catalogue.test.ts tests/template-search.test.ts`. The known artwork batch-size assertion still reports four entries where it expects six. Keep that and the publication-restriction review open for 3.16.
+- Chrome at 1440 and 390 px verified enrolment and MFA, no-code sandbox creation of Garment restoration and its quotation template, a $35 independent fixture, and a $50 live sample after selecting the $15 service. Activated the sandbox release and verified its history and absence from public catalogue and preview.
+- Studio artwork selection uses the existing optimized library. Insights use existing aggregate funnel events. Live market expansion, billing collection and unresolved commercial policy remain subject to approval.
+
 - Phase 3.14 · 31 focused integration tests passed across publishing, branding, pricing policy, preview, Pricing Testing Studio and autosave conflict recovery. Verified concurrent and duplicate requests, failed publication, tenant access, retention and stale submissions. TypeScript and all three local migrations passed.
 - Chrome at 1440 and 390 px verified publishing, copying the stable link, version history, restoring to draft, pause and resume. A customer with the older version reviewed and confirmed the updated estimate, retained contact details and submitted at the updated price. No local blockers. Commercial policy for live premium forms after downgrade remains pending.
 
@@ -124,4 +131,4 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Phase 3.8 gallery visibility fixed. Port 3014 was serving a Batch 1 production build, which returned generic artwork for newer previews and 404 for newer assets. Use `npm run dev` for founder review from the synchronized checkout. The [public gallery](http://127.0.0.1:3014/templates) and [workspace gallery](http://127.0.0.1:3014/app/templates) share the **Show all redesigned templates** control.
 - Earlier gallery fix evidence · 45 loaded thumbnails and preview links, the 45-design count in the signed-in gallery, and linked artwork and sections in Fleet Wash, Commercial Video, Campaign Setup and the workspace-linked Flooring preview.
 - Earlier Batch 1 evidence · 104 focused unit checks, 15 targeted integration checks, type checking and production build passed. Six previews rendered and repriced at 320 and 1320 px with no horizontal overflow.
-- Founder visual review remains open for the original 60 and the ten additions. Native device/browser, WCAG 2.2 AA, real-user performance and full integrated regression remain in 3.16, covering all 70 templates. F38-29 and F38-37 Founder Studio authoring remains scheduled for 3.15.
+- Founder visual review remains open for the original 60 and the ten additions. Native device/browser, WCAG 2.2 AA, real-user performance and full integrated regression remain in 3.16, covering all 70 templates. F38-29 and F38-37 authoring is available in Founder Studio.

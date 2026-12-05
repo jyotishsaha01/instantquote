@@ -1,3 +1,4 @@
+import { currentCatalogue, savedProductSample } from "../../../../../src/server/product-catalogue";
 import { sampleDraft } from "../../../../../src/domain/quick-sample";
 import { pricingRestriction } from "../../../../../src/domain/pricing-entitlements";
 import { workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
@@ -12,7 +13,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (access.status !== 200) return failed(access.status);
     const prepared = await sampleFor(access.user.id);
     if (!prepared) return json({ error: "This sample has expired or belongs to a different account." }, 404);
-    const configuration = sampleDraft(prepared.sample);
+    const catalogue = await currentCatalogue();
+    const configuration = sampleDraft(prepared.sample,await savedProductSample(prepared.sample),
+      catalogue.markets[prepared.sample.country]?.currency);
     const policy = await workspacePricingAccess(access.row.id);
     // Previewed policy features remain in the draft. Existing publication checks enforce eligibility.
     const restriction = pricingRestriction(configuration, policy.access, prepared.sample.template);

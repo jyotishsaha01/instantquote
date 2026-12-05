@@ -1,3 +1,4 @@
+import { productEmailDefault } from "../../../../../src/server/product-catalogue";
 import { defaultQuotationValidity } from "../../../../../src/domain/business-profile";
 import { customerQuote } from "../../../../../src/domain/customer-quote";
 import type { FormalQuotation } from "../../../../../src/domain/formal-quotation";
@@ -5,7 +6,7 @@ import { draftConfiguration, type DraftConfiguration } from "../../../../../src/
 import { enquiryEstimate, enquiryText } from "../../../../../src/domain/quote-enquiry";
 import { previewContact } from "../../../../../src/domain/quote-preview";
 import { publicationError } from "../../../../../src/domain/quote-publication";
-import { defaultQuotationEmailTemplate, issuedQuotationEmailValues, renderQuotationEmail } from "../../../../../src/domain/quotation-email-template";
+import { issuedQuotationEmailValues, renderQuotationEmail } from "../../../../../src/domain/quotation-email-template";
 import type { Answers, Quote } from "../../../../../src/domain/quote";
 import { downloadQuotationImage } from "../../../../../src/server/formal-quotations";
 import { readHistoricalQuote, readPublishedQuote } from "../../../../../src/server/quote-publications";
@@ -134,7 +135,7 @@ export async function POST(request: Request, { params }: Context) {
         const { data, error } = await access.supabase.from("workspace_quotation_email_templates")
           .select("subject,body").eq("workspace_id", access.row.id).maybeSingle();
         if (error) throw error;
-        const message = renderQuotationEmail(data ?? defaultQuotationEmailTemplate,
+        const message = renderQuotationEmail(data ?? await productEmailDefault(),
           issuedQuotationEmailValues(sample, "https://example.test/quotation#" + "A".repeat(43)));
         return message ? json({ subject: "[Sample] " + message.subject, body: message.body })
           : json({ error: "Check the configured email subject and message length." }, 422);

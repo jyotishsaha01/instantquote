@@ -20,6 +20,7 @@ import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
 import { ServiceLibrary } from "./service-library";
 import { PrivateTemplateLibrary } from "./private-template-library";
+import { ProductHelp } from "./product-catalogue";
 import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
 
 const PricingStudio = dynamic(() => import("./pricing-studio").then((module) => module.PricingStudio));
@@ -33,12 +34,12 @@ const links = [
 ] as const;
 
 export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard,
-  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, studioForm, restoredDraft, restoreBackup }: {
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, showFounderStudio, studioForm, restoredDraft, restoreBackup }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
-  canUseStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  canUseStudio?: boolean; showFounderStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile, prepareDraftExit } = useWorkspaceContext();
@@ -76,6 +77,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
+        {showFounderStudio && <Link className="sidebar-link" href="/app/founder"><Sparkles size={18} /><span>Founder Studio</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
       <div className="sidebar-bottom">
@@ -98,6 +100,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             {setupCheckUnavailable && <p className="notice" role="status">This check isn’t available for the current form version. Follow the steps below.</p>}
             <GuidedSetup form={guideForm} progress={setupProgress} check={setupCheck} />
           </> : <Onboarding key={industry} industry={industry} formId={onboardingFormId} />)}
+        {section === "builder" && <ProductHelp context="builder" />}
         {section === "builder" && <Builder key={startCustom ? "custom" : initialTab} initialTab={initialTab} startCustom={startCustom} forms={forms} selectedForm={selectedForm} editingTemplate={editingTemplate} canUseStudio={canUseStudio} restoredDraft={restoredDraft} restoreBackup={restoreBackup} />}
         {section === "pricing-studio" && profile && canUseStudio && <PricingStudio key={profile.id} workspace={profile.id} initialForm={studioForm} />}
         {section === "overview" && (authenticated ? profile && dashboard &&

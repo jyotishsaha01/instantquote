@@ -1,6 +1,7 @@
+import { productEmailDefault } from "../../../../../src/server/product-catalogue";
 import { createHash } from "node:crypto";
 import { validEmail } from "../../../../../src/server/auth";
-import { brandedQuotationEmail, defaultQuotationEmailTemplate, quotationEmailTemplate, renderQuotationEmail, sampleQuotationEmailValues } from "../../../../../src/domain/quotation-email-template";
+import { brandedQuotationEmail, quotationEmailTemplate, renderQuotationEmail, sampleQuotationEmailValues } from "../../../../../src/domain/quotation-email-template";
 import { resolveBrandTheme } from "../../../../../src/domain/branding";
 import { manualQuotationVersion } from "../../../../../src/domain/manual-quotation";
 import { mailpitEnquiryNotificationDelivery } from "../../../../../src/server/enquiry-notification-delivery";
@@ -18,7 +19,7 @@ export async function GET(_request: Request, { params }: Context) {
     const { data, error } = await access.supabase.from("workspace_quotation_email_templates")
       .select("subject,body,version").eq("workspace_id", id).maybeSingle();
     if (error) return failed(503);
-    return json({ ...(data ?? { ...defaultQuotationEmailTemplate, version: 0 }), email: access.user.email ?? "" });
+    return json({ ...(data ?? { ...await productEmailDefault(), version: 0 }), email: access.user.email ?? "" });
   } catch {
     return failed(503);
   }

@@ -1,6 +1,4 @@
-import { officialTemplates } from "./templates.ts";
-
-type Template = (typeof officialTemplates)[number];
+import type { CatalogueCard } from "./product-catalogue.ts";
 type SearchEntry = { id: string; headings: string[]; primary: string[]; secondary: string[]; related: readonly string[]; order: number };
 type SearchResult<T> = { matches: T[]; related: T[] };
 
@@ -21,14 +19,13 @@ function terms(values: readonly string[]) {
   return [...new Set(values.map(normalizeTemplateSearch).filter(Boolean))];
 }
 
-const catalogueIndex = new Map(officialTemplates.map((item, order) => {
-  const { search, id, title, name, description } = item;
-  return [id, {
+function searchIndex(items: readonly CatalogueCard[]): SearchEntry[] {
+  return items.map(({ search, id, title, name, description }, order) => ({
     id, order, headings: terms([title, name, search.normalizedName]), primary: terms(search.services),
     secondary: terms([...search.aliases, description]),
     related: search.related,
-  } satisfies SearchEntry];
-}));
+  }));
+}
 
 function directScore(entry: SearchEntry, query: string) {
   if (entry.headings[0] === query) return 110;
@@ -84,15 +81,16 @@ function typoScore(entry: SearchEntry, query: string) {
   return Number.isFinite(primary) ? 55 - primary : Number.isFinite(secondary) ? 45 - secondary : 0;
 }
 
-export function searchOfficialTemplates(items: readonly Template[], value: string): SearchResult<Template> {
+export function searchOfficialTemplates<T extends CatalogueCard>(items: readonly T[], value: string, catalogue: readonly CatalogueCard[] = items): SearchResult<T> {
   const query = normalizeTemplateSearch(value);
   if (!query) return { matches: [...items], related: [] };
-  const ranked = (scores: (entry: SearchEntry) => number) => items.map((item) => ({ item, entry: catalogueIndex.get(item.id)! }))
-    .map(({ item, entry }) => ({ item, order: entry.order, score: scores(entry) }))
+  const index = searchIndex(items);
+  const ranked = (scores: (entry: SearchEntry) => number) => index
+    .map((entry, position) => ({ item: items[position], order: entry.order, score: scores(entry) }))
     .filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || a.order - b.order).map(({ item }) => item);
   const matches = ranked((entry) => directScore(entry, query));
   if (matches.length) return { matches, related: [] };
-  const directButFiltered = [...catalogueIndex.values()].filter((entry) => directScore(entry, query) >= 95);
+  const directButFiltered = (catalogue === items ? index : searchIndex(catalogue)).filter((entry) => directScore(entry, query) >= 95);
   const relatedIds = new Set([
     ...relatedTerms.filter(({ query: synonyms }) => synonyms.includes(query)).flatMap(({ ids }) => ids),
     ...directButFiltered.flatMap(({ related }) => related),

@@ -2,6 +2,8 @@ import "server-only";
 
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
+import { currentCatalogue } from "./product-catalogue";
+import { templateFor } from "../domain/templates";
 import { quickSample, sampleExpirySeconds, type QuickSample } from "../domain/quick-sample";
 import { privilegedKey, secureCookies } from "./supabase";
 
@@ -33,7 +35,8 @@ async function load() {
     decipher.setAuthTag(value.subarray(12, 28));
     const payload = Buffer.concat([decipher.update(value.subarray(28)), decipher.final()]);
     const stored = JSON.parse(payload.toString("utf8")) as PreparedSample;
-    const sample = quickSample(stored.sample);
+    const catalogue = await currentCatalogue();
+    const sample = quickSample(stored.sample, (id) => catalogue.cards.some((card) => card.id === (templateFor(id)?.id ?? id)));
     if (!sample || stored.expires <= Date.now()) return null;
     return { ...stored, sample };
   } catch { return null; }

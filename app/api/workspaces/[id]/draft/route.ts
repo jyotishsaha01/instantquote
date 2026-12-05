@@ -1,3 +1,4 @@
+import { currentCatalogue, productTemplateBaseline } from "../../../../../src/server/product-catalogue";
 import { draftAccountHeader } from "../../../../../src/domain/draft-recovery";
 import { conditionProblem } from "../../../../../src/domain/quote-conditions";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
@@ -45,7 +46,8 @@ export async function PUT(request: Request, { params }: Context) {
     if (before && before.revision !== draft.revision) return conflict();
     const previous = before?.configuration ?? null;
     const design = draft.configuration.design;
-    if (design && !sameDesign(design, previous?.design) && !sameDesign(design, templateFor(design.templateId)?.design)) {
+    if (design && !sameDesign(design, previous?.design)
+      && !sameDesign(design,(await currentCatalogue()).cards.find(({id}) => id === design.templateId)?.design)) {
       return json({ error: "Choose a released template appearance." }, 422);
     }
     const dependency = pricingDependencyProblem(draft.configuration)
@@ -54,11 +56,12 @@ export async function PUT(request: Request, { params }: Context) {
     const rulesChanged = addsCustomConditions(draft.configuration, previous)
       || (previous !== null && addsCustomConditions(previous, draft.configuration));
     if (rulesChanged) {
-      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin,product_version")
         .eq("workspace_id", access.row.id).eq("id", form).maybeSingle();
       if (error) return failed(503);
       const origin = source?.pricing_origin;
-      const defaults = origin && templateFor(origin) ? quoteDraft(fromTemplate(origin)) : null;
+      const defaults = origin ? await productTemplateBaseline(origin,draft.configuration,source.product_version)
+        ?? (templateFor(origin) ? quoteDraft(fromTemplate(origin)) : null) : null;
       if (addsCustomConditions(draft.configuration, previous, defaults)
         || (previous && addsCustomConditions(previous, draft.configuration, defaults))) {
         const policy = await builderConditionPolicy(access.row.id, access);

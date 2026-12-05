@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Zap } from "lucide-react";
 import type { CSSProperties } from "react";
 import { IndustryMark } from "./industry-mark";
+import type { CatalogueCard } from "../domain/product-catalogue";
 import { templateFor, templates } from "../domain/templates";
 
 export function Wordmark({ dark = false }: { dark?: boolean }) {
@@ -11,11 +12,11 @@ export function Wordmark({ dark = false }: { dark?: boolean }) {
 }
 
 export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination, items = templates.slice(0, 3) }: {
-  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string; items?: typeof templates;
+  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string; items?: CatalogueCard[];
 }) {
   return <div className="template-grid">
     {items.map((template) => {
-      const active = templateFor(selected)?.id === template.id;
+      const active = selected === template.id || templateFor(selected)?.id === template.id;
 
       const body = <>
         <IndustryMark industryId={template.industryId} />

@@ -9,6 +9,7 @@ import { currencyDigits } from "../domain/currency";
 import { sampleQuote, type QuickSample } from "../domain/quick-sample";
 import { AmountInput } from "./pricing-amount";
 import { QuoteForm } from "./quote-form";
+import { useProductCatalogue } from "./product-catalogue";
 import { IndustryPicker } from "./industry-picker";
 
 export function QuickSampleBuilder({ initialTemplate, immediate = false, workspacePreview = false }: {
@@ -19,7 +20,8 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const result = useRef<HTMLElement>(null);
-  const quote = sampleQuote(sample);
+  const { samples, markets } = useProductCatalogue();
+  const quote = sampleQuote(sample, samples[sample.template], markets[sample.country]?.currency);
   const region = regionalSettings(sample.country);
 
   useEffect(() => {
@@ -30,12 +32,14 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/sample", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sample) });
+      const release = samples[sample.template]?.design?.revision;
+      const response = await fetch("/api/sample", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...sample,...(release && {release}) }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "The sample couldn’t be saved.");
       window.location.assign(data.next);
     } catch {
-      setError("The sample couldn’t be saved right now. Your changes are still available on this page.");
+      setError("The sample couldn’t be saved right now. Check whether the template has been updated and try again.");
       setBusy(false);
     }
   }
@@ -74,10 +78,10 @@ export function QuickSampleBuilder({ initialTemplate, immediate = false, workspa
             const country = event.target.value;
             const selected = regionalSettings(country);
             if (!selected.zones.length) return;
-            setSample({ ...sample, country, timeZone: selected.zones[0], base: undefined });
+            setSample({ ...sample, country, timeZone: markets[country]?.timeZone ?? selected.zones[0], base: undefined });
           }}>
             {launchMarkets.map(({ id, label, countries }) => <option key={id} value={countries[0] ?? id} disabled={!countries.length}>
-              {label}{!countries.length && " — countries pending"}
+              {markets[id]?.name ?? label}{!countries.length && " — countries pending"}
             </option>)}
           </select></label>
           <label className="input-field"><span>Business time zone</span><select value={sample.timeZone}

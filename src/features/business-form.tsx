@@ -11,6 +11,7 @@ import type { Quote } from "../domain/quote";
 import { templateFor, templates } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { BrandAppearance, BrandPreview } from "./brand-appearance";
+import { useProductCatalogue } from "./product-catalogue";
 import { useWorkspaceContext } from "./workspace";
 
 type Props = {
@@ -61,9 +62,12 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
   const choseTimeZone = useRef(false);
   const choseCurrency = useRef(false);
   const choseLocale = useRef(false);
+  const {markets} = useProductCatalogue();
   const timeZones = timeZonesForCountry(values.countryCode);
   const legacyCountry = profile?.countryCode && !launchCountry(profile.countryCode) ? profile.countryCode : "";
-  const region = regionalSettings(values.countryCode);
+  const market = markets[values.countryCode];
+  const region = market ? { ...regionalSettings(values.countryCode), currency:market.currency,tax:market.taxLabel,
+    phone:market.phone,postal:market.postal,address:market.terminology,measurement:market.unit } : regionalSettings(values.countryCode);
   const contactEmailId = useId();
   const countryId = useId();
   const currencyId = useId();
@@ -77,9 +81,9 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     if (!launchCountry(browserCountry)) return;
     const suggested = regionDefaults(browserCountry, navigator.language || businessDefaults.locale);
     setValues((current) => ({ ...current, countryCode: browserCountry, timeZone: timeZonesForCountry(browserCountry).includes(browserZone) ? browserZone : timeZonesForCountry(browserCountry)[0],
-      currency: choseCurrency.current ? current.currency : suggested.currency ?? current.currency,
+      currency: choseCurrency.current ? current.currency : markets[browserCountry]?.currency ?? suggested.currency ?? current.currency,
       locale: choseLocale.current ? current.locale : suggested.locale }));
-  }, [sampleSetup]);
+  }, [sampleSetup,markets]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,7 +134,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
     choseTimeZone.current = true;
     const nextTimeZones = timeZonesForCountry(nextCountry);
     setValues((current) => ({ ...current, countryCode: nextCountry,
-      timeZone: !nextCountry ? "UTC" : nextTimeZones.includes(current.timeZone) ? current.timeZone : nextTimeZones.length === 1 ? nextTimeZones[0] : "" }));
+      timeZone: !nextCountry ? "UTC" : nextTimeZones.includes(current.timeZone) ? current.timeZone : markets[nextCountry]?.timeZone ?? (nextTimeZones.length === 1 ? nextTimeZones[0] : "") }));
   }
 
   const preview = { ...initialQuote, business: values.name, color: values.color, logo, cover,
@@ -185,7 +189,7 @@ export function BusinessForm({ profile, initialQuote, next, workspaceSetup = fal
           <select id={countryId} value={values.countryCode} required={!profile} onChange={(event) => changeCountry(event.target.value)}>
             <option value="">Select a country or territory</option>
             {launchMarkets.map(({ id, label, countries }) => <option key={id} value={countries[0] ?? id} disabled={!countries.length}>
-              {label}{!countries.length && " — country availability pending"}
+              {markets[id]?.name ?? label}{!countries.length && " — country availability pending"}
             </option>)}
             {legacyCountry && <option value={legacyCountry}>{timeZoneCountries.find(({ code }) => code === legacyCountry)?.name ?? legacyCountry} (existing workspace)</option>}
           </select>

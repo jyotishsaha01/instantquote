@@ -1,3 +1,5 @@
+import { catalogueView, savedProductSample } from "../../../src/server/product-catalogue";
+import { ProductCatalogue } from "../../../src/features/product-catalogue";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Wordmark } from "../../../src/components/ui";
@@ -20,7 +22,9 @@ export default async function SampleHandoffPage() {
   </section></main>;
   const workspace = await initialWorkspace(account);
   const available = workspace?.choices.filter(({ role }) => hasWorkspacePermission(role, "manageForms")) ?? [];
-  return <QuickSampleHandoff quote={sampleQuote(prepared.sample)} suggestedName={prepared.sample.business}
+  const data = await catalogueView();
+  const configured = await savedProductSample(prepared.sample);
+  return <ProductCatalogue value={data}><QuickSampleHandoff quote={sampleQuote(prepared.sample,configured,data.markets[prepared.sample.country]?.currency)} suggestedName={prepared.sample.business}
     workspaceChoices={available.map(({ id, name }) => ({ id, name }))}
-    activeWorkspace={workspace?.profile.id} hasWorkspace={Boolean(workspace)} />;
+    activeWorkspace={workspace?.profile.id} hasWorkspace={Boolean(workspace)} /></ProductCatalogue>;
 }

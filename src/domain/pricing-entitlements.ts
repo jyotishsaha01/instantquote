@@ -24,12 +24,13 @@ export function configuredPricingAccess(policy: unknown): PricingAccess {
     authorConditions: authorConditions === true, plan: effectivePlan };
 }
 
-export function templateTierRestriction(id: string, access: PricingAccess) {
+export function templateTierRestriction(id: string, access: PricingAccess, release?: { title: string; tier: string }) {
   const template = templateFor(id);
-  if (!template || template.plannedTier === "Free") return null;
-  const plan = access.plan ?? "free";
-  if (plan === "growth" || plan === "agency" || (plan === "starter" && template.plannedTier === "Starter")) return null;
-  return `${template.title} requires ${template.plannedTier} or higher to publish. You can keep working in the draft.`;
+  const tier = release?.tier ?? template?.plannedTier;
+  if (!tier || tier === "Free") return null;
+  const order = ["free","starter","growth","agency"];
+  if (order.indexOf(access.plan ?? "free") >= order.indexOf(tier.toLowerCase())) return null;
+  return `${release?.title ?? template?.title ?? "This template"} requires ${tier} or higher to publish. You can keep working in the draft.`;
 }
 
 function usedPricing(configuration: DraftConfiguration) {
@@ -78,9 +79,9 @@ function usedPricing(configuration: DraftConfiguration) {
   return used;
 }
 
-export function pricingRestriction(configuration: DraftConfiguration, access: PricingAccess, origin = "custom") {
+export function pricingRestriction(configuration: DraftConfiguration, access: PricingAccess, origin = "custom", release?: { title: string; tier: string }) {
   for (const id of new Set([origin, configuration.industry, configuration.design?.templateId ?? ""])) {
-    const issue = templateTierRestriction(id, access);
+    const issue = templateTierRestriction(id, access, id === origin ? release : undefined);
     if (issue) return issue;
   }
   const templateKey = (value: string) => templateFor(value)?.id ?? value;

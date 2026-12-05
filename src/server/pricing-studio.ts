@@ -5,7 +5,8 @@ import { quoteDraft, type DraftConfiguration } from "../domain/quote-draft";
 import { studioPresets, type SavedStudioCase, type StudioCase, type StudioResult, type StudioSource } from "../domain/pricing-studio";
 import { copyReusableIntoDraft } from "../domain/reusable-draft";
 import { standardPricing } from "../domain/pricing-model";
-import { officialTemplates, fromTemplateWithConditions, templateFor } from "../domain/templates";
+import { currentCatalogue } from "./product-catalogue";
+import { fromTemplateWithConditions } from "../domain/templates";
 import { workspacePricingAccess } from "./pricing-entitlements";
 import { readPrivateTemplate } from "./private-templates";
 import { readQuoteDraft } from "./quote-drafts";
@@ -29,24 +30,25 @@ export async function pricingStudioAccess(workspace: string, account: Account) {
   return !error && data?.claims.aal === "aal2" ? { policy: policy.token, founder: true } : null;
 }
 
-export function studioSource(kind: unknown, id: unknown): StudioSource | null {
+export async function studioSource(kind: unknown, id: unknown): Promise<StudioSource | null> {
   if (typeof id !== "string") return null;
-  if (kind === "official") return templateFor(id)?.id === id ? { kind, id } : null;
+  if (kind === "official") return (await currentCatalogue()).cards.some((item) => item.id === id) ? { kind,id } : null;
   return (kind === "form" || kind === "private" || kind === "reusable") && workspaceIdFormat.test(id)
     ? { kind, id: id.toLowerCase() } : null;
 }
 
 export async function studioSources(access: PricingStudioWorkspace) {
   const workspace = access.row.id;
-  const [forms, templates, items] = await Promise.all([
+  const [forms, templates, items, catalogue] = await Promise.all([
     access.supabase.from("workspace_quote_drafts").select("form_id,title:configuration->>title").eq("workspace_id", workspace).order("form_id"),
     access.supabase.from("workspace_quote_templates").select("id,name").eq("workspace_id", workspace).order("name"),
     listReusableItems(access, 0, 1000),
+    currentCatalogue(),
   ]);
   if (forms.error || templates.error) throw forms.error ?? templates.error;
   return [
     ...forms.data.map(({ form_id, title }) => ({ kind: "form" as const, id: form_id, title })),
-    ...officialTemplates.map(({ id, title }) => ({ kind: "official" as const, id, title })),
+    ...catalogue.cards.map(({ id, title }) => ({ kind: "official" as const, id, title })),
     ...templates.data.map(({ id, name }) => ({ kind: "private" as const, id, title: name })),
     ...items.filter((item) => item.enabled && !item.archived).map(({ id, definition }) => ({
       kind: "reusable" as const, id, title: definition.name + (definition.kind === "package" ? " · Package" : " · Service"),
@@ -58,8 +60,10 @@ export async function studioConfiguration(access: PricingStudioWorkspace, source
   const { kind, id } = source;
   const profile = asProfile(access.row);
   if (kind === "official") {
-    const official = templateFor(id)!;
-    const quote = fromTemplateWithConditions(id);
+    const catalogue = await currentCatalogue();
+    const official = catalogue.cards.find((item) => item.id === id);
+    if (!official) return null;
+    const quote = catalogue.samples[id] ?? fromTemplateWithConditions(id);
     return { quote, configuration: quoteDraft(quote, quote.currency), revision: official.design.revision };
   }
   if (kind === "reusable") {

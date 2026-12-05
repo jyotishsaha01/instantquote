@@ -7,8 +7,8 @@ import type { FormEvent } from "react";
 import { Copy, Globe, Plus, X } from "lucide-react";
 import type { PublicQuote, QuoteFormSummary, QuoteUnavailable, QuoteVersionSummary } from "../domain/quote-publication";
 import { QuoteForm } from "./quote-form";
-import { officialTemplates, templateFor, templates } from "../domain/templates";
-import { industryCategories } from "../domain/industry-configs/catalogue";
+import { useProductCatalogue } from "./product-catalogue";
+import { templates } from "../domain/templates";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
 
 export function QuotePublicationControls({ workspaceId, timeSettings, forms, selectedForm, revision, canPublish, canEdit, canReset, beforeSwitch, beforeNavigate, prepareRestore, restored, backup, suggestedTemplate, startCustom = false }: {
@@ -16,6 +16,8 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
   revision: number; canPublish: boolean; canEdit: boolean; canReset: boolean; beforeSwitch?: () => Promise<boolean>; beforeNavigate?: () => Promise<boolean>; prepareRestore?: () => Promise<number | null>; restored?: boolean; backup?: string; suggestedTemplate?: string; startCustom?: boolean;
 }) {
   const router = useRouter();
+  const { cards } = useProductCatalogue();
+  const categories = [...new Set(cards.map(({category}) => category))];
   const route = `/api/workspaces/${workspaceId}/forms`;
   const [creating, setCreating] = useState(startCustom);
   const [template, setTemplate] = useState(startCustom ? "blank" : suggestedTemplate ?? templates[0].id);
@@ -201,14 +203,14 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
     {creating && <form className="inline-actions quote-forms-actions" onSubmit={create}>
       <label className="input-field"><span>Starting template</span><select value={template} onChange={(event) => setTemplate(event.target.value)}>
         <option value="blank">Blank form</option>
-        {industryCategories.map((category) => <optgroup key={category} label={category}>
-          {officialTemplates.filter((item) => item.category === category).map((item) => <option key={item.id} value={item.id}>
+        {categories.map((category) => <optgroup key={category} label={category}>
+          {cards.filter((item) => item.category === category).map((item) => <option key={item.id} value={item.id}>
             {item.title} · {item.plannedTier}
           </option>)}
         </optgroup>)}
       </select></label>
-      {templateFor(template) && <Link className="text-link" target="_blank" rel="noopener"
-        href={`/templates/${templateFor(template)?.slug}`} onClick={() => setPreviewedTemplate(template)}>Preview template</Link>}
+      {cards.some(({id}) => id === template) && <Link className="text-link" target="_blank" rel="noopener"
+        href={`/templates/${cards.find(({id}) => id === template)?.slug}`} onClick={() => setPreviewedTemplate(template)}>Preview template</Link>}
       <button className="button button-primary" type="submit"
         disabled={busy || (template !== "blank" && previewedTemplate !== template)}>Create draft</button>
     </form>}

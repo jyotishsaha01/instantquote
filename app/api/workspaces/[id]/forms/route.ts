@@ -1,6 +1,7 @@
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
-import { pricingRestriction } from "../../../../../src/domain/pricing-entitlements";
 import { builderConditionPolicy, builderPricingAccess, workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
+import { currentCatalogue, productPricingRestriction, productTemplateBaseline, productTemplateRelease } from "../../../../../src/server/product-catalogue";
+import { quoteCurrencyChange } from "../../../../../src/domain/quote";
 import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { personalName } from "../../../../../src/server/auth";
@@ -75,9 +76,14 @@ export async function POST(request: Request, { params }: Context) {
     const workspace = access.row.id;
     const client = privilegedSupabase();
     if (input.action === "create") {
-      if (typeof input.template !== "string" || (input.template !== "blank" && !templateFor(input.template))) return invalid();
+      if (typeof input.template !== "string") return invalid();
+      const catalogue = await currentCatalogue();
+      const idOrAlias = templateFor(input.template)?.id ?? input.template;
+      if (input.template !== "blank" && !catalogue.cards.some(({id}) => id === idOrAlias)) return invalid();
+      const product = catalogue.samples[idOrAlias];
       const start = input.template === "blank" ? { industry: "custom", title: "Service estimate", fields: [],
-        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : fromTemplateWithConditions(input.template, access.row.currency, access.row.country_code);
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : product
+        ? { ...product, ...quoteCurrencyChange(product,access.row.currency), appearance:product.branding } : fromTemplateWithConditions(input.template, access.row.currency, access.row.country_code);
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
@@ -90,7 +96,7 @@ export async function POST(request: Request, { params }: Context) {
     if (input.action === "reset-defaults") {
       const { form, revision } = input;
       if (typeof form !== "string" || !workspaceIdFormat.test(form) || !version(revision) || input.confirmed !== true) return invalid();
-      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+      const { data: source, error } = await access.supabase.from("workspace_quote_forms").select("pricing_origin,product_version")
         .eq("workspace_id", workspace).eq("id", form).maybeSingle();
       if (error) return failed(503);
       if (!source) return failed(404);
@@ -124,11 +130,11 @@ export async function POST(request: Request, { params }: Context) {
       const source = await readQuoteDraft(access.supabase, workspace, input.form);
       if (!source) return failed(404);
       const { configuration, revision } = source;
-      const { data: origin, error: originError } = await access.supabase.from("workspace_quote_forms").select("pricing_origin")
+      const { data: origin, error: originError } = await access.supabase.from("workspace_quote_forms").select("pricing_origin,product_version")
         .eq("workspace_id", workspace).eq("id", input.form).maybeSingle();
       if (originError) return failed(503);
       if (!origin) return failed(404);
-      const baseline = templateFor(origin.pricing_origin) ? quoteDraft(fromTemplate(origin.pricing_origin)) : null;
+      const baseline = await productTemplateBaseline(origin.pricing_origin,configuration,origin.product_version) ?? (templateFor(origin.pricing_origin) ? quoteDraft(fromTemplate(origin.pricing_origin)) : null);
       if (addsCustomConditions(configuration, baseline) && !(await builderPricingAccess(workspace, access)).authorConditions) {
         return json({ error: conditionAccessMessage }, 403);
       }
@@ -147,7 +153,7 @@ export async function POST(request: Request, { params }: Context) {
       || (publishedVersion !== null && !version(publishedVersion)) || (pausedVersion !== null && !version(pausedVersion))
       || (publishedVersion !== null && pausedVersion !== null)) return invalid();
     const { data: sourceForm, error: sourceError } = await access.supabase.from("workspace_quote_forms")
-      .select("slug,pricing_origin,last_version,published_version,paused_version")
+      .select("slug,pricing_origin,product_version,last_version,published_version,paused_version")
       .eq("workspace_id", workspace).eq("id", form).maybeSingle();
     if (sourceError) return failed(503);
     if (!sourceForm) return failed(404);
@@ -188,20 +194,21 @@ export async function POST(request: Request, { params }: Context) {
       if (!draft) return failed(404);
       if (draft.revision !== revision) return conflict();
       const { configuration } = draft;
+      const release = await productTemplateRelease(sourceForm.pricing_origin,configuration,sourceForm.product_version);
       const policy = await workspacePricingAccess(workspace);
       if (configuration.conditions?.template && configuration.conditions.template.id !== sourceForm.pricing_origin)
         return json({ error: "Reset industry conditions or use a form created from the matching template." }, 422);
       const issue = publicationError(configuration, access.row.currency, access.row.time_zone);
       if (issue) return json({ error: issue }, 422);
       if (addsCustomConditions(configuration) && !(await builderPricingAccess(workspace, access)).authorConditions) {
-        const preset = templateFor(sourceForm.pricing_origin) ? quoteDraft(fromTemplate(sourceForm.pricing_origin)) : null;
+        const preset = release?.configuration ?? (templateFor(sourceForm.pricing_origin) ? quoteDraft(fromTemplate(sourceForm.pricing_origin)) : null);
         const { data, error } = lastVersion > 0 ? await access.supabase.from("workspace_quote_versions").select("configuration")
           .eq("workspace_id", workspace).eq("form_id", form).eq("version", lastVersion).maybeSingle() : { data: null, error: null };
         if (error) return failed(503);
         if (addsCustomConditions(configuration, preset, draftConfiguration(data?.configuration) ? data.configuration : null))
           return json({ error: conditionAccessMessage }, 403);
       }
-      const restriction = pricingRestriction(configuration, policy.access, sourceForm.pricing_origin);
+      const restriction = await productPricingRestriction(configuration,policy.access,sourceForm.pricing_origin,sourceForm.product_version);
       if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
       const digest = pricingDigest(configuration, access.row.currency, access.row.time_zone);
       const scenarios = await studioCases(workspace, { kind: "form", id: form }, undefined, true);
@@ -253,10 +260,11 @@ export async function POST(request: Request, { params }: Context) {
       if (!draftConfiguration(source.configuration)) return failed(422);
       const policy = await builderConditionPolicy(workspace, access);
       policyToken = policy.token;
-      const baseline = templateFor(sourceForm.pricing_origin) ? quoteDraft(fromTemplate(sourceForm.pricing_origin)) : null;
+      const release = await productTemplateRelease(sourceForm.pricing_origin,source.configuration,sourceForm.product_version);
+      const baseline = release?.configuration ?? (templateFor(sourceForm.pricing_origin) ? quoteDraft(fromTemplate(sourceForm.pricing_origin)) : null);
       if (addsCustomConditions(source.configuration, baseline) && !policy.access.authorConditions)
         return json({ error: conditionAccessMessage }, 403);
-      const restriction = pricingRestriction(source.configuration, policy.access, sourceForm.pricing_origin);
+      const restriction = await productPricingRestriction(source.configuration,policy.access,sourceForm.pricing_origin,sourceForm.product_version);
       if (restriction) return json({ code: "pricing-policy", error: restriction }, 403);
       const restoreRegion = { countryCode: workspaceCountry(undefined, source.time_zone ?? access.row.time_zone),
         timeZone: source.time_zone ?? access.row.time_zone };

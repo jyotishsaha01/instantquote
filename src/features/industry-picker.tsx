@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { TemplateCards } from "../components/ui";
 import { searchOfficialTemplates } from "../domain/template-search";
-import { officialTemplates, templateFor, templates } from "../domain/templates";
+import { templateFor, templates } from "../domain/templates";
+import { useProductCatalogue } from "./product-catalogue";
 
 export function IndustryPicker({ selected, onSelect, root, readOnly }: {
   selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean;
@@ -12,11 +13,12 @@ export function IndustryPicker({ selected, onSelect, root, readOnly }: {
   const [visible, setVisible] = useState(12);
   const details = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
-  const active = templateFor(selected);
-  const featured = templates.slice(0, 3);
+  const { cards } = useProductCatalogue();
+  const active = cards.find(({id}) => id === selected || id === templateFor(selected)?.id);
+  const featured = cards.filter(({id}) => templates.slice(0, 3).some((item) => item.id === id));
   if (active && !featured.some(({ id }) => id === active.id)) featured.push(active);
-  const eligible = search.trim() ? officialTemplates : officialTemplates.filter((item) => !featured.some(({ id }) => id === item.id));
-  const { matches, related } = searchOfficialTemplates(eligible, search);
+  const eligible = search.trim() ? cards : cards.filter((item) => !featured.some(({ id }) => id === item.id));
+  const { matches, related } = searchOfficialTemplates(eligible, search, cards);
   const results = matches.length ? matches : related;
 
   return <div className="industry-picker space-y-4">

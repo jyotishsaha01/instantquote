@@ -4,15 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { TemplateArtwork } from "../components/template-artwork";
-import { officialTemplates, templates } from "../domain/templates";
+import { ProductHelp, useProductCatalogue } from "./product-catalogue";
 import { templateDesignBatches } from "../domain/industry-configs/portfolio-designs";
 import { searchOfficialTemplates } from "../domain/template-search";
 import { isTemplatePhoto } from "../domain/template-design";
 
 const pageSize = 6;
 const designOrder = new Map(templateDesignBatches.flat().map((id, index) => [id, index]));
-const galleryTemplates = [...officialTemplates].sort((first, second) =>
-  (designOrder.get(first.id) ?? Number.MAX_SAFE_INTEGER) - (designOrder.get(second.id) ?? Number.MAX_SAFE_INTEGER));
 
 export function TemplateGallery({ workspace = false, canStartCustom = true }: { workspace?: boolean; canStartCustom?: boolean }) {
   const [search, setSearch] = useState("");
@@ -20,10 +18,16 @@ export function TemplateGallery({ workspace = false, canStartCustom = true }: { 
   const [tier, setTier] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const [redesignedOnly, setRedesignedOnly] = useState(false);
+  const { cards, industries: settings } = useProductCatalogue();
+  const defaultTemplate = settings[industry]?.defaults;
+  const galleryTemplates = [...cards].sort((first, second) =>
+    Number(second.id === defaultTemplate) - Number(first.id === defaultTemplate)
+    || (designOrder.get(first.id) ?? Number.MAX_SAFE_INTEGER) - (designOrder.get(second.id) ?? Number.MAX_SAFE_INTEGER));
+  const industries = [...new Map(cards.map((card) => [card.industryId,card.name]))];
   const matchingTemplates = galleryTemplates.filter((item) =>
     (!industry || item.industryId === industry) && (!tier || item.plannedTier === tier));
   const eligible = redesignedOnly ? matchingTemplates.filter(({ design }) => isTemplatePhoto(design.artwork)) : matchingTemplates;
-  const { matches, related } = searchOfficialTemplates(eligible, search);
+  const { matches, related } = searchOfficialTemplates(eligible, search, cards);
   const results = matches.length ? matches : related;
   const redesigned = results.filter(({ design }) => isTemplatePhoto(design.artwork));
   function browseAll() {
@@ -41,10 +45,10 @@ export function TemplateGallery({ workspace = false, canStartCustom = true }: { 
         onChange={(event) => { setSearch(event.target.value); setLimit(pageSize); }} /></label>
       <label className="input-field"><span>Industry</span><select value={industry} onChange={(event) => { setIndustry(event.target.value); setLimit(pageSize); }}>
         <option value="">All industries</option>
-        {templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        {industries.map(([id,name]) => <option key={id} value={id}>{name}</option>)}
       </select></label>
       <label className="input-field"><span>Minimum publishing tier</span><select value={tier} onChange={(event) => { setTier(event.target.value); setLimit(pageSize); }}>
-        <option value="">All tiers</option><option>Free</option><option>Starter</option><option>Growth</option>
+        <option value="">All tiers</option><option>Free</option><option>Starter</option><option>Growth</option><option>Agency</option>
       </select></label>
     </div>
     <div className="inline-actions flex-wrap">
@@ -78,5 +82,6 @@ export function TemplateGallery({ workspace = false, canStartCustom = true }: { 
     </div>}
     {visible.length < results.length && <button className="button button-outline" type="button"
       onClick={() => setLimit((count) => count + pageSize)}>Show more templates</button>}
+    <ProductHelp context="templates" />
   </section>;
 }

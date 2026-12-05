@@ -5602,3 +5602,142 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     assert.equal((await get()).publishedVersion, 7);
   });
 });
+
+test("Phase 3.15 Founder Studio authorization and configuration lifecycle", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const founderId = randomUUID();
+  const industry = "founder-fixture-" + nonce;
+  const template = "TPL-QA" + nonce.slice(0,8).toUpperCase() + "-001";
+  const keys = "'"+industry+"','"+template+"'";
+  const people = [];
+  const workspace = randomUUID();
+  const policy = "agency-studio-" + nonce;
+  const url = "/api/founder/product";
+  t.after(async () => {
+    localSql(`delete from public.workspaces where id='${workspace}';
+      delete from public.pricing_capability_policies where industry_key='${policy}';
+      update public.product_configurations set active_version=null where key in (${keys});
+      delete from public.product_configuration_versions where key in (${keys});
+      delete from public.product_configurations where key in (${keys});
+      delete from public.product_configuration_audit where key in (${keys});`);
+    for (const person of people) assert.equal((await service.auth.admin.deleteUser(person)).error,null);
+  });
+  async function actor(name,founder = false) {
+    const email = `product-${name}-${nonce}@example.test`;
+    const password = "QA-" + randomUUID();
+    const account = await service.auth.admin.createUser({email,password,email_confirm:true,
+      app_metadata:founder ? {instantquote_founder:true} : {},user_metadata:founder ? {} : {instantquote_founder:true}});
+    assert.equal(account.error,null);
+    people.push(account.data.user.id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login",{email,password})).pathname,"/app");
+    return {tab,email,password,id:account.data.user.id};
+  }
+  const [founder, agency] = await Promise.all([actor("founder",true), actor("agency")]);
+  assert.equal((await agency.tab.save("/api/workspaces","POST",{...businessB,contactEmail:"",countryCode:"US",industry:"Home cleaning",requestId:workspace})).status,201);
+  localSql(`insert into public.pricing_capability_policies(industry_key,plan_key,version,premium,allow_compositions,
+  allowed_capabilities,decision_reference) values ('${policy}','agency',1,true,true,array['PC01','PC02','PC05','PC06','PC11','PC12'],'Synthetic test');
+  insert into public.workspace_pricing_assignments(workspace_id,industry_key,plan_key,decision_reference)
+    values ('${workspace}','${policy}','agency','Synthetic test');`);
+  const base = "/api/workspaces/" + workspace;
+  const checked = async (response,status) => {
+    const data = await response.json();
+    assert.equal(response.status,status,JSON.stringify(data));
+    return data;
+  };
+  const list = (tab = founder.tab) => tab.request(url+"?environment=sandbox");
+  const catalog = () => browser().request("/templates");
+  const change = (kind,key,revision,action,extra={},tab=founder.tab) =>
+    tab.save(url,"POST",{environment:"sandbox",kind,key,revision,action,...extra});
+
+  await t.test("F315-01/23–27 · Founder requires live MFA and Agency and direct database access are denied", async () => {
+    assert.equal((await list(browser())).status,401);
+    assert.equal((await list(agency.tab)).status,403);
+    assert.equal((await agency.tab.request("/app/founder")).status,404);
+    assert.equal((await list()).status,403);
+    assert.match(await (await founder.tab.request("/app/founder")).text(),/Verify your identity/);
+    assert.equal((await agency.tab.save("/api/founder/mfa","POST",{action:"prepare"})).status,403);
+    const raw = await userClient(agency.email,agency.password);
+    assert.ok((await raw.client.from("product_configurations").select("draft")).error);
+    assert.ok((await raw.client.from("product_configuration_versions").select("snapshot")).error);
+    assert.ok((await raw.client.from("product_configuration_audit").select("actor")).error);
+    assert.ok((await raw.client.rpc("change_product_configuration", {p_environment:"sandbox",p_kind:"industry",p_key:industry,
+      p_revision:0,p_action:"save",p_snapshot:{},p_actor:founderId,p_restore_version:null,p_catalogue_epoch:0})).error);
+
+    const enrollment = await checked(await founder.tab.save("/api/founder/mfa","POST",{action:"prepare"}),200);
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    const bits = [...enrollment.setup].map((letter) => alphabet.indexOf(letter).toString(2).padStart(5,"0")).join("");
+    const secret = Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte,2)));
+    const totp = () => {
+      const counter = Buffer.alloc(8);
+      counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+      const hash = createHmac("sha1",secret).update(counter).digest();
+      return ((hash.readUInt32BE(hash.at(-1)&15)&0x7fffffff)%1_000_000).toString().padStart(6,"0");
+    };
+    await checked(await founder.tab.save("/api/founder/mfa","POST",{action:"verify",factor:enrollment.factors[0].id,code:totp()}),200);
+    await checked(await list(),200);
+    assert.equal((await founder.tab.request("/app/founder")).status,200);
+    assert.equal((await founder.tab.request(url,{method:"POST",headers:{Origin:"https://example.test"}})).status,403);
+  });
+
+  await t.test("F315-02–04/16–20/25–26/29 · private release, revision checks, validation, activation and history", async () => {
+    const name = "Synthetic Textile Restoration " + nonce;
+    const industryData = {name:"Synthetic textile services",description:"Fictional services for verification",category:"Fabric care",
+      defaults:"",essentials:["PC01","PC02"],recommendations:["PC10"]};
+    await checked(await change("industry",industry,0,"save",{configuration:industryData}),200);
+    await checked(await change("industry",industry,0,"save",{configuration:industryData}),409);
+    await checked(await change("industry",industry,1,"activate"),200);
+    const {id:form} = await checked(await agency.tab.save(base+"/forms","POST",{action:"create",template:"cleaning"}),201);
+    const draft = await checked(await agency.tab.request(base + "/draft?form="+form),200);
+    const configuration = {schemaVersion:1,industry:template,title:name,currencyOverride:"USD",
+      pricing:{base:2000,minimum:0,surcharge:0,discount:0},
+      fields:[{id:"items",label:"Garments",kind:"quantity",rate:5000,required:true,options:[]}],
+      design:{templateId:template,revision:1,artwork:"standard-home",frame:"panel",layout:"single",accent:"#225642"}};
+    const definition = {industry,name,description:"Fictional stain and fabric restoration",business:"Sample Textile Workshop",tier:"Free",theme:"",
+      aliases:["mending service"],services:["garment restoration"],related:[],configuration,visualReview:true,
+      fixtures:[{name:"Two garments",answers:{items:"2"},expected:{outcome:"exact",total:12345},plan:"free"}]};
+    await checked(await change("template",template,0,"save",{configuration:definition}),200);
+    await checked(await change("template",template,1,"activate"),422);
+    const valid = {...definition,fixtures:[{...definition.fixtures[0],expected:{outcome:"exact",total:12000}}]};
+    await checked(await change("template",template,1,"save",{configuration:valid}),200);
+    const scenario = await checked(await change("template",template,2,"test"),200);
+    assert.equal(scenario.results[0].passed,true);
+    assert.equal(scenario.results[0].actual.total,12000);
+    await checked(await change("template",template,2,"activate"),200);
+    await checked(await change("template",template,3,"retire"),200);
+    await checked(await change("template",template,4,"restore",{version:1}),200);
+    await checked(await change("template",template,5,"activate"),200);
+    const history = await checked(await founder.tab.request(`${url}?environment=sandbox&kind=template&key=${template}`),200);
+    assert.deepEqual(history.history.map(({action}) => action),["activate","retire","activate"]);
+    assert.equal(history.audit.filter(({action}) => action === "restore").length,1);
+    assert.ok(history.audit.every(({actor}) => actor === founder.id));
+    assert.doesNotMatch(await (await catalog()).text(),new RegExp(name));
+    assert.equal((await browser().request("/templates/"+template.toLowerCase())).status,404);
+    assert.equal((await agency.tab.save(base+"/forms","POST",{action:"create",template})).status,400);
+    assert.deepEqual(await checked(await agency.tab.request(base+"/draft?form="+form),200),draft);
+  });
+  await t.test("F315-09–10/35–39 · transactional allowance, add-on and entitlement updates and rollback", () => {
+    const steps = [
+      ["limits","agency",'{"privateTemplates":99,"services":299,"packages":74,"versions":49}'],
+      ["feature","package-capacity",'{"enabled":true,"blockSize":10,"monthlyPrice":250}'],
+      ["entitlement",policy+"-agency",JSON.stringify({industryKey:policy,plan:"agency",premium:true,allowCompositions:true,
+        allowed:["PC01","PC02","PC10"],templates:[],decision:"Synthetic rollback fixture"})],
+    ];
+    const result = localSql(`begin; set local role service_role;
+      ${steps.map(([kind,key,settings]) => `
+        select public.change_product_configuration('live','${kind}','${key}',0,'save','${settings}','${founder.id}',null,0)->>'status';
+        select public.change_product_configuration('live','${kind}','${key}',1,'activate','${settings}','${founder.id}',null,
+          (select coalesce(max(id),0) from public.product_configuration_audit where environment='live' and action in ('activate','retire')))->>'status';
+      `).join("")}
+      select allowance from template_library.quote_template_limits where plan='agency';
+      select service_limit||'/'||package_limit from template_library.reusable_limits where plan='agency';
+      select public.quote_restore_limit('${workspace}');
+      select block_size||'/'||monthly_price from template_library.package_capacity_settings;
+      select public.workspace_pricing_policy('${workspace}') #> '{policy,allowed}';
+      rollback;`);
+    assert.equal(result,"saved\nsaved\nsaved\nsaved\nsaved\nsaved\n99\n299/74\n49\n10/250\n[\"PC01\", \"PC02\", \"PC10\"]");
+    assert.equal(localSql("select service_limit||'/'||package_limit from template_library.reusable_limits where plan='agency';"),"300/75");
+    assert.equal(localSql("select block_size||'/'||monthly_price from template_library.package_capacity_settings;"),"10/200");
+  });
+
+});

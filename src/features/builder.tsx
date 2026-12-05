@@ -17,7 +17,8 @@ import { QuoteFieldsEditor } from "./quote-fields-editor";
 import { QuoteConditionsEditor, TemplateConditionSettings } from "./quote-conditions-editor";
 import { QuoteCustomerSettings } from "./quote-customer-settings";
 import { timeZoneLabel, timeZonesForCountry } from "../domain/country-time-zones";
-import { officialTemplates, templateFor, templates } from "../domain/templates";
+import { useProductCatalogue } from "./product-catalogue";
+import { templateFor, templates } from "../domain/templates";
 import { templateTierRestriction } from "../domain/pricing-entitlements";
 import type { TemplateDesign } from "../domain/template-design";
 import { pricingSuggestions } from "../domain/pricing-readiness";
@@ -161,6 +162,7 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
 }) {
   const { draft, saved, editDraft: applyDraft, configuration, priced } = useWorkspace();
   const router = useRouter();
+  const {cards} = useProductCatalogue();
   const { root, profile, canEditProfile, draftEditor, recovery, prepareDraftExit, pricingAccess, store: { publishDraft } } = useWorkspaceContext();
   const [tab, setTab] = useState<Tab>(initialTab === "pricing" ? "pricing" : "fields");
   const [published, setPublished] = useState("");
@@ -229,6 +231,10 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
     setError("");
     setPublished(publishDraft(draft));
   }
+
+  const appearanceEntry = cards.find(({id}) => id === appearancePreview?.templateId);
+  const appearanceRestriction = appearanceEntry && templateTierRestriction(appearanceEntry.id,pricingAccess,
+    {title:appearanceEntry.title,tier:appearanceEntry.plannedTier});
 
   return <>
     <div className="view-heading"><div><p className="view-kicker">WORKSPACE / QUOTATIONS</p><h1>{editingTemplate ? editingTemplate.archived ? "View private template" : "Edit private template" : "Quote builder"}</h1>
@@ -331,10 +337,10 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
               setAppearancePreview(undefined);
             }}>
               <option value="">Choose a design</option>
-              {officialTemplates.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.plannedTier}</option>)}
+              {cards.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.plannedTier}</option>)}
             </select></label>
             <button type="button" className="button button-outline" disabled={!selectedAppearance} onClick={() => {
-              const design = templateFor(selectedAppearance)?.design;
+              const design = cards.find(({id}) => id === selectedAppearance)?.design;
               if (!design) return;
               setAppearancePreview(design);
               openPreview();
@@ -359,12 +365,12 @@ export function Builder({ initialTab, forms = [], selectedForm, editingTemplate,
           <button type="button" className="text-link" onClick={() => publicationRef.current?.focus()}>Publication controls</button>
         </div>}
         {appearancePreview && <div className="notice space-y-2">
-          <p role="status">Previewing {templateFor(appearancePreview.templateId)?.title}</p>
-          {templateTierRestriction(appearancePreview.templateId, pricingAccess) &&
-            <p>{templateFor(appearancePreview.templateId)?.plannedTier} or higher is needed to publish this design.</p>}
+          <p role="status">Previewing {cards.find(({id}) => id === appearancePreview.templateId)?.title}</p>
+          {appearanceRestriction &&
+            <p>{cards.find(({id}) => id === appearancePreview.templateId)?.plannedTier} or higher is needed to publish this design.</p>}
           <div className="inline-actions flex-wrap">
             <button type="button" className="button button-primary"
-              disabled={!canEdit || Boolean(templateTierRestriction(appearancePreview.templateId, pricingAccess))}
+              disabled={!canEdit || Boolean(appearanceRestriction)}
               onClick={() => {
                 editDraft({ design: appearancePreview });
                 setAppearancePreview(undefined);

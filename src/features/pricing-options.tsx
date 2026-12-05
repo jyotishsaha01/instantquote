@@ -18,12 +18,13 @@ import { AmountInput } from "./pricing-amount";
 import { templateFor } from "../domain/templates";
 import { CatalogueServices } from "./catalogue-services";
 import { pricingLibraryProblem, pricingRuleDependency } from "../domain/pricing-lifecycle";
+import { useProductCatalogue } from "./product-catalogue";
 import { regionalSettings } from "../domain/markets";
 
 import { SaveDraftLibraryItem, type BuilderLibraryDraft } from "./service-library-apply";
 
 type Capability = PricingCapabilityId | "tip" | "unit-charge";
-const capabilities: [Capability, string, string][] = [
+const capabilityDefaults: [Capability, string, string][] = [
   ...pricingCapabilities.map(({ id, label, help }): [Capability,string,string] => [id,label,help]),
   ["tip", "Voluntary tips", "Offer optional fixed, percentage or custom tips."],
   ["unit-charge", "Quantity or distance charge", "Add a selling charge for each measured unit."],
@@ -112,12 +113,18 @@ export function PricingOptions({ quote, industry, taxName, change, libraryDraft 
   quote: Quote; industry?: string; libraryDraft?: BuilderLibraryDraft; taxName: string; change: (patch: Partial<Quote>) => void;
 }) {
   const { pricingAccess } = useWorkspaceContext();
+  const studio = useProductCatalogue();
+  const capabilities = capabilityDefaults.map(([id,label,help]): [Capability,string,string] => {
+    const editorial = studio.capabilities[id];
+    return editorial ? [id,editorial.label,editorial.description] : [id,label,help];
+  });
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const model = quote.pricingModel ?? standardPricing();
   const digits = currencyDigits[quote.currency];
   const country = quote.fieldRegion?.countryCode ?? quote.countryCode ?? "";
-  const imperial = regionalSettings(country).measurement === "imperial";
+  const market = studio.markets[country];
+  const imperial = (market?.unit ?? regionalSettings(country).measurement) === "imperial";
   const templateKey = quote.industry === homeCleaningTemplate.id ? "cleaning" : quote.industry;
   const regional = presets[industry?.trim().toLowerCase() ?? ""] ?? presets[templateKey] ?? { outcome: "exact", suggestions: ["PC07","PC20"] as Capability[] };
   const official = templateFor(quote.industry);
@@ -194,8 +201,8 @@ export function PricingOptions({ quote, industry, taxName, change, libraryDraft 
     }
     if (capability === "PC20") {
       const id = crypto.randomUUID();
-      const name = model.taxes.length ? `Tax ${model.taxes.length + 1}` : taxName;
-      update({ ...model, taxes: [...model.taxes, { id, name, mode: "exclusive", value: 0 }] });
+      const name = model.taxes.length ? `Tax ${model.taxes.length + 1}` : market?.taxLabel ?? taxName;
+      update({ ...model, taxes: [...model.taxes, { id, name, mode: "exclusive", value: model.taxes.length ? 0 : market?.taxBasisPoints ?? 0 }] });
       return;
     }
     if (capability === "PC13") {
@@ -237,7 +244,11 @@ export function PricingOptions({ quote, industry, taxName, change, libraryDraft 
   const available = (id: Capability) => id === "unit-charge"
     ? pricingAccess.allowed.includes("PC02") && pricingAccess.allowed.includes("PC07")
     : (id !== "PC28" || pricingAccess.premium) && pricingAccess.allowed.includes(id === "tip" ? "PC20" : id);
-  const catalogueSuggestions = official ? industryRecommendations(official.id) : [];
+  const industryId = studio.cards.find(({id}) => id === quote.industry)?.industryId;
+  const configured = industryId ? studio.industries[industryId] : undefined;
+  const recommendations = pricingCapabilities.filter(({id}) => industryId && studio.capabilities[id]?.recommended.includes(industryId)).map(({id}) => id);
+  const catalogueSuggestions = [...(configured?.essentials ?? []),
+    ...(configured?.recommendations ?? (official ? industryRecommendations(official.id) : [])),...recommendations];
   const recommended = [...new Set([...catalogueSuggestions, ...recommendedCapabilities(industry ?? "", templateKey),
     ...regional.suggestions, "PC07","PC20","PC18","PC09","PC16"] as Capability[])]
     .filter((id) => !inUse(id) && (available(id) || (isLibraryCapability(id) && catalogueSuggestions.some((suggestion) => suggestion === id)))).slice(0, 2);
