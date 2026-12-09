@@ -104,8 +104,10 @@ test.describe("Authentication @phase2 @smoke @authentication", () => {
 
     await test.step("Reject incorrect password with safe status message", async () => {
       await auth.login(owner.email, "Wrong-Password-12345");
-      await expect(page).toHaveURL(/\/login\?notice=login-failed/u);
+      await expect(page).toHaveURL(/\/login$/u);
       await expect(auth.statusNotice).toContainText("We couldn’t sign you in");
+      await expect(auth.emailInput).toHaveValue(owner.email);
+      await expect(auth.passwordInput).toHaveValue("");
     });
 
     await test.step("Sign in with valid credentials and view active workspace", async () => {

@@ -14,8 +14,8 @@ export class BusinessSettingsPage {
   readonly saveButton: Locator;
   readonly savedNotice: Locator;
   readonly previewSection: Locator;
-  readonly desktopPreviewButton: Locator;
-  readonly mobilePreviewButton: Locator;
+  readonly previewFrame: ReturnType<Page["frameLocator"]>;
+  readonly deviceSelect: Locator;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole("heading", { level: 1, name: "Business settings" });
@@ -31,8 +31,8 @@ export class BusinessSettingsPage {
     this.saveButton = page.getByRole("button", { name: "Save business profile" });
     this.savedNotice = page.getByRole("status").filter({ hasText: "Business profile saved." });
     this.previewSection = page.getByRole("region", { name: "Customer preview" });
-    this.desktopPreviewButton = this.previewSection.getByRole("button", { name: "Desktop" });
-    this.mobilePreviewButton = this.previewSection.getByRole("button", { name: "Mobile" });
+    this.previewFrame = this.previewSection.frameLocator("iframe");
+    this.deviceSelect = this.previewSection.getByLabel("Device");
   }
 
   async goto(): Promise<void> {

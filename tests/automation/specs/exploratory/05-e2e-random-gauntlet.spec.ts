@@ -62,7 +62,8 @@ test.describe("Exploratory 05: End-to-End & Seeded Random Gauntlet @exploratory"
         await page.goBack().catch(() => {});
       } else if (r < 0.85) {
         navSequence.push("reload");
-        await page.reload();
+        await page.waitForLoadState("domcontentloaded");
+        await page.reload({ waitUntil: "domcontentloaded" });
       } else {
         const vp = viewports[Math.floor(rngNav() * viewports.length)];
         navSequence.push(`resize(${vp.width}x${vp.height})`);

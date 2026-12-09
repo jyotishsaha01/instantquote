@@ -48,11 +48,13 @@ test.describe("Branding Customization and Persistence @phase2 @smoke @branding",
       await settings.ctaInput.fill(theme.cta);
       await settings.ctaInput.blur();
 
-      await settings.mobilePreviewButton.click();
-      await expect(settings.mobilePreviewButton).toHaveAttribute("aria-pressed", "true");
-      await expect(settings.previewSection.locator(".brand-preview-mobile")).toBeVisible();
-      await settings.desktopPreviewButton.click();
-      await expect(settings.desktopPreviewButton).toHaveAttribute("aria-pressed", "true");
+      await settings.deviceSelect.selectOption("mobile");
+      await expect(settings.deviceSelect).toHaveValue("mobile");
+      const mobileFrame = await settings.previewSection.locator("iframe").boundingBox();
+      expect(mobileFrame?.width ?? 0).toBeGreaterThan(0);
+      expect(mobileFrame?.width ?? 999).toBeLessThanOrEqual(390);
+      await settings.deviceSelect.selectOption("desktop");
+      await expect(settings.deviceSelect).toHaveValue("desktop");
 
       await settings.saveButton.click();
       await expect(settings.savedNotice).toBeVisible();
@@ -133,8 +135,8 @@ test.describe("Branding Customization and Persistence @phase2 @smoke @branding",
 
     await test.step("Confirm safe fallback branding renders without broken images", async () => {
       await settings.goto();
-      await expect(settings.previewSection).toContainText("Fallback Brand Studio");
-      await expect(settings.previewSection.locator("img")).toHaveCount(0);
+      await expect(settings.previewFrame.locator("body")).toContainText("Fallback Brand Studio");
+      await expect(settings.previewFrame.locator("img")).toHaveCount(0);
     });
 
     await test.step("Reject non-image and oversized logo uploads", async () => {
