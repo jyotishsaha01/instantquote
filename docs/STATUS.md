@@ -64,6 +64,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Founder review · Phase 3.16 Integrated Testing, Evidence and Sign-off.** The 654-ID register is reconciled. Founder artwork upload, catalogue and QA checks are verified locally. The first unfinished items are independent QA, native device/browser coverage, manual accessibility and real-user onboarding. Phase 4 remains gated.
 
+- P3-FDEF-001 · Shared postal validation follows the form's market. The focused `IQ-FLD-0083` integration test returned 422 before saving an enquiry, queuing a notification or using an allowance. Five-digit ZIP, ZIP+4 and a leading-zero ZIP+4 all returned 201 and were stored as entered.
+- P3-RDEF-001 · “House cleaning” returns `TPL-CLN-001` and `TPL-CLN-002`. The unchanged QA predicates for `P3-SRCH-003` and `IQ-E2E-0014/0015` passed, as did the Chromium `P3-UI-03` check and synonym, partial and typo probes across all 35 industries.
+- Focused verification passed with `npm run typecheck`, `node --test tests/quote-fields.test.ts tests/quote-conditions.test.ts tests/quote-preview.test.ts tests/pricing-studio.test.ts tests/template-search.test.ts` (32 tests), and `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^IQ-FLD-0083' tests/foundation.integration.mjs` (1 test). Full regression is pending the existing QA pipeline.
+
 ## Stage 3.8 progress
 
 - F38-01–14, F38-19–21, F38-32–33, F38-36, F38-44 · The catalogue retains all 60 configurations across 30 industries (20 Free, 10 Starter, 30 Growth). The [catalogue checkpoint at `5c58e77`](https://github.com/jyotishsaha01/instantquote/blob/5c58e7723b0b0299ce89f9259af20c8d294a74a7/docs/STATUS.md) records the pricing fixtures and market coverage.

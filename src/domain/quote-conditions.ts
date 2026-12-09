@@ -2,14 +2,15 @@ import {
   conditionPredicates, conditionRules, conditionTargets, conditionValue, industryConditionSources, industryFollowUpFields, predicateProblem,
   type ConditionalRule, type Conditions, type Effect, type Match, type Predicate,
 } from "./condition-rules.ts";
-import { activeField, activeOptions, choiceField, multipleChoices } from "./field-library.ts";
+import { activeField, activeOptions, choiceField, multipleChoices, type FieldRegion } from "./field-library.ts";
+import { quoteFieldRegion } from "./markets.ts";
 import { bundleExtras, groupPrefix, type PricingLibrary } from "./pricing-library.ts";
 import type { PricingModel } from "./pricing-model.ts";
 import type { Answers, Field } from "./quote.ts";
 
 export type ConditionContext = {
   fields: Field[]; industry?: string; conditions?: Conditions; pricingModel?: PricingModel;
-  timeZone?: string; fieldRegion?: { timeZone: string };
+  countryCode?: string; timeZone?: string; fieldRegion?: FieldRegion;
 };
 type AnswerValue = ReturnType<typeof conditionValue>;
 type MatchValue = { value: AnswerValue; field: Field } | null;
@@ -22,7 +23,7 @@ export type ConditionResolution = {
   allowsRule: (id: string) => boolean;
 };
 
-function matches(predicate: Predicate, source: MatchValue, timeZone: string) {
+function matches(predicate: Predicate, source: MatchValue, region: FieldRegion) {
   if (!source || source.value === undefined) return false;
   const { value, field } = source;
   if (predicate.operator === "empty") return value === null;
@@ -35,7 +36,7 @@ function matches(predicate: Predicate, source: MatchValue, timeZone: string) {
     const selected = multipleChoices(typeof value === "string" ? value : undefined);
     return Boolean(selected && selected.includes(predicate.value) === (predicate.operator === "contains"));
   }
-  const other = conditionValue(field, predicate.value, timeZone);
+  const other = conditionValue(field, predicate.value, region);
   if (other === null || other === undefined) return false;
   switch (predicate.operator) {
     case "eq": return value === other;
@@ -48,7 +49,7 @@ function matches(predicate: Predicate, source: MatchValue, timeZone: string) {
     case "lte": return value <= other;
     case "between":
     case "dateRange": {
-      const end = conditionValue(field, predicate.end, timeZone);
+      const end = conditionValue(field, predicate.end, region);
       return end !== null && end !== undefined && value >= other && value <= end;
     }
   }
@@ -105,7 +106,7 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
     fields: legacyVisibleFields(fieldsWithActivePrices, answers, library),
     conflict: false, messages: [], allowsRule: () => true,
   };
-  const timeZone = context.fieldRegion?.timeZone ?? context.timeZone ?? "UTC";
+  const region = quoteFieldRegion(context);
   const rules = conditionRules(context);
   const indexed = effectsFor(context, rules);
   const template = context.conditions.template;
@@ -122,13 +123,13 @@ export function resolveQuoteConditions(context: ConditionContext, answers: Answe
     if (compared.has(id)) return compared.get(id)!;
     const field = resolve(id);
     if (!field || field.kind === "content") return null;
-    const result = { field, value: conditionValue(field, Object.hasOwn(answers, id) ? answers[id] : undefined, timeZone) };
+    const result = { field, value: conditionValue(field, Object.hasOwn(answers, id) ? answers[id] : undefined, region) };
     compared.set(id, result);
     return result;
   }
   function meets(match: Match): boolean {
     if ("terms" in match) return match.match === "all" ? match.terms.every(meets) : match.terms.some(meets);
-    return matches(match, read(match.field), timeZone);
+    return matches(match, read(match.field), region);
   }
   function fires(rule: ConditionalRule) {
     if (matchingRules.has(rule.id)) return matchingRules.get(rule.id)!;
@@ -235,7 +236,7 @@ export function conditionProblem(context: ConditionContext) {
   }
   const rules = conditionRules(context);
   const priceTargets = pricingTargets(context);
-  const timeZone = context.fieldRegion?.timeZone ?? context.timeZone ?? "UTC";
+  const region = quoteFieldRegion(context);
   const dependencies = new Map<string, Set<string>>();
   function link(target: string, ids: string[]) {
     const set = dependencies.get(target) ?? new Set<string>();
@@ -256,7 +257,7 @@ export function conditionProblem(context: ConditionContext) {
     for (const predicate of predicates) {
       const field = fields.get(predicate.field);
       if (!field || !activeField(field)) return `Restore the field used by “${rule.name}” or remove that condition.`;
-      const problem = predicateProblem(predicate, field, timeZone);
+      const problem = predicateProblem(predicate, field, region);
       if (problem) return `${rule.name}. ${problem}`;
     }
     if (then.action === "enable" || then.action === "disable") {

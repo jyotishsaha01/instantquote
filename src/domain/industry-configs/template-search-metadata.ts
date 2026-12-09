@@ -7,7 +7,7 @@ export type TemplateSearchMetadata = {
 };
 
 const industryAliases: Readonly<Record<string, readonly string[]>> = {
-  CLN: ["housekeeping", "domestic cleaning", "maid service", "house clean"],
+  CLN: ["housekeeping", "domestic cleaning", "maid service", "house clean", "house cleaning"],
   AUT: ["auto detailing", "valeting", "vehicle detailing", "interior detailing"],
   PW: ["power washing", "jet washing", "driveway wash", "surface cleaning"],
   COM: ["janitorial", "office cleaners", "facility cleaning", "commercial janitors"],

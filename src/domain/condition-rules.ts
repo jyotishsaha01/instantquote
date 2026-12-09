@@ -1,4 +1,4 @@
-import { activeField, activeOptions, fieldId, fieldPreset, safeFieldText, validateFieldAnswer } from "./field-library.ts";
+import { activeField, activeOptions, fieldId, fieldPreset, safeFieldText, validateFieldAnswer, type FieldRegion } from "./field-library.ts";
 import { fieldSections } from "./field-sections.ts";
 import type { ConditionContext } from "./quote-conditions.ts";
 import type { Field } from "./quote.ts";
@@ -103,26 +103,26 @@ export function conditionFieldOperators(field: Field): ConditionOperator[] {
   return [...equality, ...blank];
 }
 
-export function conditionValue(field: Field, answer: string | boolean | undefined, timeZone: string) {
+export function conditionValue(field: Field, answer: string | boolean | undefined, region: FieldRegion) {
   // An optional value can be a valid operand even if the customer has to fill the field.
-  const result = validateFieldAnswer(field.required ? { ...field, required: false } : field, answer, timeZone);
+  const result = validateFieldAnswer(field.required ? { ...field, required: false } : field, answer, region);
   if (typeof result === "string") return undefined;
   if (!result) return null;
   return field.kind === "quantity" ? Number(result.value) : result.value;
 }
 
-function operand(field: Field, raw: Predicate["value"], timeZone: string) {
+function operand(field: Field, raw: Predicate["value"], region: FieldRegion) {
   if (field.kind === "multi") return activeOptions(field).some(({ id }) => id === raw) ? raw : undefined;
-  return conditionValue(field, raw, timeZone);
+  return conditionValue(field, raw, region);
 }
 
-export function predicateProblem(test: Predicate, field: Field, timeZone: string) {
+export function predicateProblem(test: Predicate, field: Field, region: FieldRegion) {
   if (!conditionFieldOperators(field).includes(test.operator)) return `Choose a comparison that works with ${field.label}.`;
   if (!operatorNeedsValue(test.operator)) return null;
-  const value = operand(field, test.value, timeZone);
+  const value = operand(field, test.value, region);
   if (value === null || value === undefined) return `Choose a valid value for ${field.label}.`;
   if (!operatorNeedsEnd(test.operator)) return null;
-  const end = operand(field, test.end, timeZone);
+  const end = operand(field, test.end, region);
   return end === null || end === undefined || value > end ? `Check the upper limit for ${field.label}.` : null;
 }
 

@@ -110,3 +110,23 @@ test("F312-15/23 · text-dependent conditions can be tested without storing free
   assert.equal(evaluateStudioCase(sample, { scope: "match-0" }, { outcome: "manual" }).passed, true);
   assert.equal(evaluateStudioCase(sample, { scope: "blank" }, { outcome: "exact", total: 8000 }).passed, true);
 });
+
+test("Uses a regional fictional postal code for required fields and conditional requirements", () => {
+  const sample = quote();
+  sample.fields = [{ id: "site", label: "Visit on site", kind: "checkbox", required: false, rate: 0, options: [] },
+    { id: "code", label: "Postcode", kind: "text", required: true, rate: 0, options: [], settings: { preset: "postal" } }];
+  sample.fieldRegion = { countryCode: "GB", timeZone: "Europe/London" };
+  const expected = { outcome: "exact", total: 0 } as const;
+  assert.equal(evaluateStudioCase(sample, {}, expected).passed, true);
+  sample.fields[1].required = false;
+  sample.conditions = { version: 1, rules: [{ id: "onsite", name: "On-site visit", when: { field: "site", operator: "selected" },
+    then: { action: "require", target: "code" } }] };
+  assert.equal(evaluateStudioCase(sample, { site: true }, expected).passed, true);
+  assert.equal(evaluateStudioCase(sample, { site: true, code: "blank" }, { outcome: "invalid" }).passed, true);
+
+  sample.fieldRegion = { countryCode: "AE", timeZone: "Asia/Dubai" };
+  sample.conditions.rules.push({ id: "box", name: "Has a P.O. box", when: { field: "code", operator: "notEmpty" },
+    then: { action: "outcome", outcome: "manual" } });
+  assert.equal(evaluateStudioCase(sample, { site: true }, expected).passed, true);
+  assert.equal(evaluateStudioCase(sample, { site: true, code: "sample" }, { outcome: "manual" }).passed, true);
+});

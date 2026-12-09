@@ -194,9 +194,13 @@ export function localInstant(value: string, timeZone: string): { utc: string } |
 }
 
 type FieldAnswer = { value: string | boolean; displayValue: string };
-export function validateFieldAnswer(field: Field, answer: string | boolean | undefined, timeZone = "UTC"): FieldAnswer | string | null {
+export function fieldAnswerRequired(field: Field, region: FieldRegion) {
+  return field.required && !(fieldPreset(field) === "postal" && regionalSettings(region.countryCode).postalOptional);
+}
+
+export function validateFieldAnswer(field: Field, answer: string | boolean | undefined, region: FieldRegion = { timeZone: "UTC", countryCode: "" }): FieldAnswer | string | null {
   if (field.kind === "content") return null;
-  if (answer === undefined || answer === "") return field.required ? "Enter a value for this field." : null;
+  if (answer === undefined || answer === "") return fieldAnswerRequired(field, region) ? "Enter a value for this field." : null;
   const preset = fieldPreset(field);
   const settings = field.settings;
   if (field.kind === "checkbox") {
@@ -228,12 +232,16 @@ export function validateFieldAnswer(field: Field, answer: string | boolean | und
     if (!scheduleValue(preset, answer) || (settings?.minimumDate && answer < settings.minimumDate)
       || (settings?.maximumDate && answer > settings.maximumDate)) return "Choose a valid date or time within the allowed range.";
     if (preset !== "dateTime") return { value: answer, displayValue: answer };
-    const instant = localInstant(answer, timeZone);
-    return "problem" in instant ? instant.problem : { value: instant.utc, displayValue: answer.replace("T", " ") + " " + timeZone };
+    const instant = localInstant(answer, region.timeZone);
+    return "problem" in instant ? instant.problem : { value: instant.utc, displayValue: answer.replace("T", " ") + " " + region.timeZone };
   }
   if (!safeFieldText(answer, fieldTextLimit(field), preset === "longText" || preset === "address")) return "Check the length and characters.";
   const value = answer.trim();
-  if (!value) return field.required ? "Enter a value for this field." : null;
+  if (!value) return fieldAnswerRequired(field, region) ? "Enter a value for this field." : null;
+  if (preset === "postal") {
+    const { postal, postalExample, postalPattern } = regionalSettings(region.countryCode);
+    if (postalPattern && !postalPattern.test(value)) return `Check the ${postal} format. Example: ${postalExample}.`;
+  }
   if (preset === "email" && !/^[^\s@<>,;:()"]+@[^\s@<>,;:()"]+\.[^\s@<>,;:()"]+$/u.test(value)) return "Enter a valid email address.";
   if (preset === "phone") {
     const normalized = value.replace(/[ ().-]/g, "");
@@ -243,7 +251,7 @@ export function validateFieldAnswer(field: Field, answer: string | boolean | und
   return { value, displayValue: value };
 }
 
-export function fieldConfigurationProblem(field: Field, timeZone: string) {
+export function fieldConfigurationProblem(field: Field, region: FieldRegion) {
   if (!activeField(field)) return null;
   const settings = field.settings;
   const prefix = field.label.trim() || "Untitled field";
@@ -262,11 +270,11 @@ export function fieldConfigurationProblem(field: Field, timeZone: string) {
   if (settings?.minimumDate && settings.maximumDate && settings.minimumDate > settings.maximumDate) return prefix + " has invalid date or time bounds.";
   if (fieldPreset(field) === "dateTime") {
     for (const bound of [settings?.minimumDate, settings?.maximumDate]) {
-      if (bound && "problem" in localInstant(bound, timeZone)) return prefix + " has a date or time bound that is invalid in the business time zone.";
+      if (bound && "problem" in localInstant(bound, region.timeZone)) return prefix + " has a date or time bound that is invalid in the business time zone.";
     }
   }
   if (settings && settings.defaultValue !== undefined && settings.defaultValue !== "" &&
-    typeof validateFieldAnswer(field, settings.defaultValue, timeZone) === "string") return prefix + " has an invalid default.";
+    typeof validateFieldAnswer(field, settings.defaultValue, region) === "string") return prefix + " has an invalid default.";
   return null;
 }
 

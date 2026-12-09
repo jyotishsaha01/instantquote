@@ -8,7 +8,7 @@ import { copyField, dropFieldOrSection, fieldSections } from "../domain/field-se
 import { conditionAccessMessage } from "../domain/condition-access";
 import { changeFieldUnit, suggestedFieldUnits } from "../domain/field-units";
 import { managedFieldDependency, pricingDependencyProblem, serviceFieldsWithout } from "../domain/pricing-lifecycle";
-import { regionalSettings, workspaceCountry } from "../domain/markets";
+import { quoteFieldRegion, regionalSettings } from "../domain/markets";
 import { libraryFieldIds } from "../domain/pricing-library";
 import { pricingModel, standardPricing, type PricingUnit } from "../domain/pricing-model";
 import { fromTemplate } from "../domain/templates";
@@ -169,8 +169,8 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
   const [search, setSearch] = useState("");
   const [dragged, setDragged] = useState<string>();
   const [libraryOpen, setLibraryOpen] = useState(false);
-  const timeZone = quote.fieldRegion?.timeZone ?? quote.timeZone ?? "UTC";
-  const country = workspaceCountry(quote.fieldRegion?.countryCode ?? quote.countryCode, timeZone);
+  const region = quoteFieldRegion(quote);
+  const country = region.countryCode;
 
   function apply(fields: Field[]) {
     const dependency = pricingDependencyProblem({ ...quote, fields });
@@ -253,7 +253,7 @@ export function QuoteFieldsEditor({ quote, editDraft }: { quote: Quote; editDraf
     <div className="field-list" aria-label="Form canvas">
       {quote.fields.map((field, index) => {
         const template = catalogue.find(({ id }) => id === field.id);
-        const problem = fieldConfigurationProblem(field, timeZone);
+        const problem = fieldConfigurationProblem(field, region);
         const sectionIndex = sections.findIndex((section) => section[0].id === field.id);
         const isSection = fieldPreset(field) === "heading" && sectionIndex >= 0;
         return <article key={field.id} className="field-editor" data-dragged={dragged === field.id}

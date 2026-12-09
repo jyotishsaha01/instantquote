@@ -76,3 +76,12 @@ test("Uses the same customer-safe projection across all official templates", (t)
   t.diagnostic(`70 fixture calculations p95 ${p95.toFixed(2)} ms`);
   assert.ok(p95 < 200, "Representative local pricing calculation target");
 });
+
+test("Revalidates postal answers when the preview country changes", () => {
+  const original: Quote = { ...base, timeZone: "UTC", countryCode: "US",
+    fields: [{ id: "code", label: "Postal code", kind: "text", required: false, rate: 0, options: [], settings: { preset: "postal" } }] };
+  const edited = { code: "02108" };
+  assert.deepEqual(retainPreviewAnswers(original, { ...original, countryCode: "GB" }, edited), {});
+  assert.deepEqual(retainPreviewAnswers(original, { ...original, countryCode: "DE" }, edited), edited);
+  assert.deepEqual(retainPreviewAnswers(original, original, { code: "02" }), { code: "02" });
+});

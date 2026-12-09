@@ -1,6 +1,7 @@
 import { conditionPredicates, conditionRules } from "./condition-rules.ts";
 import { currencyDigits, minorDecimal, type Currency } from "./currency.ts";
-import { activeField, activeOptions, fieldPreset, multipleChoices, quantityBounds } from "./field-library.ts";
+import { activeField, activeOptions, fieldAnswerRequired, fieldPreset, multipleChoices, quantityBounds } from "./field-library.ts";
+import { quoteFieldRegion, regionalSettings } from "./markets.ts";
 import { resolveQuoteConditions } from "./quote-conditions.ts";
 import { groupPrefix, repeatRows } from "./pricing-library.ts";
 import { activeQuantityTiers, activeTip, tipAnswer } from "./pricing-model.ts";
@@ -22,7 +23,7 @@ export type StudioCase = { name: string; answers: Answers; expected: StudioExpec
 export type SavedStudioCase = StudioCase & {
   id: string; revision: number; result: StudioResult | null; stale: boolean; runAt: string | null; testedRevision: number | null;
 };
-export type StudioInput = Pick<Quote, "fields" | "pricingModel" | "currency" | "locale" | "timeZone" | "fieldRegion" | "conditions">;
+export type StudioInput = Pick<Quote, "fields" | "pricingModel" | "currency" | "locale" | "countryCode" | "timeZone" | "fieldRegion" | "conditions">;
 export type StudioPreset = { name: string; answers: Answers; expected?: StudioExpected };
 
 export function studioExpectation(value: unknown): value is StudioExpected {
@@ -35,13 +36,13 @@ export function studioExpectation(value: unknown): value is StudioExpected {
     && (outcome === "exact" && upper === undefined || outcome === "range" && integer(upper) && upper >= total);
 }
 
-function automaticSample(field: Field): string | undefined {
+function automaticSample(field: Field, quote: StudioInput): string | undefined {
   if (field.kind !== "text") return undefined;
   switch (fieldPreset(field)) {
     case "dateTime": case "time": return undefined;
     case "email": return "sample@example.test";
     case "phone": return "+12025550123";
-    case "postal": return "00000";
+    case "postal": return regionalSettings(quoteFieldRegion(quote).countryCode).postalExample ?? "Sample";
     default: return "Sample";
   }
 }
@@ -52,7 +53,7 @@ function configuredTextMatches(quote: StudioInput, field: Field) {
 }
 
 export function studioTextOptions(quote: StudioInput, field: Field) {
-  if (automaticSample(field) === undefined) return [];
+  if (automaticSample(field, quote) === undefined) return [];
   return [{ id: "sample", label: "Fictional value" }, { id: "blank", label: "Blank" },
     ...configuredTextMatches(quote, field).map((_, index) => ({ id: "match-" + index, label: "Configured match " + (index + 1) }))];
 }
@@ -70,7 +71,7 @@ export function studioAnswers(value: unknown, quote: StudioInput): value is Answ
     if (group) return typeof answer === "string" && repeatRows(answer, 8) !== null;
     const field = fields.get(key);
     if (!field || field.kind === "content") return false;
-    if (automaticSample(field) !== undefined) return studioTextOptions(quote, field).some(({ id }) => id === answer);
+    if (automaticSample(field, quote) !== undefined) return studioTextOptions(quote, field).some(({ id }) => id === answer);
     if (answer === "") return true;
     if (field.kind === "checkbox") return typeof answer === "boolean";
     if (typeof answer !== "string" || answer.length > 850) return false;
@@ -85,7 +86,7 @@ export function studioDefaults(quote: StudioInput): Answers {
   return Object.fromEntries(Object.entries(defaultAnswers(quote.fields))
     .filter(([key, value]) => {
       const field = quote.fields.find(({ id }) => id === key);
-      return field && automaticSample(field) === undefined && studioAnswers({ [key]: value }, quote);
+      return field && automaticSample(field, quote) === undefined && studioAnswers({ [key]: value }, quote);
     }));
 }
 
@@ -151,19 +152,20 @@ export function studioPresets(quote: StudioInput, officialId?: string): StudioPr
 
 export function evaluateStudioCase(quote: Quote, answers: Answers, expected: StudioExpected): StudioResult {
   const input: Answers = { ...answers };
+  const region = quoteFieldRegion(quote);
   for (const field of quote.fields.filter(activeField)) {
-    const fictional = automaticSample(field);
+    const fictional = automaticSample(field, quote);
     if (fictional === undefined) continue;
     const choice = answers[field.id];
     delete input[field.id];
     if (choice === "blank") input[field.id] = "";
     else if (typeof choice === "string" && choice.startsWith("match-")) {
       input[field.id] = configuredTextMatches(quote, field)[Number(choice.slice(6))] ?? fictional;
-    } else if (choice === "sample" || field.required) input[field.id] = fictional;
+    } else if (choice === "sample" || fieldAnswerRequired(field, region)) input[field.id] = fictional;
   }
   // A conditional requirement can make a text field required for this particular selection.
   for (const field of resolveQuoteConditions(quote, input).fields) {
-    const fictional = field.required ? automaticSample(field) : undefined;
+    const fictional = fieldAnswerRequired(field, region) ? automaticSample(field, quote) : undefined;
     if (fictional !== undefined && !Object.hasOwn(input, field.id)) input[field.id] = fictional;
   }
   const errors: string[] = [];

@@ -208,3 +208,14 @@ test("F35-35 · a bounded condition program evaluates locally within the represe
   t.diagnostic(`Slowest of 60 bounded evaluations: ${slowest.toFixed(2)} ms`);
   assert.ok(slowest < 200);
 });
+
+test("Validates postal condition operands in the configured field region", () => {
+  const quote = fixture([newField("postal", "zip")], [
+    rule("local-delivery", equal("zip", "SW1A 1AA"), { action: "message", text: "Local delivery" }),
+  ]);
+  assert.match(conditionProblem(quote) ?? "", /Choose a valid value/);
+  assert.deepEqual(resolveQuoteConditions(quote, { zip: "SW1A 1AA" }).messages, []);
+  quote.fieldRegion = { countryCode: "GB", timeZone: "Europe/London" };
+  assert.equal(conditionProblem(quote), null);
+  assert.deepEqual(resolveQuoteConditions(quote, { zip: "SW1A 1AA" }).messages, ["Local delivery"]);
+});

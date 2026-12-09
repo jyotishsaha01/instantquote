@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { activeOptions, fieldPresentation, fieldPreset, fieldTextLimit, multipleChoices, quantityBounds, validateFieldAnswer } from "../domain/field-library";
-import { regionalSettings, workspaceCountry } from "../domain/markets";
+import { activeOptions, fieldAnswerRequired, fieldPresentation, fieldPreset, fieldTextLimit, multipleChoices, quantityBounds, validateFieldAnswer } from "../domain/field-library";
+import { quoteFieldRegion, regionalSettings } from "../domain/markets";
 import { money, type Field, type Option, type Quote } from "../domain/quote";
 
 type FieldContext = Pick<Quote, "currency" | "countryCode" | "locale" | "timeZone" | "fieldRegion" | "logo" | "cover">;
@@ -18,12 +18,12 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
   const presentation = fieldPresentation(field);
   const title = field.label || "Untitled field";
   const layout = "quote-field" + (settings?.width === "half" ? " quote-field-half" : "") + (settings?.spacing === "compact" ? " quote-field-compact" : "");
-  const timeZone = quote.fieldRegion?.timeZone ?? quote.timeZone ?? "UTC";
-  const region = regionalSettings(workspaceCountry(quote.fieldRegion?.countryCode ?? quote.countryCode, timeZone));
+  const fieldRegion = quoteFieldRegion(quote);
+  const region = regionalSettings(fieldRegion.countryCode);
   const note = preset === "phone" && region.phone ? `Local calling code ${region.phone}. International numbers are welcome.`
-    : preset === "dateTime" || preset === "time" || field.kind === "date" ? `Business time zone · ${timeZone}. This is a request.`
-      : preset === "postal" && region.postalExample ? `Local example · ${region.postalExample}. International postal codes are welcome.` : undefined;
-  const invalid = touched ? validateFieldAnswer(field, value, timeZone) : null;
+    : preset === "dateTime" || preset === "time" || field.kind === "date" ? `Business time zone · ${fieldRegion.timeZone}. This is a request.`
+      : preset === "postal" && region.postalExample ? `Local example · ${region.postalExample}.` : undefined;
+  const invalid = touched ? validateFieldAnswer(field, value, fieldRegion) : null;
   const error = typeof invalid === "string" ? invalid : undefined;
   const descriptions = <><div id={id + "-help"} className="quote-field-help">
     {settings?.description && <p>{settings.description}</p>}
@@ -82,7 +82,7 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
   const multiline = preset === "longText" || preset === "address";
   const type = quantity ? "number" : field.kind === "date" ? "date" : preset === "time" ? "time" : preset === "dateTime" ? "datetime-local" : "text";
   const { min, max, step } = quantityBounds(field);
-  const input = { id, value: text, required: field.required, disabled, onBlur: mark, ...aria,
+  const input = { id, value: text, required: fieldAnswerRequired(field, fieldRegion), disabled, onBlur: mark, ...aria,
     placeholder: settings?.placeholder || (preset === "phone" ? region.phone : undefined) };
   return <div className={layout}>
     <div className="input-field">

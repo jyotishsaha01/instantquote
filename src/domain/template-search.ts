@@ -19,6 +19,10 @@ function terms(values: readonly string[]) {
   return [...new Set(values.map(normalizeTemplateSearch).filter(Boolean))];
 }
 
+function matchesWord(token: string, word: string) {
+  return token === word || (token.length >= 3 && word.startsWith(token));
+}
+
 function searchIndex(items: readonly CatalogueCard[]): SearchEntry[] {
   return items.map(({ search, id, title, name, description }, order) => ({
     id, order, headings: terms([title, name, search.normalizedName]), primary: terms(search.services),
@@ -37,7 +41,7 @@ function directScore(entry: SearchEntry, query: string) {
     if (list.some((phrase) => phrase.startsWith(query))) return score + 4;
     if (list.some((phrase) => {
       const words = phrase.split(" ");
-      return tokens.every((token) => words.some((word) => word === token || (token.length >= 3 && word.startsWith(token))));
+      return tokens.every((token) => words.some((word) => matchesWord(token, word)));
     })) return score;
   }
   return 0;
@@ -67,7 +71,7 @@ function typoScore(entry: SearchEntry, query: string) {
       const words = phrase.split(" ");
       if (tokens.length > words.length) return [];
       const distances = tokens.map((token) => {
-        if (words.includes(token)) return 0;
+        if (words.some((word) => matchesWord(token, word))) return 0;
         const limit = token.length >= 9 ? 2 : token.length >= 5 ? 1 : 0;
         return Math.min(...words.map((word) => editDistance(token, word, limit)).filter((distance) => distance <= limit));
       });

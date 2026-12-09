@@ -1,6 +1,7 @@
 import { groupPrefix, groupSummary } from "./pricing-library.ts";
 import { activeTip, tipAnswer, type EstimateDetails } from "./pricing-model.ts";
 import { validateFieldAnswer } from "./field-library.ts";
+import { quoteFieldRegion } from "./markets.ts";
 import { resolveQuoteConditions, type ConditionResolution } from "./quote-conditions.ts";
 import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
@@ -48,12 +49,13 @@ export function enquiryEstimate(quote: Quote, answers: Answers, onInvalid?: (fie
   const resolution = resolved ?? resolveQuoteConditions(quote, answers);
   if (resolution.conflict) return null;
   const visible = resolution.fields;
+  const region = quoteFieldRegion(quote);
   const snapshot: QuoteEnquiryAnswer[] = [];
   const normalized: Answers = Object.create(null);
   for (const field of visible) {
     if (field.kind === "content") continue;
     const answer = Object.hasOwn(answers, field.id) ? answers[field.id] : undefined;
-    const validated = validateFieldAnswer(field, answer, quote.fieldRegion?.timeZone ?? quote.timeZone);
+    const validated = validateFieldAnswer(field, answer, region);
     if (typeof validated === "string") {
       onInvalid?.(field.id, validated);
       return null;

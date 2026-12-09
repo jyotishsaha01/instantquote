@@ -1,4 +1,5 @@
 import { activeOptions, fieldPreset, multipleChoices, quantityBounds, validateFieldAnswer } from "./field-library.ts";
+import { quoteFieldRegion } from "./markets.ts";
 import { groupPrefix, repeatRows } from "./pricing-library.ts";
 import { retainConditionAnswers } from "./quote-conditions.ts";
 import { defaultAnswers, type Answers, type Quote } from "./quote.ts";
@@ -12,7 +13,8 @@ export type QuotePreviewResult = Pick<NonNullable<ReturnType<typeof enquiryEstim
 export function retainPreviewAnswers(previous: Quote, next: Quote, edited: Answers) {
   const before = new Map(previous.fields.map((field) => [field.id, field]));
   const after = new Map(next.fields.map((field) => [field.id, field]));
-  const zone = next.fieldRegion?.timeZone ?? next.timeZone;
+  const region = quoteFieldRegion(next);
+  const previousRegion = quoteFieldRegion(previous);
   const groupRules = next.pricingModel?.library?.rules ?? [];
   const oldGroups = previous.pricingModel?.library?.rules ?? [];
   const compatible = Object.fromEntries(Object.entries(edited).filter(([id, value]) => {
@@ -34,9 +36,10 @@ export function retainPreviewAnswers(previous: Quote, next: Quote, edited: Answe
         || prior.settings?.maximumChoices !== field.settings?.maximumChoices))
       || (field.kind === "date" || field.kind === "text") && (prior.settings?.minimumDate !== field.settings?.minimumDate
         || prior.settings?.maximumDate !== field.settings?.maximumDate || prior.settings?.textLimit !== field.settings?.textLimit
-        || (previous.fieldRegion?.timeZone ?? previous.timeZone) !== zone);
+        || previousRegion.timeZone !== region.timeZone
+        || (fieldPreset(field) === "postal" && previousRegion.countryCode !== region.countryCode));
     // Keep incomplete typing until a setting affecting validation actually changes.
-    return !fieldsChanged || typeof validateFieldAnswer(field, value, zone) !== "string";
+    return !fieldsChanged || typeof validateFieldAnswer(field, value, region) !== "string";
   }));
   for (const [id, value] of Object.entries(compatible)) {
     const field = after.get(id);

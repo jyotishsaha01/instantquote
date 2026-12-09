@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { builtInCatalogue } from "../src/domain/product-catalogue.ts";
 import { officialTemplates } from "../src/domain/templates.ts";
 import { matchesTemplateText, searchOfficialTemplates } from "../src/domain/template-search.ts";
 
@@ -50,4 +51,29 @@ test("Recommends relevant corrections and returns a genuine empty result for unr
   assert.equal(matchesTemplateText("follow up", "Quarterly follow-up", "Maintenance"), true);
   assert.equal(matchesTemplateText("Maintenance", "Quarterly quote", "Maintenance"), true);
   assert.equal(matchesTemplateText("Specialist", "Quarterly quote", "Maintenance"), false);
+});
+
+test("House cleaning and house clean return both residential cleaning templates in catalogue order", () => {
+  for (const query of ["house cleaning", "house clean"]) {
+    const { matches, related } = searchOfficialTemplates(officialTemplates, query);
+    assert.deepEqual(matches.map(({ id }) => id), ["TPL-CLN-001", "TPL-CLN-002"], query);
+    assert.deepEqual(related, []);
+  }
+});
+
+test("Phase 3 catalogue search keeps partial, typo and unrelated results distinct", () => {
+  const { cards } = builtInCatalogue;
+  assert.equal(searchOfficialTemplates(cards, "car detail").matches[0]?.id, "TPL-AUT-001");
+  const typo = searchOfficialTemplates(cards, "cleening");
+  assert.equal(typo.related[0]?.id, "TPL-CLN-001");
+  assert.deepEqual(typo.matches, []);
+  for (const query of ["zzzznonexistent999", "quantum nuclear reactor"]) {
+    assert.deepEqual(searchOfficialTemplates(cards, query), { matches: [], related: [] });
+  }
+  for (const [query, id] of [["hou cleanign", "TPL-CLN-001"], ["detaling inter", "TPL-AUT-002"],
+    ["weddi photogaphy", "TPL-EVT-002"], ["cera coatnig", "TPL-CER-001"]]) {
+    const result = searchOfficialTemplates(cards, query);
+    assert.deepEqual(result.matches, [], query);
+    assert.equal(result.related[0]?.id, id, query);
+  }
 });

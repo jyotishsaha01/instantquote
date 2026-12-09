@@ -3427,6 +3427,64 @@ test("Phase 3.2 pricing library policies and restricted data", async (t) => {
   });
 });
 
+test("IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const email = `postal-${nonce}@example.test`;
+  const password = "Q-" + randomUUID();
+  const account = await service.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.equal(account.error, null);
+  const workspace = randomUUID();
+  t.after(async () => {
+    localSql(`delete from public.workspaces where id = '${workspace}';`);
+    assert.equal((await service.auth.admin.deleteUser(account.data.user.id)).error, null);
+  });
+  const owner = browser();
+  await owner.auth("login", { email, password });
+  assert.equal((await owner.save("/api/workspaces", "POST", { ...businessB, contactEmail: email,
+    requestId: workspace, countryCode: "US", industry: "Services" })).status, 201);
+  const base = "/api/workspaces/" + workspace;
+  const forms = base + "/forms";
+  const created = await owner.save(forms, "POST", { action: "create", template: "blank" });
+  assert.equal(created.status, 201);
+  const { id: form } = await created.json();
+  const draft = base + "/draft?form=" + form;
+  const { configuration, revision } = await (await owner.request(draft)).json();
+  configuration.fields = [{ id: "postal", label: "Service ZIP", kind: "text", required: true,
+    rate: 0, options: [], settings: { preset: "postal" } }];
+  configuration.pricing.base = 10000;
+  configuration.automaticIssuance = { terms: "Fictional service terms.", validityDays: 7, maxTotalCents: null, acceptanceEnabled: true };
+  const saved = await owner.save(draft, "PUT", { revision, configuration });
+  assert.equal(saved.status, 200);
+  const published = await owner.save(forms, "POST", { action: "publish", form, revision: (await saved.json()).revision,
+    lastVersion: 0, publishedVersion: null, pricingChecked: true });
+  assert.equal(published.status, 200);
+  const { slug, version } = await published.json();
+  const visitor = browser();
+  const submissionKey = randomUUID();
+  const submit = (postal, key = submissionKey) => visitor.save(`/api/public-quotes/${slug}/enquiries`, "POST", { version, submissionKey: key,
+    name: "Fictional Customer", email: "postal-customer@example.test", answers: { postal }, consent: true });
+  const effects = () => localSql(`select
+    (select count(*) from public.workspace_quote_enquiries where workspace_id = '${workspace}'),
+    (select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '${workspace}'),
+    (select used from public.workspace_quotation_usage('${workspace}'));`);
+  const invalid = await submit("INVALID!");
+  assert.equal(invalid.status, 422);
+  const problem = await invalid.json();
+  assert.equal(problem.fieldId, "postal");
+  assert.match(problem.error, /ZIP/i);
+  assert.equal(effects(), "0|0|0");
+
+  const valid = await submit("02108-1234");
+  assert.equal(valid.status, 201);
+  assert.equal(effects(), "1|1|1");
+  for (const zip of ["90210", "90210-1234"]) {
+    assert.equal((await submit(zip, randomUUID())).status, 201, zip);
+  }
+  assert.equal(effects(), "3|3|3");
+  const { enquiries } = await (await owner.request(base + "/enquiries")).json();
+  assert.deepEqual(enquiries.map(({ answers }) => answers[0].value).sort(), ["02108-1234", "90210", "90210-1234"]);
+});
+
 test("Phase 3.3 no-code fields and launch markets", async (t) => {
   const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   const users = [];

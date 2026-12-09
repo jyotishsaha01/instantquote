@@ -1,4 +1,5 @@
 import { conditionProblem } from "./quote-conditions.ts";
+import { quoteFieldRegion } from "./markets.ts";
 import { draftConfiguration, type DraftConfiguration } from "./quote-draft.ts";
 import { activeField, fieldConfigurationProblem, sellingField } from "./field-library.ts";
 import { defaultAnswers, legacyCurrencyPrices, priceEstimate } from "./quote.ts";
@@ -58,12 +59,13 @@ export function publicationError(configuration: DraftConfiguration, defaultCurre
   const dependency = pricingDependencyProblem(configuration);
   if (dependency) return dependency;
   const fields = new Map(configuration.fields.map((field) => [field.id, field]));
+  const region = quoteFieldRegion({ fieldRegion: configuration.fieldRegion, timeZone });
   function conditionAvailable(condition: { field: string; equals: string | boolean }) {
     const source = fields.get(condition.field);
     return source && (source.kind !== "select" || source.options.some(({ id }) => id === condition.equals));
   }
   for (const field of configuration.fields) {
-    const issue = fieldConfigurationProblem(field, configuration.fieldRegion?.timeZone ?? timeZone);
+    const issue = fieldConfigurationProblem(field, region);
     if (issue) return issue;
     if (activeField(field) && field.when && !conditionAvailable(field.when)) return `Review the unavailable condition for ${field.label}.`;
   }

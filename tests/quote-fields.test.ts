@@ -24,7 +24,7 @@ test("every field preset round-trips through the shared draft and answer schema"
     phone: "+44 (20) 7123-4567", dropdown: "first", single: "first", multiple: '["first"]', checkbox: true,
     yesNo: false, quantity: "3", measurement: "10.5", slider: "0", duration: "2", package: "first",
     services: '["first"]', date: "2028-02-29", time: "14:05", dateTime: "2026-11-01T03:15",
-    address: "Unit 2\nLondon", postal: "SW1A 1AA", heading: undefined, instructions: undefined, cards: "first", divider: undefined,
+    address: "Unit 2\nLondon", postal: "02108", heading: undefined, instructions: undefined, cards: "first", divider: undefined,
   };
   assert.equal(Object.keys(fieldPresets).length, 26);
   for (const [preset, value] of Object.entries(sample)) {
@@ -61,6 +61,40 @@ test("validates defaults, blanks, numeric precision, contact formats and disable
   multi.settings!.defaultValue = '["second"]';
   assert.match(publicationError(save(quoteWith(multi))) ?? "", /invalid default/);
   assert.equal(draftConfiguration(save(quoteWith({ ...multi, options: [{ ...multi.options[0], image: "https://example.com/tracking.png" } as unknown as Field["options"][number]] }))), false);
+});
+
+test("validates configured postal formats while preserving spelling and separators", () => {
+  const postal = { ...make("postal"), required: true };
+  for (const [countryCode, valid, invalid] of [
+    ["US", "02108-1234", "02108-123"],
+    ["GB", "sw1a 1aa", "SW1A AA1"],
+    ["AU", "0800", "08000"],
+    ["IN", "110 001", "010001"],
+    ["CA", "K1A 0B1", "K1D 0B1"],
+    ["DE", "01067", "D-01067"],
+    ["FR", "06000", "0600"],
+  ]) {
+    const region = { countryCode, timeZone: "UTC" };
+    assert.deepEqual(validateFieldAnswer(postal, valid, region), { value: valid, displayValue: valid });
+    assert.equal(typeof validateFieldAnswer(postal, invalid, region), "string");
+    assert.equal(typeof validateFieldAnswer(postal, " ", region), "string");
+    assert.equal(validateFieldAnswer({ ...postal, required: false }, undefined, region), null);
+    assert.equal(typeof validateFieldAnswer({ ...postal, required: false }, invalid, region), "string");
+  }
+  const uae = { countryCode: "AE", timeZone: "Asia/Dubai" };
+  assert.equal(validateFieldAnswer(postal, undefined, uae), null);
+  assert.deepEqual(validateFieldAnswer(postal, "P.O. Box 12345", uae),
+    { value: "P.O. Box 12345", displayValue: "P.O. Box 12345" });
+});
+
+test("validates a conditionally visible postal field only when it applies", () => {
+  const hasVisit = make("yesNo");
+  const postal = { ...make("postal"), required: true, when: { field: hasVisit.id, equals: true } };
+  const quote = quoteWith(hasVisit, postal);
+  assert.equal(enquiryEstimate(quote, { yesNo: false, postal: "INVALID!" })?.answers.some(({ fieldId }) => fieldId === postal.id), false);
+  assert.equal(enquiryEstimate(quote, { yesNo: true }), null);
+  assert.equal(enquiryEstimate(quote, { yesNo: true, postal: "INVALID!" }), null);
+  assert.equal(enquiryEstimate(quote, { yesNo: true, postal: "02108" })?.answers.at(-1)?.value, "02108");
 });
 
 test("pricing uses eligible stable option IDs and excludes information and disabled answers", () => {
