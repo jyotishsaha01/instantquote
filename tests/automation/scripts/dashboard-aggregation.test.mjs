@@ -1,0 +1,225 @@
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import test from "node:test";
+import { generateDashboard } from "./generate-dashboard.mjs";
+
+const realRepoRoot = resolve(import.meta.dirname, "../../..");
+
+function createTempDashboardWorkspace({ copyBatchResults = false } = {}) {
+  const dir = mkdtempSync(resolve(tmpdir(), "iq-dash-test-"));
+  mkdirSync(resolve(dir, "tests/automation/traceability"), { recursive: true });
+  mkdirSync(resolve(dir, "tests/automation/reporters"), { recursive: true });
+  mkdirSync(resolve(dir, "reports/phase3"), { recursive: true });
+
+  cpSync(
+    resolve(realRepoRoot, "tests/automation/traceability/coverage-matrix.json"),
+    resolve(dir, "tests/automation/traceability/coverage-matrix.json"),
+  );
+  cpSync(
+    resolve(realRepoRoot, "reports/phase3/manifest.json"),
+    resolve(dir, "reports/phase3/manifest.json"),
+  );
+
+  if (copyBatchResults) {
+    for (const fn of [
+      "batch2-pricing-results.json",
+      "batch3-fields-results.json",
+      "batch4-templates-results.json",
+      "batch5-regional-results.json",
+      "batch6-entitlements-results.json",
+      "batch7-security-results.json",
+      "batch8-10-e2e-results.json",
+      "batch11-release-results.json",
+    ]) {
+      cpSync(resolve(realRepoRoot, "reports/phase3", fn), resolve(dir, "reports/phase3", fn));
+    }
+  }
+  return dir;
+}
+
+function assertCleanHtml(htmlPath) {
+  const html = readFileSync(htmlPath, "utf8");
+  const visible = html.split('<script id="qa-dashboard-data"')[0];
+  assert.equal(visible.includes("NaN"), false, "HTML must not contain NaN");
+  assert.equal(visible.includes("undefined%"), false, "HTML must not contain undefined%");
+  assert.equal(visible.includes(">undefined<"), false, "HTML must not contain >undefined<");
+  return visible;
+}
+
+test("empty execution produces zero NaN/undefined and marks suites not-run", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: false });
+  try {
+    const { outPath, model } = generateDashboard({ repoRoot: dir });
+    assertCleanHtml(outPath);
+    assert.equal(model.meta.isCompleteRegression, false);
+    assert.equal(model.workbookSummary.total, 1224);
+    assert.equal(model.workbookSummary.phase3Supplemental, 0);
+    assert.equal(model.workbookSummary.phase3Requirements, 654);
+    assert.equal(model.workbookSummary.executed, 0);
+    assert.equal(model.workbookSummary.executionPassRate, null);
+    assert.equal(model.phase3Summary.stageBreakdown.length, 17);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 stages without double counting", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: true });
+  try {
+    writeFileSync(
+      resolve(dir, "reports/pipeline-summary.json"),
+      JSON.stringify({
+        runId: "test-complete",
+        scope: "all",
+        pwGrep: "@all",
+        phase3Batch: "all",
+        startedAt: "2026-12-09T17:00:00Z",
+        finishedAt: "2026-12-09T17:05:00Z",
+        durationMs: 300000,
+        branch: "HEAD",
+        workflowBranch: "qa-automation",
+        commit: "5581847",
+        qaCommit: "3da6363",
+        overallStatus: "passed",
+        suites: {
+          unit: { status: "passed", durationMs: 4000 },
+          integration: { status: "passed", durationMs: 60000 },
+          playwright: { status: "passed", durationMs: 100000 },
+          phase3: { status: "passed", durationMs: 110000 },
+        },
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/phase3-results.json"),
+      JSON.stringify({
+        generatedAt: "2026-12-09T17:05:00Z",
+        selectedBatches: ["pricing", "fields", "templates", "regional", "entitlements", "security", "e2e", "release"],
+        totals: { total: 1101, pass: 1088, fail: 0, blocked: 12, deferred: 1 },
+        defects: [],
+        batches: [],
+      }),
+    );
+    const { outPath, model } = generateDashboard({ repoRoot: dir });
+    const visible = assertCleanHtml(outPath);
+    assert.equal(model.meta.isCompleteRegression, true);
+    assert.equal(model.workbookSummary.phase2Total, 132);
+    assert.equal(model.workbookSummary.phase3GranularOriginal, 1092);
+    assert.equal(model.workbookSummary.phase3Supplemental, 9);
+    assert.equal(model.workbookSummary.phase3Requirements, 654);
+    assert.equal(model.workbookSummary.parameterizedVariations, 1101);
+    assert.equal(model.phase3Summary.stageBreakdown.length, 17);
+    assert.ok(model.phase3Summary.stageBreakdown.some((s) => s.stage === "3.8.1"));
+    assert.equal(model.phase3Summary.reqVerdictCounts["VERIFIED WORKING"], 653);
+    assert.equal(model.phase3Summary.reqVerdictCounts.BLOCKED, 1);
+    assert.ok(visible.includes("Complete Phase 1–3 Regression"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("partial batch execution ignores stale unselected batch JSON files", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: true });
+  try {
+    writeFileSync(
+      resolve(dir, "reports/pipeline-summary.json"),
+      JSON.stringify({
+        runId: "test-partial",
+        scope: "phase3",
+        pwGrep: "@phase3",
+        phase3Batch: "pricing",
+        overallStatus: "passed",
+        suites: {
+          unit: { status: "passed", durationMs: 4000 },
+          integration: { status: "passed", durationMs: 60000 },
+          playwright: { status: "passed", durationMs: 50000 },
+          phase3: { status: "passed", durationMs: 10000 },
+        },
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/phase3-results.json"),
+      JSON.stringify({
+        generatedAt: "2026-12-09T17:05:00Z",
+        selectedBatches: ["pricing"],
+        totals: { total: 140, pass: 140, fail: 0, blocked: 0, deferred: 0 },
+        defects: [],
+        batches: [{ batch: "pricing", status: "passed", total: 140, pass: 140, fail: 0 }],
+      }),
+    );
+    const { outPath, model } = generateDashboard({ repoRoot: dir });
+    const visible = assertCleanHtml(outPath);
+    assert.equal(model.meta.isCompleteRegression, false);
+    const p3Layer = model.runnerSummary.layers.find((l) => l.key === "phase3");
+    assert.equal(p3Layer.total, 140);
+    assert.equal(p3Layer.passed, 140);
+    const fieldsBatch = model.phase3Summary.batches.find((b) => b.key === "fields");
+    assert.equal(fieldsBatch.status, "not-run");
+    assert.equal(fieldsBatch.total, 0);
+    assert.ok(visible.includes("Partial / Targeted Execution"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("failed, blocked, and deferred statuses are tracked separately and never counted as passed", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: false });
+  try {
+    writeFileSync(
+      resolve(dir, "reports/pipeline-summary.json"),
+      JSON.stringify({
+        runId: "test-mixed",
+        scope: "all",
+        pwGrep: "@all",
+        phase3Batch: "entitlements",
+        overallStatus: "failed",
+        suites: {
+          unit: { status: "failed", durationMs: 1000 },
+          integration: { status: "blocked", reason: "Missing .env.local", durationMs: 0 },
+          playwright: { status: "passed", durationMs: 1000 },
+          phase3: { status: "failed", durationMs: 1000 },
+        },
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/unit-results.json"),
+      JSON.stringify({
+        summary: { total: 1, passed: 0, failed: 1, skipped: 0, durationMs: 1000 },
+        tests: [{ name: "broken unit test", file: "tests/environment.test.ts", status: "failed", durationMs: 50, error: "boom" }],
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/phase3/batch6-entitlements-results.json"),
+      JSON.stringify({
+        batch: "entitlements",
+        cases: [
+          { caseId: "IQ-ENT-0001", status: "Pass", actualResult: "ok" },
+          { caseId: "IQ-ENT-0002", status: "Fail", actualResult: "limit bypass", defectId: "DEF-X" },
+          { caseId: "IQ-ENT-0118", status: "Deferred", actualResult: "Deferred billing" },
+        ],
+        defects: [{ defectId: "DEF-X", caseIds: "IQ-ENT-0002", title: "Limit bypass", expected: "403", actual: "200" }],
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/phase3-results.json"),
+      JSON.stringify({
+        selectedBatches: ["entitlements"],
+        totals: { total: 3, pass: 1, fail: 1, blocked: 0, deferred: 1 },
+        defects: [{ defectId: "DEF-X", caseIds: "IQ-ENT-0002", title: "Limit bypass", expected: "403", actual: "200" }],
+      }),
+    );
+    const { outPath, model } = generateDashboard({ repoRoot: dir });
+    assertCleanHtml(outPath);
+    assert.equal(model.meta.overallStatus, "failed");
+    const p3Layer = model.runnerSummary.layers.find((l) => l.key === "phase3");
+    assert.equal(p3Layer.passed, 1);
+    assert.equal(p3Layer.failed, 1);
+    assert.equal(p3Layer.deferred, 1);
+    assert.equal(p3Layer.passRate, 50.0);
+    assert.ok(model.failures.length >= 3);
+    assert.ok(model.nonPassedEntries.some((e) => e.testCaseId === "IQ-ENT-0118" && e.status === "deferred"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

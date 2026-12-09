@@ -82,6 +82,7 @@ function clearStaleArtifacts() {
     "failed-tests.json",
     "failed-tests.csv",
     "pipeline-summary.json",
+    "phase3-results.json",
   ]) {
     const target = resolve(reportsDir, name);
     if (existsSync(target)) rmSync(target, { force: true });
@@ -242,10 +243,13 @@ async function main() {
     const summaryPayload = {
       runId,
       scope,
+      pwGrep: pwGrep || "@all",
+      phase3Batch: runPhase3 ? (process.env.QA_PHASE3_BATCH || "all") : "none",
       startedAt,
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - startMs,
       branch: gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
+      workflowBranch: process.env.GITHUB_REF_NAME || gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
       commit: process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
       qaCommit: process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
       environment: {
