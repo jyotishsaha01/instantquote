@@ -1,5 +1,5 @@
 {
-  "commit": "2b4d00f",
+  "commit": "5581847",
   "packTotals": {
     "Pricing cases": {
       "Pass": 140,
@@ -9,8 +9,8 @@
       "Not run": 0
     },
     "Field cases": {
-      "Pass": 103,
-      "Fail": 1,
+      "Pass": 104,
+      "Fail": 0,
       "Blocked": 0,
       "Deferred": 0,
       "Not run": 0
@@ -59,14 +59,13 @@
     }
   },
   "requirementChecks": {
-    "Pass": 645,
-    "Fail": 8,
+    "Pass": 653,
+    "Fail": 0,
     "Blocked": 1,
     "Deferred": 0
   },
   "requirementMapVerdicts": {
-    "VERIFIED WORKING": 645,
-    "PARTIAL": 8,
+    "VERIFIED WORKING": 653,
     "BLOCKED": 1
   }
 }
