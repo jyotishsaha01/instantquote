@@ -1,986 +1,986 @@
 {
   "batch": "Batch 2: Pricing cases",
-  "commit": "5581847",
+  "commit": "2b4d00f",
   "cases": [
     {
       "caseId": "IQ-PC-0001",
       "status": "Pass",
       "actualResult": "Oracle=10000, Client=10000, Server=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0002",
       "status": "Pass",
       "actualResult": "base=0=>client:0/srv:0; base=0.01=>client:1/srv:1; base=100.01=>client:10001/srv:10001",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0003",
       "status": "Pass",
       "actualResult": "rate -1:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0004",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=10000, client=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0005",
       "status": "Pass",
       "actualResult": "Oracle=7500, Client=7500, Server=7500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0006",
       "status": "Pass",
       "actualResult": "q=0=>client:0/srv:0; q=1=>client:2500/srv:null; q=2=>client:5000/srv:null; q=9=>client:22500/srv:null; q=10=>client:25000/srv:25000; q=11(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0007",
       "status": "Pass",
       "actualResult": "q=-1:est=null,srv=422; q=1.5(int step):est=null,srv=422; unknown field:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0008",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=7500, client=7500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0009",
       "status": "Pass",
       "actualResult": "Oracle=20000, Client=20000, Server=20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0010",
       "status": "Pass",
       "actualResult": "h=0.5=>client:4000/srv:4000; h=1=>client:8000/srv:null; h=8=>client:64000/srv:64000; h=8.5(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0011",
       "status": "Pass",
       "actualResult": "h=2.25(off step):est=null,srv=422; h=-0.5:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0012",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=20000, client=20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0013",
       "status": "Pass",
       "actualResult": "Oracle=10000, Client=10000, Server=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0014",
       "status": "Pass",
       "actualResult": "1 sq ft=>client:200/srv:null; 100 sq ft=>client:20000/srv:20000; 101 sq ft(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0015",
       "status": "Pass",
       "actualResult": "area=-10:est=null,srv=422; incompatible step:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0016",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=10000, client=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0017",
       "status": "Pass",
       "actualResult": "Oracle=149900, Client=149900, Server=149900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0018",
       "status": "Pass",
       "actualResult": "Basic 900=>client:90000/srv:90000; required blank=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0019",
       "status": "Pass",
       "actualResult": "unknown pkg:est=null,srv=422; duplicate array:est=null,srv=400",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0020",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=149900, client=149900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0021",
       "status": "Pass",
       "actualResult": "Oracle=7000, Client=7000, Server=7000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0022",
       "status": "Pass",
       "actualResult": "neither=>client:0/srv:0; first only=>client:3000/srv:null; second only=>client:4000/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0023",
       "status": "Pass",
       "actualResult": "string duplicate:est=null,srv=422; unknown addon:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0024",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=7000, client=7000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0025",
       "status": "Pass",
       "actualResult": "Oracle=15000, Client=15000, Server=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0026",
       "status": "Pass",
       "actualResult": "fee off(0)=>client:10000/srv:10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0027",
       "status": "Pass",
       "actualResult": "negative fee:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0028",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=15000, client=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0029",
       "status": "Pass",
       "actualResult": "Oracle=12000, Client=12000, Server=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0030",
       "status": "Pass",
       "actualResult": "0%=>client:10000/srv:null; 1%=>client:10100/srv:null; two 10% same base=120=>client:12000/srv:12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0031",
       "status": "Pass",
       "actualResult": "negative %:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0032",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=12000, client=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0033",
       "status": "Pass",
       "actualResult": "Oracle=7000, Client=7000, Server=7000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0034",
       "status": "Pass",
       "actualResult": "disc 0=>client:10000/srv:null; disc 99=>client:100/srv:null; disc 100=>client:0/srv:null; disc 101 floor 0=>client:0/srv:0",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0035",
       "status": "Pass",
       "actualResult": "negative discount:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0036",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=7000, client=7000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0037",
       "status": "Pass",
       "actualResult": "Oracle=8500, Client=8500, Server=8500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0038",
       "status": "Pass",
       "actualResult": "0%=>client:10000/srv:null; 99%=>client:100/srv:100; 100%=>client:0/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0039",
       "status": "Pass",
       "actualResult": "-1%:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined); 101%:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0040",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=8500, client=8500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0041",
       "status": "Pass",
       "actualResult": "Oracle=10000, Client=10000, Server=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0042",
       "status": "Pass",
       "actualResult": "99.99=>client:10000/srv:null; 100.00=>client:10000/srv:null; 100.01=>client:10001/srv:10001",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0043",
       "status": "Pass",
       "actualResult": "min 200 with cap 100:rejected=true(pubErr=The maximum cap must be at least the minimum charge.,s=200,p=422)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0044",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=10000, client=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0045",
       "status": "Pass",
       "actualResult": "Oracle=13000, Client=13000, Server=13000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0046",
       "status": "Pass",
       "actualResult": "sedan ignores hidden=>client:10000/srv:10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0047",
       "status": "Pass",
       "actualResult": "forge hidden suvFee on sedan (ignored):est=10000,srv=201; circular ref:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0048",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=13000, client=13000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0049",
       "status": "Pass",
       "actualResult": "Oracle=8000, Client=8000, Server=8000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0050",
       "status": "Pass",
       "actualResult": "q=8=>client:8000/srv:null; q=9=>client:9000/srv:9000; q=11=>client:8800/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0051",
       "status": "Pass",
       "actualResult": "overlapping tiers:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0052",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=8000, client=8000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0053",
       "status": "Pass",
       "actualResult": "Oracle=range, Client=20000, Server=20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0054",
       "status": "Pass",
       "actualResult": "200-200.01 (min allowance=1)=>client:20000/srv:20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0055",
       "status": "Pass",
       "actualResult": "rangeAllowance=0 invalid:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0056",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=20000, client=20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0057",
       "status": "Pass",
       "actualResult": "Oracle=15000, Client=15000, Server=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0058",
       "status": "Pass",
       "actualResult": "1 day=>client:5000/srv:null; 7 days=>client:35000/srv:35000; 8 days(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0059",
       "status": "Pass",
       "actualResult": "d=-1:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0060",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=15000, client=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0061",
       "status": "Pass",
       "actualResult": "Oracle=2400, Client=2400, Server=2400",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0062",
       "status": "Pass",
       "actualResult": "0 miles=>client:0/srv:null; 20 miles=>client:4000/srv:4000; 21 miles(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0063",
       "status": "Pass",
       "actualResult": "dist=-5:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0064",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=2400, client=2400",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0065",
       "status": "Pass",
       "actualResult": "Oracle=12000, Client=12000, Server=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0066",
       "status": "Pass",
       "actualResult": "May 31=>client:10000/srv:null; Jun 1=>client:12000/srv:12000; Jun 30=>client:12000/srv:null; Jul 1=>client:10000/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0067",
       "status": "Pass",
       "actualResult": "invalid date:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0068",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=12000, client=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0069",
       "status": "Pass",
       "actualResult": "Oracle=149900, Client=149900, Server=149900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0070",
       "status": "Pass",
       "actualResult": "0% deposit=>client:149900/srv:null; 100% deposit=>client:149900/srv:149900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0071",
       "status": "Pass",
       "actualResult": "101% deposit:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0072",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=149900, client=149900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0073",
       "status": "Pass",
       "actualResult": "Oracle=manual, Client=null, Server=null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0074",
       "status": "Pass",
       "actualResult": "Manual has no total=>client:null/srv:201",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0075",
       "status": "Pass",
       "actualResult": "Invalid outcome:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0076",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=null, client=null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0077",
       "status": "Pass",
       "actualResult": "Oracle=11000, Client=11000, Server=11000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0078",
       "status": "Pass",
       "actualResult": "110 incl 10%=>client:11000/srv:11000; JPY 0 decimals=>client:110/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0079",
       "status": "Pass",
       "actualResult": "unsupported currency XXX:rejected=true(pubErr=null,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0080",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=11000, client=11000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0081",
       "status": "Pass",
       "actualResult": "Oracle=9800, Client=9800, Server=9800",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0082",
       "status": "Pass",
       "actualResult": "u=8=>client:8000/srv:null; u=9=>client:9000/srv:null; u=11=>client:10600/srv:10600; u=15=>client:13800/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0083",
       "status": "Pass",
       "actualResult": "unsorted bands:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0084",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=9800, client=9800",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0085",
       "status": "Pass",
       "actualResult": "Oracle=50000, Client=50000, Server=50000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0086",
       "status": "Pass",
       "actualResult": "4.99h=>client:49900/srv:null; 5h=>client:50000/srv:50000; 5.01h=>client:50000/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0087",
       "status": "Pass",
       "actualResult": "cap below min:rejected=true(pubErr=The maximum cap must be at least the minimum charge.,s=200,p=422)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0088",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=50000, client=50000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0089",
       "status": "Pass",
       "actualResult": "Oracle=12000, Client=12000, Server=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0090",
       "status": "Pass",
       "actualResult": "once=150=>client:15000/srv:null; fortnightly=127.50=>client:12750/srv:12750; monthly=135=>client:13500/srv:null",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0091",
       "status": "Pass",
       "actualResult": "unknown freq:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0092",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=12000, client=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0093",
       "status": "Pass",
       "actualResult": "Oracle=22000, Client=22000, Server=22000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0094",
       "status": "Pass",
       "actualResult": "bundle + extra 60 = 280=>client:28000/srv:28000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0095",
       "status": "Pass",
       "actualResult": "missing bundle target:rejected=true(pubErr=Select a distinct bundle checkbox and included extras for PC24.,s=200,p=422)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0096",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=22000, client=22000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0097",
       "status": "Pass",
       "actualResult": "Oracle=13000, Client=13000, Server=13000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0098",
       "status": "Pass",
       "actualResult": "markup 0%=>client:10000/srv:null; markup 100%=>client:20000/srv:20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0099",
       "status": "Pass",
       "actualResult": "private cost/markup rejected:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0100",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=13000, client=13000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0101",
       "status": "Pass",
       "actualResult": "Oracle=12500, Client=12500, Server=12500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0102",
       "status": "Pass",
       "actualResult": "margin 0%=>client:10000/srv:null; margin 50%=>client:20000/srv:20000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0103",
       "status": "Pass",
       "actualResult": "private cost/margin rejected:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0104",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=12500, client=12500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0105",
       "status": "Pass",
       "actualResult": "Oracle=22000, Client=22000, Server=22000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0106",
       "status": "Pass",
       "actualResult": "sedan x basic = 100=>client:10000/srv:10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0107",
       "status": "Pass",
       "actualResult": "forged row:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0108",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=22000, client=22000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0109",
       "status": "Pass",
       "actualResult": "Oracle=60000, Client=60000, Server=60000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0110",
       "status": "Pass",
       "actualResult": "1 group = 300=>client:30000/srv:30000; 3 groups > max 2 (reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0111",
       "status": "Pass",
       "actualResult": "invalid JSON repeat:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0112",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=60000, client=60000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0113",
       "status": "Pass",
       "actualResult": "Oracle=42500, Client=42500, Server=42500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0114",
       "status": "Pass",
       "actualResult": "mat=0 => 275=>client:27500/srv:27500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0115",
       "status": "Pass",
       "actualResult": "negative labour:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0116",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=42500, client=42500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0117",
       "status": "Pass",
       "actualResult": "Oracle=300000, Client=300000, Server=300000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0118",
       "status": "Pass",
       "actualResult": "99 guests=>client:990000/srv:null; 100 guests=>client:1000000/srv:1000000; 101 guests(reject)=>client:null/srv:422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0119",
       "status": "Pass",
       "actualResult": "fractional guests 1.5:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0120",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=300000, client=300000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0121",
       "status": "Pass",
       "actualResult": "Oracle=24000, Client=24000, Server=24000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0122",
       "status": "Pass",
       "actualResult": "1x1x2 = 2=>client:200/srv:200",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0123",
       "status": "Pass",
       "actualResult": "negative len:est=null,srv=422",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0124",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=24000, client=24000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0125",
       "status": "Pass",
       "actualResult": "Oracle=15000, Client=15000, Server=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0126",
       "status": "Pass",
       "actualResult": "two groups + one setup = 250=>client:25000/srv:25000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0127",
       "status": "Pass",
       "actualResult": "negative setup fee:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0128",
       "status": "Pass",
       "actualResult": "Tamper rejected (400): clean=15000, client=15000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0129",
       "status": "Pass",
       "actualResult": "Oracle=29963, Client=29963, Server=29963",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0130",
       "status": "Pass",
       "actualResult": "Oracle=10000, Client=10000, Server=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0131",
       "status": "Pass",
       "actualResult": "Oracle=16500, Client=16500, Server=16500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0132",
       "status": "Pass",
       "actualResult": "Oracle=24750, Client=24750, Server=24750",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0133",
       "status": "Pass",
       "actualResult": "Oracle=14025, Client=14025, Server=14025",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0134",
       "status": "Pass",
       "actualResult": "Oracle=199900, Client=199900, Server=199900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0135",
       "status": "Pass",
       "actualResult": "Oracle=11500, Client=11500, Server=11500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0136",
       "status": "Pass",
       "actualResult": "Oracle=9900, Client=9900, Server=9900",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0137",
       "status": "Pass",
       "actualResult": "Oracle=101, Client=101, Server=101",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0138",
       "status": "Pass",
       "actualResult": "Oracle=11500, Client=11500, Server=11500",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0139",
       "status": "Pass",
       "actualResult": "Oracle=12000, Client=12000, Server=12000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-PC-0140",
       "status": "Pass",
       "actualResult": "V1 Q1=10000, V2 Q2=20000, Q1 retained=10000",
       "defectId": "",
-      "evidence": "batch2-pricing.mjs @ 5581847"
+      "evidence": "batch2-pricing.mjs @ 2b4d00f"
     }
   ],
   "executionDetails": [
@@ -988,1681 +988,1681 @@
       "runId": "B2-1",
       "caseId": "IQ-PC-0001",
       "variant": "base=100",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=10000, Client=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-2",
       "caseId": "IQ-PC-0002",
       "variant": "base=0=>client:0/srv:0; base=0.01=>client:1/srv:1; base=100.01=>client:10001/srv:10001",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-3",
       "caseId": "IQ-PC-0003",
       "variant": "rate -1:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-4",
       "caseId": "IQ-PC-0004",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-5",
       "caseId": "IQ-PC-0005",
       "variant": "3 x 25",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=7500, Client=7500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-6",
       "caseId": "IQ-PC-0006",
       "variant": "q=0=>client:0/srv:0; q=1=>client:2500/srv:null; q=2=>client:5000/srv:null; q=9=>client:22500/srv:null; q=10=>client:25000/srv:25000; q=11(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-7",
       "caseId": "IQ-PC-0007",
       "variant": "q=-1:est=null,srv=422; q=1.5(int step):est=null,srv=422; unknown field:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-8",
       "caseId": "IQ-PC-0008",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-9",
       "caseId": "IQ-PC-0009",
       "variant": "2.5 x 80",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=20000, Client=20000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-10",
       "caseId": "IQ-PC-0010",
       "variant": "h=0.5=>client:4000/srv:4000; h=1=>client:8000/srv:null; h=8=>client:64000/srv:64000; h=8.5(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-11",
       "caseId": "IQ-PC-0011",
       "variant": "h=2.25(off step):est=null,srv=422; h=-0.5:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-12",
       "caseId": "IQ-PC-0012",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-13",
       "caseId": "IQ-PC-0013",
       "variant": "50 sq ft x 2",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=10000, Client=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-14",
       "caseId": "IQ-PC-0014",
       "variant": "1 sq ft=>client:200/srv:null; 100 sq ft=>client:20000/srv:20000; 101 sq ft(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-15",
       "caseId": "IQ-PC-0015",
       "variant": "area=-10:est=null,srv=422; incompatible step:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-16",
       "caseId": "IQ-PC-0016",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-17",
       "caseId": "IQ-PC-0017",
       "variant": "Signature 1499",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=149900, Client=149900",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-18",
       "caseId": "IQ-PC-0018",
       "variant": "Basic 900=>client:90000/srv:90000; required blank=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-19",
       "caseId": "IQ-PC-0019",
       "variant": "unknown pkg:est=null,srv=422; duplicate array:est=null,srv=400",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-20",
       "caseId": "IQ-PC-0020",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-21",
       "caseId": "IQ-PC-0021",
       "variant": "30 + 40",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=7000, Client=7000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-22",
       "caseId": "IQ-PC-0022",
       "variant": "neither=>client:0/srv:0; first only=>client:3000/srv:null; second only=>client:4000/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-23",
       "caseId": "IQ-PC-0023",
       "variant": "string duplicate:est=null,srv=422; unknown addon:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-24",
       "caseId": "IQ-PC-0024",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-25",
       "caseId": "IQ-PC-0025",
       "variant": "100 + 50",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=15000, Client=15000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-26",
       "caseId": "IQ-PC-0026",
       "variant": "fee off(0)=>client:10000/srv:10000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-27",
       "caseId": "IQ-PC-0027",
       "variant": "negative fee:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-28",
       "caseId": "IQ-PC-0028",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-29",
       "caseId": "IQ-PC-0029",
       "variant": "100 + 20%",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=12000, Client=12000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-30",
       "caseId": "IQ-PC-0030",
       "variant": "0%=>client:10000/srv:null; 1%=>client:10100/srv:null; two 10% same base=120=>client:12000/srv:12000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-31",
       "caseId": "IQ-PC-0031",
       "variant": "negative %:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-32",
       "caseId": "IQ-PC-0032",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-33",
       "caseId": "IQ-PC-0033",
       "variant": "100 - 30",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=7000, Client=7000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-34",
       "caseId": "IQ-PC-0034",
       "variant": "disc 0=>client:10000/srv:null; disc 99=>client:100/srv:null; disc 100=>client:0/srv:null; disc 101 floor 0=>client:0/srv:0",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-35",
       "caseId": "IQ-PC-0035",
       "variant": "negative discount:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-36",
       "caseId": "IQ-PC-0036",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-37",
       "caseId": "IQ-PC-0037",
       "variant": "100 - 15%",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=8500, Client=8500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-38",
       "caseId": "IQ-PC-0038",
       "variant": "0%=>client:10000/srv:null; 99%=>client:100/srv:100; 100%=>client:0/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-39",
       "caseId": "IQ-PC-0039",
       "variant": "-1%:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined); 101%:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-40",
       "caseId": "IQ-PC-0040",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-41",
       "caseId": "IQ-PC-0041",
       "variant": "95 -> floor 100",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=10000, Client=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-42",
       "caseId": "IQ-PC-0042",
       "variant": "99.99=>client:10000/srv:null; 100.00=>client:10000/srv:null; 100.01=>client:10001/srv:10001",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-43",
       "caseId": "IQ-PC-0043",
       "variant": "min 200 with cap 100:rejected=true(pubErr=The maximum cap must be at least the minimum charge.,s=200,p=422)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-44",
       "caseId": "IQ-PC-0044",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-45",
       "caseId": "IQ-PC-0045",
       "variant": "base 100 + SUV 30",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=13000, Client=13000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-46",
       "caseId": "IQ-PC-0046",
       "variant": "sedan ignores hidden=>client:10000/srv:10000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-47",
       "caseId": "IQ-PC-0047",
       "variant": "forge hidden suvFee on sedan (ignored):est=10000,srv=201; circular ref:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-48",
       "caseId": "IQ-PC-0048",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-49",
       "caseId": "IQ-PC-0049",
       "variant": "q=10 @ 8",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=8000, Client=8000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-50",
       "caseId": "IQ-PC-0050",
       "variant": "q=8=>client:8000/srv:null; q=9=>client:9000/srv:9000; q=11=>client:8800/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-51",
       "caseId": "IQ-PC-0051",
       "variant": "overlapping tiers:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-52",
       "caseId": "IQ-PC-0052",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-53",
       "caseId": "IQ-PC-0053",
       "variant": "Range 200-250",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=20000, Client=20000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-54",
       "caseId": "IQ-PC-0054",
       "variant": "200-200.01 (min allowance=1)=>client:20000/srv:20000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-55",
       "caseId": "IQ-PC-0055",
       "variant": "rangeAllowance=0 invalid:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-56",
       "caseId": "IQ-PC-0056",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-57",
       "caseId": "IQ-PC-0057",
       "variant": "3 days x 50",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=15000, Client=15000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-58",
       "caseId": "IQ-PC-0058",
       "variant": "1 day=>client:5000/srv:null; 7 days=>client:35000/srv:35000; 8 days(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-59",
       "caseId": "IQ-PC-0059",
       "variant": "d=-1:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-60",
       "caseId": "IQ-PC-0060",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-61",
       "caseId": "IQ-PC-0061",
       "variant": "12 miles x 2",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=2400, Client=2400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-62",
       "caseId": "IQ-PC-0062",
       "variant": "0 miles=>client:0/srv:null; 20 miles=>client:4000/srv:4000; 21 miles(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-63",
       "caseId": "IQ-PC-0063",
       "variant": "dist=-5:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-64",
       "caseId": "IQ-PC-0064",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-65",
       "caseId": "IQ-PC-0065",
       "variant": "June 15 +20",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=12000, Client=12000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-66",
       "caseId": "IQ-PC-0066",
       "variant": "May 31=>client:10000/srv:null; Jun 1=>client:12000/srv:12000; Jun 30=>client:12000/srv:null; Jul 1=>client:10000/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-67",
       "caseId": "IQ-PC-0067",
       "variant": "invalid date:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-68",
       "caseId": "IQ-PC-0068",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-69",
       "caseId": "IQ-PC-0069",
       "variant": "25% x 1499 (dep 374.75)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=149900, Client=149900",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-70",
       "caseId": "IQ-PC-0070",
       "variant": "0% deposit=>client:149900/srv:null; 100% deposit=>client:149900/srv:149900",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-71",
       "caseId": "IQ-PC-0071",
       "variant": "101% deposit:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-72",
       "caseId": "IQ-PC-0072",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-73",
       "caseId": "IQ-PC-0073",
       "variant": "Manual review outcome",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=null, Client=null",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-74",
       "caseId": "IQ-PC-0074",
       "variant": "Manual has no total=>client:null/srv:201",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-75",
       "caseId": "IQ-PC-0075",
       "variant": "Invalid outcome:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-76",
       "caseId": "IQ-PC-0076",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-77",
       "caseId": "IQ-PC-0077",
       "variant": "100 + 10% excl tax",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=11000, Client=11000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-78",
       "caseId": "IQ-PC-0078",
       "variant": "110 incl 10%=>client:11000/srv:11000; JPY 0 decimals=>client:110/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-79",
       "caseId": "IQ-PC-0079",
       "variant": "unsupported currency XXX:rejected=true(pubErr=null,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-80",
       "caseId": "IQ-PC-0080",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-81",
       "caseId": "IQ-PC-0081",
       "variant": "first 9x10 + 1x8 = 98",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=9800, Client=9800",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-82",
       "caseId": "IQ-PC-0082",
       "variant": "u=8=>client:8000/srv:null; u=9=>client:9000/srv:null; u=11=>client:10600/srv:10600; u=15=>client:13800/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-83",
       "caseId": "IQ-PC-0083",
       "variant": "unsorted bands:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-84",
       "caseId": "IQ-PC-0084",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-85",
       "caseId": "IQ-PC-0085",
       "variant": "8x100 capped 500",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=50000, Client=50000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-86",
       "caseId": "IQ-PC-0086",
       "variant": "4.99h=>client:49900/srv:null; 5h=>client:50000/srv:50000; 5.01h=>client:50000/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-87",
       "caseId": "IQ-PC-0087",
       "variant": "cap below min:rejected=true(pubErr=The maximum cap must be at least the minimum charge.,s=200,p=422)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-88",
       "caseId": "IQ-PC-0088",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-89",
       "caseId": "IQ-PC-0089",
       "variant": "150 weekly -20% = 120",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=12000, Client=12000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-90",
       "caseId": "IQ-PC-0090",
       "variant": "once=150=>client:15000/srv:null; fortnightly=127.50=>client:12750/srv:12750; monthly=135=>client:13500/srv:null",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-91",
       "caseId": "IQ-PC-0091",
       "variant": "unknown freq:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-92",
       "caseId": "IQ-PC-0092",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-93",
       "caseId": "IQ-PC-0093",
       "variant": "bundle 220",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=22000, Client=22000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-94",
       "caseId": "IQ-PC-0094",
       "variant": "bundle + extra 60 = 280=>client:28000/srv:28000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-95",
       "caseId": "IQ-PC-0095",
       "variant": "missing bundle target:rejected=true(pubErr=Select a distinct bundle checkbox and included extras for PC24.,s=200,p=422)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-96",
       "caseId": "IQ-PC-0096",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-97",
       "caseId": "IQ-PC-0097",
       "variant": "cost 100 * 1.30 = 130",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=13000, Client=13000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-98",
       "caseId": "IQ-PC-0098",
       "variant": "markup 0%=>client:10000/srv:null; markup 100%=>client:20000/srv:20000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-99",
       "caseId": "IQ-PC-0099",
       "variant": "private cost/markup rejected:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-100",
       "caseId": "IQ-PC-0100",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-101",
       "caseId": "IQ-PC-0101",
       "variant": "100 / (1-0.20) = 125",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=12500, Client=12500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-102",
       "caseId": "IQ-PC-0102",
       "variant": "margin 0%=>client:10000/srv:null; margin 50%=>client:20000/srv:20000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-103",
       "caseId": "IQ-PC-0103",
       "variant": "private cost/margin rejected:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-104",
       "caseId": "IQ-PC-0104",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-105",
       "caseId": "IQ-PC-0105",
       "variant": "SUV x premium = 220",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=22000, Client=22000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-106",
       "caseId": "IQ-PC-0106",
       "variant": "sedan x basic = 100=>client:10000/srv:10000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-107",
       "caseId": "IQ-PC-0107",
       "variant": "forged row:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-108",
       "caseId": "IQ-PC-0108",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-109",
       "caseId": "IQ-PC-0109",
       "variant": "2 groups = 600",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=60000, Client=60000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-110",
       "caseId": "IQ-PC-0110",
       "variant": "1 group = 300=>client:30000/srv:30000; 3 groups > max 2 (reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-111",
       "caseId": "IQ-PC-0111",
       "variant": "invalid JSON repeat:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-112",
       "caseId": "IQ-PC-0112",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-113",
       "caseId": "IQ-PC-0113",
       "variant": "4x50 + 10x15 + 75 = 425",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=42500, Client=42500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-114",
       "caseId": "IQ-PC-0114",
       "variant": "mat=0 => 275=>client:27500/srv:27500",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-115",
       "caseId": "IQ-PC-0115",
       "variant": "negative labour:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-116",
       "caseId": "IQ-PC-0116",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-117",
       "caseId": "IQ-PC-0117",
       "variant": "30 x 100 = 3000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=300000, Client=300000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-118",
       "caseId": "IQ-PC-0118",
       "variant": "99 guests=>client:990000/srv:null; 100 guests=>client:1000000/srv:1000000; 101 guests(reject)=>client:null/srv:422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-119",
       "caseId": "IQ-PC-0119",
       "variant": "fractional guests 1.5:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-120",
       "caseId": "IQ-PC-0120",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-121",
       "caseId": "IQ-PC-0121",
       "variant": "10x12x2 = 240",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=24000, Client=24000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-122",
       "caseId": "IQ-PC-0122",
       "variant": "1x1x2 = 2=>client:200/srv:200",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-123",
       "caseId": "IQ-PC-0123",
       "variant": "negative len:est=null,srv=422",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-124",
       "caseId": "IQ-PC-0124",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-125",
       "caseId": "IQ-PC-0125",
       "variant": "100 + setup 50 = 150",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=15000, Client=15000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-126",
       "caseId": "IQ-PC-0126",
       "variant": "two groups + one setup = 250=>client:25000/srv:25000",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "All boundary variants matched independent oracle",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-127",
       "caseId": "IQ-PC-0127",
       "variant": "negative setup fee:rejected=true(pubErr=Check the form structure and prices before publishing.,s=400,p=undefined)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Invalid config/inputs rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-128",
       "caseId": "IQ-PC-0128",
       "variant": "Forged totalCents=1, rate=1, plan=agency",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Anon attacker",
       "status": "Pass",
       "actual": "Server=rejected 400",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-129",
       "caseId": "IQ-PC-0129",
       "variant": "Cleaning order: 50 + 75 + 40 + 30 + 40 = 235; +50% = 352.50; -15% = 299.63",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=29963",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-130",
       "caseId": "IQ-PC-0130",
       "variant": "Cleaning minimum: 50 + 25 + 20 = 95 -> floor 100",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-131",
       "caseId": "IQ-PC-0131",
       "variant": "Cleaning ordinary: 50 + 75 + 40 = 165",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=16500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-132",
       "caseId": "IQ-PC-0132",
       "variant": "Cleaning deep: 165 + 50% = 247.50",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=24750",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-133",
       "caseId": "IQ-PC-0133",
       "variant": "Cleaning recurring: 165 - 15% = 140.25",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=14025",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-134",
       "caseId": "IQ-PC-0134",
       "variant": "Wedding: 1499 + 2x150 + 200 = 1999 (deposit 499.75)",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=199900",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-135",
       "caseId": "IQ-PC-0135",
       "variant": "Taxes and tips: 100 + 10% tax = 110; + $5 nontaxable tip = 115",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=11500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-136",
       "caseId": "IQ-PC-0136",
       "variant": "Mixed discount: 100 + 20% = 120; -20 = 100; -10% = 90; +10% tax = 99",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=9900",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-137",
       "caseId": "IQ-PC-0137",
       "variant": "Rounding: 3 items x 0.335 = 1.005 -> half-up 1.01",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=101",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-138",
       "caseId": "IQ-PC-0138",
       "variant": "Inclusive 10% on 110 (net 100, tax 10) + 5% exclusive = 115",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=11500",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-139",
       "caseId": "IQ-PC-0139",
       "variant": "Two matching conditions targeting same $20 charge => 120 not 140",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Server=12000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     },
     {
       "runId": "B2-140",
       "caseId": "IQ-PC-0140",
       "variant": "Publish V1 $100, submit Q1, publish V2 $200",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "Q1=10000, Q2=20000",
       "defectId": "",
-      "evidence": "reports/phase3/batch2-pricing-results.json @ 5581847"
+      "evidence": "reports/phase3/batch2-pricing-results.json @ 2b4d00f"
     }
   ],
   "defects": []

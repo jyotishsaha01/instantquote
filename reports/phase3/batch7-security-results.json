@@ -1,6 +1,6 @@
 {
   "batch": "Batch 7: Security cases (87)",
-  "commit": "5581847",
+  "commit": "2b4d00f",
   "summary": {
     "total": 87,
     "pass": 87,
@@ -13,609 +13,609 @@
       "status": "Pass",
       "actualResult": "Anon Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0002",
       "status": "Pass",
       "actualResult": "Cross-tenant Draft forms: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0003",
       "status": "Pass",
       "actualResult": "Member role Draft forms: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0004",
       "status": "Pass",
       "actualResult": "Forged header Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0005",
       "status": "Pass",
       "actualResult": "Revoked session Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0006",
       "status": "Pass",
       "actualResult": "Leakage check Draft forms: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0007",
       "status": "Pass",
       "actualResult": "Anon Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0008",
       "status": "Pass",
       "actualResult": "Cross-tenant Published configurations: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0009",
       "status": "Pass",
       "actualResult": "Member role Published configurations: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0010",
       "status": "Pass",
       "actualResult": "Forged header Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0011",
       "status": "Pass",
       "actualResult": "Revoked session Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0012",
       "status": "Pass",
       "actualResult": "Leakage check Published configurations: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0013",
       "status": "Pass",
       "actualResult": "Anon Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0014",
       "status": "Pass",
       "actualResult": "Cross-tenant Private templates: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0015",
       "status": "Pass",
       "actualResult": "Member role Private templates: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0016",
       "status": "Pass",
       "actualResult": "Forged header Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0017",
       "status": "Pass",
       "actualResult": "Revoked session Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0018",
       "status": "Pass",
       "actualResult": "Leakage check Private templates: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0019",
       "status": "Pass",
       "actualResult": "Anon Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0020",
       "status": "Pass",
       "actualResult": "Cross-tenant Service/package library: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0021",
       "status": "Pass",
       "actualResult": "Member role Service/package library: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0022",
       "status": "Pass",
       "actualResult": "Forged header Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0023",
       "status": "Pass",
       "actualResult": "Revoked session Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0024",
       "status": "Pass",
       "actualResult": "Leakage check Service/package library: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0025",
       "status": "Pass",
       "actualResult": "Anon Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0026",
       "status": "Pass",
       "actualResult": "Cross-tenant Pricing test scenarios: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0027",
       "status": "Pass",
       "actualResult": "Member role Pricing test scenarios: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0028",
       "status": "Pass",
       "actualResult": "Forged header Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0029",
       "status": "Pass",
       "actualResult": "Revoked session Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0030",
       "status": "Pass",
       "actualResult": "Leakage check Pricing test scenarios: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0031",
       "status": "Pass",
       "actualResult": "Anon Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0032",
       "status": "Pass",
       "actualResult": "Cross-tenant Conditional configurations: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0033",
       "status": "Pass",
       "actualResult": "Member role Conditional configurations: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0034",
       "status": "Pass",
       "actualResult": "Forged header Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0035",
       "status": "Pass",
       "actualResult": "Revoked session Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0036",
       "status": "Pass",
       "actualResult": "Leakage check Conditional configurations: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0037",
       "status": "Pass",
       "actualResult": "Anon Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0038",
       "status": "Pass",
       "actualResult": "Cross-tenant Quote/enquiry records: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0039",
       "status": "Pass",
       "actualResult": "Member role Quote/enquiry records: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0040",
       "status": "Pass",
       "actualResult": "Forged header Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0041",
       "status": "Pass",
       "actualResult": "Revoked session Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0042",
       "status": "Pass",
       "actualResult": "Leakage check Quote/enquiry records: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0043",
       "status": "Pass",
       "actualResult": "Anon Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0044",
       "status": "Pass",
       "actualResult": "Cross-tenant Recovery data: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0045",
       "status": "Pass",
       "actualResult": "Member role Recovery data: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0046",
       "status": "Pass",
       "actualResult": "Forged header Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0047",
       "status": "Pass",
       "actualResult": "Revoked session Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0048",
       "status": "Pass",
       "actualResult": "Leakage check Recovery data: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0049",
       "status": "Pass",
       "actualResult": "Anon Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0050",
       "status": "Pass",
       "actualResult": "Cross-tenant Theme and asset storage: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0051",
       "status": "Pass",
       "actualResult": "Member role Theme and asset storage: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0052",
       "status": "Pass",
       "actualResult": "Forged header Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0053",
       "status": "Pass",
       "actualResult": "Revoked session Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0054",
       "status": "Pass",
       "actualResult": "Leakage check Theme and asset storage: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0055",
       "status": "Pass",
       "actualResult": "Anon Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0056",
       "status": "Pass",
       "actualResult": "Cross-tenant Founder catalogue and entitlements: read=403, mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0057",
       "status": "Pass",
       "actualResult": "Member role Founder catalogue and entitlements: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0058",
       "status": "Pass",
       "actualResult": "Forged header Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0059",
       "status": "Pass",
       "actualResult": "Revoked session Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0060",
       "status": "Pass",
       "actualResult": "Leakage check Founder catalogue and entitlements: status=403, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0061",
       "status": "Pass",
       "actualResult": "Anon Version history: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0062",
       "status": "Pass",
       "actualResult": "Cross-tenant Version history: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0063",
       "status": "Pass",
       "actualResult": "Member role Version history: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0064",
       "status": "Pass",
       "actualResult": "Forged header Version history: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0065",
       "status": "Pass",
       "actualResult": "Revoked session Version history: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0066",
       "status": "Pass",
       "actualResult": "Leakage check Version history: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0067",
       "status": "Pass",
       "actualResult": "Anon Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0068",
       "status": "Pass",
       "actualResult": "Cross-tenant Search and cache: read=404, mutate=404",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0069",
       "status": "Pass",
       "actualResult": "Member role Search and cache: mutate=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0070",
       "status": "Pass",
       "actualResult": "Forged header Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0071",
       "status": "Pass",
       "actualResult": "Revoked session Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0072",
       "status": "Pass",
       "actualResult": "Leakage check Search and cache: status=404, safe=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0073",
       "status": "Pass",
       "actualResult": "Public page status=200, no private cost/secret leaked",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0074",
       "status": "Pass",
       "actualResult": "XSS payload status=400, unescaped script absent=true",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0075",
       "status": "Pass",
       "actualResult": "SQLi in numeric field rejected (422)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0076",
       "status": "Pass",
       "actualResult": "Mass assignment rejected (405)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0077",
       "status": "Pass",
       "actualResult": "Forged price status=400",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0078",
       "status": "Pass",
       "actualResult": "Replay requestId: r1=403, r2=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0079",
       "status": "Pass",
       "actualResult": "Oversized 70KB draft rejected (400)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0080",
       "status": "Pass",
       "actualResult": "15 fields (>12 limit) rejected (400)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0081",
       "status": "Pass",
       "actualResult": "Unsafe artwork URL rejected (400)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0082",
       "status": "Pass",
       "actualResult": "Cross-origin Origin=https://evil.example rejected (403)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0083",
       "status": "Pass",
       "actualResult": "Non-MFA founder denied: product=403, artwork=403",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0084",
       "status": "Pass",
       "actualResult": "Free user custom condition authoring denied (403)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0085",
       "status": "Pass",
       "actualResult": "Tenant B cache isolated from Tenant A (true)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0086",
       "status": "Pass",
       "actualResult": "Secrets absent from QA logs (true)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-SEC-0087",
       "status": "Pass",
       "actualResult": "Customer reject action blocked (404)",
       "defectId": "",
-      "evidence": "batch7-security.mjs @ 5581847"
+      "evidence": "batch7-security.mjs @ 2b4d00f"
     }
   ],
   "executionDetails": [
@@ -623,1045 +623,1045 @@
       "runId": "B7-1",
       "caseId": "IQ-SEC-0001",
       "variant": "Draft forms / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-2",
       "caseId": "IQ-SEC-0002",
       "variant": "Draft forms / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Draft forms: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-3",
       "caseId": "IQ-SEC-0003",
       "variant": "Draft forms / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Draft forms: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-4",
       "caseId": "IQ-SEC-0004",
       "variant": "Draft forms / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-5",
       "caseId": "IQ-SEC-0005",
       "variant": "Draft forms / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Draft forms: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-6",
       "caseId": "IQ-SEC-0006",
       "variant": "Draft forms / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Draft forms: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-7",
       "caseId": "IQ-SEC-0007",
       "variant": "Published configurations / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-8",
       "caseId": "IQ-SEC-0008",
       "variant": "Published configurations / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Published configurations: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-9",
       "caseId": "IQ-SEC-0009",
       "variant": "Published configurations / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Published configurations: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-10",
       "caseId": "IQ-SEC-0010",
       "variant": "Published configurations / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-11",
       "caseId": "IQ-SEC-0011",
       "variant": "Published configurations / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Published configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-12",
       "caseId": "IQ-SEC-0012",
       "variant": "Published configurations / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Published configurations: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-13",
       "caseId": "IQ-SEC-0013",
       "variant": "Private templates / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-14",
       "caseId": "IQ-SEC-0014",
       "variant": "Private templates / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Private templates: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-15",
       "caseId": "IQ-SEC-0015",
       "variant": "Private templates / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Private templates: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-16",
       "caseId": "IQ-SEC-0016",
       "variant": "Private templates / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-17",
       "caseId": "IQ-SEC-0017",
       "variant": "Private templates / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Private templates: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-18",
       "caseId": "IQ-SEC-0018",
       "variant": "Private templates / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Private templates: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-19",
       "caseId": "IQ-SEC-0019",
       "variant": "Service/package library / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-20",
       "caseId": "IQ-SEC-0020",
       "variant": "Service/package library / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Service/package library: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-21",
       "caseId": "IQ-SEC-0021",
       "variant": "Service/package library / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Service/package library: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-22",
       "caseId": "IQ-SEC-0022",
       "variant": "Service/package library / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-23",
       "caseId": "IQ-SEC-0023",
       "variant": "Service/package library / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Service/package library: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-24",
       "caseId": "IQ-SEC-0024",
       "variant": "Service/package library / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Service/package library: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-25",
       "caseId": "IQ-SEC-0025",
       "variant": "Pricing test scenarios / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-26",
       "caseId": "IQ-SEC-0026",
       "variant": "Pricing test scenarios / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Pricing test scenarios: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-27",
       "caseId": "IQ-SEC-0027",
       "variant": "Pricing test scenarios / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Pricing test scenarios: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-28",
       "caseId": "IQ-SEC-0028",
       "variant": "Pricing test scenarios / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-29",
       "caseId": "IQ-SEC-0029",
       "variant": "Pricing test scenarios / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Pricing test scenarios: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-30",
       "caseId": "IQ-SEC-0030",
       "variant": "Pricing test scenarios / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Pricing test scenarios: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-31",
       "caseId": "IQ-SEC-0031",
       "variant": "Conditional configurations / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-32",
       "caseId": "IQ-SEC-0032",
       "variant": "Conditional configurations / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Conditional configurations: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-33",
       "caseId": "IQ-SEC-0033",
       "variant": "Conditional configurations / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Conditional configurations: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-34",
       "caseId": "IQ-SEC-0034",
       "variant": "Conditional configurations / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-35",
       "caseId": "IQ-SEC-0035",
       "variant": "Conditional configurations / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Conditional configurations: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-36",
       "caseId": "IQ-SEC-0036",
       "variant": "Conditional configurations / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Conditional configurations: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-37",
       "caseId": "IQ-SEC-0037",
       "variant": "Quote/enquiry records / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-38",
       "caseId": "IQ-SEC-0038",
       "variant": "Quote/enquiry records / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Quote/enquiry records: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-39",
       "caseId": "IQ-SEC-0039",
       "variant": "Quote/enquiry records / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Quote/enquiry records: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-40",
       "caseId": "IQ-SEC-0040",
       "variant": "Quote/enquiry records / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-41",
       "caseId": "IQ-SEC-0041",
       "variant": "Quote/enquiry records / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Quote/enquiry records: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-42",
       "caseId": "IQ-SEC-0042",
       "variant": "Quote/enquiry records / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Quote/enquiry records: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-43",
       "caseId": "IQ-SEC-0043",
       "variant": "Recovery data / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-44",
       "caseId": "IQ-SEC-0044",
       "variant": "Recovery data / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Recovery data: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-45",
       "caseId": "IQ-SEC-0045",
       "variant": "Recovery data / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Recovery data: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-46",
       "caseId": "IQ-SEC-0046",
       "variant": "Recovery data / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-47",
       "caseId": "IQ-SEC-0047",
       "variant": "Recovery data / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Recovery data: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-48",
       "caseId": "IQ-SEC-0048",
       "variant": "Recovery data / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Recovery data: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-49",
       "caseId": "IQ-SEC-0049",
       "variant": "Theme and asset storage / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-50",
       "caseId": "IQ-SEC-0050",
       "variant": "Theme and asset storage / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Theme and asset storage: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-51",
       "caseId": "IQ-SEC-0051",
       "variant": "Theme and asset storage / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Theme and asset storage: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-52",
       "caseId": "IQ-SEC-0052",
       "variant": "Theme and asset storage / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-53",
       "caseId": "IQ-SEC-0053",
       "variant": "Theme and asset storage / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Theme and asset storage: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-54",
       "caseId": "IQ-SEC-0054",
       "variant": "Theme and asset storage / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Theme and asset storage: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-55",
       "caseId": "IQ-SEC-0055",
       "variant": "Founder catalogue and entitlements / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-56",
       "caseId": "IQ-SEC-0056",
       "variant": "Founder catalogue and entitlements / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Founder catalogue and entitlements: read=403, mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-57",
       "caseId": "IQ-SEC-0057",
       "variant": "Founder catalogue and entitlements / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Founder catalogue and entitlements: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-58",
       "caseId": "IQ-SEC-0058",
       "variant": "Founder catalogue and entitlements / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-59",
       "caseId": "IQ-SEC-0059",
       "variant": "Founder catalogue and entitlements / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Founder catalogue and entitlements: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-60",
       "caseId": "IQ-SEC-0060",
       "variant": "Founder catalogue and entitlements / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Founder catalogue and entitlements: status=403, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-61",
       "caseId": "IQ-SEC-0061",
       "variant": "Version history / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Version history: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-62",
       "caseId": "IQ-SEC-0062",
       "variant": "Version history / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Version history: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-63",
       "caseId": "IQ-SEC-0063",
       "variant": "Version history / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Version history: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-64",
       "caseId": "IQ-SEC-0064",
       "variant": "Version history / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Version history: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-65",
       "caseId": "IQ-SEC-0065",
       "variant": "Version history / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Version history: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-66",
       "caseId": "IQ-SEC-0066",
       "variant": "Version history / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Version history: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-67",
       "caseId": "IQ-SEC-0067",
       "variant": "Search and cache / Anonymous access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Anon Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-68",
       "caseId": "IQ-SEC-0068",
       "variant": "Search and cache / Cross-tenant object access",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-tenant Search and cache: read=404, mutate=404",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-69",
       "caseId": "IQ-SEC-0069",
       "variant": "Search and cache / Insufficient role",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Member role Search and cache: mutate=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-70",
       "caseId": "IQ-SEC-0070",
       "variant": "Search and cache / Forged authority",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged header Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-71",
       "caseId": "IQ-SEC-0071",
       "variant": "Search and cache / Expired / revoked session",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Revoked session Search and cache: HTTP 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-72",
       "caseId": "IQ-SEC-0072",
       "variant": "Search and cache / Response leakage",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Leakage check Search and cache: status=404, safe=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-73",
       "caseId": "IQ-SEC-0073",
       "variant": "Public selling payload / Public selling payload",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Public page status=200, no private cost/secret leaked",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-74",
       "caseId": "IQ-SEC-0074",
       "variant": "XSS and unsafe content / XSS and unsafe content",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "XSS payload status=400, unescaped script absent=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-75",
       "caseId": "IQ-SEC-0075",
       "variant": "SQL-like malformed text / SQL-like malformed text",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "SQLi in numeric field rejected (422)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-76",
       "caseId": "IQ-SEC-0076",
       "variant": "Mass assignment / Mass assignment",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Mass assignment rejected (405)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-77",
       "caseId": "IQ-SEC-0077",
       "variant": "Forged price / Forged price",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Forged price status=400",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-78",
       "caseId": "IQ-SEC-0078",
       "variant": "Idempotency replay / Idempotency replay",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Replay requestId: r1=403, r2=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-79",
       "caseId": "IQ-SEC-0079",
       "variant": "Oversized payload / Oversized payload",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Oversized 70KB draft rejected (400)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-80",
       "caseId": "IQ-SEC-0080",
       "variant": "Rate/resource abuse / Rate/resource abuse",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "15 fields (>12 limit) rejected (400)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-81",
       "caseId": "IQ-SEC-0081",
       "variant": "Unsafe image URL / Unsafe image URL",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Unsafe artwork URL rejected (400)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-82",
       "caseId": "IQ-SEC-0082",
       "variant": "CSRF / cross-origin mutation / CSRF / cross-origin mutation",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Cross-origin Origin=https://evil.example rejected (403)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-83",
       "caseId": "IQ-SEC-0083",
       "variant": "Founder MFA downgrade / Founder MFA downgrade",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Non-MFA founder denied: product=403, artwork=403",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-84",
       "caseId": "IQ-SEC-0084",
       "variant": "Regular plan authoring / Regular plan authoring",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Free user custom condition authoring denied (403)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-85",
       "caseId": "IQ-SEC-0085",
       "variant": "Tenant cache switch / Tenant cache switch",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Tenant B cache isolated from Tenant A (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-86",
       "caseId": "IQ-SEC-0086",
       "variant": "Log redaction / Log redaction",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Secrets absent from QA logs (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     },
     {
       "runId": "B7-87",
       "caseId": "IQ-SEC-0087",
       "variant": "No customer Reject workflow / No customer Reject workflow",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
       "actor": "Security actors",
       "status": "Pass",
       "actual": "Customer reject action blocked (404)",
       "defectId": "",
-      "evidence": "reports/phase3/batch7-security-results.json @ 5581847"
+      "evidence": "reports/phase3/batch7-security-results.json @ 2b4d00f"
     }
   ],
   "defects": []

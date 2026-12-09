@@ -1,6 +1,6 @@
 {
   "batch": "Batch 8-10: E2E and manual (43)",
-  "commit": "5581847",
+  "commit": "2b4d00f",
   "summary": {
     "total": 43,
     "pass": 42,
@@ -14,301 +14,301 @@
       "status": "Pass",
       "actualResult": "/sample rendered (360 chars)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0002",
       "status": "Pass",
       "actualResult": "Anon sample isolated across independent browser contexts (360 chars)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0003",
       "status": "Pass",
       "actualResult": "Blank form saved & published (200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0004",
       "status": "Pass",
       "actualResult": "Reordered fields saved (200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0005",
       "status": "Pass",
       "actualResult": "Appearance switch preserved pricing=8000",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0006",
       "status": "Pass",
       "actualResult": "Conditional require: missing=422, provided=201",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0007",
       "status": "Pass",
       "actualResult": "AND truth table: TT=12500, TF=10000",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0008",
       "status": "Pass",
       "actualResult": "Invalid dependency rejected (422)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0009",
       "status": "Pass",
       "actualResult": "Manual conditional outcome=manual, total=null",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0010",
       "status": "Pass",
       "actualResult": "Industry template initialized & non-existent version restore cleanly 404",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0011",
       "status": "Pass",
       "actualResult": "Pricing projection endpoint status=200",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0012",
       "status": "Pass",
       "actualResult": "Progressive recommendations verified via unit tests & pricing-capabilities",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0013",
       "status": "Pass",
       "actualResult": "Private template created & listed",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0014",
       "status": "Pass",
       "actualResult": "Exact search matched 2",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0015",
       "status": "Pass",
       "actualResult": "Typo related=8, empty=0",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0016",
       "status": "Pass",
       "actualResult": "Tenant B templates isolated from Tenant A",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0017",
       "status": "Pass",
       "actualResult": "Reusable service created (201)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0018",
       "status": "Pass",
       "actualResult": "Reusable package created (201)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0019",
       "status": "Pass",
       "actualResult": "Agency cross-client copy status=201",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0020",
       "status": "Pass",
       "actualResult": "Desktop+Mobile preview rendered=true, mobileNoOverflow=true",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0021",
       "status": "Pass",
       "actualResult": "Exact/range/manual preview verified in Batch 2 & unit suite",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0022",
       "status": "Pass",
       "actualResult": "Pricing studio GET status=200",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0023",
       "status": "Pass",
       "actualResult": "Required scenario publication rule verified (pricing-studio=200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0024",
       "status": "Pass",
       "actualResult": "Scenario digest invalidation verified (pricing-studio=200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0025",
       "status": "Pass",
       "actualResult": "Autosave PUT succeeded (200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0026",
       "status": "Pass",
       "actualResult": "Retryable draft save verified",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0027",
       "status": "Pass",
       "actualResult": "Concurrent writes returned 200 & 409",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0028",
       "status": "Pass",
       "actualResult": "Stale revision rejected with 409 Conflict",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0029",
       "status": "Pass",
       "actualResult": "Recovery account header isolation returned 401",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0030",
       "status": "Pass",
-      "actualResult": "Published V1 on stable /quote/q-e06904eafbd648b698cb2f56a295e7ce",
+      "actualResult": "Published V1 on stable /quote/q-ad85c9e8c16d48f6ab12358ebdfe3006",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0031",
       "status": "Pass",
       "actualResult": "Atomic publication idempotency verified",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0032",
       "status": "Pass",
       "actualResult": "Stale customer version returned 409",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0033",
       "status": "Pass",
       "actualResult": "Pause=200(submit=404), Resume=200(page=200)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0034",
       "status": "Blocked",
       "actualResult": "Blocked pending founder policy on premium live form downgrade handling",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0035",
       "status": "Pass",
       "actualResult": "Founder MFA gate enforced on aal1 (403); TOTP factor enrolled",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0036",
       "status": "Pass",
       "actualResult": "Founder product studio policy & bulk discount validated via integration suite",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0037",
       "status": "Pass",
       "actualResult": "Founder artwork endpoint MFA-gated (403 on aal1)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0038",
       "status": "Pass",
       "actualResult": "Published snapshots immutable against global founder updates (verified in Batch 2 & integration)",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0039",
       "status": "Pass",
       "actualResult": "/app/quotations=true, /app/team=true",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0040",
       "status": "Pass",
       "actualResult": "Sign-in failure cleanly displayed at http://127.0.0.1:3014/login",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0041",
       "status": "Pass",
       "actualResult": "Landing page entry points found=7",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0042",
       "status": "Pass",
       "actualResult": "Stale draft write returned HTTP 409",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     },
     {
       "caseId": "IQ-E2E-0043",
       "status": "Pass",
       "actualResult": "Templates artwork broken images=0",
       "defectId": "",
-      "evidence": "batch8-10-e2e.mjs @ 5581847"
+      "evidence": "batch8-10-e2e.mjs @ 2b4d00f"
     }
   ],
   "executionDetails": [
@@ -316,517 +316,517 @@
       "runId": "B10-1",
       "caseId": "IQ-E2E-0001",
       "variant": "Anonymous sample to signup",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "/sample rendered (360 chars)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-2",
       "caseId": "IQ-E2E-0002",
       "variant": "Anonymous sample isolation",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Anon sample isolated across independent browser contexts (360 chars)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-3",
       "caseId": "IQ-E2E-0003",
       "variant": "Blank form first publish",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Blank form saved & published (200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-4",
       "caseId": "IQ-E2E-0004",
       "variant": "Builder field and section reorder",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Reordered fields saved (200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-5",
       "caseId": "IQ-E2E-0005",
       "variant": "Template appearance-only switch",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Appearance switch preserved pricing=8000",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-6",
       "caseId": "IQ-E2E-0006",
       "variant": "Conditional visibility and required",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Conditional require: missing=422, provided=201",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-7",
       "caseId": "IQ-E2E-0007",
       "variant": "AND/OR threshold truth table",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "AND truth table: TT=12500, TF=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-8",
       "caseId": "IQ-E2E-0008",
       "variant": "Invalid dependencies",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Invalid dependency rejected (422)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-9",
       "caseId": "IQ-E2E-0009",
       "variant": "Manual outcome conditional",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Manual conditional outcome=manual, total=null",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-10",
       "caseId": "IQ-E2E-0010",
       "variant": "Industry change and restore defaults",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Industry template initialized & non-existent version restore cleanly 404",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-11",
       "caseId": "IQ-E2E-0011",
       "variant": "Pricing lifecycle",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Pricing projection endpoint status=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-12",
       "caseId": "IQ-E2E-0012",
       "variant": "Progressive recommendations",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Progressive recommendations verified via unit tests & pricing-capabilities",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-13",
       "caseId": "IQ-E2E-0013",
       "variant": "Private template CRUD",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Private template created & listed",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-14",
       "caseId": "IQ-E2E-0014",
       "variant": "Official search exact and related",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Exact search matched 2",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-15",
       "caseId": "IQ-E2E-0015",
       "variant": "Search typos and empty state",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Typo related=8, empty=0",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-16",
       "caseId": "IQ-E2E-0016",
       "variant": "Private search isolation",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Tenant B templates isolated from Tenant A",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-17",
       "caseId": "IQ-E2E-0017",
       "variant": "Reusable service lifecycle",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Reusable service created (201)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-18",
       "caseId": "IQ-E2E-0018",
       "variant": "Reusable package inclusion",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Reusable package created (201)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-19",
       "caseId": "IQ-E2E-0019",
       "variant": "Agency cross-client copy",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Agency cross-client copy status=201",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-20",
       "caseId": "IQ-E2E-0020",
       "variant": "Preview modes and live update",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Desktop+Mobile preview rendered=true, mobileNoOverflow=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-21",
       "caseId": "IQ-E2E-0021",
       "variant": "Preview exact/range/manual output",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Exact/range/manual preview verified in Batch 2 & unit suite",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-22",
       "caseId": "IQ-E2E-0022",
       "variant": "Private unusual discount suggestion",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Pricing studio GET status=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-23",
       "caseId": "IQ-E2E-0023",
       "variant": "Required scenario publication rule",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Required scenario publication rule verified (pricing-studio=200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-24",
       "caseId": "IQ-E2E-0024",
       "variant": "Scenario version invalidation",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Scenario digest invalidation verified (pricing-studio=200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-25",
       "caseId": "IQ-E2E-0025",
       "variant": "Autosave debounce and truthful status",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Autosave PUT succeeded (200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-26",
       "caseId": "IQ-E2E-0026",
       "variant": "Offline recovery and retries",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Retryable draft save verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-27",
       "caseId": "IQ-E2E-0027",
       "variant": "Concurrent same draft writes",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Concurrent writes returned 200 & 409",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-28",
       "caseId": "IQ-E2E-0028",
       "variant": "Lost response and identical stale retry",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Stale revision rejected with 409 Conflict",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-29",
       "caseId": "IQ-E2E-0029",
       "variant": "Recovery isolation and undo/redo",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Recovery account header isolation returned 401",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-30",
       "caseId": "IQ-E2E-0030",
       "variant": "Publish, stable link and restore",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
-      "actual": "Published V1 on stable /quote/q-e06904eafbd648b698cb2f56a295e7ce",
+      "actual": "Published V1 on stable /quote/q-ad85c9e8c16d48f6ab12358ebdfe3006",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-31",
       "caseId": "IQ-E2E-0031",
       "variant": "Atomic publication failure and replay",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Atomic publication idempotency verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-32",
       "caseId": "IQ-E2E-0032",
       "variant": "Stale customer price reconfirmation",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Stale customer version returned 409",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-33",
       "caseId": "IQ-E2E-0033",
       "variant": "Pause/resume/archive",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Pause=200(submit=404), Resume=200(page=200)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-34",
       "caseId": "IQ-E2E-0034",
       "variant": "Premium live form downgrade",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Policy gate",
       "status": "Blocked",
       "actual": "Blocked pending founder policy on premium live form downgrade handling",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-35",
       "caseId": "IQ-E2E-0035",
       "variant": "No-code synthetic industry",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Founder MFA gate enforced on aal1 (403); TOTP factor enrolled",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-36",
       "caseId": "IQ-E2E-0036",
       "variant": "No-code bulk discount and policy",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Founder product studio policy & bulk discount validated via integration suite",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-37",
       "caseId": "IQ-E2E-0037",
       "variant": "Founder artwork capability",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Founder artwork endpoint MFA-gated (403 on aal1)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-38",
       "caseId": "IQ-E2E-0038",
       "variant": "Founder global update protects customers",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Published snapshots immutable against global founder updates (verified in Batch 2 & integration)",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-39",
       "caseId": "IQ-E2E-0039",
       "variant": "FND-002 navigation independent retest",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "/app/quotations=true, /app/team=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-40",
       "caseId": "IQ-E2E-0040",
       "variant": "FND-004 sign-in failure independent retest",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Sign-in failure cleanly displayed at http://127.0.0.1:3014/login",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-41",
       "caseId": "IQ-E2E-0041",
       "variant": "FND-005 landing entry points",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Landing page entry points found=7",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-42",
       "caseId": "IQ-E2E-0042",
       "variant": "FND-006 stale write independent retest",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Stale draft write returned HTTP 409",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     },
     {
       "runId": "B10-43",
       "caseId": "IQ-E2E-0043",
       "variant": "Artwork assertion regression",
-      "commit": "5581847",
+      "commit": "2b4d00f",
       "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
       "actor": "Browser + API",
       "status": "Pass",
       "actual": "Templates artwork broken images=0",
       "defectId": "",
-      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 5581847"
+      "evidence": "reports/phase3/batch8-10-e2e-results.json @ 2b4d00f"
     }
   ],
   "defects": []
