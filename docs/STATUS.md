@@ -2,13 +2,15 @@
 
 ## Active phase
 
-Phase 4.1 Public Hosted Quotation Pages is ready for founder review. The [Phase 4 addendum](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.2 Public Customer Quotation Experience is ready for founder review. The [Phase 4 addendum](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
 **4.1 · Public Hosted Quotation Pages (HP01–HP12).** Owners can open and copy stable public links from the builder and dashboard. Anonymous pages use the active immutable version, shared pricing and customer-facing estimate terms. Unavailable links show the customer-facing state. Hidden branding assets are excluded from public responses. Visible images are revalidated against the active version and availability.
 
-**Next · 4.2 Public Customer Quotation Experience**, pending founder approval.
+**4.2 · Public Customer Quotation Experience (CE01–CE18).** The shared renderer now uses the wider hosted portfolio layout, full-width mobile package cards, a compact estimate while scrolling, and a reconciled range breakdown. Required and optional fields are labelled. Two-step navigation and field errors move focus and retain compatible answers and contact details. Stale versions preserve compatible submitted defaults and require confirmation. Hosted and embedded rendering were verified. Live popup verification remains in 4.4 and enquiry submission work remains in 4.7.
+
+**Next · 4.3 Website Inline Integration and Guided Installation**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -104,6 +106,9 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.2 · `npm run typecheck` and `npm run build -- --webpack` passed. `node --test tests/quote-fields.test.ts tests/quote-conditions.test.ts tests/quote-preview.test.ts tests/universal-pricing.test.ts tests/template-catalogue.test.ts tests/trade-catalogue.test.ts` passed 107 tests. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.5 conditions|3.8 public template catalogue|3.11 preview|3.14 generator lifecycle)' tests/foundation.integration.mjs` passed 20. Both runs had zero failures and skips. Covered all 70 customer-safe template projections, pricing, conditions, tenant isolation and published version handling.
+- Browser checks · macOS Chrome and Edge at 320, 390, 768 and 1440 px. Verified keyboard focus, Back/Next, field errors, recovery and same-key retry, stale reconfirmation, and hosted/iframe parity. Wedding Signature plus two hours and an album showed $1,999.00 and a $499.75 indicative deposit. HVAC displayed the $3,400.00–$4,000.00 range and conditional manual review. Simulation fixtures created zero enquiries. Captured desktop and mobile screenshots for founder review.
 
 - Phase 4.1 · Production build (`npm run build -- --webpack`) and `npm run typecheck` passed. The focused local integration runs passed 50 tests with no skips. Ran `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='<pattern>' tests/foundation.integration.mjs` with `^(versioned quote forms and publication|published quote enquiries|F27 workspace branding|Phase 3.14 generator lifecycle)` (46 passed) and `^Phase 3.2 pricing library policies and restricted data` (4 passed). Covered two-workspace boundaries, private data, independent pricing, stale submissions, restoration, immutable issued quotations and cache invalidation.
 - Phase 4.1 browser checks · macOS Chrome and Edge in clean profiles, at 320, 390, 768 and 1440 px. Verified anonymous access, no horizontal overflow, keyboard reach and USD estimates changing from $100.00 to $145.00. Dashboard copy and confirmation passed at 320 and 1440 px. Verified the new-tab destination, the 320 px clipboard fallback and the existing builder actions.

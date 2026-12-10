@@ -263,7 +263,9 @@ h1, h2, h3, p { margin: 0; }
 .customer-card :is(h1, h2) { color: #1e3a2a; font-size: clamp(21px, 2.6vw, 33px); line-height: 1.12; font-weight: 690; letter-spacing: -.055em; overflow-wrap: anywhere; }
 .customer-description { color: var(--muted); font-size: 12px; margin-top: 5px; }
 .customer-form { display: grid; gap: 11px; margin-top: 15px; }
-.customer-form .check-field { padding: 5px 0; }
+.customer-form .check-field { min-height: 44px; padding: 5px 0; }
+.customer-form .input-field :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-height: 44px; font-size: 16px; }
+.customer-form .brand-button { min-height: 44px; white-space: normal; }
 .customer-form .check-field > span:last-child { margin-left: auto; color: var(--muted); }
 .estimate { display: grid; gap: 4px; background: color-mix(in srgb, var(--brand-color) 9%, white); border: 1px solid color-mix(in srgb, var(--brand-color) 25%, white); border-radius: 9px; padding: 9px 11px; }
 .estimate > div:first-child, .estimate-line { @apply flex flex-wrap items-center justify-between; gap: 3px; }
@@ -271,6 +273,13 @@ h1, h2, h3, p { margin: 0; }
 .estimate strong { color: #223f30; font-weight: 720; font-size: 25px; letter-spacing: -.055em; line-height: 1.2; }
 .estimate summary { font-size: 11px; color: #375d45; cursor: pointer; }
 .estimate-line { padding-top: 3px; }
+.estimate-line dt { overflow-wrap: anywhere; }
+.estimate-line dd { margin: 0; font-variant-numeric: tabular-nums; }
+.estimate-line-total { border-top: 1px solid currentColor; margin-top: 6px; font-weight: 650; }
+.estimate dl { font-size: .86rem; }
+.estimate dl .estimate-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.estimate details > summary { min-height: 32px; padding-block: 5px; }
+.estimate .customer-disclaimer { margin-block: 4px; }
 .estimate-note { @apply flex items-center gap-2; margin-top: 11px; color: var(--muted); font-size: 10px; }
 .estimate-note > svg { flex-shrink: 0; }
 .enquiry-fields { display: grid; gap: 9px; }
@@ -286,6 +295,7 @@ h1, h2, h3, p { margin: 0; }
 .customer-card[data-branded="true"] .estimate, .branded-quotation .lead-answers {
   background: var(--brand-secondary); color: var(--brand-secondary-ink);
 }
+.customer-card[data-branded="true"] .estimate :is(span, strong, summary) { color: inherit; }
 .brand-button { border-radius: var(--brand-radius, 9px); }
 .brand-cover { display: block; width: 100%; aspect-ratio: 16 / 6; object-fit: cover; border-radius: 9px; margin-bottom: 14px; }
 .brand-appearance, .brand-preview { display: grid; gap: 12px; min-width: 0; }
@@ -299,6 +309,8 @@ h1, h2, h3, p { margin: 0; }
 .public-page { min-height: 100dvh; padding: 18px 18px 40px; background: #edf3e9; }
 .public-header { @apply flex flex-wrap items-center justify-between; gap: 12px; max-width: 930px; margin: 0 auto 23px; }
 .public-page .customer-card, .public-empty { max-width: 530px; margin: auto; }
+.public-page .customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"]),
+.public-page:has(.customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"])) .public-header { max-width: 1120px; }
 .public-embed { min-height: 100dvh; padding: 10px; background: #f2f6ef; }
 .public-empty { display: grid; justify-items: start; gap: 10px; padding: 22px; }
 .public-empty h1 { font-size: 22px; font-weight: 700; }
@@ -451,6 +463,10 @@ h1, h2, h3, p { margin: 0; }
 .quote-field legend { font-weight: 650; padding-bottom: 4px; }
 .quote-field-help { color: var(--muted); font-size: .825rem; white-space: pre-line; }
 .quote-field-error { color: #a22726; font-size: .825rem; }
+.quote-field-requirement, .input-field .quote-field-requirement { margin-inline-start: .35em; color: inherit; font-size: .72rem; font-weight: 450; }
+.customer-form [aria-invalid="true"]:is(input, select, textarea) { border-color: #a22726; }
+.customer-form :is([data-estimate-field] :is(input, select, textarea, button), .quote-step-label, .estimate, .enquiry-fields h3) { scroll-margin-top: 88px; }
+.customer-form .enquiry-fields .text-link { justify-self: start; min-height: 36px; }
 .quote-field .check-field { justify-content: flex-start; }
 .quote-field input[type="range"] { accent-color: var(--brand, #225642); }
 .quote-choice-list, .quote-option-cards { display: grid; gap: 8px; }
@@ -607,6 +623,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"]) .quote-field h3 { padding-top: 12px; border-top: 1px solid var(--portfolio-rule); }
 .customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"]) .quote-option-cards { grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr)); gap: 8px; }
+@container quote-portfolio (max-width: 410px) {
+  .customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"]) .quote-option-cards { grid-template-columns: minmax(0, 1fr); }
+}
 .customer-card:is([data-template-frame="portfolio"], [data-template-frame="showcase"]) .quote-option-card {
   display: flex; flex-wrap: nowrap; gap: 8px; padding: 13px 11px;
   border: 1px solid var(--portfolio-rule); background: var(--portfolio-card); cursor: pointer;
@@ -626,8 +645,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .customer-portfolio-quick-estimate {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 3px 12px; min-height: 44px; border: 1px solid var(--portfolio-rule); border-radius: 8px;
-  background: var(--portfolio-surface); color: var(--portfolio-text);
+  padding: 3px 12px; min-height: 44px; border: 1px solid var(--portfolio-rule, var(--line)); border-radius: 8px;
+  background: var(--portfolio-surface, var(--brand-secondary)); color: var(--portfolio-text, var(--brand-secondary-ink));
+}
+@media (min-height: 520px) {
+  .customer-portfolio-quick-estimate { position: sticky; top: 5px; z-index: 3; }
 }
 .customer-portfolio-quick-estimate a { font-size: .86rem; color: inherit; text-decoration: underline; padding-block: 8px; }
 .customer-portfolio-quick-estimate span { font-weight: 650; font-variant-numeric: tabular-nums; }

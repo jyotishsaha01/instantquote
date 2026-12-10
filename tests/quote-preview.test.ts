@@ -54,6 +54,24 @@ test("Uses independent exact, range and manual outcomes and withholds incomplete
   assert.equal(enquiryEstimate(manual, input)?.totalCents, null);
 });
 
+test("CE08/CE16 · a published update preserves compatible submitted defaults for review", () => {
+  const before = fromTemplateWithConditions("TPL-HVAC-002", "USD", "US");
+  const submitted = { ...defaultAnswers(before.fields), units: "3", installation: "replacement", removal: true };
+  const after = {
+    ...before,
+    fields: before.fields.map((field) => field.id === "scope" && field.settings ? { ...field, settings: { ...field.settings, defaultValue: "validated" } }
+      : field.id === "units" ? { ...field, rate: 100_000 } : field),
+  };
+  assert.equal(defaultAnswers(after.fields).scope, "validated");
+  const review = retainPreviewAnswers(before, after, submitted);
+  assert.equal(review.scope, "estimate");
+  assert.equal(review.units, "3");
+  assert.equal(review.removal, true);
+  const result = enquiryEstimate(after, { ...defaultAnswers(after.fields), ...review });
+  assert.equal(result?.totalCents, 370_000);
+  assert.equal(result?.estimate?.upperCents, 430_000);
+});
+
 test("Uses the same customer-safe projection across all official templates", (t) => {
   const elapsed: number[] = [];
   assert.equal(officialTemplates.length, 70);

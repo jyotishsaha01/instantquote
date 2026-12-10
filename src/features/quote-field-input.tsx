@@ -7,29 +7,31 @@ import { money, type Field, type Option, type Quote } from "../domain/quote";
 
 type FieldContext = Pick<Quote, "currency" | "countryCode" | "locale" | "timeZone" | "fieldRegion" | "logo" | "cover">;
 
-export function QuoteFieldInput({ field, value, change, quote, disabled = false, unit, editor = false }: {
+export function QuoteFieldInput({ field, value, change, quote, disabled = false, unit, editor = false, errorMessage }: {
   field: Field; value: string | boolean; change: (value: string | boolean) => void; quote: FieldContext;
-  disabled?: boolean; unit?: string; editor?: boolean;
+  disabled?: boolean; unit?: string; editor?: boolean; errorMessage?: string;
 }) {
   const id = useId();
   const [touched, setTouched] = useState(false);
   const preset = fieldPreset(field);
   const settings = field.settings;
   const presentation = fieldPresentation(field);
-  const title = field.label || "Untitled field";
+  const title = (editor ? field.label : field.label.replace(/\s*\((?:optional|required)\)$/i, "")) || "Untitled field";
   const layout = "quote-field" + (settings?.width === "half" ? " quote-field-half" : "") + (settings?.spacing === "compact" ? " quote-field-compact" : "");
   const fieldRegion = quoteFieldRegion(quote);
   const region = regionalSettings(fieldRegion.countryCode);
+  const required = fieldAnswerRequired(field, fieldRegion);
+  const requirement = !editor && <small className="quote-field-requirement"> {required ? "Required" : "Optional"}</small>;
   const note = preset === "phone" && region.phone ? `Local calling code ${region.phone}. International numbers are welcome.`
     : preset === "dateTime" || preset === "time" || field.kind === "date" ? `Business time zone · ${fieldRegion.timeZone}. This is a request.`
       : preset === "postal" && region.postalExample ? `Local example · ${region.postalExample}.` : undefined;
   const invalid = touched ? validateFieldAnswer(field, value, fieldRegion) : null;
-  const error = typeof invalid === "string" ? invalid : undefined;
+  const error = errorMessage ?? (typeof invalid === "string" ? invalid : undefined);
   const descriptions = <><div id={id + "-help"} className="quote-field-help">
     {settings?.description && <p>{settings.description}</p>}
     {settings?.help && <p>{settings.help}</p>}
     {note && <p>{note}</p>}
-  </div>{error && <p id={id + "-error"} className="quote-field-error" role="status">{error}</p>}</>;
+  </div><p id={id + "-error"} className="quote-field-error" role="status">{error}</p></>;
   const aria = { "aria-describedby": id + "-help" + (error ? " " + id + "-error" : ""), "aria-invalid": Boolean(error) };
   const mark = () => setTouched(true);
   const options = activeOptions(field);
@@ -43,10 +45,10 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
     return <div className={layout}>{preset === "heading" ? <h3>{title}</h3> : <p>{title}</p>}{descriptions}</div>;
   }
   if (field.kind === "checkbox" && presentation !== "radio") {
-    return <div className={layout}><label className="check-field">
-      <input type="checkbox" checked={value === true} required={field.required} disabled={disabled} {...aria}
-        onBlur={mark} onChange={(event) => change(event.target.checked)} />
-      <span>{title}</span>{rate(field.rate) && <span>{rate(field.rate)}</span>}
+    return <div className={layout} data-estimate-field={field.id}><label className="check-field">
+      <input type="checkbox" checked={value === true} required={required} disabled={disabled} {...aria}
+        onBlur={mark} onInvalid={mark} onChange={(event) => change(event.target.checked)} />
+      <span>{title}{requirement}</span>{rate(field.rate) && <span>{rate(field.rate)}</span>}
     </label>{descriptions}</div>;
   }
   if (field.kind === "checkbox" || field.kind === "multi" || (field.kind === "select" && presentation !== "dropdown")) {
@@ -54,15 +56,18 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
     const boolean = field.kind === "checkbox";
     const selected = multiple ? multipleChoices(value) ?? [] : [];
     const items: Option[] = boolean ? [{ id: "yes", label: "Yes", cents: field.rate }, { id: "no", label: "No", cents: 0 }] : options;
-    return <fieldset className={layout} disabled={disabled} {...aria}>
-      <legend>{title}</legend>{descriptions}
+    const limit = settings?.maximumChoices ?? options.length;
+    return <fieldset className={layout} disabled={disabled} data-estimate-field={field.id}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) mark(); }}>
+      <legend>{title}{requirement}</legend>{descriptions}
       <div className={presentation === "cards" ? "quote-option-cards" : "quote-choice-list"}>
         {items.map((option) => {
           const isChecked = boolean ? value === (option.id === "yes") : multiple ? selected.includes(option.id) : value === option.id;
           const image = option.image === "cover" ? quote.cover : option.image === "logo" ? quote.logo : "";
           return <label key={option.id} className={presentation === "cards" ? "quote-option-card" : "quote-option-row"}>
-            <input type={multiple ? "checkbox" : "radio"} name={id} checked={isChecked} required={!multiple && field.required}
-              onBlur={mark} onChange={(event) => {
+            <input type={multiple ? "checkbox" : "radio"} name={id} checked={isChecked} required={!multiple && required}
+              disabled={multiple && !isChecked && selected.length >= limit} {...aria}
+              onInvalid={mark} onChange={(event) => {
                 if (boolean) change(option.id === "yes");
                 else if (multiple) change(JSON.stringify(event.target.checked ? [...selected, option.id] : selected.filter((entry) => entry !== option.id)));
                 else change(option.id);
@@ -73,8 +78,8 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
           </label>;
         })}
       </div>
-      {multiple && <small>Choose {Math.max(field.required ? 1 : 0, settings?.minimumChoices ?? 0)} to {settings?.maximumChoices ?? options.length}.</small>}
-      {!multiple && !field.required && value !== "" && <button type="button" className="text-link" onClick={() => change("")}>Clear {title.toLowerCase()}</button>}
+      {multiple && <small>Choose {Math.max(required ? 1 : 0, settings?.minimumChoices ?? 0)} to {limit}.</small>}
+      {!multiple && !required && value !== "" && <button type="button" className="text-link" onClick={() => change("")}>Clear {title.toLowerCase()}</button>}
     </fieldset>;
   }
 
@@ -82,11 +87,11 @@ export function QuoteFieldInput({ field, value, change, quote, disabled = false,
   const multiline = preset === "longText" || preset === "address";
   const type = quantity ? "number" : field.kind === "date" ? "date" : preset === "time" ? "time" : preset === "dateTime" ? "datetime-local" : "text";
   const { min, max, step } = quantityBounds(field);
-  const input = { id, value: text, required: fieldAnswerRequired(field, fieldRegion), disabled, onBlur: mark, ...aria,
+  const input = { id, value: text, required, disabled, onBlur: mark, onInvalid: mark, ...aria,
     placeholder: settings?.placeholder || (preset === "phone" ? region.phone : undefined) };
-  return <div className={layout}>
+  return <div className={layout} data-estimate-field={field.id}>
     <div className="input-field">
-      <label htmlFor={id}>{finalTitle}</label>
+      <label htmlFor={id}>{finalTitle}{requirement}</label>
       {field.kind === "select" ? <>
         <select {...input} onChange={(event) => change(event.target.value)}>
           <option value="">{settings?.placeholder || (options.length ? "Select an option" : "No options available")}</option>
