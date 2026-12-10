@@ -1,6 +1,6 @@
 {
   "batch": "Batch 3: Field cases (104)",
-  "commit": "2b4d00f",
+  "commit": "379fe46",
   "summary": {
     "total": 104,
     "pass": 104,
@@ -13,728 +13,728 @@
       "status": "Pass",
       "actualResult": "Published & submitted Short text; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0002",
       "status": "Pass",
       "actualResult": "len=1:201; len=20:201; len=21:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0003",
       "status": "Pass",
       "actualResult": "blank required:422; control char:400",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0004",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0005",
       "status": "Pass",
       "actualResult": "Published & submitted Long text; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0006",
       "status": "Pass",
       "actualResult": "len=100:201; len=101:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0007",
       "status": "Pass",
       "actualResult": "blank required:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0008",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0009",
       "status": "Pass",
       "actualResult": "Published & submitted Number; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0010",
       "status": "Pass",
       "actualResult": "min=1:201; max=50:201; 51>max:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0011",
       "status": "Pass",
       "actualResult": "non-numeric:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0012",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0013",
       "status": "Pass",
       "actualResult": "Published & submitted Email; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0014",
       "status": "Pass",
       "actualResult": "subdomain email:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0015",
       "status": "Pass",
       "actualResult": "invalid email:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0016",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0017",
       "status": "Pass",
       "actualResult": "Published & submitted Phone; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0018",
       "status": "Pass",
       "actualResult": "digits with dashes:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0019",
       "status": "Pass",
       "actualResult": "letters in phone:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0020",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0021",
       "status": "Pass",
       "actualResult": "Published & submitted Dropdown; total=12500",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0022",
       "status": "Pass",
       "actualResult": "opt1:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0023",
       "status": "Pass",
       "actualResult": "unknown opt:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0024",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0025",
       "status": "Pass",
       "actualResult": "Published & submitted Single selection; total=11500",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0026",
       "status": "Pass",
       "actualResult": "s1:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0027",
       "status": "Pass",
       "actualResult": "missing required:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0028",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0029",
       "status": "Pass",
       "actualResult": "Published & submitted Multiple selection; total=13000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0030",
       "status": "Pass",
       "actualResult": "minChoices=1:201; maxChoices=2:201; 3>maxChoices:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0031",
       "status": "Pass",
       "actualResult": "unknown choice:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0032",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0033",
       "status": "Pass",
       "actualResult": "Published & submitted Checkbox; total=12500",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0034",
       "status": "Pass",
       "actualResult": "unchecked:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0035",
       "status": "Pass",
       "actualResult": "string instead of bool:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0036",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0037",
       "status": "Pass",
       "actualResult": "Published & submitted Yes/no toggle; total=12000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0038",
       "status": "Pass",
       "actualResult": "false:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0039",
       "status": "Pass",
       "actualResult": "invalid type:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0040",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0041",
       "status": "Pass",
       "actualResult": "Published & submitted Quantity; total=14500",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0042",
       "status": "Pass",
       "actualResult": "min=1:201; max=10:201; 11>max:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0043",
       "status": "Pass",
       "actualResult": "negative:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0044",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0045",
       "status": "Pass",
       "actualResult": "Published & submitted Measurement; total=30000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0046",
       "status": "Pass",
       "actualResult": "min=10:201; 9<min:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0047",
       "status": "Pass",
       "actualResult": "non-numeric:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0048",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0049",
       "status": "Pass",
       "actualResult": "Published & submitted Range slider; total=15000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0050",
       "status": "Pass",
       "actualResult": "min=0:201; max=20:201; 21>max:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0051",
       "status": "Pass",
       "actualResult": "negative:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0052",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0053",
       "status": "Pass",
       "actualResult": "Published & submitted Duration; total=20000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0054",
       "status": "Pass",
       "actualResult": "min=1:201; max=8:201; 9>max:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0055",
       "status": "Pass",
       "actualResult": "negative:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0056",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0057",
       "status": "Pass",
       "actualResult": "Published & submitted Package selection; total=25000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0058",
       "status": "Pass",
       "actualResult": "basic:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0059",
       "status": "Pass",
       "actualResult": "unknown pkg:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0060",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0061",
       "status": "Pass",
       "actualResult": "Published & submitted Additional services; total=15500",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0062",
       "status": "Pass",
       "actualResult": "empty optional:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0063",
       "status": "Pass",
       "actualResult": "unknown service:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0064",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0065",
       "status": "Pass",
       "actualResult": "Published & submitted Date; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0066",
       "status": "Pass",
       "actualResult": "minDate:201; maxDate:201; after maxDate:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0067",
       "status": "Pass",
       "actualResult": "invalid date:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0068",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0069",
       "status": "Pass",
       "actualResult": "Published & submitted Time; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0070",
       "status": "Pass",
       "actualResult": "08:00:201; 18:00:201; 19:00>max:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0071",
       "status": "Pass",
       "actualResult": "25:99 invalid:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0072",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0073",
       "status": "Pass",
       "actualResult": "Published & submitted Date-time; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0074",
       "status": "Pass",
       "actualResult": "minDateTime:201; after maxDateTime:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0075",
       "status": "Pass",
       "actualResult": "invalid format:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0076",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0077",
       "status": "Pass",
       "actualResult": "Published & submitted Address/location; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0078",
       "status": "Pass",
       "actualResult": "len=120:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0079",
       "status": "Pass",
       "actualResult": "blank required:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0080",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0081",
       "status": "Pass",
       "actualResult": "Published & submitted Postal/ZIP; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0082",
       "status": "Pass",
       "actualResult": "ZIP+4:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0083",
       "status": "Pass",
       "actualResult": "invalid US ZIP:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0084",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0085",
       "status": "Pass",
       "actualResult": "Published & submitted Section heading; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0086",
       "status": "Pass",
       "actualResult": "ignored in answers:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0087",
       "status": "Pass",
       "actualResult": "content cannot have price:save=400/pub=undefined",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0088",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0089",
       "status": "Pass",
       "actualResult": "Published & submitted Instruction text; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0090",
       "status": "Pass",
       "actualResult": "info-only no pricing:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0091",
       "status": "Pass",
       "actualResult": "content cannot be required:save=400/pub=undefined",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0092",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0093",
       "status": "Pass",
       "actualResult": "Published & submitted Image/option cards; total=14000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0094",
       "status": "Pass",
       "actualResult": "c1:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0095",
       "status": "Pass",
       "actualResult": "unknown card:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0096",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0097",
       "status": "Pass",
       "actualResult": "Published & submitted Divider; total=10000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0098",
       "status": "Pass",
       "actualResult": "renders with no input:201",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0099",
       "status": "Pass",
       "actualResult": "divider cannot have rate:save=400/pub=undefined",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0100",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0101",
       "status": "Pass",
       "actualResult": "Published & submitted Repeatable group; total=30000",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0102",
       "status": "Pass",
       "actualResult": "max=3 rows:201; 4>max rows:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0103",
       "status": "Pass",
       "actualResult": "malformed JSON:422",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-FLD-0104",
       "status": "Pass",
       "actualResult": "Lifecycle edit/disable/re-enable V1-V3 passed; V1=409",
       "defectId": "",
-      "evidence": "batch3-fields.mjs @ 2b4d00f"
+      "evidence": "batch3-fields.mjs @ 379fe46"
     }
   ],
   "executionDetails": [
@@ -742,1249 +742,1249 @@
       "runId": "B3-1",
       "caseId": "IQ-FLD-0001",
       "variant": "Positive Short text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-2",
       "caseId": "IQ-FLD-0002",
       "variant": "len=1:201; len=20:201; len=21:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-3",
       "caseId": "IQ-FLD-0003",
       "variant": "blank required:422; control char:400",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-4",
       "caseId": "IQ-FLD-0004",
       "variant": "Lifecycle Short text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-5",
       "caseId": "IQ-FLD-0005",
       "variant": "Positive Long text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-6",
       "caseId": "IQ-FLD-0006",
       "variant": "len=100:201; len=101:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-7",
       "caseId": "IQ-FLD-0007",
       "variant": "blank required:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-8",
       "caseId": "IQ-FLD-0008",
       "variant": "Lifecycle Long text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-9",
       "caseId": "IQ-FLD-0009",
       "variant": "Positive Number",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-10",
       "caseId": "IQ-FLD-0010",
       "variant": "min=1:201; max=50:201; 51>max:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-11",
       "caseId": "IQ-FLD-0011",
       "variant": "non-numeric:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-12",
       "caseId": "IQ-FLD-0012",
       "variant": "Lifecycle Number",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-13",
       "caseId": "IQ-FLD-0013",
       "variant": "Positive Email",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-14",
       "caseId": "IQ-FLD-0014",
       "variant": "subdomain email:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-15",
       "caseId": "IQ-FLD-0015",
       "variant": "invalid email:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-16",
       "caseId": "IQ-FLD-0016",
       "variant": "Lifecycle Email",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-17",
       "caseId": "IQ-FLD-0017",
       "variant": "Positive Phone",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-18",
       "caseId": "IQ-FLD-0018",
       "variant": "digits with dashes:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-19",
       "caseId": "IQ-FLD-0019",
       "variant": "letters in phone:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-20",
       "caseId": "IQ-FLD-0020",
       "variant": "Lifecycle Phone",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-21",
       "caseId": "IQ-FLD-0021",
       "variant": "Positive Dropdown",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=12500",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-22",
       "caseId": "IQ-FLD-0022",
       "variant": "opt1:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-23",
       "caseId": "IQ-FLD-0023",
       "variant": "unknown opt:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-24",
       "caseId": "IQ-FLD-0024",
       "variant": "Lifecycle Dropdown",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-25",
       "caseId": "IQ-FLD-0025",
       "variant": "Positive Single selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=11500",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-26",
       "caseId": "IQ-FLD-0026",
       "variant": "s1:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-27",
       "caseId": "IQ-FLD-0027",
       "variant": "missing required:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-28",
       "caseId": "IQ-FLD-0028",
       "variant": "Lifecycle Single selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-29",
       "caseId": "IQ-FLD-0029",
       "variant": "Positive Multiple selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=13000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-30",
       "caseId": "IQ-FLD-0030",
       "variant": "minChoices=1:201; maxChoices=2:201; 3>maxChoices:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-31",
       "caseId": "IQ-FLD-0031",
       "variant": "unknown choice:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-32",
       "caseId": "IQ-FLD-0032",
       "variant": "Lifecycle Multiple selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-33",
       "caseId": "IQ-FLD-0033",
       "variant": "Positive Checkbox",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=12500",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-34",
       "caseId": "IQ-FLD-0034",
       "variant": "unchecked:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-35",
       "caseId": "IQ-FLD-0035",
       "variant": "string instead of bool:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-36",
       "caseId": "IQ-FLD-0036",
       "variant": "Lifecycle Checkbox",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-37",
       "caseId": "IQ-FLD-0037",
       "variant": "Positive Yes/no toggle",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=12000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-38",
       "caseId": "IQ-FLD-0038",
       "variant": "false:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-39",
       "caseId": "IQ-FLD-0039",
       "variant": "invalid type:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-40",
       "caseId": "IQ-FLD-0040",
       "variant": "Lifecycle Yes/no toggle",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-41",
       "caseId": "IQ-FLD-0041",
       "variant": "Positive Quantity",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=14500",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-42",
       "caseId": "IQ-FLD-0042",
       "variant": "min=1:201; max=10:201; 11>max:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-43",
       "caseId": "IQ-FLD-0043",
       "variant": "negative:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-44",
       "caseId": "IQ-FLD-0044",
       "variant": "Lifecycle Quantity",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-45",
       "caseId": "IQ-FLD-0045",
       "variant": "Positive Measurement",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=30000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-46",
       "caseId": "IQ-FLD-0046",
       "variant": "min=10:201; 9<min:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-47",
       "caseId": "IQ-FLD-0047",
       "variant": "non-numeric:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-48",
       "caseId": "IQ-FLD-0048",
       "variant": "Lifecycle Measurement",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-49",
       "caseId": "IQ-FLD-0049",
       "variant": "Positive Range slider",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=15000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-50",
       "caseId": "IQ-FLD-0050",
       "variant": "min=0:201; max=20:201; 21>max:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-51",
       "caseId": "IQ-FLD-0051",
       "variant": "negative:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-52",
       "caseId": "IQ-FLD-0052",
       "variant": "Lifecycle Range slider",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-53",
       "caseId": "IQ-FLD-0053",
       "variant": "Positive Duration",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=20000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-54",
       "caseId": "IQ-FLD-0054",
       "variant": "min=1:201; max=8:201; 9>max:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-55",
       "caseId": "IQ-FLD-0055",
       "variant": "negative:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-56",
       "caseId": "IQ-FLD-0056",
       "variant": "Lifecycle Duration",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-57",
       "caseId": "IQ-FLD-0057",
       "variant": "Positive Package selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=25000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-58",
       "caseId": "IQ-FLD-0058",
       "variant": "basic:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-59",
       "caseId": "IQ-FLD-0059",
       "variant": "unknown pkg:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-60",
       "caseId": "IQ-FLD-0060",
       "variant": "Lifecycle Package selection",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-61",
       "caseId": "IQ-FLD-0061",
       "variant": "Positive Additional services",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=15500",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-62",
       "caseId": "IQ-FLD-0062",
       "variant": "empty optional:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-63",
       "caseId": "IQ-FLD-0063",
       "variant": "unknown service:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-64",
       "caseId": "IQ-FLD-0064",
       "variant": "Lifecycle Additional services",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-65",
       "caseId": "IQ-FLD-0065",
       "variant": "Positive Date",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-66",
       "caseId": "IQ-FLD-0066",
       "variant": "minDate:201; maxDate:201; after maxDate:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-67",
       "caseId": "IQ-FLD-0067",
       "variant": "invalid date:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-68",
       "caseId": "IQ-FLD-0068",
       "variant": "Lifecycle Date",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-69",
       "caseId": "IQ-FLD-0069",
       "variant": "Positive Time",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-70",
       "caseId": "IQ-FLD-0070",
       "variant": "08:00:201; 18:00:201; 19:00>max:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-71",
       "caseId": "IQ-FLD-0071",
       "variant": "25:99 invalid:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-72",
       "caseId": "IQ-FLD-0072",
       "variant": "Lifecycle Time",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-73",
       "caseId": "IQ-FLD-0073",
       "variant": "Positive Date-time",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-74",
       "caseId": "IQ-FLD-0074",
       "variant": "minDateTime:201; after maxDateTime:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-75",
       "caseId": "IQ-FLD-0075",
       "variant": "invalid format:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-76",
       "caseId": "IQ-FLD-0076",
       "variant": "Lifecycle Date-time",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-77",
       "caseId": "IQ-FLD-0077",
       "variant": "Positive Address/location",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-78",
       "caseId": "IQ-FLD-0078",
       "variant": "len=120:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-79",
       "caseId": "IQ-FLD-0079",
       "variant": "blank required:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-80",
       "caseId": "IQ-FLD-0080",
       "variant": "Lifecycle Address/location",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-81",
       "caseId": "IQ-FLD-0081",
       "variant": "Positive Postal/ZIP",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-82",
       "caseId": "IQ-FLD-0082",
       "variant": "ZIP+4:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-83",
       "caseId": "IQ-FLD-0083",
       "variant": "invalid US ZIP:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-84",
       "caseId": "IQ-FLD-0084",
       "variant": "Lifecycle Postal/ZIP",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-85",
       "caseId": "IQ-FLD-0085",
       "variant": "Positive Section heading",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-86",
       "caseId": "IQ-FLD-0086",
       "variant": "ignored in answers:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-87",
       "caseId": "IQ-FLD-0087",
       "variant": "content cannot have price:save=400/pub=undefined",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-88",
       "caseId": "IQ-FLD-0088",
       "variant": "Lifecycle Section heading",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-89",
       "caseId": "IQ-FLD-0089",
       "variant": "Positive Instruction text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-90",
       "caseId": "IQ-FLD-0090",
       "variant": "info-only no pricing:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-91",
       "caseId": "IQ-FLD-0091",
       "variant": "content cannot be required:save=400/pub=undefined",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-92",
       "caseId": "IQ-FLD-0092",
       "variant": "Lifecycle Instruction text",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-93",
       "caseId": "IQ-FLD-0093",
       "variant": "Positive Image/option cards",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=14000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-94",
       "caseId": "IQ-FLD-0094",
       "variant": "c1:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-95",
       "caseId": "IQ-FLD-0095",
       "variant": "unknown card:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-96",
       "caseId": "IQ-FLD-0096",
       "variant": "Lifecycle Image/option cards",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-97",
       "caseId": "IQ-FLD-0097",
       "variant": "Positive Divider",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=10000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-98",
       "caseId": "IQ-FLD-0098",
       "variant": "renders with no input:201",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-99",
       "caseId": "IQ-FLD-0099",
       "variant": "divider cannot have rate:save=400/pub=undefined",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-100",
       "caseId": "IQ-FLD-0100",
       "variant": "Lifecycle Divider",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-101",
       "caseId": "IQ-FLD-0101",
       "variant": "Positive Repeatable group",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner + anon",
       "status": "Pass",
       "actual": "201 Created, total=30000",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-102",
       "caseId": "IQ-FLD-0102",
       "variant": "max=3 rows:201; 4>max rows:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon customer",
       "status": "Pass",
       "actual": "All boundaries matched",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-103",
       "caseId": "IQ-FLD-0103",
       "variant": "malformed JSON:422",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Anon / Owner",
       "status": "Pass",
       "actual": "All negatives rejected",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     },
     {
       "runId": "B3-104",
       "caseId": "IQ-FLD-0104",
       "variant": "Lifecycle Repeatable group",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium",
       "actor": "Agency owner",
       "status": "Pass",
       "actual": "Disable/re-enable + V1 preservation verified",
       "defectId": "",
-      "evidence": "reports/phase3/batch3-fields-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch3-fields-results.json @ 379fe46"
     }
   ],
   "defects": []

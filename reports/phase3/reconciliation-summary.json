@@ -1,5 +1,5 @@
 {
-  "commit": "5581847",
+  "commit": "379fe46",
   "packTotals": {
     "Pricing cases": {
       "Pass": 140,
@@ -51,21 +51,81 @@
       "Not run": 0
     },
     "Release and quality": {
-      "Pass": 10,
+      "Pass": 8,
       "Fail": 0,
-      "Blocked": 11,
+      "Blocked": 13,
       "Deferred": 0,
       "Not run": 0
     }
   },
   "requirementChecks": {
-    "Pass": 653,
+    "Pass": 644,
     "Fail": 0,
-    "Blocked": 1,
-    "Deferred": 0
+    "Blocked": 10,
+    "Deferred": 0,
+    "Not run": 0
   },
   "requirementMapVerdicts": {
-    "VERIFIED WORKING": 653,
-    "BLOCKED": 1
+    "VERIFIED WORKING": 644,
+    "BLOCKED": 3,
+    "PARTIAL": 7
+  },
+  "batchTotalsWithSupplemental": {
+    "Pricing cases": {
+      "Pass": 140,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Field cases": {
+      "Pass": 104,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Template cases": {
+      "Pass": 350,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Regional cases": {
+      "Pass": 219,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Entitlement cases": {
+      "Pass": 136,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 1,
+      "Not run": 0
+    },
+    "Security cases": {
+      "Pass": 87,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "E2E and manual": {
+      "Pass": 42,
+      "Fail": 0,
+      "Blocked": 1,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Release and quality": {
+      "Pass": 15,
+      "Fail": 0,
+      "Blocked": 13,
+      "Deferred": 0,
+      "Not run": 0
+    }
   }
 }

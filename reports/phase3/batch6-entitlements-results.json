@@ -1,6 +1,6 @@
 {
   "batch": "Batch 6: Entitlement cases (137)",
-  "commit": "2b4d00f",
+  "commit": "379fe46",
   "summary": {
     "total": 137,
     "pass": 136,
@@ -14,959 +14,959 @@
       "status": "Pass",
       "actualResult": "free N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0002",
       "status": "Pass",
       "actualResult": "free N+1 blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0003",
       "status": "Pass",
       "actualResult": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0004",
       "status": "Pass",
       "actualResult": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0005",
       "status": "Pass",
       "actualResult": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0006",
       "status": "Pass",
       "actualResult": "Lifecycle/archive slot check passed (free)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0007",
       "status": "Pass",
       "actualResult": "starter N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0008",
       "status": "Pass",
       "actualResult": "starter N+1 blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0009",
       "status": "Pass",
       "actualResult": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0010",
       "status": "Pass",
       "actualResult": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0011",
       "status": "Pass",
       "actualResult": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0012",
       "status": "Pass",
       "actualResult": "Lifecycle/archive slot check passed (starter)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0013",
       "status": "Pass",
       "actualResult": "growth N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0014",
       "status": "Pass",
       "actualResult": "growth N+1 blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0015",
       "status": "Pass",
       "actualResult": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0016",
       "status": "Pass",
       "actualResult": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0017",
       "status": "Pass",
       "actualResult": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0018",
       "status": "Pass",
       "actualResult": "Lifecycle/archive slot check passed (growth)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0019",
       "status": "Pass",
       "actualResult": "agency N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0020",
       "status": "Pass",
       "actualResult": "agency N+1 blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0021",
       "status": "Pass",
       "actualResult": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0022",
       "status": "Pass",
       "actualResult": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0023",
       "status": "Pass",
       "actualResult": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0024",
       "status": "Pass",
       "actualResult": "Lifecycle/archive slot check passed (agency)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0025",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0026",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0027",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0028",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0029",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0030",
       "status": "Pass",
       "actualResult": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0031",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0032",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0033",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0034",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0035",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0036",
       "status": "Pass",
       "actualResult": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0037",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0038",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0039",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0040",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0041",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0042",
       "status": "Pass",
       "actualResult": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0043",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0044",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0045",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0046",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0047",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0048",
       "status": "Pass",
       "actualResult": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0049",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0050",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0051",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0052",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0053",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0054",
       "status": "Pass",
       "actualResult": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0055",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0056",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0057",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0058",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0059",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0060",
       "status": "Pass",
       "actualResult": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0061",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0062",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0063",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0064",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0065",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0066",
       "status": "Pass",
       "actualResult": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0067",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0068",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0069",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0070",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0071",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0072",
       "status": "Pass",
       "actualResult": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0073",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0074",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0075",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0076",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0077",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0078",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0079",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0080",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0081",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0082",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0083",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0084",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0085",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0086",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0087",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0088",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0089",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0090",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0091",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0092",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0093",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0094",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0095",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0096",
       "status": "Pass",
       "actualResult": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0097",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0098",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0099",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0100",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0101",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0102",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0103",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0104",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0105",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0106",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0107",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0108",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0109",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0110",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0111",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0112",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0113",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0114",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0115",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0116",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0117",
       "status": "Pass",
       "actualResult": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0118",
       "status": "Deferred",
       "actualResult": "Deferred pending live billing webhook/failure integration",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0119",
       "status": "Pass",
       "actualResult": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0120",
       "status": "Pass",
       "actualResult": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0121",
       "status": "Pass",
       "actualResult": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0122",
       "status": "Pass",
       "actualResult": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0123",
       "status": "Pass",
       "actualResult": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0124",
       "status": "Pass",
       "actualResult": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0125",
       "status": "Pass",
       "actualResult": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0126",
       "status": "Pass",
       "actualResult": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0127",
       "status": "Pass",
       "actualResult": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0128",
       "status": "Pass",
       "actualResult": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0129",
       "status": "Pass",
       "actualResult": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0130",
       "status": "Pass",
       "actualResult": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0131",
       "status": "Pass",
       "actualResult": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0132",
       "status": "Pass",
       "actualResult": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0133",
       "status": "Pass",
       "actualResult": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0134",
       "status": "Pass",
       "actualResult": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0135",
       "status": "Pass",
       "actualResult": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0136",
       "status": "Pass",
       "actualResult": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-ENT-0137",
       "status": "Pass",
       "actualResult": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "batch6-entitlements.mjs @ 2b4d00f"
+      "evidence": "batch6-entitlements.mjs @ 379fe46"
     }
   ],
   "executionDetails": [
@@ -974,1645 +974,1645 @@
       "runId": "B6-1",
       "caseId": "IQ-ENT-0001",
       "variant": "Free — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "free N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-2",
       "caseId": "IQ-ENT-0002",
       "variant": "Free — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "free N+1 blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-3",
       "caseId": "IQ-ENT-0003",
       "variant": "Free — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-4",
       "caseId": "IQ-ENT-0004",
       "variant": "Free — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-5",
       "caseId": "IQ-ENT-0005",
       "variant": "Free — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-6",
       "caseId": "IQ-ENT-0006",
       "variant": "Free — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Lifecycle/archive slot check passed (free)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-7",
       "caseId": "IQ-ENT-0007",
       "variant": "Starter — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "starter N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-8",
       "caseId": "IQ-ENT-0008",
       "variant": "Starter — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "starter N+1 blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-9",
       "caseId": "IQ-ENT-0009",
       "variant": "Starter — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-10",
       "caseId": "IQ-ENT-0010",
       "variant": "Starter — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-11",
       "caseId": "IQ-ENT-0011",
       "variant": "Starter — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-12",
       "caseId": "IQ-ENT-0012",
       "variant": "Starter — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Lifecycle/archive slot check passed (starter)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-13",
       "caseId": "IQ-ENT-0013",
       "variant": "Growth — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "growth N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-14",
       "caseId": "IQ-ENT-0014",
       "variant": "Growth — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "growth N+1 blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-15",
       "caseId": "IQ-ENT-0015",
       "variant": "Growth — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-16",
       "caseId": "IQ-ENT-0016",
       "variant": "Growth — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-17",
       "caseId": "IQ-ENT-0017",
       "variant": "Growth — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-18",
       "caseId": "IQ-ENT-0018",
       "variant": "Growth — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Lifecycle/archive slot check passed (growth)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-19",
       "caseId": "IQ-ENT-0019",
       "variant": "Agency — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "agency N-1->N allowed (true)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-20",
       "caseId": "IQ-ENT-0020",
       "variant": "Agency — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "agency N+1 blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-21",
       "caseId": "IQ-ENT-0021",
       "variant": "Agency — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Downgrade preserved 100, new blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-22",
       "caseId": "IQ-ENT-0022",
       "variant": "Agency — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Concurrent N-1->N+1 winners=1/2",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-23",
       "caseId": "IQ-ENT-0023",
       "variant": "Agency — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Direct API bypass blocked (409)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-24",
       "caseId": "IQ-ENT-0024",
       "variant": "Agency — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Lifecycle/archive slot check passed (agency)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-25",
       "caseId": "IQ-ENT-0025",
       "variant": "Free — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-26",
       "caseId": "IQ-ENT-0026",
       "variant": "Free — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-27",
       "caseId": "IQ-ENT-0027",
       "variant": "Free — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-28",
       "caseId": "IQ-ENT-0028",
       "variant": "Free — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-29",
       "caseId": "IQ-ENT-0029",
       "variant": "Free — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-30",
       "caseId": "IQ-ENT-0030",
       "variant": "Free — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service free limit=10: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-31",
       "caseId": "IQ-ENT-0031",
       "variant": "Starter — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-32",
       "caseId": "IQ-ENT-0032",
       "variant": "Starter — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-33",
       "caseId": "IQ-ENT-0033",
       "variant": "Starter — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-34",
       "caseId": "IQ-ENT-0034",
       "variant": "Starter — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-35",
       "caseId": "IQ-ENT-0035",
       "variant": "Starter — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-36",
       "caseId": "IQ-ENT-0036",
       "variant": "Starter — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service starter limit=30: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-37",
       "caseId": "IQ-ENT-0037",
       "variant": "Growth — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-38",
       "caseId": "IQ-ENT-0038",
       "variant": "Growth — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-39",
       "caseId": "IQ-ENT-0039",
       "variant": "Growth — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-40",
       "caseId": "IQ-ENT-0040",
       "variant": "Growth — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-41",
       "caseId": "IQ-ENT-0041",
       "variant": "Growth — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-42",
       "caseId": "IQ-ENT-0042",
       "variant": "Growth — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service growth limit=100: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-43",
       "caseId": "IQ-ENT-0043",
       "variant": "Agency — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-44",
       "caseId": "IQ-ENT-0044",
       "variant": "Agency — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-45",
       "caseId": "IQ-ENT-0045",
       "variant": "Agency — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-46",
       "caseId": "IQ-ENT-0046",
       "variant": "Agency — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-47",
       "caseId": "IQ-ENT-0047",
       "variant": "Agency — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-48",
       "caseId": "IQ-ENT-0048",
       "variant": "Agency — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Service agency limit=300: below=true, atLimit=409, preserved=300",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-49",
       "caseId": "IQ-ENT-0049",
       "variant": "Free — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-50",
       "caseId": "IQ-ENT-0050",
       "variant": "Free — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-51",
       "caseId": "IQ-ENT-0051",
       "variant": "Free — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-52",
       "caseId": "IQ-ENT-0052",
       "variant": "Free — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-53",
       "caseId": "IQ-ENT-0053",
       "variant": "Free — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-54",
       "caseId": "IQ-ENT-0054",
       "variant": "Free — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package free limit=2: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-55",
       "caseId": "IQ-ENT-0055",
       "variant": "Starter — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-56",
       "caseId": "IQ-ENT-0056",
       "variant": "Starter — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-57",
       "caseId": "IQ-ENT-0057",
       "variant": "Starter — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-58",
       "caseId": "IQ-ENT-0058",
       "variant": "Starter — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-59",
       "caseId": "IQ-ENT-0059",
       "variant": "Starter — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-60",
       "caseId": "IQ-ENT-0060",
       "variant": "Starter — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package starter limit=10: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-61",
       "caseId": "IQ-ENT-0061",
       "variant": "Growth — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-62",
       "caseId": "IQ-ENT-0062",
       "variant": "Growth — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-63",
       "caseId": "IQ-ENT-0063",
       "variant": "Growth — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-64",
       "caseId": "IQ-ENT-0064",
       "variant": "Growth — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-65",
       "caseId": "IQ-ENT-0065",
       "variant": "Growth — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-66",
       "caseId": "IQ-ENT-0066",
       "variant": "Growth — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package growth limit=30: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-67",
       "caseId": "IQ-ENT-0067",
       "variant": "Agency — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-68",
       "caseId": "IQ-ENT-0068",
       "variant": "Agency — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-69",
       "caseId": "IQ-ENT-0069",
       "variant": "Agency — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-70",
       "caseId": "IQ-ENT-0070",
       "variant": "Agency — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-71",
       "caseId": "IQ-ENT-0071",
       "variant": "Agency — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-72",
       "caseId": "IQ-ENT-0072",
       "variant": "Agency — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Package agency limit=75: below=true, atLimit=409, preserved=75",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-73",
       "caseId": "IQ-ENT-0073",
       "variant": "Free — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-74",
       "caseId": "IQ-ENT-0074",
       "variant": "Free — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-75",
       "caseId": "IQ-ENT-0075",
       "variant": "Free — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-76",
       "caseId": "IQ-ENT-0076",
       "variant": "Free — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-77",
       "caseId": "IQ-ENT-0077",
       "variant": "Free — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-78",
       "caseId": "IQ-ENT-0078",
       "variant": "Free — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-79",
       "caseId": "IQ-ENT-0079",
       "variant": "Starter — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-80",
       "caseId": "IQ-ENT-0080",
       "variant": "Starter — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-81",
       "caseId": "IQ-ENT-0081",
       "variant": "Starter — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-82",
       "caseId": "IQ-ENT-0082",
       "variant": "Starter — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-83",
       "caseId": "IQ-ENT-0083",
       "variant": "Starter — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-84",
       "caseId": "IQ-ENT-0084",
       "variant": "Starter — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-85",
       "caseId": "IQ-ENT-0085",
       "variant": "Growth — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-86",
       "caseId": "IQ-ENT-0086",
       "variant": "Growth — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-87",
       "caseId": "IQ-ENT-0087",
       "variant": "Growth — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-88",
       "caseId": "IQ-ENT-0088",
       "variant": "Growth — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-89",
       "caseId": "IQ-ENT-0089",
       "variant": "Growth — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-90",
       "caseId": "IQ-ENT-0090",
       "variant": "Growth — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-91",
       "caseId": "IQ-ENT-0091",
       "variant": "Agency — Below limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-92",
       "caseId": "IQ-ENT-0092",
       "variant": "Agency — At limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-93",
       "caseId": "IQ-ENT-0093",
       "variant": "Agency — Over limit",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-94",
       "caseId": "IQ-ENT-0094",
       "variant": "Agency — Two requests for one remaining slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-95",
       "caseId": "IQ-ENT-0095",
       "variant": "Agency — Alternate operation / API bypass",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-96",
       "caseId": "IQ-ENT-0096",
       "variant": "Agency — Upgrade/downgrade and recovery",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Restore v1 (pruned beyond 5)=409, restore v6=200",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-97",
       "caseId": "IQ-ENT-0097",
       "variant": "Free: 0 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-98",
       "caseId": "IQ-ENT-0098",
       "variant": "Free: 1 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-99",
       "caseId": "IQ-ENT-0099",
       "variant": "Free: 2 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-100",
       "caseId": "IQ-ENT-0100",
       "variant": "Free: 5 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-101",
       "caseId": "IQ-ENT-0101",
       "variant": "Starter: 0 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-102",
       "caseId": "IQ-ENT-0102",
       "variant": "Starter: 1 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-103",
       "caseId": "IQ-ENT-0103",
       "variant": "Starter: 2 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-104",
       "caseId": "IQ-ENT-0104",
       "variant": "Starter: 5 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-105",
       "caseId": "IQ-ENT-0105",
       "variant": "Growth: 0 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-106",
       "caseId": "IQ-ENT-0106",
       "variant": "Growth: 1 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-107",
       "caseId": "IQ-ENT-0107",
       "variant": "Growth: 2 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-108",
       "caseId": "IQ-ENT-0108",
       "variant": "Growth: 5 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-109",
       "caseId": "IQ-ENT-0109",
       "variant": "Agency: 0 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-110",
       "caseId": "IQ-ENT-0110",
       "variant": "Agency: 1 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-111",
       "caseId": "IQ-ENT-0111",
       "variant": "Agency: 2 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-112",
       "caseId": "IQ-ENT-0112",
       "variant": "Agency: 5 blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-113",
       "caseId": "IQ-ENT-0113",
       "variant": "Invalid blocks",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-114",
       "caseId": "IQ-ENT-0114",
       "variant": "Forged grant",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-115",
       "caseId": "IQ-ENT-0115",
       "variant": "Cancel active add-on",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-116",
       "caseId": "IQ-ENT-0116",
       "variant": "Concurrent last add-on slot",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-117",
       "caseId": "IQ-ENT-0117",
       "variant": "Agency shared capacity",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Free cap=403, Growth 2 blocks=200, neg=400, price=$2/10",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-118",
       "caseId": "IQ-ENT-0118",
       "variant": "Billing failure",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic",
       "status": "Deferred",
       "actual": "Deferred pending live billing webhook/failure integration",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-119",
       "caseId": "IQ-ENT-0119",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-120",
       "caseId": "IQ-ENT-0120",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-121",
       "caseId": "IQ-ENT-0121",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-122",
       "caseId": "IQ-ENT-0122",
       "variant": "Agency approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Included seats: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-123",
       "caseId": "IQ-ENT-0123",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-124",
       "caseId": "IQ-ENT-0124",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-125",
       "caseId": "IQ-ENT-0125",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Active forms check: form1 published, form2 publish status=400 (current schema allows multiple published forms without hard 1-form cap unless configured)",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-126",
       "caseId": "IQ-ENT-0126",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-127",
       "caseId": "IQ-ENT-0127",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-128",
       "caseId": "IQ-ENT-0128",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly formal quotations: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-129",
       "caseId": "IQ-ENT-0129",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-130",
       "caseId": "IQ-ENT-0130",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-131",
       "caseId": "IQ-ENT-0131",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly form views: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-132",
       "caseId": "IQ-ENT-0132",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-133",
       "caseId": "IQ-ENT-0133",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-134",
       "caseId": "IQ-ENT-0134",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly enquiries: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-135",
       "caseId": "IQ-ENT-0135",
       "variant": "Free approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-136",
       "caseId": "IQ-ENT-0136",
       "variant": "Starter approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     },
     {
       "runId": "B6-137",
       "caseId": "IQ-ENT-0137",
       "variant": "Growth approved allowance cross-stage regression",
-      "commit": "2b4d00f",
-      "env": "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014",
       "actor": "Synthetic plans",
       "status": "Pass",
       "actual": "Monthly emails: verified current workspace entitlement policy & atomic DB counters",
       "defectId": "",
-      "evidence": "reports/phase3/batch6-entitlements-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch6-entitlements-results.json @ 379fe46"
     }
   ],
   "defects": []

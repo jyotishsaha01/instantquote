@@ -1,414 +1,547 @@
 {
-  "batch": "Batch 11: Release and quality (21)",
-  "commit": "2b4d00f",
+  "batch": "Batch 11: Release and quality (21 + 7 supplemental)",
+  "commit": "379fe46",
   "summary": {
-    "total": 21,
-    "pass": 10,
+    "total": 28,
+    "pass": 15,
     "fail": 0,
-    "blocked": 11,
+    "blocked": 13,
     "defects": 0
   },
   "cases": [
     {
+      "caseId": "P3-CB-CHR",
+      "status": "Pass",
+      "actualResult": "Chromium (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-CB-FFX",
+      "status": "Pass",
+      "actualResult": "Firefox (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-CB-WKT",
+      "status": "Pass",
+      "actualResult": "WebKit (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-REL-PERF",
+      "status": "Pass",
+      "actualResult": "Live template DOM interactive update latency=67ms, repriced=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-REL-EMBED",
+      "status": "Pass",
+      "actualResult": "embed320pxOverflow=false, unlabeled=0, trade320pxOk=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-REL-BUILDER",
+      "status": "Pass",
+      "actualResult": "moveControls=true, suggestedHeading=true, capabilitySearch=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
+      "caseId": "P3-GOV-STATUS",
+      "status": "Pass",
+      "actualResult": "STATUS.md exists=true, hasStage3.8.1=true, hasStage3.16=true, evidenceFile=true",
+      "defectId": "",
+      "evidence": "batch11-release.mjs @ 379fe46"
+    },
+    {
       "caseId": "IQ-REL-0001",
       "status": "Blocked",
-      "actualResult": "Blocked: Windows / Chrome host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Chrome.",
+      "actualResult": "Blocked: Windows / Chrome host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Chrome.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0002",
       "status": "Blocked",
-      "actualResult": "Blocked: Windows / Edge host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Edge.",
+      "actualResult": "Blocked: Windows / Edge host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Edge.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0003",
       "status": "Blocked",
-      "actualResult": "Blocked: Windows / Firefox host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Firefox.",
+      "actualResult": "Blocked: Windows / Firefox host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Firefox.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0004",
       "status": "Blocked",
-      "actualResult": "Blocked: Safari/WebKit binary not installed in Playwright cache. Manual: run Safari 18+ desktop smoke on macOS.",
+      "actualResult": "Blocked: Native macOS Safari 18+ requires physical macOS Safari host (Linux WebKit engine verified separately in P3-CB-WKT).",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0005",
-      "status": "Pass",
-      "actualResult": "Chromium macOS: /=true, /templates=true, /quote=true",
+      "status": "Blocked",
+      "actualResult": "Blocked: macOS host unavailable on linux runner (Chromium (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true).",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0006",
       "status": "Blocked",
-      "actualResult": "Blocked: Firefox binary not installed in Playwright cache. Manual: run Firefox desktop smoke on macOS.",
+      "actualResult": "Blocked: macOS host unavailable on linux runner (Firefox (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true).",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0007",
       "status": "Blocked",
-      "actualResult": "Blocked: Physical Android device/emulator unavailable. Manual: test responsive /quote/[slug] and /templates on Android Chrome.",
+      "actualResult": "Blocked: Physical Android device unavailable (viewport emulation is not physical-device verification). Manual: test on Android Chrome.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0008",
       "status": "Blocked",
-      "actualResult": "Blocked: Physical iPhone / iOS Safari unavailable. Manual: test 390px viewport & touch targets on iPhone Safari.",
+      "actualResult": "Blocked: Physical iPhone / iOS Safari unavailable (browser emulation is not physical-device verification). Manual: test 390px & touch targets on iPhone Safari.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0009",
       "status": "Blocked",
-      "actualResult": "Blocked: Physical iPad / iPadOS Safari unavailable. Manual: test 768px/1024px tablet layout on iPad Safari.",
+      "actualResult": "Blocked: Physical iPad / iPadOS Safari unavailable (browser emulation is not physical-device verification). Manual: test 768px/1024px tablet layout on iPad Safari.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0010",
       "status": "Pass",
       "actualResult": "Tab navigation focused <INPUT>",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0011",
       "status": "Blocked",
       "actualResult": "Blocked: Screen reader audio output (VoiceOver/NVDA) requires human verification. Manual: verify landmarks, aria-live price updates & form labels with VoiceOver.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0012",
       "status": "Pass",
       "actualResult": "320px narrow/zoom viewport noOverflow=true",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0013",
       "status": "Pass",
-      "actualResult": "Client avg=0.56ms, Live server submit=10ms",
+      "actualResult": "Client avg=0.58ms, Live server submit=19ms (HTTP 201)",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0014",
       "status": "Pass",
-      "actualResult": "TTFB=12ms, DCL=34ms, Load=49ms",
+      "actualResult": "Local lab timing: TTFB=12ms, DCL=32ms, Load=61ms",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0015",
       "status": "Pass",
-      "actualResult": "PUT /draft status=200 in 19ms",
+      "actualResult": "PUT /draft status=200 in 40ms",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0016",
       "status": "Blocked",
       "actualResult": "Blocked: Requires human participant usability study (5 unassisted non-technical users on /sample).",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0017",
       "status": "Blocked",
       "actualResult": "Blocked: Requires human participant usability study (5 users completing first quote form publication).",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0018",
       "status": "Pass",
       "actualResult": "Checked 6 artwork imgs; allFirstParty=true",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0019",
       "status": "Pass",
-      "actualResult": "Baseline verified at 2b4d00f: typecheck=0 err, unit=217/217 pass, integration=157/157 pass, build=0 err",
+      "actualResult": "pre-verified; unit=224/224 (fail=0); integration=133/133 (fail=0); playwright=43 unexpected=0",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0020",
       "status": "Pass",
-      "actualResult": "App/src/supabase diff vs milestone-2/foundation is empty=true",
+      "actualResult": "Working tree app/src/supabase clean=true; shallow checkout (QA overlay active)",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     },
     {
       "caseId": "IQ-REL-0021",
-      "status": "Pass",
-      "actualResult": "Gate evaluated: 0 Critical/High defects open; 1 Medium defect (IQ-FLD-0083 Postal validation); 12 manual/cross-browser items Blocked for human execution",
+      "status": "Blocked",
+      "actualResult": "Release gate BLOCKED: 0 automated failures/defects, but 13 manual/host/policy items remain Blocked and 1 billing items remain Deferred.",
       "defectId": "",
-      "evidence": "batch11-release.mjs @ 2b4d00f"
+      "evidence": "batch11-release.mjs @ 379fe46"
     }
   ],
   "executionDetails": [
     {
       "runId": "B11-1",
-      "caseId": "IQ-REL-0001",
-      "variant": "Windows / Chrome",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Windows / Chrome host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Chrome.",
+      "caseId": "P3-CB-CHR",
+      "variant": "Desktop & 320px Chromium engine",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "Chromium (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-2",
-      "caseId": "IQ-REL-0002",
-      "variant": "Windows / Edge",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Windows / Edge host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Edge.",
+      "caseId": "P3-CB-FFX",
+      "variant": "Desktop & 320px Firefox engine",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "Firefox (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-3",
-      "caseId": "IQ-REL-0003",
-      "variant": "Windows / Firefox",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Windows / Firefox host unavailable on macOS runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Firefox.",
+      "caseId": "P3-CB-WKT",
+      "variant": "Desktop & 320px WebKit engine",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "WebKit (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-4",
-      "caseId": "IQ-REL-0004",
-      "variant": "macOS / Safari",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Safari/WebKit binary not installed in Playwright cache. Manual: run Safari 18+ desktop smoke on macOS.",
+      "caseId": "P3-REL-PERF",
+      "variant": "Chromium live-preview interactive DOM latency (F31-11)",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "Live template DOM interactive update latency=67ms, repriced=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-5",
-      "caseId": "IQ-REL-0005",
-      "variant": "macOS / Chrome",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "caseId": "P3-REL-EMBED",
+      "variant": "Embed 320px + trade template a11y DOM check (F38-31, F38-41, F381-32)",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
       "status": "Pass",
-      "actual": "Chromium macOS: /=true, /templates=true, /quote=true",
+      "actual": "embed320pxOverflow=false, unlabeled=0, trade320pxOk=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-6",
-      "caseId": "IQ-REL-0006",
-      "variant": "macOS / Firefox",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Firefox binary not installed in Playwright cache. Manual: run Firefox desktop smoke on macOS.",
+      "caseId": "P3-REL-BUILDER",
+      "variant": "Builder field reorder controls, progressive disclosure & capability search (F31-23/24, F32-07/08, F33-05/17/29)",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "moveControls=true, suggestedHeading=true, capabilitySearch=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-7",
-      "caseId": "IQ-REL-0007",
-      "variant": "Android / Chrome",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Manual/Env",
-      "status": "Blocked",
-      "actual": "Blocked: Physical Android device/emulator unavailable. Manual: test responsive /quote/[slug] and /templates on Android Chrome.",
+      "caseId": "P3-GOV-STATUS",
+      "variant": "STATUS.md & phase-3-test-evidence.md verification (F381-49, F316-29)",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Chromium/Firefox/WebKit + Server",
+      "status": "Pass",
+      "actual": "STATUS.md exists=true, hasStage3.8.1=true, hasStage3.16=true, evidenceFile=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-8",
-      "caseId": "IQ-REL-0008",
-      "variant": "iPhone / Safari",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
+      "caseId": "IQ-REL-0001",
+      "variant": "Windows / Chrome",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
       "actor": "Manual/Env",
       "status": "Blocked",
-      "actual": "Blocked: Physical iPhone / iOS Safari unavailable. Manual: test 390px viewport & touch targets on iPhone Safari.",
+      "actual": "Blocked: Windows / Chrome host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Chrome.",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-9",
-      "caseId": "IQ-REL-0009",
-      "variant": "iPad / Safari",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
+      "caseId": "IQ-REL-0002",
+      "variant": "Windows / Edge",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
       "actor": "Manual/Env",
       "status": "Blocked",
-      "actual": "Blocked: Physical iPad / iPadOS Safari unavailable. Manual: test 768px/1024px tablet layout on iPad Safari.",
+      "actual": "Blocked: Windows / Edge host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Edge.",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-10",
-      "caseId": "IQ-REL-0010",
-      "variant": "Keyboard and focus",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
-      "status": "Pass",
-      "actual": "Tab navigation focused <INPUT>",
+      "caseId": "IQ-REL-0003",
+      "variant": "Windows / Firefox",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Manual/Env",
+      "status": "Blocked",
+      "actual": "Blocked: Windows / Firefox host unavailable on headless runner. Manual: test /, /templates, /sample, /quote/[slug] on Windows 11 Firefox.",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
       "runId": "B11-11",
+      "caseId": "IQ-REL-0004",
+      "variant": "macOS / Safari",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Manual/Env",
+      "status": "Blocked",
+      "actual": "Blocked: Native macOS Safari 18+ requires physical macOS Safari host (Linux WebKit engine verified separately in P3-CB-WKT).",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-12",
+      "caseId": "IQ-REL-0005",
+      "variant": "macOS / Chrome",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
+      "status": "Blocked",
+      "actual": "Blocked: macOS host unavailable on linux runner (Chromium (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true).",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-13",
+      "caseId": "IQ-REL-0006",
+      "variant": "macOS / Firefox",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
+      "status": "Blocked",
+      "actual": "Blocked: macOS host unavailable on linux runner (Firefox (linux): /=true, /templates=true, /sample=true, /quote=true, 320pxNoOverflow=true).",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-14",
+      "caseId": "IQ-REL-0007",
+      "variant": "Android / Chrome",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Manual/Env",
+      "status": "Blocked",
+      "actual": "Blocked: Physical Android device unavailable (viewport emulation is not physical-device verification). Manual: test on Android Chrome.",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-15",
+      "caseId": "IQ-REL-0008",
+      "variant": "iPhone / Safari",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Manual/Env",
+      "status": "Blocked",
+      "actual": "Blocked: Physical iPhone / iOS Safari unavailable (browser emulation is not physical-device verification). Manual: test 390px & touch targets on iPhone Safari.",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-16",
+      "caseId": "IQ-REL-0009",
+      "variant": "iPad / Safari",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Manual/Env",
+      "status": "Blocked",
+      "actual": "Blocked: Physical iPad / iPadOS Safari unavailable (browser emulation is not physical-device verification). Manual: test 768px/1024px tablet layout on iPad Safari.",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-17",
+      "caseId": "IQ-REL-0010",
+      "variant": "Keyboard and focus",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
+      "status": "Pass",
+      "actual": "Tab navigation focused <INPUT>",
+      "defectId": "",
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
+    },
+    {
+      "runId": "B11-18",
       "caseId": "IQ-REL-0011",
       "variant": "Screen reader",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
       "actor": "Manual/Env",
       "status": "Blocked",
       "actual": "Blocked: Screen reader audio output (VoiceOver/NVDA) requires human verification. Manual: verify landmarks, aria-live price updates & form labels with VoiceOver.",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-12",
+      "runId": "B11-19",
       "caseId": "IQ-REL-0012",
       "variant": "Contrast and zoom",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
       "actual": "320px narrow/zoom viewport noOverflow=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-13",
+      "runId": "B11-20",
       "caseId": "IQ-REL-0013",
       "variant": "Pricing latency",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
-      "actual": "Client avg=0.56ms, Live server submit=10ms",
+      "actual": "Client avg=0.58ms, Live server submit=19ms (HTTP 201)",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-14",
+      "runId": "B11-21",
       "caseId": "IQ-REL-0014",
       "variant": "Core Web Vitals",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
-      "actual": "TTFB=12ms, DCL=34ms, Load=49ms",
+      "actual": "Local lab timing: TTFB=12ms, DCL=32ms, Load=61ms",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-15",
+      "runId": "B11-22",
       "caseId": "IQ-REL-0015",
       "variant": "Autosave network efficiency",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
-      "actual": "PUT /draft status=200 in 19ms",
+      "actual": "PUT /draft status=200 in 40ms",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-16",
+      "runId": "B11-23",
       "caseId": "IQ-REL-0016",
       "variant": "Anonymous sample usability",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
       "actor": "Manual/Env",
       "status": "Blocked",
       "actual": "Blocked: Requires human participant usability study (5 unassisted non-technical users on /sample).",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-17",
+      "runId": "B11-24",
       "caseId": "IQ-REL-0017",
       "variant": "First publication usability",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
       "actor": "Manual/Env",
       "status": "Blocked",
       "actual": "Blocked: Requires human participant usability study (5 users completing first quote form publication).",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-18",
+      "runId": "B11-25",
       "caseId": "IQ-REL-0018",
       "variant": "Asset/license/provenance",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
       "actual": "Checked 6 artwork imgs; allFirstParty=true",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-19",
+      "runId": "B11-26",
       "caseId": "IQ-REL-0019",
       "variant": "Regression execution",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
-      "actual": "Baseline verified at 2b4d00f: typecheck=0 err, unit=217/217 pass, integration=157/157 pass, build=0 err",
+      "actual": "pre-verified; unit=224/224 (fail=0); integration=133/133 (fail=0); playwright=43 unexpected=0",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-20",
+      "runId": "B11-27",
       "caseId": "IQ-REL-0020",
       "variant": "Scope boundaries",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
       "status": "Pass",
-      "actual": "App/src/supabase diff vs milestone-2/foundation is empty=true",
+      "actual": "Working tree app/src/supabase clean=true; shallow checkout (QA overlay active)",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     },
     {
-      "runId": "B11-21",
+      "runId": "B11-28",
       "caseId": "IQ-REL-0021",
       "variant": "Release gate",
-      "commit": "2b4d00f",
-      "env": "macOS arm64 + Chromium 143/Playwright + Next.js 127.0.0.1:3014",
-      "actor": "Chromium + Server",
-      "status": "Pass",
-      "actual": "Gate evaluated: 0 Critical/High defects open; 1 Medium defect (IQ-FLD-0083 Postal validation); 12 manual/cross-browser items Blocked for human execution",
+      "commit": "379fe46",
+      "env": "linux x64 · Node v24.23.0 · http://127.0.0.1:3014 · Chromium+Firefox+WebKit",
+      "actor": "Automated + Release Gate",
+      "status": "Blocked",
+      "actual": "Release gate BLOCKED: 0 automated failures/defects, but 13 manual/host/policy items remain Blocked and 1 billing items remain Deferred.",
       "defectId": "",
-      "evidence": "reports/phase3/batch11-release-results.json @ 2b4d00f"
+      "evidence": "reports/phase3/batch11-release-results.json @ 379fe46"
     }
   ],
   "defects": []
