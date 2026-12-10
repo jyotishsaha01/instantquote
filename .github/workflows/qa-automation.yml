@@ -76,11 +76,14 @@ jobs:
         id: qa_meta
         run: |
           echo "commit=$(git -C _qa rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-          rm -rf tests/automation reports/phase3 reports/exploratory
-          mkdir -p tests reports
+          rm -rf tests/automation reports/phase3 reports/exploratory resources/qa
+          mkdir -p tests reports resources
           cp -R _qa/tests/automation tests/automation
           if [ -d _qa/reports ]; then
             cp -R _qa/reports/* reports/ 2>/dev/null || true
+          fi
+          if [ -d _qa/resources/qa ]; then
+            cp -R _qa/resources/qa resources/qa
           fi
           rm -rf _qa
 
