@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight, CarFront, Droplets, Sparkles, Zap } from "lucide-react";
+import { ArrowUpRight, Zap } from "lucide-react";
 import type { CSSProperties } from "react";
-import { templates } from "../domain/templates";
+import { IndustryMark } from "./industry-mark";
+import type { CatalogueCard } from "../domain/product-catalogue";
+import { templateFor, templates } from "../domain/templates";
 
 export function Wordmark({ dark = false }: { dark?: boolean }) {
   return <Link href="/" className={`wordmark ${dark ? "wordmark-light" : ""}`} aria-label="InstantQuote home">
@@ -9,23 +11,23 @@ export function Wordmark({ dark = false }: { dark?: boolean }) {
   </Link>;
 }
 
-export function TemplateIcon({ id, size = 22 }: { id: string; size?: number }) {
-  const Icon = id === "cleaning" ? Sparkles : id === "detailing" ? CarFront : Droplets;
-  return <Icon size={size} strokeWidth={1.75} />;
-}
-
-export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false }: { selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean }) {
+export function TemplateCards({ selected, onSelect, root = "/app", readOnly = false, destination, items = templates.slice(0, 3) }: {
+  selected?: string; onSelect?: (id: string) => void; root?: string; readOnly?: boolean; destination?: string; items?: CatalogueCard[];
+}) {
   return <div className="template-grid">
-    {templates.map((template) => {
+    {items.map((template) => {
+      const active = selected === template.id || templateFor(selected)?.id === template.id;
+
       const body = <>
-        <span className={`template-icon ${template.id}`}><TemplateIcon id={template.id} /></span>
-        <span className="template-text"><strong>{template.name}</strong><span>{template.description}</span></span>
+        <IndustryMark industryId={template.industryId} />
+        <span className="template-text"><strong>{template.id === template.industryId ? template.name : template.title}</strong>
+          <span>{template.description}</span>{onSelect && <small className="template-tier">{template.plannedTier}</small>}</span>
         {onSelect ? <span className="radio-mark" /> : !readOnly && <ArrowUpRight size={17} className="template-arrow" />}
       </>;
       if (readOnly) return <div className="template-card" key={template.id}>{body}</div>;
       return onSelect
-        ? <button key={template.id} type="button" aria-pressed={selected === template.id} className={`template-card ${selected === template.id ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
-        : <Link className="template-card" key={template.id} href={`${root}/onboarding?industry=${template.id}`}>{body}</Link>;
+        ? <button key={template.id} type="button" aria-pressed={active} className={`template-card ${active ? "selected" : ""}`} onClick={() => onSelect(template.id)}>{body}</button>
+        : <Link className="template-card" key={template.id} href={`${destination ?? root + "/onboarding"}?industry=${template.id}`}>{body}</Link>;
     })}
   </div>;
 }

@@ -1,10 +1,15 @@
 "use client";
 
-import { createContext, createElement, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { applyBusiness, type BusinessProfile } from "../domain/business-profile";
-import { quoteDraft, type SavedDraft } from "../domain/quote-draft";
+import { pricedDraft, quoteDraft, type SavedDraft } from "../domain/quote-draft";
+import { currencyDigits } from "../domain/currency";
+import { existingPricingAccess, type PricingAccess } from "../domain/pricing-entitlements";
+import { standardPricing } from "../domain/pricing-model";
 import type { Currency, Quote } from "../domain/quote";
 import { fromTemplate } from "../domain/templates";
+import type { DraftRecoverySeal } from "../domain/draft-recovery";
+import { createDraftRecovery } from "./draft-recovery";
 import { createDraftEditor } from "./quote-draft-editor";
 
 export const statuses = ["New", "Contacted", "Won", "Lost"] as const;
@@ -108,19 +113,41 @@ export function createDemoStore(scope?: string) {
 
 type WorkspaceContext = {
   root: "/app" | "/demo"; profile: BusinessProfile | null; canEditProfile: boolean; store: ReturnType<typeof createDemoStore>;
-  draftEditor?: ReturnType<typeof createDraftEditor>;
+  draftEditor?: ReturnType<typeof createDraftEditor>; recovery?: ReturnType<typeof createDraftRecovery>; pricingAccess: PricingAccess; prepareDraftExit?: () => Promise<boolean>;
 };
-const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore() });
+const Context = createContext<WorkspaceContext>({ root: "/demo", profile: null, canEditProfile: false, store: createDemoStore(), pricingAccess: existingPricingAccess });
 
-type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor"> & {
-  scope?: string; canEditProfile?: boolean; children: ReactNode; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string;
+type WorkspaceProviderProps = Omit<WorkspaceContext, "store" | "canEditProfile" | "draftEditor" | "pricingAccess" | "recovery" | "prepareDraftExit"> & {
+  scope?: string; canEditProfile?: boolean; children: ReactNode; pricingAccess?: PricingAccess; initialDraft?: SavedDraft | null; draftLoadFailed?: boolean; formId?: string; templateId?: string; recoverySeal?: DraftRecoverySeal; editorAccount?: string;
 };
 
-export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId }: WorkspaceProviderProps) {
+export function WorkspaceProvider({ root, profile, canEditProfile = false, scope, children, initialDraft, draftLoadFailed = false, formId, templateId, recoverySeal, editorAccount, pricingAccess = existingPricingAccess }: WorkspaceProviderProps) {
   const store = useMemo(() => createDemoStore(scope), [scope]);
   const [draftEditor] = useState(() => profile && initialDraft !== undefined
-    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId) : undefined);
-  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor } }, children);
+    ? createDraftEditor(profile.id, initialDraft, draftLoadFailed, formId, templateId, editorAccount) : undefined);
+  const [recovery] = useState(() => draftEditor && recoverySeal ? createDraftRecovery(draftEditor, recoverySeal) : undefined);
+  useEffect(() => {
+    if (!draftEditor || !recovery) return;
+    const network = () => draftEditor.setOnline(navigator.onLine);
+    draftEditor.resume();
+    network();
+    window.addEventListener("online", network);
+    window.addEventListener("offline", network);
+    let disconnect: (() => void) | undefined;
+    try {
+      if (crypto.subtle) disconnect = recovery.connect(window.localStorage);
+    } catch { /* Storage can be disabled by the browser. */ }
+    window.addEventListener("focus", recovery.refresh);
+    return () => {
+      draftEditor.pause();
+      disconnect?.();
+      window.removeEventListener("online", network);
+      window.removeEventListener("offline", network);
+      window.removeEventListener("focus", recovery.refresh);
+    };
+  }, [draftEditor, recovery]);
+  const prepareDraftExit = draftEditor && (async () => Boolean(await recovery?.checkpoint()) || await draftEditor.flush());
+  return createElement(Context.Provider, { value: { root, profile, canEditProfile, store, draftEditor, recovery, pricingAccess, prepareDraftExit } }, children);
 }
 
 export function useWorkspaceContext() {
@@ -137,20 +164,30 @@ export function useWorkspace() {
     draftEditor?.snapshot ?? noDraft, draftEditor?.serverSnapshot ?? noDraft);
   const starter = profile ? initial : state;
   const configuration = saved?.configuration ?? quoteDraft(starter.draft, starter.quoteCurrencyOverride);
-  const { industry, title, fields, pricing, currencyOverride } = configuration;
-  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, currency: currencyOverride ?? profile.currency },
-    profile, configuration.appearance) : state.draft;
+  const currency = configuration.currencyOverride ?? profile?.currency ?? state.draft.currency;
+  const priced = pricedDraft(configuration, currency);
+  const { industry, title, fields, pricing, pricingModel, fieldRegion, experience, conditions, design } = priced;
+  const draft = profile ? applyBusiness({ ...starter.draft, industry, title, fields, pricing, pricingModel, fieldRegion, experience, conditions, design, currency,
+    locale: profile.locale, timeZone: profile.timeZone, countryCode: profile.countryCode }, profile, configuration.appearance) : state.draft;
 
   function editDraft(patch: Partial<Quote>) {
     if (!profile) {
       store.editDraft(patch);
     } else if (canEditProfile && draftEditor) {
       const current = draftEditor.snapshot().configuration ?? quoteDraft(initial.draft);
-      draftEditor.replace(quoteDraft({ ...current, ...patch }, patch.currency ?? current.currencyOverride));
+      const activeCurrency = current.currencyOverride ?? profile.currency;
+      const next = { ...pricedDraft(current, activeCurrency), ...patch };
+      const nextCurrency = patch.currency ?? activeCurrency;
+      if (patch.fields) next.fieldRegion ??= { countryCode: profile.countryCode, timeZone: profile.timeZone };
+      if (!next.pricingModel && (currencyDigits[activeCurrency] !== 2 || currencyDigits[nextCurrency] !== 2
+        || next.fields.some((field) => field.kind === "date" || field.measure || field.when || field.taxable !== undefined))) {
+        next.pricingModel = standardPricing();
+      }
+      draftEditor.replace(quoteDraft(next, next.pricingModel ? nextCurrency : patch.currency ?? current.currencyOverride ?? (patch.fields ? nextCurrency : null)));
     }
   }
 
-  return { ...state, draft, saved, editDraft, configuration };
+  return { ...state, draft, saved, editDraft, configuration, priced };
 }
 
 export function quotePath(root: WorkspaceContext["root"], slug: string, embed = false) {

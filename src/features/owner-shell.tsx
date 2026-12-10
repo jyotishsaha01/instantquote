@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Suspense, useEffect, useRef, type ComponentProps } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound } from "lucide-react";
+import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound, Wrench } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
@@ -17,7 +18,12 @@ import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
+import { ServiceLibrary } from "./service-library";
+import { PrivateTemplateLibrary } from "./private-template-library";
+import { ProductHelp } from "./product-catalogue";
 import { WorkspaceManagement, WorkspacePicker, type WorkspaceManagementValues } from "./workspace-management";
+
+const PricingStudio = dynamic(() => import("./pricing-studio").then((module) => module.PricingStudio));
 
 const links = [
   { id: "overview", path: "", label: "Overview", icon: LayoutDashboard },
@@ -28,15 +34,15 @@ const links = [
 ] as const;
 
 export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard,
-  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management }: {
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, showFounderStudio, studioForm, restoredDraft, restoreBackup }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
-  accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  canUseStudio?: boolean; showFounderStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
-  const { root, profile } = useWorkspaceContext();
+  const { root, profile, prepareDraftExit } = useWorkspaceContext();
   const authenticated = root === "/app";
   const identity = profile ? { logo: profile.logoUrl, business: profile.name, color: profile.color }
     : authenticated ? { logo: "", business: "Your business", color: "#225642" } : draft;
@@ -65,10 +71,13 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
       <nav aria-label="Workspace navigation">{(!authenticated || profile) && links.map(({ path, id, label, icon: Icon }) =>
         <Link href={`${root}${path}`} className="sidebar-link" aria-current={section === id ? "page" : undefined} key={id}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></Link>
       )}
+        {profile && canManageForms && <Link className="sidebar-link" href="/app/private-templates" aria-current={section === "private-templates" || editingTemplate ? "page" : undefined}><Bookmark size={18} /><span>Private templates</span></Link>}
+        {profile && canManageForms && <Link className="sidebar-link" href="/app/service-library" aria-current={section === "service-library" ? "page" : undefined}><Wrench size={18} /><span>Services and packages</span></Link>}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
+        {showFounderStudio && <Link className="sidebar-link" href="/app/founder"><Sparkles size={18} /><span>Founder Studio</span></Link>}
         {canManageTeam && <Link className="sidebar-link" href="/app/team" aria-current={section === "team" ? "page" : undefined}><UsersRound size={18} /><span>Team</span></Link>}
       </nav>
       <div className="sidebar-bottom">
@@ -77,7 +86,12 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
     </aside>
     <div className="owner-main"><header className="owner-topbar"><span><Sparkles size={15} /> {authenticated ? "Local development" : "Local prototype"}</span><div className="owner-header-actions">
         <Link className="text-link" href="/">Product home <ArrowUpRight size={15} /></Link>
-        {authenticated && <form action="/auth/session" method="post"><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
+        {authenticated && <form action="/auth/session" method="post" onSubmit={async (event) => {
+          if (!prepareDraftExit) return;
+          event.preventDefault();
+          const form = event.currentTarget;
+          if (await prepareDraftExit() || window.confirm("Sign out and leave without saving your latest edits?")) form.submit();
+        }}><input type="hidden" name="intent" value="logout" /><button type="submit" className="text-link"><LogOut size={15} /> Sign out</button></form>}
       </div></header>
       <main className="owner-content">
         {section === "onboarding" && (setupUnavailable
@@ -86,16 +100,21 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             {setupCheckUnavailable && <p className="notice" role="status">This check isn’t available for the current form version. Follow the steps below.</p>}
             <GuidedSetup form={guideForm} progress={setupProgress} check={setupCheck} />
           </> : <Onboarding key={industry} industry={industry} formId={onboardingFormId} />)}
-        {section === "builder" && <Builder key={initialTab} initialTab={initialTab} forms={forms} selectedForm={selectedForm} />}
+        {section === "builder" && <ProductHelp context="builder" />}
+        {section === "builder" && <Builder key={startCustom ? "custom" : initialTab} initialTab={initialTab} startCustom={startCustom} forms={forms} selectedForm={selectedForm} editingTemplate={editingTemplate} canUseStudio={canUseStudio} restoredDraft={restoredDraft} restoreBackup={restoreBackup} />}
+        {section === "pricing-studio" && profile && canUseStudio && <PricingStudio key={profile.id} workspace={profile.id} initialForm={studioForm} />}
         {section === "overview" && (authenticated ? profile && dashboard &&
           <Suspense fallback={<p className="notice" role="status">Loading dashboard…</p>}>
-            <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
+            <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} forms={forms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
           </Suspense>
           : <DemoOverview />)}
         {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} canExport={canExport} />}
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} />}
         {section === "templates" && <Templates />}
+        {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}
+        {section === "service-library" && profile && canManageForms && <ServiceLibrary key={profile.id} profile={profile} forms={forms}
+          workspaces={workspaceChoices} owner={role === "owner"} />}
         {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}
         {section === "conversion" && profile && canViewAnalytics && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}

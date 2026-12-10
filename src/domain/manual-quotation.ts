@@ -1,4 +1,4 @@
-import { currencies } from "./business-profile.ts";
+import { currencies, currencyDigits, parseDecimal } from "./currency.ts";
 import { quotationTerms } from "./formal-quotation.ts";
 import { maxCents, type Currency } from "./quote.ts";
 
@@ -13,12 +13,8 @@ export type ManualQuotationSummary = { id: string; title: string; updatedAt: str
 
 export const maxManualQuotationItems = 30;
 
-export function parseManualPrice(value: string) {
-  if (value === "") return 0;
-  if (!/^\d{1,7}(?:\.\d{0,2})?$/.test(value)) return null;
-  const [whole, fraction = ""] = value.split(".");
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  return cents <= maxCents ? cents : null;
+export function parseManualPrice(value: string, currency: Currency = "USD") {
+  return value === "" ? 0 : parseDecimal(value, currencyDigits[currency], maxCents);
 }
 
 function boundedText(input: unknown, max: number) {

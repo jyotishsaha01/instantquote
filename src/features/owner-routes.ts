@@ -1,22 +1,27 @@
 import { notFound } from "next/navigation";
-import { templates } from "../domain/templates";
+import { templateFor } from "../domain/templates";
 
 export type OwnerRoute = {
   params: Promise<{ section?: string[] }>;
-  searchParams: Promise<{ industry?: string; tab?: string; form?: string; notice?: string; setup?: string }>;
+  searchParams: Promise<{ industry?: string; tab?: string; form?: string; template?: string; new?: string; notice?: string; setup?: string; backup?: string }>;
 };
 
 export async function ownerRoute({ params, searchParams }: OwnerRoute, authenticated = false) {
-  const [{ section = [] }, { industry, tab, form, notice, setup }] = await Promise.all([params, searchParams]);
+  const [{ section = [] }, { industry, tab, form, template, new: newForm, notice, setup, backup }] = await Promise.all([params, searchParams]);
   const active = section[0] ?? "overview";
   const publicDemo = authenticated && (active === "quote" || active === "embed") && section.length === 2 && /^[a-z0-9-]{1,55}$/.test(section[1]);
-  if (!publicDemo && (section.length > 1 || !["overview", "onboarding", "builder", "leads", "integration", "templates", ...(authenticated ? ["account", "settings", "team", "quotations", "conversion", "quotation-emails", "workspaces"] : [])].includes(active))) notFound();
+  if (!publicDemo && (section.length > 1 || !["overview", "onboarding", "builder", "leads", "integration", "templates", ...(authenticated ? ["account", "settings", "team", "quotations", "conversion", "quotation-emails", "workspaces", "private-templates", "service-library", "pricing-studio"] : [])].includes(active))) notFound();
+  const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  if (template !== undefined && (!authenticated || active !== "builder" || form || typeof template !== "string" || !uuid.test(template))) notFound();
   return {
+    template,
+    startCustom: authenticated && active === "builder" && !form && !template && newForm === "custom",
     active, section, publicDemo,
     notice: typeof notice === "string" ? notice : undefined,
-    industry: templates.some((template) => template.id === industry) ? industry : undefined,
+    backup: typeof backup === "string" && uuid.test(backup) ? backup : undefined,
+    industry: templateFor(industry) ? industry : undefined,
     setup: setup === "pricing" || setup === "enquiry" ? setup : undefined,
     tab: tab === "pricing" ? tab : undefined,
-    form: typeof form === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(form) ? form : undefined,
+    form: typeof form === "string" && uuid.test(form) ? form : undefined,
   };
 }

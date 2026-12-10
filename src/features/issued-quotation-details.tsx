@@ -30,8 +30,11 @@ export function IssuedQuotationDetails({ quotation, logoSrc, coverSrc }: {
     <p><strong>Issued</strong> · <time dateTime={quotation.issuedAt}>{formatWorkspaceTimestamp(quotation.issuedAt, quotation)}</time></p>
     <p><strong>Valid through</strong> · <time dateTime={quotation.validUntil}>{validity}</time></p>
     <dl className="lead-answers">{quotation.lines.map((line, index) =>
-      <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, quotation.currency)}</dd></div>)}</dl>
-    <p><strong>Total · {money(quotation.totalCents, quotation.currency)} {quotation.currency}</strong></p>
+      <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, quotation.currency, quotation.locale)}</dd></div>)}</dl>
+    <p><strong>Total · {money(quotation.totalCents, quotation.currency, quotation.locale)} {quotation.currency}</strong></p>
+    {quotation.estimateDetails?.depositCents !== undefined && <p>
+      Indicative deposit · {money(quotation.estimateDetails.depositCents, quotation.currency, quotation.locale)}. Included in the total.
+    </p>}
     {quotation.terms && <p className="whitespace-pre-wrap"><strong>Terms</strong><br />{quotation.terms}</p>}
   </div>;
 }

@@ -56,7 +56,7 @@ export async function sharedQuotation(digest: string) {
 
 export function customerQuotation(quote: FormalQuotation): CustomerQuotation {
   const { id, revision, title, businessName, brandColor, customerName, issuedAt, validUntil,
-    terms, currency, lines, totalCents, locale, timeZone, hasLogo, hasCover, branding, businessDetails } = quote;
+    terms, currency, lines, totalCents, locale, timeZone, hasLogo, hasCover, branding, businessDetails, estimateDetails } = quote;
   return { id, revision, title, businessName, brandColor, customerName, issuedAt, validUntil,
-    terms, currency, lines, totalCents, locale, timeZone, hasLogo, hasCover, branding, businessDetails };
+    terms, currency, lines, totalCents, locale, timeZone, hasLogo, hasCover, branding, businessDetails, estimateDetails };
 }

@@ -1,10 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Monitor, Smartphone } from "lucide-react";
+import { useId } from "react";
 import { brandButtons, brandFonts, type BrandTheme } from "../domain/branding";
-import type { Quote } from "../domain/quote";
-import { QuoteForm } from "./quote-form";
+export { BrandPreview } from "./quote-live-preview";
 
 const colours = {
   primary: "Primary colour", secondary: "Secondary colour", background: "Background colour", text: "Text colour",
@@ -44,17 +42,4 @@ export function BrandAppearance({ value, change, reset, resetLabel, includePrima
     </div>
     <button className="button button-outline" type="button" onClick={reset}>{resetLabel}</button>
   </div>;
-}
-
-export function BrandPreview({ quote }: { quote: Quote }) {
-  const [mobile, setMobile] = useState(false);
-  return <section className="brand-preview" aria-label="Customer preview">
-    <div className="preview-label"><span>Customer preview</span>
-      <div className="inline-actions">
-        <button type="button" className="button button-outline" aria-pressed={!mobile} onClick={() => setMobile(false)}><Monitor size={15} /> Desktop</button>
-        <button type="button" className="button button-outline" aria-pressed={mobile} onClick={() => setMobile(true)}><Smartphone size={15} /> Mobile</button>
-      </div>
-    </div>
-    <div className={mobile ? "brand-preview-mobile" : undefined}><QuoteForm key={quote.industry} quote={quote} preview /></div>
-  </section>;
 }

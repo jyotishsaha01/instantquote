@@ -1,3 +1,4 @@
+import type { EstimateDetails } from "./pricing-model.ts";
 import type { Currency, Line } from "./quote.ts";
 import type { BrandOverrides } from "./branding.ts";
 import type { BusinessDocumentDetails } from "./business-profile.ts";
@@ -15,7 +16,8 @@ export type QuotationSnapshot = {
   timeZone: string;
   sourceVersion: number | null;
   pricingEngineVersion: number;
-  lines: (Line & { itemLabel?: string; quantity?: number; unitCents?: number; kind?: "tax" | "discount" })[];
+  estimateDetails?: EstimateDetails;
+  lines: (Line & { itemLabel?: string; quantity?: number; unitCents?: number })[];
 };
 
 export type FormalQuotation = QuotationSnapshot & {

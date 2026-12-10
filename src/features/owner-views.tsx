@@ -5,26 +5,37 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, Download, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { BrandIcon, TemplateCards, TemplateIcon } from "../components/ui";
+import { BrandIcon } from "../components/ui";
+import { IndustryMark } from "../components/industry-mark";
 import { money } from "../domain/quote";
 import type { Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { quoteDraft } from "../domain/quote-draft";
-import { fromTemplate, templates } from "../domain/templates";
+import { quoteCurrencyChange } from "../domain/quote";
+import { fromTemplate, templateFor } from "../domain/templates";
 import { BrandEditor } from "./brand-editor";
 import { quotePath, statuses, useWorkspace, useWorkspaceContext } from "./workspace";
 import { saveSetupCheck } from "./guided-setup";
 import { BusinessForm } from "./business-form";
 import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
 import { writeDraft } from "./quote-draft-editor";
+import { IndustryPicker } from "./industry-picker";
+import { ProductHelp, useProductCatalogue } from "./product-catalogue";
+import { TemplateGallery } from "./template-gallery";
 import type { Lead, Status } from "./workspace";
 
 export function Onboarding({ industry, formId }: { industry?: string; formId?: string }) {
   const router = useRouter();
   const { root, profile, canEditProfile, store } = useWorkspaceContext();
   const { saved } = useWorkspace();
+  const { cards, samples } = useProductCatalogue();
   const [selected, setSelected] = useState(industry ?? "");
   const [quote, setQuote] = useState<Quote>();
+  const previousIndustry = saved?.configuration?.industry;
+  const official = cards.find(({id}) => id === selected);
+  const usingOfficialTemplate = Boolean(official);
+  const previousWasOfficial = Boolean(previousIndustry && (templateFor(previousIndustry)?.id === previousIndustry || cards.some(({id}) => id === previousIndustry)));
+  const useIndependentForm = usingOfficialTemplate || (previousWasOfficial && previousIndustry !== selected);
   const step = quote ? 2 : 1;
 
   return <>
@@ -40,20 +51,37 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         {root === "/app" ? <BusinessForm profile={profile} initialQuote={quote}
           next={<button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button>}
           onSaved={async (business) => {
-            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(quote) }, formId);
+            if (useIndependentForm || (!formId && !saved?.revision)) {
+              const response = await fetch(`/api/workspaces/${business.id}/forms`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "create", template: quote.industry }),
+              });
+              const created = await response.json();
+              if (!response.ok || !created.id) throw new Error(created.error ?? "The template draft couldn’t be saved.");
+              window.location.assign(`/app/builder?tab=pricing&form=${created.id}`);
+              return;
+            }
+            const starter = quote.pricingModel ? fromTemplate(quote.industry, business.countryCode) : quote;
+            const prepared = quote.pricingModel ? { ...starter, ...quoteCurrencyChange(starter, business.currency),
+              fieldRegion: { countryCode: business.countryCode, timeZone: business.timeZone } } : quote;
+            await writeDraft(business.id, { revision: saved?.revision ?? 0, configuration: quoteDraft(prepared,
+              prepared.pricingModel ? prepared.currency : null) }, formId);
             window.location.assign(`/app/builder?tab=pricing${formId ? `&form=${formId}` : ""}`);
           }} /> :
           <BrandEditor quote={quote} onChange={(patch) => setQuote((current) => current ? { ...current, ...patch } : current)} />}
       </> : <>
         <h2>What kind of business do you run?</h2><p>Each template includes editable questions and prices.</p>
-        <TemplateCards selected={selected} onSelect={setSelected} />
+        <IndustryPicker selected={selected} onSelect={setSelected} />
+        {usingOfficialTemplate && <Link className="text-link" target="_blank" rel="noopener"
+          href={`/templates/${official?.slug}${root === "/app" ? "?workspace=1" : ""}`}>Preview selected template</Link>}
       </>}
       {(!quote || root === "/demo") && <div className="setup-actions">
         {quote ? <button type="button" className="button button-quiet" onClick={() => setQuote(undefined)}><ArrowLeft size={16} /> Back</button> : <Link href={root} className="button button-quiet"><ArrowLeft size={16} /> Overview</Link>}
         <button type="button" className="button button-primary" disabled={quote ? !quote.business.trim() : !selected || saved?.status === "unavailable"} onClick={() => {
           if (!quote) {
-            if (canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
-            setQuote(fromTemplate(selected));
+            if (usingOfficialTemplate && root === "/app" && !window.confirm("Create a new draft from this template?")) return;
+            if (!useIndependentForm && canEditProfile && saved?.revision && !window.confirm("Replace your saved draft with this template?")) return;
+            setQuote(samples[selected] ?? fromTemplate(selected, profile?.countryCode));
           }
           else { store.saveDraft(quote); router.push(`${root}/builder?tab=pricing`); }
         }}>{quote ? "Continue to pricing" : "Continue to branding"} <ArrowRight size={17} /></button>
@@ -62,6 +90,7 @@ export function Onboarding({ industry, formId }: { industry?: string; formId?: s
         The saved draft couldn’t be loaded. <Link href="/app/builder">Open the quote builder to retry</Link>.
       </p>}
     </section>
+    <ProductHelp context="onboarding" />
   </>;
 }
 
@@ -88,7 +117,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen?: (lead: Lead) => 
 export function DemoOverview() {
   const { draft, activeSlug, leads } = useWorkspace();
   const { root } = useWorkspaceContext();
-  const industry = templates.find((item) => item.id === draft.industry);
+  const industry = templateFor(draft.industry);
   const demoPublication = root === "/demo" && Boolean(activeSlug);
   const metrics = [
     { label: "Published quote pages", value: demoPublication ? 1 : 0, icon: Globe,
@@ -101,7 +130,7 @@ export function DemoOverview() {
     <div className="metrics-grid">{metrics.map(({ label, value, icon: Icon, caption }) => <article className="panel metric" key={label}>
       <div><span>{label}</span><span className="metric-icon"><Icon size={19} /></span></div><strong>{value}</strong><small>{caption}</small>
     </article>)}</div>
-    <section className="draft-banner"><span className="draft-icon"><TemplateIcon id={draft.industry} size={26} /></span><div>
+    <section className="draft-banner"><IndustryMark industryId={industry?.industryId ?? "custom"} /><div>
       <span>{industry?.name ?? "Quote template"}</span><h2>{draft.title || "Untitled quote"}</h2><p>Customize your draft and test your prices before sharing.</p>
     </div><Link href={`${root}/builder`} className="button button-lime">Open quote builder <ArrowRight size={17} /></Link></section>
     <section className="panel"><header className="panel-heading"><div><h2>Recent sample enquiries</h2><p>Sample activity from the browser demonstration.</p></div><Link href={`${root}/leads`} className="text-link">All enquiries <ArrowRight size={15} /></Link></header><LeadTable leads={leads.slice(0, 4)} /></section>
@@ -227,7 +256,7 @@ export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSum
 export function Templates() {
   const { root, canEditProfile } = useWorkspaceContext();
   const readOnly = root === "/app" && !canEditProfile;
-  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div></div><TemplateCards root={root} readOnly={readOnly} /></>;
+  return <><div className="view-heading"><div><p className="view-kicker">WORKSPACE / TEMPLATES</p><h1>Industry templates</h1><p>{readOnly ? "Workspace owners and managers can set up forms from these templates." : "Pick a starting point for guided setup."}</p></div>{root === "/app" && !readOnly && <Link className="button button-outline" href="/app/private-templates">Private templates</Link>}</div><TemplateGallery workspace={!readOnly && root === "/app"} canStartCustom={!readOnly} /></>;
 }
 
 export function Settings() {

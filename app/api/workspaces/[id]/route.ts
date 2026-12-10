@@ -1,3 +1,4 @@
+import { launchCountry, marketTimeZone } from "../../../../src/domain/markets";
 import { businessDetails, businessInfo, businessValues } from "../../../../src/domain/business-profile";
 import { brandOverrides } from "../../../../src/domain/branding";
 import { readJsonObject } from "../../../../src/server/request-json";
@@ -29,6 +30,12 @@ export async function PATCH(request: Request, { params }: Context) {
     const info = body.info === undefined ? undefined : businessInfo(body.info);
     const branding = body.branding === undefined ? undefined : brandOverrides(body.branding);
     if (!values || !details || info === null || branding === null || branding?.primary !== undefined) return failed(400);
+    const country = details.countryCode ?? access.row.country_code;
+    const changingCountry = country !== access.row.country_code;
+    if ((changingCountry && !launchCountry(country))
+      || (launchCountry(country) && (changingCountry || values.timeZone !== access.row.time_zone) && !marketTimeZone(country, values.timeZone))) {
+      return json({ error: "Choose an available business market and a time zone for that country." }, 400);
+    }
     const { data: row, error } = await updateWorkspaceProfile(access.supabase, access.row.id, { ...values, ...details, info, branding });
     if (error) return failed(error.code === "23514" ? 400 : 503);
     return row ? json(asProfile(row)) : failed(404);

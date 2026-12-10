@@ -3,6 +3,8 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { sampleDestination } from "../domain/quick-sample";
+import { bindSample } from "./quick-sample";
 import { NextResponse } from "next/server";
 import { appOrigin, privilegedKey, secureCookies, serverSupabase, supabaseConfig } from "./supabase";
 
@@ -36,6 +38,16 @@ export function validEmail(value: string) {
 
 export function validPassword(value: string) {
   return value.length >= 12 && Buffer.byteLength(value) <= 72;
+}
+
+export async function signInToWorkspace(enteredEmail: string, password: string, next: string) {
+  const email = enteredEmail.trim().toLowerCase();
+  if (!validEmail(email) || !validPassword(password)) return false;
+  const { data, error } = await (await serverSupabase()).auth.signInWithPassword({ email, password });
+  if (error) return false;
+  if (next === sampleDestination && data.user) await bindSample(data.user.id);
+  await clearRecovery();
+  return true;
 }
 
 export function personalName(value: unknown) {

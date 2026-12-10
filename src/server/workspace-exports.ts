@@ -21,13 +21,14 @@ async function* enquiryRows(client: Client, workspaceId: string) {
   let after: string | undefined;
   while (true) {
     const query = client.from("workspace_quote_enquiries")
-      .select("id,created_at,customer_name,customer_email,quote_title,quote_version,follow_up_status,total_cents,currency")
+      .select("id,created_at,customer_name,customer_email,quote_title,quote_version,follow_up_status,total_cents,currency,estimate_details")
       .eq("workspace_id", workspaceId).order("id").limit(batchSize);
     if (after) query.gt("id", after);
     const { data, error } = await query;
     if (error) throw error;
     for (const row of data) yield csvRow([row.id, row.created_at, row.customer_name, row.customer_email,
-      row.quote_title, row.quote_version, row.follow_up_status, row.total_cents, row.currency]);
+      row.quote_title, row.quote_version, row.follow_up_status, row.total_cents, row.currency,
+      row.estimate_details?.outcome ?? "exact", row.estimate_details?.upperCents ?? null]);
     const last = data.at(-1);
     if (!last || data.length < batchSize) return;
     after = last.id;
@@ -54,7 +55,7 @@ async function* quotationRows(client: Client, workspaceId: string) {
 export async function exportWorkspaceCsv(client: Client, workspaceId: string, kind: WorkspaceExport) {
   const rows = kind === "enquiries" ? enquiryRows(client, workspaceId) : quotationRows(client, workspaceId);
   const header = kind === "enquiries"
-    ? ["Enquiry ID", "Received at", "Customer name", "Customer email", "Form title", "Published version", "Status", "Total (minor units)", "Currency"]
+    ? ["Enquiry ID", "Received at", "Customer name", "Customer email", "Form title", "Published version", "Status", "Estimate (minor units)", "Currency", "Pricing outcome", "Upper estimate (minor units)"]
     : ["Quotation ID", "Revision", "Enquiry ID", "Issued at", "Valid through", "Quotation title", "Customer name", "Customer email", "Total (minor units)", "Currency"];
   // The first database read must succeed before sending the download headers.
   const first = await rows.next();

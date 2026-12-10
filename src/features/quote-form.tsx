@@ -1,30 +1,58 @@
 "use client";
 
-import { useRef, useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
-import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import type { CSSProperties, FormEvent, MouseEvent } from "react";
+import { ArrowDownRight, ArrowRight, CheckCircle2, ShieldCheck, Waves } from "lucide-react";
 import { BrandIcon } from "../components/ui";
+import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
-import { calculate, defaultAnswers, money } from "../domain/quote";
+import { currencyDigits, parseDecimal } from "../domain/currency";
+import { portfolioJourney } from "../domain/industry-configs/portfolio-designs";
+import { tradeTemplate } from "../domain/industry-configs/trades";
+import { groupPrefix, unavailableMatrixChoice } from "../domain/pricing-library";
+import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
+import { QuoteFieldInput } from "./quote-field-input";
+import { RepeatableMeasurements } from "./repeatable-measurements";
+import { previewConditionAnswers, retainConditionAnswers } from "../domain/quote-conditions";
+import { activeTip, tipAnswer } from "../domain/pricing-model";
+import { defaultAnswers, estimateLabel, money } from "../domain/quote";
 import type { Answers, Currency, Quote } from "../domain/quote";
-import type { PublicQuote } from "../domain/quote-publication";
+import { defaultUnavailable, quoteUnavailable, type PublicQuote, type QuoteUnavailable } from "../domain/quote-publication";
+import { QuoteUnavailableMessage } from "./quote-unavailable";
 import { enquiryEstimate } from "../domain/quote-enquiry";
+import { previewContact, retainPreviewAnswers, type QuotePreviewResult } from "../domain/quote-preview";
 import { useQuoteTraffic } from "./use-quote-traffic";
 import type { QuoteEnquiryReceipt, QuoteEnquirySubmission } from "../domain/quote-enquiry";
 
 type SampleEnquiry = { name: string; email: string; total: number; answers: { label: string; value: string }[] };
 
-type SetupTest = {
+export type SetupTest = {
   action: "pricing" | "enquiry";
-  run: (answers: Answers) => Promise<{ totalCents: number; currency: Currency }>;
+  run: (answers: Answers) => Promise<Pick<QuoteEnquiryReceipt, "totalCents" | "currency" | "estimate">>;
 };
 
-export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview = false, setupTest }: {
+type CustomerTest = {
+  mode: "inspect" | "test";
+  issue?: string | null;
+  finish?: (result: QuotePreviewResult | null) => void;
+};
+
+export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePublication, preview = false, sample = false, setupTest, customerTest }: {
   quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
-  preview?: boolean; setupTest?: SetupTest;
+  preview?: boolean; sample?: boolean; setupTest?: SetupTest; customerTest?: CustomerTest;
 }) {
+  const publication = customerTest || preview || sample || setupTest ? undefined : livePublication;
+  const testing = customerTest?.mode === "test";
+  const inspecting = customerTest?.mode === "inspect";
+  const previewForm = preview || Boolean(customerTest);
   const [changed, setChanged] = useState<Answers>({});
+  const [completedTest, setCompletedTest] = useState<Quote>();
+  const [tip, setTip] = useState("none");
+  const [customTip, setCustomTip] = useState("");
   const [activePublication, setActivePublication] = useState<PublicQuote>();
+  const [unavailable, setUnavailable] = useState<QuoteUnavailable>();
+  const [reviewRequired, setReviewRequired] = useState(false);
+  const reviewNotice = useRef<HTMLDivElement>(null);
   const [sampleSaved, setSampleSaved] = useState(false);
   const [receipt, setReceipt] = useState<QuoteEnquiryReceipt>();
   const [retrySubmission, setRetrySubmission] = useState<QuoteEnquirySubmission>();
@@ -34,25 +62,147 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [contactStep, setContactStep] = useState(false);
+  const contactHeading = useRef<HTMLHeadingElement>(null);
+  const estimateId = useId();
+  const optionsId = useId();
   const inFlight = useRef(false);
   const quote = activePublication?.quote ?? initialQuote;
+  const tradeSample = sample && Boolean(tradeTemplate(quote.industry));
+  const experience = quote.experience;
+  const finishTest = customerTest?.finish;
+  const layout = experience?.layout ?? quote.design?.layout ?? "single";
   const theme = resolveBrandTheme(quote.color, quote.branding);
-  const inputLocked = sending || Boolean(retrySubmission);
+  function toContact() {
+    setContactStep(true);
+    requestAnimationFrame(() => contactHeading.current?.focus());
+  }
+  const previousQuote = useRef(quote);
+  const editing = customerTest && previousQuote.current !== quote ? retainPreviewAnswers(previousQuote.current, quote, changed) : changed;
+  const testComplete = testing && completedTest === quote && !customerTest?.issue;
+  const inputLocked = inspecting || sending || Boolean(retrySubmission);
   const defaults = defaultAnswers(quote.fields);
-  const answers = Object.fromEntries(quote.fields.map((field) => {
-    const answer = changed[field.id];
-    const valid = field.kind === "checkbox" ? typeof answer === "boolean"
-      : typeof answer === "string" && (field.kind !== "select" || field.options.some((option) => option.id === answer));
-    return [field.id, valid ? answer : defaults[field.id]];
+  const rawAnswers = Object.fromEntries(quote.fields.flatMap((field) => {
+    const answer = editing[field.id];
+    const valid = field.kind === "checkbox" ? typeof answer === "boolean" || (fieldPreset(field) === "yesNo" && answer === "")
+      : typeof answer === "string" && (field.kind !== "select" || answer === "" || activeOptions(field).some((option) => option.id === answer));
+    const value = valid ? answer : defaults[field.id];
+    return value === undefined ? [] : [[field.id, value]];
   }));
-  const { total, lines } = calculate(quote, answers);
+  const library = quote.pricingModel?.library;
+  const { answers, resolution } = previewConditionAnswers(quote, rawAnswers);
+  const shownFields = tradeSample ? resolution.fields.filter((field) => fieldPreset(field) !== "address") : resolution.fields;
+  useEffect(() => {
+    const previous = previousQuote.current;
+    previousQuote.current = quote;
+    setChanged((current) => previewForm ? retainPreviewAnswers(previous, quote, current)
+      : retainConditionAnswers(quote, defaultAnswers(quote.fields), current));
+    if (previewForm && previous.currency !== quote.currency) {
+      setTip("none");
+      setCustomTip("");
+    }
+    if ((previous !== quote || customerTest?.issue) && completedTest) {
+      setCompletedTest(undefined);
+      finishTest?.(null);
+    }
+  }, [quote, previewForm, completedTest, finishTest, customerTest?.issue]);
+  const groupRules = library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" && resolution.allowsRule(rule.id) ? [rule] : []) ?? [];
+  const recurring = library?.rules.some((rule) => rule.enabled && rule.capability === "PC23" && resolution.allowsRule(rule.id));
+  const measurementUnit = (id: string) => {
+    const rule = library?.rules.find((entry) =>
+      entry.enabled && entry.capability === "PC31" && resolution.allowsRule(entry.id) && (entry.length === id || entry.width === id));
+    return rule?.capability === "PC31" ? rule.inputUnit : undefined;
+  };
+  const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? activeTip(quote.pricingModel) : null;
+  const stepFlow = (publication || previewForm) && !setupTest && layout === "steps"
+    && (Boolean(options) || groupRules.length > 0 || shownFields.some(({ kind }) => kind !== "content"));
+  const selectedTip = options && (tip === "none" || (tip === "custom" && options.customMaximum > 0)
+    || options.fixed.some((amount) => tip === `fixed:${amount}`) || options.percentages.some((amount) => tip === `percent:${amount}`)) ? tip : "none";
+  useEffect(() => {
+    if (previewForm && selectedTip === "none" && tip !== "none") {
+      setTip("none");
+      setCustomTip("");
+    }
+  }, [previewForm, selectedTip, tip]);
+  const customAmount = customTip === "" ? 0 : parseDecimal(customTip, currencyDigits[quote.currency], options?.customMaximum ?? 0);
+  const invalidTip = Boolean(options && selectedTip === "custom" && customAmount === null);
+  const visibleAnswers = Object.fromEntries(shownFields.filter((field) => field.kind !== "content").map(({ id }) => [id, answers[id] ?? ""]));
+  for (const group of groupRules) {
+    const key = groupPrefix + group.id;
+    if (Object.hasOwn(editing, key)) visibleAnswers[key] = editing[key];
+  }
+  if (options && selectedTip !== "none" && !invalidTip) visibleAnswers[tipAnswer] = selectedTip === "custom" ? `custom:${customAmount}` : selectedTip;
+  let invalidDetail: string | undefined;
+  const verified = !invalidTip && !customerTest?.issue ? enquiryEstimate(quote, visibleAnswers, (id, message) => {
+    if (customerTest) invalidDetail = `${shownFields.find((field) => field.id === id)?.label || "Form details"} · ${message}`;
+  }, resolution) : null;
+  const previewPrice = verified ? {
+    total: verified.totalCents, lines: verified.lineItems, outcome: "exact" as const, ...verified.estimate,
+  } : null;
+  const estimateValue = previewPrice ? estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale)
+    : customerTest?.issue ? "Estimate unavailable"
+      : unavailableMatrixChoice(library, visibleAnswers) ? "This combination is unavailable" : "Complete the required details";
+  const incompleteTest = Boolean(customerTest && !verified);
+  useEffect(() => {
+    if (incompleteTest && contactStep) setContactStep(false);
+  }, [contactStep, incompleteTest]);
+  const label = (cents: number) => money(cents, quote.currency, quote.locale);
   const set = (id: string, value: string | boolean) => {
-    setChanged((current) => ({ ...current, [id]: value }));
+    setChanged((current) => retainConditionAnswers(quote, defaults, { ...current, [id]: value }));
     if (setupTest) setVerifiedEstimate(undefined);
   };
-  const personalized = publication && Object.keys(changed).length > 0 && Boolean(enquiryEstimate(quote, answers));
-  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt));
-  const Title = onEnquiry || publication ? "h1" : "h2";
+  const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
+  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
+  const showcase = quote.design?.frame === "showcase";
+  const photoLed = showcase || quote.design?.frame === "portfolio";
+  const journey = portfolioJourney(quote.industry, quote.design);
+  const sectionFor = (field: Quote["fields"][number]) => field.kind !== "content" || field.label === "Service options"
+    ? journey?.sections[field.id] : undefined;
+  const fieldGroups = journey?.presentation ? shownFields.reduce<Array<{
+    id: string;
+    section?: { title: string; detail: string };
+    fields: Quote["fields"];
+  }>>((groups, field) => {
+    const section = sectionFor(field);
+    if (section || !groups.length) groups.push({ id: field.id, section, fields: [] });
+    if (!section || field.kind !== "content") groups[groups.length - 1].fields.push(field);
+    return groups;
+  }, []) : undefined;
+  function renderQuoteField(field: Quote["fields"][number]) {
+    const optionDescriptions = journey?.optionDescriptions?.[field.id];
+    const showCards = layout === "packages" && field.kind === "select" && !field.settings?.presentation;
+    const displayedField = {
+      ...field,
+      ...(optionDescriptions && { options: field.options.map((option) => {
+        const description = option.description ?? optionDescriptions[option.id];
+        return description ? { ...option, description } : option;
+      }) }),
+      ...(showCards && { settings: { preset: fieldPreset(field), ...field.settings, presentation: "cards" as const } }),
+    };
+    return <QuoteFieldInput key={field.id + ":" + (activePublication?.version ?? publication?.version ?? "")}
+      field={displayedField} value={answers[field.id] ?? ""} change={(value) => set(field.id, value)}
+      quote={quote} disabled={inputLocked} unit={measurementUnit(field.id)} />;
+  }
+  const estimateAction = journey?.estimateAction ?? (showcase ? "Build your estimate" : undefined);
+  const Title = onEnquiry || publication || customerTest || (photoLed && sample) ? "h1" : "h2";
+  function followPreviewAnchor(event: MouseEvent<HTMLAnchorElement>, id: string) {
+    if (!customerTest) return;
+    event.preventDefault();
+    event.currentTarget.ownerDocument.getElementById(id)?.scrollIntoView({ block: "start" });
+  }
+  const cover = experience?.showCover !== false && (quote.cover
+    ? <img className="brand-cover" src={quote.cover} alt="" />
+    : quote.design && <TemplateArtwork design={quote.design} />);
+  const brand = <div className="customer-brand">{experience?.showLogo !== false
+    && (showcase && !quote.logo ? <span className="quote-showcase-mark" aria-hidden="true"><Waves size={23} /></span>
+      : <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />)}
+    <strong>{quote.business.trim() || "Your business"}</strong></div>;
+  const introduction = <>
+    {sample && <p className="sample-stamp">Sample quotation</p>}
+    <Title>{quote.title.trim() || "Your service estimate"}</Title>
+    <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
+  </>;
 
   async function sendEnquiry(submission: QuoteEnquirySubmission) {
     if (!publication || inFlight.current) return;
@@ -71,16 +221,17 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
         setEmail("");
       } else if (response.status === 409 && result.code === "stale") {
         const latest = result.publication as PublicQuote;
-        const priorFields = new Map(quote.fields.map((field) => [field.id, field]));
-        setChanged((edits) => Object.fromEntries(latest.quote.fields.flatMap((field) => {
-          if (!Object.hasOwn(edits, field.id) || priorFields.get(field.id)?.kind !== field.kind) return [];
-          const answer = edits[field.id];
-          if (field.kind === "select" && !field.options.some(({ id }) => id === answer)) return [];
-          return [[field.id, answer]];
-        })));
+        setChanged((edits) => retainPreviewAnswers(quote, latest.quote, edits));
         setActivePublication(latest);
+        setTip("none");
+        setCustomTip("");
         setConsent(false);
-        setError(result.error);
+        setMarketing(false);
+        setContactStep(false);
+        setReviewRequired(true);
+        requestAnimationFrame(() => reviewNotice.current?.focus());
+      } else if (response.status === 404 && result.code === "unavailable") {
+        setUnavailable(quoteUnavailable(result.unavailable) ?? defaultUnavailable);
       } else if (response.status >= 500 || response.ok) {
         throw new Error();
       } else {
@@ -102,7 +253,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
     setError("");
     setVerifiedEstimate(undefined);
     try {
-      setVerifiedEstimate(await test.run(answers));
+      setVerifiedEstimate(await test.run(visibleAnswers));
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "The test couldn’t be completed.");
     } finally {
@@ -113,95 +264,173 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication, preview
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (reviewRequired || unavailable) return;
+    if (inputLocked || invalidTip || !previewPrice) return;
+    if (testing) {
+      if (stepFlow && !contactStep) { toContact(); return; }
+      if (!consent || !verified || testComplete) return;
+      setCompletedTest(quote);
+      finishTest?.({ answers: visibleAnswers, totalCents: verified.totalCents, lineItems: verified.lineItems, estimate: verified.estimate });
+      return;
+    }
+    if (customerTest || preview || sample) return;
     if (setupTest) { void testQuote(setupTest); return; }
+    if (stepFlow && !contactStep) { toContact(); return; }
     if (inputLocked || receipt || sampleSaved || !name.trim() || !email.trim()) return;
     const customer = new FormData(event.currentTarget);
     if (publication) {
       if (!consent || inFlight.current) return;
       void sendEnquiry({ version: activePublication?.version ?? publication.version, submissionKey: crypto.randomUUID(),
-        name, email, answers, consent: true, website: String(customer.get("website") ?? "") });
+        name, email, answers: visibleAnswers, consent: true, website: String(customer.get("website") ?? ""),
+        ...(experience?.marketingOptIn && marketing && { marketingConsent: true as const }) });
       return;
     }
     if (!onEnquiry) return;
-    const details = quote.fields.map((field) => {
-      const answer = answers[field.id];
-      const value = field.kind === "select" ? field.options.find((option) => option.id === answer)?.label ?? ""
-        : typeof answer === "boolean" ? (answer ? "Yes" : "No") : String(answer ?? "").trim();
-      return { label: field.label, value };
-    }).filter(({ value }) => value !== "");
-    onEnquiry({ name: name.trim(), email: email.trim(), total, answers: details });
+    const details = verified?.answers.map(({ label, displayValue }) => ({ label, value: displayValue })) ?? [];
+    onEnquiry({ name: name.trim(), email: email.trim(), total: previewPrice.total ?? 0, answers: details });
     setSampleSaved(true);
   }
 
-  return <section className="customer-card" data-branded={Boolean(quote.branding)} style={brandPresentation(theme) as CSSProperties}>
-    {quote.cover && <img className="brand-cover" src={quote.cover} alt="" />}
-    <div className="customer-brand"><BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} /><strong>{quote.business.trim() || "Your business"}</strong></div>
-    {receipt ? <div className="enquiry-success" role="status">
+  if (unavailable) return <QuoteUnavailableMessage settings={unavailable} />;
+
+  return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
+    data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork}
+    data-quote-composition={journey?.composition} data-quote-presentation={journey?.presentation}
+    style={brandPresentation(theme) as CSSProperties}>
+    {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
+      <div className="customer-portfolio-intro">
+        {brand}
+        {!receipt && !sampleSaved && !testComplete && <>
+          {introduction}
+          {estimateAction && <a className={showcase ? "button quote-showcase-action" : "button quote-journey-action"} href={"#" + optionsId}
+            onClick={(event) => followPreviewAnchor(event, optionsId)}>
+            {estimateAction} <ArrowDownRight size={17} aria-hidden="true" />
+          </a>}
+        </>}
+      </div>
+      {cover}
+    </header> : <>{cover}{brand}</>}
+    {testComplete ? <div className="enquiry-success" role="status">
+      <CheckCircle2 size={36} /><h1>Test enquiry complete</h1>
+      {previewPrice && <p>{estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale)}</p>}
+      {experience?.confirmation && <p>{experience.confirmation}</p>}
+      <p>This test stays in preview.</p>
+      <button className="button button-outline" type="button" onClick={() => {
+        setCompletedTest(undefined);
+        finishTest?.(null);
+      }}>Edit test answers</button>
+    </div> : receipt ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Enquiry received</h1>
       {receipt.formalQuotationUrl ? <>
-        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>
+        <p>Your formal quotation from {quote.business} is ready. The total is <strong>{estimateLabel(receipt.totalCents, receipt.currency, receipt.estimate, quote.locale)}</strong>.</p>
         <a className="button brand-button" href={receipt.formalQuotationUrl}
           target={publication?.embed ? "_blank" : undefined} rel={publication?.embed ? "noopener noreferrer" : undefined}>View formal quotation <ArrowRight size={17} /></a>
-      </> : <p>{quote.business} can review your enquiry. Your saved estimate is <strong>{money(receipt.totalCents, receipt.currency)}</strong>.</p>}
+      </> : <p>{quote.business} can review your enquiry.{receipt.totalCents !== null && <> Your saved estimate is <strong>{estimateLabel(receipt.totalCents, receipt.currency, receipt.estimate, quote.locale)}</strong>.</>}</p>}
+      {experience?.confirmation && <p>{experience.confirmation}</p>}
       <p className="enquiry-reference">Reference {receipt.reference}</p>
     </div> : sampleSaved ? <div className="enquiry-success" role="status">
-      <CheckCircle2 size={36} /><h1>Enquiry saved</h1><p>Your sample enquiry is now in the local workspace.</p>
+      <CheckCircle2 size={36} /><h1>{tradeSample ? "Sample complete" : "Enquiry saved"}</h1>
+      <p>{tradeSample ? "This sample creates no enquiry or booking. On a live form, the business reviews the request before responding."
+        : "Your sample enquiry is now in the local workspace."}</p>
       <button className="button button-outline" type="button" onClick={() => {
         setSampleSaved(false); setChanged({}); setName(""); setEmail("");
       }}>Start another quote</button>
     </div> : <>
-      <Title>{quote.title.trim() || "Your service estimate"}</Title>
-      <p className="customer-description">{quote.description || "Choose what you need to see your estimate."}</p>
-      <form onSubmit={submit} className="customer-form">
-        {quote.fields.map((field) => <label key={field.id} className={field.kind === "checkbox" ? "check-field" : "input-field"}>
-          {field.kind === "checkbox" ? <>
-            <input type="checkbox" checked={answers[field.id] === true} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.checked)} />
-            <span>{field.label || "Optional extra"}</span><span>{money(field.rate, quote.currency)}</span>
-          </> : <>
-            <span>{field.label || "Untitled field"}</span>
-            {field.kind === "select"
-              ? <select value={String(answers[field.id] ?? "")} required={field.required} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)}>
-                {field.options.length === 0 && <option value="">No options yet</option>}
-                {field.options.map((option) => <option key={option.id} value={option.id}>{option.label || "Untitled option"}</option>)}
-              </select>
-              : <input type={field.kind === "quantity" ? "number" : "text"} min={field.kind === "quantity" ? 0 : undefined} max={field.kind === "quantity" ? 999 : undefined} step={field.kind === "quantity" ? 1 : undefined} maxLength={field.kind === "text" ? 160 : undefined} required={field.required}
-                value={String(answers[field.id] ?? "")} disabled={inputLocked} onChange={(event) => set(field.id, event.target.value)} />}
+      {!photoLed && introduction}
+      <form onSubmit={submit} className="customer-form" id={estimateAction ? optionsId : undefined}>
+        {photoLed && <div className="customer-portfolio-quick-estimate">
+          <span>{estimateValue}</span><a href={"#" + estimateId} onClick={(event) => followPreviewAnchor(event, estimateId)}>Estimate details</a>
+        </div>}
+        {stepFlow && <p className="quote-step-label">{contactStep ? "Step 2 of 2 · Send enquiry" : "Step 1 of 2 · Get your estimate"}</p>}
+        <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>
+        {fieldGroups ? fieldGroups.map(({ id, section, fields }) => <section className="quote-project-section" key={id}>
+          {section && <header><h2>{section.title}</h2><p>{section.detail}</p></header>}
+          <div className="quote-field-grid">{fields.map(renderQuoteField)}</div>
+        </section>) : <div className="quote-field-grid">{shownFields.map((field) => {
+          const section = sectionFor(field);
+          return <Fragment key={field.id}>
+            {section && <div className="quote-journey-heading"><h3>{section.title}</h3><p>{section.detail}</p></div>}
+            {(!section || field.kind !== "content") && renderQuoteField(field)}
+          </Fragment>;
+        })}</div>}
+        {groupRules.map((group) => <RepeatableMeasurements key={group.id + ":" + group.inputUnit + ":" + group.max + ":" + (activePublication?.version ?? publication?.version ?? "")}
+          rule={group} initial={editing[groupPrefix + group.id]} disabled={inputLocked} onChange={(value) => set(groupPrefix + group.id, value)} />)}
+        {options && <div className="input-grid">
+          <label className="input-field"><span>Voluntary tip</span><select disabled={inputLocked} value={selectedTip} onChange={(event) => { setTip(event.target.value); setVerifiedEstimate(undefined); }}>
+            <option value="none">No tip</option>
+            {options.fixed.map((value) => <option key={value} value={`fixed:${value}`}>{label(value)}</option>)}
+            {options.percentages.map((value) => <option key={value} value={`percent:${value}`}>{value / 100}% of pre-tax amount</option>)}
+            {options.customMaximum > 0 && <option value="custom">Custom tip</option>}
+          </select></label>
+          {selectedTip === "custom" && <label className="input-field"><span>Custom tip ({quote.currency})</span>
+            <input inputMode="decimal" value={customTip} maxLength={13} disabled={inputLocked} aria-invalid={invalidTip}
+              onChange={(event) => { setCustomTip(event.target.value); setVerifiedEstimate(undefined); }} />
+            <small>{invalidTip ? `Use an amount from 0 to ${label(options.customMaximum)}.` : `Up to ${label(options.customMaximum)}.`}</small></label>}
+        </div>}
+        </div>
+        {resolution.messages.length > 0 && <div className="space-y-1" aria-live="polite">
+          {resolution.messages.map((message) => <p className="customer-disclaimer" key={message}>{message}</p>)}
+        </div>}
+        <div id={estimateId} tabIndex={photoLed ? -1 : undefined} className="estimate" aria-live="polite">
+          <div><span>{journey?.estimateHeading ?? (previewPrice?.outcome === "range" ? "Estimated range" : previewPrice?.outcome === "manual" ? "Quotation outcome" : "Estimated total")}</span>
+            <strong>{estimateValue}</strong></div>
+          {customerTest && !previewPrice && (customerTest.issue || invalidDetail || resolution.conflict || invalidTip) &&
+            <p>{customerTest.issue || invalidDetail || (resolution.conflict ? "Some form conditions conflict." : "Enter a valid tip amount.")}</p>}
+          {previewPrice && previewPrice.total !== null && <>
+            {journey && <p className="quote-journey-note">{journey.estimateNote}</p>}
+            {recurring && <p>Price per visit.</p>}
+            {experience?.summary !== "total" && <details><summary>{previewPrice.outcome === "range" ? "View lower estimate breakdown" : "View breakdown"}</summary>
+              {previewPrice.lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{label(line.cents)}</span></div>)}
+            </details>}
+            {previewPrice.depositCents !== undefined && <p><strong>Indicative deposit {label(previewPrice.depositCents)}</strong> · Included in the total. No payment is collected here.</p>}
+            {previewPrice.tipCents !== undefined && <p>Voluntary tip {label(previewPrice.tipCents)} · Included in the total and excluded from tax and deposit.</p>}
           </>}
-        </label>)}
-        <div className="estimate" aria-live="polite"><div><span>Estimated total</span><strong>{money(total, quote.currency)}</strong></div>
-          <details><summary>View breakdown</summary>
-            {lines.map((line, index) => <div className="estimate-line" key={index}><span>{line.label}</span><span>{money(line.cents, quote.currency)}</span></div>)}
-          </details>
+          {previewPrice?.outcome === "manual" && <p>{journey?.estimateNote ?? "The business will confirm the price after reviewing your enquiry."}</p>}
         </div>
         {setupTest && <div className="enquiry-fields">
           {error && <p className="notice error-notice" role="alert">{error}</p>}
           {verifiedEstimate && <p className="notice" role="status">
-            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified estimate {money(verifiedEstimate.totalCents, verifiedEstimate.currency)}.
+            {setupTest.action === "pricing" ? "Pricing check passed." : "Test enquiry validated."} Verified result {estimateLabel(verifiedEstimate.totalCents, verifiedEstimate.currency, verifiedEstimate.estimate, quote.locale)}.
           </p>}
-          <button className="button brand-button" type="submit" disabled={sending}>
+          <button className="button brand-button" type="submit" disabled={sending || !previewPrice}>
             {sending ? "Checking…" : setupTest.action === "pricing" ? "Verify estimate" : "Send test enquiry"} <ArrowRight size={17} />
           </button>
         </div>}
-        {(onEnquiry || publication || preview) && <div className="enquiry-fields">
+        {reviewRequired && <div className="notice space-y-2" tabIndex={-1} ref={reviewNotice}>
+          <p role="status">The business updated this form. Review the current estimate and check any changed questions before continuing.</p>
+          <button type="button" className="button button-outline" disabled={!previewPrice} onClick={() => setReviewRequired(false)}>Confirm updated estimate</button>
+        </div>}
+        {stepFlow && !contactStep && <button type="button" className="button brand-button" disabled={inputLocked || !previewPrice || reviewRequired}
+          onClick={toContact}>Continue to your details <ArrowRight size={17} /></button>}
+        {tradeSample && <button type="button" className="button brand-button" disabled={!previewPrice} onClick={() => setSampleSaved(true)}>
+          Finish sample <ArrowRight size={17} />
+        </button>}
+        {(onEnquiry || publication || previewForm) && (!stepFlow || contactStep) && <div className="enquiry-fields">
+          {stepFlow && <><h3 ref={contactHeading} tabIndex={-1}>Your details</h3>
+            <button type="button" className="text-link" onClick={() => setContactStep(false)}>Back to estimate</button></>}
           {error && <div className="notice error-notice" role="alert"><span>{error}</span>
             {retrySubmission && <button type="button" className="button button-outline" onClick={() => void sendEnquiry(retrySubmission)}>Retry enquiry</button>}
           </div>}
-          <label className="input-field"><span>{publication || preview ? "Your name" : "Sample name"}</span>
-            <input name="name" value={name} onChange={(event) => setName(event.target.value)} autoComplete={publication ? "name" : "off"} maxLength={100} required disabled={inputLocked} /></label>
-          <label className="input-field"><span>{publication || preview ? "Email address" : "Sample email"}</span>
-            <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete={publication ? "email" : "off"} maxLength={160} required disabled={inputLocked} /></label>
-          {(publication || preview) && <>
+          {testing && <p className="muted">Fictional contact details for this test</p>}
+          <label className="input-field"><span>{publication || previewForm ? experience?.nameLabel || "Your name" : "Sample name"}</span>
+            <input name={customerTest ? undefined : "name"} value={customerTest ? previewContact.name : name} readOnly={Boolean(customerTest)} onChange={(event) => setName(event.target.value)} autoComplete={publication ? "name" : "off"} maxLength={100} required disabled={inputLocked} /></label>
+          <label className="input-field"><span>{publication || previewForm ? experience?.emailLabel || "Email address" : "Sample email"}</span>
+            <input name={customerTest ? undefined : "email"} type="email" value={customerTest ? previewContact.email : email} readOnly={Boolean(customerTest)} onChange={(event) => setEmail(event.target.value)} autoComplete={publication ? "email" : "off"} maxLength={160} required disabled={inputLocked} /></label>
+          {(publication || previewForm) && <>
             {publication && <input className="enquiry-website" name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />}
-            <p className="muted">Your answers and contact details are shared with {quote.business} so they can respond to this enquiry.</p>
+            <p className="muted">{experience?.privacyNotice || `Your answers and contact details are shared with ${quote.business} so they can respond to this enquiry.`}</p>
             <label className="check-field"><input type="checkbox" checked={consent} required disabled={inputLocked}
               onChange={(event) => setConsent(event.target.checked)} /> I agree to share my details for this enquiry</label>
+            {experience?.marketingOptIn && <label className="check-field"><input type="checkbox" checked={marketing} disabled={inputLocked}
+              onChange={(event) => setMarketing(event.target.checked)} /> Send me occasional marketing updates (optional)</label>}
           </>}
-          <button className="button brand-button" type={preview ? "button" : "submit"} disabled={inputLocked}>{sending ? "Sending…" : publication || preview ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
+          <button className="button brand-button" type={preview && !customerTest ? "button" : "submit"} disabled={inputLocked || !previewPrice || reviewRequired}>{testing ? "Complete test enquiry" : sending ? "Sending…" : publication || previewForm ? theme.cta : "Send sample enquiry"} <ArrowRight size={17} /></button>
         </div>}
       </form>
-      <p className="estimate-note"><ShieldCheck size={14} /> {publication || preview
+      {experience?.disclaimer && <p className="customer-disclaimer">{experience.disclaimer}</p>}
+      <p className="estimate-note"><ShieldCheck size={14} /> {publication || previewForm
         ? "This is an estimate. The business confirms the final price and any booking."
-        : setupTest ? "This check is private to your workspace." : "This estimate is for demonstration."}</p>
+        : setupTest ? "This check is private to your workspace." : sample ? "Illustrative prices only. This sample creates no enquiry or booking." : "This estimate is for demonstration."}</p>
     </>}
   </section>;
 }

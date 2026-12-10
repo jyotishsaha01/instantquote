@@ -3,6 +3,7 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { currencies } from "../domain/business-profile";
+import { currencyDigits, minorDecimal } from "../domain/currency";
 import { parseManualPrice } from "../domain/manual-quotation";
 import { money, type Currency } from "../domain/quote";
 import type { CatalogueService, ServiceCataloguePage } from "../domain/service-catalogue";
@@ -75,7 +76,7 @@ export function CatalogueItemPicker({ url, currency, onPick }: { url: string; cu
 function CatalogueServiceEditor({ url, service, onClose }: { url: string; service: CatalogueService; onClose: () => void }) {
   const [name, setName] = useState(service.name);
   const [currency, setCurrency] = useState(service.currency);
-  const [price, setPrice] = useState(service.version ? (service.unitCents / 100).toFixed(2) : "");
+  const [price, setPrice] = useState(service.version ? minorDecimal(service.unitCents, currencyDigits[service.currency]) : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -83,7 +84,7 @@ function CatalogueServiceEditor({ url, service, onClose }: { url: string; servic
     event.preventDefault();
     if (busy) return;
     const intent = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? "save";
-    const amount = parseManualPrice(price);
+    const amount = parseManualPrice(price, currency);
     if (intent === "save" && (!name.trim() || price === "" || amount === null)) {
       setError("Enter a service name and unit price. Use 0 for a service without a charge.");
       return;

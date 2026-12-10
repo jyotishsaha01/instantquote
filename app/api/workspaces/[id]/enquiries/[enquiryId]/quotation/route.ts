@@ -1,3 +1,5 @@
+import { defaultQuotationValidity } from "../../../../../../../src/domain/business-profile";
+import { experienceConfiguration } from "../../../../../../../src/domain/quote-experience";
 import { quotationTerms } from "../../../../../../../src/domain/formal-quotation";
 import { issuedEnquiryQuotation, quotationImageResponse, quotationUsage } from "../../../../../../../src/server/formal-quotations";
 import { readJsonObject } from "../../../../../../../src/server/request-json";
@@ -17,13 +19,22 @@ export async function GET(request: Request, { params }: Context) {
     if (asset === "logo" || asset === "cover") {
       return await quotationImageResponse(id, issued, asset) ?? failed(404);
     }
+    let defaults;
     if (!issued) {
-      const { data, error } = await access.supabase.from("workspace_quote_enquiries").select("id")
+      const { data, error } = await access.supabase.from("workspace_quote_enquiries").select("id,form_id,quote_version")
         .eq("workspace_id", id).eq("id", enquiryId).maybeSingle();
       if (error) return failed(503);
       if (!data) return failed(404);
+      const { data: version, error: versionError } = await access.supabase.from("workspace_quote_versions").select("configuration")
+        .eq("workspace_id", id).eq("form_id", data.form_id).eq("version", data.quote_version).maybeSingle();
+      if (versionError) return failed(503);
+      const experience: unknown = version?.configuration?.experience;
+      if (experienceConfiguration(experience)) defaults = {
+        ...(experience.formalTerms !== undefined && { terms: experience.formalTerms }),
+        ...(experience.validityDays && { validUntil: defaultQuotationValidity(experience.validityDays, access.row.time_zone) }),
+      };
     }
-    return json({ quotation: issued?.quotation ?? null, usage: await quotationUsage(access.supabase, id) });
+    return json({ quotation: issued?.quotation ?? null, ...(defaults && { defaults }), usage: await quotationUsage(access.supabase, id) });
   } catch {
     return failed(503);
   }
@@ -55,6 +66,7 @@ export async function POST(request: Request, { params }: Context) {
         usage: await quotationUsage(access.supabase, id) }, 409);
       case "conflict": return json({ error: "A quotation was already issued for this enquiry. Reopen it to view the issued copy." }, 409);
       case "invalid": return json({ error: "Choose a validity date on or after today in your workspace time zone." }, 400);
+      case "review-required": return json({ error: "Prepare a manual quotation for this enquiry after reviewing the price." }, 422);
       case "invalid-estimate": return json({ error: "The estimate could not be verified. Review this enquiry before issuing." }, 422);
       default: return failed(503);
     }

@@ -1,3 +1,6 @@
+import { sampleDestination } from "../../../src/domain/quick-sample";
+import { recordFunnelEvent } from "../../../src/server/product-funnel";
+import { sampleFor } from "../../../src/server/quick-sample";
 import { allowRecovery, clearRecovery, go, takeSignupDestination, temporaryAuthClient } from "../../../src/server/auth";
 import { serverSupabase } from "../../../src/server/supabase";
 
@@ -24,7 +27,9 @@ export async function GET(request: Request) {
 
   if (type === "email") {
     await clearRecovery();
-    return go(await takeSignupDestination());
+    const destination = await takeSignupDestination();
+    await recordFunnelEvent("signup");
+    return go(destination === "/app/onboarding" && await sampleFor(data.session.user.id) ? sampleDestination : destination);
   }
   const claims = await supabase.auth.getClaims(data.session.access_token);
   const sessionId = claims.data?.claims.session_id;

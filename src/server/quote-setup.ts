@@ -2,7 +2,7 @@ import "server-only";
 
 import type { BusinessProfile } from "../domain/business-profile";
 import { applyBusiness } from "../domain/business-profile";
-import type { Quote } from "../domain/quote";
+import { legacyCurrencyPrices, type Quote } from "../domain/quote";
 import type { SavedDraft } from "../domain/quote-draft";
 import type { QuoteSetupCheck, QuoteSetupChecks } from "../domain/quote-setup";
 import { privilegedSupabase, type serverSupabase } from "./supabase";
@@ -10,7 +10,8 @@ import { privilegedSupabase, type serverSupabase } from "./supabase";
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
 
 export function quoteFromSavedDraft({ configuration }: SavedDraft, profile: BusinessProfile): Quote {
-  return applyBusiness({ ...configuration, currency: configuration.currencyOverride ?? profile.currency,
+  const currency = configuration.currencyOverride ?? profile.currency;
+  return applyBusiness({ ...legacyCurrencyPrices(configuration, currency), currency, locale: profile.locale, timeZone: profile.timeZone, countryCode: profile.countryCode,
     business: profile.name, logo: profile.logoUrl, color: profile.color }, profile, configuration.appearance);
 }
 

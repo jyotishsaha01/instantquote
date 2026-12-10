@@ -40,7 +40,7 @@ export async function POST(request: Request, { params }: Context) {
       if (!quote) return stale();
       const estimateSnapshot = enquiryEstimate(quote, submission.answers);
       if (!estimateSnapshot) return json({ error: "Check your answers before running this test." }, 422);
-      estimate = { totalCents: estimateSnapshot.totalCents, currency: quote.currency };
+      estimate = { totalCents: estimateSnapshot.totalCents, currency: quote.currency, estimate: estimateSnapshot.estimate };
     }
 
     const { data, error } = await recordQuoteSetupCheck(access.row.id, access.user.id, form, action, version);

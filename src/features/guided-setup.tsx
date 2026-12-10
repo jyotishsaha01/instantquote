@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
-import type { Answers, Currency, Quote } from "../domain/quote";
+import type { QuoteEnquiryReceipt } from "../domain/quote-enquiry";
+import type { Answers, Quote } from "../domain/quote";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { quoteSetupProgress, type QuoteSetupCheck } from "../domain/quote-setup";
 import { QuoteForm } from "./quote-form";
@@ -17,7 +18,7 @@ export async function saveSetupCheck(workspaceId: string, form: string, action: 
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.complete) throw new Error(data?.error ?? "Couldn’t save your setup progress. Try again.");
-  return data.estimate as { totalCents: number; currency: Currency } | undefined;
+  return data.estimate as Pick<QuoteEnquiryReceipt, "totalCents" | "currency" | "estimate"> | undefined;
 }
 
 export function SetupPrompt({ preferenceKey, progress }: { preferenceKey: string; progress: SetupProgress | null }) {

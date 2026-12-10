@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { LoginForm } from "../../../src/components/login-form";
 import { PasswordField } from "../../../src/components/password-field";
 import { Wordmark } from "../../../src/components/ui";
 import { canRecover, safeNext } from "../../../src/server/auth";
@@ -48,15 +49,16 @@ export default async function AuthPage({ params, searchParams }: {
     <section className="panel auth-panel">
       <h1>{page.title}</h1><p>{page.description}</p>
       {notice && <p className="notice" role="status">{notice}</p>}
-      <form action="/auth/session" method="post">
-        <input type="hidden" name="intent" value={mode} />
-        <input type="hidden" name="next" value={next} />
-        {mode !== "reset-password" && <label className="input-field"><span>Email address</span><input name="email" type="email" autoComplete="email" maxLength={160} required /></label>}
-        {mode !== "forgot-password" && <PasswordField name="password" label={mode === "reset-password" ? "New password" : "Password"}
-          autoComplete={mode === "login" ? "current-password" : "new-password"} help={mode === "signup" ? "Use at least 12 characters." : undefined} />}
-        {mode === "reset-password" && <PasswordField name="confirm" label="Confirm new password" autoComplete="new-password" />}
-        <button className="button button-primary" type="submit">{page.action} <ArrowRight size={16} /></button>
-      </form>
+      {mode === "login" ? <LoginForm next={next} failureMessage={messages["login-failed"]} setupMessage={messages.setup} />
+        : <form action="/auth/session" method="post">
+          <input type="hidden" name="intent" value={mode} />
+          <input type="hidden" name="next" value={next} />
+          {mode !== "reset-password" && <label className="input-field"><span>Email address</span><input name="email" type="email" autoComplete="email" maxLength={160} required /></label>}
+          {mode !== "forgot-password" && <PasswordField name="password" label={mode === "reset-password" ? "New password" : "Password"}
+            autoComplete="new-password" help={mode === "signup" ? "Use at least 12 characters." : undefined} />}
+          {mode === "reset-password" && <PasswordField name="confirm" label="Confirm new password" autoComplete="new-password" />}
+          <button className="button button-primary" type="submit">{page.action} <ArrowRight size={16} /></button>
+        </form>}
       <div className="auth-links">
         {mode === "login" ? <><Link href={`/signup${follow}`}>Create account</Link><Link href="/forgot-password">Forgot password?</Link></>
           : <Link href={`/login${follow}`}>Back to sign in</Link>}

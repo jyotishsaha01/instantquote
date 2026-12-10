@@ -1,0 +1,116 @@
+InstantQuote template artwork and third-party notices
+
+The following ISC and MIT license texts apply to the Lucide icons and the
+Feather-derived icons identified below. InstantQuote source code remains
+proprietary. AI artwork provenance appears at the end of this notice.
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Wedding photography cover (wedding-colonnade.webp and wedding-colonnade-small.webp)
+Original fictional wedding scene generated for InstantQuote with OpenAI image generation.
+
+Exterior washing cover (clearstone-patio.webp and clearstone-patio-small.webp)
+Original fictional exterior-washing scene generated for InstantQuote with OpenAI image generation.
+
+Batch 1 cleaning and detailing covers (standard-home, deep-home, standard-detail and premium-detail WebP files)
+Original fictional scenes generated for InstantQuote with OpenAI image generation.
+
+Batch 2 covers (driveway-wash, portrait-studio, office-cleaning, contract-cleaning,
+website-studio and commerce-studio WebP files)
+Original fictional scenes generated for InstantQuote with OpenAI image generation:
+a sunlit driveway wash, a portrait session, a daylight office clean, a commercial
+lobby clean, a website designer's workspace and a ceramics storefront presentation.
+
+Batch 3 covers (carpet-refresh, carpet-upholstery, residential-glass,
+high-access-glass, moveout-reset and tenancy-handover WebP files)
+Original fictional scenes generated for InstantQuote with OpenAI image generation:
+carpet extraction, sofa upholstery extraction, ground-floor glass cleaning,
+water-fed upper-storey cleaning, a vacant-property move-out clean and oven
+detailing before a rental handover.
+
+Batch 4 and 5 covers (mobile-car-wash, fleet-depot-wash, ceramic-coating-studio,
+multi-stage-coating, garden-maintenance, landscape-project, lawn-mowing,
+seasonal-lawn-care, pest-inspection, recurring-pest-treatment, room-painting
+and whole-home-painting WebP files, including their -small variants)
+Original fictional service scenes generated for InstantQuote with OpenAI image generation.
+
+Batch 6 covers (oak-floor-surfaces, subfloor-to-finish, cedar-fence-install,
+fence-and-gate, hourly-handyman and multi-task-repairs WebP files, including
+their -small variants)
+Original fictional flooring, fencing and repair scenes generated for InstantQuote with OpenAI image generation.
+
+Batch 7 covers (event-film-crew, commercial-film-set, per-guest-catering,
+wedding-reception-catering, event-day-coordination and full-event-staging
+WebP files, including their -small variants)
+Original fictional videography, catering and event-planning scenes generated
+for InstantQuote with OpenAI image generation.
+
+Batch 8 checkpoint covers (logo-design-worktable, brand-identity-system
+and campaign-operations WebP files, including their -small variants)
+Original fictional design-studio and marketing scenes generated for
+InstantQuote with OpenAI image generation.
+
+Batch 8 completion covers (retainer-studio, consultation-desk and
+advisory-workshop WebP files, including their -small variants)
+Original fictional marketing and consulting scenes generated for InstantQuote
+with OpenAI image generation.
+
+Batch 9 covers (equipment-hire-yard, equipment-hire-fleet,
+furniture-hire-showroom, event-hire-installation, local-moving-crew and
+room-by-room-moving WebP files, including their -small variants)
+Original fictional rental and moving scenes generated for InstantQuote with
+OpenAI image generation.
+
+Batch 10 covers (local-courier-dispatch, multi-stop-courier, print-stock-proof,
+bulk-print-production, pet-grooming-salon and multi-pet-grooming WebP files,
+including their -small variants)
+Original fictional courier, printing and grooming scenes generated for
+InstantQuote with OpenAI image generation.
+
+Stage 3.8.1 trade covers (household-junk, commercial-clearance, ac-service,
+hvac-installation, plumbing-service, plumbing-installation, electrical-service,
+electrical-installation, roof-repair-review and roof-replacement WebP files,
+including -small variants)
+Original fictional trade imagery generated for InstantQuote with OpenAI image generation.

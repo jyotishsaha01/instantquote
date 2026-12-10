@@ -1,10 +1,15 @@
-import { calculate } from "./quote.ts";
+import { groupPrefix, groupSummary } from "./pricing-library.ts";
+import { activeTip, tipAnswer, type EstimateDetails } from "./pricing-model.ts";
+import { validateFieldAnswer } from "./field-library.ts";
+import { quoteFieldRegion } from "./markets.ts";
+import { resolveQuoteConditions, type ConditionResolution } from "./quote-conditions.ts";
+import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
 export type QuoteEnquirySubmission = {
-  version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string;
+  version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string; marketingConsent?: true;
 };
-export type QuoteEnquiryReceipt = { reference: string; totalCents: number; currency: Currency; formalQuotationUrl?: string };
+export type QuoteEnquiryReceipt = { reference: string; totalCents: number | null; currency: Currency; formalQuotationUrl?: string; estimate?: EstimateDetails };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
 export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
@@ -36,39 +41,40 @@ export function enquiryText(value: unknown, length: number): value is string {
   return typeof value === "string" && value.length <= length && value.isWellFormed() && !/[\u0000-\u001f\u007f]/u.test(value);
 }
 
-export function enquiryEstimate(quote: Quote, answers: Answers) {
+export function enquiryEstimate(quote: Quote, answers: Answers, onInvalid?: (fieldId: string, message: string) => void, resolved?: ConditionResolution) {
   const fields = new Map(quote.fields.map((field) => [field.id, field]));
-  if (Object.keys(answers).some((id) => !fields.has(id))) return null;
+  const groups = quote.pricingModel?.library?.rules.flatMap((rule) => rule.enabled && rule.capability === "PC28" ? [rule] : []) ?? [];
+  if (Object.keys(answers).some((id) => !fields.has(id) && !(id === tipAnswer && activeTip(quote.pricingModel))
+    && !groups.some((rule) => id === groupPrefix + rule.id))) return null;
+  const resolution = resolved ?? resolveQuoteConditions(quote, answers);
+  if (resolution.conflict) return null;
+  const visible = resolution.fields;
+  const region = quoteFieldRegion(quote);
   const snapshot: QuoteEnquiryAnswer[] = [];
-  for (const field of quote.fields) {
+  const normalized: Answers = Object.create(null);
+  for (const field of visible) {
+    if (field.kind === "content") continue;
     const answer = Object.hasOwn(answers, field.id) ? answers[field.id] : undefined;
-    if (answer === undefined || answer === "") {
-      if (field.required) return null;
-      continue;
+    const validated = validateFieldAnswer(field, answer, region);
+    if (typeof validated === "string") {
+      onInvalid?.(field.id, validated);
+      return null;
     }
-    let value = answer;
-    let displayValue: string;
-    if (field.kind === "checkbox") {
-      if (typeof answer !== "boolean" || (field.required && !answer)) return null;
-      displayValue = answer ? "Yes" : "No";
-    } else if (field.kind === "quantity") {
-      if (typeof answer !== "string" || !/^\d{1,3}$/.test(answer)) return null;
-      value = displayValue = String(Number(answer));
-    } else if (field.kind === "select") {
-      const option = field.options.find(({ id }) => id === answer);
-      if (!option) return null;
-      displayValue = option.label;
-    } else {
-      if (!enquiryText(answer, 160)) return null;
-      value = displayValue = answer.trim();
-      if (!value) {
-        if (field.required) return null;
-        continue;
-      }
-    }
-    snapshot.push({ fieldId: field.id, label: field.label, value, displayValue });
+    if (!validated) continue;
+    normalized[field.id] = validated.value;
+    snapshot.push({ fieldId: field.id, label: field.label, ...validated });
   }
-  const { total, lines } = calculate(quote, Object.fromEntries(snapshot.map(({ fieldId, value }) => [fieldId, value])));
-  if (!Number.isSafeInteger(total) || total < 0) return null;
-  return { answers: snapshot, lineItems: lines, totalCents: total, pricingEngineVersion: 1 };
+  for (const group of groups.filter(({ id }) => resolution.allowsRule(id))) {
+    const fieldId = groupPrefix + group.id;
+    const summary = groupSummary(group, answers[fieldId]);
+    if (summary === null) return null;
+    if (Object.hasOwn(answers, fieldId)) normalized[fieldId] = answers[fieldId];
+    if (summary) snapshot.push({ fieldId, label: group.name, value: summary, displayValue: summary });
+  }
+  if ((!resolution.outcomes || resolution.outcomes.outcome === "exact") && Object.hasOwn(answers, tipAnswer)) normalized[tipAnswer] = answers[tipAnswer];
+  const result = priceEstimate(quote, normalized, resolution);
+  if (!result) return null;
+  const { total, lines, ...estimate } = result;
+  return { answers: snapshot, lineItems: lines, totalCents: total, pricingEngineVersion: quote.pricingModel?.version ?? 1,
+    ...((quote.pricingModel || resolution.outcomes) && { estimate }) };
 }
