@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.2 Public Customer Quotation Experience is ready for founder review. The [Phase 4 addendum](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.3 Website Integration and Guided Installation is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -10,7 +10,9 @@ Phase 4.2 Public Customer Quotation Experience is ready for founder review. The 
 
 **4.2 · Public Customer Quotation Experience (CE01–CE18).** The shared renderer now uses the wider hosted portfolio layout, full-width mobile package cards, a compact estimate while scrolling, and a reconciled range breakdown. Required and optional fields are labelled. Two-step navigation and field errors move focus and retain compatible answers and contact details. Stale versions preserve compatible submitted defaults and require confirmation. Hosted and embedded rendering were verified. Live popup verification remains in 4.4 and enquiry submission work remains in 4.7.
 
-**Next · 4.3 Website Inline Integration and Guided Installation**, pending founder approval.
+**4.3 · Website Integration and Guided Installation (IE01–IE70).** Publication opens the approved two-choice flow. Direct link, website button and inline quotation share the active generator. The wizard detects likely platforms, supports correction and Wix URL instructions, saves progress and shows evidence from actual checks. The shared WordPress plugin provides a Gutenberg block, Elementor widget, scoped approval, real WordPress page selection, preview and revocation. The scanner rate-limits per workspace, validates and pins public DNS results, and rechecks redirects. Connected embeds can resize using per-frame origin and source checks.
+
+**Next · 4.4 Popup Quotation Widget**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -106,6 +108,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.3 · `npm run typecheck`, `npm run build -- --webpack` and the local migration passed. `node --test tests/website-integration.test.ts tests/quote-preview.test.ts` passed 9. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 4.3 public website|versioned quote forms and publication|Phase 3.14 generator lifecycle)' tests/foundation.integration.mjs` passed 18. Covered DNS and redirects, source/origin checks, tenant isolation, one-time connection, revocation, public fallback and republishing without reinstalling. Local Supabase security advisors reported no warnings.
+- Browser checks · Chrome and Edge at 320, 390 and 1440 px. Verified actual publication, direct sharing, live WordPress News detection, unknown-platform fallback, manual Wix selection, placement preview, saved progress and verification with unverified results. Captured actual desktop and mobile screenshots. WordPress Playground passed 9 checks on WordPress 6.8.13, Elementor 4.4.3 and PHP 8.3.37, including activation and both native renderers. The packaged ZIP passed integrity verification.
+- Release gaps · WordPress directory listing and full installation on a public HTTPS business site, live Wix editor embedding, automatic proof of rendering inside an external website, and independent and physical-device installation studies remain open. The wizard reports unverified results where static checks cannot establish rendering. Other native connectors and popup work retain their approved priorities.
 
 - Phase 4.2 · `npm run typecheck` and `npm run build -- --webpack` passed. `node --test tests/quote-fields.test.ts tests/quote-conditions.test.ts tests/quote-preview.test.ts tests/universal-pricing.test.ts tests/template-catalogue.test.ts tests/trade-catalogue.test.ts` passed 107 tests. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^Phase (3.5 conditions|3.8 public template catalogue|3.11 preview|3.14 generator lifecycle)' tests/foundation.integration.mjs` passed 20. Both runs had zero failures and skips. Covered all 70 customer-safe template projections, pricing, conditions, tenant isolation and published version handling.
 - Browser checks · macOS Chrome and Edge at 320, 390, 768 and 1440 px. Verified keyboard focus, Back/Next, field errors, recovery and same-key retry, stale reconfirmation, and hosted/iframe parity. Wedding Signature plus two hours and an album showed $1,999.00 and a $499.75 indicative deposit. HVAC displayed the $3,400.00–$4,000.00 range and conditional manual review. Simulation fixtures created zero enquiries. Captured desktop and mobile screenshots for founder review.

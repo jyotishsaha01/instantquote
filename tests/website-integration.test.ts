@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { test } from "node:test";
+import { embedParent, quoteIntegrationPath, websiteAddress } from "../src/domain/website-integration.ts";
+import { linksToQuotation, platformFromPage, publicAddress, scanWebsite } from "../src/server/website-scan.ts";
+
+const website = new URL("https://business.example.org/");
+const publicDns = [{ address: "8.8.8.8", family: 4 }];
+const ok = { status: 200, headers: { "content-type": "text/html" }, html: "<html></html>" };
+
+test("IE37/IE68 · website addresses are restricted to public web destinations", () => {
+  assert.equal(websiteAddress(" www.business.example.org/contact#top ")?.href, "https://www.business.example.org/contact");
+  for (const value of ["https://127.0.0.1", "http://169.254.169.254", "file:///tmp/a", "https://[::1]/",
+    "https://user:pass@business.example.org/", "https://business.example.org:8443/a", "https://hostname.local/",
+    "https://business.example.org\\other.example.org", "https://hostname.internal"]) assert.equal(websiteAddress(value), null, value);
+  for (const address of ["127.2.1.1", "192.168.20.1", "10.10.10.10", "169.254.169.254", "100.100.100.200",
+    "168.63.129.16", "198.18.1.2", "224.0.0.1", "::1", "::ffff:8.8.8.8", "fe80::1", "fd00::1", "2002::1", "2001:db8::1"]) {
+    assert.equal(publicAddress(address), false, address);
+  }
+  assert.ok(publicAddress("8.8.8.8"));
+  assert.ok(publicAddress("2606:4700:4700::1111"));
+});
+
+test("IE68 · scanner pins the checked address and blocks unsafe resolution and redirects", async () => {
+  let sent = 0;
+  const send = async (_url: URL, destination: { address: string }) => {
+    sent++;
+    assert.equal(destination.address, "8.8.8.8");
+    return ok;
+  };
+  assert.equal(await scanWebsite(website, async () => [...publicDns, { address: "127.0.0.1", family: 4 }], send), null);
+  assert.equal(sent, 0);
+  const reached = await scanWebsite(website, async () => publicDns, send);
+  assert.equal(reached?.url.href, website.href);
+  for (const location of ["http://127.0.0.1/", "http://business.example.org/", "https://other.local/"]) {
+    const visits: string[] = [];
+    assert.equal(await scanWebsite(website, async () => publicDns, async (url) => {
+      visits.push(url.href);
+      return { status: 302, headers: { location }, html: "" };
+    }), null);
+    assert.deepEqual(visits, [website.href]);
+  }
+  const resolutions: string[] = [];
+  const blocked = await scanWebsite(website, async (host) => {
+    resolutions.push(host);
+    return host === website.hostname ? publicDns : [{ address: "::1", family: 6 }];
+  }, async () => ({ status: 302, headers: { location: "https://external.example.org/" }, html: "" }));
+  assert.equal(blocked, null);
+  assert.deepEqual(resolutions, [website.hostname, "external.example.org"]);
+  let redirectCount = 0;
+  assert.equal(await scanWebsite(website, async () => publicDns, async () => {
+    redirectCount++;
+    return { status: 302, headers: { location: "/next" }, html: "" };
+  }), null);
+  assert.equal(redirectCount, 4);
+});
+
+test("IE29/IE63–67 · evidence comes from recognized platform signals and the expected link or frame", () => {
+  function platform(html: string) { return platformFromPage({ headers: {}, html }); }
+  assert.equal(platform('<meta name="generator" content="WordPress 6"><link href="/wp-content/plugins/elementor/main.css">'), "elementor");
+  assert.equal(platform('<link href="/wp-content/themes/studio/site.css">'), "wordpress");
+  assert.equal(platform('<img src="https://static.wixstatic.com/media/fixture">'), "wix");
+  assert.equal(platform('<a href="/we-support-wordpress/">WordPress services</a>'), "unknown");
+  const button = new URL("https://app.example.org/quote/q-example");
+  const frame = new URL("https://app.example.org/embed/q-example?installation=current");
+  assert.equal(linksToQuotation('<a href="https://app.example.org/quote/q-example">Get a Quote</a>', website, button, "button"), true);
+  assert.equal(linksToQuotation('<a data-href="https://app.example.org/quote/q-example">Demo</a>', website, button, "button"), false);
+  assert.equal(linksToQuotation('<!--<a href="https://app.example.org/quote/q-example">Get a Quote</a>-->', website, button, "button"), false);
+  assert.equal(linksToQuotation('<iframe src="https://app.example.org/embed/q-example?installation=previous"></iframe>', website, frame, "inline"), false);
+  assert.equal(linksToQuotation('<iframe src="https://app.example.org/embed/q-example?installation=current&amp;instance=demo"></iframe>', website, frame, "inline"), true);
+  assert.equal(quoteIntegrationPath("q-example", "inline", "id"), "/embed/q-example?installation=id");
+});
+
+test("IE05/IE12/IE17 · WordPress resize checks origin, source window, instance and numeric limits", () => {
+  assert.equal(embedParent("https://business.example.org"), "https://business.example.org");
+  assert.equal(embedParent("https://business.example.org/path"), null);
+  assert.equal(embedParent("http://business.example.org"), null);
+  class Element {}
+  class Frame extends Element {
+    src = "https://app.example.org/embed/q-example";
+    style = { height: "760px" };
+    contentWindow = {};
+    isConnected = true;
+    hasAttribute(name: string) { return name === "data-instantquote-frame"; }
+  }
+  const first = new Frame();
+  const second = new Frame();
+  let receive: (event: unknown) => void = () => assert.fail("Message handler was not registered");
+  let counter = 0;
+  runInNewContext(readFileSync("integrations/wordpress/instantquote/assets/resize.js", "utf8"), {
+    Element, HTMLIFrameElement: Frame, URL, crypto: { randomUUID: () => "frame-" + (++counter) },
+    document: { querySelectorAll: () => [first, second], body: {} },
+    MutationObserver: class { observe() {} },
+    window: { location: { origin: website.origin }, addEventListener: (_: string, fn: typeof receive) => { receive = fn; } },
+  });
+  assert.equal(new URL(first.src).searchParams.get("parent"), website.origin);
+  const good = { origin: "https://app.example.org", source: first.contentWindow, data: { type: "instantquote:resize:v1", instance: "frame-1", height: 950 } };
+  receive({ ...good, origin: "https://other.example.org" });
+  receive({ ...good, source: second.contentWindow });
+  receive({ ...good, data: { ...good.data, instance: "frame-2" } });
+  receive({ ...good, data: { ...good.data, height: 99999 } });
+  assert.equal(first.style.height, "760px");
+  receive(good);
+  assert.equal(first.style.height, "950px");
+  assert.equal(second.style.height, "760px");
+});

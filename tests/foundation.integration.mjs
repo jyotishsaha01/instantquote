@@ -6057,3 +6057,132 @@ test("Phase 3.15 Founder Studio authorization and configuration lifecycle", asyn
   });
 
 });
+
+test("Phase 4.3 public website integration and scoped WordPress connections", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const workspace of workspaces) localSql(`delete from public.workspaces where id = '${workspace}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function account(label) {
+    const email = `website-${label}-${nonce}@example.test`;
+    const password = "Fictional-" + randomUUID();
+    const result = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(result.error, null);
+    const actor = result.data.user.id;
+    users.push(actor);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    const id = randomUUID();
+    assert.equal((await tab.save("/api/workspaces", "POST", { ...businessB, requestId: id,
+      name: "Fictional website fixture " + label, industry: "Home cleaning", contactEmail: "", countryCode: "US" })).status, 201);
+    workspaces.push(id);
+    return { tab, id, actor, email, password, base: "/api/workspaces/" + id };
+  }
+  const [owner, other] = await Promise.all([account("owner"), account("other")]);
+  const guest = browser();
+  const create = await owner.tab.save(owner.base + "/forms", "POST", { action: "create", template: "cleaning" });
+  assert.equal(create.status, 201);
+  const { id: form } = await create.json();
+  const { slug } = (await (await owner.tab.request(owner.base + "/forms")).json()).find(({ id }) => id === form);
+  const publish = (revision, prior = 0) => owner.tab.save(owner.base + "/forms", "POST", {
+    action: "publish", form, lastVersion: prior, publishedVersion: prior || null, revision, pricingChecked: true,
+  });
+  assert.equal((await publish(1)).status, 200);
+  const endpoint = owner.base + "/website-integrations";
+  const hosted = "/quote/" + slug;
+  const wizard = "/app/integration?form=" + form;
+  const website = `https://iq-${nonce}.example.org/`;
+  const save = (action, parameters = {}, tab = owner.tab) => tab.save(endpoint, "POST", { action, form, ...parameters });
+  async function response(result, status) {
+    const value = await result.json();
+    assert.equal(result.status, status, JSON.stringify(value));
+    return value;
+  }
+
+  let item;
+  await t.test("IE23/37/44/50/65/68 · discovery, no-code entry, saved setup and tenant permissions", async () => {
+    const html = await (await owner.tab.request(wizard)).text();
+    assert.match(html, /Your quotation is live!/);
+    assert.match(html, /Connect my website/);
+    assert.match(html, /Share my quotation directly/);
+    assert.doesNotMatch(html, /Example iframe markup/);
+    assert.equal((await owner.tab.request(wizard)).headers.get("x-frame-options"), "DENY");
+    assert.equal((await guest.request("/embed/" + slug)).headers.get("x-frame-options"), null);
+    assert.equal((await save("detect", { website: "https://127.0.0.1/" })).status, 400);
+    assert.equal((await save("detect", { website }, other.tab)).status, 404);
+    assert.equal((await save("detect", { website }, guest)).status, 401);
+    assert.equal((await owner.tab.request(endpoint, { method: "POST", headers: { Origin: "https://other.example.org", "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "detect", form, website }) })).status, 403);
+    const detected = await response(await save("detect", { website }), 200);
+    assert.equal(detected.platform, "unknown");
+    item = await response(await save("save", { method: "inline", website, platform: "wordpress", step: "install" }), 201);
+    assert.equal(item.website, website);
+    assert.deepEqual(await response(await owner.tab.request(endpoint + "?form=" + form), 200), [item]);
+
+    localSql(`insert into public.workspace_memberships(workspace_id,user_id,role) values ('${owner.id}','${other.actor}','member');`);
+    assert.equal((await save("save", { method: "inline", website, platform: "wordpress", step: "install" }, other.tab)).status, 403);
+    const { client } = await userClient(owner.email, owner.password);
+    assert.ok((await client.from("workspace_website_integrations").select("*")).error);
+    assert.ok((await anonymousClient().rpc("take_website_scan", { p_workspace_id: owner.id })).error);
+    const firstScans = await Promise.all(Array.from({ length: 5 }, () => save("detect", { website })));
+    assert.deepEqual(firstScans.map(({ status }) => status), [200, 200, 200, 200, 200]);
+    assert.equal((await save("detect", { website })).status, 429);
+    localSql(`delete from public.workspace_website_scan_budget where workspace_id = '${owner.id}';`);
+  });
+
+  await t.test("IE10/IE17/IE25/IE31/IE40 · scoped one-time proof, framed rendering, republish and revocation", async () => {
+    const verifier = createHash("sha256").update(randomUUID()).digest("hex");
+    const challenge = createHash("sha256").update(verifier).digest("hex");
+    const connect = (proof = verifier, site = website) => guest.save("/api/website-integrations/connection", "POST", { verifier: proof, website: site });
+    const frame = `/embed/${slug}?installation=${item.id}`;
+    assert.match(await (await guest.request(frame)).text(), /Quote unavailable/);
+    assert.equal((await connect()).status, 404);
+    assert.equal((await save("authorize", { id: item.id, challenge, website }, other.tab)).status, 403);
+    assert.equal((await save("authorize", { id: item.id, challenge, website: "https://other.example.org/" })).status, 400);
+    assert.equal((await save("authorize", { id: item.id, challenge, website })).status, 200);
+    localSql(`update public.workspace_website_integrations set connection_expires_at = now() - interval '1 second' where id = '${item.id}';`);
+    assert.equal((await connect()).status, 404);
+    assert.equal((await save("authorize", { id: item.id, challenge, website })).status, 200);
+    assert.equal((await connect("a".repeat(64))).status, 404);
+    assert.equal((await connect(verifier, "https://other.example.org/")).status, 404);
+    const results = await Promise.all([connect(), connect()]);
+    assert.deepEqual(results.map(({ status }) => status).sort(), [200, 404]);
+    const granted = await results.find(({ status }) => status === 200).json();
+    assert.equal(granted.slug, slug);
+    assert.equal(granted.installation, item.id);
+    assert.ok(granted.title);
+    assert.doesNotMatch(JSON.stringify(granted), /workspace_id|connection_hash|draft|verifier/);
+
+    const sizing = "&parent=" + encodeURIComponent(new URL(website).origin) + "&instance=" + randomUUID();
+    const publicFrame = await (await guest.request(frame + sizing)).text();
+    assert.match(publicFrame, /data-published-version="1"/);
+    assert.doesNotMatch(publicFrame, /connection_hash|connection_expires_at|workspace_id/);
+    assert.match(await (await guest.request(frame + "&parent=https%3A%2F%2Fother.example.org")).text(), /Quote unavailable/);
+    const draft = owner.base + "/draft?form=" + form;
+    const saved = await (await owner.tab.request(draft)).json();
+    assert.equal((await owner.tab.save(draft, "PUT", { revision: saved.revision,
+      configuration: { ...saved.configuration, title: "Updated website estimate" } })).status, 200);
+    assert.equal((await publish(saved.revision + 1, 1)).status, 200);
+    assert.match(await (await guest.request(frame + sizing)).text(), /data-published-version="2"/);
+    assert.match(await (await guest.request(hosted)).text(), /Updated website estimate/);
+    assert.equal((await save("remove", { id: item.id }, other.tab)).status, 403);
+    assert.equal((await save("remove", { id: item.id })).status, 200);
+    assert.match(await (await guest.request(frame)).text(), /Quote unavailable/);
+    assert.match(await (await guest.request(hosted)).text(), /Updated website estimate/);
+  });
+
+  await t.test("IE29/IE43/IE70 · verification reports insufficient evidence without blocking direct sharing", async () => {
+    const button = await response(await save("save", { method: "button", website, platform: "unknown", step: "verify" }), 201);
+    assert.equal((await save("verify", { id: button.id, page: "https://unrelated.example.org/" })).status, 400);
+    const checked = await response(await save("verify", { id: button.id, page: website }), 200);
+    assert.equal(checked.checks.website, "unverified");
+    assert.equal(checked.checks.placement, "unverified");
+    assert.equal(checked.checks.publication, "pass");
+    assert.equal(checked.checks.rendering, "pass");
+    assert.equal(checked.checks.version, 2);
+    assert.equal((await guest.request(hosted)).status, 200);
+  });
+});

@@ -87,7 +87,11 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
           : `Version ${result.version} was published. Refresh to see the current status.`
         : action === "pause" ? "Quote form paused." : action === "resume" ? "Quote form resumed." : "Quote form archived.";
       setMessage(resultMessage);
-      router.refresh();
+      if (action === "publish" && result.live && result.outcome !== "unchanged") {
+        router.push(`/app/integration?form=${id}&published=1`);
+      } else {
+        router.refresh();
+      }
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : "The quote form couldn’t be updated.");
     } finally {

@@ -14,13 +14,24 @@ const config: NextConfig = {
     "/api/public-quotations/access": ["./src/server/assets/geist-regular.ttf"],
   },
   async headers() {
+    const embedAncestors = readAppEnvironment(process.env).mode === "local"
+      ? "frame-ancestors 'self' https: http://localhost:* http://127.0.0.1:*"
+      : "frame-ancestors 'self' https:";
     const privateQuotationHeaders = [
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; connect-src 'self'; img-src 'self' blob: data:" },
     ];
-    return ["/quotation", "/api/public-quotations/access"].map((source) => ({ source, headers: privateQuotationHeaders }));
+    const denyFrame = privateQuotationHeaders.filter(({ key }) => key === "X-Frame-Options" || key === "Content-Security-Policy")
+      .map(({ key, value }) => ({ key, value: key === "Content-Security-Policy" ? "frame-ancestors 'none'" : value }));
+    return [
+      ...["/quotation", "/api/public-quotations/access"].map((source) => ({ source, headers: privateQuotationHeaders })),
+      ...["/app/:path*", "/api/workspaces/:path*", "/auth/:path*", "/login", "/signup", "/reset-password", "/forgot-password", "/invite"]
+        .map((source) => ({ source, headers: denyFrame })),
+      { source: "/embed/:slug", headers: [{ key: "Content-Security-Policy", value: embedAncestors },
+        { key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
   },
 };
 

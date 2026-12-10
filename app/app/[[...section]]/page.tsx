@@ -34,6 +34,10 @@ export default async function Page(props: OwnerRoute) {
     if (route.template) query.set("template", route.template);
     if (route.startCustom) query.set("new", "custom");
     if (route.setup) query.set("setup", route.setup);
+    if (route.connection && route.website) {
+      query.set("connect", route.connection);
+      query.set("site", route.website);
+    }
     const destination = ["/app", ...route.section].join("/") + (query.size ? `?${query}` : "");
     redirect(`/login?next=${encodeURIComponent(destination)}`);
   }
@@ -61,10 +65,10 @@ export default async function Page(props: OwnerRoute) {
     return null;
   }) : [];
   const forms = formResult ?? [];
-  const selectable = route.active === "integration" ? forms.filter((form) => form.publishedVersion !== null) : forms;
+  const selectable = route.active === "integration" ? forms.filter((form) => form.lastVersion > 0) : forms;
   if (formResult && tracksForms && route.form && !selectable.some((form) => form.id === route.form)) notFound();
   const selected = selectable.find((form) => form.id === route.form)
-    ?? ((isOnboarding || isOverview) && !route.industry ? selectable.find((form) => form.publishedVersion !== null) : undefined)
+    ?? ((isOnboarding || isOverview || route.active === "integration") && !route.industry ? selectable.find((form) => form.publishedVersion !== null) : undefined)
     ?? selectable.find((form) => form.id === profile?.id) ?? selectable[0];
   const formId = isOnboarding && route.industry && !route.form ? profile?.id : selected?.id ?? profile?.id;
   const [result, checks, pricing] = await Promise.all([
