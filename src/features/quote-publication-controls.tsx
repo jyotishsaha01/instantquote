@@ -7,6 +7,7 @@ import type { FormEvent } from "react";
 import { Copy, Globe, Plus, X } from "lucide-react";
 import type { PublicQuote, QuoteFormSummary, QuoteUnavailable, QuoteVersionSummary } from "../domain/quote-publication";
 import { QuoteForm } from "./quote-form";
+import { CopyPublicLink } from "./copy-public-link";
 import { useProductCatalogue } from "./product-catalogue";
 import { templates } from "../domain/templates";
 import { formatWorkspaceTimestamp, type WorkspaceTimeSettings } from "../domain/workspace-timestamps";
@@ -25,8 +26,6 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
   const [checkedRevision, setCheckedRevision] = useState<number>();
   const [historical, setHistorical] = useState<PublicQuote>();
   const previewDialog = useRef<HTMLDialogElement>(null);
-  const copyField = useRef<HTMLInputElement>(null);
-  const [showCopyField, setShowCopyField] = useState(false);
   const [history, setHistory] = useState<QuoteVersionSummary[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -93,23 +92,6 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
       setError(issue instanceof Error ? issue.message : "The quote form couldn’t be updated.");
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function copyLink() {
-    if (!livePath) return;
-    const url = new URL(livePath, location.origin).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setMessage("Public link copied.");
-    } catch {
-      setShowCopyField(true);
-      requestAnimationFrame(() => {
-        if (!copyField.current) return;
-        copyField.current.value = url;
-        copyField.current.focus();
-        copyField.current.select();
-      });
     }
   }
 
@@ -194,12 +176,11 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
         onClick={() => void create()}><Copy size={15} /> Duplicate form</button>}
       {livePath && <>
         <Link className="text-link" href={livePath} target="_blank" rel="noopener">Open public link</Link>
-        <button type="button" className="text-link" onClick={() => void copyLink()}><Copy size={14} /> Copy public link</button>
+        <CopyPublicLink key={livePath} path={livePath} />
         {active !== null && <Link className="text-link" href={`/app/integration?form=${id}`}>Website integration</Link>}
       </>}
     </div>
     {last > 0 && <p className="muted">{active !== null ? `Live · Version ${active}` : paused !== null ? `Paused · Version ${paused}` : "Archived"}</p>}
-    {showCopyField && <label className="input-field"><span>Public link</span><input ref={copyField} readOnly /></label>}
     {creating && <form className="inline-actions quote-forms-actions" onSubmit={create}>
       <label className="input-field"><span>Starting template</span><select value={template} onChange={(event) => setTemplate(event.target.value)}>
         <option value="blank">Blank form</option>

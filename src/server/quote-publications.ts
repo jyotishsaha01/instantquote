@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import { customerQuote } from "../domain/customer-quote";
 import { workspaceCountry } from "../domain/markets";
 import { legacyCurrencyPrices } from "../domain/quote";
@@ -44,9 +46,11 @@ export async function readPublishedQuote(slug: string): Promise<(PublicQuote & {
   const { data, error } = await privilegedSupabase().rpc("current_workspace_quote", { p_slug: slug });
   if (error) throw error;
   if (!data || !draftConfiguration(data.configuration)) return null;
-  return projectQuote(data, {
-    logo: data.logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
-    cover: data.coverPath ? `/api/public-quotes/${slug}/cover?v=${data.version}` : undefined,
+  const logoPath = data.configuration.experience?.showLogo === false ? null : data.logoPath;
+  const coverPath = data.configuration.experience?.showCover === false ? null : data.coverPath;
+  return projectQuote({ ...data, logoPath, coverPath }, {
+    logo: logoPath ? `/api/public-quotes/${slug}/logo?v=${data.version}` : "",
+    cover: coverPath ? `/api/public-quotes/${slug}/cover?v=${data.version}` : undefined,
   });
 }
 
@@ -98,8 +102,15 @@ export async function publishedQuoteImage(request: Request, slug: string, image:
     if (!quote || !path || new URL(request.url).searchParams.get("v") !== String(quote.version)) {
       return new Response(null, { status: 404, headers });
     }
+    // Revalidate the live pointer before a browser or cache can reuse any stored image.
+    const etag = `"${createHash("sha256").update(JSON.stringify([slug, quote.version, image, path])).digest("base64url")}"`;
+    const publicHeaders = { ...headers, "Cache-Control": "public, no-cache, must-revalidate", ETag: etag };
+    const validators = request.headers.get("if-none-match")?.split(",") ?? [];
+    if (validators.some((validator) => ["*", etag].includes(validator.trim().replace(/^W\//, "")))) {
+      return new Response(null, { status: 304, headers: publicHeaders });
+    }
     const { data } = await privilegedSupabase().storage.from(image === "logo" ? logoBucket : coverBucket).download(path);
-    return data ? new Response(data, { headers: { ...headers, "Content-Type": "image/webp" } })
+    return data ? new Response(data, { headers: { ...publicHeaders, "Content-Type": "image/webp" } })
       : new Response(null, { status: 404, headers });
   } catch {
     return new Response(null, { status: 503, headers });

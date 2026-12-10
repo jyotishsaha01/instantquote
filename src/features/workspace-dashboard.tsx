@@ -7,6 +7,7 @@ import { enquiryStatusLabels } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
+import { CopyPublicLink } from "./copy-public-link";
 import { SetupPrompt, type SetupProgress } from "./guided-setup";
 
 export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, forms = [], setup, preferenceKey }: {
@@ -41,6 +42,7 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, f
       <ul className="team-list">
         {publicForms.map(({ id, title, slug }) => <li className="team-row" key={id}>
           <Link href={`/quote/${slug}`} target="_blank" rel="noopener" className="text-link">{title}<ArrowRight size={15} aria-hidden="true" /></Link>
+          <CopyPublicLink path={`/quote/${slug}`} title={title} />
         </li>)}
       </ul>
     </section>}

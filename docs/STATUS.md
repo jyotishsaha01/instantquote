@@ -2,9 +2,13 @@
 
 ## Active phase
 
-Phase 3.16 local regression is complete. Founder sign-off remains open. See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.1 Public Hosted Quotation Pages is ready for founder review. The [Phase 4 addendum](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
+
+**4.1 · Public Hosted Quotation Pages (HP01–HP12).** Owners can open and copy stable public links from the builder and dashboard. Anonymous pages use the active immutable version, shared pricing and customer-facing estimate terms. Unavailable links show the customer-facing state. Hidden branding assets are excluded from public responses. Visible images are revalidated against the active version and availability.
+
+**Next · 4.2 Public Customer Quotation Experience**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -62,7 +66,7 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 **Implemented for founder review · Phase 3.15 Founder Product Management Studio.** F315-01–40 · Founder-only MFA, separate sandbox and live configuration, no-code industry and template authoring, validated activation, retirement, version history, restoration and change audit. The Studio uses the shared fields, pricing, conditions, themes, artwork, sample renderer and scenario evaluator. Managed releases feed the catalogue and workspace setup. The 35 industries, 70 official templates, 32 capability IDs and customer snapshots remain intact. Approved private template, service, package and restoration limits are editable, as is $2/month capacity per block of 10 for Growth and Agency. Pricing policies, market suggestions, supported discount features, search terms, contextual help and quotation email defaults use the same release workflow.
 
-**Founder review · Phase 3.16 Integrated Testing, Evidence and Sign-off.** The 654-ID register is reconciled. Founder artwork upload, catalogue and QA checks are verified locally. The first unfinished items are independent QA, native device/browser coverage, manual accessibility and real-user onboarding. Phase 4 remains gated.
+**Founder review · Phase 3.16 Integrated Testing, Evidence and Sign-off.** The 654-ID register is reconciled. Founder artwork upload, catalogue and QA checks are verified locally. Outstanding manual checks carry forward to Phase 4.
 
 - P3-FDEF-001 · Shared postal validation follows the form's market. The focused `IQ-FLD-0083` integration test returned 422 before saving an enquiry, queuing a notification or using an allowance. Five-digit ZIP, ZIP+4 and a leading-zero ZIP+4 all returned 201 and were stored as entered.
 - P3-RDEF-001 · “House cleaning” returns `TPL-CLN-001` and `TPL-CLN-002`. The unchanged QA predicates for `P3-SRCH-003` and `IQ-E2E-0014/0015` passed, as did the Chromium `P3-UI-03` check and synonym, partial and typo probes across all 35 industries.
@@ -100,6 +104,11 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.1 · Production build (`npm run build -- --webpack`) and `npm run typecheck` passed. The focused local integration runs passed 50 tests with no skips. Ran `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='<pattern>' tests/foundation.integration.mjs` with `^(versioned quote forms and publication|published quote enquiries|F27 workspace branding|Phase 3.14 generator lifecycle)` (46 passed) and `^Phase 3.2 pricing library policies and restricted data` (4 passed). Covered two-workspace boundaries, private data, independent pricing, stale submissions, restoration, immutable issued quotations and cache invalidation.
+- Phase 4.1 browser checks · macOS Chrome and Edge in clean profiles, at 320, 390, 768 and 1440 px. Verified anonymous access, no horizontal overflow, keyboard reach and USD estimates changing from $100.00 to $145.00. Dashboard copy and confirmation passed at 320 and 1440 px. Verified the new-tab destination, the 320 px clipboard fallback and the existing builder actions.
+- **Subscription Downgrade Policy · Deferred.** Premium live forms, grace periods and entitlements after downgrade await approval before commercial activation.
+- **Outstanding Manual Testing · Deferred.** Independent QA, physical iOS and Android, Safari and Firefox hosted-page interactions, manual accessibility and screen reader checks, real-user onboarding and production performance remain open before private beta.
 
 - Phase 3.16 · 217 unit and 157 integration tests passed with no skips. TypeScript, production build and local artwork migration passed. Chrome decoded all 70 official template previews at 320 px. Browser, pricing and allowance evidence is recorded in the [test register](phase-3-test-evidence.md).
 - Previous Phase 2 findings passed the local retest. The artwork batch assertion and publication checks now reflect approved behavior. Native device, independent QA, real-user, accessibility and commercial approval gaps remain open.

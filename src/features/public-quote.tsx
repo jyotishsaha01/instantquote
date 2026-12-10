@@ -4,13 +4,15 @@ import Link from "next/link";
 import { ArrowLeft, FileQuestion } from "lucide-react";
 import { Wordmark } from "../components/ui";
 import { QuoteForm } from "./quote-form";
+import { PublishedQuote } from "./published-quote";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
 import { applyBusiness } from "../domain/business-profile";
 
-export default function PublicQuote({ slug, embed = false }: { slug: string; embed?: boolean }) {
+export default function PublicQuote({ slug, embed = false, hostedFallback = false }: { slug: string; embed?: boolean; hostedFallback?: boolean }) {
   const { publications } = useWorkspace();
   const { root, profile, store: { addLead } } = useWorkspaceContext();
   const published = Object.hasOwn(publications, slug) ? publications[slug] : undefined;
+  if (hostedFallback && !published) return <PublishedQuote slug={slug} publication={null} />;
   return <main className={embed ? "public-embed" : "public-page"}>
     {!embed && <div className="public-header"><Wordmark /><Link href={`${root}/integration`} className="text-link"><ArrowLeft size={16} /> Workspace</Link></div>}
     {published ? <QuoteForm key={published.date} quote={profile ? applyBusiness(published.quote, profile) : published.quote} onEnquiry={(enquiry) => addLead({

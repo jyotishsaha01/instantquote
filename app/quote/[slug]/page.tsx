@@ -12,5 +12,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     const unavailable = publication ? undefined : await readUnavailableQuote(slug).catch(() => undefined);
     return <PublishedQuote slug={slug} unavailable={unavailable} publication={publication && { quote: publication.quote, version: publication.version }} />;
   }
-  return <PublicQuote slug={slug} />;
+  return <PublicQuote slug={slug} hostedFallback />;
 }

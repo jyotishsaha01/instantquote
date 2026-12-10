@@ -206,6 +206,10 @@ h1, h2, h3, p { margin: 0; }
 .quote-forms-panel { display: grid; gap: 12px; margin-bottom: 16px; padding: 14px; }
 .quote-forms-actions { align-items: end; }
 .quote-forms-actions .input-field { flex: 1 1 185px; max-width: 320px; min-width: 0; }
+.copy-public-link { display: grid; min-width: 0; max-width: 100%; gap: 4px; }
+.copy-public-link .text-link { justify-self: start; }
+.copy-public-link [role="status"] { font-size: 12px; }
+.copy-public-link [role="status"]:empty { position: absolute; }
 .quote-publication-actions { display: grid; gap: 8px; }
 .quote-forms-panel .notice { margin-bottom: 0; }
 .enquiry-website { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

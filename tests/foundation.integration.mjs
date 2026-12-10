@@ -2788,8 +2788,11 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
   const workspaces = [];
   const covers = admin.storage.from("workspace-covers");
   const files = [];
+  const logos = admin.storage.from("workspace-logos");
+  let logoFile;
   t.after(async () => {
     if (files.length) assert.equal((await covers.remove(files)).error, null);
+    if (logoFile) assert.equal((await logos.remove([logoFile])).error, null);
     for (const id of workspaces) localSql(`delete from public.workspaces where id = '${id}';`);
     for (const id of accounts) assert.equal((await admin.auth.admin.deleteUser(id)).error, null);
   });
@@ -2867,6 +2870,12 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
     const initial = await (await owner.tab.request(draft)).json();
     assert.equal((await owner.tab.save(draft, "PUT", { revision: initial.revision,
       configuration: { ...initial.configuration, appearance: { primary: "#883a33", cta: "Request cleaning" } } })).status, 200);
+    const logoPayload = new FormData();
+    const logo = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#214e75" } }).png().toBuffer();
+    logoPayload.set("logo", new File([logo], "logo.png", { type: "image/png" }));
+    const uploaded = await owner.tab.request(owner.base + "/logo", { method: "POST", body: logoPayload });
+    assert.equal(uploaded.status, 200);
+    logoFile = owner.id + "/" + new URL((await uploaded.json()).logoUrl, app).searchParams.get("v");
     assert.equal((await publish(inherited, 0, null, 1)).status, 200);
     assert.equal((await publish(customized, 0, null, 2)).status, 200);
     const markup = async (root, slug = customized.slug) => (await anonymous.request(`/${root}/${slug}`)).text();
@@ -2879,6 +2888,16 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
     const image = `/api/public-quotes/${customized.slug}/cover`;
     const first = await anonymous.request(image + "?v=1");
     assert.equal(first.headers.get("content-type"), "image/webp");
+    assert.equal(first.headers.get("cache-control"), "public, no-cache, must-revalidate");
+    const validator = first.headers.get("etag");
+    assert.ok(validator);
+    const cached = await anonymous.request(image + "?v=1", { headers: { "If-None-Match": `"unrelated", W/${validator}` } });
+    assert.equal(cached.status, 304);
+    assert.equal(cached.headers.get("etag"), validator);
+    assert.equal(await cached.text(), "");
+    const secondForm = await anonymous.request(`/api/public-quotes/${inherited.slug}/cover?v=1`, { headers: { "If-None-Match": validator } });
+    assert.equal(secondForm.status, 200);
+    assert.notEqual(secondForm.headers.get("etag"), validator);
     const originalCover = Buffer.from(await first.arrayBuffer());
     assert.equal((await anonymous.request(image + "?v=2")).status, 404);
     const enquiry = await anonymous.save(`/api/public-quotes/${customized.slug}/enquiries`, "POST", {
@@ -2913,7 +2932,9 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
     assert.deepEqual(Buffer.from(await (await anonymous.request(image + "?v=1")).arrayBuffer()), originalCover);
     assert.equal((await publish(customized, 1, 1, 3)).status, 200);
     assert.ok((await markup("quote")).includes("New workspace estimate"));
-    assert.equal((await anonymous.request(image + "?v=1")).status, 404);
+    const outdated = await anonymous.request(image + "?v=1", { headers: { "If-None-Match": validator } });
+    assert.equal(outdated.status, 404);
+    assert.equal(outdated.headers.get("cache-control"), "no-store");
     assert.notDeepEqual(Buffer.from(await (await anonymous.request(image + "?v=2")).arrayBuffer()), originalCover);
     assert.equal((await owner.tab.request(cover, { method: "DELETE" })).status, 200);
     assert.equal((await owner.tab.request(cover)).status, 404);
@@ -2929,6 +2950,53 @@ test("F27 workspace branding and immutable customer outputs", async (t) => {
     assert.equal((await publish(customized, 2, 2, 4)).status, 200);
     assert.ok((await markup("embed")).includes("Request cleaning"));
     assert.equal((await anonymous.request(image + "?v=3")).status, 404);
+  });
+
+  await t.test("HP03/10/11 · disabled images are omitted and cannot be revalidated after publication or pause", async () => {
+    const draft = owner.base + "/draft?form=" + inherited.id;
+    const current = await (await owner.tab.request(draft)).json();
+    await upload("#163f30");
+    const publicPath = `/quote/${inherited.slug}`;
+    const paths = ["logo", "cover"].map((kind) => `/api/public-quotes/${inherited.slug}/${kind}`);
+    const firstHtml = await (await anonymous.request(publicPath)).text();
+    for (const path of paths) assert.ok(firstHtml.includes(path + "?v=1"));
+    assert.equal((await owner.tab.save(draft, "PUT", { revision: current.revision,
+      configuration: { ...current.configuration, experience: { showLogo: false, showCover: false,
+        disclaimer: "Sample estimate only. The business confirms the final price.", formalTerms: "Private formal quotation terms for testing" } },
+    })).status, 200);
+    assert.ok((await (await anonymous.request(publicPath)).text()).includes(paths[0] + "?v=1"));
+    assert.equal((await publish(inherited, 1, 1, current.revision + 1)).status, 200);
+    const html = await (await anonymous.request(publicPath)).text();
+    assert.match(html, /Sample estimate only[.] The business confirms the final price[.]/);
+    assert.doesNotMatch(html, /Private formal quotation terms for testing/);
+    for (const path of paths) {
+      assert.ok(!html.includes(path));
+      const denied = await anonymous.request(path + "?v=2", { headers: { "If-None-Match": "*" } });
+      assert.equal(denied.status, 404);
+      assert.equal(denied.headers.get("cache-control"), "no-store");
+    }
+
+    const previous = await (await owner.tab.request(draft)).json();
+    assert.equal((await owner.tab.save(draft, "PUT", { revision: previous.revision,
+      configuration: { ...previous.configuration, experience: { ...previous.configuration.experience, showCover: true } },
+    })).status, 200);
+    const revision = previous.revision + 1;
+    assert.equal((await publish(inherited, 2, 2, revision)).status, 200);
+    const coverUrl = paths[1] + "?v=3";
+    const visible = await anonymous.request(coverUrl);
+    assert.equal(visible.status, 200);
+    const etag = visible.headers.get("etag");
+    assert.ok(etag);
+
+    const lifecycle = (action, publishedVersion, pausedVersion) => owner.tab.save(forms, "POST",
+      { action, form: inherited.id, lastVersion: 3, publishedVersion, pausedVersion, revision });
+    const conditionalCover = () => anonymous.request(coverUrl, { headers: { "If-None-Match": etag } });
+    assert.equal((await lifecycle("pause", 3, null)).status, 200);
+    assert.equal((await conditionalCover()).status, 404);
+    assert.equal((await lifecycle("resume", null, 3)).status, 200);
+    assert.equal((await conditionalCover()).status, 304);
+    assert.equal((await lifecycle("archive", 3, null)).status, 200);
+    assert.equal((await conditionalCover()).status, 404);
   });
 });
 
@@ -5638,6 +5706,20 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
   const publicPath = "/api/public-quotes/" + slug + "/enquiries";
   const guestBrowser = browser();
 
+  await t.test("HP02/09/10 · unavailable hosted links reveal no draft or workspace details", async () => {
+    for (const path of ["/quote/example", "/quote/q-" + "a".repeat(32), "/quote/" + slug]) {
+      const response = await guestBrowser.request(path);
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get("cache-control"), /no-store/);
+      const html = await response.text();
+      assert.match(html, /Quote unavailable/);
+      for (const detail of [saved.configuration.title, owner.scope, "Publish a local quote", "Open quote builder"]) {
+        assert.ok(!html.includes(detail), `Unavailable page included ${detail}`);
+      }
+    }
+    assert.equal((await guestBrowser.save(publicPath, "POST", enquiry(1))).status, 404);
+  });
+
   await t.test("F314-01–12/17–18/30–33 · concurrent publish, stable link, failed update and stale enquiry", async () => {
     const required = randomUUID();
     localSql(`insert into public.workspace_pricing_scenarios(workspace_id,id,source_kind,source_id,name,answers,expected,required)
@@ -5676,7 +5758,10 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     assert.doesNotMatch(JSON.stringify(stale), /automaticIssuance|publication_intent|publisher_label|reusableCopies/);
     assert.equal(localSql(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${owner.scope}'`), "0");
     assert.equal((await guestBrowser.save(publicPath, "POST", enquiry(2))).status, 201);
-    assert.match(await (await owner.tab.request("/app")).text(), new RegExp("/quote/" + slug));
+    const dashboard = await (await owner.tab.request("/app")).text();
+    assert.match(dashboard, new RegExp("/quote/" + slug));
+    assert.match(dashboard, /Copy public link for Updated service estimate/);
+    assert.doesNotMatch(await (await guest.tab.request("/app")).text(), new RegExp("/quote/" + slug));
   });
 
   await t.test("F314-13–16 · authorized snapshot preview and independent draft restoration with displaced edits kept", async () => {
