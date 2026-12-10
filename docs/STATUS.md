@@ -2,7 +2,15 @@
 
 ## Active phase
 
-Phase 3.16 local regression is complete. Founder sign-off remains open. See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+**Phase 3 — Development closed with documented exceptions (subject to post-merge verification).** Production readiness is **not** declared. Application checkpoint `5581847` (`milestone-2/foundation`), QA framework checkpoint `6012baa` (`qa-automation`), and complete Phase 1–3 regression run [`48373563235`](https://github.com/jyotishsaha01/instantquote/actions/runs/48373563235) have been consolidated into `main`. See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work (Phase 4+) remains paused.
+
+### Phase 3 Deferred & Blocked Exceptions
+
+The following items preserve their actual `Deferred` or `Blocked` status and are **not** marked as passed:
+
+- **Premium subscription downgrade policy and billing failure verification (`Deferred` — e.g., `IQ-ENT-0118`):** Scheduled for the **billing development phase**.
+- **Physical-device and cross-browser verification, accessibility and human usability testing (`Blocked` on headless Chromium CI — `IQ-E2E-0034` and `11` `IQ-REL-*` release/compatibility cases):** Required **before external beta**.
+- **Outstanding requirement-level evidence review (`Blocked` — `1` requirement check in the `654`-requirement register):** Required **before release approval**.
 
 ## Current and next stage
 
@@ -25,6 +33,8 @@ Phase 3.16 local regression is complete. Founder sign-off remains open. See the 
 **Signed off for local development · 2.9 Persistent Database Storage and Data Management.** The [persistence checkpoint at `ef6e4f1`](https://github.com/jyotishsaha01/instantquote/blob/ef6e4f1609292ab2d265e1c781aaf3259f879042/docs/STATUS.md) records the verified autosave, export and deletion behavior.
 
 **Phase 2 closure checkpoint · 2.10.** Founder authorized Phase 3.1 after the [local closure evidence at `6ba6ea5`](https://github.com/jyotishsaha01/instantquote/blob/6ba6ea5ed63516b3ebc4c0e3f13a9c3df786f5fa/docs/STATUS.md).
+
+**QA Automation Framework & CI Pipeline (`tests/automation/`, `.github/workflows/qa-automation.yml`).** Permanent Phase 1–3 Playwright, Node test, database/RLS, and consolidated HTML dashboard framework (`npm run qa:dashboard`, `npm run qa:pipeline`, `npm run qa:phase3`) consolidated into `main` from `qa-automation` (`6012baa`).
 
 **Completed · 3.1 Shared Universal Pricing Engine.** The [Phase 3.1 checkpoint at `064028e`](https://github.com/jyotishsaha01/instantquote/blob/064028eef3081338079b8b01b3f81a607b711cc2/docs/STATUS.md) retains functional requirements and verification evidence.
 

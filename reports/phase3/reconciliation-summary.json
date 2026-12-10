@@ -1,0 +1,71 @@
+{
+  "commit": "5581847",
+  "packTotals": {
+    "Pricing cases": {
+      "Pass": 140,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Field cases": {
+      "Pass": 104,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Template cases": {
+      "Pass": 350,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Regional cases": {
+      "Pass": 210,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Entitlement cases": {
+      "Pass": 136,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 1,
+      "Not run": 0
+    },
+    "Security cases": {
+      "Pass": 87,
+      "Fail": 0,
+      "Blocked": 0,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "E2E and manual": {
+      "Pass": 42,
+      "Fail": 0,
+      "Blocked": 1,
+      "Deferred": 0,
+      "Not run": 0
+    },
+    "Release and quality": {
+      "Pass": 10,
+      "Fail": 0,
+      "Blocked": 11,
+      "Deferred": 0,
+      "Not run": 0
+    }
+  },
+  "requirementChecks": {
+    "Pass": 653,
+    "Fail": 0,
+    "Blocked": 1,
+    "Deferred": 0
+  },
+  "requirementMapVerdicts": {
+    "VERIFIED WORKING": 653,
+    "BLOCKED": 1
+  }
+}

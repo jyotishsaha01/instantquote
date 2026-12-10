@@ -1,0 +1,2165 @@
+{
+  "workbookSource": "resources/qa/InstantQuote_Phase_2_Test_Traceability_and_Manual_Cases.xlsx",
+  "totalTestCases": 132,
+  "summaryByStatus": {
+    "Partially automated": 32,
+    "Automated": 78,
+    "Manual only": 9,
+    "Deferred": 10,
+    "Not automated": 3
+  },
+  "cases": [
+    {
+      "phase": "2.1",
+      "requirementId": "F21-01",
+      "scenarioId": "TS-F21-01",
+      "testCaseId": "TC-F21-01-01",
+      "title": "Local startup and documented commands",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Engineering",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright + CLI)",
+      "automationReferences": [
+        "tests/automation/playwright.config.ts (webServer startup)",
+        "tests/foundation.integration.mjs"
+      ],
+      "notes": "Startup command verified via Playwright webServer; lockfile drift check is CLI/engineering."
+    },
+    {
+      "phase": "2.1",
+      "requirementId": "F21-01",
+      "scenarioId": "TS-F21-01",
+      "testCaseId": "TC-F21-01-02",
+      "title": "Type safety, production build and repository integrity",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Engineering",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Engineering CLI",
+      "automationReferences": [
+        "package.json#typecheck",
+        "package.json#build"
+      ],
+      "notes": "TypeScript and webpack production build verified via npm scripts; git history/lockfile audit is CLI/engineering."
+    },
+    {
+      "phase": "2.1",
+      "requirementId": "F21-02",
+      "scenarioId": "TS-F21-02",
+      "testCaseId": "TC-F21-02-01",
+      "title": "Reject missing and mixed environment settings",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Unit",
+      "automationReferences": [
+        "tests/environment.test.ts"
+      ],
+      "notes": "All local/production env validation and mismatch rejection assertions covered."
+    },
+    {
+      "phase": "2.1",
+      "requirementId": "F21-02",
+      "scenarioId": "TS-F21-02",
+      "testCaseId": "TC-F21-02-02",
+      "title": "Configuration and secret containment",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Unit + Engineering)",
+      "automationReferences": [
+        "tests/environment.test.ts"
+      ],
+      "notes": "Public NEXT_PUBLIC_* secret rejection is automated; built bundle secret scan is engineering verification."
+    },
+    {
+      "phase": "2.1",
+      "requirementId": "F21-03",
+      "scenarioId": "TS-F21-03",
+      "testCaseId": "TC-F21-03-01",
+      "title": "Responsive navigation and application states",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "UI",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Playwright UI",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts"
+      ],
+      "notes": "Desktop (1180px) and mobile (360px) navigation & empty states automated; throttled retry across all routes pending."
+    },
+    {
+      "phase": "2.1",
+      "requirementId": "F21-04",
+      "scenarioId": "TS-F21-04",
+      "testCaseId": "TC-F21-04-01",
+      "title": "Existing tests and checkpoint reproducibility",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Engineering",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Governance / CLI",
+      "automationReferences": [],
+      "notes": "Checkpoint, migration list, and STATUS.md reconciliation check."
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-01",
+      "scenarioId": "TS-F22-01",
+      "testCaseId": "TC-F22-01-01",
+      "title": "Auth, database and storage connectivity",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Integration",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Integration + Playwright)",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#foundation works against two isolated fictional accounts",
+        "tests/automation/specs/ui/branding.spec.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-02",
+      "scenarioId": "TS-F22-02",
+      "testCaseId": "TC-F22-02-01",
+      "title": "Migration reproducibility and schema consistency",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Engineering",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Engineering / Integration",
+      "automationReferences": [
+        "scripts/local-supabase.mjs"
+      ],
+      "notes": "Fresh migration apply verified by local-supabase.mjs; rollback/forward-fix drill on populated copy is manual."
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-02",
+      "scenarioId": "TS-F22-02",
+      "testCaseId": "TC-F22-02-02",
+      "title": "Database constraints and valid indexes",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#business workspace management"
+      ],
+      "notes": "FK/check constraint rejections verified; query plan/index inspection is manual SQL."
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-03",
+      "scenarioId": "TS-F22-03",
+      "testCaseId": "TC-F22-03-01",
+      "title": "Data API grants and least privilege",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#both tenants deny cross-workspace reads and writes through app API, REST, SQL and Storage",
+        "tests/foundation.integration.mjs#TC-M20-R01-01 absent memberships deny reads and writes across both tenants"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-04",
+      "scenarioId": "TS-F22-04",
+      "testCaseId": "TC-F22-04-01",
+      "title": "Storage visibility and shared asset reuse",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#valid logos are separate, while invalid images and forged origins are rejected",
+        "tests/foundation.integration.mjs#both tenants deny cross-workspace reads and writes through app API, REST, SQL and Storage"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-04",
+      "scenarioId": "TS-F22-04",
+      "testCaseId": "TC-F22-04-02",
+      "title": "Reject invalid files and size violations",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Boundary",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Integration + Playwright API)",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#valid logos are separate, while invalid images and forged origins are rejected",
+        "tests/automation/specs/ui/branding.spec.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-05",
+      "scenarioId": "TS-F22-05",
+      "testCaseId": "TC-F22-05-01",
+      "title": "Query efficiency and storage usage reporting",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Performance",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F22-05 local usage reports stored logo metadata and refuses production mode",
+        "tests/foundation.integration.mjs#bounds rapid submissions, pages the private inbox and recovers receipts after archive"
+      ],
+      "notes": "Storage usage script and pagination automated; query plan inspection is manual."
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-06",
+      "scenarioId": "TS-F22-06",
+      "testCaseId": "TC-F22-06-01",
+      "title": "Backup coverage and restore exercise",
+      "scopeGate": "Release gate",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Backup coverage and restore exercise requires external backup target."
+    },
+    {
+      "phase": "2.2",
+      "requirementId": "F22-06",
+      "scenarioId": "TS-F22-06",
+      "testCaseId": "TC-F22-06-02",
+      "title": "Usage budget thresholds and notifications",
+      "scopeGate": "Release gate",
+      "priority": "High",
+      "testType": "Operational",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Provider usage budget alert thresholds require provider billing configuration."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-01",
+      "scenarioId": "TS-F23-01",
+      "testCaseId": "TC-F23-01-01",
+      "title": "Email signup and verification",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/authentication.spec.ts",
+        "tests/foundation.integration.mjs#unverified and signed-out users are blocked, verification links are one-use"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-01",
+      "scenarioId": "TS-F23-01",
+      "testCaseId": "TC-F23-01-02",
+      "title": "Registration input validation",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Playwright UI",
+      "automationReferences": [
+        "tests/automation/specs/ui/authentication.spec.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-01",
+      "scenarioId": "TS-F23-01",
+      "testCaseId": "TC-F23-01-03",
+      "title": "Login and logout lifecycle",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/authentication.spec.ts",
+        "tests/foundation.integration.mjs#concurrent onboarding is idempotent and profiles survive a new login"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-01",
+      "scenarioId": "TS-F23-01",
+      "testCaseId": "TC-F23-01-04",
+      "title": "Verification token expiry, reuse and tampering",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#unverified and signed-out users are blocked, verification links are one-use"
+      ],
+      "notes": "One-use link replay automated; verification token expiry/tamper browser steps pending."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-02",
+      "scenarioId": "TS-F23-02",
+      "testCaseId": "TC-F23-02-01",
+      "title": "Password reset and session renewal",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#password recovery requires the captured link and the replacement password works",
+        "tests/foundation.integration.mjs#F23-02/F23-04 keeps recovery one-use, typed, expiry-bound and generic while protecting session routes"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-02",
+      "scenarioId": "TS-F23-02",
+      "testCaseId": "TC-F23-02-02",
+      "title": "Expired, tampered and reused recovery links",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-02/F23-04 keeps recovery one-use, typed, expiry-bound and generic while protecting session routes"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-02",
+      "scenarioId": "TS-F23-02",
+      "testCaseId": "TC-F23-02-03",
+      "title": "Duplicate registration and enumeration resistance",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-01/F23-03 verifies registration, neutral duplicate response and a personal profile independent of business details",
+        "tests/foundation.integration.mjs#F23-02/F23-04 keeps recovery one-use, typed, expiry-bound and generic while protecting session routes"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-02",
+      "scenarioId": "TS-F23-02",
+      "testCaseId": "TC-F23-02-04",
+      "title": "Direct protected API and logout enforcement",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/auth-and-roles.spec.ts",
+        "tests/foundation.integration.mjs#F26-01/F26-02/F26-04/F26-05 revoked workspace sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-03",
+      "scenarioId": "TS-F23-03",
+      "testCaseId": "TC-F23-03-01",
+      "title": "Personal profile independent of business",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-01/F23-03 verifies registration, neutral duplicate response and a personal profile independent of business details"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-03",
+      "scenarioId": "TS-F23-03",
+      "testCaseId": "TC-F23-03-02",
+      "title": "Verified email change",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-03 requires the current password and confirms both addresses without replacing the receiving browser's session"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-03",
+      "scenarioId": "TS-F23-03",
+      "testCaseId": "TC-F23-03-03",
+      "title": "Password change and previous sessions",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-03 changes passwords with reauthentication and revokes earlier refresh sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-04",
+      "scenarioId": "TS-F23-04",
+      "testCaseId": "TC-F23-04-01",
+      "title": "Auth abuse and safe redirect enforcement",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F23-02/F23-04 keeps recovery one-use, typed, expiry-bound and generic while protecting session routes"
+      ],
+      "notes": "Safe redirect allowlist automated; auth burst rate limit & CAPTCHA checks pending."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-04",
+      "scenarioId": "TS-F23-04",
+      "testCaseId": "TC-F23-04-02",
+      "title": "User metadata cannot grant roles",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/auth-and-roles.spec.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-02 client input, account metadata and direct writes cannot grant a role"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-05",
+      "scenarioId": "TS-F23-05",
+      "testCaseId": "TC-F23-05-01",
+      "title": "External authentication and invitation email delivery",
+      "scopeGate": "Release gate",
+      "priority": "Critical",
+      "testType": "Integration",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Requires approved production SMTP sandbox; local Mailpit is not external proof."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-05",
+      "scenarioId": "TS-F23-05",
+      "testCaseId": "TC-F23-05-02",
+      "title": "Founder administrator MFA",
+      "scopeGate": "Release gate",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Founder administrator MFA release gate."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-05",
+      "scenarioId": "TS-F23-05",
+      "testCaseId": "TC-F23-05-03",
+      "title": "Personal data export and account deletion safeguards",
+      "scopeGate": "Release gate",
+      "priority": "Critical",
+      "testType": "Privacy",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Account deletion and legal privacy export release gate."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-06",
+      "scenarioId": "TS-F23-06",
+      "testCaseId": "TC-F23-06-01",
+      "title": "Google sign-in when approved",
+      "scopeGate": "Optional",
+      "priority": "Medium",
+      "testType": "Positive",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Optional Google sign-in deferred in Phase 2 baseline."
+    },
+    {
+      "phase": "2.3",
+      "requirementId": "F23-06",
+      "scenarioId": "TS-F23-06",
+      "testCaseId": "TC-F23-06-02",
+      "title": "Guest public quotation without account",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/foundation.integration.mjs#anonymous landing, original demo builder and browser-only sample route remain available"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-01",
+      "scenarioId": "TS-F24-01",
+      "testCaseId": "TC-F24-01-01",
+      "title": "Independent business memberships",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/workspace-switching.spec.ts",
+        "tests/foundation.integration.mjs#F24-01/F24-04/F24-05 isolates settings, drafts and permissions and restores selection on another login"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-02",
+      "scenarioId": "TS-F24-02",
+      "testCaseId": "TC-F24-02-01",
+      "title": "Authorized workspace creation is atomic",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-02",
+      "scenarioId": "TS-F24-02",
+      "testCaseId": "TC-F24-02-02",
+      "title": "Workspace creation rollback and legacy data preservation",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance"
+      ],
+      "notes": "Invalid constraint rollback automated; mid-transaction fault injection not automated."
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-03",
+      "scenarioId": "TS-F24-03",
+      "testCaseId": "TC-F24-03-01",
+      "title": "Minimal setup and international defaults",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/business-profile.test.ts",
+        "tests/foundation.integration.mjs#F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-03",
+      "scenarioId": "TS-F24-03",
+      "testCaseId": "TC-F24-03-02",
+      "title": "Workspace field validation",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/business-profile.test.ts",
+        "tests/foundation.integration.mjs#F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-03",
+      "scenarioId": "TS-F24-03",
+      "testCaseId": "TC-F24-03-03",
+      "title": "Currency and timezone context including DST",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Boundary",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/workspace-timestamps.test.ts",
+        "tests/foundation.integration.mjs#TC-GM05-02 workspace time zones persist and are validated at API and database boundaries"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-04",
+      "scenarioId": "TS-F24-04",
+      "testCaseId": "TC-F24-04-01",
+      "title": "Switcher lists and persists authorized selection",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/workspace-switching.spec.ts",
+        "tests/foundation.integration.mjs#F24-01/F24-04/F24-05 isolates settings, drafts and permissions and restores selection on another login"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-04",
+      "scenarioId": "TS-F24-04",
+      "testCaseId": "TC-F24-04-02",
+      "title": "Fallback after membership removal",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-06 transfers ownership or leaves with current membership checks and an authorized fallback"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-05",
+      "scenarioId": "TS-F24-05",
+      "testCaseId": "TC-F24-05-01",
+      "title": "Switching isolates in-flight data and drafts",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-05 keeps actual enquiries, issued quotations and dashboard counts isolated when switching"
+      ],
+      "notes": "API/cache isolation automated; UI delayed in-flight response race not yet automated in Playwright."
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-05",
+      "scenarioId": "TS-F24-05",
+      "testCaseId": "TC-F24-05-02",
+      "title": "Selected workspace ID cannot override authorization",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/tenant-isolation.spec.ts",
+        "tests/foundation.integration.mjs#F24-04/F24-05 denies cross-workspace selection and protects per-account preference rows"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-06",
+      "scenarioId": "TS-F24-06",
+      "testCaseId": "TC-F24-06-01",
+      "title": "Transfer ownership and leave workspace",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-06 transfers ownership or leaves with current membership checks and an authorized fallback"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-06",
+      "scenarioId": "TS-F24-06",
+      "testCaseId": "TC-F24-06-02",
+      "title": "Last-owner and destructive action safeguards",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-06 simultaneous removal and demotion preserve the last owner",
+        "tests/foundation.integration.mjs#F24-06 transfers ownership or leaves with current membership checks and an authorized fallback"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-06",
+      "scenarioId": "TS-F24-06",
+      "testCaseId": "TC-F24-06-03",
+      "title": "Reversible archive and authorized workspace closure",
+      "scopeGate": "Optional",
+      "priority": "Medium",
+      "testType": "Positive",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Optional workspace archive/closure deferred in Phase 2 baseline."
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-07",
+      "scenarioId": "TS-F24-07",
+      "testCaseId": "TC-F24-07-01",
+      "title": "Server-managed workspace creation allowance",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Boundary",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-02/F24-03/F24-07 creates complete workspaces atomically and enforces the live creation allowance"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.4",
+      "requirementId": "F24-07",
+      "scenarioId": "TS-F24-07",
+      "testCaseId": "TC-F24-07-02",
+      "title": "Approved workspace entitlements",
+      "scopeGate": "Future billing",
+      "priority": "High",
+      "testType": "Boundary",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future billing entitlements deferred."
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-01",
+      "scenarioId": "TS-F25-01",
+      "testCaseId": "TC-F25-01-01",
+      "title": "Multiple identities and predefined roles",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-01 Owners and Managers can edit, Members can read"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-02",
+      "scenarioId": "TS-F25-02",
+      "testCaseId": "TC-F25-02-01",
+      "title": "Owner team UI and invitation creation",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-03 owners issue private, email-bound invitations through Team"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-02",
+      "scenarioId": "TS-F25-02",
+      "testCaseId": "TC-F25-02-02",
+      "title": "Resend, cancel, change role and remove from Team UI",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M20-R01-02/F25-02/F25-03 rotates invitation links by ID and applies expiry, cancellation and rate limits in the database",
+        "tests/foundation.integration.mjs#TC-M05-R03-05 only owners change roles and removal revokes access in active sessions"
+      ],
+      "notes": "API/DB lifecycle automated; Playwright Team UI resend/cancel/role-change interactions pending."
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-03",
+      "scenarioId": "TS-F25-03",
+      "testCaseId": "TC-F25-03-01",
+      "title": "Invitation is single-use and bound to identity",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-04 a newly verified user can accept once without leaking the token"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-03",
+      "scenarioId": "TS-F25-03",
+      "testCaseId": "TC-F25-03-02",
+      "title": "Expired, cancelled and superseded invite links",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M20-R01-02/F25-02/F25-03 rotates invitation links by ID and applies expiry, cancellation and rate limits in the database"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-03",
+      "scenarioId": "TS-F25-03",
+      "testCaseId": "TC-F25-03-03",
+      "title": "Duplicate pending invite and atomic acceptance",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Concurrency",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-04 a newly verified user can accept once without leaking the token",
+        "tests/foundation.integration.mjs#TC-M20-R01-02/F25-02/F25-03 rotates invitation links by ID and applies expiry, cancellation and rate limits in the database"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-04",
+      "scenarioId": "TS-F25-04",
+      "testCaseId": "TC-F25-04-01",
+      "title": "Existing account accepts invitation",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-05 only owners change roles and removal revokes access in active sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-04",
+      "scenarioId": "TS-F25-04",
+      "testCaseId": "TC-F25-04-02",
+      "title": "New account accepts invitation after verification",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-04 a newly verified user can accept once without leaking the token"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-05",
+      "scenarioId": "TS-F25-05",
+      "testCaseId": "TC-F25-05-01",
+      "title": "Owner-only team and ownership administration",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/auth-and-roles.spec.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-05 only owners change roles and removal revokes access in active sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-05",
+      "scenarioId": "TS-F25-05",
+      "testCaseId": "TC-F25-05-02",
+      "title": "Member routine enquiry and draft quotation permissions",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI/API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/automation/specs/api/auth-and-roles.spec.ts",
+        "tests/foundation.integration.mjs#F25-05/F25-06 Members handle routine enquiries and prepare drafts within their workspace"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-05",
+      "scenarioId": "TS-F25-05",
+      "testCaseId": "TC-F25-05-03",
+      "title": "Role matrix for templates, settings, analytics and exports",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/foundation.integration.mjs#F25-05/F25-06 Members handle routine enquiries and prepare drafts within their workspace"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-05",
+      "scenarioId": "TS-F25-05",
+      "testCaseId": "TC-F25-05-04",
+      "title": "Concurrent last-owner protection",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Concurrency",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-06 simultaneous removal and demotion preserve the last owner"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-06",
+      "scenarioId": "TS-F25-06",
+      "testCaseId": "TC-F25-06-01",
+      "title": "Demotion applies to existing session",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#downgrading or removing a membership takes effect in existing sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-06",
+      "scenarioId": "TS-F25-06",
+      "testCaseId": "TC-F25-06-02",
+      "title": "Removed member access revoked immediately on next request",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#downgrading or removing a membership takes effect in existing sessions",
+        "tests/foundation.integration.mjs#F25-05/F25-06 Members handle routine enquiries and prepare drafts within their workspace"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-07",
+      "scenarioId": "TS-F25-07",
+      "testCaseId": "TC-F25-07-01",
+      "title": "Protected membership audit records",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F25-05/F25-07 protects membership history, records effective changes and omits invitation secrets"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.5",
+      "requirementId": "F25-08",
+      "scenarioId": "TS-F25-08",
+      "testCaseId": "TC-F25-08-01",
+      "title": "Seat limits and usage display",
+      "scopeGate": "Future billing",
+      "priority": "High",
+      "testType": "Boundary",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future billing seat limits deferred."
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-01",
+      "scenarioId": "TS-F26-01",
+      "testCaseId": "TC-F26-01-01",
+      "title": "Cross-tenant CRUD across all private resource categories",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/tenant-isolation.spec.ts",
+        "tests/foundation.integration.mjs#both tenants deny cross-workspace reads and writes through app API, REST, SQL and Storage"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-01",
+      "scenarioId": "TS-F26-01",
+      "testCaseId": "TC-F26-01-02",
+      "title": "Shared templates read-only and server action authorization",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M20-R01-03 isolates drafts through the API, RLS and direct database grants"
+      ],
+      "notes": "API/RLS isolation automated; shared template read-only DB mutation check pending."
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-02",
+      "scenarioId": "TS-F26-02",
+      "testCaseId": "TC-F26-02-01",
+      "title": "RLS and grants effectiveness on direct Data API",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M20-R01-01 absent memberships deny reads and writes across both tenants",
+        "tests/foundation.integration.mjs#TC-M20-R01-04 authorizes private drafts and history at API, RLS and RPC boundaries"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-02",
+      "scenarioId": "TS-F26-02",
+      "testCaseId": "TC-F26-02-02",
+      "title": "Privileged functions and views cannot bypass authorization",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M05-R03-02 client input, account metadata and direct writes cannot grant a role",
+        "tests/foundation.integration.mjs#TC-M20-R01-08 keeps link administration and digests within the service boundary"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-03",
+      "scenarioId": "TS-F26-03",
+      "testCaseId": "TC-F26-03-01",
+      "title": "Workspace-aware relational constraints",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together"
+      ],
+      "notes": "Transactional invariants tested; explicit cross-tenant FK injection & index inspection partial."
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-04",
+      "scenarioId": "TS-F26-04",
+      "testCaseId": "TC-F26-04-01",
+      "title": "Private storage cross-tenant access and signed document links",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F27-01/F27-02/F27-05 saves profile and themes and enforces safe private image access",
+        "tests/foundation.integration.mjs#TC-M13-R03-02 rotation, revocation, expiry and supersession block reads and downloads"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-05",
+      "scenarioId": "TS-F26-05",
+      "testCaseId": "TC-F26-05-01",
+      "title": "Cache and export isolation after switch",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F24-05 keeps actual enquiries, issued quotations and dashboard counts isolated when switching",
+        "tests/foundation.integration.mjs#F29-07 exports scoped data and deletes only confirmed current unissued drafts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-05",
+      "scenarioId": "TS-F26-05",
+      "testCaseId": "TC-F26-05-02",
+      "title": "Revoked session and stale role token access",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F26-01/F26-02/F26-04/F26-05 revoked workspace sessions"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-05",
+      "scenarioId": "TS-F26-05",
+      "testCaseId": "TC-F26-05-03",
+      "title": "Notification and background work tenant attribution",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M15-R01-01 duplicate submissions and concurrent workers produce one private notification"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-06",
+      "scenarioId": "TS-F26-06",
+      "testCaseId": "TC-F26-06-01",
+      "title": "Public hosted and embed configuration allowlist",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/tenant-isolation.spec.ts",
+        "tests/foundation.integration.mjs#F24-05 keeps actual enquiries, issued quotations and dashboard counts isolated when switching"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-06",
+      "scenarioId": "TS-F26-06",
+      "testCaseId": "TC-F26-06-02",
+      "title": "Public submission validation, tampered price and abuse control",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M11-R02-02 rejects tampered estimates, invalid answers, forged origins and missing consent",
+        "tests/foundation.integration.mjs#bounds rapid submissions, pages the private inbox and recovers receipts after archive"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-06",
+      "scenarioId": "TS-F26-06",
+      "testCaseId": "TC-F26-06-03",
+      "title": "Formal quotation link scope and lifecycle",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M13-R03-01 stores a digest and returns only the immutable customer view",
+        "tests/foundation.integration.mjs#TC-M13-R03-02 rotation, revocation, expiry and supersession block reads and downloads"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.6",
+      "requirementId": "F26-07",
+      "scenarioId": "TS-F26-07",
+      "testCaseId": "TC-F26-07-01",
+      "title": "Private data excluded from logs and public errors",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/environment.test.ts",
+        "tests/foundation.integration.mjs#F22-05 local usage reports stored logo metadata and refuses production mode"
+      ],
+      "notes": "API payload sanitization automated; server log & bundle inspection is engineering verification."
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-01",
+      "scenarioId": "TS-F27-01",
+      "testCaseId": "TC-F27-01-01",
+      "title": "Full business profile persistence and output",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/foundation.integration.mjs#F27-01/F27-02/F27-05 saves profile and themes and enforces safe private image access"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-01",
+      "scenarioId": "TS-F27-01",
+      "testCaseId": "TC-F27-01-02",
+      "title": "Profile validation and role enforcement",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/business-profile.test.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-01 Owners and Managers can edit, Members can read"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-01",
+      "scenarioId": "TS-F27-01",
+      "testCaseId": "TC-F27-01-03",
+      "title": "Social links if approved",
+      "scopeGate": "Optional",
+      "priority": "Medium",
+      "testType": "Positive",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Optional social links deferred in Phase 2 baseline."
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-02",
+      "scenarioId": "TS-F27-02",
+      "testCaseId": "TC-F27-02-01",
+      "title": "Logo and cover upload, replace and remove",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/foundation.integration.mjs#logo replacement removes the previous object and can be removed independently"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-02",
+      "scenarioId": "TS-F27-02",
+      "testCaseId": "TC-F27-02-02",
+      "title": "Theme colours, font, button and CTA customization",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Unit + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/branding.test.ts",
+        "tests/foundation.integration.mjs#F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-02",
+      "scenarioId": "TS-F27-02",
+      "testCaseId": "TC-F27-02-03",
+      "title": "Unsafe branding input and inaccessible colour combinations",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Negative",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/branding.test.ts",
+        "tests/foundation.integration.mjs#F27-01/F27-02/F27-05 saves profile and themes and enforces safe private image access"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-03",
+      "scenarioId": "TS-F27-03",
+      "testCaseId": "TC-F27-03-01",
+      "title": "Workspace defaults, form overrides and reset",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/branding.test.ts",
+        "tests/foundation.integration.mjs#F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-04",
+      "scenarioId": "TS-F27-04",
+      "testCaseId": "TC-F27-04-01",
+      "title": "Desktop/mobile preview parity and accessibility",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "UI",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Playwright UI",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts"
+      ],
+      "notes": "Desktop/mobile preview toggle and published CTA verified; full WCAG contrast/keyboard audit across all field types pending."
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-04",
+      "scenarioId": "TS-F27-04",
+      "testCaseId": "TC-F27-04-02",
+      "title": "Safe defaults for missing branding assets",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "UI",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Unit)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/branding.test.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-05",
+      "scenarioId": "TS-F27-05",
+      "testCaseId": "TC-F27-05-01",
+      "title": "Image type, size and stream enforcement",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Boundary",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/foundation.integration.mjs#valid logos are separate, while invalid images and forged origins are rejected"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-05",
+      "scenarioId": "TS-F27-05",
+      "testCaseId": "TC-F27-05-02",
+      "title": "Brand persistence across devices and workspace asset isolation",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/foundation.integration.mjs#F27-01/F27-02/F27-05 saves profile and themes and enforces safe private image access"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-06",
+      "scenarioId": "TS-F27-06",
+      "testCaseId": "TC-F27-06-01",
+      "title": "Consistent branding across customer-facing outputs",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Integration",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/quotation-email-template.test.ts",
+        "tests/foundation.integration.mjs#F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-06",
+      "scenarioId": "TS-F27-06",
+      "testCaseId": "TC-F27-06-02",
+      "title": "Historical branding and draft publication separation",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-07",
+      "scenarioId": "TS-F27-07",
+      "testCaseId": "TC-F27-07-01",
+      "title": "Approved basic layout customization",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/branding.test.ts",
+        "tests/foundation.integration.mjs#F27-03/F27-06 resolves inherited and custom themes and preserves historical publications and documents"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.7",
+      "requirementId": "F27-07",
+      "scenarioId": "TS-F27-07",
+      "testCaseId": "TC-F27-07-02",
+      "title": "Paid branding removal and advanced options",
+      "scopeGate": "Future billing",
+      "priority": "High",
+      "testType": "Boundary",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future billing paid branding removal deferred."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-01",
+      "scenarioId": "TS-F28-01",
+      "testCaseId": "TC-F28-01-01",
+      "title": "Dashboard identity and responsive navigation",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "UI",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/foundation.integration.mjs#F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-02",
+      "scenarioId": "TS-F28-02",
+      "testCaseId": "TC-F28-02-01",
+      "title": "Complete guided onboarding workflow",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Unit + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/quote-setup.test.ts",
+        "tests/foundation.integration.mjs#F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-02",
+      "scenarioId": "TS-F28-02",
+      "testCaseId": "TC-F28-02-02",
+      "title": "Resume, skip and dismiss onboarding safely",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Recovery",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/foundation.integration.mjs#F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity"
+      ],
+      "notes": "Dismiss/resume and persisted completion verified; cross-device skip optional branding flow partial."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-03",
+      "scenarioId": "TS-F28-03",
+      "testCaseId": "TC-F28-03-01",
+      "title": "Real-user onboarding and embed timing",
+      "scopeGate": "Release gate",
+      "priority": "High",
+      "testType": "Usability",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Real-user onboarding timing requires human usability study."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-04",
+      "scenarioId": "TS-F28-04",
+      "testCaseId": "TC-F28-04-01",
+      "title": "Quick actions and navigation targets",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/foundation.integration.mjs#F25-05/F25-06 Members handle routine enquiries and prepare drafts within their workspace"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-05",
+      "scenarioId": "TS-F28-05",
+      "testCaseId": "TC-F28-05-01",
+      "title": "Real dashboard counts and recent activity",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Integration",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/foundation.integration.mjs#F24-05 keeps actual enquiries, issued quotations and dashboard counts isolated when switching"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-05",
+      "scenarioId": "TS-F28-05",
+      "testCaseId": "TC-F28-05-02",
+      "title": "Failed data load is not presented as an empty dashboard",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Negative",
+      "coverageStatus": "Not automated",
+      "executionLayer": "Playwright UI",
+      "automationReferences": [],
+      "notes": "Candidate for Playwright network-fault interception test."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-06",
+      "scenarioId": "TS-F28-06",
+      "testCaseId": "TC-F28-06-01",
+      "title": "Analytics definitions and date filters",
+      "scopeGate": "Future analytics",
+      "priority": "High",
+      "testType": "Integration",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future analytics phase deferred (Phase 1 conversion helpers tested in tests/conversion-report.test.ts)."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-07",
+      "scenarioId": "TS-F28-07",
+      "testCaseId": "TC-F28-07-01",
+      "title": "Dashboard plan usage and renewal warnings",
+      "scopeGate": "Future billing",
+      "priority": "High",
+      "testType": "Integration",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future billing phase deferred."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-08",
+      "scenarioId": "TS-F28-08",
+      "testCaseId": "TC-F28-08-01",
+      "title": "Contextual self-service help and available notices",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Not automated",
+      "executionLayer": "Playwright UI / API",
+      "automationReferences": [],
+      "notes": "Candidate for contextual help & notices UI automation."
+    },
+    {
+      "phase": "2.8",
+      "requirementId": "F28-08",
+      "scenarioId": "TS-F28-08",
+      "testCaseId": "TC-F28-08-02",
+      "title": "Full notification centre when approved",
+      "scopeGate": "Optional",
+      "priority": "Medium",
+      "testType": "Positive",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Optional full notification centre deferred."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-01",
+      "scenarioId": "TS-F29-01",
+      "testCaseId": "TC-F29-01-01",
+      "title": "Authoritative persistence for all implemented business entities",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Integration",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/foundation.integration.mjs"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-02",
+      "scenarioId": "TS-F29-02",
+      "testCaseId": "TC-F29-02-01",
+      "title": "Business data and authority do not depend on browser storage",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/foundation.integration.mjs#TC-M05-R03-02 client input, account metadata and direct writes cannot grant a role"
+      ],
+      "notes": "Verified server-authoritative recovery after clearing browser storage; IndexedDB/tampered plan checks partial."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-02",
+      "scenarioId": "TS-F29-02",
+      "testCaseId": "TC-F29-02-02",
+      "title": "Legacy local data migration without loss or duplicates",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Not automated",
+      "executionLayer": "Integration / hybrid",
+      "automationReferences": [],
+      "notes": "Legacy local-to-server data migration path requires fixture verification."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-03",
+      "scenarioId": "TS-F29-03",
+      "testCaseId": "TC-F29-03-01",
+      "title": "Debounced autosave and cross-device reload",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Unit + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/draft-autosave.test.ts",
+        "tests/foundation.integration.mjs#TC-M08-R03-01 confirmed edits survive a fresh session and never appear on the public demo"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-03",
+      "scenarioId": "TS-F29-03",
+      "testCaseId": "TC-F29-03-02",
+      "title": "Save failure, retry and interrupted editing",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Automated",
+      "executionLayer": "Unit",
+      "automationReferences": [
+        "tests/draft-autosave.test.ts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-03",
+      "scenarioId": "TS-F29-03",
+      "testCaseId": "TC-F29-03-03",
+      "title": "Switch workspace during pending or failed save",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Unit",
+      "automationReferences": [
+        "tests/draft-autosave.test.ts"
+      ],
+      "notes": "Draft retry logic unit-tested; Playwright UI switch-during-pending-save race pending."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-04",
+      "scenarioId": "TS-F29-04",
+      "testCaseId": "TC-F29-04-01",
+      "title": "Atomic publish and historical snapshots",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Integration",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M10-R03-01 publish swaps one immutable public version and keeps changes private until republish",
+        "tests/foundation.integration.mjs#TC-M13-R01-01 issues the exact archived estimate once and retains the immutable snapshot"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-04",
+      "scenarioId": "TS-F29-04",
+      "testCaseId": "TC-F29-04-02",
+      "title": "Publish transaction failure and version integrity",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M10-R01-01 independently saved forms require a valid confirmed draft before publication"
+      ],
+      "notes": "Invalid publish rejection automated; mid-transaction RPC fault injection not automated."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-05",
+      "scenarioId": "TS-F29-05",
+      "testCaseId": "TC-F29-05-01",
+      "title": "Exact pricing and rounding",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Boundary",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/pricing.test.ts",
+        "tests/manual-quotation.test.ts",
+        "tests/foundation.integration.mjs#TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-05",
+      "scenarioId": "TS-F29-05",
+      "testCaseId": "TC-F29-05-02",
+      "title": "Price change between preview and submission",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Security",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M11-R02-02 rejects tampered estimates, invalid answers, forged origins and missing consent",
+        "tests/foundation.integration.mjs#TC-M11-R02-04 stale submissions require review and preserve earlier receipts after republishing"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-06",
+      "scenarioId": "TS-F29-06",
+      "testCaseId": "TC-F29-06-01",
+      "title": "Duplicate enquiry submission and retries",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Concurrency",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M11-R02-03 simultaneous retries return one receipt and one queued notification",
+        "tests/foundation.integration.mjs#TC-M15-R01-01 duplicate submissions and concurrent workers produce one private notification"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-06",
+      "scenarioId": "TS-F29-06",
+      "testCaseId": "TC-F29-06-02",
+      "title": "Concurrent edits detect stale revision",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Concurrency",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/draft-autosave.test.ts",
+        "tests/foundation.integration.mjs#TC-M08-R03-02 concurrent creation and edits reject the stale writer"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-06",
+      "scenarioId": "TS-F29-06",
+      "testCaseId": "TC-F29-06-03",
+      "title": "Related writes remain transactional",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Recovery",
+      "coverageStatus": "Automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together",
+        "tests/foundation.integration.mjs#TC-M13-R01-01 issues the exact archived estimate once and retains the immutable snapshot"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-07",
+      "scenarioId": "TS-F29-07",
+      "testCaseId": "TC-F29-07-01",
+      "title": "Authorized enquiry and quotation export",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Positive",
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/csv.test.ts",
+        "tests/foundation.integration.mjs#F29-07 exports scoped data and deletes only confirmed current unissued drafts"
+      ],
+      "notes": ""
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-07",
+      "scenarioId": "TS-F29-07",
+      "testCaseId": "TC-F29-07-02",
+      "title": "Authorized deletion and retention of linked history",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Privacy",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#F29-07 exports scoped data and deletes only confirmed current unissued drafts"
+      ],
+      "notes": "Unissued draft deletion & issued quotation preservation automated; retention policy checks manual."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-07",
+      "scenarioId": "TS-F29-07",
+      "testCaseId": "TC-F29-07-03",
+      "title": "Retention automation and legal privacy process",
+      "scopeGate": "Release gate",
+      "priority": "High",
+      "testType": "Privacy",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Release gate)",
+      "automationReferences": [],
+      "notes": "Retention automation and legal privacy process release gate."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-08",
+      "scenarioId": "TS-F29-08",
+      "testCaseId": "TC-F29-08-01",
+      "title": "Bounded reads, writes and storage efficiency",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Performance",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Integration",
+      "automationReferences": [
+        "tests/foundation.integration.mjs#bounds rapid submissions, pages the private inbox and recovers receipts after archive",
+        "tests/foundation.integration.mjs#F22-05 local usage reports stored logo metadata and refuses production mode"
+      ],
+      "notes": "Pagination and storage bounds automated; DB query plan inspection is manual."
+    },
+    {
+      "phase": "2.9",
+      "requirementId": "F29-08",
+      "scenarioId": "TS-F29-08",
+      "testCaseId": "TC-F29-08-02",
+      "title": "Aggregate analytics safely when implemented",
+      "scopeGate": "Future analytics",
+      "priority": "Medium",
+      "testType": "Performance",
+      "coverageStatus": "Deferred",
+      "executionLayer": "Deferred",
+      "automationReferences": [],
+      "notes": "Future analytics aggregation deferred."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T01",
+      "scenarioId": "TS-T01",
+      "testCaseId": "TC-T01-01",
+      "title": "Authentication integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/authentication.spec.ts",
+        "tests/foundation.integration.mjs#account management and secure auth changes"
+      ],
+      "notes": "Local auth closure automated; production email/MFA gates remain Manual only."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T02",
+      "scenarioId": "TS-T02",
+      "testCaseId": "TC-T02-01",
+      "title": "Workspace lifecycle integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/workspace-switching.spec.ts",
+        "tests/foundation.integration.mjs#business workspace management"
+      ],
+      "notes": "Core lifecycle automated; delayed UI race and rollback fault-injection remain partial."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T03",
+      "scenarioId": "TS-T03",
+      "testCaseId": "TC-T03-01",
+      "title": "Team membership and role integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI/API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/permissions.spec.ts",
+        "tests/automation/specs/api/auth-and-roles.spec.ts",
+        "tests/foundation.integration.mjs#workspace invitations and owner-managed team changes"
+      ],
+      "notes": "API/DB team rules automated; full Playwright UI team actions pending."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T04",
+      "scenarioId": "TS-T04",
+      "testCaseId": "TC-T04-01",
+      "title": "Cross-tenant integrated security closure gate",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright API + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/api/tenant-isolation.spec.ts",
+        "tests/foundation.integration.mjs#workspace role enforcement and tenant isolation"
+      ],
+      "notes": "Cross-tenant API/RLS/Storage automated; shared template DB write test partial."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T05",
+      "scenarioId": "TS-T05",
+      "testCaseId": "TC-T05-01",
+      "title": "Branding integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/branding.spec.ts",
+        "tests/foundation.integration.mjs#F27 workspace branding and immutable customer outputs"
+      ],
+      "notes": "Core branding & persistence automated; full accessibility sweep pending."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T06",
+      "scenarioId": "TS-T06",
+      "testCaseId": "TC-T06-01",
+      "title": "Onboarding and dashboard integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "High",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/dashboard-onboarding.spec.ts",
+        "tests/foundation.integration.mjs#F28-01/F28-02/F28-04/F28-05 dashboard and resumable setup use persisted, isolated workspace activity"
+      ],
+      "notes": "Automated functional onboarding/dashboard verified; real-user usability timing is Manual only."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T07",
+      "scenarioId": "TS-T07",
+      "testCaseId": "TC-T07-01",
+      "title": "Persistence and monetary data integrated closure gate",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Unit + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/draft-autosave.test.ts",
+        "tests/foundation.integration.mjs#persistent workspace quote drafts"
+      ],
+      "notes": "Autosave, conflicts, snapshots automated; UI pending-switch race pending."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T08",
+      "scenarioId": "TS-T08",
+      "testCaseId": "TC-T08-01",
+      "title": "Existing quotation builder and pricing regression",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Unit + Integration)",
+      "automationReferences": [
+        "tests/pricing.test.ts",
+        "tests/foundation.integration.mjs#versioned quote forms and publication"
+      ],
+      "notes": "Core pricing & publication regression automated; full builder UI Playwright coverage pending."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T08",
+      "scenarioId": "TS-T08",
+      "testCaseId": "TC-T08-02",
+      "title": "Hosted/embed, leads and formal quotation journey",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Regression",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/automation/specs/ui/quotations.spec.ts",
+        "tests/foundation.integration.mjs#published quote enquiries"
+      ],
+      "notes": "Hosted/manual quotation smoke automated; full embed/PDF/revision Playwright E2E pending."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T09",
+      "scenarioId": "TS-T09",
+      "testCaseId": "TC-T09-01",
+      "title": "Final engineering regression and evidence",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Engineering",
+      "coverageStatus": "Partially automated",
+      "executionLayer": "Engineering / Hybrid",
+      "automationReferences": [
+        "package.json#qa:all",
+        "package.json#typecheck",
+        "package.json#build"
+      ],
+      "notes": "Automated test suites, typecheck, and build runnable; diff/migration/rollback review is engineering."
+    },
+    {
+      "phase": "2.10",
+      "requirementId": "T09",
+      "scenarioId": "TS-T09",
+      "testCaseId": "TC-T09-02",
+      "title": "Founder sign-off and release gate separation",
+      "scopeGate": "Core",
+      "priority": "Critical",
+      "testType": "Governance",
+      "coverageStatus": "Manual only",
+      "executionLayer": "Manual (Governance)",
+      "automationReferences": [],
+      "notes": "Founder closure decision and release gate review."
+    }
+  ]
+}
