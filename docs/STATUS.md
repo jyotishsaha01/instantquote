@@ -2,15 +2,16 @@
 
 ## Active phase
 
-**Phase 3 — Development closed with documented exceptions (subject to post-merge verification).** Production readiness is **not** declared. Application checkpoint `5581847` (`milestone-2/foundation`), QA framework checkpoint `6012baa` (`qa-automation`), and complete Phase 1–3 regression run [`48373563235`](https://github.com/jyotishsaha01/instantquote/actions/runs/48373563235) have been consolidated into `main`. See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work (Phase 4+) remains paused.
+**Phase 3 — Development closed with documented exceptions.** Production readiness is **not** declared. Application checkpoint `5581847` (`milestone-2/foundation`) and QA framework checkpoint `6012baa` (`qa-automation`) were consolidated into `main` (`181e977`), verified by pre-merge CI run [`48373563235`](https://github.com/jyotishsaha01/instantquote/actions/runs/48373563235) and post-merge complete CI regression [`48630712334`](https://github.com/jyotishsaha01/instantquote/actions/runs/48630712334) (`scope=all`, `suite=@all`, `phase3_batch=all`: `224/224` unit, `69/69` DB, `64/64` integration, `3/3` Playwright API, `21/21` Playwright UI; Phase 3 Batches 2–11: `1,088` passed, `0` failed, `12` blocked, `1` deferred; Phase 2 traceability workbook: `99` passed, `0` failed, `23` not executed, `10` deferred of `132`). See the [Phase 3 test evidence register](phase-3-test-evidence.md). Later-phase work (Phase 4+) remains paused.
 
 ### Phase 3 Deferred & Blocked Exceptions
 
-The following items preserve their actual `Deferred` or `Blocked` status and are **not** marked as passed:
+The following items preserve their actual `Deferred`, `Blocked`, or `Not executed` status and are **not** marked as passed:
 
-- **Premium subscription downgrade policy and billing failure verification (`Deferred` — e.g., `IQ-ENT-0118`):** Scheduled for the **billing development phase**.
-- **Physical-device and cross-browser verification, accessibility and human usability testing (`Blocked` on headless Chromium CI — `IQ-E2E-0034` and `11` `IQ-REL-*` release/compatibility cases):** Required **before external beta**.
-- **Outstanding requirement-level evidence review (`Blocked` — `1` requirement check in the `654`-requirement register):** Required **before release approval**.
+- **Premium subscription downgrade policy and billing failure verification (`Blocked` / `Deferred` — `IQ-E2E-0034` and `IQ-ENT-0118`):** `IQ-E2E-0034` (`Stage 3.14` premium live form downgrade handling, `Blocked` pending founder policy decision) and `IQ-ENT-0118` (billing failure / live payment webhook integration, `Deferred` to the **billing development phase**).
+- **Physical-device and cross-browser verification, accessibility and human usability testing (`Blocked` on headless Chromium CI — `11` `IQ-REL-*` cases: `IQ-REL-0001..0004`, `IQ-REL-0006..0009`, `IQ-REL-0011`, `IQ-REL-0016`, `IQ-REL-0017`):** Windows Chrome/Edge/Firefox, macOS Safari/Firefox, Android, iPhone/iPad, screen-reader VoiceOver/NVDA audio checks, and human participant usability studies required **before external beta**.
+- **Outstanding requirement-level evidence review (`Blocked` — `1` requirement check `IQ-REQ-0312` / `F38-42` in the `654`-requirement register: `653` `VERIFIED WORKING`, `1` `BLOCKED`):** Required **before release approval**.
+- **Phase 2 manual, unautomated, and deferred release-gate workbook entries (`23` `not-executed` + `10` `deferred` of `132`):** Kept separate from passed totals; manual/external release gates remain open prior to production approval.
 
 ## Current and next stage
 
