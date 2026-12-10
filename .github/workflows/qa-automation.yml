@@ -39,6 +39,14 @@ on:
         required: false
         default: "all"
         type: string
+      qa_source:
+        description: "QA source: overlay (qa-automation over app_ref) or native (validate app_ref's own committed QA files)"
+        required: false
+        default: "overlay"
+        type: choice
+        options:
+          - "overlay"
+          - "native"
 
 permissions:
   contents: read
@@ -67,12 +75,14 @@ jobs:
         run: echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Checkout QA framework from qa-automation
+        if: inputs.qa_source != 'native'
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name == 'qa-automation' && github.sha || 'qa-automation' }}
           path: _qa
 
       - name: Overlay QA framework and record QA commit
+        if: inputs.qa_source != 'native'
         id: qa_meta
         run: |
           echo "commit=$(git -C _qa rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
@@ -86,6 +96,16 @@ jobs:
             cp -R _qa/resources/qa resources/qa
           fi
           rm -rf _qa
+
+      - name: Verify and record native QA commit
+        if: inputs.qa_source == 'native'
+        id: qa_native_meta
+        run: |
+          if [ ! -f tests/automation/scripts/run-qa-pipeline.mjs ]; then
+            echo "Native QA pipeline script missing on checked-out app_ref (${{ steps.app_meta.outputs.commit }})" >&2
+            exit 1
+          fi
+          echo "commit=${{ steps.app_meta.outputs.commit }} (native)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -104,8 +124,8 @@ jobs:
             sudo apt-get update && sudo apt-get install -y postgresql-client
           fi
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium, Firefox & WebKit
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Start isolated temporary local Supabase & Mailpit stack
         run: |
@@ -124,8 +144,12 @@ jobs:
           QA_SCOPE: ${{ inputs.scope || 'phase3' }}
           QA_PW_GREP: ${{ inputs.suite != '@all' && inputs.suite || '' }}
           QA_PHASE3_BATCH: ${{ inputs.phase3_batch || 'all' }}
+          QA_SOURCE: ${{ inputs.qa_source || 'overlay' }}
+          QA_APP_REF: ${{ inputs.app_ref || 'milestone-2/foundation' }}
           QA_APP_COMMIT: ${{ steps.app_meta.outputs.commit }}
-          QA_FRAMEWORK_COMMIT: ${{ steps.qa_meta.outputs.commit }}
+          QA_FRAMEWORK_COMMIT: ${{ steps.qa_meta.outputs.commit || steps.qa_native_meta.outputs.commit }}
+          QA_TYPECHECK_PASSED: "1"
+          QA_BUILD_PASSED: "1"
         run: node tests/automation/scripts/run-qa-pipeline.mjs
 
       - name: Stop isolated temporary local Supabase stack

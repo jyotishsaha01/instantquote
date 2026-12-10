@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 
-const COMMIT = "2b4d00f";
-const ENV_LABEL = "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792";
+const COMMIT = resolveAppCommit();
+const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014");
 
 const PLANS = [
   { key: "free", tplLimit: 3, svcLimit: 10, pkgLimit: 2, restLimit: 5, addonAllowed: false },

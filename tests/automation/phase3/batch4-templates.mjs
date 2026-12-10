@@ -1,13 +1,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { Phase3LiveHarness } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { resolveQuoteConditions } from "../../../src/domain/quote-conditions.ts";
 import { activeOptions } from "../../../src/domain/field-library.ts";
 import { chromium } from "playwright";
 
-const COMMIT = "2b4d00f";
-const ENV_LABEL = "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium";
+const COMMIT = resolveAppCommit();
+const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
 
 function pickValidAnswer(field) {
   const preset = field.settings?.preset;

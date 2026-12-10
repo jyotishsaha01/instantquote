@@ -4,6 +4,24 @@ import { createClient } from "@supabase/supabase-js";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+export function resolveAppCommit(repoRoot = resolve(import.meta.dirname, "../../../..")) {
+  if (process.env.QA_APP_COMMIT) return process.env.QA_APP_COMMIT;
+  try {
+    return execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim() || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export function resolveEnvLabel(baseURL, suffix = "") {
+  const host = `${process.platform} ${process.arch} · Node ${process.version}`;
+  return suffix ? `${host} · ${baseURL} · ${suffix}` : `${host} · ${baseURL}`;
+}
+
 export function loadEnv() {
   const repoRoot = resolve(import.meta.dirname, "../../../..");
   const envPath = resolve(repoRoot, ".env.local");

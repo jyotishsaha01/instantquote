@@ -1,10 +1,14 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, firefox, webkit } from "@playwright/test";
 import { loadQaEnvironment } from "./config/env.ts";
 
 const qaEnv = loadQaEnvironment();
 const automationDir = import.meta.dirname;
 const reportsDir = resolve(qaEnv.repoRoot, "reports");
+
+const hasFirefox = Boolean(process.env.CI) || existsSync(firefox.executablePath());
+const hasWebKit = Boolean(process.env.CI) || existsSync(webkit.executablePath());
 
 export default defineConfig({
   testDir: resolve(automationDir, "specs"),
@@ -37,6 +41,24 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    ...(hasFirefox
+      ? [
+          {
+            name: "firefox",
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite)\.spec\.ts/,
+            use: { ...devices["Desktop Firefox"] },
+          },
+        ]
+      : []),
+    ...(hasWebKit
+      ? [
+          {
+            name: "webkit",
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite)\.spec\.ts/,
+            use: { ...devices["Desktop Safari"] },
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `node "${resolve(automationDir, "scripts/start-test-app.mjs")}"`,

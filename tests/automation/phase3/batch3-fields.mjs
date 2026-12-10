@@ -1,12 +1,12 @@
 import { writeFileSync } from "node:fs";
-import { Phase3LiveHarness } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { chromium } from "playwright";
 
-const COMMIT = "2b4d00f";
-const ENV_LABEL = "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium";
+const COMMIT = resolveAppCommit();
+const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
 
 const cfg = (fields, extra = {}) => quoteDraft({
   industry: "cleaning",

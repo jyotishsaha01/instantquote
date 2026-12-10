@@ -18,6 +18,10 @@ function createTempDashboardWorkspace({ copyBatchResults = false } = {}) {
     resolve(dir, "tests/automation/traceability/coverage-matrix.json"),
   );
   cpSync(
+    resolve(realRepoRoot, "tests/automation/traceability/phase3-requirement-evidence-map.json"),
+    resolve(dir, "tests/automation/traceability/phase3-requirement-evidence-map.json"),
+  );
+  cpSync(
     resolve(realRepoRoot, "reports/phase3/manifest.json"),
     resolve(dir, "reports/phase3/manifest.json"),
   );
@@ -111,8 +115,10 @@ test("complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 sta
     assert.equal(model.workbookSummary.parameterizedVariations, 1101);
     assert.equal(model.phase3Summary.stageBreakdown.length, 17);
     assert.ok(model.phase3Summary.stageBreakdown.some((s) => s.stage === "3.8.1"));
-    assert.equal(model.phase3Summary.reqVerdictCounts["VERIFIED WORKING"], 653);
-    assert.equal(model.phase3Summary.reqVerdictCounts.BLOCKED, 1);
+    // Without unit-results.json / integration-results.json, stage-mapped requirements stay UNVERIFIED (zero stage auto-pass!)
+    assert.ok(model.phase3Summary.reqVerdictCounts.UNVERIFIED > 0, "Stage auto-pass must be disabled when unit/integration evidence is absent");
+    assert.equal(model.phase3Summary.reqVerdictCounts.BLOCKED, 3);
+    assert.equal(model.phase3Summary.reqVerdictCounts.PARTIAL, 7);
     assert.ok(visible.includes("Complete Phase 1–3 Regression"));
   } finally {
     rmSync(dir, { recursive: true, force: true });

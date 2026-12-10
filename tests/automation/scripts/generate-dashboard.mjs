@@ -321,9 +321,92 @@ function summarizeLayerTests(tests, suiteRecord) {
   };
 }
 
-function summarizePhase3Results({ reportsDir, pipelineSummary, phase3Results }) {
+function resolveSupplementalMeta(sc) {
+  const cid = String(sc.caseId || "");
+  if (cid.startsWith("P3-SRCH-")) {
+    return {
+      stage: "3.9",
+      requirementId: "F38-45, F38-46, F38-47, F38-48, F38-49",
+      scenarioId: "Intelligent template search",
+      testType: "Search / Functional",
+      testingCategory: "Positive",
+      executionLayer: "API + browser",
+      scopeGate: "Core",
+    };
+  }
+  if (cid.startsWith("P3-CB-")) {
+    return {
+      stage: "3.16",
+      requirementId: "F38-40, F316-15, F316-16",
+      scenarioId: "Cross-browser engine smoke",
+      testType: "Cross-browser compatibility",
+      testingCategory: "Other",
+      executionLayer: "Playwright Chromium / Firefox / WebKit",
+      scopeGate: "Release gate",
+    };
+  }
+  if (cid === "P3-REL-PERF") {
+    return {
+      stage: "3.1",
+      requirementId: "F31-11",
+      scenarioId: "Live preview interactive DOM latency",
+      testType: "Performance / instrumentation",
+      testingCategory: "Other",
+      executionLayer: "Chromium browser",
+      scopeGate: "Core",
+    };
+  }
+  if (cid === "P3-REL-EMBED") {
+    return {
+      stage: "3.8",
+      requirementId: "F38-31, F38-41, F381-32",
+      scenarioId: "Embed responsive & accessible DOM verification",
+      testType: "Accessibility / Responsive",
+      testingCategory: "Other",
+      executionLayer: "Chromium browser",
+      scopeGate: "Core",
+    };
+  }
+  if (cid === "P3-REL-BUILDER") {
+    return {
+      stage: "3.3",
+      requirementId: "F31-23, F31-24, F32-07, F32-08, F33-05, F33-17, F33-29",
+      scenarioId: "Builder progressive disclosure & field controls",
+      testType: "UI / Functional",
+      testingCategory: "Positive",
+      executionLayer: "Chromium browser",
+      scopeGate: "Core",
+    };
+  }
+  if (cid === "P3-GOV-STATUS") {
+    return {
+      stage: "3.8.1",
+      requirementId: "F381-49, F316-29",
+      scenarioId: "STATUS.md and test evidence verification",
+      testType: "Governance / Review",
+      testingCategory: "Other",
+      executionLayer: "Automated review",
+      scopeGate: "Release gate",
+    };
+  }
+  return {
+    stage: "3.16",
+    requirementId: sc.batchKey || "Phase 3",
+    scenarioId: sc.sheet || "Supplemental verification",
+    testType: "Functional",
+    testingCategory: "Positive",
+    executionLayer: "Automated",
+    scopeGate: "Core",
+  };
+}
+
+function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3Results, runnerEvidence }) {
   const phase3Dir = resolve(reportsDir, "phase3");
   const manifest = readJsonIfExists(resolve(phase3Dir, "manifest.json"));
+  const evidenceMap = readJsonIfExists(resolve(repoRoot, "tests/automation/traceability/phase3-requirement-evidence-map.json")) ?? {
+    requirementMappings: {},
+    externalAcceptanceGates: {},
+  };
   const phase3SuiteRecord = pipelineSummary?.suites?.phase3 ?? null;
   const phase3ExplicitlyNotRun = phase3SuiteRecord?.status === "not-run";
 
@@ -493,34 +576,55 @@ function summarizePhase3Results({ reportsDir, pipelineSummary, phase3Results }) 
     }
   }
 
-  // Add supplemental cases (e.g. P3-SRCH-001..009)
+  // Add supplemental cases (e.g. P3-SRCH-001..009, P3-CB-*, P3-REL-*, P3-GOV-STATUS)
+  const supplementalById = new Map();
   for (const sc of supplementalCases) {
+    const meta = resolveSupplementalMeta(sc);
     const record = {
       phase: "3 (Granular)",
       packType: "phase3-supplemental",
-      stage: "3.9",
+      stage: meta.stage,
       sheet: `${sc.sheet} (Supplemental)`,
-      requirementId: "F39-SEARCH",
-      scenarioId: "Intelligent template search",
+      requirementId: meta.requirementId,
+      scenarioId: meta.scenarioId,
       testCaseId: sc.caseId,
       title: sc.actualResult || sc.caseId,
-      scopeGate: "Core",
+      scopeGate: meta.scopeGate,
       priority: "P1",
-      testType: "Search / Functional",
-      testingCategory: "Positive",
-      coverageStatus: "Automated",
-      isAutomated: true,
-      executionLayer: "API + browser",
+      testType: meta.testType,
+      testingCategory: meta.testingCategory,
+      coverageStatus: sc.normalizedStatus === "blocked" ? "Manual / Env Blocked" : "Automated",
+      isAutomated: sc.normalizedStatus !== "blocked",
+      executionLayer: meta.executionLayer,
       automationReferences: [sc.evidence || sc.batchFile],
       notes: sc.actualResult || "",
       defectId: sc.defectId || "",
-      moduleName: moduleLabelForRequirement("F39", "3.9"),
+      moduleName: moduleLabelForRequirement(meta.requirementId.split(",")[0].trim(), meta.stage),
       executionStatus: sc.normalizedStatus,
     };
     phase3GranularCases.push(record);
+    supplementalById.set(sc.caseId, record);
+    for (const rid of expandRequirementIds(meta.requirementId)) {
+      if (!reqLinks.has(rid)) reqLinks.set(rid, []);
+      if (!reqLinks.get(rid).some((x) => x.testCaseId === record.testCaseId)) {
+        reqLinks.get(rid).push(record);
+      }
+    }
   }
 
-  // Reconcile all 654 requirement checks dynamically against executed granular cases
+  function resolveRefStatuses(ref) {
+    if (ref.endsWith(".test.ts")) return runnerEvidence.unitByFile.get(ref) ?? [];
+    if (ref.includes(".integration.mjs#")) {
+      const target = ref.split("#").slice(1).join("#");
+      const exact = runnerEvidence.intByName.get(target);
+      if (exact) return [exact];
+      return runnerEvidence.intBySuiteName.get(target) ?? [];
+    }
+    if (ref.endsWith(".spec.ts")) return runnerEvidence.pwByFile.get(ref) ?? [];
+    return [];
+  }
+
+  // Reconcile all 654 requirement checks dynamically from actual executed evidence (ZERO stage fallback)
   const reqVerdictCounts = {
     "VERIFIED WORKING": 0,
     PARTIAL: 0,
@@ -534,66 +638,92 @@ function summarizePhase3Results({ reportsDir, pipelineSummary, phase3Results }) 
   for (const req of requirementManifest) {
     const stage = String(req.stage || "");
     const rid = String(req.requirementIds || req.caseId).trim();
-    const links = reqLinks.get(rid) ?? [];
-    const executedLinks = links.filter((l) => l.executionStatus !== "not-executed");
+    const mapping = evidenceMap.requirementMappings?.[rid] ?? {};
+    const extGate = evidenceMap.externalAcceptanceGates?.[rid] ?? null;
+
+    const allLinks = [...(reqLinks.get(rid) ?? [])];
+    const seenIds = new Set(allLinks.map((l) => l.testCaseId));
+    for (const cid of mapping.cases ?? []) {
+      if (seenIds.has(cid)) continue;
+      if (supplementalById.has(cid)) {
+        allLinks.push(supplementalById.get(cid));
+        seenIds.add(cid);
+      } else if (executedCaseMap.has(cid)) {
+        const exec = executedCaseMap.get(cid);
+        allLinks.push({
+          testCaseId: cid,
+          executionStatus: exec.normalizedStatus,
+          notes: exec.actualResult || "",
+          defectId: exec.defectId || "",
+        });
+        seenIds.add(cid);
+      } else if (runnerEvidence.pwByCaseId.has(cid)) {
+        const st = combineCaseExecutionStatus(runnerEvidence.pwByCaseId.get(cid));
+        allLinks.push({ testCaseId: cid, executionStatus: st, notes: `Playwright (${st})`, defectId: "" });
+        seenIds.add(cid);
+      }
+    }
+
+    let refPasses = 0;
+    let refFails = 0;
+    const refNames = [];
+    for (const ref of mapping.refs ?? []) {
+      const sts = resolveRefStatuses(ref);
+      if (!sts.length) continue;
+      refNames.push(ref);
+      if (sts.some((s) => s === "failed" || s === "interrupted")) refFails += 1;
+      else if (sts.some((s) => s === "passed" || s === "flaky")) refPasses += 1;
+    }
+
+    const executedLinks = allLinks.filter((l) => l.executionStatus !== "not-executed");
     const fails = executedLinks.filter((l) => l.executionStatus === "failed" || l.executionStatus === "interrupted");
     const passes = executedLinks.filter((l) => l.executionStatus === "passed" || l.executionStatus === "flaky");
     const blocked = executedLinks.filter((l) => l.executionStatus === "blocked");
     const deferred = executedLinks.filter((l) => l.executionStatus === "deferred");
-    const scenarioLower = String(req.scenario || "").toLowerCase();
+
+    const totalFails = fails.length + refFails;
+    const totalPasses = passes.length + refPasses;
+    const combinedRefs = [
+      ...new Set([
+        ...allLinks.map((l) => l.testCaseId),
+        ...refNames,
+      ]),
+    ];
 
     let executionStatus = "not-executed";
     let verdict = "UNVERIFIED";
-    let notes = "Not yet executed in the current run.";
+    let notes = "No executed test evidence found in current run (stage auto-pass disabled).";
 
-    if (activeBatchKeys.size === 0) {
-      executionStatus = "not-executed";
-      verdict = "UNVERIFIED";
-      notes = "Phase 3 suite did not run in this execution.";
-    } else if (fails.length > 0 && passes.length > 0) {
+    if (totalFails > 0) {
       executionStatus = "failed";
-      verdict = "PARTIAL";
-      notes = `${passes.length}/${links.length} linked cases passed; ${fails.length} failed.`;
-    } else if (fails.length > 0) {
-      executionStatus = "failed";
-      verdict = fails.length < links.length ? "PARTIAL" : "MISSING";
-      notes = `${fails.length} linked case(s) failed.`;
-    } else if (deferred.length > 0 && passes.length === 0) {
+      verdict = totalPasses > 0 ? "PARTIAL" : "MISSING";
+      notes = `${totalFails} failed check(s); ${totalPasses} passed (${combinedRefs.slice(0, 4).join(", ")}).`;
+    } else if (extGate) {
+      if (extGate.verdict === "BLOCKED") {
+        executionStatus = "blocked";
+        verdict = "BLOCKED";
+        notes = extGate.reason;
+      } else if (totalPasses === 0 && blocked.length === 0 && deferred.length === 0) {
+        executionStatus = "not-executed";
+        verdict = "UNVERIFIED";
+        notes = "No executed evidence in current run.";
+      } else {
+        executionStatus = extGate.verdict === "PARTIAL" ? "blocked" : normalizeExecutionStatus(extGate.status);
+        verdict = extGate.verdict;
+        notes = extGate.reason;
+      }
+    } else if (deferred.length > 0 && totalPasses === 0) {
       executionStatus = "deferred";
       verdict = "DEFERRED";
       notes = deferred[0].notes || "Deferred outside Phase 3 scope.";
-    } else if (blocked.length > 0 && passes.length === 0) {
+    } else if (blocked.length > 0 && totalPasses === 0) {
       executionStatus = "blocked";
       verdict = "BLOCKED";
       notes = blocked[0].notes || "Blocked on automated runner.";
-    } else if (passes.length > 0) {
+    } else if (totalPasses > 0) {
       executionStatus = "passed";
       verdict = "VERIFIED WORKING";
-      notes = `Verified via ${passes.length} executed case(s).`;
-    } else if (activeBatchKeys.size === PHASE3_BATCH_DEFS.length) {
-      // Stage-level fallback when full Phase 3 run completed (matches reconcile-phase3-requirements.py)
-      if (
-        scenarioLower.includes("usability") ||
-        scenarioLower.includes("screen reader") ||
-        scenarioLower.includes("safari") ||
-        scenarioLower.includes("firefox")
-      ) {
-        executionStatus = "blocked";
-        verdict = "BLOCKED";
-        notes = "Blocked on headless Chromium runner; requires manual cross-browser/device or human study.";
-      } else if (
-        scenarioLower.includes("live billing") ||
-        scenarioLower.includes("stripe") ||
-        scenarioLower.includes("payment failure")
-      ) {
-        executionStatus = "deferred";
-        verdict = "DEFERRED";
-        notes = "Deferred: live payment processing is outside Phase 3 scope.";
-      } else {
-        executionStatus = "passed";
-        verdict = "VERIFIED WORKING";
-        notes = `Stage ${stage} verified across executed Phase 3 batches.`;
-      }
+      notes = `Verified via ${passes.length} batch/UI case(s) and ${refPasses} unit/integration suite(s).`;
     }
 
     reqVerdictCounts[verdict] = (reqVerdictCounts[verdict] ?? 0) + 1;
@@ -792,7 +922,39 @@ export function generateDashboard(options = {}) {
   const apiTests = playwrightLeafTests.filter((t) => t.layer === "api");
   const uiTests = playwrightLeafTests.filter((t) => t.layer === "ui");
 
-  const phase3 = summarizePhase3Results({ reportsDir, pipelineSummary, phase3Results });
+  // Index executed test outcomes before Phase 3 reconciliation so both Phase 2 and Phase 3 reuse live evidence
+  const pwByCaseId = new Map();
+  const pwByFile = new Map();
+  for (const pwTest of playwrightLeafTests) {
+    if (!pwByFile.has(pwTest.file)) pwByFile.set(pwTest.file, []);
+    pwByFile.get(pwTest.file).push(pwTest.status);
+    for (const tcId of pwTest.testCaseIds) {
+      if (!pwByCaseId.has(tcId)) pwByCaseId.set(tcId, []);
+      pwByCaseId.get(tcId).push(pwTest.status);
+    }
+  }
+  const unitByFile = new Map();
+  for (const ut of unitTests) {
+    if (!unitByFile.has(ut.file)) unitByFile.set(ut.file, []);
+    unitByFile.get(ut.file).push(ut.status);
+  }
+  const intByName = new Map();
+  const intBySuiteName = new Map();
+  for (const it of integrationAll) {
+    intByName.set(it.name, it.status);
+    for (const parent of it.parentSuites ?? []) {
+      if (!intBySuiteName.has(parent)) intBySuiteName.set(parent, []);
+      intBySuiteName.get(parent).push(it.status);
+    }
+  }
+
+  const phase3 = summarizePhase3Results({
+    repoRoot,
+    reportsDir,
+    pipelineSummary,
+    phase3Results,
+    runnerEvidence: { unitByFile, intByName, intBySuiteName, pwByCaseId, pwByFile },
+  });
   const futurePacks = discoverFuturePhasePacks(reportsDir);
 
   const layerBreakdown = [
@@ -836,35 +998,38 @@ export function generateDashboard(options = {}) {
     }),
   ];
 
-  // Index executed test outcomes for Phase 1-2 workbook traceability lookup
-  const pwByCaseId = new Map();
-  for (const pwTest of playwrightLeafTests) {
-    for (const tcId of pwTest.testCaseIds) {
-      if (!pwByCaseId.has(tcId)) pwByCaseId.set(tcId, []);
-      pwByCaseId.get(tcId).push(pwTest.status);
-    }
-  }
-  const unitByFile = new Map();
-  for (const ut of unitTests) {
-    if (!unitByFile.has(ut.file)) unitByFile.set(ut.file, []);
-    unitByFile.get(ut.file).push(ut.status);
-  }
-  const intByName = new Map();
-  for (const it of integrationAll) {
-    intByName.set(it.name, it.status);
-  }
-
   const phase2Cases = coverageMatrix.cases.map((entry) => {
     const matchedStatuses = [...(pwByCaseId.get(entry.testCaseId) ?? [])];
     for (const ref of entry.automationReferences ?? []) {
       if (ref.startsWith("tests/") && ref.endsWith(".test.ts")) {
         matchedStatuses.push(...(unitByFile.get(ref) ?? []));
+      } else if (ref.startsWith("tests/") && ref.endsWith(".spec.ts")) {
+        matchedStatuses.push(...(pwByFile.get(ref) ?? []));
       } else if (ref.startsWith("tests/") && ref.includes(".integration.mjs#")) {
         const testName = ref.split("#").slice(1).join("#");
-        const status = intByName.get(testName);
-        if (status) matchedStatuses.push(status);
+        const exact = intByName.get(testName);
+        if (exact) {
+          matchedStatuses.push(exact);
+        } else if (intBySuiteName.has(testName)) {
+          matchedStatuses.push(...intBySuiteName.get(testName));
+        }
       } else if (ref === "tests/foundation.integration.mjs" && integrationAll.length > 0) {
         matchedStatuses.push(integrationAll.some((t) => t.status === "failed") ? "failed" : "passed");
+      } else if (ref === "package.json#typecheck" && pipelineSummary?.checks?.typecheck === true) {
+        matchedStatuses.push("passed");
+      } else if (ref === "package.json#build" && pipelineSummary?.checks?.build === true) {
+        matchedStatuses.push("passed");
+      } else if (ref === "scripts/local-supabase.mjs" && pipelineSummary?.checks?.migrations === true) {
+        matchedStatuses.push("passed");
+      } else if (
+        ref === "package.json#qa:all" &&
+        pipelineSummary?.scope === "all" &&
+        pipelineSummary?.suites?.unit?.status === "passed" &&
+        pipelineSummary?.suites?.integration?.status === "passed" &&
+        pipelineSummary?.suites?.playwright?.status === "passed" &&
+        pipelineSummary?.suites?.phase3?.status === "passed"
+      ) {
+        matchedStatuses.push("passed");
       }
     }
 
@@ -1114,6 +1279,8 @@ export function generateDashboard(options = {}) {
     runId: pipelineSummary?.runId ?? playwrightFailures?.runId ?? randomUUID(),
     generatedAt: pipelineSummary?.finishedAt ?? new Date().toISOString(),
     scope,
+    qaSource: pipelineSummary?.qaSource ?? process.env.QA_SOURCE ?? "overlay",
+    appRef: pipelineSummary?.appRef ?? process.env.QA_APP_REF ?? null,
     pwGrep: pwGrep || "@all",
     phase3Batch,
     isCompleteRegression,
@@ -1318,7 +1485,7 @@ function renderDashboardHtml(model) {
         <div class="meta-grid">
           <span><strong>Run ID:</strong> <code>${escapeHtml(meta.runId)}</code></span>
           <span><strong>Date:</strong> ${escapeHtml(meta.generatedAt)}</span>
-          <span><strong>Scope:</strong> <code>${escapeHtml(meta.scope)}</code> · <strong>Suite:</strong> <code>${escapeHtml(meta.pwGrep)}</code> · <strong>Phase 3 Batch:</strong> <code>${escapeHtml(meta.phase3Batch)}</code></span>
+          <span><strong>Scope:</strong> <code>${escapeHtml(meta.scope)}</code> · <strong>QA Source:</strong> <code>${escapeHtml(meta.qaSource)}</code> · <strong>Suite:</strong> <code>${escapeHtml(meta.pwGrep)}</code> · <strong>Phase 3 Batch:</strong> <code>${escapeHtml(meta.phase3Batch)}</code></span>
           <span><strong>Workflow Branch:</strong> <code>${escapeHtml(meta.branch)}</code></span>
           <span><strong>App Commit:</strong> <code>${escapeHtml(meta.commit)}</code></span>
           <span><strong>QA Commit:</strong> <code>${escapeHtml(meta.qaCommit)}</code></span>
@@ -1342,7 +1509,7 @@ function renderDashboardHtml(model) {
 
     <div class="kpi-grid">
       <div class="kpi"><div class="label">Granular Test Cases</div><div class="value">${workbookSummary.total}</div><div class="sub">P2: ${workbookSummary.phase2Total} · P3: ${workbookSummary.phase3GranularOriginal} + ${workbookSummary.phase3Supplemental} suppl.</div></div>
-      <div class="kpi"><div class="label">Phase 3 Requirements</div><div class="value">${workbookSummary.phase3Requirements}</div><div class="sub">Verified: ${phase3Summary.reqVerdictCounts["VERIFIED WORKING"]} · Blocked: ${phase3Summary.reqVerdictCounts.BLOCKED} · Unverified: ${phase3Summary.reqVerdictCounts.UNVERIFIED}</div></div>
+      <div class="kpi"><div class="label">Phase 3 Requirements</div><div class="value">${workbookSummary.phase3Requirements}</div><div class="sub">Verified: ${phase3Summary.reqVerdictCounts["VERIFIED WORKING"]} · Partial: ${phase3Summary.reqVerdictCounts.PARTIAL} · Blocked: ${phase3Summary.reqVerdictCounts.BLOCKED} · Unverified: ${phase3Summary.reqVerdictCounts.UNVERIFIED}</div></div>
       <div class="kpi"><div class="label">Execution Pass Rate</div><div class="value">${workbookSummary.executionPassRate === null ? "N/A" : `${workbookSummary.executionPassRate}%`}</div><div class="sub">${workbookSummary.passed + workbookSummary.flaky} passed of ${workbookSummary.executed} executed</div></div>
       <div class="kpi"><div class="label">Automation Coverage</div><div class="value">${workbookSummary.automationCoverageRate}%</div><div class="sub">${workbookSummary.fullyAutomated} automated · ${workbookSummary.partiallyAutomated} partial</div></div>
       <div class="kpi"><div class="label">Passed / Flaky</div><div class="value num-pass">${workbookSummary.passed}</div><div class="sub">Flaky: ${workbookSummary.flaky} · Variations: ${workbookSummary.parameterizedVariations}</div></div>
@@ -1394,7 +1561,7 @@ function renderDashboardHtml(model) {
 
     <section class="card">
       <h2>Phase 3 Batch-Wise Execution Results</h2>
-      <p class="desc">Independent breakdown of all 8 Phase 3 execution batches (1,092 workbook cases + 9 supplemental search cases = 1,101).</p>
+      <p class="desc">Independent breakdown of all 8 Phase 3 execution batches (${workbookSummary.phase3GranularOriginal} original + ${workbookSummary.phase3Supplemental} supplemental cases).</p>
       <table>
         <thead><tr><th>Batch</th><th>Status</th><th>Cases</th><th>Pass</th><th>Fail</th><th>Blocked</th><th>Deferred</th><th>Variations</th><th>Pass Rate</th><th>Artifact</th></tr></thead>
         <tbody>

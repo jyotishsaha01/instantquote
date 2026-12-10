@@ -2,11 +2,11 @@
   "workbookSource": "resources/qa/InstantQuote_Phase_2_Test_Traceability_and_Manual_Cases.xlsx",
   "totalTestCases": 132,
   "summaryByStatus": {
-    "Partially automated": 32,
-    "Automated": 78,
+    "Partially automated": 33,
+    "Automated": 81,
     "Manual only": 9,
-    "Deferred": 10,
-    "Not automated": 3
+    "Deferred": 8,
+    "Not automated": 1
   },
   "cases": [
     {
@@ -1618,10 +1618,12 @@
       "scopeGate": "Core",
       "priority": "High",
       "testType": "Negative",
-      "coverageStatus": "Not automated",
+      "coverageStatus": "Partially automated",
       "executionLayer": "Playwright UI",
-      "automationReferences": [],
-      "notes": "Candidate for Playwright network-fault interception test."
+      "automationReferences": [
+        "tests/automation/specs/ui/phase2-coverage-gaps.spec.ts"
+      ],
+      "notes": "Conversion report network-fault alert verified via Playwright UI; WorkspaceDashboard server null fallback verified in SSR component."
     },
     {
       "phase": "2.8",
@@ -1629,13 +1631,17 @@
       "scenarioId": "TS-F28-06",
       "testCaseId": "TC-F28-06-01",
       "title": "Analytics definitions and date filters",
-      "scopeGate": "Future analytics",
+      "scopeGate": "Core",
       "priority": "High",
       "testType": "Integration",
-      "coverageStatus": "Deferred",
-      "executionLayer": "Deferred",
-      "automationReferences": [],
-      "notes": "Future analytics phase deferred (Phase 1 conversion helpers tested in tests/conversion-report.test.ts)."
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Unit + Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/conversion-report.test.ts",
+        "tests/automation/specs/ui/phase2-coverage-gaps.spec.ts",
+        "tests/foundation.integration.mjs#published quote enquiries"
+      ],
+      "notes": "Conversion analytics definitions, 7/30/90-day period filters, and RPC aggregation verified in Phase 2/3."
     },
     {
       "phase": "2.8",
@@ -1660,10 +1666,12 @@
       "scopeGate": "Core",
       "priority": "High",
       "testType": "Positive",
-      "coverageStatus": "Not automated",
-      "executionLayer": "Playwright UI / API",
-      "automationReferences": [],
-      "notes": "Candidate for contextual help & notices UI automation."
+      "coverageStatus": "Automated",
+      "executionLayer": "Playwright UI",
+      "automationReferences": [
+        "tests/automation/specs/ui/phase2-coverage-gaps.spec.ts"
+      ],
+      "notes": "Contextual help articles and inline policy/pricing notices verified across builder and conversion views."
     },
     {
       "phase": "2.8",
@@ -1966,13 +1974,16 @@
       "scenarioId": "TS-F29-08",
       "testCaseId": "TC-F29-08-02",
       "title": "Aggregate analytics safely when implemented",
-      "scopeGate": "Future analytics",
+      "scopeGate": "Core",
       "priority": "Medium",
       "testType": "Performance",
-      "coverageStatus": "Deferred",
-      "executionLayer": "Deferred",
-      "automationReferences": [],
-      "notes": "Future analytics aggregation deferred."
+      "coverageStatus": "Automated",
+      "executionLayer": "Hybrid (Playwright UI + Integration)",
+      "automationReferences": [
+        "tests/conversion-report.test.ts",
+        "tests/automation/specs/ui/phase2-coverage-gaps.spec.ts"
+      ],
+      "notes": "Bounded conversion report aggregation and cross-tenant isolation verified."
     },
     {
       "phase": "2.10",

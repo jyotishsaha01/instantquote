@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { launchCountry, marketTimeZone, regionalSettings } from "../../../src/domain/markets.ts";
 import { searchOfficialTemplates } from "../../../src/domain/template-search.ts";
@@ -9,8 +9,8 @@ import { resolveQuoteConditions } from "../../../src/domain/quote-conditions.ts"
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { chromium } from "playwright";
 
-const COMMIT = "2b4d00f";
-const ENV_LABEL = "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium";
+const COMMIT = resolveAppCommit();
+const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
 
 const MARKETS = [
   { key: "USA", code: "US", currency: "USD", tz: "America/New_York", tax: "Sales Tax", phone: "+1 555 010 0199", postal: "12345", enabled: true },

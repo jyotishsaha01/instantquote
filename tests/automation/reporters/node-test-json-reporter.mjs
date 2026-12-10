@@ -53,6 +53,7 @@ export default async function* nodeTestJsonReporter(source) {
 
       leafTests.push({
         name: data.name ?? "",
+        parentSuites: activeStack.map((s) => s.name).filter(Boolean),
         file,
         line,
         status,

@@ -1,14 +1,14 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID, createHmac } from "node:crypto";
-import { Phase3LiveHarness, CookieSession } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { searchOfficialTemplates } from "../../../src/domain/template-search.ts";
 import { chromium } from "playwright";
 
-const COMMIT = "2b4d00f";
-const ENV_LABEL = "Local Next.js 127.0.0.1:3014 + Supabase 127.0.0.1:21792 + Chromium";
+const COMMIT = resolveAppCommit();
+const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
 
 // Minimal RFC 6238 TOTP generator for MFA enrollment verification in Founder Studio tests
 function generateTotp(secretBase32) {

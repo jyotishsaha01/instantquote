@@ -101,9 +101,17 @@ async function main() {
   clearStaleArtifacts();
 
   const scope = (process.env.QA_SCOPE || "phase2").toLowerCase();
+  const qaSource = (process.env.QA_SOURCE || "overlay").toLowerCase();
   const pwGrep = resolvePlaywrightGrep(scope, process.env.QA_PW_GREP);
   const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "all";
   const runPhase3 = scope === "phase3" || scope === "all";
+
+  let typecheckPassed = process.env.QA_TYPECHECK_PASSED === "1";
+  const buildPassed = process.env.QA_BUILD_PASSED === "1";
+  if (!typecheckPassed && existsSync(resolve(repoRoot, "node_modules/.bin/tsc"))) {
+    const tc = runCommand(resolve(repoRoot, "node_modules/.bin/tsc"), ["--noEmit"]);
+    typecheckPassed = tc.status === "passed";
+  }
 
   const suites = {
     unit: { status: "not-run", exitCode: null, durationMs: 0, command: "npm test" },
@@ -223,6 +231,8 @@ async function main() {
           PW_BASE_URL: playwrightBaseUrl,
           PLAYWRIGHT_BASE_URL: playwrightBaseUrl,
           INSTANTQUOTE_APP_ORIGIN: playwrightBaseUrl,
+          QA_TYPECHECK_PASSED: typecheckPassed ? "1" : "0",
+          QA_BUILD_PASSED: buildPassed ? "1" : "0",
         },
       );
     }
@@ -243,6 +253,8 @@ async function main() {
     const summaryPayload = {
       runId,
       scope,
+      qaSource,
+      appRef: process.env.QA_APP_REF || null,
       pwGrep: pwGrep || "@all",
       phase3Batch: runPhase3 ? (process.env.QA_PHASE3_BATCH || "all") : "none",
       startedAt,
@@ -252,6 +264,11 @@ async function main() {
       workflowBranch: process.env.GITHUB_REF_NAME || gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
       commit: process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
       qaCommit: process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
+      checks: {
+        typecheck: typecheckPassed,
+        build: buildPassed,
+        migrations: suites.integration.status === "passed",
+      },
       environment: {
         runner: process.env.GITHUB_ACTIONS ? "GitHub Actions (ubuntu-latest)" : "Local host",
         appOrigin: playwrightBaseUrl,
@@ -261,6 +278,14 @@ async function main() {
       overallStatus,
       suites,
     };
+
+    if (runPhase3 && existsSync(resolve(repoRoot, "tests/automation/scripts/reconcile-phase3-requirements.py"))) {
+      spawnSync("python3", [resolve(repoRoot, "tests/automation/scripts/reconcile-phase3-requirements.py")], {
+        cwd: repoRoot,
+        env: { ...process.env, QA_APP_COMMIT: summaryPayload.commit },
+        stdio: "inherit",
+      });
+    }
 
     writeFileSync(resolve(reportsDir, "pipeline-summary.json"), JSON.stringify(summaryPayload, null, 2) + "\n", "utf8");
     const { outPath } = generateDashboard({ repoRoot });
