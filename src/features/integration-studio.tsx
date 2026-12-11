@@ -5,6 +5,8 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, ExternalLink, Globe2, Link2, Monitor, Share2, ShieldCheck, Zap } from "lucide-react";
 import { connectionProof, quoteIntegrationPath, websiteAddress, websitePlatforms, wordpressPlatform,
   type WebsiteInstallation, type WebsiteMethod, type WebsitePlatform, type WebsiteStep } from "../domain/website-integration";
+import type { GeneratorSharing } from "../domain/generator-sharing";
+import { GeneratorShareCard } from "./generator-share-card";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import type { QuotationPopupPreview } from "../domain/quotation-popup";
 import { QuotationPopupCustomizer } from "./quotation-popup-customizer";
@@ -13,8 +15,8 @@ import { saveSetupCheck } from "./guided-setup";
 
 type Screen = "entry" | "share" | "method" | "address" | "platform" | "install" | "authorize" | "placement" | "verify" | "saved";
 
-export function IntegrationStudio({ workspace, website: businessWebsite, form, forms, canManage, preview }: {
-  workspace: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview;
+export function IntegrationStudio({ workspace, website: businessWebsite, form, forms, canManage, preview, share }: {
+  workspace: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview; share?: GeneratorSharing;
 }) {
   const endpoint = `/api/workspaces/${workspace}/website-integrations`;
   const hosted = quoteIntegrationPath(form.slug, "button");
@@ -42,8 +44,9 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
 
   useEffect(() => {
     setOrigin(window.location.origin);
-    if (!canManage) return;
     const params = new URLSearchParams(window.location.search);
+    if (live && params.get("share") === "1") setScreen("share");
+    if (!canManage) return;
     setFreshPublication(params.get("published") === "1");
     const incomingChallenge = params.get("connect");
     const incomingSite = websiteAddress(params.get("site"));
@@ -145,9 +148,10 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     go("method");
   }
 
-  const copyLink = <CopyPublicLink path={hosted} label="Copy link" onCopied={() => {
+  const markCopied = () => {
     if (form.publishedVersion && canManage) void saveSetupCheck(workspace, form.id, "share", form.publishedVersion).catch(() => undefined);
-  }} />;
+  };
+  const copyLink = <CopyPublicLink path={hosted} label="Copy link" onCopied={markCopied} />;
   const directLink = <div className="integration-url"><span>{origin + hosted}</span>{copyLink}</div>;
   const back = (next: Screen) => <button className="text-link" type="button" disabled={busy} onClick={() => go(next)}><ArrowLeft size={16} /> Back</button>;
   const primary = (label: string, task: () => void, disabled = false) => <button type="button" className="button button-primary"
@@ -194,17 +198,12 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     </div>;
   } else if (screen === "share") {
     heading = "Share your quotation";
-    subtitle = form.title;
+    subtitle = share ? share.title + " · Published form" : "Published form";
     icon = <Share2 />;
     content = <>
-      <div><h2>Your quotation link</h2>{directLink}</div>
-      <div className="integration-actions">
-        <a className="button button-outline" href={hosted} target="_blank" rel="noopener">Open quotation <ExternalLink size={16} /></a>
-        {origin && <a className="button button-outline" href={`mailto:?subject=${encodeURIComponent(form.title)}&body=${encodeURIComponent(origin + hosted)}`}>Share by email</a>}
-        {origin && typeof navigator !== "undefined" && typeof navigator.share === "function" &&
-          <button className="button button-outline" type="button" onClick={() => void navigator.share({ title: form.title, url: origin + hosted }).catch(() => undefined)}>More apps</button>}
-      </div>
-      {canManage && <div className="integration-actions">{primary("Connect my website", restart)}{back("entry")}</div>}
+      {share ? <GeneratorShareCard detail={share} onCopied={markCopied} />
+        : <div><h2>Your quotation link</h2>{directLink}<p role="status">The sharing tools couldn’t load. You can still copy your link.</p></div>}
+      <div className="integration-actions">{canManage && <button className="text-link" type="button" onClick={restart}>Connect my website <ArrowRight size={16} aria-hidden="true" /></button>}{back("entry")}</div>
     </>;
   } else if (screen === "method") {
     heading = "Connect your website";
@@ -349,6 +348,8 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
       {!freshPublication && forms.length > 1 && <label><span className="sr-only">Published quotation</span><select value={form.id} onChange={(event) => {
         const query = new URLSearchParams(window.location.search);
         query.set("form", event.target.value);
+        if (screen === "share") query.set("share", "1");
+        else query.delete("share");
         window.location.assign("/app/integration?" + query);
       }}>{forms.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}{entry.publishedVersion === null ? " · Unavailable" : ""}</option>)}</select></label>}
     </header>

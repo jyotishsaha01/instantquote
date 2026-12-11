@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { use } from "react";
-import { ArrowRight, CodeXml, FileText, Globe, Inbox, Layers3 } from "lucide-react";
+import { ArrowRight, CodeXml, FileText, Globe, Inbox, Layers3, Share2 } from "lucide-react";
 import type { BusinessProfile } from "../domain/business-profile";
 import { estimateLabel } from "../domain/quote";
 import { enquiryStatusLabels } from "../domain/quote-enquiry";
@@ -42,7 +42,10 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, f
       <ul className="team-list">
         {publicForms.map(({ id, title, slug }) => <li className="team-row" key={id}>
           <Link href={`/quote/${slug}`} target="_blank" rel="noopener" className="text-link">{title}<ArrowRight size={15} aria-hidden="true" /></Link>
-          <CopyPublicLink path={`/quote/${slug}`} title={title} />
+          <div className="integration-actions dashboard-share-actions">
+            <CopyPublicLink path={`/quote/${slug}`} title={title} />
+            <Link href={`/app/integration?form=${id}&share=1`} className="text-link" aria-label={`Share ${title}`}><Share2 size={15} aria-hidden="true" />Share</Link>
+          </div>
         </li>)}
       </ul>
     </section>}

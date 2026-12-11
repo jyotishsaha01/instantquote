@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.4 Popup Quotation Widget is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.5 Shareable Links and QR Codes is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -14,7 +14,9 @@ Phase 4.4 Popup Quotation Widget is ready for local founder review. The [Phase 4
 
 **4.4 · Popup Quotation Widget (PW01–PW22).** The shared WordPress connector switches between inline and customer-triggered popup on the same connection. Owners can preview and customize the optional floating button. The overlay uses the published renderer and shared pricing, retains answers on close, and keeps the hosted link available. Eleanor & Lucas uses the existing Free photography slot (`TPL-EVT-001`) with original artwork and the approved packages. Existing catalogue counts and historical versions are preserved.
 
-**Next · 4.5 Shareable Links and QR Codes**, pending founder approval.
+**4.5 · Shareable Links and QR Codes (SQ01–SQ25).** Published forms have a sharing card in the website wizard and a dashboard shortcut. Free includes manual email, app and web sharing, optional message preview, clipboard fallback, and local PNG/SVG QR downloads. Both QR formats encode the canonical generator URL. Social metadata reads the active public snapshot.
+
+**Next · 4.6 Integration Health Checker**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -110,6 +112,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.5 · `npm run typecheck` and `npm run build -- --webpack` passed. `node --test tests/generator-sharing.test.ts tests/website-integration.test.ts` passed 9. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.14 generator lifecycle|Phase 4.3 public website|F27 workspace branding)' tests/foundation.integration.mjs` passed 15. Verified canonical metadata, published-versus-draft privacy, unauthorized access and unavailable links.
+- Chrome at 320, 390 and 1440 px verified the wizard and dashboard entry, tabs, clipboard handling, WhatsApp and Facebook handoffs, email link encoding and both downloads. Native-share activation, cancellation and missing-app recovery were exercised with controlled browser APIs. An independent macOS Vision decoder read the downloaded PNG, the rasterized SVG and a 32 mm print-size raster. Links and exported files stayed identical through republish and restoration. Captured both tabs on mobile and desktop.
+- Release checks · Physical Android/iOS scans, printed scans, installed share targets and actual email composers remain unverified. Platform sign-in and destination selection stay in the chosen app. Share URLs carry no recipient or tracking identifier. Channel measurement remains in 4.14. Prior release checks and both Phase 3 deferrals remain open.
 
 - Phase 4.4 · 84 focused unit tests and 16 integration tests passed. TypeScript, production build, local migration and packaged plugin ZIP passed. Local Supabase security advisors reported no warnings. WordPress Playground passed 10 checks on WordPress 6.8.13, Elementor 4.4.3 and PHP 8.3.37.
 - Browser checks · Chrome at 320, 390 and 1440 px verified owner preview and the cross-origin popup on a local HTTPS fixture. Covered click-only launch, keyboard close and return focus, retained answers, $1,999.00 for Signature with an album and two extra hours, invalid-origin rejection, blocked-frame fallback and switching to inline using the same connection. Captured mobile and desktop screenshots.

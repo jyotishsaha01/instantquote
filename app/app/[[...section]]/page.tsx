@@ -1,3 +1,6 @@
+import { generatorShareUrl } from "../../../src/domain/generator-sharing";
+import { templateFor } from "../../../src/domain/templates";
+import { appOrigin } from "../../../src/server/supabase";
 import { brandPresentation, resolveBrandTheme } from "../../../src/domain/branding";
 import { eleanorLucasDesign } from "../../../src/domain/industry-configs/wedding-photography";
 import { isTemplatePhoto, studioArtwork } from "../../../src/domain/template-design";
@@ -38,6 +41,7 @@ export default async function Page(props: OwnerRoute) {
     if (route.template) query.set("template", route.template);
     if (route.startCustom) query.set("new", "custom");
     if (route.setup) query.set("setup", route.setup);
+    if (route.share) query.set("share", "1");
     if (route.connection && route.website) {
       query.set("connect", route.connection);
       query.set("site", route.website);
@@ -106,10 +110,10 @@ export default async function Page(props: OwnerRoute) {
       otherMembers: (team?.data as WorkspaceTeam | null | undefined)?.members.filter((member) => !member.isSelf) ?? [],
     };
   }) : undefined;
-  const integrationQuote = route.active === "integration" && canManageForms && selected?.publishedVersion
+  const integrationQuote = route.active === "integration" && selected?.publishedVersion
     ? (await readPublishedQuote(selected.slug).catch(() => null))?.quote : undefined;
   let integrationPreview: QuotationPopupPreview | undefined;
-  if (integrationQuote) {
+  if (integrationQuote && canManageForms) {
     const brand = resolveBrandTheme(integrationQuote.color, integrationQuote.branding);
     const style = brandPresentation(brand);
     const artwork = integrationQuote.design?.artwork;
@@ -126,6 +130,10 @@ export default async function Page(props: OwnerRoute) {
       editorial: artwork === eleanorLucasDesign.artwork,
     };
   }
+  const integrationShare = integrationQuote && selected ? {
+    url: generatorShareUrl(appOrigin, selected.slug), title: integrationQuote.title, business: integrationQuote.business,
+    segment: templateFor(integrationQuote.industry)?.name,
+  } : undefined;
   const scope = profile?.id ?? `pending-${account.user.id}`;
   const canRecoverDraft = route.active === "builder" && canManageForms && !editingTemplate?.archived_at && profile && formId;
   const recoverySeal = canRecoverDraft ? draftRecoverySeal(account.user.id, profile.id, editingTemplate ? "template" : "form",
@@ -141,7 +149,7 @@ export default async function Page(props: OwnerRoute) {
         role={workspace?.role} canUseStudio={canUseStudio} showFounderStudio={account.user.app_metadata.instantquote_founder === true}
         restoredDraft={route.active === "builder" && route.notice === "restored-draft"}
         restoreBackup={route.notice === "restored-draft" && forms.some(({ id }) => id === route.backup) ? route.backup : undefined} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
-        integrationPreview={integrationPreview} dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
+        integrationPreview={integrationPreview} integrationShare={integrationShare} dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}
   </WorkspaceProvider></ProductCatalogue>;

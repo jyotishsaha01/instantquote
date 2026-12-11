@@ -9,6 +9,7 @@ import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
 import { AccountSettings, type AccountSettingsValues } from "./account-settings";
 import { Builder } from "./builder";
+import type { GeneratorSharing } from "../domain/generator-sharing";
 import type { QuotationPopupPreview } from "../domain/quotation-popup";
 import { DemoOverview, Integration, Leads, Onboarding, Settings, Templates } from "./owner-views";
 import { GuidedSetup, type SetupProgress } from "./guided-setup";
@@ -34,10 +35,10 @@ const links = [
   { id: "integration", path: "/integration", label: "Website", icon: CodeXml },
 ] as const;
 
-export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard, integrationPreview,
+export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard, integrationPreview, integrationShare,
   setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, showFounderStudio, studioForm, restoredDraft, restoreBackup }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
-  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; integrationPreview?: QuotationPopupPreview; setupProgress?: SetupProgress | null;
+  forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; integrationPreview?: QuotationPopupPreview; integrationShare?: GeneratorSharing; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
   canUseStudio?: boolean; showFounderStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
@@ -111,7 +112,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
           : <DemoOverview />)}
         {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} canExport={canExport} />}
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
-        {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} preview={integrationPreview} />}
+        {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} preview={integrationPreview} share={integrationShare} />}
         {section === "templates" && <Templates />}
         {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}
         {section === "service-library" && profile && canManageForms && <ServiceLibrary key={profile.id} profile={profile} forms={forms}

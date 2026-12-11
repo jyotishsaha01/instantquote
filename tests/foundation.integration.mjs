@@ -5734,6 +5734,14 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     assert.equal(localSql(`select result->>'passed' from public.workspace_pricing_scenarios where id='${required}';`), "true");
     localSql(`delete from public.workspace_pricing_scenarios where id='${required}';`);
     const first = saved.configuration;
+    const sharePath = `/app/integration?form=${form}&share=1`;
+    const signIn = location(await guestBrowser.request(sharePath));
+    assert.equal(signIn.searchParams.get("next"), sharePath);
+    assert.equal((await guest.tab.request(sharePath)).status, 404);
+    const initialPage = await (await guestBrowser.request("/quote/" + slug)).text();
+    assert.ok(initialPage.includes(`property="og:url" content="${app}/quote/${slug}"`));
+    assert.match(initialPage, /property="og:title" content="[^"]+Fictional publication workspace owner"/);
+    assert.doesNotMatch(initialPage, new RegExp(owner.scope));
     assert.equal((await check(await post(action("publish")), 200)).outcome, "unchanged");
     const initialHistory = await history();
     assert.equal(initialHistory.length, 1);
@@ -5742,6 +5750,8 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     assert.equal((await post(action("publish"))).status, 422);
     assert.match(await (await guestBrowser.request("/quote/" + slug)).text(), new RegExp(first.title));
     await edit({ title: "Updated service estimate" });
+    const draftPage = await (await guestBrowser.request("/quote/" + slug)).text();
+    assert.doesNotMatch(draftPage, /Updated service estimate/);
     const request = action("publish");
     const responses = await Promise.all([post(request), post(request, manager)]);
     assert.deepEqual(responses.map(({ status }) => status).sort(), [200, 409]);
@@ -5758,9 +5768,13 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     assert.doesNotMatch(JSON.stringify(stale), /automaticIssuance|publication_intent|publisher_label|reusableCopies/);
     assert.equal(localSql(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${owner.scope}'`), "0");
     assert.equal((await guestBrowser.save(publicPath, "POST", enquiry(2))).status, 201);
+    const updatedPage = await (await guestBrowser.request("/quote/" + slug)).text();
+    assert.ok(updatedPage.includes(`property="og:url" content="${app}/quote/${slug}"`));
+    assert.match(updatedPage, /property="og:title" content="Updated service estimate/);
     const dashboard = await (await owner.tab.request("/app")).text();
     assert.match(dashboard, new RegExp("/quote/" + slug));
     assert.match(dashboard, /Copy public link for Updated service estimate/);
+    assert.ok(dashboard.includes(sharePath.replace("&","&amp;")));
     assert.doesNotMatch(await (await guest.tab.request("/app")).text(), new RegExp("/quote/" + slug));
   });
 
@@ -5785,6 +5799,9 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
     restoredFrom = latest.restoredFrom;
     assert.equal(restoredFrom, 1);
     assert.equal(latest.changes[0], "Restored draft");
+    const restored = await (await guestBrowser.request("/quote/" + slug)).text();
+    assert.ok(restored.includes(`property="og:url" content="${app}/quote/${slug}"`));
+    assert.doesNotMatch(restored, /property="og:title" content="Updated service estimate/);
   });
 
   await t.test("F314-20–23/26/28 · paused and archived links render the safe message and resume uses the same snapshot", async () => {
@@ -5799,6 +5816,8 @@ test("Phase 3.14 generator lifecycle and restoration allowance", async (t) => {
       assert.match(html, /Closed for the season/);
       assert.match(html, /tel:\+12025550123/);
     }
+    const pausedPage = await (await guestBrowser.request("/quote/" + slug)).text();
+    assert.doesNotMatch(pausedPage, /property="og:(title|url)"/);
     const unavailable = await check(await guestBrowser.save(publicPath, "POST", enquiry(3)), 404);
     assert.equal(unavailable.code, "unavailable");
     assert.equal(unavailable.unavailable.message, "Closed for the season");
