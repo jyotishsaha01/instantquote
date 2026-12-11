@@ -2126,3 +2126,37 @@ h1, h2, h3, p { margin: 0; }
   .integration-choice { padding: 10px; gap: 8px; }
   .integration-choice > svg { width: 19px; }
 }
+
+.integration-popup-settings, .popup-options, .popup-device-preview { display: grid; gap: 12px; min-width: 0; padding-block: 10px; }
+.popup-options { padding: 12px; background: #f6f9f8; border-radius: 9px; }
+.popup-options .check-field { width: fit-content; min-height: 34px; }
+.popup-colours, .popup-segments { display: flex; flex-wrap: wrap; gap: 6px; }
+.popup-colours legend, .popup-segments legend { font-weight: 680; padding-bottom: 5px; font-size: .82rem; }
+.popup-colours label, .popup-segments label { position: relative; min-width: 34px; cursor: pointer; }
+.popup-colours label { display: flex; gap: 5px; align-items: center; border-radius: 8px; padding: 5px; min-height: 38px; }
+.popup-colours label:has(:checked) { outline: 2px solid var(--integration-accent); }
+.popup-colours label > span:not(.sr-only) { display: block; width: 24px; height: 24px; border-radius: 50%; }
+.popup-colours input, .popup-segments input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.popup-colours label:has(:focus-visible), .popup-segments label:has(:focus-visible) { outline: 3px solid #2563eb; outline-offset: 2px; }
+.popup-segments label span { display: grid; place-items: center; min-height: 38px; min-width: 44px; padding: 5px 12px; border: 1px solid var(--integration-border); border-radius: 8px; background: white; font-size: .84rem; }
+.popup-segments label:has(:checked) span, .popup-preview-controls [aria-pressed="true"] { background: var(--integration-tint); border-color: var(--integration-accent); }
+.popup-preview-controls { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+.popup-preview-controls h3 { font-weight: 720; }
+.popup-device-preview iframe { display: block; width: 100%; height: 540px; margin-inline: auto; border: 1px solid var(--integration-border); border-radius: 12px; background: white; }
+.popup-device-preview iframe[data-device="mobile"] { width: min(100%, 360px); height: 590px; }
+.public-embed[data-popup="true"] { min-height: 100%; background: white; padding: 6px clamp(8px, 2.5vw, 16px); }
+.customer-card[data-popup="true"] { box-shadow: none; border: 0; }
+.customer-card[data-popup="true"] .customer-form { padding: clamp(12px, 3cqi, 23px); }
+.customer-card[data-popup="true"] > .customer-brand { margin: 12px 12px 6px; }
+.customer-card[data-popup="true"] .customer-portfolio-quick-estimate {
+  position: sticky; top: 2px; z-index: 3;
+}
+.customer-card[data-popup="true"] .customer-portfolio-quick-estimate small { margin-right: .55em; font-weight: 450; }
+@container quote-portfolio (min-width: 710px) {
+  .customer-card[data-popup="true"] .customer-portfolio-quick-estimate { display: none; }
+}
+
+.customer-card[data-template-artwork="eleanor-lucas-wedding"] .customer-description { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.customer-card[data-template-artwork="eleanor-lucas-wedding"] .quote-option-card { background: #fff; color: #40352c; }
+.customer-card[data-template-artwork="eleanor-lucas-wedding"] .quote-option-card:has(:checked) { background: var(--brand-secondary, #f4ece0); color: var(--brand-secondary-ink, #40352c); }
+.eleanor-monogram { display: inline-grid; align-items: center; justify-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #927450; outline: 1px solid #927450; outline-offset: -5px; font: 500 .9rem Georgia, serif; }

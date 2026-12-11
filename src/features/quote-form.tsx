@@ -8,6 +8,8 @@ import { TemplateArtwork } from "../components/template-artwork";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { currencyDigits, parseDecimal } from "../domain/currency";
 import { portfolioJourney } from "../domain/industry-configs/portfolio-designs";
+import { eleanorLucasDesign } from "../domain/industry-configs/wedding-photography";
+import { quotationMonogram } from "../domain/quotation-popup";
 import { tradeTemplate } from "../domain/industry-configs/trades";
 import { groupPrefix, groupSummary, unavailableMatrixChoice } from "../domain/pricing-library";
 import { activeField, activeOptions, fieldPreset } from "../domain/field-library";
@@ -38,9 +40,9 @@ type CustomerTest = {
   finish?: (result: QuotePreviewResult | null) => void;
 };
 
-export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePublication, preview = false, sample = false, setupTest, customerTest }: {
+export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePublication, preview = false, sample = false, setupTest, customerTest, popup = false }: {
   quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean };
-  preview?: boolean; sample?: boolean; setupTest?: SetupTest; customerTest?: CustomerTest;
+  preview?: boolean; sample?: boolean; popup?: boolean; setupTest?: SetupTest; customerTest?: CustomerTest;
 }) {
   const publication = customerTest || preview || sample || setupTest ? undefined : livePublication;
   const testing = customerTest?.mode === "test";
@@ -190,7 +192,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
   useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
   const showcase = quote.design?.frame === "showcase";
-  const photoLed = showcase || quote.design?.frame === "portfolio";
+  const photoLed = !popup && (showcase || quote.design?.frame === "portfolio");
   const journey = portfolioJourney(quote.industry, quote.design);
   const sectionFor = (field: Quote["fields"][number]) => field.kind !== "content" || field.label === "Service options"
     ? journey?.sections[field.id] : undefined;
@@ -235,7 +237,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
     : quote.design && <TemplateArtwork design={quote.design} />);
   const brand = <div className="customer-brand">{experience?.showLogo !== false
     && (showcase && !quote.logo ? <span className="quote-showcase-mark" aria-hidden="true"><Waves size={23} /></span>
-      : <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />)}
+      : quote.design?.artwork === eleanorLucasDesign.artwork && !quote.logo
+        ? <span className="eleanor-monogram" aria-hidden="true">{quotationMonogram(quote.business)}</span>
+        : <BrandIcon logo={quote.logo} color={theme.primary} business={quote.business} />)}
     <strong>{quote.business.trim() || "Your business"}</strong></div>;
   const introduction = <>
     {sample && <p className="sample-stamp">Sample quotation</p>}
@@ -341,7 +345,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
 
   return <section className="customer-card" data-branded={Boolean(quote.branding)} data-layout={layout}
     data-template-frame={quote.design?.frame} data-template-artwork={quote.design?.artwork}
-    data-quote-composition={journey?.composition} data-quote-presentation={journey?.presentation}
+    data-quote-composition={journey?.composition} data-quote-presentation={journey?.presentation} data-popup={popup || undefined}
     style={brandPresentation(theme) as CSSProperties}>
     {photoLed ? <header className="customer-portfolio-header" data-cover={Boolean(cover)}>
       <div className="customer-portfolio-intro">
@@ -355,7 +359,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
         </>}
       </div>
       {cover}
-    </header> : <>{cover}{brand}</>}
+    </header> : <>{!popup && cover}{brand}</>}
     {testComplete ? <div className="enquiry-success" role="status">
       <CheckCircle2 size={36} /><h1>Test enquiry complete</h1>
       {previewPrice && <p>{estimateLabel(previewPrice.total, quote.currency, previewPrice, quote.locale)}</p>}
@@ -382,10 +386,10 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
         setSampleSaved(false); setChanged({}); setName(""); setEmail("");
       }}>Start another quote</button>
     </div> : <>
-      {!photoLed && introduction}
+      {!photoLed && !popup && introduction}
       <form onSubmit={submit} ref={form} className="customer-form" id={estimateAction ? optionsId : undefined} tabIndex={estimateAction ? -1 : undefined}>
-        {(photoLed || stepFlow) && <div className="customer-portfolio-quick-estimate">
-          <span>{estimateValue}</span><a href={"#" + estimateId} onClick={(event) => followPreviewAnchor(event, estimateId)}>Estimate details</a>
+        {(photoLed || stepFlow || popup) && <div className="customer-portfolio-quick-estimate">
+          <span>{popup && <small>{estimateHeading ?? "Estimated total"}</small>}{estimateValue}</span><a href={"#" + estimateId} onClick={(event) => followPreviewAnchor(event, estimateId)}>Estimate details</a>
         </div>}
         {stepFlow && <p className="quote-step-label" ref={estimateStep} tabIndex={-1}>{contactStep ? "Step 2 of 2 · Your details" : "Step 1 of 2 · Get your estimate"}</p>}
         <div className="quote-input-step" hidden={Boolean(stepFlow && contactStep)}>

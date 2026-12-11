@@ -26,7 +26,7 @@ test("F38-01–06/F38-25/F38-30/F38-36 · official IDs, tiers, revisions, slugs 
   for (const item of officialTemplates) {
     const photographed = [...templateDesignBatches,...tradeDesignBatches].some((batch) => batch.includes(item.id));
     assert.equal(isTemplatePhoto(item.design.artwork), photographed);
-    assert.equal(item.revision, photographed ? item.id === "TPL-PW-002" ? 3 : 2 : 1);
+    assert.equal(item.revision, photographed ? ["TPL-PW-002", "TPL-EVT-001"].includes(item.id) ? 3 : 2 : 1);
     assert.equal(item.state, "released");
     assert.equal(templateFor(item.slug)?.id, item.id);
     assert.ok(templateDesign(item.design));
@@ -133,6 +133,22 @@ test("F38-15–18/F38-25/F38-27/F38-33 · wedding portfolio packages, add-ons, d
     frame: "editorial", layout: "packages", accent: "#6b5845" } as const;
   assert.ok(draftConfiguration({ ...draft, design: previousDesign }));
   assert.notDeepEqual(draft.design, previousDesign);
+});
+
+test("PW10/PW11/PW22 · Eleanor & Lucas is Free and preserves the approved price and original catalogue URL", () => {
+  const item = templateFor("photography-package-estimate-evt-001");
+  assert.equal(item?.id, "TPL-EVT-001");
+  assert.equal(item?.plannedTier, "Free");
+  const quote = fromTemplateWithConditions("TPL-EVT-001");
+  const prices = defaultAnswers(quote.fields);
+  const amount = (answers: typeof prices) => enquiryEstimate(quote, { ...prices, ...answers })?.totalCents;
+  assert.equal(amount({ package: "essential" }), 79900);
+  assert.equal(amount({}), 149900);
+  assert.equal(amount({ package: "luxury" }), 249900);
+  assert.equal(amount({ "wedding-hours": "2", "wedding-album": true }), 199900);
+  assert.equal(amount({ "wedding-hours": "9" }), undefined);
+  assert.deepEqual(quote.branding, { primary: "#806344", secondary: "#f4ece0", background: "#faf6ef",
+    text: "#40352c", font: "serif", button: "pill", cta: "Request my quotation" });
 });
 
 test("F38-15–18/F38-25/F38-27 · Clearstone portfolio preserves configured rates and previous design compatibility", () => {

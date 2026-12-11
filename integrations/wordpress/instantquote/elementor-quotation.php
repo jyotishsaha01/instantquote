@@ -19,6 +19,7 @@ class InstantQuote_Elementor_Quotation extends \Elementor\Widget_Base {
 
     protected function render() {
         $id = $this->get_settings_for_display('installation');
-        echo instantquote_frame($id); // The renderer escapes every dynamic attribute.
+        $editor = \Elementor\Plugin::$instance->editor->is_edit_mode();
+        echo instantquote_frame($id, $editor); // The renderer escapes every dynamic attribute.
     }
 }

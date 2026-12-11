@@ -83,11 +83,11 @@ export async function POST(request: Request, { params }: Context) {
       const product = catalogue.samples[idOrAlias];
       const start = input.template === "blank" ? { industry: "custom", title: "Service estimate", fields: [],
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 } } : product
-        ? { ...product, ...quoteCurrencyChange(product,access.row.currency), appearance:product.branding } : fromTemplateWithConditions(input.template, access.row.currency, access.row.country_code);
+        ? { ...product, ...quoteCurrencyChange(product, access.row.currency) } : fromTemplateWithConditions(input.template, access.row.currency, access.row.country_code);
       const id = randomUUID();
       const { data, error } = await client.rpc("create_quote_form", {
         p_workspace_id: workspace, p_actor_id: access.user.id, p_form_id: id,
-        p_configuration: quoteDraft({ ...start,
+        p_configuration: quoteDraft({ ...start, appearance: "branding" in start ? start.branding : undefined,
           fieldRegion: { countryCode: access.row.country_code, timeZone: access.row.time_zone } }, access.row.currency),
       });
       if (error) return failed(503);

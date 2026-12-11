@@ -1,3 +1,4 @@
+import { quotationPopupSettings } from "../../../../../src/domain/quotation-popup";
 import { connectionProof, sameWebsite, websiteAddress, websiteInstallationId, websitePlatform, wordpressPlatform, type WebsiteInstallation } from "../../../../../src/domain/website-integration";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
@@ -78,7 +79,7 @@ export async function POST(request: Request, { params }: Context) {
         const changed = current.website !== details.website || current.method !== details.method || current.platform !== details.platform;
         if (changed && current.connected_at) return json({ error: "Add a new installation to connect a different site or method." }, 409);
         const query = scoped().update({ ...details, ...(changed && { page_url: null, checks: null, checked_at: null,
-          connection_hash: null, connection_expires_at: null }) }).match({ ...scope, id: input.id });
+          connection_hash: null, connection_expires_at: null, widget_mode: "inline" }) }).match({ ...scope, id: input.id });
         const updated = await (changed ? query.is("connected_at", null) : query).select(installationColumns).maybeSingle();
         if (updated.error) throw updated.error;
         return updated.data ? json(updated.data) : notAvailable();
@@ -93,6 +94,18 @@ export async function POST(request: Request, { params }: Context) {
       .match({ ...scope, id: input.id }).maybeSingle<WebsiteInstallation>();
     if (installationError) throw installationError;
     if (!installation) return notAvailable();
+    if (input.action === "widget") {
+      if (installation.method !== "inline" || !wordpressPlatform(installation.platform)) return notAvailable();
+      const settings = quotationPopupSettings(input.settings);
+      if (!settings || (input.mode !== "inline" && input.mode !== "popup")) {
+        return json({ error: "Choose a supported widget mode and check the button settings." }, 400);
+      }
+      const updated = await scoped().update({ widget_mode: input.mode, popup_settings: settings, updated_at: new Date().toISOString() })
+        .match({ ...scope, id: installation.id, method: "inline", platform: installation.platform })
+        .eq("updated_at", installation.updated_at).select(installationColumns).maybeSingle();
+      if (updated.error) throw updated.error;
+      return updated.data ? json(updated.data) : json({ error: "Setup changed. Reload it and try again." }, 409);
+    }
     if (input.action === "authorize") {
       if (installation.method !== "inline" || !wordpressPlatform(installation.platform) || installation.connected_at
         || typeof input.challenge !== "string" || !connectionProof.test(input.challenge)) return invalid();

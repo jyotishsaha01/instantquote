@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import { embedParent, quoteIntegrationPath, websiteAddress } from "../src/domain/website-integration.ts";
+import { defaultQuotationPopup, quotationPopupSettings, resolveQuotationPopup } from "../src/domain/quotation-popup.ts";
 import { linksToQuotation, platformFromPage, publicAddress, scanWebsite } from "../src/server/website-scan.ts";
 
 const website = new URL("https://business.example.org/");
@@ -70,6 +71,26 @@ test("IE29/IE63–67 · evidence comes from recognized platform signals and the 
   assert.equal(linksToQuotation('<iframe src="https://app.example.org/embed/q-example?installation=previous"></iframe>', website, frame, "inline"), false);
   assert.equal(linksToQuotation('<iframe src="https://app.example.org/embed/q-example?installation=current&amp;instance=demo"></iframe>', website, frame, "inline"), true);
   assert.equal(quoteIntegrationPath("q-example", "inline", "id"), "/embed/q-example?installation=id");
+});
+
+test("PW04/PW05/PW18 · popup customization validates input and inherits readable brand colors", () => {
+  assert.deepEqual(quotationPopupSettings(defaultQuotationPopup), defaultQuotationPopup);
+  assert.deepEqual(resolveQuotationPopup(defaultQuotationPopup, "#faf6ef"),
+    { ...defaultQuotationPopup, color: "#faf6ef", ink: "#000000" });
+  assert.deepEqual(quotationPopupSettings({ ...defaultQuotationPopup, style: "icon", label: "  Get a quote  " }),
+    { ...defaultQuotationPopup, style: "icon", label: "Get a quote" });
+  for (const invalid of [{ color: "red" }, { label: "" }, { label: "A".repeat(41) }, { label: "Get\u202e a quote" },
+    { position: "top" }, { style: "html" }, { floating: "true" }, { extra: true }]) {
+    assert.equal(quotationPopupSettings({ ...defaultQuotationPopup, ...invalid }), null);
+  }
+});
+
+test("PW13/PW21 · placement recognizes only the scoped WordPress widget marker", () => {
+  const target = new URL("https://app.example.org/embed/q-example?installation=current");
+  const widget = '<div data-instantquote-widget="current" data-instantquote-manifest="https://app.example.org/api/website-integrations/widget/current">';
+  assert.equal(linksToQuotation(widget, website, target, "inline", "current"), true);
+  assert.equal(linksToQuotation(widget.replace("app.example.org", "other.example.org"), website, target, "inline", "current"), false);
+  assert.equal(linksToQuotation(widget, website, target, "inline", "previous"), false);
 });
 
 test("IE05/IE12/IE17 · WordPress resize checks origin, source window, instance and numeric limits", () => {

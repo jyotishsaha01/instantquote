@@ -28,6 +28,7 @@ export function sampleQuote(sample: QuickSample, prepared?: Quote, suggestedCurr
   const template = legacyCurrencyPrices(starter, currency);
   return {
     ...template, currency, business: sample.business || template.business, color: sample.colour ?? template.color,
+    ...(template.branding && sample.colour && { branding: { ...template.branding, primary: sample.colour } }),
     locale: suggestedLocale(sample.country, "en"), timeZone: sample.timeZone, countryCode: sample.country,
     fieldRegion: { countryCode: sample.country, timeZone: sample.timeZone },
     pricing: { ...template.pricing, base: sample.base ?? template.pricing.base },
@@ -36,5 +37,5 @@ export function sampleQuote(sample: QuickSample, prepared?: Quote, suggestedCurr
 
 export function sampleDraft(sample: QuickSample, prepared?: Quote, currency?: Quote["currency"]) {
   const quote = sampleQuote(sample,prepared,currency);
-  return quoteDraft({ ...quote, ...(sample.colour && { appearance: { primary: sample.colour } }) }, quote.currency);
+  return quoteDraft({ ...quote, appearance: quote.branding ?? (sample.colour ? { primary: sample.colour } : undefined) }, quote.currency);
 }

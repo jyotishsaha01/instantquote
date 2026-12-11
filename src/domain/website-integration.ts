@@ -1,3 +1,5 @@
+import type { QuotationPopupSettings, WidgetMode } from "./quotation-popup.ts";
+
 export const websitePlatforms = {
   wordpress: "WordPress", elementor: "Elementor", wix: "Wix", shopify: "Shopify",
   squarespace: "Squarespace", webflow: "Webflow", unknown: "I'm not sure",
@@ -11,6 +13,7 @@ export type WebsiteChecks = { website: CheckState; placement: CheckState; public
 export type WebsiteInstallation = {
   id: string; website: string; method: WebsiteMethod; platform: WebsitePlatform; step: WebsiteStep;
   page_url: string | null; checks: WebsiteChecks | null; checked_at: string | null; connected_at: string | null; updated_at: string;
+  widget_mode: WidgetMode; popup_settings: QuotationPopupSettings;
 };
 
 export function websitePlatform(value: unknown): value is WebsitePlatform {

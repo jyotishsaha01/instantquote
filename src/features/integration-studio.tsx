@@ -6,13 +6,15 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, ExternalLink,
 import { connectionProof, quoteIntegrationPath, websiteAddress, websitePlatforms, wordpressPlatform,
   type WebsiteInstallation, type WebsiteMethod, type WebsitePlatform, type WebsiteStep } from "../domain/website-integration";
 import type { QuoteFormSummary } from "../domain/quote-publication";
+import type { QuotationPopupPreview } from "../domain/quotation-popup";
+import { QuotationPopupCustomizer } from "./quotation-popup-customizer";
 import { CopyPublicLink } from "./copy-public-link";
 import { saveSetupCheck } from "./guided-setup";
 
 type Screen = "entry" | "share" | "method" | "address" | "platform" | "install" | "authorize" | "placement" | "verify" | "saved";
 
-export function IntegrationStudio({ workspace, website: businessWebsite, form, forms, canManage }: {
-  workspace: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean;
+export function IntegrationStudio({ workspace, website: businessWebsite, form, forms, canManage, preview }: {
+  workspace: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview;
 }) {
   const endpoint = `/api/workspaces/${workspace}/website-integrations`;
   const hosted = quoteIntegrationPath(form.slug, "button");
@@ -80,11 +82,14 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     return result;
   }
 
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<void>, propagateError = false) {
     setBusy(true);
     setError("");
     try { await work(); }
-    catch (issue) { setError(issue instanceof Error ? issue.message : "Try again or share your link directly."); }
+    catch (issue) {
+      setError(issue instanceof Error ? issue.message : "Try again or share your link directly.");
+      if (propagateError) throw issue;
+    }
     finally { setBusy(false); }
   }
 
@@ -159,6 +164,14 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
   const checks = record?.checked_at && record?.page_url === websiteAddress(page)?.href
     && (!record.checks?.version || record.checks.version === form.publishedVersion) ? record.checks : null;
   const complete = checks && [checks.website, checks.placement, checks.publication, checks.rendering].every((value) => value === "pass");
+
+  const displaySettings = preview && record && wordpress && method === "inline" &&
+    <details className="integration-advanced"><summary>Quotation display · {record.widget_mode === "popup" ? "Popup" : "Inline"}</summary>
+      <QuotationPopupCustomizer key={record.id} origin={origin} hosted={hosted} brand={preview} installation={record}
+        busy={busy} onSave={(mode, settings) => run(async () => {
+          update(await action<WebsiteInstallation>({ action: "widget", id: record.id, mode, settings }));
+        }, true)} />
+    </details>;
 
   let heading: string;
   let subtitle: string | undefined;
@@ -245,6 +258,7 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     } else if (wordpress) {
       content = <><div className="integration-plugin"><Zap aria-hidden="true" /><div><h2>InstantQuote for WordPress</h2><p>One plugin for the WordPress block editor and Elementor.</p></div></div>
         <p>Open WordPress with an administrator account. Directory availability is unverified. If your administrator has installed an approved package, open its InstantQuote settings and choose Connect your account.</p>
+        {displaySettings}
         <p className="muted">Use a desktop editor if your mobile editor can’t place or publish the widget.</p>
         <div className="integration-actions">{wordpressAdmin && <a className="button button-primary" href={wordpressAdmin} target="_blank" rel="noopener">Open WordPress admin <ExternalLink size={16} /></a>}
           <button className="text-link" type="button" onClick={() => go("placement")}>Preview my quotation</button>
@@ -306,7 +320,7 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     subtitle = complete ? "Your website links to the published quotation. New quotations use the latest published updates." :
       "Enter the published page where you placed your quotation.";
     icon = complete ? <CheckCircle2 /> : undefined;
-    content = <><form className="integration-flow" onSubmit={(event) => {
+    content = <>{connected && displaySettings}<form className="integration-flow" onSubmit={(event) => {
       event.preventDefault();
       if (record) void run(async () => { const next = await action<WebsiteInstallation>({ action: "verify", id: record.id, page }); update(next); });
     }}>
@@ -350,7 +364,7 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
     {canManage && !freshPublication && (screen === "entry" || screen === "saved" || screen === "share") && installations.length > 0 &&
       <section className="integration-stage" aria-label="Website installations"><h2>Website installations</h2>
         <ul className="integration-checks">{installations.map((item) => <li key={item.id}><div><strong>{websiteAddress(item.website)?.hostname}</strong>
-          <p className="muted">{item.method === "button" ? "Quotation button" : "Inline quotation"} · {item.connected_at ? "Connected to WordPress" : item.checks?.placement === "pass" ? "Quotation detected" : "Setup saved"}</p></div>
+          <p className="muted">{item.method === "button" ? "Quotation button" : item.widget_mode === "popup" ? "Popup quotation" : "Inline quotation"} · {item.connected_at ? "Connected to WordPress" : item.checks?.placement === "pass" ? "Quotation detected" : "Setup saved"}</p></div>
           <div className="integration-actions"><button className="text-link" onClick={() => resume(item)} disabled={busy || !live}>Resume</button>
             <button className="text-link" disabled={busy} onClick={() => {
               if (!window.confirm("Remove this installation from InstantQuote? Your quotation and enquiries will remain available.")) return;

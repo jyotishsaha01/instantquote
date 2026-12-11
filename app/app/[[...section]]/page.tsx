@@ -1,3 +1,7 @@
+import { brandPresentation, resolveBrandTheme } from "../../../src/domain/branding";
+import { eleanorLucasDesign } from "../../../src/domain/industry-configs/wedding-photography";
+import { isTemplatePhoto, studioArtwork } from "../../../src/domain/template-design";
+import type { QuotationPopupPreview } from "../../../src/domain/quotation-popup";
 import { catalogueView } from "../../../src/server/product-catalogue";
 import { ProductCatalogue } from "../../../src/features/product-catalogue";
 import { notFound, redirect } from "next/navigation";
@@ -102,6 +106,26 @@ export default async function Page(props: OwnerRoute) {
       otherMembers: (team?.data as WorkspaceTeam | null | undefined)?.members.filter((member) => !member.isSelf) ?? [],
     };
   }) : undefined;
+  const integrationQuote = route.active === "integration" && canManageForms && selected?.publishedVersion
+    ? (await readPublishedQuote(selected.slug).catch(() => null))?.quote : undefined;
+  let integrationPreview: QuotationPopupPreview | undefined;
+  if (integrationQuote) {
+    const brand = resolveBrandTheme(integrationQuote.color, integrationQuote.branding);
+    const style = brandPresentation(brand);
+    const artwork = integrationQuote.design?.artwork;
+    const photo = artwork && isTemplatePhoto(artwork)
+      ? studioArtwork(artwork) ? [`/api/catalogue-artwork/${artwork}/small`, `/api/catalogue-artwork/${artwork}/cover`]
+        : [`/templates/${artwork}-small.webp`, `/templates/${artwork}.webp`]
+      : [];
+    integrationPreview = {
+      business: integrationQuote.business, title: integrationQuote.title, color: brand.primary,
+      background: brand.background, ink: style["--brand-text"], description: integrationQuote.description,
+      logo: integrationQuote.logo || undefined,
+      image: integrationQuote.experience?.showCover === false ? undefined : integrationQuote.cover || photo[1],
+      smallImage: integrationQuote.experience?.showCover === false || integrationQuote.cover ? undefined : photo[0],
+      editorial: artwork === eleanorLucasDesign.artwork,
+    };
+  }
   const scope = profile?.id ?? `pending-${account.user.id}`;
   const canRecoverDraft = route.active === "builder" && canManageForms && !editingTemplate?.archived_at && profile && formId;
   const recoverySeal = canRecoverDraft ? draftRecoverySeal(account.user.id, profile.id, editingTemplate ? "template" : "form",
@@ -117,7 +141,7 @@ export default async function Page(props: OwnerRoute) {
         role={workspace?.role} canUseStudio={canUseStudio} showFounderStudio={account.user.app_metadata.instantquote_founder === true}
         restoredDraft={route.active === "builder" && route.notice === "restored-draft"}
         restoreBackup={route.notice === "restored-draft" && forms.some(({ id }) => id === route.backup) ? route.backup : undefined} studioForm={route.form} workspaceChoices={workspace?.choices} forms={forms} selectedForm={selected} editingTemplate={editingTemplate ? { name: editingTemplate.name, archived: Boolean(editingTemplate.archived_at) } : undefined} startCustom={route.startCustom}
-        dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
+        integrationPreview={integrationPreview} dashboard={dashboard} setupProgress={progress} setupPreferenceKey={`instantquote.setup.${account.user.id}.${scope}`}
         guideForm={guideForm} setupCheck={setupCheck} setupCheckUnavailable={Boolean(guideForm && route.setup && !setupCheck)}
         setupUnavailable={isOnboarding && formResult === null} onboardingFormId={route.form} management={management} />}
   </WorkspaceProvider></ProductCatalogue>;

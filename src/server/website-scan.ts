@@ -111,15 +111,17 @@ export function platformFromPage(page: Pick<ScanResponse, "headers" | "html">): 
   return "unknown";
 }
 
-export function linksToQuotation(html: string, page: URL, expected: URL, method: "inline" | "button") {
+export function linksToQuotation(html: string, page: URL, expected: URL, method: "inline" | "button", installation?: string) {
   const tag = method === "button" ? "a" : "iframe";
   const key = method === "button" ? "href" : "src";
   const clean = html.replace(/<!--[\s\S]*?(?:-->|$)|<(script|style|template|noscript)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, "");
-  const tags = clean.matchAll(new RegExp(`<${tag}\\s+[^<>]{0,4096}>`, "gi"));
+  const tags = clean.matchAll(new RegExp(`<(?:${tag}${installation ? "|div" : ""})\\s+[^<>]{0,4096}>`, "gi"));
   for (const [markup] of tags) {
     const attributes = markup.matchAll(/\s+([^\s="'<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g);
-    const matching = [...attributes].find((attribute) => attribute[1].toLowerCase() === key);
-    const candidate = matching?.[2] ?? matching?.[3] ?? matching?.[4];
+    const values = new Map([...attributes].map((attribute) => [attribute[1].toLowerCase(), attribute[2] ?? attribute[3] ?? attribute[4]]));
+    if (installation && markup.toLowerCase().startsWith("<div") && values.get("data-instantquote-widget") === installation
+      && values.get("data-instantquote-manifest") === new URL("/api/website-integrations/widget/" + installation, expected.origin).href) return true;
+    const candidate = values.get(key);
     if (!candidate) continue;
     try {
       const url = new URL(candidate.replaceAll("&amp;", "&"), page);

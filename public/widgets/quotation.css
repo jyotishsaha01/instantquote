@@ -1,0 +1,49 @@
+.iq-widget-launch {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  box-sizing: border-box; min-height: 44px; padding: .65rem 1rem; max-width: 100%;
+  border: 1px solid transparent; border-radius: 999px; background: var(--iq-launch-bg);
+  color: var(--iq-launch-ink); font: 650 .93rem/1.22 system-ui, sans-serif; text-decoration: none;
+  text-align: center; overflow-wrap: anywhere;
+}
+.iq-widget-launch[hidden] { display: none; }
+.iq-widget-launch:focus-visible, .iq-quotation-dialog :is(button,a):focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.iq-launch-symbol { font: 700 1.15rem/1 system-ui, sans-serif; }
+.iq-floating-launch {
+  position: fixed; z-index: 1000; max-width: calc(100% - 2rem);
+  right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
+  box-shadow: 0 5px 24px #14251d33;
+}
+.iq-floating-launch[data-position="left"] { right: auto; left: max(1rem, env(safe-area-inset-left)); }
+.iq-inline-quotation { display: block; width: 100%; max-width: 100%; border: 0; }
+.iq-quotation-dialog {
+  position: fixed; inset: 0; box-sizing: border-box; margin: auto; padding: 0;
+  width: min(50rem, calc(100% - 28px)); height: min(48rem, calc(100dvh - 36px));
+  max-height: none; max-width: none; border: 1px solid #e5ded3; border-radius: 18px;
+  background: #fff; color: #40352c; overflow: hidden; box-shadow: 0 24px 95px #251b1360;
+}
+.iq-quotation-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.iq-quotation-dialog::backdrop { background: #29231d79; }
+html:has(.iq-quotation-dialog[open]) { overflow: hidden; }
+.iq-dialog-heading {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin: 0; padding: 16px clamp(12px, 4vw, 25px); border-bottom: 1px solid #e5ded3;
+  text-align: start; letter-spacing: normal;
+}
+.iq-dialog-heading h2 { margin: 0 0 3px; font: 500 clamp(1.35rem, 4vw, 1.9rem)/1.12 Georgia, serif; color: inherit; }
+.iq-dialog-heading p, .iq-dialog-status { margin: 0; padding: 0; max-width: none; color: #655d53; font: 500 .88rem/1.45 system-ui, sans-serif; }
+.iq-dialog-close {
+  flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid #e5ded3;
+  border-radius: 50%; background: #faf6ef; color: #40352c; font: 400 1.55rem/1 system-ui, sans-serif; cursor: pointer;
+}
+.iq-dialog-body { min-width: 0; min-height: 0; overflow: auto; }
+.iq-dialog-status { padding: 18px 23px; }
+.iq-popup-frame { display: block; width: 100%; height: 100%; border: 0; }
+.iq-popup-frame[hidden] { display: none; }
+.iq-dialog-fallback {
+  display: inline-flex; align-items: center; justify-self: start; min-height: 40px; margin-inline: 16px;
+  color: #594732; font: 600 .83rem/1.4 system-ui, sans-serif; text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .iq-quotation-dialog { width: calc(100% - 12px); height: calc(100dvh - 12px); border-radius: 12px; }
+  .iq-dialog-heading { padding-block: 12px; }
+}

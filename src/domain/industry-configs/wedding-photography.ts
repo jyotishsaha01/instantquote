@@ -1,3 +1,4 @@
+import type { BrandOverrides } from "../branding.ts";
 import type { CustomerExperience } from "../quote-experience.ts";
 import type { Field } from "../quote.ts";
 import type { TemplateDesign } from "../template-design.ts";
@@ -50,4 +51,28 @@ export const weddingPhotography = {
     formalTerms: "The studio confirms the wedding date, availability, coverage and delivery terms in your formal quotation.",
     validityDays: 30,
   } satisfies CustomerExperience,
+};
+
+export const eleanorLucasDesign = {
+  templateId: "TPL-EVT-001", revision: 3, artwork: "eleanor-lucas-wedding",
+  frame: "portfolio", layout: "packages", accent: "#806344",
+} satisfies TemplateDesign;
+
+export const eleanorLucasTheme = {
+  primary: "#806344", secondary: "#f4ece0", background: "#faf6ef", text: "#40352c",
+  font: "serif", button: "pill", cta: "Request my quotation",
+} satisfies BrandOverrides;
+
+export const eleanorLucas = {
+  business: "Eleanor & Lucas",
+  title: "Wedding photography",
+  tagline: "Every moment, beautifully remembered.",
+  headline: "Timeless moments. Beautiful memories.",
+  introduction: "Wedding photography with an eye for the quiet, fleeting moments that make your day yours.",
+  fields: [
+    ...["package", "wedding-album", "wedding-hours"].flatMap((id) => weddingPhotography.fields.filter((field) => field.id === id)),
+    { id: "album-details", label: "Album cover or message (optional)", kind: "text", rate: 0, required: false,
+      options: [], when: { field: "wedding-album", equals: true }, settings: { preset: "shortText", informationOnly: true } },
+    ...weddingPhotography.fields.filter(({ id }) => ["wedding-details", "date", "wedding-venue"].includes(id)),
+  ] satisfies Field[],
 };

@@ -6,7 +6,7 @@ import type { Field, Quote } from "../quote.ts";
 import { homeCleaning, homeCleaningTemplate } from "./home-cleaning.ts";
 import { templateVariants } from "./template-variants.ts";
 import { portfolioDesigns } from "./portfolio-designs.ts";
-import { weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
+import { eleanorLucas, eleanorLucasDesign, eleanorLucasTheme, weddingPhotography, weddingPhotographyDesign } from "./wedding-photography.ts";
 import { fieldDefault, fieldPreset } from "../field-library.ts";
 import { isTemplatePhoto, type TemplateDesign } from "../template-design.ts";
 import { templateSearchMetadata } from "./template-search-metadata.ts";
@@ -312,23 +312,25 @@ export const officialTemplates = industryCatalogue.flatMap((industry) => {
   const build = (growth: boolean) => {
     const id = growth ? industry.secondaryId : industry.id;
     const wedding = id === weddingPhotographyDesign.templateId;
+    const eleanor = id === eleanorLucasDesign.templateId;
     const trade = tradeTemplate(id);
-    const title = trade?.title ?? (wedding ? "Wedding photography" : growth ? variant.title : industry.title);
+    const title = eleanor ? "Eleanor & Lucas Photography" : trade?.title ?? (wedding ? "Wedding photography" : growth ? variant.title : industry.title);
     const portrait = portfolioDesigns[id];
-    const design: TemplateDesign = wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
+    const design: TemplateDesign = eleanor ? eleanorLucasDesign : wedding ? weddingPhotographyDesign : { templateId: id, revision: 1, artwork: artwork[industry.category],
       frame: frames[industry.category][growth ? 1 : 0], layout: trade?.layout ?? (growth ? variant.layout : layouts[industry.category]), accent: industry.color,
       ...(portrait && { ...portrait.design, frame: "portfolio" }) };
     const photo = isTemplatePhoto(design.artwork);
     return { ...industry, id, industryId: industry.id, title, revision: design.revision,
       plannedTier: growth ? "Growth" as const : industry.plannedTier,
       recommendedOutcome: trade?.outcome ?? (growth ? variant?.outcome ?? industry.recommendedOutcome : industry.recommendedOutcome),
-      description: portrait?.summary ?? (wedding ? "Explore photography packages, extra coverage, and albums for your wedding."
+      description: eleanor ? "Wedding and event photography with editorial styling, coverage packages and a printed album option."
+        : portrait?.summary ?? (wedding ? "Explore photography packages, extra coverage, and albums for your wedding."
         : trade?.services.join(" · ") ?? (growth ? variant.summary : industry.description)), state: "released" as const,
       search: trade?.search ?? templateSearchMetadata(id, stem, title, [
         ...industry.description.split(" · "),
         ...(growth && variant ? [variant.scope[1], variant.scope[2], variant.extra[0]] : []),
       ]),
-      slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
+      slug: eleanor ? "photography-package-estimate-evt-001" : title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/u, "") + "-" + id.split("-").slice(1).join("-").toLowerCase(),
       design, artworkSource: photo ? "Original InstantQuote cover generated with OpenAI image generation" : "InstantQuote CSS compositions with Lucide icons", artworkLicense: "/template-artwork-license.txt",
     };
   };
@@ -383,6 +385,12 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
     disclaimer: trade.disclaimer, confirmation: trade.confirmation,
     formalTerms: trade.disclaimer + " The business confirms scope, availability and quotation validity before any work is scheduled.",
   }, fields: quote.fields.map((field) => decorate(field)) };
+  if (id === eleanorLucasDesign.templateId) {
+    return { ...quote, industry: id, title: eleanorLucas.title, design, business: eleanorLucas.business,
+      description: eleanorLucas.tagline, color: design.accent, branding: eleanorLucasTheme, fields: structuredClone(eleanorLucas.fields),
+      pricing: { ...quote.pricing, base: 0 }, pricingModel: standardPricing(), conditions: { version: 1, rules: [] },
+      experience: { ...experience, ...weddingPhotography.experience } };
+  }
   if (id === entry.industryId) return { ...quote, ...presentation, design, experience,
     fields: quote.fields.map((field) => decorate(field)) };
   if (id === weddingPhotographyDesign.templateId) {

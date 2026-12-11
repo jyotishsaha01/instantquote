@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { eleanorLucas, eleanorLucasDesign } from "../domain/industry-configs/wedding-photography";
 import { customerQuote } from "../domain/customer-quote";
 import { workspaceCountry } from "../domain/markets";
 import { legacyCurrencyPrices } from "../domain/quote";
@@ -66,7 +67,7 @@ function projectQuote(data: Snapshot, images: { logo: string; cover?: string }) 
     countryCode: workspaceCountry(undefined, data.timeZone ?? "UTC"),
     business: data.business, color: data.color, currency: data.currency, ...images,
     ...(data.branding ? { branding: resolveBrandTheme(data.color, data.branding) } : {}),
-    ...(data.description && { description: data.description }),
+    description: data.description || (data.configuration.design?.artwork === eleanorLucasDesign.artwork ? eleanorLucas.tagline : undefined),
   });
   return { quote, version: data.version, logoPath: data.logoPath, coverPath: data.coverPath };
 }

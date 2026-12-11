@@ -51,6 +51,9 @@ SOFTWARE.
 Wedding photography cover (wedding-colonnade.webp and wedding-colonnade-small.webp)
 Original fictional wedding scene generated for InstantQuote with OpenAI image generation.
 
+Eleanor & Lucas photography cover (eleanor-lucas-wedding.webp and eleanor-lucas-wedding-small.webp)
+Original fictional wedding scene generated for InstantQuote with OpenAI image generation. No third-party stock artwork was used.
+
 Exterior washing cover (clearstone-patio.webp and clearstone-patio-small.webp)
 Original fictional exterior-washing scene generated for InstantQuote with OpenAI image generation.
 

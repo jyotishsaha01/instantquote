@@ -19,6 +19,7 @@ import { saveSetupCheck } from "./guided-setup";
 import { BusinessForm } from "./business-form";
 import { WorkspaceEnquiryInbox } from "./workspace-enquiry-inbox";
 import { writeDraft } from "./quote-draft-editor";
+import type { QuotationPopupPreview } from "../domain/quotation-popup";
 import { IntegrationStudio } from "./integration-studio";
 import { IndustryPicker } from "./industry-picker";
 import { ProductHelp, useProductCatalogue } from "./product-catalogue";
@@ -184,11 +185,11 @@ export function Leads({ canManageEnquiries, canIssue, canExport }: {
   </>;
 }
 
-export function Integration({ forms = [], selectedForm }: { forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary }) {
+export function Integration({ forms = [], selectedForm, preview }: { forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; preview?: QuotationPopupPreview }) {
   const { root, profile, canEditProfile } = useWorkspaceContext();
   if (root === "/demo") return <DemoIntegration />;
   if (profile && selectedForm && selectedForm.lastVersion > 0) return <IntegrationStudio key={selectedForm.id} workspace={profile.id}
-    website={profile.website} form={selectedForm} forms={forms.filter(({ lastVersion }) => lastVersion > 0)} canManage={canEditProfile} />;
+    website={profile.website} preview={preview} form={selectedForm} forms={forms.filter(({ lastVersion }) => lastVersion > 0)} canManage={canEditProfile} />;
   return <section className="panel integration-empty">
     <h1>Publish a quotation</h1><p>Connect a website or share your link once your quotation is live.</p>
     <Link className="button button-primary" href="/app/builder">Open quote builder <ArrowRight size={17} /></Link>

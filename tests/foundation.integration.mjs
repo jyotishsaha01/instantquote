@@ -6133,7 +6133,7 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     localSql(`delete from public.workspace_website_scan_budget where workspace_id = '${owner.id}';`);
   });
 
-  await t.test("IE10/IE17/IE25/IE31/IE40 · scoped one-time proof, framed rendering, republish and revocation", async () => {
+  await t.test("IE10/IE17/IE25/IE31/IE40, PW12/PW13/PW18/PW21/PW22 · scoped proof, popup mode, republish and revocation", async () => {
     const verifier = createHash("sha256").update(randomUUID()).digest("hex");
     const challenge = createHash("sha256").update(verifier).digest("hex");
     const connect = (proof = verifier, site = website) => guest.save("/api/website-integrations/connection", "POST", { verifier: proof, website: site });
@@ -6161,6 +6161,29 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     assert.match(publicFrame, /data-published-version="1"/);
     assert.doesNotMatch(publicFrame, /connection_hash|connection_expires_at|workspace_id/);
     assert.match(await (await guest.request(frame + "&parent=https%3A%2F%2Fother.example.org")).text(), /Quote unavailable/);
+    const origin = new URL(website).origin;
+    const manifest = "/api/website-integrations/widget/" + item.id;
+    const manifestRequest = (origin) => guest.request(manifest, { headers: origin ? { Origin: origin } : {} });
+    const options = { label: "Plan my quote", color: "#806344", position: "left", style: "both", floating: true };
+    const changeMode = (mode, settings = options, tab = owner.tab) => save("widget", { id: item.id, mode, settings }, tab);
+    const inline = await response(await manifestRequest(origin), 200);
+    assert.equal(inline.mode, "inline");
+    assert.equal((await manifestRequest()).status, 404);
+    assert.equal((await manifestRequest("https://other.example.org")).headers.get("access-control-allow-origin"), null);
+    assert.equal((await changeMode("popup", options, other.tab)).status, 403);
+    assert.equal((await changeMode("popup", options, guest)).status, 401);
+    assert.equal((await changeMode("popup", { ...options, color: "url(unsafe)" })).status, 400);
+    assert.equal((await changeMode("popup", { ...options, position: "top" })).status, 400);
+    const popup = await response(await changeMode("popup"), 200);
+    assert.equal(popup.id, item.id);
+    assert.equal(popup.widget_mode, "popup");
+    const publishedWidget = await manifestRequest(origin);
+    assert.equal(publishedWidget.headers.get("access-control-allow-origin"), origin);
+    assert.equal(publishedWidget.headers.get("cache-control"), "no-store");
+    const descriptor = await response(publishedWidget, 200);
+    assert.deepEqual(descriptor, { ...inline, mode: "popup", popup: { ...options, ink: "#ffffff" } });
+    assert.match(await (await guest.request(frame + sizing + "&display=popup")).text(), /data-published-version="1"/);
+    assert.match(await (await guest.request(frame + "&display=popup")).text(), /Quote unavailable/);
     const draft = owner.base + "/draft?form=" + form;
     const saved = await (await owner.tab.request(draft)).json();
     assert.equal((await owner.tab.save(draft, "PUT", { revision: saved.revision,
@@ -6168,9 +6191,13 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     assert.equal((await publish(saved.revision + 1, 1)).status, 200);
     assert.match(await (await guest.request(frame + sizing)).text(), /data-published-version="2"/);
     assert.match(await (await guest.request(hosted)).text(), /Updated website estimate/);
+    assert.equal((await response(await manifestRequest(origin), 200)).title, "Updated website estimate");
+    assert.equal((await response(await changeMode("inline"), 200)).id, item.id);
+    assert.equal((await response(await manifestRequest(origin), 200)).mode, "inline");
     assert.equal((await save("remove", { id: item.id }, other.tab)).status, 403);
     assert.equal((await save("remove", { id: item.id })).status, 200);
     assert.match(await (await guest.request(frame)).text(), /Quote unavailable/);
+    assert.equal((await manifestRequest(origin)).status, 404);
     assert.match(await (await guest.request(hosted)).text(), /Updated website estimate/);
   });
 

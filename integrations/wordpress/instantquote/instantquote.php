@@ -2,7 +2,7 @@
 /**
  * Plugin Name: InstantQuote
  * Description: Display a connected InstantQuote quotation with the block editor or Elementor.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  */
@@ -61,6 +61,16 @@ function instantquote_frame($id, $preview = false) {
         $embed = add_query_arg('placement', 'preview', $embed);
     }
     wp_enqueue_script('instantquote-resize', plugins_url('assets/resize.js', __FILE__), array(), '0.1.0', true);
+    if (!$preview) {
+        wp_enqueue_style('instantquote-widget', $origin . '/widgets/quotation.css', array(), '0.2.0');
+        wp_enqueue_script('instantquote-widget', $origin . '/widgets/quotation.js', array('instantquote-resize'), '0.2.0', true);
+        return sprintf(
+            '<div class="instantquote-embed" data-instantquote-widget="%s" data-instantquote-manifest="%s"><a href="%s">Open quotation on InstantQuote</a></div>',
+            esc_attr($id),
+            esc_url($origin . '/api/website-integrations/widget/' . $id),
+            esc_url($origin . '/quote/' . $slug)
+        );
+    }
     return sprintf(
         '<div class="instantquote-embed"><iframe data-instantquote-frame src="%s" title="%s" width="100%%" height="760" loading="lazy" referrerpolicy="no-referrer" style="display:block;border:0;width:100%%;max-width:100%%"></iframe><p><a href="%s" target="_blank" rel="noopener noreferrer">Open quotation on InstantQuote</a></p></div>',
         esc_url($embed),
@@ -78,7 +88,9 @@ add_action('init', function () {
         'attributes' => array('installation' => array('type' => 'string', 'default' => '')),
         'editor_script' => 'instantquote-block',
         'render_callback' => function ($attributes) {
-            return instantquote_frame($attributes['installation'] ?? '');
+            $editor = defined('REST_REQUEST') && REST_REQUEST && ($_GET['context'] ?? '') === 'edit'
+                && current_user_can('edit_posts');
+            return instantquote_frame($attributes['installation'] ?? '', $editor);
         },
     ));
 });
@@ -123,7 +135,7 @@ function instantquote_settings() {
             <?php if ($status === 'connected') : ?><div class="notice notice-success"><p>Connected to InstantQuote. Choose a page below to place your quotation.</p></div><?php endif; ?>
             <?php if ($status === 'expired') : ?><div class="notice notice-error"><p>Start a new connection to continue.</p></div><?php endif; ?>
             <?php if ($status === 'waiting') : ?><div class="notice notice-warning"><p>Approve this connection in InstantQuote, then try again. If it expired, start a new connection.</p></div><?php endif; ?>
-            <p>Connect a published quotation. Your WordPress pages change when you save them in your editor.</p>
+            <p>Connect a published quotation. Your WordPress pages change when you save them in your editor. Choose inline or popup in InstantQuote.</p>
             <?php if ($connection) : ?>
                 <p><a class="button button-primary" href="<?php echo esc_url(add_query_arg(array(
                     'site' => $connection['site'], 'connect' => hash('sha256', $connection['verifier']),
