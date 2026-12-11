@@ -1,129 +1,190 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Inbox, RefreshCw, Search } from "lucide-react";
-import { EnquiryFollowUpEditor } from "./enquiry-follow-up";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDownUp, CalendarDays, ChevronRight, CircleCheck, Download, Inbox, Search, UsersRound, Wallet, X } from "lucide-react";
 import type { BusinessProfile } from "../domain/business-profile";
-import { EnquiryQuotation } from "./enquiry-quotation";
 import { estimateLabel, money } from "../domain/quote";
-import { enquiryStatusLabels, enquiryStatuses, type EnquiryFollowUp, type EnquiryNotificationStatus, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import {
+  enquiryLeadSources, enquirySourceLabels, enquiryStatusLabels, enquiryStatuses, isEnquiryDate,
+  type EnquiryFollowUp, type EnquiryPage, type EnquirySummary, type WorkspaceEnquiry,
+} from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import { EnquiryDetail, enquiryInitials } from "./enquiry-detail";
 
-type EnquiryPage = { enquiries: WorkspaceEnquiry[]; nextCursor: string | null };
-type Filters = { search: string; status: string };
-const notificationLabels: Record<EnquiryNotificationStatus, string> = {
-  queued: "Queued",
-  retrying: "Retry scheduled",
-  sent: "Captured in local Mailpit",
-  failed: "Delivery unconfirmed after retries",
-  "missing-recipient": "Business contact email required",
-};
+const emptyFilters = { q: "", status: "", source: "", from: "", until: "", order: "newest" };
+type Filters = typeof emptyFilters;
 
-async function loadEnquiries(workspaceId: string, filters: Filters, before?: string, signal?: AbortSignal): Promise<EnquiryPage> {
-  const query = new URLSearchParams();
-  if (filters.search) query.set("q", filters.search);
-  if (filters.status) query.set("status", filters.status);
-  if (before) query.set("before", before);
-  const response = await fetch(`/api/workspaces/${workspaceId}/enquiries?${query}`, { signal, cache: "no-store" });
-  if (!response.ok) throw new Error("Enquiries couldn’t be loaded.");
-  return response.json();
+function SummaryCards({ summary, locale }: { summary: EnquirySummary; locale: string }) {
+  const formatCount = new Intl.NumberFormat(locale);
+  const cards = [
+    { label: "Total enquiries", icon: UsersRound, value: formatCount.format(summary.total) },
+    { label: "New enquiries", icon: Inbox, value: formatCount.format(summary.newCount) },
+    { label: "Open estimated value", icon: Wallet, value: summary.openValue.length
+      ? summary.openValue.map(({ currency, minorUnits }) => <span key={currency}>{money(BigInt(minorUnits), currency, locale, "code")}</span>)
+      : "—" },
+    { label: "Won enquiries", icon: CircleCheck, value: formatCount.format(summary.wonCount) },
+  ];
+  return <section className="enquiry-metrics" aria-label="Workspace enquiry summary">
+    {cards.map(({ label, icon: Icon, value }) => <article className="panel enquiry-metric" key={label}>
+      <span className="enquiry-mark"><Icon size={17} aria-hidden="true" /></span>
+      <h2>{label}</h2>
+      <div className="enquiry-metric-value">{value}</div>
+      {label === "Open estimated value" && summary.openValue.length > 0 && <small>Ranges use the lower estimate.</small>}
+    </article>)}
+  </section>;
 }
 
-export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
-  workspaceId: string; timeSettings: Pick<BusinessProfile, "locale" | "timeZone" | "info">; canIssue: boolean;
+export function WorkspaceEnquiryInbox({ workspaceId, profile, canIssue, canExport }: {
+  workspaceId: string; profile: BusinessProfile; canIssue: boolean; canExport: boolean;
 }) {
-  const [page, setPage] = useState<EnquiryPage>();
-  const [loadFailure, setLoadFailure] = useState<{ before?: string }>();
-  const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [filters, setFilters] = useState<Filters>({ search: "", status: "" });
-  const [notice, setNotice] = useState("");
+  const [dateOpen, setDateOpen] = useState(false);
+  const [request, setRequest] = useState<{ filters: Filters; cursor: string | null }>({ filters: emptyFilters, cursor: null });
+  const [page, setPage] = useState<EnquiryPage>();
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState(false);
+  const [selected, setSelected] = useState<WorkspaceEnquiry>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const listHeading = useRef<HTMLHeadingElement>(null);
+  const selectedButton = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+  const { filters, cursor } = request;
+  const dateError = Boolean((filters.from && !isEnquiryDate(filters.from))
+    || (filters.until && !isEnquiryDate(filters.until)) || (filters.from && filters.until && filters.from > filters.until));
+  const filtered = Boolean(filters.q || filters.status || filters.source || filters.from || filters.until);
 
   useEffect(() => {
+    if (search.trim() === filters.q) return;
+    const timer = window.setTimeout(() => setRequest((current) => ({
+      filters: { ...current.filters, q: search.trim() }, cursor: null,
+    })), 250);
+    return () => window.clearTimeout(timer);
+  }, [search, filters.q]);
+
+  useEffect(() => {
+    if (dateError) { setBusy(false); return; }
     const controller = new AbortController();
-    loadEnquiries(workspaceId, filters, undefined, controller.signal).then(setPage).catch(() => {
-      if (!controller.signal.aborted) setLoadFailure({});
-    });
-    return () => controller.abort();
-  }, [workspaceId, filters]);
-
-  async function load(before?: string) {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+    if (cursor) query.set("before", cursor);
     setBusy(true);
-    setLoadFailure(undefined);
-    try {
-      const next = await loadEnquiries(workspaceId, filters, before);
-      setPage(before ? { enquiries: [...(page?.enquiries ?? []), ...next.enquiries], nextCursor: next.nextCursor } : next);
-    } catch {
-      setLoadFailure({ before });
-    } finally {
-      setBusy(false);
+    setError(false);
+    fetch(`/api/workspaces/${workspaceId}/enquiries?${query}`, { signal: controller.signal, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Enquiries couldn’t be loaded.");
+        return response.json() as Promise<EnquiryPage>;
+      }).then((next) => {
+        if (controller.signal.aborted) return;
+        setPage((previous) => cursor && previous ? {
+          ...previous, enquiries: [...previous.enquiries, ...next.enquiries], nextCursor: next.nextCursor,
+        } : next);
+      }).catch(() => { if (!controller.signal.aborted) setError(true); })
+      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+    return () => controller.abort();
+  }, [workspaceId, request, filters, cursor, dateError]);
+
+  useEffect(() => {
+    if (selected) heading.current?.focus();
+    if (!selected && returning.current) {
+      returning.current = false;
+      const target = selectedButton.current?.isConnected ? selectedButton.current : listHeading.current;
+      target?.focus();
     }
+  }, [selected?.reference]);
+
+  function change(patch: Partial<Filters>) {
+    setRequest(({ filters: original }) => ({ filters: { ...original, q: search.trim(), ...patch }, cursor: null }));
   }
 
-  function applyFilters() {
-    setPage(undefined);
-    setLoadFailure(undefined);
-    setNotice("");
-    setFilters({ search: search.trim(), status });
+  function reset() {
+    setSearch("");
+    setRequest({ filters: emptyFilters, cursor: null });
   }
 
-  function saved(reference: string, followUp: EnquiryFollowUp) {
-    setPage((current) => current && ({ ...current, enquiries: current.enquiries
-      .map((item) => item.reference === reference ? { ...item, followUp } : item)
-      .filter((item) => !filters.status || item.followUp.status === filters.status) }));
-    if (filters.status && filters.status !== followUp.status) setNotice("Follow-up saved. This enquiry no longer matches the status filter.");
+  function saved(update: EnquiryFollowUp) {
+    if (!selected) return;
+    const { reference, followUp } = selected;
+    setSelected({ ...selected, followUp: update });
+    setPage((current) => current && ({ ...current, enquiries: current.enquiries.map((item) => item.reference === reference ? { ...item, followUp: update } : item) }));
+    if (followUp.status !== update.status) setRequest({ filters, cursor: null });
   }
 
-  return <section className="panel enquiry-inbox">
-    <header className="panel-heading"><div><h2>Customer enquiries</h2><p>Saved from your published quotations.</p></div>
-      {page && <button type="button" className="button button-outline" disabled={busy} onClick={() => void load()}>
-        <RefreshCw size={15} /> Refresh
-      </button>}
-    </header>
-    <form className="lead-filters" onSubmit={(event) => { event.preventDefault(); applyFilters(); }}>
-      <label className="search-field"><Search size={17} /><input aria-label="Search customer enquiries"
-        placeholder="Search name, email, phone or quotation" maxLength={160} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <select aria-label="Filter customer enquiries by status" value={status} onChange={(event) => setStatus(event.target.value)}>
-        <option value="">All statuses</option>{enquiryStatuses.map((value) => <option value={value} key={value}>{enquiryStatusLabels[value]}</option>)}
-      </select>
-      <button className="button button-outline" disabled={busy}>Apply filters</button>
-    </form>
-    {notice && <p role="status" className="notice">{notice}</p>}
-    {loadFailure && <div className="notice error-notice" role="alert">Enquiries couldn’t be loaded.
-      <button type="button" className="button button-outline" disabled={busy} onClick={() => void load(loadFailure.before)}>Retry loading</button>
-    </div>}
-    {!page && !loadFailure && <div className="table-empty" role="status">Loading enquiries…</div>}
-    {page?.enquiries.length === 0 && <div className="table-empty"><Inbox size={25} />
-      <strong>{filters.search || filters.status ? "No matching enquiries" : "No customer enquiries yet"}</strong>
-      <span>{filters.search || filters.status ? "Try a different search or status." : "New submissions from your hosted or embedded quotations appear here."}</span></div>}
-    {page?.enquiries.map((item) => <details className="enquiry-inbox-item" key={item.reference}>
-      <summary><span><strong>{item.name}</strong><small>{item.quoteTitle}</small></span>
-        <span><strong>{estimateLabel(item.totalCents, item.currency, item.estimate, timeSettings.locale)}</strong>
-          <small>{enquiryStatusLabels[item.followUp.status]}</small>
-          <small><time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, timeSettings)}</time></small></span></summary>
-      <div className="enquiry-inbox-details">
-        {item.email && <p><a href={`mailto:${item.email.split("@").map(encodeURIComponent).join("@")}`}>{item.email}</a></p>}
-        {item.phone && <p><a href={`tel:${item.phone}`}>{item.phone}</a></p>}
-        {item.notes && <p className="whitespace-pre-wrap">{item.notes}</p>}
-        <p>Quotation version {item.quoteVersion} · Reference <span className="enquiry-reference">{item.reference}</span></p>
-        {item.notification && <p><strong>Email notification</strong> · {notificationLabels[item.notification.status]}
-          {item.notification?.sentAt && <> · <time dateTime={item.notification.sentAt}>
-            {formatWorkspaceTimestamp(item.notification.sentAt, timeSettings)}</time></>}
-          {item.notification?.status === "missing-recipient" && <> · <Link href="/app/settings">Set business contact email for future alerts</Link></>}
-        </p>}
-        {item.answers.length > 0 && <dl className="lead-answers">{item.answers.map((answer) =>
-          <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}</dl>}
-        <dl className="lead-answers">{item.lineItems.map((line, index) =>
-          <div key={index}><dt>{line.label}</dt><dd>{money(line.cents, item.currency, timeSettings.locale)}</dd></div>)}</dl>
-        <EnquiryFollowUpEditor url={`/api/workspaces/${workspaceId}/enquiries/${item.reference}/follow-up`}
-          initial={item.followUp} timeSettings={timeSettings} onSaved={(details) => saved(item.reference, details)} />
-        {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} defaults={timeSettings} />
-          : <Link href="/app/quotations" className="text-link">Prepare a quotation draft</Link>}
-      </div>
-    </details>)}
-    {page?.nextCursor && <div className="enquiry-inbox-details"><button type="button" className="button button-outline" disabled={busy}
-      onClick={() => void load(page.nextCursor ?? undefined)}>Show earlier enquiries</button></div>}
-  </section>;
+  return <div className="enquiry-dashboard">
+    <div className="enquiry-list-view" hidden={Boolean(selected)}>
+      <header className="view-heading enquiry-view-heading">
+        <div className="enquiry-heading-title"><span className="enquiry-mark"><UsersRound size={24} aria-hidden="true" /></span>
+          <div><h1 ref={listHeading} tabIndex={-1}>Customer enquiries</h1><p>{profile.name}</p></div>
+        </div>
+        {canExport && <a href={`/api/workspaces/${workspaceId}/export?kind=enquiries`} className="button button-outline" download>
+          <Download size={17} aria-hidden="true" /> Export enquiries
+        </a>}
+      </header>
+      {page?.summary && <SummaryCards summary={page.summary} locale={profile.locale} />}
+      <section className="enquiry-results" aria-label="Customer enquiry list">
+        <form className="panel enquiry-search" onSubmit={(event) => { event.preventDefault(); change({}); }}>
+          <div className="enquiry-filter-row">
+            <label className="search-field"><Search size={17} aria-hidden="true" /><input aria-label="Search customer enquiries"
+              placeholder="Search name, email or reference" maxLength={160} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+            <select aria-label="Filter by status" value={filters.status} onChange={(event) => change({ status: event.target.value })}>
+              <option value="">All statuses</option>{enquiryStatuses.map((value) => <option value={value} key={value}>{enquiryStatusLabels[value]}</option>)}
+            </select>
+            <select aria-label="Filter by source" value={filters.source} onChange={(event) => change({ source: event.target.value })}>
+              <option value="">All sources</option>{enquiryLeadSources.map((value) => <option value={value} key={value}>{enquirySourceLabels[value]}</option>)}
+            </select>
+            <button type="button" className="button button-outline" aria-controls="enquiry-date-filters" aria-expanded={dateOpen}
+              onClick={() => setDateOpen(!dateOpen)}><CalendarDays size={16} aria-hidden="true" /> {filters.from || filters.until ? "Date range set" : "Date range"}</button>
+          </div>
+          <div className="enquiry-date-fields" id="enquiry-date-filters" hidden={!dateOpen}>
+            <label className="input-field"><span>From date</span><input type="date" max={filters.until || undefined} value={filters.from}
+              aria-invalid={dateError} onChange={(event) => change({ from: event.target.value })} /></label>
+            <label className="input-field"><span>Through date</span><input type="date" min={filters.from || undefined} value={filters.until}
+              aria-invalid={dateError} onChange={(event) => change({ until: event.target.value })} /></label>
+            {(filters.from || filters.until) && <button className="text-link" type="button" onClick={() => change({ from: "", until: "" })}>Clear dates</button>}
+          </div>
+          {dateError && <p className="error-notice notice" role="alert">Enter a valid date range. The start date must be on or before the end date.</p>}
+        </form>
+        <div className="enquiry-result-tools">
+          <div role="status">{busy ? "Loading enquiries…" : !error && !dateError && `${page?.matchingCount ?? 0} ${page?.matchingCount === 1 ? "enquiry" : "enquiries"}`}</div>
+          <div>
+            {filtered && <button className="text-link" type="button" onClick={reset}><X size={14} aria-hidden="true" /> Clear filters</button>}
+            <label className="enquiry-sort"><ArrowDownUp size={15} aria-hidden="true" />
+              <select aria-label="Sort enquiries" value={filters.order} onChange={(event) => change({ order: event.target.value })}>
+                <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        {error && <div className="notice error-notice" role="alert">Enquiries couldn’t be loaded.
+          <button type="button" className="button button-outline" onClick={() => setRequest({ ...request })}>Try again</button>
+        </div>}
+        {!dateError && (!busy || cursor) && (!error || cursor) && page && <>
+          {page.enquiries.length === 0 ? <div className="panel enquiry-empty">
+            <span className="enquiry-mark"><Inbox size={24} aria-hidden="true" /></span>
+            <h2>{filtered ? "No matching enquiries" : "No customer enquiries yet"}</h2>
+            <p>{filtered ? "Try another search or clear your filters." : "Enquiries will appear here when customers submit one from your published quotation."}</p>
+            {filtered && <button type="button" className="button button-outline" onClick={reset}>Clear filters</button>}
+          </div> : <ul className="enquiry-list">
+            {page.enquiries.map((item) => <li key={item.reference}>
+              <button type="button" className="panel enquiry-row" aria-label={`Open enquiry from ${item.name}`} onClick={(event) => {
+                selectedButton.current = event.currentTarget;
+                setSelected(item);
+              }}>
+                <span className="enquiry-avatar" aria-hidden="true">{enquiryInitials(item.name, profile.locale)}</span>
+                <span className="enquiry-row-main"><strong>{item.name}</strong><span>{item.quoteTitle}</span></span>
+                <span className="enquiry-row-meta">{enquirySourceLabels[item.source ?? "unknown"]}
+                  <time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, profile)}</time></span>
+                <span className="enquiry-row-amount"><strong>{estimateLabel(item.totalCents, item.currency, item.estimate, profile.locale)}</strong>
+                  <span className="enquiry-pill" data-status={item.followUp.status}>{enquiryStatusLabels[item.followUp.status]}</span>
+                </span>
+                <ChevronRight className="enquiry-chevron" size={17} aria-hidden="true" />
+              </button>
+            </li>)}
+          </ul>}
+          {page.nextCursor && <button type="button" className="button button-outline enquiry-show-more" disabled={busy || error}
+            onClick={() => setRequest({ filters, cursor: page.nextCursor })}>Show more enquiries</button>}
+        </>}
+      </section>
+    </div>
+    {selected && <EnquiryDetail key={selected.reference} item={selected} workspaceId={workspaceId} profile={profile}
+      canIssue={canIssue} heading={heading} onSaved={saved} close={() => { returning.current = true; setSelected(undefined); }} />}
+  </div>;
 }

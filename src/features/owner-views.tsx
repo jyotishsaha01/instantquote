@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, Download, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CodeXml, Copy, ExternalLink, Globe, Inbox, Link2, Plus, Search, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { BrandIcon } from "../components/ui";
 import { IndustryMark } from "../components/industry-mark";
@@ -160,19 +160,18 @@ export function Leads({ canManageEnquiries, canIssue, canExport }: {
     setSelected(undefined);
   }
 
+  if (workspaceId && profile) return <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} profile={profile}
+    canIssue={canIssue} canExport={canExport} />;
+  if (root !== "/demo") return <section className="panel integration-empty"><h1>Customer enquiries</h1>
+    <p>An active workspace is needed to view enquiries.</p></section>;
+
   return <>
-    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1><p>{workspaceId
-      ? "Review requests submitted from your published quotations."
-      : "Find a sample enquiry, record a follow-up, or change its status."}</p></div>
-      {workspaceId && canExport && <a href={`/api/workspaces/${workspaceId}/export?kind=enquiries`} className="button button-outline" download>
-        <Download size={17} /> Export enquiries
-      </a>}
-    </div>
-    {workspaceId && profile && <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} timeSettings={profile} canIssue={canIssue} />}
-    {root === "/demo" && <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
+    <div className="view-heading"><div><p className="view-kicker">WORKSPACE / ENQUIRIES</p><h1>Enquiries</h1>
+      <p>Find a sample enquiry, record a follow-up, or change its status.</p></div></div>
+    <section className="panel"><header className="panel-heading"><div><h2>Sample enquiries</h2><p>Browser demonstration data.</p></div></header><div className="lead-filters">
       <label className="search-field"><Search size={17} /><input aria-label="Search enquiries" placeholder="Search enquiries…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as Status | "All")}><option value="All">All statuses</option>{statuses.map((item) => <option key={item}>{item}</option>)}</select>
-    </div><LeadTable leads={visible} onOpen={setSelected} /></section>}
+    </div><LeadTable leads={visible} onOpen={setSelected} /></section>
     {selected && <section className="panel lead-detail" aria-label="Enquiry detail">
       <header className="panel-heading"><div><h2>{selected.name}</h2><p>{selected.email} · {selected.service}</p></div><StatusPill status={selected.status} /></header>
       {selected.answers && selected.answers.length > 0 && <dl className="lead-answers">

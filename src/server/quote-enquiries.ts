@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, createHmac } from "node:crypto";
-import { enquiryContactIssue, enquirySources, enquiryText, normalizeEnquiryPhone, type EnquirySource, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry } from "../domain/quote-enquiry";
+import { enquiryContactIssue, enquirySources, enquiryText, normalizeEnquiryPhone, type EnquirySource, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry, type EnquiryFilters, type EnquiryPage, type EnquirySummary } from "../domain/quote-enquiry";
 import { fieldAnswerLimit, safeFieldText } from "../domain/field-library";
 import { groupPrefix } from "../domain/pricing-library";
 import { tipAnswer, type EstimateDetails } from "../domain/pricing-model";
@@ -54,7 +54,7 @@ export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquiryS
   return { ...result, formalQuotationUrl: result.data?.formalQuotationAvailable ? "/quotation#" + linkToken : undefined };
 }
 
-export async function workspaceEnquiries(client: Client, workspaceId: string, search: string, status: EnquiryStatus | null, before?: string) {
+export async function workspaceEnquiries(client: Client, workspaceId: string, filters: EnquiryFilters, timeZone: string, before?: string): Promise<EnquiryPage | null> {
   let beforeAt: string | null = null;
   if (before) {
     const { data: cursor, error } = await client.from("workspace_quote_enquiries").select("created_at")
@@ -63,14 +63,15 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, se
     if (!cursor) return null;
     beforeAt = cursor.created_at;
   }
-  const { data, error } = await client.rpc("search_workspace_enquiries", {
-    p_workspace_id: workspaceId, p_search: search, p_status: status, p_before_at: beforeAt, p_before_id: before ?? null,
+  const { data, error } = await client.rpc("workspace_enquiry_dashboard", {
+    p_workspace_id: workspaceId, p_search: filters.search, p_status: filters.status, p_before_at: beforeAt, p_before_id: before ?? null,
+    p_source: filters.source, p_from: filters.from, p_until: filters.until, p_time_zone: timeZone, p_oldest_first: filters.oldestFirst,
   });
   if (error) throw error;
-  const rows: { id: string; quote_version: number; quote_title: string; customer_name: string; customer_email: string | null; customer_phone: string | null; customer_notes: string | null; source: EnquirySource | "unknown";
+  const { rows, summary, matchingCount }: { summary: EnquirySummary | null; matchingCount: number | null; rows: { id: string; quote_version: number; quote_title: string; customer_name: string; customer_email: string | null; customer_phone: string | null; customer_notes: string | null; source: EnquirySource | "unknown";
     created_at: string; answers: WorkspaceEnquiry["answers"]; line_items: WorkspaceEnquiry["lineItems"];
     total_cents: number | null; estimate_details: EstimateDetails | null; currency: WorkspaceEnquiry["currency"]; follow_up_status: EnquiryStatus;
-    follow_up_notes: string; follow_up_version: number }[] = data;
+    follow_up_notes: string; follow_up_version: number }[] } = data;
   const visible = rows.slice(0, pageSize);
   const notifications = new Map<string, NonNullable<WorkspaceEnquiry["notification"]>>();
   if (visible.length) {
@@ -88,5 +89,5 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, se
     totalCents: row.total_cents, currency: row.currency, ...(row.estimate_details && { estimate: row.estimate_details }), notification: notifications.get(row.id) ?? null,
     followUp: { status: row.follow_up_status, notes: row.follow_up_notes, version: row.follow_up_version },
   }));
-  return { enquiries, nextCursor: rows.length > pageSize ? enquiries.at(-1)?.reference ?? null : null };
+  return { enquiries, summary, matchingCount, nextCursor: rows.length > pageSize ? enquiries.at(-1)?.reference ?? null : null };
 }

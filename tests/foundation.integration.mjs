@@ -1744,6 +1744,12 @@ test("published quote enquiries", async (t) => {
     assert.equal(rest.enquiries.length, 1);
     assert.equal(rest.nextCursor, null);
     assert.ok(!first.enquiries.some((item) => item.reference === rest.enquiries[0].reference));
+    assert.equal(first.matchingCount, 25);
+    const oldest = await readInbox(owner.actor, `${inboxUrl}?order=oldest`);
+    assert.equal(oldest.enquiries[0].reference, rest.enquiries[0].reference);
+    const end = await readInbox(owner.actor, `${inboxUrl}?order=oldest&before=${oldest.nextCursor}`);
+    assert.equal(end.enquiries.length, 1);
+    assert.equal(end.enquiries[0].reference, first.enquiries[0].reference);
     assert.equal(count("workspace_quote_enquiry_outbox"), "25");
     assert.equal((await owner.actor.tab.save(formsUrl, "POST", {
       action: "archive", form: form.id, lastVersion: 2, publishedVersion: 2,
@@ -2322,6 +2328,106 @@ test("published quote enquiries", async (t) => {
       p_workspace_id: owner.id, p_actor_id: owner.actor.userId, p_enquiry_id: receipt.reference,
       p_version: 3, p_status: "lost", p_notes: "",
     })).error);
+  });
+
+  await t.test("LM01–18 · reads and filters durable leads, separates estimates by currency, and protects updates and exports", async () => {
+    const free = await workspace(await actor("lead-dashboard"), businessB);
+    const created = await free.actor.tab.save(free.base + "/forms", "POST", { action: "create", template: "TPL-EVT-001" });
+    assert.equal(created.status, 201);
+    const { id } = await created.json();
+    const publication = await free.actor.tab.save(free.base + "/forms", "POST", {
+      action: "publish", form: id, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true,
+    });
+    assert.equal(publication.status, 200);
+    const { slug } = await publication.json();
+    const path = free.base + "/enquiries";
+    const exportPath = free.base + "/export?kind=enquiries";
+    assert.deepEqual((await readInbox(free.actor, path)).summary, { total: 0, newCount: 0, wonCount: 0, openValue: [] });
+
+    const submitted = await guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), name: "Alex Test", email: "alex@example.com",
+      phone: "+12025550173", source: "popup", consent: true,
+      answers: { package: "wedding", "wedding-album": true, "wedding-film": true, "wedding-hours": "0" },
+    });
+    assert.equal(submitted.status, 201);
+    const { receipt } = await submitted.json();
+    assert.equal(receipt.totalCents, 234900);
+
+    localSql(`
+      insert into public.workspace_quote_enquiries
+        (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email, quote_title,
+          answers, line_items, total_cents, currency, pricing_engine_version, estimate_details, follow_up_status, source, created_at)
+      select '${free.id}', '${id}', 1, gen_random_uuid(), repeat('0',64), name, email, 'Synthetic workshop quote',
+          '[]', '[]', total, currency, 2, outcome::jsonb, status, source, received::timestamptz
+      from (values
+        ('=SUM(1,1)', 'formula@example.com', 7000, 'GBP', '{"outcome":"exact"}', 'contacted', 'hosted', '2026-11-01T03:59:00Z'),
+        ('Range Customer', 'range@example.com', 79900, 'USD', '{"outcome":"range","upperCents":89900}', 'quotation-sent', 'inline', '2026-11-02T04:59:00Z'),
+        ('Review Customer', 'review@example.com', null, 'USD', '{"outcome":"manual"}', 'new', 'unknown', '2026-11-01T04:00:00Z'),
+        ('Won Customer', 'won@example.com', 249900, 'USD', '{"outcome":"exact"}', 'won', 'hosted', '2026-11-02T05:00:00Z'),
+        ('Lost Customer', 'lost@example.com', 99900, 'USD', '{"outcome":"exact"}', 'lost', 'hosted', '2026-11-01T15:00:00Z')
+      ) as fixture(name,email,total,currency,outcome,status,source,received);
+    `);
+    const snapshot = (await readInbox(free.actor, path + "?q=" + receipt.reference)).enquiries[0];
+    assert.equal(snapshot.phone, "+12025550173");
+    assert.equal(snapshot.source, "popup");
+    assert.deepEqual(snapshot.lineItems.map(({ cents }) => cents), [149900, 20000, 65000]);
+    const data = await readInbox(free.actor, path + "?q=RANGE@EXAMPLE.COM&source=inline&status=quotation-sent&from=2026-11-01&until=2026-11-01");
+    assert.equal(data.matchingCount, 1);
+    assert.equal(data.enquiries[0].estimate.upperCents, 89900);
+    assert.deepEqual(data.summary, {
+      total: 6, newCount: 2, wonCount: 1,
+      openValue: [{ currency: "GBP", minorUnits: "7000" }, { currency: "USD", minorUnits: "314800" }],
+    });
+    assert.deepEqual((await readInbox(free.actor, path + "?from=2026-11-01&until=2026-11-01&order=oldest"))
+      .enquiries.map(({ name }) => name), ["Review Customer", "Lost Customer", "Range Customer"]);
+    assert.deepEqual((await readInbox(free.actor, path + "?from=2026-11-01&until=2026-11-01"))
+      .enquiries.map(({ name }) => name), ["Range Customer", "Lost Customer", "Review Customer"]);
+    assert.equal((await readInbox(free.actor, path + "?source=unknown")).enquiries[0].name, "Review Customer");
+    for (const query of ["source=email", "status=declined", "order=anything", "from=2026-02-30", "from=2026-12-03&until=2026-12-01"]) {
+      assert.equal((await free.actor.tab.request(path + "?" + query)).status, 400);
+    }
+
+    const foreign = await readInbox(other.actor, other.base + "/enquiries?q=" + receipt.reference);
+    assert.equal(foreign.matchingCount, 0);
+    assert.equal((await other.actor.tab.request(path)).status, 404);
+    assert.equal((await guest.request(path)).status, 401);
+    const rpc = `select public.workspace_enquiry_dashboard('${free.id}', '', null, null, null, null, null, null, 'UTC', false)->'summary'->>'total';`;
+    assert.equal(transaction("authenticated", other.actor.userId, rpc), "0");
+    assert.ok((await anonymousClient().rpc("workspace_enquiry_dashboard", {
+      p_workspace_id: free.id, p_search: "", p_status: null, p_before_at: null, p_before_id: null, p_source: null,
+      p_from: null, p_until: null, p_time_zone: "UTC", p_oldest_first: false,
+    })).error);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${free.id}','${teammate.userId}','member');`);
+    assert.equal((await readInbox(teammate, path)).summary.total, 6);
+    assert.equal((await teammate.tab.request(exportPath)).status, 403);
+    assert.equal((await other.actor.tab.request(exportPath)).status, 404);
+    const followUp = path + "/" + receipt.reference + "/follow-up";
+    const changes = { status: "quotation-sent", notes: "Private follow-up for the studio.", version: 1 };
+    assert.equal((await teammate.tab.save(followUp, "PATCH", changes)).status, 200);
+    assert.equal((await free.actor.tab.save(followUp, "PATCH", { ...changes, status: "lost" })).status, 409);
+    assert.equal((await other.actor.tab.request(followUp)).status, 404);
+    const after = await readInbox(free.actor, path + "?q=" + receipt.reference + "&status=quotation-sent");
+    assert.equal(after.summary.newCount, 1);
+    assert.equal(after.matchingCount, 1);
+    assert.deepEqual(after.enquiries[0], { ...snapshot, followUp: { ...changes, version: 2 } });
+    const stored = await (await free.actor.tab.request(followUp)).json();
+    assert.equal(stored.history[0].status, "quotation-sent");
+    assert.equal(stored.history[0].changedByYou, false);
+
+    const download = await free.actor.tab.request(exportPath);
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get("cache-control"), "private, no-store");
+    const csv = await download.text();
+    assert.match(csv, /"'=SUM\(1,1\)","formula@example.com"/);
+    assert.match(csv, /"'\+12025550173","popup"/);
+    assert.doesNotMatch(csv, /Private follow-up/);
+    assert.equal((await free.actor.tab.save(free.base + "/team", "POST",
+      { action: "role", id: teammate.userId, role: "admin" })).status, 200);
+    assert.equal((await teammate.tab.request(exportPath)).status, 200);
+    assert.equal((await free.actor.tab.save(free.base + "/team", "POST",
+      { action: "remove", id: teammate.userId })).status, 200);
+    assert.equal((await teammate.tab.request(path)).status, 404);
   });
 
   await t.test("TC-M13-OUTCOME-01 records scoped declined and lost outcomes without rewriting quotations or customer acceptance", async () => {

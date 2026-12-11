@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.7 Customer Enquiry Submission is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.8 Lead Management Dashboard is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -20,7 +20,9 @@ Phase 4.7 Customer Enquiry Submission is ready for local founder review. The [Ph
 
 **4.7 · Customer Enquiry Submission (ES01–ES32).** Hosted, inline and popup forms share the three-step Eleanor & Lucas journey, configurable contact details, editable estimate and durable enquiry receipt. The server recalculates from the active published snapshot. Stale sessions require explicit review, and retries recover one stored reference. Free enquiries skip automated notification intents. New Eleanor & Lucas configurations include cinematic film at $650. Earlier published configurations retain their saved fields and prices.
 
-**Next · 4.8 Lead Management Dashboard**, pending founder review.
+**4.8 · Lead Management Dashboard (LM01–LM18).** The existing Enquiries screen shows workspace totals, five lead statuses, currency-separated open estimates, and a searchable, paginated list with source and local-date filters. Detail views retain filters on return and show the original snapshot, contact actions, linked quotation history and private notes. Status updates and notes keep version protection. CSV export retains the existing role and plan rules and escapes spreadsheet formulas.
+
+**Next · 4.9 Quotation Management and History**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -116,6 +118,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.8 · `node --test tests/enquiry-follow-up.test.ts tests/enquiry-contact.test.ts tests/workspace-timestamps.test.ts` passed 7. The focused integration run (`node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs`) passed 35. Both runs had zero failures or skips. Verified status and note persistence, stale writes, unchanged estimates, separate currencies, inclusive local dates across a clock change, workspace and role boundaries, and CSV protection. TypeScript, the production build and the local migration passed. Local Supabase security advisors reported no issues.
+- Chrome · 320, 390 and 1440 px. Verified sorting, search and filters, focus on return, contact actions, saved notes and status history, Owner export, Member permissions and empty-state isolation after workspace switching. Captured desktop and mobile list, detail, filter and empty states.
+- Release checks · Share and QR still appear as hosted when no distinct source was captured. Channel attribution remains in 4.14. Physical-device and independent manual checks, other existing release checks and both Phase 3 deferred items remain open.
 
 - Phase 4.7 · 84 focused unit and 37 local integration tests passed with zero failures or skips. TypeScript, the production build and the local contact/notification migration passed. Local Supabase security advisors reported no issues. Covered independent pricing and snapshots, invalid contacts, payload manipulation, rate limits, concurrent retries, tenant isolation and paid-only notification eligibility.
 - Chrome · 320, 390 and 1440 px. Verified the three steps, invalid email focus, one durable $2,349 enquiry after a simulated lost response, inline $2,349 → $2,374 reconfirmation with retained inputs and a registered popup submission. Captured desktop and mobile screenshots of the three steps and error states.

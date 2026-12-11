@@ -13,6 +13,21 @@ export type QuoteEnquirySubmission = {
 };
 export const enquirySources = ["hosted", "inline", "popup"] as const;
 export type EnquirySource = typeof enquirySources[number];
+export const enquiryLeadSources = [...enquirySources, "unknown"] as const;
+export type EnquiryLeadSource = typeof enquiryLeadSources[number];
+export const enquirySourceLabels: Record<EnquiryLeadSource, string> = {
+  hosted: "Hosted link", inline: "Website inline", popup: "Website popup", unknown: "Unknown source",
+};
+
+export function isEnquiryLeadSource(value: unknown): value is EnquiryLeadSource {
+  return enquiryLeadSources.some((source) => source === value);
+}
+
+export function isEnquiryDate(value: string): boolean {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 export type EnquiryContactField = "name" | "email" | "phone" | "notes" | "consent";
 export const enquiryNotesLimit = 500;
 
@@ -53,16 +68,37 @@ export function enquiryContactIssue(input: { name: string; email?: string; phone
 export type QuoteEnquiryReceipt = { reference: string; totalCents: number | null; currency: Currency; formalQuotationUrl?: string; estimate?: EstimateDetails };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
-export const enquiryStatuses = ["new", "contacted", "won", "lost"] as const;
+export const enquiryStatuses = ["new", "contacted", "quotation-sent", "won", "lost"] as const;
 export type EnquiryStatus = typeof enquiryStatuses[number];
-export const enquiryStatusLabels: Record<EnquiryStatus, string> = { new: "New", contacted: "Contacted", won: "Won", lost: "Lost" };
+export const enquiryStatusLabels: Record<EnquiryStatus, string> = { new: "New", contacted: "Contacted", "quotation-sent": "Quotation sent", won: "Won", lost: "Lost" };
 export type EnquiryFollowUp = { status: EnquiryStatus; notes: string; version: number };
 export type EnquiryStatusEvent = { version: number; previousStatus: EnquiryStatus; status: EnquiryStatus; changedAt: string; changedByYou: boolean };
 export type WorkspaceEnquiry = QuoteEnquiryReceipt & {
-  quoteVersion: number; quoteTitle: string; name: string; email: string | null; phone?: string; notes?: string; source?: EnquirySource | "unknown"; createdAt: string;
+  quoteVersion: number; quoteTitle: string; name: string; email: string | null; phone?: string; notes?: string; source?: EnquiryLeadSource; createdAt: string;
   answers: QuoteEnquiryAnswer[]; lineItems: Line[];
   followUp: EnquiryFollowUp;
   notification: { status: EnquiryNotificationStatus; sentAt: string | null } | null;
+};
+
+export type EnquiryFilters = {
+  search: string;
+  status: EnquiryStatus | null;
+  source: EnquiryLeadSource | null;
+  from: string | null;
+  until: string | null;
+  oldestFirst: boolean;
+};
+export type EnquirySummary = {
+  total: number;
+  newCount: number;
+  wonCount: number;
+  openValue: { currency: Currency; minorUnits: string }[];
+};
+export type EnquiryPage = {
+  enquiries: WorkspaceEnquiry[];
+  nextCursor: string | null;
+  matchingCount: number | null;
+  summary: EnquirySummary | null;
 };
 
 export function isEnquiryStatus(value: unknown): value is EnquiryStatus {
