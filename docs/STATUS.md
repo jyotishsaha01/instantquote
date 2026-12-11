@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.5 Shareable Links and QR Codes is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.6 Integration Health Checker is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -16,7 +16,9 @@ Phase 4.5 Shareable Links and QR Codes is ready for local founder review. The [P
 
 **4.5 · Shareable Links and QR Codes (SQ01–SQ25).** Published forms have a sharing card in the website wizard and a dashboard shortcut. Free includes manual email, app and web sharing, optional message preview, clipboard fallback, and local PNG/SVG QR downloads. Both QR formats encode the canonical generator URL. Social metadata reads the active public snapshot.
 
-**Next · 4.6 Integration Health Checker**, pending founder approval.
+**4.6 · Integration Health Checker (HC01–HC28).** Free health checks are available in Website for hosted links, QR destinations and individual installations. The checker reports confirmed failures separately from unverified results, preserves the latest and last successful checks, and provides troubleshooting, retry and the active hosted link. Checks run after installation or supported mode changes. Republishing rechecks the hosted version without scanning external sites.
+
+**Next · 4.7 Customer Enquiry Submission**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -112,6 +114,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.6 · TypeScript, production build and local hosted-health migration passed. Local Supabase security advisors reported no warnings. `node --test tests/website-integration.test.ts tests/generator-sharing.test.ts` passed 12. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 4.3 public website|Phase 3.14 generator lifecycle)' tests/foundation.integration.mjs` passed 12. Covered scoped redirects, rate limits, tenant permissions, automatic checks, independent saved status, paused forms and zero diagnostic enquiry, outbox or conversion-event records.
+- Chrome · 320, 390 and 1440 px. Captured healthy hosted link and QR, a reachable page with a missing quotation button, and a site whose DNS could not be verified. Checked guidance, retry, independent timestamps and paused-form fallback behavior.
+- Release checks · Static markup checks leave third-party widget rendering and external mobile layout unverified when the evidence is inconclusive. QR health confirms the hosted destination. Physical scans, public connector release checks and both Phase 3 deferred items remain open.
 
 - Phase 4.5 · `npm run typecheck` and `npm run build -- --webpack` passed. `node --test tests/generator-sharing.test.ts tests/website-integration.test.ts` passed 9. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 3.14 generator lifecycle|Phase 4.3 public website|F27 workspace branding)' tests/foundation.integration.mjs` passed 15. Verified canonical metadata, published-versus-draft privacy, unauthorized access and unavailable links.
 - Chrome at 320, 390 and 1440 px verified the wizard and dashboard entry, tabs, clipboard handling, WhatsApp and Facebook handoffs, email link encoding and both downloads. Native-share activation, cancellation and missing-app recovery were exercised with controlled browser APIs. An independent macOS Vision decoder read the downloaded PNG, the rasterized SVG and a 32 mm print-size raster. Links and exported files stayed identical through republish and restoration. Captured both tabs on mobile and desktop.

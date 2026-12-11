@@ -2,7 +2,7 @@ import { lookup } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { BlockList, isIP } from "node:net";
-import { websiteAddress, type WebsitePlatform } from "../domain/website-integration.ts";
+import { sameWebsite, websiteAddress, type WebsitePlatform } from "../domain/website-integration.ts";
 
 const ipv4Denied = new BlockList();
 for (const [network, bits] of [
@@ -74,30 +74,41 @@ function untilAbort<T>(work: Promise<T>, signal: AbortSignal) {
   });
 }
 
-export async function scanWebsite(input: URL, resolve: (host: string) => Promise<Destination[]> = (host) => lookup(host, { all: true }),
-  send: typeof pinnedRequest = pinnedRequest) {
-  if (!websiteAddress(input.href)) return null;
+export type WebsiteObservation =
+  | { kind: "page"; page: ScanResponse & { url: URL } }
+  | { kind: "missing" | "unverified" };
+
+export async function inspectWebsite(input: URL, resolve: (host: string) => Promise<Destination[]> = (host) => lookup(host, { all: true }),
+  send: typeof pinnedRequest = pinnedRequest, scoped = true): Promise<WebsiteObservation> {
+  const unverified = { kind: "unverified" } as const;
+  if (!websiteAddress(input.href)) return unverified;
   const signal = AbortSignal.timeout(5500);
   let url = input;
   try {
     for (let redirects = 0; redirects <= 3; redirects++) {
       const addresses = await untilAbort(resolve(url.hostname), signal);
-      if (!addresses.length || addresses.some(({ address, family }) => isIP(address) !== family || !publicAddress(address))) return null;
+      if (!addresses.length || addresses.some(({ address, family }) => isIP(address) !== family || !publicAddress(address))) return unverified;
       const response = await send(url, addresses[0], signal);
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.location;
-        if (typeof location !== "string" || !location) return null;
+        if (typeof location !== "string" || !location) return unverified;
         const next = websiteAddress(new URL(location, url).href);
-        if (!next || (url.protocol === "https:" && next.protocol !== "https:")) return null;
+        if (!next || (url.protocol === "https:" && next.protocol !== "https:") || (scoped && !sameWebsite(input, next))) return unverified;
         url = next;
         continue;
       }
-      return response.status === 200 && response.html ? { ...response, url } : null;
+      if (response.status === 404 || response.status === 410) return { kind: "missing" };
+      return response.status === 200 && response.html ? { kind: "page", page: { ...response, url } } : unverified;
     }
   } catch {
-    return null;
+    return unverified;
   }
-  return null;
+  return unverified;
+}
+
+export async function scanWebsite(input: URL, resolve?: (host: string) => Promise<Destination[]>, send?: typeof pinnedRequest) {
+  const result = await inspectWebsite(input, resolve, send, false);
+  return result.kind === "page" ? result.page : null;
 }
 
 export function platformFromPage(page: Pick<ScanResponse, "headers" | "html">): WebsitePlatform {
@@ -111,25 +122,37 @@ export function platformFromPage(page: Pick<ScanResponse, "headers" | "html">): 
   return "unknown";
 }
 
-export function linksToQuotation(html: string, page: URL, expected: URL, method: "inline" | "button", installation?: string) {
+export function quotationPlacement(html: string, page: URL, expected: URL, method: "inline" | "button", installation?: string, requireWidget = false) {
   const tag = method === "button" ? "a" : "iframe";
   const key = method === "button" ? "href" : "src";
   const clean = html.replace(/<!--[\s\S]*?(?:-->|$)|<(script|style|template|noscript)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, "");
   const tags = clean.matchAll(new RegExp(`<(?:${tag}${installation ? "|div" : ""})\\s+[^<>]{0,4096}>`, "gi"));
+  let other = false;
   for (const [markup] of tags) {
     const attributes = markup.matchAll(/\s+([^\s="'<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g);
     const values = new Map([...attributes].map((attribute) => [attribute[1].toLowerCase(), attribute[2] ?? attribute[3] ?? attribute[4]]));
-    if (installation && markup.toLowerCase().startsWith("<div") && values.get("data-instantquote-widget") === installation
-      && values.get("data-instantquote-manifest") === new URL("/api/website-integrations/widget/" + installation, expected.origin).href) return true;
+    if (installation && markup.toLowerCase().startsWith("<div")) {
+      const mount = values.get("data-instantquote-widget");
+      const manifest = values.get("data-instantquote-manifest");
+      if (mount === installation && manifest === new URL("/api/website-integrations/widget/" + installation, expected.origin).href) return "expected";
+      if (mount && manifest?.startsWith(expected.origin + "/api/website-integrations/widget/")) other = true;
+      continue;
+    }
     const candidate = values.get(key);
     if (!candidate) continue;
     try {
       const url = new URL(candidate.replaceAll("&amp;", "&"), page);
-      if (url.origin === expected.origin && !url.username && !url.password && url.pathname === expected.pathname
-        && url.searchParams.get("installation") === expected.searchParams.get("installation")) return true;
+      if (url.origin !== expected.origin || url.username || url.password) continue;
+      if (!requireWidget && url.pathname === expected.pathname
+        && url.searchParams.get("installation") === expected.searchParams.get("installation")) return "expected";
+      if (/^\/(?:quote|embed)\/q-[a-f0-9]{32}$/.test(url.pathname)) other = true;
     } catch {
       // Ignore malformed markup on the installation page.
     }
   }
-  return false;
+  return other ? "other" : "absent";
+}
+
+export function linksToQuotation(html: string, page: URL, expected: URL, method: "inline" | "button", installation?: string) {
+  return quotationPlacement(html, page, expected, method, installation) === "expected";
 }

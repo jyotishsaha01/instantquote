@@ -4,7 +4,8 @@ import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import { embedParent, quoteIntegrationPath, websiteAddress } from "../src/domain/website-integration.ts";
 import { defaultQuotationPopup, quotationPopupSettings, resolveQuotationPopup } from "../src/domain/quotation-popup.ts";
-import { linksToQuotation, platformFromPage, publicAddress, scanWebsite } from "../src/server/website-scan.ts";
+import { websiteHealthRows, websiteHealthStatus } from "../src/domain/website-health.ts";
+import { inspectWebsite, quotationPlacement, linksToQuotation, platformFromPage, publicAddress, scanWebsite } from "../src/server/website-scan.ts";
 
 const website = new URL("https://business.example.org/");
 const publicDns = [{ address: "8.8.8.8", family: 4 }];
@@ -125,4 +126,41 @@ test("IE05/IE12/IE17 · WordPress resize checks origin, source window, instance 
   receive(good);
   assert.equal(first.style.height, "950px");
   assert.equal(second.style.height, "760px");
+});
+
+test("HC05/21/24/25 · scoped checks distinguish a missing page from blocked or off-site responses", async () => {
+  for (const status of [404, 410, 403, 429, 500]) {
+    const result = await inspectWebsite(website, async () => publicDns, async () => ({ ...ok, status }));
+    assert.equal(result.kind, status === 404 || status === 410 ? "missing" : "unverified");
+  }
+  let lookups = 0;
+  const redirect = await inspectWebsite(website, async () => { lookups++; return publicDns; }, async () =>
+    ({ status: 302, headers: { location: "https://unrelated.example.org/" }, html: "" }));
+  assert.equal(redirect.kind, "unverified");
+  assert.equal(lookups, 1);
+  const inaccessible = await inspectWebsite(website, async () => [{ address: "::1", family: 6 }], async () => {
+    assert.fail("Blocked address must never reach the request transport");
+  });
+  assert.equal(inaccessible.kind, "unverified");
+});
+
+test("HC07–09 · a wrong quotation and a legacy iframe are identified without treating them as popup installations", () => {
+  const slug = "q-" + "a".repeat(32);
+  const different = "q-" + "b".repeat(32);
+  const target = new URL("https://app.example.org/quote/" + slug);
+  const frame = new URL("https://app.example.org/embed/" + slug + "?installation=current");
+  assert.equal(quotationPlacement(`<a href="${target}">Quote</a>`, website, target, "button"), "expected");
+  assert.equal(quotationPlacement(`<a href="${target.href.replace(slug, different)}">Quote</a>`, website, target, "button"), "other");
+  assert.equal(quotationPlacement(`<iframe src="${frame}"></iframe>`, website, frame, "inline", "current", true), "other");
+  assert.equal(quotationPlacement('<div id="app"></div>', website, frame, "inline"), "absent");
+});
+
+test("HC10/21/22 · status ages independently without concealing confirmed failures or passing legacy evidence", () => {
+  const current = { hosted: "pass", website: "pass", placement: "pass", publication: "pass", rendering: "pass", verifiedVersion: 3 } as const;
+  assert.equal(websiteHealthStatus(current, false, 3), "healthy");
+  assert.equal(websiteHealthStatus(current, false, 4), "unverified");
+  assert.equal(websiteHealthStatus(current, false, null), "failed");
+  assert.equal(websiteHealthStatus({ website: "pass", placement: "pass", publication: "pass", rendering: "pass" }, false, 3), "unverified");
+  assert.equal(websiteHealthStatus({ ...current, placement: "failed" }, false, 4), "failed");
+  assert.deepEqual(websiteHealthRows({ ...current, qr: "pass" }, true, 3).map(({ key }) => key), ["hosted", "publication", "rendering", "qr"]);
 });

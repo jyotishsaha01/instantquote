@@ -1,3 +1,6 @@
+import { after } from "next/server";
+import type { WebsiteHealthResult } from "../../../../../src/domain/website-integration";
+import { recordHostedHealth, probePublishedPage } from "../../../../../src/server/website-integrations";
 import { addsCustomConditions, conditionAccessMessage } from "../../../../../src/domain/condition-access";
 import { builderConditionPolicy, builderPricingAccess, workspacePricingAccess } from "../../../../../src/server/pricing-entitlements";
 import { currentCatalogue, productPricingRestriction, productTemplateBaseline, productTemplateRelease } from "../../../../../src/server/product-catalogue";
@@ -17,7 +20,7 @@ import { evaluateStudioCase, studioAnswers } from "../../../../../src/domain/pri
 import { quoteFromSavedDraft } from "../../../../../src/server/quote-setup";
 import { pricingDigest, studioCases } from "../../../../../src/server/pricing-studio";
 import { readJsonObject } from "../../../../../src/server/request-json";
-import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
+import { appOrigin, privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
 import { asProfile, failed, json, workspaceAccess, workspaceIdFormat } from "../../../../../src/server/workspaces";
 
 type Context = { params: Promise<{ id: string }> };
@@ -153,7 +156,7 @@ export async function POST(request: Request, { params }: Context) {
       || (publishedVersion !== null && !version(publishedVersion)) || (pausedVersion !== null && !version(pausedVersion))
       || (publishedVersion !== null && pausedVersion !== null)) return invalid();
     const { data: sourceForm, error: sourceError } = await access.supabase.from("workspace_quote_forms")
-      .select("slug,pricing_origin,product_version,last_version,published_version,paused_version")
+      .select("slug,pricing_origin,product_version,last_version,published_version,paused_version,hosted_health")
       .eq("workspace_id", workspace).eq("id", form).maybeSingle();
     if (sourceError) return failed(503);
     if (!sourceForm) return failed(404);
@@ -240,6 +243,20 @@ export async function POST(request: Request, { params }: Context) {
       if (data === "required-tests") return json({ code: "required-pricing-tests", error: "A required pricing check didn’t pass. Review the draft prices or ask a teammate with Pricing Testing Studio access to review the expected result." }, 422);
       if (data === "saved" || data === "replay" || data === "unchanged") {
         if (data !== "unchanged") invalidatePublic();
+        if (data === "saved" && lastVersion > 0) after(async () => {
+          try {
+            const { data: connected } = await client.from("workspace_website_integrations").select("id")
+              .eq("workspace_id", workspace).eq("form_id", form).limit(1).maybeSingle();
+            const previous = sourceForm.hosted_health as WebsiteHealthResult | null;
+            if (connected || previous) {
+              const route = new URL("/quote/" + sourceForm.slug, appOrigin);
+              const nextVersion = lastVersion + 1;
+              const probe = await probePublishedPage(route);
+              if (probe?.version && probe.version < nextVersion) invalidatePublic();
+              if (previous) await recordHostedHealth({ workspace_id: workspace, form_id: form }, sourceForm.slug, nextVersion, previous);
+            }
+          } catch { /* Publication has committed. The owner can retry the health check. */ }
+        });
         return publicationResult(data);
       }
       return publicationFailure(data);

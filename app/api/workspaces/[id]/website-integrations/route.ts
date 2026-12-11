@@ -1,8 +1,8 @@
 import { quotationPopupSettings } from "../../../../../src/domain/quotation-popup";
-import { connectionProof, sameWebsite, websiteAddress, websiteInstallationId, websitePlatform, wordpressPlatform, type WebsiteInstallation } from "../../../../../src/domain/website-integration";
+import { connectionProof, sameWebsite, websiteAddress, websiteInstallationId, websitePlatform, wordpressPlatform, type WebsiteHealthResult, type WebsiteInstallation } from "../../../../../src/domain/website-integration";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../../src/server/supabase";
-import { installationColumns, verifyInstallation } from "../../../../../src/server/website-integrations";
+import { installationColumns, recordHostedHealth, recordInstallationCheck, takeWebsiteScan } from "../../../../../src/server/website-integrations";
 import { platformFromPage, scanWebsite } from "../../../../../src/server/website-scan";
 import { failed, json, workspaceAccess } from "../../../../../src/server/workspaces";
 
@@ -18,8 +18,15 @@ export async function GET(request: Request, { params }: Context) {
     const { id } = await params;
     const access = await workspaceAccess(id, "manageForms");
     if (access.status !== 200) return failed(access.status);
-    const form = new URL(request.url).searchParams.get("form");
+    const query = new URL(request.url).searchParams;
+    const form = query.get("form");
     if (!validId(form)) return invalid();
+    if (query.get("scope") === "hosted") {
+      const result = await access.supabase.from("workspace_quote_forms").select("hosted_health")
+        .eq("workspace_id", id).eq("id", form).maybeSingle<{ hosted_health: WebsiteHealthResult | null }>();
+      if (result.error) throw result.error;
+      return result.data ? json(result.data.hosted_health) : notAvailable();
+    }
     const { data, error } = await privilegedSupabase().from("workspace_website_integrations")
       .select(installationColumns).eq("workspace_id", id).eq("form_id", form).order("updated_at", { ascending: false });
     if (error) throw error;
@@ -38,7 +45,8 @@ export async function POST(request: Request, { params }: Context) {
     const input = await readJsonObject(request, 4096);
     if (!input || !validId(input.form)) return invalid();
     const { data: form, error: formError } = await access.supabase.from("workspace_quote_forms")
-      .select("id, slug, published_version").eq("workspace_id", id).eq("id", input.form).maybeSingle();
+      .select("id,slug,published_version,hosted_health").eq("workspace_id", id).eq("id", input.form)
+      .maybeSingle<{ id: string; slug: string; published_version: number | null; hosted_health: WebsiteHealthResult | null }>();
     if (formError) throw formError;
     if (!form) return notAvailable();
     const service = privilegedSupabase();
@@ -49,18 +57,17 @@ export async function POST(request: Request, { params }: Context) {
       if (error) throw error;
       return data ? json({ removed: true }) : notAvailable();
     }
-    if (!form.published_version) return notAvailable();
-
-    async function takeScan() {
-      const result = await service.rpc("take_website_scan", { p_workspace_id: id });
-      if (result.error) throw result.error;
-      return result.data === true;
+    if (input.action === "health" && input.id === undefined) {
+      if (!await takeWebsiteScan(id)) return requestLimit();
+      const checked = await recordHostedHealth(scope, form.slug, form.published_version, form.hosted_health);
+      return checked ? json(checked) : json({ error: "The published quotation changed. Check it again." }, 409);
     }
+    if (!form.published_version && input.action !== "verify") return notAvailable();
 
     if (input.action === "detect") {
       const website = websiteAddress(input.website);
       if (!website) return invalid();
-      if (!await takeScan()) return requestLimit();
+      if (!await takeWebsiteScan(id)) return requestLimit();
       const scanned = await scanWebsite(website);
       return json({ platform: scanned ? platformFromPage(scanned) : "unknown", reachable: Boolean(scanned),
         ...(scanned && sameWebsite(website, scanned.url) && { website: scanned.url.href }) });
@@ -100,11 +107,20 @@ export async function POST(request: Request, { params }: Context) {
       if (!settings || (input.mode !== "inline" && input.mode !== "popup")) {
         return json({ error: "Choose a supported widget mode and check the button settings." }, 400);
       }
-      const updated = await scoped().update({ widget_mode: input.mode, popup_settings: settings, updated_at: new Date().toISOString() })
+      const modeChanged = input.mode !== installation.widget_mode;
+      const updated = await scoped().update({ widget_mode: input.mode, popup_settings: settings,
+        ...(modeChanged && { checked_at: null }),
+        updated_at: new Date().toISOString() })
         .match({ ...scope, id: installation.id, method: "inline", platform: installation.platform })
-        .eq("updated_at", installation.updated_at).select(installationColumns).maybeSingle();
+        .eq("updated_at", installation.updated_at).select(installationColumns).maybeSingle<WebsiteInstallation>();
       if (updated.error) throw updated.error;
-      return updated.data ? json(updated.data) : json({ error: "Setup changed. Reload it and try again." }, 409);
+      if (!updated.data) return json({ error: "Setup changed. Reload it and try again." }, 409);
+      const page = modeChanged && websiteAddress(installation.page_url);
+      if (page && await takeWebsiteScan(id)) {
+        const refreshed = await recordInstallationCheck(scope, updated.data, page, form.slug, form.published_version).catch(() => null);
+        if (refreshed) return json(refreshed);
+      }
+      return json(updated.data);
     }
     if (input.action === "authorize") {
       if (installation.method !== "inline" || !wordpressPlatform(installation.platform) || installation.connected_at
@@ -120,18 +136,12 @@ export async function POST(request: Request, { params }: Context) {
       return updated.data ? json({ approved: true }) : notAvailable();
     }
     if (input.action === "verify") {
-      const page = websiteAddress(input.page);
+      const page = websiteAddress(input.page === undefined ? installation.page_url ?? installation.website : input.page);
       const site = websiteAddress(installation.website);
       if (!page || !site || !sameWebsite(page, site)) return json({ error: "Enter a published page on the website you selected." }, 400);
-      if (!await takeScan()) return requestLimit();
-      const checks = await verifyInstallation(installation, page, form.slug, form.published_version);
-      const now = new Date().toISOString();
-      const result = await scoped().update({ page_url: page.href, checks, checked_at: now, step: "verify", updated_at: now })
-        .match({ ...scope, id: input.id, website: installation.website, method: installation.method, platform: installation.platform })
-        .eq("updated_at", installation.updated_at)
-        .select(installationColumns).maybeSingle();
-      if (result.error) throw result.error;
-      return result.data ? json(result.data) : notAvailable();
+      if (!await takeWebsiteScan(id)) return requestLimit();
+      const checked = await recordInstallationCheck(scope, installation, page, form.slug, form.published_version);
+      return checked ? json(checked) : json({ error: "Setup changed. Reload it and try again." }, 409);
     }
     return invalid();
   } catch {

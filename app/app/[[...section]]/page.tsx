@@ -42,6 +42,7 @@ export default async function Page(props: OwnerRoute) {
     if (route.startCustom) query.set("new", "custom");
     if (route.setup) query.set("setup", route.setup);
     if (route.share) query.set("share", "1");
+    if (route.health) query.set("health", "1");
     if (route.connection && route.website) {
       query.set("connect", route.connection);
       query.set("site", route.website);

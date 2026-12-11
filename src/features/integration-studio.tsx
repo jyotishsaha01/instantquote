@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, ExternalLink, Globe2, Link2, Monitor, Share2, ShieldCheck, Zap } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronRight, ExternalLink, Globe2, Link2, Monitor, Share2, ShieldCheck, Zap } from "lucide-react";
 import { connectionProof, quoteIntegrationPath, websiteAddress, websitePlatforms, wordpressPlatform,
-  type WebsiteInstallation, type WebsiteMethod, type WebsitePlatform, type WebsiteStep } from "../domain/website-integration";
+  type WebsiteHealthResult, type WebsiteInstallation, type WebsiteMethod, type WebsitePlatform, type WebsiteStep } from "../domain/website-integration";
+import { IntegrationHealth } from "./integration-health";
 import type { GeneratorSharing } from "../domain/generator-sharing";
 import { GeneratorShareCard } from "./generator-share-card";
 import type { QuoteFormSummary } from "../domain/quote-publication";
@@ -13,10 +14,10 @@ import { QuotationPopupCustomizer } from "./quotation-popup-customizer";
 import { CopyPublicLink } from "./copy-public-link";
 import { saveSetupCheck } from "./guided-setup";
 
-type Screen = "entry" | "share" | "method" | "address" | "platform" | "install" | "authorize" | "placement" | "verify" | "saved";
+type Screen = "entry" | "share" | "method" | "address" | "platform" | "install" | "authorize" | "placement" | "verify" | "saved" | "health";
 
-export function IntegrationStudio({ workspace, website: businessWebsite, form, forms, canManage, preview, share }: {
-  workspace: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview; share?: GeneratorSharing;
+export function IntegrationStudio({ workspace, business, website: businessWebsite, form, forms, canManage, preview, share }: {
+  workspace: string; business: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview; share?: GeneratorSharing;
 }) {
   const endpoint = `/api/workspaces/${workspace}/website-integrations`;
   const hosted = quoteIntegrationPath(form.slug, "button");
@@ -36,6 +37,8 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
   const [approved, setApproved] = useState(false);
   const [record, setRecord] = useState<WebsiteInstallation | null>(null);
   const [installations, setInstallations] = useState<WebsiteInstallation[]>([]);
+  const [healthInstallation, setHealthInstallation] = useState("");
+  const [hostedHealth, setHostedHealth] = useState<WebsiteHealthResult | null>(null);
   const site = websiteAddress(website);
   const wordpress = wordpressPlatform(platform);
   const connected = Boolean(record?.connected_at);
@@ -45,7 +48,8 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
   useEffect(() => {
     setOrigin(window.location.origin);
     const params = new URLSearchParams(window.location.search);
-    if (live && params.get("share") === "1") setScreen("share");
+    if (canManage && params.get("health") === "1") setScreen("health");
+    else if (live && params.get("share") === "1") setScreen("share");
     if (!canManage) return;
     setFreshPublication(params.get("published") === "1");
     const incomingChallenge = params.get("connect");
@@ -64,6 +68,16 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
       .catch(() => { if (!controller.signal.aborted) setError("Saved installations couldn’t be loaded. Your published link is still available."); });
     return () => controller.abort();
   }, [endpoint, form.id, canManage, live]);
+
+  useEffect(() => {
+    if (screen !== "health" || !canManage) return;
+    const controller = new AbortController();
+    fetch(`${endpoint}?form=${form.id}&scope=hosted`, { signal: controller.signal })
+      .then((response) => { if (!response.ok) throw new Error(); return response.json(); })
+      .then((stored: WebsiteHealthResult | null) => setHostedHealth((current) => current ?? stored))
+      .catch(() => { /* The check button remains available if prior results could not be fetched. */ });
+    return () => controller.abort();
+  }, [canManage, endpoint, form.id, screen]);
 
   function go(next: Screen) {
     setError("");
@@ -164,7 +178,22 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
       go("saved");
     });
   }}>Save and finish later</button>;
-  const beginVerify = () => void run(async () => { await save("verify"); if (!page && site) setPage(site.href); go("verify"); });
+  const beginVerify = () => void run(async () => {
+    const saved = await save("verify");
+    const target = websiteAddress(page) ?? websiteAddress(saved.website);
+    if (!target) return;
+    setPage(target.href);
+    go("verify");
+    update(await action<WebsiteInstallation>({ action: "verify", id: saved.id, page: target.href }));
+  });
+  function openHealth(item?: WebsiteInstallation) {
+    setHealthInstallation(item?.id ?? "");
+    go("health");
+  }
+  const checkHealth = (item?: WebsiteInstallation) => void run(async () => {
+    if (item) update(await action<WebsiteInstallation>({ action: "verify", id: item.id }));
+    else setHostedHealth(await action<WebsiteHealthResult>({ action: "health" }));
+  });
   const checks = record?.checked_at && record?.page_url === websiteAddress(page)?.href
     && (!record.checks?.version || record.checks.version === form.publishedVersion) ? record.checks : null;
   const complete = checks && [checks.website, checks.placement, checks.publication, checks.rendering].every((value) => value === "pass");
@@ -183,10 +212,18 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
   let icon: ReactNode;
   let content: ReactNode;
 
-  if (!live) {
+  if (screen === "health" && canManage) {
+    heading = "Integration health";
+    subtitle = share?.title ?? form.title;
+    icon = <Activity />;
+    content = <><IntegrationHealth business={business} form={form} hosted={hosted} installations={installations}
+      selected={healthInstallation} onSelect={setHealthInstallation} hostedResult={hostedHealth} busy={busy}
+      onCheck={checkHealth} onManage={resume} />{back("entry")}</>;
+  } else if (!live) {
     heading = "Quotation unavailable";
     subtitle = "Resume or republish the quotation from the builder to connect a new installation.";
-    content = <Link className="button button-primary" href={`/app/builder?form=${form.id}`}>Open quote builder <ArrowRight size={16} /></Link>;
+    content = <div className="integration-actions"><Link className="button button-primary" href={`/app/builder?form=${form.id}`}>Open quote builder <ArrowRight size={16} /></Link>
+      {canManage && <button type="button" className="text-link" onClick={() => openHealth()}>Integration health</button>}</div>;
   } else if (screen === "entry") {
     heading = "Your quotation is live!";
     icon = <CheckCircle2 />;
@@ -195,6 +232,8 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
         <span><strong>Connect my website</strong><small>Add a quotation button or display your quotation on your site.</small></span><ChevronRight aria-hidden="true" /></button>}
       <button className="integration-choice" type="button" onClick={() => go("share")}><Share2 aria-hidden="true" />
         <span><strong>Share my quotation directly</strong><small>Send your quotation link. No website needed.</small></span><ChevronRight aria-hidden="true" /></button>
+      {canManage && !freshPublication && <button type="button" className="text-link integration-health-entry" onClick={() => openHealth()}>
+        <Activity size={17} aria-hidden="true" />Integration health</button>}
     </div>;
   } else if (screen === "share") {
     heading = "Share your quotation";
@@ -335,6 +374,7 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
           "Check the quotation on the published website in a browser. A page check can’t confirm that the widget renders on the site."}</p>}
       {connected && <p className="muted">WordPress is connected. Your approved widget uses the latest published version.</p>}
       <div className="integration-actions"><button className="button button-primary" disabled={busy || !record}>{busy ? "Checking installation…" : checks ? "Check again" : "Check installation"}</button>
+        {record && <button type="button" className="text-link" disabled={busy} onClick={() => openHealth(record)}>View integration health</button>}
         {complete ? <button type="button" className="text-link" onClick={restart}>Add another integration</button> : back("install")}{finishLater}</div>
     </form></>;
   } else {
@@ -350,6 +390,8 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
         query.set("form", event.target.value);
         if (screen === "share") query.set("share", "1");
         else query.delete("share");
+        if (screen === "health") query.set("health", "1");
+        else query.delete("health");
         window.location.assign("/app/integration?" + query);
       }}>{forms.map((entry) => <option key={entry.id} value={entry.id}>{entry.title}{entry.publishedVersion === null ? " · Unavailable" : ""}</option>)}</select></label>}
     </header>
@@ -367,11 +409,12 @@ export function IntegrationStudio({ workspace, website: businessWebsite, form, f
         <ul className="integration-checks">{installations.map((item) => <li key={item.id}><div><strong>{websiteAddress(item.website)?.hostname}</strong>
           <p className="muted">{item.method === "button" ? "Quotation button" : item.widget_mode === "popup" ? "Popup quotation" : "Inline quotation"} · {item.connected_at ? "Connected to WordPress" : item.checks?.placement === "pass" ? "Quotation detected" : "Setup saved"}</p></div>
           <div className="integration-actions"><button className="text-link" onClick={() => resume(item)} disabled={busy || !live}>Resume</button>
+            <button className="text-link" disabled={busy} onClick={() => openHealth(item)}>Check health</button>
             <button className="text-link" disabled={busy} onClick={() => {
               if (!window.confirm("Remove this installation from InstantQuote? Your quotation and enquiries will remain available.")) return;
               void run(async () => { await action({ action: "remove", id: item.id }); setInstallations((list) => list.filter(({ id }) => id !== item.id)); if (record?.id === item.id) { setRecord(null); go("entry"); } });
             }}>Remove</button></div></li>)}</ul></section>}
-    {live && screen !== "share" && screen !== "entry" && <footer className="integration-actions integration-fallback">
+    {live && screen !== "share" && screen !== "entry" && screen !== "health" && <footer className="integration-actions integration-fallback">
       <Link href={hosted} target="_blank" rel="noopener" className="text-link">Open your hosted quotation <ExternalLink size={14} /></Link>
       {screen !== "saved" && !(screen === "install" && method === "inline" && !wordpress && platform !== "wix") && shareDirectly}</footer>}
   </section>;

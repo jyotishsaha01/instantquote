@@ -189,7 +189,7 @@ export function Leads({ canManageEnquiries, canIssue, canExport }: {
 export function Integration({ forms = [], selectedForm, preview, share }: { forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; preview?: QuotationPopupPreview; share?: GeneratorSharing }) {
   const { root, profile, canEditProfile } = useWorkspaceContext();
   if (root === "/demo") return <DemoIntegration />;
-  if (profile && selectedForm && selectedForm.lastVersion > 0) return <IntegrationStudio key={selectedForm.id} workspace={profile.id}
+  if (profile && selectedForm && selectedForm.lastVersion > 0) return <IntegrationStudio key={selectedForm.id} workspace={profile.id} business={profile.name}
     website={profile.website} preview={preview} share={share} form={selectedForm} forms={forms.filter(({ lastVersion }) => lastVersion > 0)} canManage={canEditProfile} />;
   return <section className="panel integration-empty">
     <h1>Publish a quotation</h1><p>Connect a website or share your link once your quotation is live.</p>

@@ -9,7 +9,12 @@ export type WebsitePlatform = keyof typeof websitePlatforms;
 export type WebsiteMethod = "button" | "inline";
 export type WebsiteStep = "platform" | "install" | "verify";
 export type CheckState = "pass" | "failed" | "unverified";
-export type WebsiteChecks = { website: CheckState; placement: CheckState; publication: CheckState; rendering: CheckState; version?: number };
+export type WebsiteCheckKey = "hosted" | "website" | "placement" | "publication" | "rendering" | "plugin" | "mobile" | "security" | "qr";
+export type WebsiteChecks = { website: CheckState; placement: CheckState; publication: CheckState; rendering: CheckState;
+  hosted?: CheckState; plugin?: CheckState; mobile?: CheckState; security?: CheckState; qr?: CheckState;
+  version?: number; verifiedVersion?: number | null; lastSuccessful?: string; notes?: Partial<Record<WebsiteCheckKey, string>>;
+};
+export type WebsiteHealthResult = { checks: WebsiteChecks; checked_at: string };
 export type WebsiteInstallation = {
   id: string; website: string; method: WebsiteMethod; platform: WebsitePlatform; step: WebsiteStep;
   page_url: string | null; checks: WebsiteChecks | null; checked_at: string | null; connected_at: string | null; updated_at: string;

@@ -6174,6 +6174,14 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     assert.equal(granted.installation, item.id);
     assert.ok(granted.title);
     assert.doesNotMatch(JSON.stringify(granted), /workspace_id|connection_hash|draft|verifier/);
+    let autoChecked;
+    for (let attempt = 0; attempt < 35; attempt++) {
+      autoChecked = (await response(await owner.tab.request(endpoint + "?form=" + form), 200)).find(({ id }) => id === item.id);
+      if (autoChecked?.checked_at) break;
+      await setTimeout(200);
+    }
+    assert.ok(autoChecked?.checked_at, "The approved WordPress connection triggers a scoped check.");
+    assert.equal(autoChecked.checks.website, "unverified");
 
     const sizing = "&parent=" + encodeURIComponent(new URL(website).origin) + "&instance=" + randomUUID();
     const publicFrame = await (await guest.request(frame + sizing)).text();
@@ -6196,6 +6204,8 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     const popup = await response(await changeMode("popup"), 200);
     assert.equal(popup.id, item.id);
     assert.equal(popup.widget_mode, "popup");
+    assert.ok(popup.checked_at && popup.checked_at >= autoChecked.checked_at);
+    assert.equal(popup.checks.rendering, "unverified");
     const publishedWidget = await manifestRequest(origin);
     assert.equal(publishedWidget.headers.get("access-control-allow-origin"), origin);
     assert.equal(publishedWidget.headers.get("cache-control"), "no-store");
@@ -6230,5 +6240,56 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     assert.equal(checked.checks.rendering, "pass");
     assert.equal(checked.checks.version, 2);
     assert.equal((await guest.request(hosted)).status, 200);
+  });
+
+  await t.test("HC03–04/14/19–28 · hosted and independent site checks use live evidence without diagnostic side effects", async () => {
+    localSql(`delete from public.workspace_website_scan_budget where workspace_id = '${owner.id}';`);
+    const badScope = randomUUID();
+    const installed = await response(await save("save", { method: "button", website, platform: "unknown", step: "verify" }), 201);
+    const another = await response(await save("save", { method: "button", website: "https://other.example.org/", platform: "unknown", step: "install" }), 201);
+    assert.equal((await save("health", {}, guest)).status, 401);
+    assert.equal((await save("health", {}, other.tab)).status, 403);
+    assert.equal((await save("verify", { id: badScope })).status, 404);
+    assert.equal((await save("verify", { id: installed.id, page: "https://127.0.0.1/" })).status, 400);
+    const healthy = await response(await save("health"), 200);
+    assert.equal(healthy.checks.qr, "pass");
+    assert.equal(healthy.checks.hosted, "pass");
+    assert.equal(healthy.checks.lastSuccessful, healthy.checked_at);
+    assert.deepEqual(await response(await owner.tab.request(endpoint + "?scope=hosted&form=" + form), 200), healthy);
+    assert.equal((await other.tab.request(endpoint + "?scope=hosted&form=" + form)).status, 403);
+    const editedPath = owner.base + "/draft?form=" + form;
+    const draft = await response(await owner.tab.request(editedPath), 200);
+    await response(await owner.tab.save(editedPath, "PUT", { revision: draft.revision,
+      configuration: { ...draft.configuration, title: "Rechecked estimate" } }), 200);
+    assert.equal((await publish(draft.revision + 1, 2)).status, 200);
+    let republished;
+    for (let attempt = 0; attempt < 35; attempt++) {
+      republished = await response(await owner.tab.request(endpoint + "?scope=hosted&form=" + form), 200);
+      if (republished?.checks.version === 3) break;
+      await setTimeout(150);
+    }
+    assert.equal(republished.checks.version, 3);
+    assert.equal(republished.checks.lastSuccessful, republished.checked_at);
+    const checked = await response(await save("verify", { id: installed.id }), 200);
+    assert.equal(checked.checks.rendering, "pass");
+    assert.equal(checked.checks.website, "unverified");
+    const installations = await response(await owner.tab.request(endpoint + "?form=" + form), 200);
+    assert.equal(installations.find(({ id }) => id === installed.id).checked_at, checked.checked_at);
+    assert.equal(installations.find(({ id }) => id === another.id).checked_at, null);
+    const retry = await response(await save("verify", { id: installed.id }), 200);
+    assert.ok(retry.checked_at >= checked.checked_at);
+    assert.equal((await owner.tab.save(owner.base + "/forms", "POST", { action: "pause", form, lastVersion: 3, publishedVersion: 3 })).status, 200);
+    const paused = await response(await save("verify", { id: installed.id }), 200);
+    assert.equal(paused.checks.hosted, "failed");
+    assert.equal(paused.checks.publication, "failed");
+    assert.ok(paused.checks.notes.hosted.includes("paused or archived"));
+    const unavailableHosted = await response(await save("health"), 200);
+    assert.equal(unavailableHosted.checks.qr, "failed");
+    assert.equal(unavailableHosted.checks.lastSuccessful, republished.checked_at);
+    assert.equal((await save("health")).status, 200);
+    assert.equal((await save("health")).status, 429);
+    for (const table of ["workspace_quote_enquiries", "workspace_quote_enquiry_outbox", "workspace_quotation_outcome_events"]) {
+      assert.equal(localSql(`select count(*) from public.${table} where workspace_id = '${owner.id}';`), "0");
+    }
   });
 });
