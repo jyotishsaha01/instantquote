@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.8 Lead Management Dashboard is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.9 Quotation Management and History is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -22,7 +22,9 @@ Phase 4.8 Lead Management Dashboard is ready for local founder review. The [Phas
 
 **4.8 · Lead Management Dashboard (LM01–LM18).** The existing Enquiries screen shows workspace totals, five lead statuses, currency-separated open estimates, and a searchable, paginated list with source and local-date filters. Detail views retain filters on return and show the original snapshot, contact actions, linked quotation history and private notes. Status updates and notes keep version protection. CSV export retains the existing role and plan rules and escapes spreadsheet formulas.
 
-**Next · 4.9 Quotation Management and History**, pending founder approval.
+**4.9 · Quotation Management and History (QM01–QM20).** Quotations lists standalone and enquiry-linked records and supports search and status filters. Enquiries open a saved draft with imported contact details and itemized pricing beside the original estimate. The editor saves changes and shows a live total. Review uses the stored draft and branded document, and Owner/Manager approval issues that version atomically. Revision drafts retain the original enquiry and issued versions, and history shows each amount and actual status. Older accepted records remain Accepted. Issuance alone does not record delivery.
+
+**Next · 4.10 Professional PDF Generation**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -118,6 +120,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.9 · `node --test tests/manual-quotation.test.ts tests/quotation-revision.test.ts tests/quotation-outcome.test.ts tests/draft-autosave.test.ts` passed 11. The focused integration run (`node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs`) passed 36. Zero failures or skips. Verified import, approval binding, duplicate retries, stale revisions, local-date expiry, historical acceptance and immutability across branding and generator changes, tenant isolation and Member permissions. TypeScript, production build and local migration passed. Supabase security advisors reported no issues.
+- Chrome · 320, 390 and 1440 px. Created an enquiry-linked draft, resumed it, reviewed and issued $2,349.00, then applied a $234.90 discount and issued $2,114.10. Verified the original enquiry and version 1 stayed at $2,349.00. Opened the previous version without losing the revision draft. Captured all four desktop and mobile states.
+- Release checks · Professional PDF generation, customer acceptance changes and automated email delivery remain in 4.10, 4.11 and 4.13. Physical-device and independent manual checks, other release checks and both Phase 3 deferred items remain open.
 
 - Phase 4.8 · `node --test tests/enquiry-follow-up.test.ts tests/enquiry-contact.test.ts tests/workspace-timestamps.test.ts` passed 7. The focused integration run (`node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs`) passed 35. Both runs had zero failures or skips. Verified status and note persistence, stale writes, unchanged estimates, separate currencies, inclusive local dates across a clock change, workspace and role boundaries, and CSV protection. TypeScript, the production build and the local migration passed. Local Supabase security advisors reported no issues.
 - Chrome · 320, 390 and 1440 px. Verified sorting, search and filters, focus on return, contact actions, saved notes and status history, Owner export, Member permissions and empty-state isolation after workspace switching. Captured desktop and mobile list, detail, filter and empty states.

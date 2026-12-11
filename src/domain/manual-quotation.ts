@@ -1,6 +1,8 @@
 import { currencies, currencyDigits, parseDecimal } from "./currency.ts";
-import { quotationTerms } from "./formal-quotation.ts";
-import { maxCents, type Currency } from "./quote.ts";
+import { quotationTerms, type QuotationStatus } from "./formal-quotation.ts";
+import type { EstimateDetails } from "./pricing-model.ts";
+import type { QuoteEnquiryAnswer } from "./quote-enquiry.ts";
+import { maxCents, type Currency, type Line } from "./quote.ts";
 
 export type ManualQuotationItem = { label: string; quantity: number; unitCents: number };
 export type ManualQuotationPrice = { items: ManualQuotationItem[]; discountCents: number; taxCents: number };
@@ -8,8 +10,19 @@ export type ManualQuotationDraft = ManualQuotationPrice & {
   title: string; customerName: string; customerEmail: string; validUntil: string; terms: string;
   currency: Currency;
 };
-export type ManualQuotationRecord = { draft: ManualQuotationDraft; version: number };
-export type ManualQuotationSummary = { id: string; title: string; updatedAt: string; issuedAt: string | null };
+export type QuotationEnquiry = {
+  reference: string; name: string; email: string | null; phone: string | null; title: string;
+  totalCents: number | null; currency: Currency; estimate?: EstimateDetails;
+  answers: QuoteEnquiryAnswer[]; lines: Line[]; notes: string | null;
+};
+export type ManualQuotationRecord = {
+  draft: ManualQuotationDraft; version: number; enquiry?: QuotationEnquiry;
+  base?: { id: string; revision: number };
+};
+export type ManualQuotationSummary = {
+  id: string; title: string; updatedAt: string; issuedAt: string | null; status: QuotationStatus; revision: number;
+  reference: string; customer: string; currency: Currency; totalCents: number | null;
+};
 
 export const maxManualQuotationItems = 30;
 

@@ -1,3 +1,4 @@
+import { issuedQuotationStatus } from "../../../../../../../src/domain/formal-quotation";
 import { quotationRevisionChange, requestedQuotationRevision, validQuotationRevision, type QuotationRevisionEntry } from "../../../../../../../src/domain/quotation-revision";
 import { issuedWorkspaceQuotation } from "../../../../../../../src/server/formal-quotations";
 import { readJsonObject } from "../../../../../../../src/server/request-json";
@@ -15,7 +16,7 @@ export async function GET(request: Request, { params }: Context) {
     if (!workspaceIdFormat.test(quotationId)) return failed(404);
     const before = requestedQuotationRevision(new URL(request.url).searchParams.get("before"));
     if (before === null) return failed(400);
-    const query = access.supabase.from("workspace_quotation_versions").select("revision,issued_at")
+    const query = access.supabase.from("workspace_quotation_versions").select("revision,issued_at,total_cents,currency,valid_until,time_zone:snapshot->>timeZone")
       .eq("workspace_id", id).eq("id", quotationId).order("revision", { ascending: false }).limit(pageSize + 1);
     if (before) query.lt("revision", before);
     const { data: versions, error } = await query;
@@ -23,14 +24,20 @@ export async function GET(request: Request, { params }: Context) {
     if (!versions.length && !before) return failed(404);
     if (!versions.length) return json({ revisions: [], next: null });
     const entries = versions.slice(0, pageSize);
-    const { data: receipts, error: receiptError } = await privilegedSupabase().from("workspace_quotation_acceptances")
-      .select("revision,accepted_at").eq("workspace_id", id).eq("quotation_id", quotationId)
-      .in("revision", entries.map(({ revision }) => revision));
-    if (receiptError) return failed(503);
-    const accepted = new Map(receipts.map((item) => [item.revision, item.accepted_at]));
-    const revisions: QuotationRevisionEntry[] = entries.map(({ revision, issued_at }) => ({
-      revision, issuedAt: issued_at, acceptedAt: accepted.get(revision) ?? null,
-    }));
+    const [receipts, current] = await Promise.all([
+      privilegedSupabase().from("workspace_quotation_acceptances").select("revision,accepted_at")
+        .eq("workspace_id", id).eq("quotation_id", quotationId).in("revision", entries.map(({ revision }) => revision)),
+      before ? access.supabase.from("workspace_quotation_versions").select("revision").eq("workspace_id", id)
+        .eq("id", quotationId).order("revision", { ascending: false }).limit(1).maybeSingle() : null,
+    ]);
+    if (receipts.error || current?.error) return failed(503);
+    const latest = current?.data?.revision ?? entries[0].revision;
+    const accepted = new Map(receipts.data.map((item) => [item.revision, item.accepted_at]));
+    const revisions: QuotationRevisionEntry[] = entries.map(({ revision, issued_at, total_cents, currency, valid_until, time_zone }) => {
+      const acceptedAt = accepted.get(revision) ?? null;
+      return { revision, issuedAt: issued_at, acceptedAt, totalCents: total_cents, currency,
+        status: issuedQuotationStatus({ acceptedAt, latest: revision === latest, validUntil: valid_until, timeZone: time_zone }) };
+    });
     return json({ revisions, next: versions.length > pageSize ? revisions.at(-1)?.revision : null });
   } catch {
     return failed(503);

@@ -2246,7 +2246,7 @@ test("published quote enquiries", async (t) => {
     assert.equal((await owner.actor.tab.save(revisions, "POST", { ...change, terms: "Changed retry" })).status, 409);
     await assertUnavailable(latest.token);
     const history = await (await owner.actor.tab.request(revisions)).json();
-    assert.deepEqual(history.revisions.map(({ revision, acceptedAt }) => [revision, acceptedAt]), [[2, null], [1, acceptedAt]]);
+    assert.deepEqual(history.revisions.map(({ revision, acceptedAt, status }) => [revision, acceptedAt, status]), [[2, null, "issued"], [1, acceptedAt, "accepted"]]);
     assert.deepEqual((await (await owner.actor.tab.request(quotePath + "?revision=1")).json()).quotation, issuedQuotation);
     assert.equal((await other.actor.tab.request(quotePath + "/pdf?revision=1")).status, 404);
     const reviewer = await actor("revision-reviewer");
@@ -2428,6 +2428,118 @@ test("published quote enquiries", async (t) => {
     assert.equal((await free.actor.tab.save(free.base + "/team", "POST",
       { action: "remove", id: teammate.userId })).status, 200);
     assert.equal((await teammate.tab.request(path)).status, 404);
+  });
+
+  await t.test("QM01–20 · enquiry import, approved issue, saved revision and immutable history", async () => {
+    const studio = await workspace(await actor("quotation-management"), businessB);
+    const list = studio.base + "/quotations";
+    const forms = studio.base + "/forms";
+    const { id: form } = await (await studio.actor.tab.save(forms, "POST", { action: "create", template: "TPL-EVT-001" })).json();
+    const publication = await studio.actor.tab.save(forms, "POST", { action: "publish", form, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true });
+    assert.equal(publication.status, 200);
+    const { slug } = await publication.json();
+    const result = await guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+      version: 1, consent: true, submissionKey: randomUUID(), name: "Alex Quotation", email: "alex-quote@example.com",
+      phone: "+12025550171", answers: { package: "wedding", "wedding-album": true, "wedding-film": true, "wedding-hours": "0" },
+    });
+    assert.equal(result.status, 201);
+    const { receipt } = await result.json();
+    assert.equal(receipt.totalCents, 234900);
+    const start = { enquiry: receipt.reference };
+    assert.equal((await other.actor.tab.save(list, "POST", start)).status, 404);
+    assert.equal((await other.actor.tab.save(other.base + "/quotations", "POST", start)).status, 404);
+    const actorId = studio.actor.userId;
+    localSql(`insert into public.workspace_memberships (workspace_id, user_id, role) values ('${studio.id}', '${teammate.userId}', 'member');`);
+    const starts = await Promise.all([studio.actor.tab, teammate.tab].map((tab) => tab.save(list, "POST", start)));
+    assert.deepEqual(starts.map(({ status }) => status), [200, 200]);
+    const [{ id }, second] = await Promise.all(starts.map((response) => response.json()));
+    assert.equal(second.id, id);
+    const path = list + "/" + id;
+    const opened = await (await teammate.tab.request(path)).json();
+    assert.equal(opened.draft.customerName, "Alex Quotation");
+    assert.equal(opened.draft.customerEmail, "alex-quote@example.com");
+    assert.equal(opened.enquiry.totalCents, 234900);
+    assert.equal(opened.enquiry.phone, "+12025550171");
+    assert.deepEqual(opened.draft.items.map(({unitCents}) => unitCents), [149900, 20000, 65000]);
+    assert.equal((await studio.actor.tab.save(path, "POST", { version: opened.version })).status, 422);
+    assert.equal((await studio.actor.tab.save(path, "POST", { version: opened.version, totalCents: 1 })).status, 400);
+    assert.equal((await teammate.tab.save(path, "POST", { version: opened.version })).status, 403);
+    const validUntil = localSql("select current_date + 30;");
+    const draft = { ...opened.draft, validUntil, terms: "Original business terms." };
+    const saved = await studio.actor.tab.save(path, "PUT", { version: opened.version, draft });
+    assert.equal(saved.status, 200);
+    const { version } = await saved.json();
+    const previewResponse = await studio.actor.tab.request(path + "?preview=1");
+    assert.equal(previewResponse.status, 200);
+    const preview = await previewResponse.json();
+    assert.equal(preview.version, version);
+    assert.equal(preview.quotation.totalCents, 234900);
+    assert.equal(preview.quotation.issuedAt, "");
+    assert.equal((await other.actor.tab.request(path + "?preview=1")).status, 404);
+    assert.equal((await studio.actor.tab.save(path, "POST", { version, review: "0".repeat(64) })).status, 409);
+    const updated = await studio.actor.tab.save(path, "PUT", { version, draft: { ...draft, terms: "Confirmed original terms." } });
+    assert.equal(updated.status, 200);
+    assert.equal((await studio.actor.tab.save(path, "POST", { version, review: preview.review })).status, 409);
+    const ready = await (await studio.actor.tab.request(path + "?preview=1")).json();
+    const approval = { version: ready.version, review: ready.review };
+    assert.equal((await teammate.tab.save(path, "POST", approval)).status, 403);
+    const commits = await Promise.all([0,1].map(() => studio.actor.tab.save(path, "POST", approval)));
+    assert.deepEqual(commits.map(({status}) => status).sort(), [200,201]);
+    const first = (await commits[0].json()).quotation;
+    assert.deepEqual((await commits[1].json()).quotation, first);
+    assert.equal(first.totalCents, 234900);
+    assert.equal(first.revision, 1);
+    assert.equal((await (await studio.actor.tab.request(path)).json()).enquiry.reference, receipt.reference);
+    assert.equal((await (await studio.actor.tab.save(list, "POST", start)).json()).id, id);
+
+    const create = { quotation: id, revision: 1 };
+    assert.equal((await teammate.tab.save(list, "POST", create)).status, 403);
+    const revisions = await Promise.all([0,1].map(() => studio.actor.tab.save(list, "POST", create)));
+    assert.deepEqual(revisions.map(({status}) => status), [200,200]);
+    const { id: revisionId } = await revisions[0].json();
+    assert.equal((await revisions[1].json()).id, revisionId);
+    const revisionPath = list + "/" + revisionId;
+    assert.equal((await teammate.tab.request(revisionPath)).status, 404);
+    const pending = await (await studio.actor.tab.request(revisionPath)).json();
+    assert.deepEqual(pending.base, { id, revision: 1 });
+    assert.equal((await studio.actor.tab.save(revisionPath, "PUT", { version: pending.version, draft: { ...pending.draft, currency: "GBP" } })).status, 422);
+    const edit = await studio.actor.tab.save(revisionPath, "PUT", { version: pending.version, draft: { ...pending.draft, discountCents: 23490 } });
+    assert.equal(edit.status, 200);
+    const review = await (await studio.actor.tab.request(revisionPath + "?preview=1")).json();
+    assert.equal(review.quotation.totalCents, 211410);
+    assert.equal(review.quotation.revision, 2);
+    assert.equal((await (await studio.actor.tab.request(path)).json()).quotation.totalCents, 234900);
+    const issueRevision = { version: review.version, review: review.review };
+    assert.equal((await studio.actor.tab.save(revisionPath, "POST", issueRevision)).status, 201);
+    assert.equal((await studio.actor.tab.save(revisionPath, "POST", issueRevision)).status, 200);
+    assert.equal((await studio.actor.tab.save(list, "POST", create)).status, 409);
+    const history = (await (await studio.actor.tab.request(path + "/revisions")).json()).revisions;
+    assert.deepEqual(history.map(({revision,totalCents,status}) => [revision,totalCents,status]), [
+      [2,211410,"issued"], [1,234900,"superseded"],
+    ]);
+    const found = await (await studio.actor.tab.request(list + "?q=Alex&status=issued")).json();
+    assert.deepEqual(found.quotations.map(({id,totalCents}) => [id,totalCents]), [[id,211410]]);
+    assert.equal((await (await teammate.tab.request(list + "?q=Alex")).json()).quotations.length, 0);
+    assert.equal((await studio.actor.tab.request(list + "?status=wrong")).status, 400);
+
+    assert.equal((await studio.actor.tab.save(studio.base, "PATCH", { ...businessB, name: "New current business name", color: "#4a3f91" })).status, 200);
+    const generatorPath = studio.base + "/draft?form=" + form;
+    const generator = await (await studio.actor.tab.request(generatorPath)).json();
+    const changed = await studio.actor.tab.save(generatorPath, "PUT", {
+      revision: generator.revision, configuration: { ...generator.configuration, pricing: { ...generator.configuration.pricing, base: 2500 } },
+    });
+    assert.equal(changed.status, 200);
+    assert.equal((await studio.actor.tab.save(forms, "POST", { action: "publish", form, lastVersion: 1, publishedVersion: 1,
+      revision: (await changed.json()).revision, pricingChecked: true })).status, 200);
+    const original = await (await studio.actor.tab.request(path + "?revision=1")).json();
+    assert.deepEqual(original.quotation, first);
+    assert.equal(original.enquiry.totalCents, 234900);
+    assert.equal(localSql(`select count(*) from public.workspace_quotation_versions where workspace_id = '${studio.id}';`), "2");
+    assert.equal(transaction("authenticated", teammate.userId,
+      `select count(*) from public.workspace_quotation_versions where workspace_id = '${studio.id}';`), "0");
+    assert.ok((await studio.actor.client.rpc("issue_reviewed_quotation_draft", {
+      p_workspace_id: studio.id, p_actor_id: actorId, p_draft_id: revisionId, p_version: issueRevision.version, p_review: issueRevision.review,
+    })).error);
   });
 
   await t.test("TC-M13-OUTCOME-01 records scoped declined and lost outcomes without rewriting quotations or customer acceptance", async () => {

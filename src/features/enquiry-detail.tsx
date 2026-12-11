@@ -8,7 +8,6 @@ import { estimateLabel, money } from "../domain/quote";
 import { enquirySourceLabels, normalizeEnquiryPhone, type EnquiryFollowUp, type EnquiryNotificationStatus, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { EnquiryFollowUpEditor } from "./enquiry-follow-up";
-import { EnquiryQuotation } from "./enquiry-quotation";
 
 const notificationLabels: Record<EnquiryNotificationStatus, string> = {
   queued: "Queued",
@@ -22,8 +21,8 @@ export function enquiryInitials(name: string, locale: string) {
   return name.trim().split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0]).join("").toLocaleUpperCase(locale);
 }
 
-export function EnquiryDetail({ item, workspaceId, profile, canIssue, heading, onSaved, close }: {
-  item: WorkspaceEnquiry; workspaceId: string; profile: BusinessProfile; canIssue: boolean;
+export function EnquiryDetail({ item, workspaceId, profile, heading, onSaved, close }: {
+  item: WorkspaceEnquiry; workspaceId: string; profile: BusinessProfile;
   heading: RefObject<HTMLHeadingElement | null>; onSaved: (data: EnquiryFollowUp) => void; close: () => void;
 }) {
   const [feedback, setFeedback] = useState("");
@@ -107,8 +106,7 @@ export function EnquiryDetail({ item, workspaceId, profile, canIssue, heading, o
 
         <section className="panel enquiry-detail-panel">
           <h2>Quotation history</h2>
-          {canIssue ? <EnquiryQuotation workspaceId={workspaceId} enquiry={item} defaults={profile} />
-            : <Link href="/app/quotations" className="text-link">View quotation drafts</Link>}
+          <Link href={`/app/quotations?enquiry=${item.reference}`} className="button button-outline">Manage quotation</Link>
           {item.notification && <details>
             <summary>Email notification</summary>
             <p>{notificationLabels[item.notification.status]}

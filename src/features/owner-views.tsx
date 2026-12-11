@@ -140,8 +140,8 @@ export function DemoOverview() {
   </>;
 }
 
-export function Leads({ canManageEnquiries, canIssue, canExport }: {
-  canManageEnquiries?: boolean; canIssue: boolean; canExport: boolean;
+export function Leads({ canManageEnquiries, canExport }: {
+  canManageEnquiries?: boolean; canExport: boolean;
 }) {
   const { leads } = useWorkspace();
   const { root, profile, store: { updateLead } } = useWorkspaceContext();
@@ -161,7 +161,7 @@ export function Leads({ canManageEnquiries, canIssue, canExport }: {
   }
 
   if (workspaceId && profile) return <WorkspaceEnquiryInbox key={workspaceId} workspaceId={workspaceId} profile={profile}
-    canIssue={canIssue} canExport={canExport} />;
+    canExport={canExport} />;
   if (root !== "/demo") return <section className="panel integration-empty"><h1>Customer enquiries</h1>
     <p>An active workspace is needed to view enquiries.</p></section>;
 

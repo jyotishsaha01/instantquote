@@ -110,7 +110,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
             <WorkspaceDashboard profile={profile} data={dashboard} canManageForms={canManageForms} forms={forms} setup={setupProgress} preferenceKey={setupPreferenceKey} />
           </Suspense>
           : <DemoOverview />)}
-        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canIssue={Boolean(canManageQuotations)} canExport={canExport} />}
+        {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canExport={canExport} />}
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} preview={integrationPreview} share={integrationShare} />}
         {section === "templates" && <Templates />}

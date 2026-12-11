@@ -43,7 +43,7 @@ export function QuotationPriceEditor({ value, onChange, catalogue }: {
         {value.items.map(({ key, ...item }, index) => {
           const update = (change: Partial<typeof item>) => setItems(value.items.map((line) =>
             line.key === key ? { ...line, ...change } : line));
-          return <div key={key} className="grid items-end gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,0.65fr)_minmax(0,1fr)_auto]">
+          return <div key={key} className="quotation-price-row">
             <label className="input-field"><span>Description</span><input aria-label={`Item ${index + 1} description`} maxLength={120}
               value={item.label} onChange={(event) => update({ label: event.target.value })} /></label>
             <label className="input-field"><span>Quantity</span><input aria-label={`Item ${index + 1} quantity`} inputMode="numeric"

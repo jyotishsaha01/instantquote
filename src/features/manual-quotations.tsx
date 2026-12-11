@@ -1,24 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Download, Library, Mail, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Download, FileText, Library, Mail, Plus, Search, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
 import { currencies, defaultQuotationValidity, type BusinessProfile } from "../domain/business-profile";
-import type { FormalQuotation, QuotationUsage } from "../domain/formal-quotation";
+import { quotationStatusLabels, type FormalQuotation, type QuotationUsage } from "../domain/formal-quotation";
 import {
-  manualQuotationDefaults, manualQuotationDraft, manualQuotationReady, manualQuotationTotal, type ManualQuotationDraft, type ManualQuotationRecord, type ManualQuotationSummary,
+  manualQuotationDefaults, manualQuotationDraft, manualQuotationReady, manualQuotationTotal, type ManualQuotationDraft, type ManualQuotationRecord, type ManualQuotationSummary, type QuotationEnquiry,
 } from "../domain/manual-quotation";
-import { money } from "../domain/quote";
+import { estimateLabel, money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { ServiceCatalogue } from "./service-catalogue";
 import { createDraftAutosave, DraftRequestError, hasUnsavedDraft } from "./draft-autosave";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
+import { QuotationDocument } from "./quotation-document";
+import { QuotationRevisions } from "./quotation-revisions";
 import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
 
 type DraftFields = Omit<ManualQuotationDraft, "items" | "discountCents" | "taxCents"> & { pricing: QuotationPriceFields };
 type QuotationList = { quotations: ManualQuotationSummary[]; usage: QuotationUsage | null; hasMore: boolean };
-type OpenQuotation = { id: string; record: ManualQuotationRecord; quotation?: never } | { id: string; quotation: FormalQuotation };
+type OpenQuotation = { id: string; record: ManualQuotationRecord; quotation?: never } | { id: string; quotation: FormalQuotation; enquiry?: QuotationEnquiry };
+type QuotationReview = { quotation: FormalQuotation; version: number; review: string };
 
 async function quotationRequest<T>(url: string, options?: { method: "PUT" | "POST" | "DELETE"; body: unknown }, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
@@ -42,8 +46,24 @@ function draftFromFields({ pricing, ...details }: DraftFields) {
   return price ? manualQuotationDraft({ ...details, ...price }) : null;
 }
 
-function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, canDelete, switchGuard, onIssue, onClose }: {
-  url: string; catalogueUrl: string; record: ManualQuotationRecord; usage?: QuotationUsage | null;
+function EnquirySummary({ enquiry, locale }: { enquiry: QuotationEnquiry; locale: string }) {
+  return <section className="panel quotation-enquiry-summary" aria-label="Original enquiry">
+    <div><h2>{enquiry.name}</h2>
+      <p>{[enquiry.email, enquiry.phone].filter(Boolean).join(" · ")}</p>
+      <p className="quotation-paper-ref">Enquiry {enquiry.reference}</p>
+    </div>
+    <div><span>Original customer estimate</span><strong>{estimateLabel(enquiry.totalCents, enquiry.currency, enquiry.estimate, locale)}</strong>
+      <span>{enquiry.currency}</span></div>
+    <p>Customer details and saved selections come from {enquiry.title}. The original estimate stays with the enquiry.</p>
+    {(enquiry.answers.length > 0 || enquiry.notes) && <details><summary>Submitted requirements</summary>
+      <dl>{enquiry.answers.map((answer) => <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}
+        {enquiry.notes && <div><dt>Customer message</dt><dd>{enquiry.notes}</dd></div>}</dl>
+    </details>}
+  </section>;
+}
+
+function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canIssue, canDelete, switchGuard, onIssue, onClose }: {
+  url: string; catalogueUrl: string; record: ManualQuotationRecord; profile: BusinessProfile; usage?: QuotationUsage | null;
   canIssue: boolean; canDelete: boolean; switchGuard: DraftSwitchGuard;
   onIssue: (quotation: FormalQuotation) => void; onClose: () => void;
 }) {
@@ -63,9 +83,13 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
   const saved = useSyncExternalStore(editor.subscribe, editor.snapshot, editor.serverSnapshot);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [review, setReview] = useState<QuotationReview>();
+  const [reviewedVersion, setReviewedVersion] = useState<number>();
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
   const draft = draftFromFields(fields);
   const invalid = draft === null;
-  const atLimit = usage && usage.used >= usage.allowance;
+  const atLimit = !record.base && usage && usage.used >= usage.allowance;
   const shouldWarn = useCallback(() => invalid || busy || hasUnsavedDraft(editor.snapshot().status), [editor, invalid, busy]);
   useUnsavedDraftWarning(shouldWarn);
 
@@ -86,13 +110,13 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
     event.preventDefault();
     if (busy) return;
     const button = (event.nativeEvent as SubmitEvent).submitter;
-    const issue = canIssue && button?.getAttribute("value") === "issue";
+    const requestReview = button?.getAttribute("value") === "review";
     setError("");
     if (!draft) {
       setError("Check the line quantities, amounts and contact details. Use the decimal precision supported by the selected currency.");
       return;
     }
-    if (issue && !manualQuotationReady(draft)) {
+    if (requestReview && !manualQuotationReady(draft)) {
       setError("Add a title, customer name, validity date and at least one described item. Keep the discount within the subtotal.");
       return;
     }
@@ -101,14 +125,33 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
       const current = editor.snapshot();
       if (current.status === "idle") editor.replace(draft);
       if (!await editor.flush()) return;
-      if (issue) {
-        const result = await quotationRequest<{ quotation: FormalQuotation }>(url, {
-          method: "POST", body: { version: editor.snapshot().revision },
-        });
-        onIssue(result.quotation);
+      if (requestReview) {
+        const result = await quotationRequest<QuotationReview>(url + "?preview=1");
+        if (result.version !== editor.snapshot().revision) {
+          setError("The draft changed in another tab. Load the saved draft before reviewing.");
+          setReviewedVersion(result.version);
+          return;
+        }
+        setReview(result);
       }
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "The quotation could not be saved. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function approve() {
+    if (!review || !canIssue || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await quotationRequest<{ quotation: FormalQuotation }>(url, {
+        method: "POST", body: { version: review.version, review: review.review },
+      });
+      onIssue(result.quotation);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "The quotation could not be issued. Your draft is saved.");
     } finally {
       setBusy(false);
     }
@@ -134,6 +177,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
     const latest = editor.snapshot().configuration;
     if (latest) setFields(fieldsFromDraft(latest));
     setError("");
+    setReviewedVersion(undefined);
   }
 
   async function close() {
@@ -141,20 +185,47 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
     if (safe || window.confirm("Return to quotations without saving your latest changes?")) onClose();
   }
 
-  return <form onSubmit={save} className="panel" aria-label="Manual quotation">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2>{saved.revision ? "Edit manual quotation" : "New manual quotation"}</h2>
-      <button type="button" className="text-link" disabled={busy || saved.status === "loading"} onClick={() => void close()}><ArrowLeft size={16} /> All manual quotations</button>
+  function draftTotal() {
+    if (!draft) return;
+    const subtotal = draft.items.reduce((sum, item) => sum + item.quantity * item.unitCents, 0);
+    if (draft.discountCents > subtotal) return;
+    const amount = (value: number) => money(value, fields.currency, profile.locale);
+    return <dl className="quotation-editor-total" aria-label="Live quotation total">
+      <div><dt>Subtotal</dt><dd>{amount(subtotal)}</dd></div>
+      <div><dt>Discount</dt><dd>{draft.discountCents > 0 ? "−" : ""}{amount(draft.discountCents)}</dd></div>
+      <div><dt>Tax</dt><dd>{amount(draft.taxCents)}</dd></div>
+      <div><dt>Total · {fields.currency}</dt><dd>{amount(manualQuotationTotal(draft))}</dd></div>
+    </dl>;
+  }
+
+  return <div className="quotation-workflow">
+    {record.enquiry && <EnquirySummary enquiry={record.enquiry} locale={profile.locale} />}
+    {review ? <section className="quotation-review" aria-label="Review quotation">
+      <div className="quotation-state-toolbar"><div><h2 ref={reviewHeading} tabIndex={-1}>Review quotation</h2><p>Draft · Version {review.quotation.revision}</p></div>
+        <div className="inline-actions flex-wrap">
+          <button type="button" className="button button-outline" disabled={busy} onClick={() => { setReview(undefined); setError(""); }}>Edit quotation</button>
+          {canIssue && <button type="button" className="button button-primary" disabled={busy || Boolean(atLimit)}
+            onClick={() => void approve()}>{busy ? "Issuing…" : "Approve and issue"}</button>}
+        </div>
+      </div>
+      {atLimit && <p className="notice">The monthly Free limit has been reached. Your draft is saved.</p>}
+      {error && <p className="notice error-notice" role="alert">{error}</p>}
+      {!canIssue && <p className="notice">An owner or manager can approve and issue this quotation.</p>}
+      <QuotationDocument quotation={review.quotation} status="draft" logo={review.quotation.hasLogo ? url + "?preview=1&asset=logo" : undefined} />
+    </section> : <form onSubmit={save} className="panel quotation-editor" aria-label="Prepare quotation">
+    <div className="quotation-state-toolbar">
+      <div><h2>{record.base ? "Prepare revised quotation" : "Prepare quotation"}</h2><p>Draft · Version {(record.base?.revision ?? 0) + 1}</p></div>
+      <button type="button" className="text-link" disabled={busy || saved.status === "loading"} onClick={() => void close()}><ArrowLeft size={16} /> All quotations</button>
     </div>
     <fieldset disabled={busy || saved.status === "loading"} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="input-field"><span>Quotation title</span><input maxLength={120} value={fields.title}
+        <label className="input-field"><span>Quotation title</span><input readOnly={Boolean(record.base)} maxLength={120} value={fields.title}
           onChange={(event) => setField("title", event.target.value)} /></label>
-        <label className="input-field"><span>Customer name</span><input maxLength={120} value={fields.customerName}
+        <label className="input-field"><span>Customer name</span><input readOnly={Boolean(record.base)} maxLength={120} value={fields.customerName}
           onChange={(event) => setField("customerName", event.target.value)} /></label>
-        <label className="input-field"><span>Customer email (optional)</span><input type="email" maxLength={160} value={fields.customerEmail}
+        <label className="input-field"><span>Customer email (optional)</span><input type="email" readOnly={Boolean(record.base)} maxLength={160} value={fields.customerEmail}
           onChange={(event) => setField("customerEmail", event.target.value)} /></label>
-        <label className="input-field"><span>Currency</span><select value={fields.currency}
+        <label className="input-field"><span>Currency</span><select disabled={Boolean(record.base)} value={fields.currency}
           onChange={(event) => setField("currency", event.target.value as DraftFields["currency"])}>
           {currencies.map((currency) => <option key={currency}>{currency}</option>)}
         </select></label>
@@ -167,7 +238,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
       </div>
       <label className="input-field"><span>Terms (optional)</span><textarea rows={3} maxLength={2000} value={fields.terms}
         onChange={(event) => setField("terms", event.target.value)} /></label>
-      <p><strong>{`Total · ${draft ? money(manualQuotationTotal(draft), fields.currency) : "—"} ${fields.currency}`}</strong></p>
+      {draftTotal() ?? <p className="notice">Check the pricing before reviewing the total.</p>}
       {atLimit && <p className="notice">The monthly Free limit has been reached. You can still save this draft.</p>}
       {error && <p role="alert" className="notice error-notice">{error}</p>}
       {saved.error && <p role="alert" className="notice error-notice">{saved.error}</p>}
@@ -176,16 +247,23 @@ function ManualQuotationEditor({ url, catalogueUrl, record, usage, canIssue, can
         : saved.status === "saved" ? "Draft saved." : saved.status === "loading" ? "Loading saved draft…"
         : saved.status === "idle" ? "Changes save automatically." : "Your latest edits are still in this tab."}</p>
       <div className="inline-actions flex-wrap">
-        {saved.status === "conflict" ? <button type="button" className="button button-outline" onClick={() => void loadLatest()}>Load saved draft</button>
+        {saved.status === "conflict" || reviewedVersion ? <button type="button" className="button button-outline" onClick={() => void loadLatest()}>Load saved draft</button>
           : <button type="submit" className="button button-outline" disabled={invalid}>{saved.status === "error" ? "Retry save" : "Save draft"}</button>}
-        {canIssue && <button type="submit" value="issue" disabled={Boolean(atLimit) || invalid || saved.status === "conflict"} className="button button-primary">
-          {busy ? "Saving…" : "Issue formal quotation"}
-        </button>}
+        <button type="submit" value="review" disabled={invalid || saved.status === "conflict" || Boolean(reviewedVersion)} className="button button-primary">
+          {busy ? "Saving…" : "Review quotation"}
+        </button>
         {canDelete && saved.status === "saved" && !invalid && <button type="button" className="button button-outline team-remove"
           onClick={() => void remove()}><Trash2 size={16} /> Delete draft</button>}
       </div>
     </fieldset>
-  </form>;
+  </form>}
+  {record.base && <QuotationRevisions quotation={recordBase(record, profile)}
+    url={url.slice(0, url.lastIndexOf("/") + 1) + record.base.id} />}
+  </div>;
+}
+
+function recordBase(record: ManualQuotationRecord, profile: BusinessProfile) {
+  return { revision: record.base?.revision ?? 1, locale: profile.locale, timeZone: profile.timeZone };
 }
 
 export function ManualQuotations({ profile, canIssue, canExport, canDelete, switchGuard }: {
@@ -193,6 +271,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
 }) {
   const url = `/api/workspaces/${profile.id}/quotations`;
   const catalogueUrl = `/api/workspaces/${profile.id}/services`;
+  const enquiry = useSearchParams().get("enquiry");
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [list, setList] = useState<QuotationList>();
   const [selected, setSelected] = useState<OpenQuotation>();
@@ -200,27 +279,70 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState({ search: "", status: "" });
   const usage = list?.usage;
 
   useEffect(() => {
     const abort = new AbortController();
-    void quotationRequest<QuotationList>(`${url}?page=${page}`, undefined, abort.signal)
+    const query = new URLSearchParams({ page: String(page) });
+    if (filter.search) query.set("q", filter.search);
+    if (filter.status) query.set("status", filter.status);
+    void quotationRequest<QuotationList>(`${url}?${query}`, undefined, abort.signal)
       .then((result) => { if (!abort.signal.aborted) setList(result); })
       .catch(() => { if (!abort.signal.aborted) setError("Your quotations could not be loaded. Try again."); });
     return () => abort.abort();
-  }, [url, page, refresh]);
+  }, [url, page, refresh, filter]);
+
+  const read = useCallback(async (id: string, signal?: AbortSignal): Promise<OpenQuotation> => {
+    const result = await quotationRequest<(ManualQuotationRecord & { quotation?: never }) | { quotation: FormalQuotation; enquiry?: QuotationEnquiry }>(
+      `${url}/${id}`, undefined, signal);
+    return result.quotation ? { id, quotation: result.quotation, enquiry: result.enquiry } : { id, record: result };
+  }, [url]);
+
+  useEffect(() => {
+    if (!enquiry) return;
+    const controller = new AbortController();
+    setBusy(true);
+    setError("");
+    void quotationRequest<{ id: string }>(url, { method: "POST", body: { enquiry } }, controller.signal)
+      .then(({ id }) => read(id, controller.signal))
+      .then((record) => { if (!controller.signal.aborted) setSelected(record); })
+      .catch((problem: unknown) => {
+        if (!controller.signal.aborted) setError(problem instanceof Error ? problem.message : "This enquiry could not be opened.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
+    return () => controller.abort();
+  }, [enquiry, read, url]);
 
   async function open(id: string) {
     setBusy(true);
     setError("");
+    try { setSelected(await read(id)); }
+    catch (problem) { setError(problem instanceof Error ? problem.message : "This quotation could not be opened."); }
+    finally { setBusy(false); }
+  }
+
+  async function createRevision(quotation: FormalQuotation) {
+    setBusy(true);
+    setError("");
     try {
-      const result = await quotationRequest<(ManualQuotationRecord & { quotation?: never }) | { quotation: FormalQuotation }>(`${url}/${id}`);
-      setSelected(result.quotation ? { id, quotation: result.quotation } : { id, record: result });
+      const { id } = await quotationRequest<{ id: string }>(url, {
+        method: "POST", body: { quotation: quotation.id, revision: quotation.revision },
+      });
+      setSelected(await read(id));
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "This quotation could not be opened.");
+      setError(problem instanceof Error ? problem.message : "The revision draft could not be opened.");
     } finally {
       setBusy(false);
     }
+  }
+
+  function close() {
+    setSelected(undefined);
+    setError("");
+    if (enquiry) window.history.replaceState(null, "", "/app/quotations");
+    setRefresh((value) => value + 1);
   }
 
   function switchPage(value: number) {
@@ -229,58 +351,73 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
     setPage(value);
   }
 
-  return <div className="view-stack">
-    <div className="view-heading"><div><h1>Quotations</h1>
-      <p>{canIssue ? "Create a formal quotation for a customer without setting up a public form."
-        : "Prepare drafts for an owner or manager to issue."}</p></div>
-      {!selected && !catalogueOpen && <div className="inline-actions flex-wrap">
+  function applyFilter(status: string) {
+    switchPage(1);
+    setFilter({ search: search.trim(), status });
+  }
+
+  return <div className="quotation-management view-stack">
+    <header className="view-heading">
+      <div className="enquiry-heading-title"><span className="enquiry-mark"><FileText size={24} aria-hidden="true" /></span><div>
+        <h1>Quotation management</h1><p>{profile.name}</p>
+      </div></div>
+      {!selected && !catalogueOpen && !busy && <div className="inline-actions flex-wrap">
         {canExport && <a href={`/api/workspaces/${profile.id}/export?kind=quotations`} className="button button-outline" download>
-          <Download size={17} /> Export issued quotations
+          <Download size={17} /> Export quotations
         </a>}
-        {canIssue && <>
-          <Link href="/app/quotation-emails" className="button button-outline"><Mail size={17} /> Quotation emails</Link>
-          <button type="button" className="button button-outline" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={17} /> Saved services</button>
-        </>}
-        <button type="button" className="button button-primary" disabled={busy} onClick={() => {
-        setError("");
-        setSelected({ id: crypto.randomUUID(), record: { draft: { ...manualQuotationDefaults(profile.currency),
-          validUntil: defaultQuotationValidity(profile.info.validityDays, profile.timeZone), terms: profile.info.terms }, version: 0 } });
-      }}><Plus size={17} /> New quotation</button></div>}
-    </div>
-    {usage && <p>{usage.used} of {usage.allowance} Free quotations used. Resets {new Intl.DateTimeFormat(profile.locale, {
-      dateStyle: "medium", timeZone: "UTC",
-    }).format(new Date(usage.resetsAt))} at 00:00 UTC.</p>}
+        <button type="button" className="button button-primary" onClick={() => {
+          setError("");
+          setSelected({ id: crypto.randomUUID(), record: { draft: { ...manualQuotationDefaults(profile.currency),
+            validUntil: defaultQuotationValidity(profile.info.validityDays, profile.timeZone), terms: profile.info.terms }, version: 0 } });
+        }}><Plus size={17} /> New quotation</button></div>}
+    </header>
     {error && <div className="notice error-notice" role="alert">{error} <button type="button" className="text-link"
       onClick={() => { setError(""); setRefresh((value) => value + 1); }}>Reload list</button></div>}
     {catalogueOpen ? <ServiceCatalogue url={catalogueUrl} currency={profile.currency} onClose={() => setCatalogueOpen(false)} /> : selected ? <>
       {selected.quotation ? <>
-        <div><button type="button" className="text-link" onClick={() => setSelected(undefined)}><ArrowLeft size={16} /> All manual quotations</button></div>
-        <section className="panel">
-          <IssuedQuotation quotation={selected.quotation} workspaceId={profile.id} />
-        </section>
-      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record} usage={usage}
-        canIssue={canIssue} canDelete={canDelete} switchGuard={switchGuard}
-        onClose={() => { setSelected(undefined); setRefresh((value) => value + 1); }}
+        <button type="button" className="text-link quotation-back" onClick={close}><ArrowLeft size={16} /> All quotations</button>
+        {selected.enquiry && <EnquirySummary enquiry={selected.enquiry} locale={profile.locale} />}
+        <IssuedQuotation key={selected.quotation.revision} quotation={selected.quotation} workspaceId={profile.id} working={busy}
+          onRevision={() => void createRevision(selected.quotation)} />
+      </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record}
+        profile={profile} usage={usage} canIssue={canIssue} canDelete={canDelete} switchGuard={switchGuard}
+        onClose={close}
         onIssue={(quotation) => {
-          setSelected({ id: selected.id, quotation });
+          setSelected({ id: quotation.id, quotation, enquiry: selected.record.enquiry });
           setRefresh((value) => value + 1);
         }} />}
-    </> : <section className="panel" aria-label="Manual quotations">
-      {!list && !error && <p role="status">Loading quotations…</p>}
-      {list?.quotations.length === 0 && <p>No manual quotations yet.</p>}
-      <ul className="divide-y">{list?.quotations.map((item) => <li key={item.id}
-        className="flex flex-wrap items-center justify-between gap-3 py-3">
-        <div className="min-w-0 break-words"><strong>{item.title || "Untitled quotation"}</strong>
-          <p>{item.issuedAt ? "Issued" : "Draft"} · <time dateTime={item.issuedAt ?? item.updatedAt}>
-            {formatWorkspaceTimestamp(item.issuedAt ?? item.updatedAt, profile)}</time></p>
+    </> : <section className="panel quotation-list-panel" aria-label="Quotations">
+      <form className="quotation-filters" onSubmit={(event) => { event.preventDefault(); applyFilter(filter.status); }}>
+        <label className="search-field"><Search size={17} aria-hidden="true" /><input aria-label="Search quotations" maxLength={160}
+          placeholder="Search customer, quotation or reference" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        <select aria-label="Filter quotations by status" value={filter.status} onChange={(event) => applyFilter(event.target.value)}>
+          <option value="">All statuses</option>
+          {(canIssue ? ["draft", "issued", "accepted", "expired"] as const : ["draft"] as const).map((status) =>
+            <option value={status} key={status}>{quotationStatusLabels[status]}</option>)}
+        </select>
+        <button className="button button-outline" type="submit">Search</button>
+      </form>
+      {busy || (!list && !error) ? <p role="status">Loading quotations…</p> : <>
+        {list?.quotations.length === 0 && <p>{filter.search || filter.status ? "No quotations match those filters." : "No quotations yet. Create one here or start from an enquiry."}</p>}
+        <ul className="quotation-list">{list?.quotations.map((item) => <li key={item.id}>
+          <span className="enquiry-mark"><FileText size={17} aria-hidden="true" /></span>
+          <div><strong>{item.title || "Untitled quotation"}</strong><p>
+            {item.customer && `${item.customer} · `}{quotationStatusLabels[item.status]} · Version {item.revision}</p>
+            <time dateTime={item.updatedAt}>{formatWorkspaceTimestamp(item.updatedAt, profile)}</time></div>
+          <strong>{item.totalCents === null ? "—" : money(item.totalCents, item.currency, profile.locale)}</strong>
+          <button type="button" className="button button-outline" disabled={busy}
+            onClick={() => void open(item.id)}>{item.issuedAt ? "View quotation" : "Resume draft"}</button>
+        </li>)}</ul>
+        <div className="inline-actions">
+          {page > 1 && <button type="button" className="button button-outline" onClick={() => switchPage(page - 1)}>Previous</button>}
+          {list?.hasMore && <button type="button" className="button button-outline" onClick={() => switchPage(page + 1)}>Next</button>}
         </div>
-        <button type="button" className="button button-outline" disabled={busy}
-          onClick={() => void open(item.id)}>{item.issuedAt ? "View quotation" : "Resume draft"}</button>
-      </li>)}</ul>
-      <div className="inline-actions">
-        {page > 1 && <button type="button" className="button button-outline" onClick={() => switchPage(page - 1)}>Previous</button>}
-        {list?.hasMore && <button type="button" className="button button-outline" onClick={() => switchPage(page + 1)}>Next</button>}
-      </div>
+      </>}
+      {canIssue && <div className="quotation-list-links">
+        <button type="button" className="text-link" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={16} /> Saved services</button>
+        <Link href="/app/quotation-emails" className="text-link"><Mail size={16} /> Quotation emails</Link>
+        {usage && <span>{usage.used} of {usage.allowance} Free quotations used this month</span>}
+      </div>}
     </section>}
   </div>;
 }

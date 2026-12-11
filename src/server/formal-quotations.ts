@@ -24,12 +24,12 @@ export function quotationDocument(row: QuotationVersionRow) {
 
 async function issuedQuotation(client: Client, workspaceId: string, column: "id" | "enquiry_id", value: string, revision?: number) {
   const query = client.from("workspace_quotation_versions")
-    .select("id,revision,issued_at,valid_until,terms,total_cents,currency,snapshot")
+    .select("id,revision,issued_at,valid_until,terms,total_cents,currency,snapshot,enquiry_id")
     .eq("workspace_id", workspaceId).eq(column, value);
   if (revision) query.eq("revision", revision);
   const { data, error } = await query.order("revision", { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
-  return data ? quotationDocument(data) : null;
+  return data ? { ...quotationDocument(data), enquiryId: data.enquiry_id as string | null } : null;
 }
 
 export function issuedEnquiryQuotation(client: Client, workspaceId: string, enquiryId: string) {

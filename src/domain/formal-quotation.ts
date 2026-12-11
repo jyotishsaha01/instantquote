@@ -8,6 +8,7 @@ export type QuotationSnapshot = {
   customerName: string;
   customerEmail: string;
   businessName: string;
+  industry?: string;
   businessEmail: string;
   brandColor: string;
   branding?: BrandOverrides;
@@ -43,4 +44,19 @@ export function quotationTerms(input: Record<string, unknown> | null, allowEmpty
   const parsed = new Date(validUntil + "T00:00:00Z");
   if (validUntil && (Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== validUntil)) return null;
   return { validUntil, terms: terms.replaceAll("\r\n", "\n").trim() };
+}
+
+export const quotationStatuses = ["draft", "issued", "sent", "accepted", "expired", "superseded"] as const;
+export type QuotationStatus = typeof quotationStatuses[number];
+export const quotationStatusLabels: Record<QuotationStatus, string> = {
+  draft: "Draft", issued: "Issued", sent: "Sent", accepted: "Accepted", expired: "Expired", superseded: "Superseded",
+};
+
+export function issuedQuotationStatus({ acceptedAt, latest, validUntil, timeZone }: {
+  acceptedAt: string | null; latest: boolean; validUntil: string; timeZone: string;
+}, now = new Date()): QuotationStatus {
+  if (acceptedAt) return "accepted";
+  if (!latest) return "superseded";
+  const local = new Intl.DateTimeFormat("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(now);
+  return validUntil < local ? "expired" : "issued";
 }

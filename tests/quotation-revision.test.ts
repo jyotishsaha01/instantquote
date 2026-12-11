@@ -30,3 +30,12 @@ test("editable pricing uses quantities from legacy manual quotations and separat
     discountCents: 100, taxCents: 25,
   });
 });
+
+test("QM14–15 keeps accepted history and expires on the quotation's local calendar date", async () => {
+  const { issuedQuotationStatus } = await import("../src/domain/formal-quotation.ts");
+  const version = { acceptedAt: null, latest: true, validUntil: "2026-11-01", timeZone: "America/New_York" };
+  assert.equal(issuedQuotationStatus(version, new Date("2026-11-02T04:59:59Z")), "issued");
+  assert.equal(issuedQuotationStatus(version, new Date("2026-11-02T05:00:00Z")), "expired");
+  assert.equal(issuedQuotationStatus({ ...version, latest: false }), "superseded");
+  assert.equal(issuedQuotationStatus({ ...version, latest: false, acceptedAt: "2026-11-01T18:00:00Z" }), "accepted");
+});

@@ -34,8 +34,8 @@ function SummaryCards({ summary, locale }: { summary: EnquirySummary; locale: st
   </section>;
 }
 
-export function WorkspaceEnquiryInbox({ workspaceId, profile, canIssue, canExport }: {
-  workspaceId: string; profile: BusinessProfile; canIssue: boolean; canExport: boolean;
+export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
+  workspaceId: string; profile: BusinessProfile; canExport: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [dateOpen, setDateOpen] = useState(false);
@@ -185,6 +185,6 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canIssue, canExpor
       </section>
     </div>
     {selected && <EnquiryDetail key={selected.reference} item={selected} workspaceId={workspaceId} profile={profile}
-      canIssue={canIssue} heading={heading} onSaved={saved} close={() => { returning.current = true; setSelected(undefined); }} />}
+      heading={heading} onSaved={saved} close={() => { returning.current = true; setSelected(undefined); }} />}
   </div>;
 }

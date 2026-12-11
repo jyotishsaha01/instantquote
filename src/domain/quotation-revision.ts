@@ -1,8 +1,10 @@
-import { quotationTerms, type FormalQuotation } from "./formal-quotation.ts";
+import { quotationTerms, type FormalQuotation, type QuotationStatus } from "./formal-quotation.ts";
 import { manualQuotationPrice, manualQuotationPriceReady, type ManualQuotationPrice } from "./manual-quotation.ts";
 
 export type QuotationRevisionChange = { terms: string; validUntil: string; pricing: ManualQuotationPrice | null };
-export type QuotationRevisionEntry = { revision: number; issuedAt: string; acceptedAt: string | null };
+export type QuotationRevisionEntry = {
+  revision: number; issuedAt: string; acceptedAt: string | null; totalCents: number; currency: FormalQuotation["currency"]; status: QuotationStatus;
+};
 
 export function validQuotationRevision(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value < 2_147_483_647;
@@ -24,7 +26,7 @@ export function quotationRevisionChange(input: Record<string, unknown> | null): 
   return pricing && manualQuotationPriceReady(pricing) ? { ...terms, pricing } : null;
 }
 
-export function quotationRevisionPricing(quotation: FormalQuotation): ManualQuotationPrice {
+export function quotationRevisionPricing(quotation: Pick<FormalQuotation, "lines" | "sourceVersion">): ManualQuotationPrice {
   let taxCents = 0;
   let discountCents = 0;
   const items: ManualQuotationPrice["items"] = [];
