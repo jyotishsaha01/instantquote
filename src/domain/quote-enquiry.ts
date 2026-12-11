@@ -1,3 +1,4 @@
+import type { CustomerExperience } from "./quote-experience.ts";
 import { groupPrefix, groupSummary } from "./pricing-library.ts";
 import { activeTip, tipAnswer, type EstimateDetails } from "./pricing-model.ts";
 import { validateFieldAnswer } from "./field-library.ts";
@@ -7,8 +8,48 @@ import { priceEstimate } from "./quote.ts";
 import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
 export type QuoteEnquirySubmission = {
-  version: number; submissionKey: string; name: string; email: string; answers: Answers; consent: true; website?: string; marketingConsent?: true;
+  version: number; submissionKey: string; name: string; email?: string; phone?: string; notes?: string;
+  source?: EnquirySource; answers: Answers; consent: true; website?: string; marketingConsent?: true;
 };
+export const enquirySources = ["hosted", "inline", "popup"] as const;
+export type EnquirySource = typeof enquirySources[number];
+export type EnquiryContactField = "name" | "email" | "phone" | "notes" | "consent";
+export const enquiryNotesLimit = 500;
+
+export function enquiryContactSettings(experience?: CustomerExperience, fields: Quote["fields"] = []) {
+  const method = experience?.contactMethod ?? (fields.some(({ id }) => id === "contact-phone") ? "email-only" : "email");
+  return { emailRequired: method === "email" || method === "email-only", phoneRequired: method === "phone",
+    phoneVisible: method !== "email-only", askNotes: experience?.askNotes === true };
+}
+
+export function normalizeEnquiryPhone(phone: string) {
+  const value = phone.trim();
+  if (!/^\+?[\d ().-]+$/.test(value)) return null;
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15 ? (value.startsWith("+") ? "+" : "") + digits : null;
+}
+
+export function enquiryContactIssue(input: { name: string; email?: string; phone?: string; notes?: string; consent: boolean },
+  settings?: ReturnType<typeof enquiryContactSettings>): { fieldId: EnquiryContactField; error: string } | undefined {
+  if (!enquiryText(input.name, 100) || !input.name.trim()) return { fieldId: "name", error: "Enter your name." };
+  const email = input.email?.trim() ?? "";
+  if ((settings?.emailRequired && !email) || (email && (!enquiryText(email, 160)
+    || !/^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/u.test(email)))) {
+    return { fieldId: "email", error: "Enter a valid email address, such as name@example.com." };
+  }
+  const phone = input.phone?.trim() ?? "";
+  if ((settings?.phoneRequired && !phone) || (phone && (!enquiryText(phone, 32) || !normalizeEnquiryPhone(phone)))) {
+    return { fieldId: "phone", error: "Enter a valid phone number, including the country code if needed." };
+  }
+  if (!email && !phone) return { fieldId: "email", error: "Enter an email address or phone number so the business can reply." };
+  if (settings && !settings.phoneVisible && phone) return { fieldId: "phone", error: "This form accepts email as the contact method." };
+  if (input.notes && ((settings && !settings.askNotes) || input.notes.length > enquiryNotesLimit || !input.notes.isWellFormed()
+      || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(input.notes))) {
+    return { fieldId: "notes", error: "Enter a short message using plain text." };
+  }
+  if (!input.consent) return { fieldId: "consent", error: "Confirm that the business can use your details to respond." };
+}
+
 export type QuoteEnquiryReceipt = { reference: string; totalCents: number | null; currency: Currency; formalQuotationUrl?: string; estimate?: EstimateDetails };
 export type QuoteEnquiryAnswer = { fieldId: string; label: string; value: string | boolean; displayValue: string };
 export type EnquiryNotificationStatus = "queued" | "retrying" | "sent" | "failed" | "missing-recipient";
@@ -18,7 +59,7 @@ export const enquiryStatusLabels: Record<EnquiryStatus, string> = { new: "New", 
 export type EnquiryFollowUp = { status: EnquiryStatus; notes: string; version: number };
 export type EnquiryStatusEvent = { version: number; previousStatus: EnquiryStatus; status: EnquiryStatus; changedAt: string; changedByYou: boolean };
 export type WorkspaceEnquiry = QuoteEnquiryReceipt & {
-  quoteVersion: number; quoteTitle: string; name: string; email: string; createdAt: string;
+  quoteVersion: number; quoteTitle: string; name: string; email: string | null; phone?: string; notes?: string; source?: EnquirySource | "unknown"; createdAt: string;
   answers: QuoteEnquiryAnswer[]; lineItems: Line[];
   followUp: EnquiryFollowUp;
   notification: { status: EnquiryNotificationStatus; sentAt: string | null } | null;

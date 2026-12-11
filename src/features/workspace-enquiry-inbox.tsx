@@ -84,7 +84,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
     </header>
     <form className="lead-filters" onSubmit={(event) => { event.preventDefault(); applyFilters(); }}>
       <label className="search-field"><Search size={17} /><input aria-label="Search customer enquiries"
-        placeholder="Search name, email or quotation" maxLength={160} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        placeholder="Search name, email, phone or quotation" maxLength={160} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       <select aria-label="Filter customer enquiries by status" value={status} onChange={(event) => setStatus(event.target.value)}>
         <option value="">All statuses</option>{enquiryStatuses.map((value) => <option value={value} key={value}>{enquiryStatusLabels[value]}</option>)}
       </select>
@@ -104,13 +104,15 @@ export function WorkspaceEnquiryInbox({ workspaceId, timeSettings, canIssue }: {
           <small>{enquiryStatusLabels[item.followUp.status]}</small>
           <small><time dateTime={item.createdAt}>{formatWorkspaceTimestamp(item.createdAt, timeSettings)}</time></small></span></summary>
       <div className="enquiry-inbox-details">
-        <p><a href={`mailto:${item.email.split("@").map(encodeURIComponent).join("@")}`}>{item.email}</a></p>
+        {item.email && <p><a href={`mailto:${item.email.split("@").map(encodeURIComponent).join("@")}`}>{item.email}</a></p>}
+        {item.phone && <p><a href={`tel:${item.phone}`}>{item.phone}</a></p>}
+        {item.notes && <p className="whitespace-pre-wrap">{item.notes}</p>}
         <p>Quotation version {item.quoteVersion} · Reference <span className="enquiry-reference">{item.reference}</span></p>
-        <p><strong>Email notification</strong> · {item.notification ? notificationLabels[item.notification.status] : "Status unavailable"}
+        {item.notification && <p><strong>Email notification</strong> · {notificationLabels[item.notification.status]}
           {item.notification?.sentAt && <> · <time dateTime={item.notification.sentAt}>
             {formatWorkspaceTimestamp(item.notification.sentAt, timeSettings)}</time></>}
           {item.notification?.status === "missing-recipient" && <> · <Link href="/app/settings">Set business contact email for future alerts</Link></>}
-        </p>
+        </p>}
         {item.answers.length > 0 && <dl className="lead-answers">{item.answers.map((answer) =>
           <div key={answer.fieldId}><dt>{answer.label}</dt><dd>{answer.displayValue}</dd></div>)}</dl>}
         <dl className="lead-answers">{item.lineItems.map((line, index) =>

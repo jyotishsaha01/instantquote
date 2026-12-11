@@ -1574,6 +1574,14 @@ test("published quote enquiries", async (t) => {
   const owner = await workspace(await actor("owner"), businessA);
   const other = await workspace(await actor("outsider"), businessB);
   const teammate = await actor("teammate");
+  const industry = "enquiry-policy-" + nonce;
+  localSql(`insert into public.pricing_capability_policies
+    (industry_key,plan_key,version,premium,allow_compositions,allowed_capabilities,decision_reference)
+    values ('${industry}','starter',1,true,true,array(select 'PC' || lpad(i::text,2,'0') from generate_series(1,32) i),'Synthetic notification policy');`);
+  t.after(() => localSql(`delete from public.pricing_capability_policies where industry_key = '${industry}';`));
+  localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+    values ('${owner.id}','${industry}','starter','Synthetic paid workspace'),
+      ('${other.id}','${industry}','starter','Synthetic paid workspace');`);
   const guest = browser();
   const formsUrl = `${owner.base}/forms`;
   assert.equal((await owner.actor.tab.save(formsUrl, "POST", { action: "create", template: "cleaning" })).status, 201);
@@ -1609,7 +1617,10 @@ test("published quote enquiries", async (t) => {
     for (const pathname of [`/quote/${form.slug}`, `/embed/${form.slug}`]) {
       const page = await guest.request(pathname);
       assert.equal(page.status, 200);
-      assert.match(await page.text(), /Send enquiry/);
+      const html = await page.text();
+      assert.match(html, /Your quotation/);
+      assert.match(html, /Your details/);
+      assert.match(html, /Confirmation/);
     }
     const response = await send(submitted);
     assert.equal(response.status, 201);
@@ -1740,6 +1751,59 @@ test("published quote enquiries", async (t) => {
     assert.equal((await send({ ...frequent, submissionKey: randomUUID() })).status, 404);
     assert.deepEqual((await (await send(submitted)).json()).receipt, receipt);
     assert.equal(count("workspace_quote_enquiries"), "25");
+  });
+
+  await t.test("ES01–32 · phone-only and notes, independent enquiry policy, repeat-safe receipt and original snapshot", async () => {
+    const free = await workspace(await actor("free"), businessB);
+    const freeForms = free.base + "/forms";
+    const created = await free.actor.tab.save(freeForms, "POST", { action:"create", template:"TPL-EVT-001" });
+    assert.equal(created.status, 201);
+    const { id } = await created.json();
+    const path = free.base + "/draft?form=" + id;
+    const { configuration, revision } = await (await free.actor.tab.request(path)).json();
+    const experience = { ...configuration.experience, contactMethod: "phone", askNotes: true };
+    const edited = await free.actor.tab.save(path, "PUT", { revision, configuration: { ...configuration, experience } });
+    assert.equal(edited.status, 200);
+    const initial = await free.actor.tab.save(freeForms, "POST", { action:"publish", form:id, lastVersion:0,
+      publishedVersion:null, revision:(await edited.json()).revision, pricingChecked:true });
+    assert.equal(initial.status, 200);
+    const { slug } = await initial.json();
+    const endpoint = `/api/public-quotes/${slug}/enquiries`;
+    assert.equal((await guest.request(`/quote/${slug}`)).status, 200);
+    const data = { version:1, submissionKey:randomUUID(), name:"Fictional Alex",
+      phone:"+1 (202) 555-0117", notes:"Please confirm the second photographer.\nThank you.",
+      answers:{ package:"wedding", "wedding-album":true, "wedding-film":true, "wedding-hours":"0" }, consent:true, source:"popup" };
+    const sendFree = (patch = {}) => guest.save(endpoint, "POST", { ...data, ...patch });
+    const invalidPhone = await sendFree({ phone:"1" });
+    assert.equal(invalidPhone.status, 400);
+    assert.equal((await invalidPhone.json()).contactField, "phone");
+    const wrongMethod = await sendFree({ phone:"", email:"alex@example.test" });
+    assert.equal(wrongMethod.status, 422);
+    assert.equal((await wrongMethod.json()).contactField, "phone");
+    assert.equal((await sendFree({ workspaceId:other.id })).status, 400);
+    assert.equal((await sendFree({ totalCents:1 })).status, 400);
+    assert.equal((await sendFree({ website:"bot" })).status, 400);
+    const attempts = await Promise.all([sendFree(), sendFree()]);
+    assert.deepEqual(attempts.map(({status}) => status).sort(), [200,201]);
+    const first = (await attempts[0].json()).receipt;
+    assert.deepEqual((await attempts[1].json()).receipt, first);
+    assert.equal(first.totalCents, 234900);
+    assert.equal((await sendFree({ notes:"Different content" })).status, 409);
+    const inbox = (await (await free.actor.tab.request(free.base + "/enquiries")).json()).enquiries;
+    assert.equal(inbox.length, 1);
+    assert.equal(inbox[0].email, null);
+    assert.equal(inbox[0].phone, "+12025550117");
+    assert.equal(inbox[0].notes, data.notes);
+    assert.equal(inbox[0].source, "popup");
+    assert.equal((await other.actor.tab.request(free.base + "/enquiries")).status, 404);
+    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '${free.id}';`), "0");
+    localSql(`insert into public.workspace_quote_enquiry_outbox (workspace_id,enquiry_id) values ('${free.id}','${first.reference}');`);
+    const legacy = await fixtures.rpc("claim_quote_enquiry_notifications", { p_workspace_id: free.id });
+    assert.equal(legacy.error, null);
+    assert.deepEqual(legacy.data, []);
+    const rapid = await Promise.all(Array.from({length:5}, () => sendFree({ submissionKey:randomUUID() })));
+    assert.deepEqual(rapid.map(({status}) => status).sort(), [201,201,201,201,429]);
+    assert.deepEqual((await (await sendFree()).json()).receipt, first);
   });
 
   const delivery = mailpitEnquiryNotificationDelivery(mail);
@@ -2593,7 +2657,7 @@ test("published quote enquiries", async (t) => {
     assert.equal(autoCount + Number(results[0].status === 201), 4);
     assert.equal((await (await acct.actor.tab.request(acct.base + "/quotations")).json()).usage.used, 5);
     assert.equal((await (await acct.actor.tab.request(acct.base + "/enquiries")).json()).enquiries.length, 7);
-    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '${acct.id}';`), "7");
+    assert.equal(localSql(`select count(*) from public.workspace_quote_enquiry_outbox where workspace_id = '${acct.id}';`), "0");
 
     const issuedShare = `${acct.base}/quotations/${issued.quotation.id}/share`;
     const settings = await (await acct.actor.tab.request(issuedShare)).json();
@@ -3544,11 +3608,11 @@ test("IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an al
 
   const valid = await submit("02108-1234");
   assert.equal(valid.status, 201);
-  assert.equal(effects(), "1|1|1");
+  assert.equal(effects(), "1|0|1");
   for (const zip of ["90210", "90210-1234"]) {
     assert.equal((await submit(zip, randomUUID())).status, 201, zip);
   }
-  assert.equal(effects(), "3|3|3");
+  assert.equal(effects(), "3|0|3");
   const { enquiries } = await (await owner.request(base + "/enquiries")).json();
   assert.deepEqual(enquiries.map(({ answers }) => answers[0].value).sort(), ["02108-1234", "90210", "90210-1234"]);
 });

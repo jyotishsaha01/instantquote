@@ -6,7 +6,6 @@ import { quoteLayouts, type CustomerExperience } from "../domain/quote-experienc
 import type { Quote } from "../domain/quote";
 
 const contactFields = [
-  { preset: "phone", label: "Phone number", id: "contact-phone" },
   { preset: "shortText", label: "Company name", id: "contact-company" },
   { preset: "address", label: "Service address", id: "contact-address" },
   { preset: "date", label: "Preferred date", id: "contact-date" },
@@ -33,8 +32,15 @@ export function QuoteCustomerSettings({ quote, change }: {
         </select></label>
     </div>
     <details className="space-y-3"><summary>Contact questions</summary>
-      <p>Every enquiry includes a name and an email address for your reply. Add only the other details you need.</p>
+      <p>Every enquiry includes a name and a way to reply. Add only the other details you need.</p>
       <div className="input-grid">
+        <label className="input-field"><span>Required contact method</span>
+          <select value={settings.contactMethod ?? "email"} onChange={(event) => update({ contactMethod: event.target.value as CustomerExperience["contactMethod"] })}>
+            <option value="email">Email, with optional phone</option><option value="email-only">Email only</option>
+            <option value="phone">Phone, with optional email</option><option value="either">Email or phone</option>
+          </select></label>
+        <label className="check-field"><input type="checkbox" checked={settings.askNotes ?? false}
+          onChange={(event) => update({ askNotes: event.target.checked })} /> Ask for an optional message</label>
         <label className="input-field"><span>Name label</span><input placeholder="Your name" maxLength={45} value={settings.nameLabel ?? ""}
           onChange={(event) => update({ nameLabel: event.target.value })} /></label>
         <label className="input-field"><span>Email label</span><input placeholder="Email address" maxLength={45} value={settings.emailLabel ?? ""}

@@ -1,7 +1,7 @@
 import { safeFieldText } from "./field-library.ts";
 
 export const quoteLayouts = {
-  single: "Single page", steps: "Two-step enquiry", packages: "Package cards", calculator: "Live calculator",
+  single: "Single page", steps: "Guided enquiry", packages: "Package cards", calculator: "Live calculator",
 } as const;
 
 export type CustomerExperience = {
@@ -9,6 +9,8 @@ export type CustomerExperience = {
   nameLabel?: string;
   emailLabel?: string;
   privacyNotice?: string;
+  contactMethod?: "email" | "email-only" | "phone" | "either";
+  askNotes?: boolean;
   disclaimer?: string;
   confirmation?: string;
   marketingOptIn?: boolean;
@@ -29,6 +31,8 @@ export function experienceConfiguration(value: unknown): value is CustomerExperi
   return Object.entries(value).every(([key, setting]) => {
     if (Object.hasOwn(textLimits, key)) return safeFieldText(setting, textLimits[key as TextSetting], !key.endsWith("Label"));
     if (key === "layout") return typeof setting === "string" && Object.hasOwn(quoteLayouts, setting);
+    if (key === "contactMethod") return ["email", "email-only", "phone", "either"].some((method) => setting === method);
+    if (key === "askNotes") return typeof setting === "boolean";
     if (key === "summary") return setting === "breakdown" || setting === "total";
     if (key === "marketingOptIn" || key === "showLogo" || key === "showCover") return typeof setting === "boolean";
     if (key === "validityDays") return typeof setting === "number" && Number.isInteger(setting) && setting >= 1 && setting <= 365;

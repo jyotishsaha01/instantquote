@@ -2,13 +2,13 @@
 
 ## Active phase
 
-Phase 4.6 Integration Health Checker is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.7 Customer Enquiry Submission is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
 **4.1 · Public Hosted Quotation Pages (HP01–HP12).** Owners can open and copy stable public links from the builder and dashboard. Anonymous pages use the active immutable version, shared pricing and customer-facing estimate terms. Unavailable links show the customer-facing state. Hidden branding assets are excluded from public responses. Visible images are revalidated against the active version and availability.
 
-**4.2 · Public Customer Quotation Experience (CE01–CE18).** The shared renderer now uses the wider hosted portfolio layout, full-width mobile package cards, a compact estimate while scrolling, and a reconciled range breakdown. Required and optional fields are labelled. Two-step navigation and field errors move focus and retain compatible answers and contact details. Stale versions preserve compatible submitted defaults and require confirmation. Hosted and embedded rendering were verified. Enquiry submission work remains in 4.7.
+**4.2 · Public Customer Quotation Experience (CE01–CE18).** The shared renderer now uses the wider hosted portfolio layout, full-width mobile package cards, a compact estimate while scrolling, and a reconciled range breakdown. Required and optional fields are labelled. Two-step navigation and field errors move focus and retain compatible answers and contact details. Stale versions preserve compatible submitted defaults and require confirmation. Hosted and embedded rendering were verified.
 
 **4.3 · Website Integration and Guided Installation (IE01–IE70).** Publication opens the approved two-choice flow. Direct link, website button and inline quotation share the active generator. The wizard detects likely platforms, supports correction and Wix URL instructions, saves progress and shows evidence from actual checks. The shared WordPress plugin provides a Gutenberg block, Elementor widget, scoped approval, real WordPress page selection, preview and revocation. The scanner rate-limits per workspace, validates and pins public DNS results, and rechecks redirects. Connected embeds can resize using per-frame origin and source checks.
 
@@ -18,7 +18,9 @@ Phase 4.6 Integration Health Checker is ready for local founder review. The [Pha
 
 **4.6 · Integration Health Checker (HC01–HC28).** Free health checks are available in Website for hosted links, QR destinations and individual installations. The checker reports confirmed failures separately from unverified results, preserves the latest and last successful checks, and provides troubleshooting, retry and the active hosted link. Checks run after installation or supported mode changes. Republishing rechecks the hosted version without scanning external sites.
 
-**Next · 4.7 Customer Enquiry Submission**, pending founder approval.
+**4.7 · Customer Enquiry Submission (ES01–ES32).** Hosted, inline and popup forms share the three-step Eleanor & Lucas journey, configurable contact details, editable estimate and durable enquiry receipt. The server recalculates from the active published snapshot. Stale sessions require explicit review, and retries recover one stored reference. Free enquiries skip automated notification intents. New Eleanor & Lucas configurations include cinematic film at $650. Earlier published configurations retain their saved fields and prices.
+
+**Next · 4.8 Lead Management Dashboard**, pending founder review.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -114,6 +116,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.7 · 84 focused unit and 37 local integration tests passed with zero failures or skips. TypeScript, the production build and the local contact/notification migration passed. Local Supabase security advisors reported no issues. Covered independent pricing and snapshots, invalid contacts, payload manipulation, rate limits, concurrent retries, tenant isolation and paid-only notification eligibility.
+- Chrome · 320, 390 and 1440 px. Verified the three steps, invalid email focus, one durable $2,349 enquiry after a simulated lost response, inline $2,349 → $2,374 reconfirmation with retained inputs and a registered popup submission. Captured desktop and mobile screenshots of the three steps and error states.
+- Release checks · Share and QR use the hosted path and are recorded as hosted. Detailed channel attribution remains in 4.14. Transactional delivery remains in 4.13. Public-site, physical-device and independent manual checks plus both Phase 3 deferred items remain open.
 
 - Phase 4.6 · TypeScript, production build and local hosted-health migration passed. Local Supabase security advisors reported no warnings. `node --test tests/website-integration.test.ts tests/generator-sharing.test.ts` passed 12. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 4.3 public website|Phase 3.14 generator lifecycle)' tests/foundation.integration.mjs` passed 12. Covered scoped redirects, rate limits, tenant permissions, automatic checks, independent saved status, paused forms and zero diagnostic enquiry, outbox or conversion-event records.
 - Chrome · 320, 390 and 1440 px. Captured healthy hosted link and QR, a reachable page with a missing quotation button, and a site whose DNS could not be verified. Checked guidance, retry, independent timestamps and paused-form fallback behavior.

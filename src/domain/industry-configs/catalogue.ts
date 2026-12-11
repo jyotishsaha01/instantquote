@@ -389,7 +389,7 @@ export function catalogueQuote(id: string, country: string): Quote | undefined {
     return { ...quote, industry: id, title: eleanorLucas.title, design, business: eleanorLucas.business,
       description: eleanorLucas.tagline, color: design.accent, branding: eleanorLucasTheme, fields: structuredClone(eleanorLucas.fields),
       pricing: { ...quote.pricing, base: 0 }, pricingModel: standardPricing(), conditions: { version: 1, rules: [] },
-      experience: { ...experience, ...weddingPhotography.experience } };
+      experience: { ...experience, ...weddingPhotography.experience, askNotes: true } };
   }
   if (id === entry.industryId) return { ...quote, ...presentation, design, experience,
     fields: quote.fields.map((field) => decorate(field)) };

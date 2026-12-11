@@ -70,7 +70,15 @@ export const eleanorLucas = {
   headline: "Timeless moments. Beautiful memories.",
   introduction: "Wedding photography with an eye for the quiet, fleeting moments that make your day yours.",
   fields: [
-    ...["package", "wedding-album", "wedding-hours"].flatMap((id) => weddingPhotography.fields.filter((field) => field.id === id)),
+    ...weddingPhotography.fields.filter(({ id }) => id === "package").map((field) => ({
+      ...field, options: field.options.map((option, index) => ({ ...option, description: [
+        "Classic wedding coverage", "Full-day wedding coverage", "Complete premium experience",
+      ][index] })),
+    })),
+    heading("wedding-extras", "Make it yours"),
+    ...["wedding-album", "wedding-film", "wedding-hours"].flatMap((id) => weddingPhotography.fields.filter((field) => field.id === id)
+      .map((field) => id === "wedding-film" ? { ...field, label: "Cinematic film" }
+        : id === "wedding-hours" ? { ...field, label: "Additional coverage", required: false } : field)),
     { id: "album-details", label: "Album cover or message (optional)", kind: "text", rate: 0, required: false,
       options: [], when: { field: "wedding-album", equals: true }, settings: { preset: "shortText", informationOnly: true } },
     ...weddingPhotography.fields.filter(({ id }) => ["wedding-details", "date", "wedding-venue"].includes(id)),

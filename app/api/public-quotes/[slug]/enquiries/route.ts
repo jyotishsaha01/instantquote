@@ -1,4 +1,4 @@
-import { enquiryEstimate } from "../../../../../src/domain/quote-enquiry";
+import { enquiryContactIssue, enquiryContactSettings, enquiryEstimate } from "../../../../../src/domain/quote-enquiry";
 import { groupPrefix } from "../../../../../src/domain/pricing-library";
 import { activeTip, tipAnswer } from "../../../../../src/domain/pricing-model";
 import { resolveQuoteConditions } from "../../../../../src/domain/quote-conditions";
@@ -19,13 +19,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   try {
     const { slug } = await params;
     if (!publishedSlug.test(slug)) return unavailable(slug);
-    const submission = enquirySubmission(await readJsonObject(request, 16 * 1024));
-    if (!submission) return json({ error: "Check your contact details and confirm you want to share them." }, 400);
+    let contactIssue: ReturnType<typeof enquiryContactIssue>;
+    const submission = enquirySubmission(await readJsonObject(request, 16 * 1024), (issue) => { contactIssue = issue; });
+    if (!submission) return json(contactIssue ? { contactField: contactIssue.fieldId, error: contactIssue.error } : { error: "Check your contact details and confirm you want to share them." }, 400);
     const publication = await readPublishedQuote(slug);
     let snapshot = null;
     if (publication?.version === submission.version) {
       if (submission.marketingConsent && !publication.quote.experience?.marketingOptIn) return json({ error: "Marketing consent is unavailable on this form." }, 422);
       const quote = publication.quote;
+      const invalidContact = enquiryContactIssue(submission, enquiryContactSettings(quote.experience, quote.fields));
+      if (invalidContact) return json({ contactField: invalidContact.fieldId, error: invalidContact.error }, 422);
       const resolved = resolveQuoteConditions(quote, submission.answers);
       if (quote.conditions || quote.fields.some(({ settings }) => settings?.serviceAddressFor || settings?.pricingInputFor)) {
         const available = new Set(resolved.fields.filter(({ kind }) => kind !== "content").map(({ id }) => id));
@@ -64,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       case "submission-conflict":
         return json({ code: "submission-conflict", error: "This submission reference was already used for different details." }, 409);
       case "rate-limited":
-        return json({ error: "Too many enquiries from this email. Wait a minute and try again." }, 429);
+        return json({ error: "Too many enquiries with these contact details. Wait a minute and try again." }, 429);
       default:
         return failed(503);
     }
