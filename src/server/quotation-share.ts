@@ -11,6 +11,16 @@ export function quotationShareDigest(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+// Aliases never change the primary share and use the same authorization RPCs.
+export async function customerQuotationDigest(token: string) {
+  const digest = quotationShareDigest(token);
+  if (!token.startsWith("E")) return digest;
+  const { data, error } = await privilegedSupabase().from("workspace_quotation_share_links")
+    .select("token_digest").eq("email_alias_digest",digest).maybeSingle();
+  if (error) throw error;
+  return data?.token_digest ?? digest;
+}
+
 type OptionsRow = { acceptance_enabled: boolean; contact_email: string | null; contact_phone: string | null; contact_whatsapp: string | null };
 
 function customerOptions(row: OptionsRow | null): QuotationCustomerOptions {

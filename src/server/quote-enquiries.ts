@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { EmailStatusSummary } from "../domain/transactional-email";
 import { createHash, createHmac } from "node:crypto";
 import { enquiryContactIssue, enquirySources, enquiryText, normalizeEnquiryPhone, type EnquirySource, type EnquiryNotificationStatus, type EnquiryStatus, type QuoteEnquirySubmission, type WorkspaceEnquiry, type EnquiryFilters, type EnquiryPage, type EnquirySummary } from "../domain/quote-enquiry";
 import { fieldAnswerLimit, safeFieldText } from "../domain/field-library";
@@ -74,10 +75,19 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, fi
     follow_up_notes: string; follow_up_version: number }[] } = data;
   const visible = rows.slice(0, pageSize);
   const notifications = new Map<string, NonNullable<WorkspaceEnquiry["notification"]>>();
+  const transactional = new Map<string,EmailStatusSummary[]>();
   if (visible.length) {
     // Queue internals stay private. Only attach status for enquiries already authorized by RLS.
-    const { data: jobs } = await privilegedSupabase().from("workspace_quote_enquiry_outbox")
-      .select("enquiry_id,delivery_status,sent_at").eq("workspace_id", workspaceId).in("enquiry_id", visible.map(({ id }) => id));
+    const admin = privilegedSupabase();
+    const references = visible.map(({ id }) => id);
+    const [{ data: jobs }, { data: messages }] = await Promise.all([
+      admin.from("workspace_quote_enquiry_outbox").select("enquiry_id,delivery_status,sent_at")
+        .eq("workspace_id",workspaceId).in("enquiry_id",references),
+      admin.from("workspace_transactional_email_outbox").select("record_id,kind,state,updated_at")
+        .eq("workspace_id",workspaceId).in("record_id",references).in("kind",["enquiry-business","enquiry-customer"])
+        .returns<(EmailStatusSummary & { record_id:string })[]>(),
+    ]);
+    for (const { record_id, ...message } of messages ?? []) transactional.set(record_id,[...(transactional.get(record_id) ?? []),message]);
     for (const job of jobs ?? []) {
       notifications.set(job.enquiry_id, { status: job.delivery_status as EnquiryNotificationStatus, sentAt: job.sent_at });
     }
@@ -87,6 +97,7 @@ export async function workspaceEnquiries(client: Client, workspaceId: string, fi
     email: row.customer_email, ...(row.customer_phone && { phone: row.customer_phone }),
     ...(row.customer_notes && { notes: row.customer_notes }), source: row.source, createdAt: row.created_at, answers: row.answers, lineItems: row.line_items,
     totalCents: row.total_cents, currency: row.currency, ...(row.estimate_details && { estimate: row.estimate_details }), notification: notifications.get(row.id) ?? null,
+    ...(transactional.has(row.id) && { transactionalEmails:transactional.get(row.id) }),
     followUp: { status: row.follow_up_status, notes: row.follow_up_notes, version: row.follow_up_version },
   }));
   return { enquiries, summary, matchingCount, nextCursor: rows.length > pageSize ? enquiries.at(-1)?.reference ?? null : null };

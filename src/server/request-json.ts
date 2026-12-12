@@ -1,7 +1,8 @@
 import "server-only";
 
-export async function readJsonObject(request: Request, limit: number): Promise<Record<string, unknown> | null> {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return null;
+export async function readJsonObject(request: Request, limit: number, types: readonly string[] = ["application/json"]): Promise<Record<string, unknown> | null> {
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (!type || !types.includes(type)) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
   const buffer = new Uint8Array(limit);

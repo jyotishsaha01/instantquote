@@ -1,22 +1,22 @@
 import { setTimeout } from "node:timers/promises";
-import { mailpitEnquiryNotificationDelivery } from "../src/server/enquiry-notification-delivery.ts";
-import { processEnquiryNotificationBatch } from "../src/server/quote-enquiry-notifications.ts";
+import { transactionalTransport } from "../src/server/transactional-email-delivery.ts";
+import { processTransactionalEmailBatch } from "../src/server/transactional-email-jobs.ts";
 import { privilegedSupabase } from "../src/server/supabase-config.ts";
 
 const once = process.argv.includes("--once");
 const client = privilegedSupabase();
-const delivery = mailpitEnquiryNotificationDelivery();
+const delivery = transactionalTransport();
 const stop = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => stop.abort());
 
-if (!once) console.log("Watching the local enquiry notification queue.");
+if (!once) console.log("Watching the transactional email queue.");
 let lastBatchFailed = false;
 while (!stop.signal.aborted) {
   try {
-    await processEnquiryNotificationBatch(client, delivery);
+    await processTransactionalEmailBatch(client, delivery);
     lastBatchFailed = false;
   } catch {
-    if (!lastBatchFailed) console.error("The enquiry notification worker could not process a batch.");
+    if (!lastBatchFailed) console.error("The transactional email worker could not process a batch.");
     lastBatchFailed = true;
   }
   if (once) {

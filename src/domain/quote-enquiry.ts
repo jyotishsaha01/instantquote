@@ -1,3 +1,4 @@
+import type { EmailStatusSummary } from "./transactional-email.ts";
 import type { CustomerExperience } from "./quote-experience.ts";
 import { groupPrefix, groupSummary } from "./pricing-library.ts";
 import { activeTip, tipAnswer, type EstimateDetails } from "./pricing-model.ts";
@@ -77,6 +78,7 @@ export type WorkspaceEnquiry = QuoteEnquiryReceipt & {
   quoteVersion: number; quoteTitle: string; name: string; email: string | null; phone?: string; notes?: string; source?: EnquiryLeadSource; createdAt: string;
   answers: QuoteEnquiryAnswer[]; lineItems: Line[];
   followUp: EnquiryFollowUp;
+  transactionalEmails?: EmailStatusSummary[];
   notification: { status: EnquiryNotificationStatus; sentAt: string | null } | null;
 };
 

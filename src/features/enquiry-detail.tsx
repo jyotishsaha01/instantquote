@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Copy, Mail, Phone } from "lucide-react";
 import type { BusinessProfile } from "../domain/business-profile";
 import { estimateLabel, money } from "../domain/quote";
+import { emailKinds,emailStates } from "../domain/transactional-email";
 import { enquirySourceLabels, normalizeEnquiryPhone, type EnquiryFollowUp, type EnquiryNotificationStatus, type WorkspaceEnquiry } from "../domain/quote-enquiry";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { EnquiryFollowUpEditor } from "./enquiry-follow-up";
@@ -107,9 +108,12 @@ export function EnquiryDetail({ item, workspaceId, profile, heading, onSaved, cl
         <section className="panel enquiry-detail-panel">
           <h2>Quotation history</h2>
           <Link href={`/app/quotations?enquiry=${item.reference}`} className="button button-outline">Manage quotation</Link>
-          {item.notification && <details>
+          {item.transactionalEmails?.length ? <details>
+            <summary>Email notifications</summary>
+            {item.transactionalEmails.map((job)=><p key={job.kind}>{emailKinds[job.kind]} · {emailStates[job.state]}</p>)}
+          </details> : item.notification && <details>
             <summary>Email notification</summary>
-            <p>{notificationLabels[item.notification.status]}
+            <p>{item.notification.status === "queued" || item.notification.status === "retrying" ? "Previous notification intent" : notificationLabels[item.notification.status]}
               {item.notification.sentAt && <> · <time dateTime={item.notification.sentAt}>{formatWorkspaceTimestamp(item.notification.sentAt, profile)}</time></>}
               {item.notification.status === "missing-recipient" && <> · <Link className="text-link" href="/app/settings">Set business contact email</Link></>}
             </p>

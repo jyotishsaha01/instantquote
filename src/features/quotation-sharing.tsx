@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Copy, Link2 } from "lucide-react";
 import { bookingDefaults, bookingKinds, type BookingKind, type BookingSettings } from "../domain/booking";
 import type { FormalQuotation } from "../domain/formal-quotation";
+import { FormalQuotationDelivery } from "./transactional-email";
 import { QuotationEmailComposer } from "./quotation-email";
 import type { QuotationCustomerOptions, QuotationShare } from "../domain/quotation-share";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
@@ -15,7 +16,7 @@ const contactOptions = [
   { key: "phone", label: "Telephone", type: "tel" },
 ] as const;
 
-export function QuotationSharing({ url, quotation, workspaceId, historical = false }: { url: string; quotation: FormalQuotation; workspaceId: string; historical?: boolean }) {
+export function QuotationSharing({ url, quotation, workspaceId, historical = false, canSendEmail = false }: { url: string; quotation: FormalQuotation; workspaceId: string; historical?: boolean; canSendEmail?: boolean }) {
   const { profile } = useWorkspaceContext();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,6 +138,7 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
           {share.expiresAt && <button type="button" className="button button-outline" disabled={busy}
             onClick={() => void change("revoke")}>Revoke link</button>}
         </div>
+        {!historical && canSendEmail && <FormalQuotationDelivery quotation={quotation} workspaceId={workspaceId} hasLink={Boolean(share.expiresAt)} />}
         {link && <QuotationEmailComposer key={link} workspaceId={workspaceId} quotation={quotation} link={link} />}
         {share.acceptedAt && <p role="status"><strong>Customer accepted</strong> · <time dateTime={share.acceptedAt}>
           {formatWorkspaceTimestamp(share.acceptedAt, quotation)}</time></p>}

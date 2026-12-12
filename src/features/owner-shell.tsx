@@ -17,7 +17,7 @@ import { WorkspaceDashboard } from "./workspace-dashboard";
 import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
 import { WorkspaceConversionReport } from "./conversion-report";
-import { QuotationEmailEditor } from "./quotation-email";
+import { TransactionalEmailSettings } from "./transactional-email";
 import { WorkspaceBookings } from "./workspace-bookings";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
@@ -37,12 +37,12 @@ const links = [
 ] as const;
 
 export default function OwnerShell({ section, industry, initialTab, role, workspaceChoices = [], forms = [], selectedForm, dashboard, integrationPreview, integrationShare,
-  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, showFounderStudio, studioForm, restoredDraft, restoreBackup }: {
+  setupProgress = null, setupPreferenceKey = "", guideForm, setupCheck, setupUnavailable, setupCheckUnavailable, onboardingFormId, accountSettings, management, editingTemplate, startCustom, canUseStudio, canSendEmail, showFounderStudio, studioForm, restoredDraft, restoreBackup }: {
   section: string; industry?: string; initialTab?: string; role?: WorkspaceRole; workspaceChoices?: WorkspaceChoice[];
   forms?: QuoteFormSummary[]; selectedForm?: QuoteFormSummary; dashboard?: Promise<WorkspaceDashboardData>; integrationPreview?: QuotationPopupPreview; integrationShare?: GeneratorSharing; setupProgress?: SetupProgress | null;
   setupPreferenceKey?: string; guideForm?: QuoteFormSummary; setupCheck?: ComponentProps<typeof GuidedSetup>["check"];
   setupUnavailable?: boolean; setupCheckUnavailable?: boolean; onboardingFormId?: string;
-  canUseStudio?: boolean; showFounderStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
+  canUseStudio?: boolean; canSendEmail?: boolean; showFounderStudio?: boolean; studioForm?: string; restoredDraft?: boolean; restoreBackup?: string; editingTemplate?: { name: string; archived: boolean }; startCustom?: boolean; accountSettings?: AccountSettingsValues; management?: WorkspaceManagementValues;
 }) {
   const { draft } = useWorkspace();
   const { root, profile, prepareDraftExit } = useWorkspaceContext();
@@ -113,14 +113,14 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
           </Suspense>
           : <DemoOverview />)}
         {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canExport={canExport} />}
-        {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
+        {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} canSendEmail={canSendEmail} switchGuard={manualDraftGuard} />}
         {section === "bookings" && profile && canManageQuotations && <WorkspaceBookings key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} preview={integrationPreview} share={integrationShare} />}
         {section === "templates" && <Templates />}
         {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}
         {section === "service-library" && profile && canManageForms && <ServiceLibrary key={profile.id} profile={profile} forms={forms}
           workspaces={workspaceChoices} owner={role === "owner"} />}
-        {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <QuotationEmailEditor key={profile.id} profile={profile} />}
+        {section === "quotation-emails" && profile && role && hasWorkspacePermission(role, "manageAutomation") && <TransactionalEmailSettings key={profile.id} profile={profile} paid={Boolean(canSendEmail)} />}
         {section === "conversion" && profile && canViewAnalytics && <WorkspaceConversionReport key={profile.id} profile={profile} />}
         {section === "account" && accountSettings && <AccountSettings {...accountSettings} />}
         {section === "workspaces" && management && <WorkspaceManagement {...management} />}

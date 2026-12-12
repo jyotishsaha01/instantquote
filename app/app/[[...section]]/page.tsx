@@ -1,6 +1,7 @@
+import { paidEmailAllowed } from "../../../src/server/transactional-email-jobs";
 import { generatorShareUrl } from "../../../src/domain/generator-sharing";
 import { templateFor } from "../../../src/domain/templates";
-import { appOrigin } from "../../../src/server/supabase";
+import { appOrigin, privilegedSupabase } from "../../../src/server/supabase";
 import { brandPresentation, resolveBrandTheme } from "../../../src/domain/branding";
 import { eleanorLucasDesign } from "../../../src/domain/industry-configs/wedding-photography";
 import { isTemplatePhoto, studioArtwork } from "../../../src/domain/template-design";
@@ -64,6 +65,8 @@ export default async function Page(props: OwnerRoute) {
   const templateAccess = route.template && profile && canManageForms ? await workspaceAccess(profile.id, "manageForms") : null;
   const editingTemplate = route.template && templateAccess?.status === 200 ? await readPrivateTemplate(templateAccess, route.template) : null;
   if (route.template && !editingTemplate) notFound();
+  const canSendEmail = Boolean(profile && workspace && hasWorkspacePermission(workspace.role, "manageAutomation")
+    && ["quotations","quotation-emails"].includes(route.active) && await paidEmailAllowed(privilegedSupabase(),profile.id).catch(() => false));
   const isOverview = route.active === "overview";
   const isOnboarding = route.active === "onboarding";
   const tracksDraft = (route.active === "builder" && !editingTemplate) || (canManageForms && (isOverview || isOnboarding));
@@ -143,7 +146,7 @@ export default async function Page(props: OwnerRoute) {
   return <ProductCatalogue value={catalogue}><WorkspaceProvider key={`${account.user.id}:${scope}:${tracksDraft}:${editingTemplate?.id ?? formId ?? ""}:${Boolean(recoverySeal)}`} root="/app" profile={profile}
     editorAccount={recoverySeal ? account.user.id : undefined} recoverySeal={recoverySeal} canEditProfile={!editingTemplate?.archived_at && (workspace?.canEditProfile ?? true)} scope={scope} pricingAccess={pricing} initialDraft={editingTemplate ? { configuration: editingTemplate.configuration, revision: editingTemplate.revision } : result?.record} templateId={editingTemplate?.id} draftLoadFailed={result?.failed} formId={formId}>
     {route.publicDemo ? <PublicQuote slug={route.section[1]} embed={route.active === "embed"} /> :
-      <OwnerShell section={route.active} industry={route.industry} initialTab={route.tab}
+      <OwnerShell section={route.active} canSendEmail={canSendEmail} industry={route.industry} initialTab={route.tab}
         accountSettings={route.active === "account" ? {
           name: personalName(account.user.user_metadata?.display_name) ?? "", email: account.user.email ?? "", notice: route.notice,
         } : undefined}

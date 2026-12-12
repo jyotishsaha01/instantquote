@@ -1,3 +1,5 @@
+import { emailDigest, processTransactionalEmailBatch, transactionalMessageId } from "../src/server/transactional-email-jobs.ts";
+import { mailpitTransactionalTransport } from "../src/server/transactional-email-delivery.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
@@ -2568,6 +2570,202 @@ test("published quote enquiries", async (t) => {
     }
   });
 
+  await t.test("EN01–20 · paid event matrix, secure links, provider recovery, suppression and entitlement recheck", async () => {
+    const studio = await workspace(await actor("transactional-email"), businessB);
+    const free = await workspace(await actor("free-transactional-email"), businessB);
+    localSql(`insert into public.pricing_capability_policies (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${industry}','agency',1,true,array(select 'PC' || lpad(i::text,2,'0') from generate_series(1,32) i),'Synthetic paid policy');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${studio.id}','${industry}','agency','Synthetic paid workspace');`);
+    const prefsPath = studio.base + "/transactional-email";
+    const settings = { email:studio.actor.email, enquiries:true, acceptances:true, bookings:true, version:0 };
+    assert.equal((await studio.actor.tab.request(prefsPath)).status,200);
+    assert.equal((await free.actor.tab.request(free.base + "/transactional-email")).status,403);
+    assert.equal((await free.actor.tab.save(free.base + "/transactional-email","POST",{quote:randomUUID(),revision:1})).status,403);
+    assert.equal((await other.actor.tab.request(prefsPath)).status,404);
+    assert.equal((await studio.actor.tab.save(prefsPath,"PUT",{...settings,email:"other@example.com"})).status,422);
+    assert.equal((await studio.actor.tab.save(prefsPath,"PUT",settings)).status,200);
+    assert.equal((await (await studio.actor.tab.request(prefsPath)).json()).verified,true);
+    assert.equal((await studio.actor.tab.save(prefsPath,"PUT",settings)).status,409);
+
+    const forms = studio.base + "/forms";
+    const { id: form } = await (await studio.actor.tab.save(forms,"POST",{action:"create",template:"TPL-EVT-001"})).json();
+    const publication = await studio.actor.tab.save(forms,"POST",{action:"publish",form,lastVersion:0,publishedVersion:null,revision:1,pricingChecked:true});
+    assert.equal(publication.status,200);
+    const {slug} = await publication.json();
+    const customerEmail = `en413-${nonce}@example.com`;
+    const payload = {version:1,submissionKey:randomUUID(),consent:true,name:"Alex Rowan",email:customerEmail,
+      answers:{package:"wedding","wedding-album":true,"wedding-film":true,"wedding-hours":"0"}};
+    const source = await guest.save("/api/public-quotes/"+slug+"/enquiries","POST",payload);
+    assert.equal(source.status,201);
+    const {receipt} = await source.json();
+    assert.equal(receipt.totalCents,234900);
+    assert.equal((await guest.save("/api/public-quotes/"+slug+"/enquiries","POST",payload)).status,200);
+
+    const jobs = async () => {
+      const result = await fixtures.from("workspace_transactional_email_outbox")
+        .select("id,kind,state,record_id,revision").eq("workspace_id",studio.id);
+      assert.equal(result.error,null);
+      return result.data;
+    };
+    const transport = mailpitTransactionalTransport(mail);
+    const captures = [];
+    const messages = new Map();
+    t.after(async () => {
+      if (captures.length) await fetch(`${mail}/api/v1/messages`,{
+        method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({IDs:captures}),
+      });
+    });
+    async function capture(job) {
+      const query = new URLSearchParams({query:"message-id:"+transactionalMessageId(job.id)});
+      const {messages:found} = await fetch(`${mail}/api/v1/search?${query}`).then((response)=>response.json());
+      assert.equal(found.length,1,job.kind);
+      captures.push(found[0].ID);
+      const message = await fetch(`${mail}/api/v1/message/${found[0].ID}`).then((response)=>response.json());
+      assert.match(message.HTML,/Powered by InstantQuote/);
+      assert.equal(message.From.Address,"notifications@instantquote.local");
+      messages.set(job.kind,message);
+      return message;
+    }
+    assert.equal((await jobs()).length,2);
+    await processTransactionalEmailBatch(fixtures,{provider:"mailpit",send:async()=>({state:"retrying"})},studio.id);
+    assert.ok((await jobs()).every((job)=>job.state==="retrying"));
+    const stillSaved = await readInbox(studio.actor,studio.base+"/enquiries");
+    assert.equal(stillSaved.enquiries[0].reference,receipt.reference);
+    localSql(`update public.workspace_transactional_email_outbox set due_at=clock_timestamp()-interval '1 second' where workspace_id='${studio.id}';`);
+    await Promise.all([processTransactionalEmailBatch(fixtures,transport,studio.id),processTransactionalEmailBatch(fixtures,transport,studio.id)]);
+    for (const job of await jobs()) assert.equal(job.state,"captured");
+
+    const validity = localSql("select (clock_timestamp() at time zone 'America/New_York')::date+14;");
+    const date = localSql("select (clock_timestamp() at time zone 'America/New_York')::date+45;");
+    async function issue(email, enquiry) {
+      let id = randomUUID();
+      if (enquiry) {
+        const draft = await studio.actor.tab.save(studio.base+"/quotations","POST",{enquiry});
+        assert.equal(draft.status,200);
+        id=(await draft.json()).id;
+      }
+      const path=studio.base+"/quotations/"+id;
+      if (!enquiry) assert.equal((await studio.actor.tab.save(path,"PUT",{version:0,draft:{
+        title:"Wedding photography",customerName:"Alex Rowan",customerEmail:email,currency:"USD",terms:"Photography coverage.",validUntil:validity,
+        items:[{label:"Signature",quantity:1,unitCents:234900}],discountCents:0,taxCents:0,
+      }})).status,201);
+      const review = await (await studio.actor.tab.request(path+"?preview=1")).json();
+      assert.ok(review.review);
+      const issue = await studio.actor.tab.save(path,"POST",{version:review.version,review:review.review});
+      assert.equal(issue.status,201);
+      const {quotation} = await issue.json();
+      const sharePath=path+"/share";
+      const share=await (await studio.actor.tab.save(sharePath,"POST",{action:"create",generation:null})).json();
+      const contact=await studio.actor.tab.save(sharePath,"PATCH",{generation:share.generation,...disabledOptions,acceptanceEnabled:true});
+      assert.equal(contact.status,200);
+      const options=await studio.actor.tab.save(sharePath,"PATCH",{generation:(await contact.json()).generation,
+        booking:{enabled:true,kind:"wedding",time:true,location:true,notes:false}});
+      assert.equal(options.status,200);
+      return {quotation,share,sharePath,generation:(await options.json()).generation};
+    }
+
+    const first=await issue(customerEmail,receipt.reference);
+    assert.equal((await jobs()).length,2);
+    const queue=await Promise.all([0,1].map(()=>studio.actor.tab.save(prefsPath,"POST",{quote:first.quotation.id,revision:1})));
+    assert.deepEqual(queue.map(({status})=>status).sort(),[200,202]);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+    const sent=(await jobs()).find(({kind})=>kind==="quotation-issued");
+    const quoteEmail=await capture(sent);
+    assert.match(quoteEmail.Text,/2,349[.]00/);
+    assert.ok(!quoteEmail.Text.includes(first.share.token));
+    const mailToken=/\/quotation#([A-Za-z0-9_-]{43})/.exec(quoteEmail.Text)?.[1];
+    assert.ok(mailToken);
+    assert.equal((await openQuotation(mailToken)).status,200);
+    assert.equal((await openQuotation(first.share.token)).status,200);
+    assert.equal((await openQuotation(mailToken,"accept",first.quotation)).status,200);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+
+    async function requestBooking(token) {
+      const request=await guest.save("/api/public-quotations/booking","POST",{token,details:{date,time:"morning",location:null,notes:null}});
+      assert.equal(request.status,201);
+      const {request:record}=await request.json();
+      await processTransactionalEmailBatch(fixtures,transport,studio.id);
+      return record;
+    }
+    const record=await requestBooking(mailToken);
+    const dashboard=studio.base+"/bookings";
+    assert.equal((await studio.actor.tab.save(dashboard,"PATCH",{booking:record.id,version:1,status:"confirmed"})).status,200);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+    assert.equal((await studio.actor.tab.save(dashboard,"PATCH",{booking:record.id,version:2,status:"cancelled"})).status,200);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+    const second=await issue(customerEmail);
+    assert.equal((await openQuotation(second.share.token,"accept",second.quotation)).status,200);
+    const another=await requestBooking(second.share.token);
+    assert.equal((await studio.actor.tab.save(dashboard,"PATCH",{booking:another.id,version:1,status:"unavailable"})).status,200);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+    for (const job of (await jobs()).filter((job)=>job.id!==sent.id)) {
+      assert.equal(job.state,"captured",job.kind);
+      const message=await capture(job);
+      assert.equal(message.To[0].Address,job.kind.endsWith("-business")?studio.actor.email:customerEmail);
+    }
+    assert.equal(messages.size,10);
+    assert.match(messages.get("booking-customer").Text,/awaiting confirmation/i);
+    assert.match(messages.get("booking-confirmed").Text,/Confirmed date/);
+    assert.match(messages.get("booking-unavailable").Text,/alternative/);
+    assert.match(messages.get("booking-cancelled").Text,/cancelled/);
+
+    const rotated=await studio.actor.tab.save(first.sharePath,"POST",{action:"create",generation:first.generation});
+    assert.equal(rotated.status,200);
+    assert.equal((await openQuotation(mailToken)).status,404);
+
+    // A provider timeout after intent preparation stays unconfirmed. A signed callback
+    // uses this same RPC to reconcile the job and suppress further sends to a hard-bounced address.
+    const suppressAddress=`suppressed-${nonce}@example.com`;
+    const pending=await issue(suppressAddress);
+    assert.equal((await studio.actor.tab.save(prefsPath,"POST",{quote:pending.quotation.id,revision:1})).status,202);
+    let attempts=0;
+    const ambiguous={provider:"ses",send:async()=>{attempts++;return {state:"unconfirmed"};}};
+    await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
+    await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
+    assert.equal(attempts,1);
+    const unresolved=(await jobs()).find((job)=>job.record_id===pending.quotation.id);
+    assert.equal(unresolved.state,"unconfirmed");
+    const feedback={p_id:unresolved.id,p_receipt:"fixture-accepted",p_recipient:emailDigest(suppressAddress),p_status:"bounced",p_suppress:true};
+    assert.equal((await studio.actor.client.rpc("record_transactional_email_event",feedback)).error?.code,"42501");
+    assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_recipient:emailDigest(customerEmail)})).data,false);
+    assert.equal((await fixtures.rpc("record_transactional_email_event",feedback)).data,true);
+    assert.equal((await fixtures.rpc("record_transactional_email_event",feedback)).data,true);
+    assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_status:"complained"})).data,true);
+    assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_status:"delivered",p_suppress:false})).data,true);
+    assert.equal((await jobs()).find((job)=>job.id===unresolved.id).state,"complained");
+    const suppressed=await issue(suppressAddress);
+    assert.equal((await studio.actor.tab.save(prefsPath,"POST",{quote:suppressed.quotation.id,revision:1})).status,202);
+    await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
+    assert.equal(attempts,1);
+    assert.equal((await jobs()).find((job)=>job.record_id===suppressed.quotation.id).state,"skipped");
+    t.after(()=>localSql(`delete from public.transactional_email_suppressions where recipient_hash='${emailDigest(suppressAddress)}';`));
+
+    const stale=await issue(customerEmail);
+    assert.equal((await studio.actor.tab.save(prefsPath,"POST",{quote:stale.quotation.id,revision:1})).status,202);
+    localSql(`update public.workspace_transactional_email_outbox set created_at=clock_timestamp()-interval '25 hours'
+      where workspace_id='${studio.id}' and record_id='${stale.quotation.id}';`);
+    await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
+    assert.equal((await jobs()).find((job)=>job.record_id===stale.quotation.id).state,"skipped");
+
+    assert.equal((await openQuotation(stale.share.token,"accept",stale.quotation)).status,200);
+    assert.equal((await studio.actor.tab.save(prefsPath,"PUT",{...settings,acceptances:false,version:1})).status,200);
+    await processTransactionalEmailBatch(fixtures,transport,studio.id);
+    const savedAcceptance=(await jobs()).find((job)=>job.record_id===stale.quotation.id && job.kind==="acceptance-customer");
+    assert.equal(savedAcceptance.state,"captured");
+    await capture(savedAcceptance);
+    assert.equal((await jobs()).find((job)=>job.record_id===stale.quotation.id && job.kind==="acceptance-business").state,"skipped");
+
+    const latestEnquiry=await guest.save("/api/public-quotes/"+slug+"/enquiries","POST",{...payload,submissionKey:randomUUID()});
+    assert.equal(latestEnquiry.status,201);
+    const latestReceipt=(await latestEnquiry.json()).receipt;
+    localSql(`delete from public.workspace_pricing_assignments where workspace_id='${studio.id}';`);
+    await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
+    assert.equal((await jobs()).find((job)=>job.record_id===latestReceipt.reference && job.kind==="enquiry-customer").state,"skipped");
+    assert.equal(attempts,1);
+    assert.equal((await studio.actor.tab.request(prefsPath)).status,403);
+  });
+
   await t.test("TC-M13-R04-01 online acceptance ends at midnight in the quotation time zone", async () => {
     const { enquiries } = await readInbox(other.actor, other.base + "/enquiries");
     const record = enquiries.find((item) => item.reference !== enquiries[0].reference);
@@ -3351,6 +3549,13 @@ test("quotation email templates", async (t) => {
     assert.equal((await member.tab.save(owner.path, "POST", input)).status, 403);
     assert.equal((await outsider.tab.save(owner.path, "POST", input)).status, 404);
     assert.equal((await owner.tab.request(owner.path, { method: "POST", headers: { Origin: "https://example.com" } })).status, 403);
+    assert.equal((await owner.tab.save(owner.path, "POST", input)).status, 403);
+    const paidPolicy = "template-email-test-" + nonce;
+    localSql(`insert into public.pricing_capability_policies (industry_key,plan_key,version,premium,allowed_capabilities,decision_reference)
+      values ('${paidPolicy}','starter',1,true,array[]::text[],'Synthetic preview entitlement');
+      insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${owner.id}','${paidPolicy}','starter','Synthetic paid workspace');`);
+    t.after(() => localSql(`delete from public.pricing_capability_policies where industry_key='${paidPolicy}';`));
     assert.equal((await owner.tab.save(owner.path, "POST", { ...input, to: "arbitrary@example.com" })).status, 400);
     assert.equal((await owner.tab.save(owner.path, "POST", { ...input, version: 3 })).status, 409);
     assert.ok((await owner.client.rpc("reserve_quotation_email_preview", {

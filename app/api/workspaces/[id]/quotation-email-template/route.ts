@@ -1,3 +1,4 @@
+import { paidEmailAllowed } from "../../../../../src/server/transactional-email-jobs";
 import { productEmailDefault } from "../../../../../src/server/product-catalogue";
 import { createHash } from "node:crypto";
 import { validEmail } from "../../../../../src/server/auth";
@@ -60,6 +61,7 @@ export async function POST(request: Request, { params }: Context) {
     const { id } = await params;
     const access = await workspaceAccess(id, "manageAutomation");
     if (access.status !== 200) return failed(access.status);
+    if (!await paidEmailAllowed(privilegedSupabase(), id)) return failed(403);
     const input = await readJsonObject(request, 256);
     const { requestId, version } = input ?? {};
     if (!manualQuotationVersion(version) || typeof requestId !== "string" || !workspaceIdFormat.test(requestId)
@@ -89,6 +91,7 @@ export async function POST(request: Request, { params }: Context) {
         if (!message) return json({ error: "Could not render this template. Check the expanded subject and message length." }, 422);
         const text = "This is a local preview using fictional quotation details.\n\n" + message.body;
         const theme = resolveBrandTheme(access.row.brand_color, access.row.branding);
+        if (!await paidEmailAllowed(privilegedSupabase(), id)) return failed(403);
         await delivery.send({ id: messageId, to: recipient, subject: `[Test] ${message.subject}`, text,
           html: brandedQuotationEmail(access.row.name, text, theme) });
         return json({ delivered: true }, 201);

@@ -308,8 +308,8 @@ function recordBase(record: ManualQuotationRecord, profile: BusinessProfile) {
   return { revision: record.base?.revision ?? 1, locale: profile.locale, timeZone: profile.timeZone };
 }
 
-export function ManualQuotations({ profile, canIssue, canExport, canDelete, switchGuard }: {
-  profile: BusinessProfile; canIssue: boolean; canExport: boolean; canDelete: boolean; switchGuard: DraftSwitchGuard;
+export function ManualQuotations({ profile, canIssue, canExport, canDelete, canSendEmail, switchGuard }: {
+  profile: BusinessProfile; canIssue: boolean; canExport: boolean; canDelete: boolean; canSendEmail?: boolean; switchGuard: DraftSwitchGuard;
 }) {
   const url = `/api/workspaces/${profile.id}/quotations`;
   const catalogueUrl = `/api/workspaces/${profile.id}/services`;
@@ -440,7 +440,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
       {selected.quotation ? <>
         <button type="button" className="text-link quotation-back" onClick={close}><ArrowLeft size={16} /> All quotations</button>
         {selected.enquiry && <EnquirySummary enquiry={selected.enquiry} locale={profile.locale} />}
-        <IssuedQuotation key={selected.quotation.revision} quotation={selected.quotation} workspaceId={profile.id} working={busy} customerPhone={selected.enquiry?.phone}
+        <IssuedQuotation key={selected.quotation.revision} quotation={selected.quotation} workspaceId={profile.id} working={busy} customerPhone={selected.enquiry?.phone} canSendEmail={canSendEmail}
           onRevision={() => void createRevision(selected.quotation)} />
       </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record}
         profile={profile} usage={usage} canIssue={canIssue} canDelete={canDelete} switchGuard={switchGuard}
@@ -478,7 +478,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
       </>}
       {canIssue && <div className="quotation-list-links">
         <button type="button" className="text-link" disabled={busy} onClick={() => setCatalogueOpen(true)}><Library size={16} /> Saved services</button>
-        <Link href="/app/quotation-emails" className="text-link"><Mail size={16} /> Quotation emails</Link>
+        <Link href="/app/quotation-emails" className="text-link"><Mail size={16} /> {canSendEmail ? "Email notifications" : "Quotation email template"}</Link>
         {usage && <span>{usage.used} of {usage.allowance} Free quotations used this month</span>}
       </div>}
     </section>}

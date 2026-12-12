@@ -1,4 +1,5 @@
 import { enquiryText, isEnquiryDate, type QuoteEnquiryAnswer } from "./quote-enquiry.ts";
+import type { EmailStatusSummary } from "./transactional-email.ts";
 import type { FormalQuotation } from "./formal-quotation.ts";
 
 export const bookingKinds = {
@@ -26,6 +27,7 @@ export type BusinessBooking = Omit<BookingRequest, "notes" | "location"> & {
 };
 export type BookingDashboard = { requests: BusinessBooking[]; total: number; pending: number; confirmed: number };
 export type BookingRecord = BusinessBooking & Pick<BookingDetails, "notes" | "location"> & {
+  transactionalEmails?: EmailStatusSummary[];
   enquiryId: string | null; email: string; phone: string | null;
   history: { version: number; status: BookingStatus; at: string }[];
 };

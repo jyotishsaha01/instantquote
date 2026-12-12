@@ -33,7 +33,7 @@ function EmailPreview({ message, theme }: { message: QuotationEmailTemplate; the
   </div>;
 }
 
-export function QuotationEmailEditor({ profile }: { profile: BusinessProfile }) {
+export function QuotationEmailEditor({ profile, allowLocalPreview = false }: { profile: BusinessProfile; allowLocalPreview?: boolean }) {
   const url = templateUrl(profile.id);
   const [saved, setSaved] = useState<QuotationEmailSettings>();
   const [fields, setFields] = useState<QuotationEmailTemplate>(defaultQuotationEmailTemplate);
@@ -132,12 +132,12 @@ export function QuotationEmailEditor({ profile }: { profile: BusinessProfile }) 
       <section className="panel space-y-4" aria-label="Email preview">
         <h2>Preview</h2>
         {preview ? <EmailPreview message={preview} theme={profile.branding} /> : <p>Use the available placeholders to see an example.</p>}
-        <p className="muted break-words">Local tests go to Mailpit for your verified sign-in address, {saved.email}.</p>
+        {allowLocalPreview && <><p className="muted break-words">Local tests go to Mailpit for your verified sign-in address, {saved.email}.</p>
         <div className="inline-actions flex-wrap">
           <button type="button" className="button button-outline" disabled={Boolean(busy) || unsaved || !saved.version || !saved.email}
             onClick={() => void sendPreview()}><Mail size={16} /> {busy === "send" ? "Sending…" : "Send test email"}</button>
           {requestId && !busy && <button type="button" className="button button-quiet" onClick={() => setRequestId(undefined)}>Start a new test</button>}
-        </div>
+        </div></>}
       </section>
     </div>}
   </div>;

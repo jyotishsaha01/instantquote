@@ -18,7 +18,13 @@ export async function GET(request: Request, { params }: Context) {
       p_workspace: id, p_booking: reference, p_offset: (Number(page) - 1) * 20,
     });
     if (error) throw error;
-    return data ? json(data) : failed(404);
+    if (!data) return failed(404);
+    if (reference) {
+      const { data: messages } = await privilegedSupabase().from("workspace_transactional_email_outbox")
+        .select("kind,state,updated_at").eq("workspace_id",id).eq("record_id",reference).like("kind","booking-%").order("updated_at");
+      if (messages?.length) return json({ ...data, transactionalEmails:messages });
+    }
+    return json(data);
   } catch {
     return failed(503);
   }

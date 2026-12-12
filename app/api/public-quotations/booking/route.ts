@@ -2,7 +2,7 @@ import { bookingDetails } from "../../../../src/domain/booking";
 import { quotationShareToken } from "../../../../src/domain/quotation-share";
 import { customerBooking, sharedBooking } from "../../../../src/server/bookings";
 import { reserveBookingRequest } from "../../../../src/server/quotation-pdf-limit";
-import { quotationShareDigest, sharedQuotation } from "../../../../src/server/quotation-share";
+import { customerQuotationDigest, sharedQuotation } from "../../../../src/server/quotation-share";
 import { readJsonObject } from "../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../src/server/supabase";
 import { failed, json } from "../../../../src/server/workspaces";
@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   if (!input || typeof input.token !== "string" || !quotationShareToken.test(input.token)
     || Object.keys(input).some((key) => key !== "token" && key !== "details")) return unavailable();
 
-  const digest = quotationShareDigest(input.token);
+  const digest = await customerQuotationDigest(input.token).catch(() => null);
+  if (!digest) return json({ error: "This booking could not be loaded. Try again." }, 503);
   const capacity = reserveBookingRequest(digest);
   if (!capacity.release) return Response.json({ error: "Too many requests. Try again shortly." }, {
     status: 429, headers: { "Retry-After": String(capacity.retryAfter), "Cache-Control": "private, no-store" },

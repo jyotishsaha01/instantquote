@@ -1,6 +1,6 @@
 import "server-only";
 
-export type EnquiryNotificationEmail = { id: string; to: string; subject: string; text: string; html?: string };
+export type EnquiryNotificationEmail = { id: string; to: string; subject: string; text: string; html?: string; fromName?: string; replyTo?: string; eventId?: string };
 export type EnquiryNotificationDelivery = {
   hasDelivered(id: string): Promise<boolean>;
   send(email: EnquiryNotificationEmail): Promise<void>;
@@ -22,13 +22,13 @@ export function mailpitEnquiryNotificationDelivery(inbox = process.env.INSTANTQU
       if (!Array.isArray(messages)) throw new Error("Mailpit could not confirm delivery.");
       return messages.some((message) => message?.MessageID === id);
     },
-    async send({ id, to, subject, text, html }) {
+    async send({ id, to, subject, text, html, fromName, replyTo }) {
       const receipt = await request("/api/v1/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          From: { Email: "notifications@instantquote.local", Name: "InstantQuote" },
-          To: [{ Email: to }], Subject: subject, Text: text, ...(html && { HTML: html }),
+          From: { Email: "notifications@instantquote.local", Name: fromName ?? "InstantQuote" },
+          To: [{ Email: to }], ...(replyTo && { ReplyTo: [{ Email: replyTo }] }), Subject: subject, Text: text, ...(html && { HTML: html }),
           Headers: { "Message-ID": `<${id}>` },
         }),
       });

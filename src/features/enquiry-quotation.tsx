@@ -13,8 +13,8 @@ import { QuotationRevisions } from "./quotation-revisions";
 import { QuotationSharing } from "./quotation-sharing";
 import { QuotationPdfPanel } from "./quotation-pdf-panel";
 
-export function IssuedQuotation({ quotation, workspaceId, onRevision, working, customerPhone }: {
-  quotation: FormalQuotation; workspaceId: string; onRevision: () => void; working: boolean; customerPhone?: string | null;
+export function IssuedQuotation({ quotation, workspaceId, onRevision, working, customerPhone, canSendEmail }: {
+  quotation: FormalQuotation; workspaceId: string; onRevision: () => void; working: boolean; customerPhone?: string | null; canSendEmail?: boolean;
 }) {
   const url = `/api/workspaces/${workspaceId}/quotations/${quotation.id}`;
   const revision = `revision=${quotation.revision}`;
@@ -37,7 +37,7 @@ export function IssuedQuotation({ quotation, workspaceId, onRevision, working, c
     <QuotationDocument quotation={quotation} status={status} logo={quotation.hasLogo ? url + "?asset=logo&" + revision : undefined} />
     <QuotationRevisions quotation={quotation} url={url} onVersion={setVersion} disabled={working} workspaceId={workspaceId} />
     <details className="panel quotation-other-actions"><summary>Sharing and business outcome</summary>
-      <QuotationSharing workspaceId={workspaceId} url={url + "/share?" + revision} quotation={quotation} />
+      <QuotationSharing workspaceId={workspaceId} canSendEmail={canSendEmail} url={url + "/share?" + revision} quotation={quotation} />
       <QuotationOutcomeEditor workspaceId={workspaceId} quotation={quotation} />
     </details>
   </section>;

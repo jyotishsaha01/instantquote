@@ -4,7 +4,7 @@ import { quotationShareToken } from "../../../../src/domain/quotation-share";
 import { quotationImageResponse } from "../../../../src/server/formal-quotations";
 import { reserveQuotationAcceptance } from "../../../../src/server/quotation-pdf-limit";
 import { quotationPdfResponse } from "../../../../src/server/quotation-download";
-import { customerQuotation, quotationShareDigest, sharedQuotation } from "../../../../src/server/quotation-share";
+import { customerQuotation, customerQuotationDigest, sharedQuotation } from "../../../../src/server/quotation-share";
 import { readJsonObject } from "../../../../src/server/request-json";
 import { privilegedSupabase, sameOrigin } from "../../../../src/server/supabase";
 import { failed, json } from "../../../../src/server/workspaces";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const permitted = action === "accept" ? ["token", "action", "revision", "totalCents", "currency", "acknowledged"] : ["token", "action"];
     if (Object.keys(input).some((key) => !permitted.includes(key))) return unavailable();
 
-    const digest = quotationShareDigest(token);
+    const digest = await customerQuotationDigest(token);
     if (action === "accept") {
       const { revision, totalCents, currency, acknowledged } = input;
       if (acknowledged !== true || !validQuotationRevision(revision) ||

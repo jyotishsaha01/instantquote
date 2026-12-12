@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, Mail, Phone } from "lucide-react";
 import { bookingKinds, bookingStatusLabels, bookingTimes, formatBookingDate, type BookingDashboard, type BookingRecord, type BookingStatus } from "../domain/booking";
 import type { BusinessProfile } from "../domain/business-profile";
+import { emailKinds,emailStates } from "../domain/transactional-email";
 import { quotationMailto } from "../domain/quotation-share";
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
@@ -18,6 +20,8 @@ async function bookingResource<T>(url: string, init?: RequestInit): Promise<T> {
 
 export function WorkspaceBookings({ profile }: { profile: BusinessProfile }) {
   const url = `/api/workspaces/${profile.id}/bookings`;
+  const requested = useSearchParams().get("booking");
+  const initial = useRef(requested && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested) ? requested : null);
   const [page, setPage] = useState(1);
   const [list, setList] = useState<BookingDashboard>();
   const [record, setRecord] = useState<BookingRecord>();
@@ -56,6 +60,13 @@ export function WorkspaceBookings({ profile }: { profile: BusinessProfile }) {
 
   useEffect(() => () => { opening.current?.abort(); change.current?.abort(); }, []);
   useEffect(() => { if (record) heading.current?.focus(); }, [record?.id]);
+  useEffect(() => {
+    if (initial.current) {
+      const id = initial.current;
+      initial.current = null;
+      void open(id);
+    }
+  }, [url]);
 
   async function open(id: string) {
     if (opening.current) return;
@@ -139,6 +150,9 @@ export function WorkspaceBookings({ profile }: { profile: BusinessProfile }) {
             <button type="button" className="text-link" disabled={busy} onClick={() => setCancel(false)}>Keep booking</button>
           </div>
         </> : <button type="button" className="text-link justify-self-start" disabled={busy} onClick={() => setCancel(true)}>Cancel booking</button>)}
+        {record.transactionalEmails?.length && <details><summary>Email notifications</summary>
+          {record.transactionalEmails.map((job)=><p key={job.kind}>{emailKinds[job.kind]} · {emailStates[job.state]}</p>)}
+        </details>}
         {(record.email || record.phone) && <div className="inline-actions flex-wrap">
           {record.email && <a className="button button-outline" href={quotationMailto(record.email, `Booking request ${record.id}`)}>
             <Mail size={17} aria-hidden="true" /> Email customer</a>}
