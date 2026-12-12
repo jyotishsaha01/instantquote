@@ -1,5 +1,6 @@
 import "server-only";
 
+import { bookingSettings } from "../domain/booking";
 import { randomBytes } from "node:crypto";
 import { requestedQuotationRevision } from "../domain/quotation-revision";
 import { validEmail } from "./auth";
@@ -37,6 +38,18 @@ export async function configureQuotationSharing(request: Request, id: string, re
     }
     const input = await readJsonObject(request, 2048);
     const { generation, acceptanceEnabled, email, phone, whatsapp } = input ?? {};
+    if (input && Object.hasOwn(input, "booking")) {
+      const booking = bookingSettings(input.booking);
+      if (!booking || typeof generation !== "string" || !workspaceIdFormat.test(generation)
+        || Object.keys(input).length !== 2) return json({ error: "Check the booking options and try again." }, 400);
+      const { data, error } = await privilegedSupabase().rpc("configure_quotation_booking", {
+        p_workspace: access.row.id, p_actor: access.user.id, p_quote: quotation.id,
+        p_revision: quotation.revision, p_generation: generation, p_settings: booking,
+      });
+      if (error) return failed(503);
+      return data ? json({ generation: data, booking })
+        : json({ error: "Reload the customer link before saving booking options. The link must be active." }, 409);
+    }
     const invalid = () => json({ error: "Enter a valid email and international phone numbers for the enabled contact options." }, 400);
     if (typeof generation !== "string" || !workspaceIdFormat.test(generation) || typeof acceptanceEnabled !== "boolean"
       || Object.keys(input ?? {}).some((key) => !["generation", "acceptanceEnabled", "email", "phone", "whatsapp"].includes(key))) {

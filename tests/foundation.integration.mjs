@@ -2413,6 +2413,161 @@ test("published quote enquiries", async (t) => {
     assert.equal((await openQuotation(link.token)).status, 404);
   });
 
+  await t.test("BR01–20 · accepts one reviewed booking and records separate, versioned business decisions", async () => {
+    const studio = await workspace(await actor("free-booking"), businessB);
+    const manager = await actor("booking-manager");
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${studio.id}','${manager.userId}','admin'),('${studio.id}','${teammate.userId}','member');`);
+    const forms = studio.base + "/forms";
+    const created = await studio.actor.tab.save(forms, "POST", { action: "create", template: "TPL-EVT-001" });
+    assert.equal(created.status, 201);
+    const { id: form } = await created.json();
+    const published = await studio.actor.tab.save(forms, "POST", { action: "publish", form, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true });
+    assert.equal(published.status, 200);
+    const { slug } = await published.json();
+    const today = localSql("select (clock_timestamp() at time zone 'America/New_York')::date;");
+    const yesterday = localSql("select (clock_timestamp() at time zone 'America/New_York')::date - 1;");
+    const date = localSql("select (clock_timestamp() at time zone 'America/New_York')::date + 45;");
+    const submitted = await guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
+      version: 1, submissionKey: randomUUID(), consent: true, name: "Alex Booking", email: "alex-booking@example.com",
+      phone: "+12025550172", answers: { package: "wedding", "wedding-album": true, "wedding-film": true, "wedding-hours": "0",
+        date, "wedding-venue": "Rosewood Gardens" },
+    });
+    assert.equal(submitted.status, 201);
+    const { receipt } = await submitted.json();
+    assert.equal(receipt.totalCents, 234900);
+    const started = await studio.actor.tab.save(studio.base + "/quotations", "POST", { enquiry: receipt.reference });
+    assert.equal(started.status, 200);
+    const path = studio.base + "/quotations/" + (await started.json()).id;
+    const review = await (await studio.actor.tab.request(path + "?preview=1")).json();
+    assert.ok(review.review);
+    const issued = await studio.actor.tab.save(path, "POST", { version: review.version, review: review.review });
+    assert.equal(issued.status, 201);
+    const { quotation: quote } = await issued.json();
+    const linkPath = path + "/share?revision=1";
+    const link = await (await studio.actor.tab.save(linkPath, "POST", { action: "create", generation: null })).json();
+    const settings = { enabled: true, kind: "wedding", time: true, location: true, notes: true };
+    const beforeAcceptance = await studio.actor.tab.save(linkPath, "PATCH", { generation: link.generation, ...disabledOptions, acceptanceEnabled: true });
+    assert.equal(beforeAcceptance.status, 200);
+    let { generation } = await beforeAcceptance.json();
+    const endpoint = "/api/public-quotations/booking";
+    const requestAsCustomer = (details, token = link.token) => guest.save(endpoint, "POST", { token, ...(details && { details }) });
+    const firstChoice = { date, time: "afternoon", location: "Rosewood Gardens", notes: "Please call about parking.\nUse the west gate." };
+    assert.equal((await requestAsCustomer(firstChoice)).status, 404);
+    assert.equal((await requestAsCustomer()).status, 404);
+    assert.equal((await openQuotation(link.token, "accept", quote)).status, 200);
+    assert.deepEqual(await (await requestAsCustomer()).json(), {});
+    assert.equal((await requestAsCustomer(firstChoice)).status, 409);
+    assert.equal((await requestAsCustomer(firstChoice,"0".repeat(43))).status, 404);
+    assert.equal((await guest.request(endpoint, { method: "POST", headers: { Origin: "https://invalid.example.com" } })).status, 403);
+    assert.equal((await guest.save(endpoint, "POST", { token: link.token, details: firstChoice, workspaceId: other.id })).status, 404);
+    assert.equal((await teammate.tab.save(linkPath, "PATCH", { generation, booking: settings })).status, 403);
+    assert.equal((await other.actor.tab.save(linkPath, "PATCH", { generation, booking: settings })).status, 404);
+
+    const update = async (booking) => {
+      const response = await studio.actor.tab.save(linkPath, "PATCH", { generation, booking });
+      assert.equal(response.status, 200);
+      generation = (await response.json()).generation;
+    };
+    await update({ ...settings, notes: false });
+    const offer = await (await requestAsCustomer()).json();
+    assert.deepEqual(offer.offer, { settings: { ...settings, notes: false }, today, preferredDate: date, preferredLocation: "Rosewood Gardens" });
+    assert.equal((await requestAsCustomer(firstChoice)).status, 422);
+    await update(settings);
+    assert.equal((await requestAsCustomer({ ...firstChoice, date: yesterday })).status, 422);
+    assert.equal((await requestAsCustomer({ ...firstChoice, date: "2027-02-30" })).status, 400);
+    const responses = await Promise.all([requestAsCustomer(firstChoice), requestAsCustomer(firstChoice)]);
+    assert.deepEqual(responses.map(({ status }) => status).sort(), [200,201]);
+    const [saved, replay] = await Promise.all(responses.map((response) => response.json()));
+    assert.deepEqual(saved, replay);
+    assert.deepEqual(await (await requestAsCustomer()).json(), saved);
+    assert.equal(saved.request.status, "pending");
+    assert.match(saved.request.id, /^[a-f0-9-]{36}$/);
+    assert.ok(!("workspace_id" in saved.request) && !("business_notification_pending" in saved.request));
+    assert.equal((await requestAsCustomer({ ...firstChoice, time: "morning" })).status, 409);
+    await update({ ...settings, enabled: false });
+    assert.equal((await (await requestAsCustomer()).json()).request.id, saved.request.id);
+
+    const dashboard = studio.base + "/bookings";
+    const recordPath = dashboard + "?booking=" + saved.request.id;
+    assert.equal((await guest.request(dashboard)).status, 401);
+    assert.equal((await teammate.tab.request(dashboard)).status, 403);
+    assert.equal((await other.actor.tab.request(recordPath)).status, 404);
+    assert.equal((await other.actor.tab.request(other.base + "/bookings?booking=" + saved.request.id)).status, 404);
+    const list = await (await manager.tab.request(dashboard)).json();
+    assert.equal(list.total, 1);
+    assert.equal(list.pending, 1);
+    assert.equal(list.confirmed, 0);
+    assert.equal(list.requests[0].customer, quote.customerName);
+    assert.equal(list.requests[0].totalCents, 234900);
+    const decide = (tab, version, status, target = dashboard) => tab.save(target, "PATCH", { booking: saved.request.id, version, status });
+    assert.equal((await decide(teammate.tab, 1, "confirmed")).status, 403);
+    assert.equal((await decide(other.actor.tab, 1, "confirmed", other.base + "/bookings")).status, 404);
+    assert.equal((await decide(manager.tab, 1, "cancelled")).status, 409);
+    const decisions = await Promise.all([decide(studio.actor.tab, 1, "confirmed"), decide(manager.tab, 1, "confirmed")]);
+    assert.deepEqual(decisions.map(({ status }) => status).sort(), [200,409]);
+    assert.equal((await (await requestAsCustomer()).json()).request.status, "confirmed");
+    assert.equal((await (await studio.actor.tab.request(dashboard)).json()).confirmed, 1);
+    assert.equal((await decide(manager.tab, 2, "cancelled")).status, 200);
+    assert.equal((await (await requestAsCustomer()).json()).request.status, "cancelled");
+    assert.equal((await decide(manager.tab, 3, "confirmed")).status, 409);
+    const detail = await (await manager.tab.request(recordPath)).json();
+    assert.equal(detail.email, "alex-booking@example.com");
+    assert.equal(detail.quotationId, quote.id);
+    assert.equal(detail.enquiryId, receipt.reference);
+    assert.deepEqual(detail.history.map(({ version, status }) => [version,status]), [[1,"pending"],[2,"confirmed"],[3,"cancelled"]]);
+    assert.equal((await (await openQuotation(link.token)).json()).status, "accepted");
+    const followUp = await (await studio.actor.tab.request(studio.base + "/enquiries/" + receipt.reference + "/follow-up")).json();
+    assert.equal(followUp.followUp.status, "new");
+    assert.equal((await fixtures.from("workspace_booking_requests").select("business_notification_pending").eq("workspace_id",studio.id).single()).data.business_notification_pending, false);
+    const history = await fixtures.from("workspace_booking_events").select("customer_notification_pending").eq("workspace_id",studio.id);
+    assert.ok(history.data.every(({ customer_notification_pending }) => !customer_notification_pending));
+    for (const client of [anonymousClient(), studio.actor.client, other.actor.client]) {
+      assert.equal((await client.from("workspace_booking_requests").select("id")).error?.code, "42501");
+      assert.equal((await client.rpc("read_workspace_bookings", { p_workspace: studio.id, p_booking: saved.request.id, p_offset: 0 })).error?.code, "42501");
+    }
+    assert.equal((await studio.actor.tab.save(linkPath, "POST", { action: "revoke", generation })).status, 200);
+    assert.equal((await requestAsCustomer()).status, 404);
+    assert.equal((await requestAsCustomer(firstChoice)).status, 404);
+  });
+
+  await t.test("BR07, BR13, BR15 · allows same-day preferences, saves paid intents and handles unavailable dates", async () => {
+    const studio = await workspace(await actor("paid-booking"), businessB);
+    localSql(`insert into public.workspace_pricing_assignments (workspace_id,industry_key,plan_key,decision_reference)
+      values ('${studio.id}','${industry}','starter','Synthetic paid workspace');`);
+    const day = localSql("select (clock_timestamp() at time zone 'America/New_York')::date;");
+    const validity = localSql("select (clock_timestamp() at time zone 'America/New_York')::date + 14;");
+    for (const status of ["unavailable", "confirmed"]) {
+      const path = studio.base + "/quotations/" + randomUUID();
+      const draft = { title: "Site visit", customerName: "Fictional Customer", customerEmail: "request@example.com", currency: "USD",
+        terms: "Written terms.", validUntil: validity, items: [{ label: "Visit", quantity: 1, unitCents: 7500 }], discountCents: 0, taxCents: 0 };
+      assert.equal((await studio.actor.tab.save(path,"PUT",{ version:0,draft })).status, 201);
+      const review = await (await studio.actor.tab.request(path + "?preview=1")).json();
+      const issued = await studio.actor.tab.save(path, "POST", { version: review.version, review: review.review });
+      assert.equal(issued.status, 201);
+      const { quotation } = await issued.json();
+      const share = await (await studio.actor.tab.save(path + "/share","POST",{ action:"create",generation:null })).json();
+      const options = await studio.actor.tab.save(path + "/share","PATCH",{ generation:share.generation, ...disabledOptions, acceptanceEnabled:true });
+      assert.equal(options.status, 200);
+      const { generation } = await options.json();
+      assert.equal((await studio.actor.tab.save(path + "/share","PATCH",{ generation, booking: {enabled:true,kind:"site",time:false,location:false,notes:false} })).status, 200);
+      assert.equal((await openQuotation(share.token,"accept",quotation)).status, 200);
+      const payload = { token:share.token, details:{ date:day,time:null,location:null,notes:null } };
+      const booked = await guest.save("/api/public-quotations/booking","POST",payload);
+      assert.equal(booked.status, 201);
+      const { request } = await booked.json();
+      assert.equal(request.date, day);
+      assert.equal((await studio.actor.tab.save(studio.base + "/bookings","PATCH",{ booking:request.id,version:1,status })).status, 200);
+      const idempotent = await guest.save("/api/public-quotations/booking","POST",payload);
+      assert.equal(idempotent.status, 200);
+      assert.equal((await idempotent.json()).request.status, status);
+      const jobs = await fixtures.from("workspace_booking_requests").select("business_notification_pending").eq("workspace_id",studio.id).eq("id",request.id).single();
+      assert.equal(jobs.data.business_notification_pending, true);
+      const changed = await fixtures.from("workspace_booking_events").select("customer_notification_pending").eq("workspace_id",studio.id).eq("booking_id",request.id).eq("version",2).single();
+      assert.equal(changed.data.customer_notification_pending, status === "confirmed");
+    }
+  });
+
   await t.test("TC-M13-R04-01 online acceptance ends at midnight in the quotation time zone", async () => {
     const { enquiries } = await readInbox(other.actor, other.base + "/enquiries");
     const record = enquiries.find((item) => item.reference !== enquiries[0].reference);

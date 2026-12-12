@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.11 Quotation Acceptance and Customer Communication is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.12 Booking Requests is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -26,9 +26,11 @@ Phase 4.11 Quotation Acceptance and Customer Communication is ready for local fo
 
 **4.10 · Professional PDF Generation (PDF01–PDF18).** Free and paid workspaces can download branded Elegant or Modern A4 PDFs. Drafts show a watermark and offer optional colour, logo, introduction and thank-you settings. Preview and export share the page layout. Issuance freezes appearance with pricing, terms and branding. Existing issued PDFs retain their original renderer. Historical downloads and authorized sharing continue to use their saved versions.
 
-**4.11 · Quotation Acceptance and Customer Communication (QA01–QA20).** The private Eleanor & Lucas quotation shows issued pricing, terms and the original PDF. Customers review the exact version, total and currency before confirming acceptance. One immutable receipt records the terms acknowledgement and timestamp. Quotations refresh in the business dashboard while the lead status remains independent. Configured email, WhatsApp and telephone actions are manual and available on every plan. Eligible paid acceptances save a business notification intent for Phase 4.13.
+**4.11 · Quotation Acceptance and Customer Communication (QA01–QA20).** Founder approved implementation progression. The private Eleanor & Lucas quotation shows issued pricing, terms and the original PDF. Customers review the exact version, total and currency before confirming acceptance. One immutable receipt records the terms acknowledgement and timestamp. Quotations refresh in the business dashboard while the lead status remains independent. Configured email, WhatsApp and telephone actions are manual and available on every plan. Eligible paid acceptances save a business notification intent for Phase 4.13.
 
-**Next · 4.12 Booking requests**, pending founder approval.
+**4.12 · Booking Requests (BR01–BR20).** Owners and Managers can offer booking requests on a shared quotation. Accepted customers can review and submit a preferred local date and optional time, location and notes. Existing enquiry date and venue are prefilled when available. One request per accepted version survives retries. The workspace shows Pending, Confirmed and Total counts, customer and quotation details, and a history of manual confirmation, unavailability and cancellation. The private customer page shows the saved status. Quote and lead statuses remain independent. Basic booking works on all plans.
+
+**Next · 4.13 Branded transactional email**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -124,6 +126,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.12 · `node --test tests/booking.test.ts tests/quotation-revision.test.ts` passed 5. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs` passed 40. Zero failures or skips. Covered optional fields, service-local date boundaries and same-day requests, duplicate and concurrent decisions, tenant and role boundaries, revocation, status history and paid-only intents. TypeScript, production build, local migration and Supabase security advisors passed.
+- Chrome · 320, 390 and 1440 px. Verified opt-in, acceptance, date and venue prefill, review and edit, lost-response retry, durable receipt, dashboard update, manual confirmation and cancellation, and the linked enquiry with unchanged lead status. Captured desktop and mobile evidence.
+- Release checks · Physical-device and independent manual checks, the Phase 4.10 PDF character limitation and both Phase 3 deferred items remain open. Paid booking notification intents await Phase 4.13 delivery. A different date after unavailability is discussed directly with the business.
 
 - Phase 4.11 · `node --test tests/manual-quotation.test.ts tests/quotation-revision.test.ts` passed 4. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs` passed 38. Zero failures or skips. Covered mismatched confirmations, concurrent acceptance and supersession, duplicate receipts, tenant isolation, historic-link revocation, unchanged PDFs and paid-only notification eligibility. TypeScript, production build and local migration passed. Supabase security advisors reported no issues.
 - Chrome · 320, 390 and 1440 px. Verified a $2,349.00 USD quotation, PDF viewing and narrow-viewport download, confirmation and Go back focus, editable contact message and clipboard, thank-you and already-accepted screens, expired and replaced versions, and automatic dashboard refresh with the lead still New. Captured desktop and mobile evidence.

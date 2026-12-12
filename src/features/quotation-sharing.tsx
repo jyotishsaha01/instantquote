@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Copy, Link2 } from "lucide-react";
+import { bookingDefaults, bookingKinds, type BookingKind, type BookingSettings } from "../domain/booking";
 import type { FormalQuotation } from "../domain/formal-quotation";
 import { QuotationEmailComposer } from "./quotation-email";
 import type { QuotationCustomerOptions, QuotationShare } from "../domain/quotation-share";
@@ -19,6 +20,7 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [share, setShare] = useState<QuotationShare>();
+  const [booking, setBooking] = useState<BookingSettings>(() => bookingDefaults(quotation));
   const [options, setOptions] = useState<QuotationCustomerOptions>();
   const [generated, setGenerated] = useState<{ generation: string; url: string }>();
   const [notice, setNotice] = useState("");
@@ -36,6 +38,7 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
       const state: QuotationShare = await response.json();
       setShare(state);
       setOptions(state.options);
+      setBooking(state.booking ?? bookingDefaults(quotation));
     } catch (problem) {
       setShare(undefined);
       setError(problem instanceof Error ? problem.message : "Link status could not be loaded.");
@@ -71,25 +74,31 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
     }
   }
 
-  async function saveOptions(event: FormEvent) {
+  async function saveOptions(event: FormEvent, changes: { booking: BookingSettings } | QuotationCustomerOptions) {
     event.preventDefault();
-    if (!share?.generation || !options || busy) return;
+    if (!share?.generation || busy) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
       const response = await fetch(url, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ generation: share.generation, ...options }),
+        body: JSON.stringify({ generation: share.generation, ...changes }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Customer options could not be saved.");
+      if (!response.ok) throw new Error(result.error ?? "The customer options could not be saved.");
       if (generated?.generation === share.generation) setGenerated({ ...generated, generation: result.generation });
-      setShare({ ...share, generation: result.generation, options: result.options });
-      setOptions(result.options);
-      setNotice("Customer options saved.");
+      if (result.booking) {
+        setShare({ ...share, generation: result.generation, booking: result.booking });
+        setBooking(result.booking);
+        setNotice("Booking options saved.");
+      } else {
+        setShare({ ...share, generation: result.generation, options: result.options });
+        setOptions(result.options);
+        setNotice("Customer options saved.");
+      }
     } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Customer options could not be saved.");
+      setError(problem instanceof Error ? problem.message : "The customer options could not be saved.");
     } finally {
       setBusy(false);
     }
@@ -131,7 +140,7 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
         {link && <QuotationEmailComposer key={link} workspaceId={workspaceId} quotation={quotation} link={link} />}
         {share.acceptedAt && <p role="status"><strong>Customer accepted</strong> · <time dateTime={share.acceptedAt}>
           {formatWorkspaceTimestamp(share.acceptedAt, quotation)}</time></p>}
-        {!historical && share.generation && options && <form className="space-y-3" onSubmit={saveOptions}>
+        {!historical && share.generation && options && <form className="space-y-3" onSubmit={(event) => void saveOptions(event, options)}>
           <fieldset disabled={busy} className="space-y-3">
             <legend className="font-semibold">Customer options</legend>
             <label className="check-field">
@@ -155,6 +164,27 @@ export function QuotationSharing({ url, quotation, workspaceId, historical = fal
             <button type="submit" className="button button-outline">Save customer options</button>
           </fieldset>
         </form>}
+        {!historical && share.expiresAt && <details className="booking-share-settings rounded-lg border p-3">
+          <summary>Booking requests{share.booking?.enabled ? " · Enabled" : ""}</summary>
+          <form className="space-y-3 pt-3" onSubmit={(event) => void saveOptions(event, { booking })}>
+            <fieldset disabled={busy} className="space-y-3">
+              <label className="check-field"><input type="checkbox" checked={booking.enabled}
+                onChange={(event) => setBooking({ ...booking, enabled: event.target.checked })} /> Offer booking requests after acceptance</label>
+              {booking.enabled && <>
+                {!share.options.acceptanceEnabled && !share.acceptedAt && <p>Enable online acceptance in Customer options so customers can request a booking.</p>}
+                <label className="input-field"><span>Booking type</span>
+                  <select value={booking.kind} onChange={(event) => setBooking({ ...booking, kind: event.target.value as BookingKind })}>
+                    {Object.entries(bookingKinds).map(([kind, labels]) => <option key={kind} value={kind}>{labels.label}</option>)}
+                  </select>
+                </label>
+                {([["time", "Time preference"], ["location", bookingKinds[booking.kind].location], ["notes", "Additional information"]] as const)
+                  .map(([key, label]) => <label key={key} className="check-field"><input type="checkbox" checked={booking[key]}
+                    onChange={(event) => setBooking({ ...booking, [key]: event.target.checked })} /> Show {label.toLowerCase()}</label>)}
+              </>}
+              <button type="submit" className="button button-outline">Save booking options</button>
+            </fieldset>
+          </form>
+        </details>}
         {notice && <p role="status">{notice}</p>}
       </>}
     </>}

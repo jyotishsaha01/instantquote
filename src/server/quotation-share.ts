@@ -1,5 +1,6 @@
 import "server-only";
 
+import { bookingSettings } from "../domain/booking";
 import { createHash } from "node:crypto";
 import type { CustomerQuotation, QuotationCustomerOptions, QuotationShare, SharedQuotationStatus } from "../domain/quotation-share";
 import type { FormalQuotation } from "../domain/formal-quotation";
@@ -25,18 +26,20 @@ export async function quotationShareStatus(workspaceId: string, quotation: Forma
   const client = privilegedSupabase();
   const [{ data, error }, acceptance] = await Promise.all([
     client.from("workspace_quotation_share_links")
-      .select("generation,expires_at,view_until,revoked_at,acceptance_enabled,contact_email,contact_phone,contact_whatsapp")
+      .select("generation,expires_at,view_until,revoked_at,booking_settings,acceptance_enabled,contact_email,contact_phone,contact_whatsapp")
       .eq("workspace_id", workspaceId).eq("quotation_id", quotation.id).eq("revision", quotation.revision).maybeSingle(),
     client.from("workspace_quotation_acceptances").select("accepted_at")
       .eq("workspace_id", workspaceId).eq("quotation_id", quotation.id).eq("revision", quotation.revision).maybeSingle(),
   ]);
   if (error || acceptance.error) throw error ?? acceptance.error;
   const accessDeadline = data?.view_until ?? data?.expires_at;
+  const booking = bookingSettings(data?.booking_settings);
   return {
     generation: data?.generation ?? null,
     expiresAt: accessDeadline && !data?.revoked_at && Date.parse(accessDeadline) > Date.now() ? accessDeadline : null,
     options: customerOptions(data),
     acceptedAt: acceptance.data?.accepted_at ?? null,
+    ...(booking && { booking }),
   };
 }
 
@@ -46,13 +49,14 @@ export async function sharedQuotation(digest: string) {
   if (!data) return null;
   const row = data as {
     workspace_id: string;
-    version: QuotationVersionRow & OptionsRow & { accepted_at: string | null; view_until: string; superseded: boolean; expired: boolean };
+    version: QuotationVersionRow & OptionsRow & { accepted_at: string | null; view_until: string; superseded: boolean; expired: boolean; enquiry_id: string | null };
     expires_at: string;
   };
   const status: SharedQuotationStatus = row.version.accepted_at ? "accepted"
     : row.version.superseded ? "superseded" : row.version.expired ? "expired" : "active";
   return {
     workspaceId: row.workspace_id, expiresAt: row.expires_at, viewUntil: row.version.view_until, status,
+    superseded: row.version.superseded, enquiryId: row.version.enquiry_id,
     options: customerOptions(row.version), acceptedAt: row.version.accepted_at, ...quotationDocument(row.version),
   };
 }

@@ -1,3 +1,4 @@
+import type { BookingSettings } from "./booking";
 import type { FormalQuotation } from "./formal-quotation";
 
 export const quotationShareToken = /^[A-Za-z0-9_-]{43}$/;
@@ -11,6 +12,7 @@ export type QuotationCustomerOptions = {
 
 export type QuotationShare = {
   generation: string | null;
+  booking?: BookingSettings;
   expiresAt: string | null;
   acceptedAt: string | null;
   options: QuotationCustomerOptions;

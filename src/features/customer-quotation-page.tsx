@@ -7,6 +7,7 @@ import { brandPresentation, resolveBrandTheme } from "../domain/branding";
 import { quotationPdfAppearance } from "../domain/quotation-pdf-settings";
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import { CustomerBooking } from "./customer-booking";
 import { saveQuotationPdf } from "./quotation-file";
 
 type ViewState = { status: "loading" | "unavailable" | "error" } |
@@ -339,6 +340,7 @@ function CustomerDocument({ issued, token, assets, onUnavailable }: {
           <div className="private-quote-actions">{discussButton}</div>
           {pdfActions}
         </section>}
+        {accepted && <CustomerBooking token={token} quotation={quotation} discuss={hasContact ? discuss : undefined} />}
         {error && <p role="alert" className="notice error-notice">{error}</p>}
         {pdf && <section className="private-quote-card private-quote-pdf">
           <h2 tabIndex={-1} ref={pdfHeading}>Issued quotation PDF</h2>

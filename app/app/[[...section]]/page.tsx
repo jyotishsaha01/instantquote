@@ -26,7 +26,7 @@ import { readPrivateTemplate } from "../../../src/server/private-templates";
 import { currentAccount, initialWorkspace, workspaceAccess } from "../../../src/server/workspaces";
 
 const protectedSections: Partial<Record<string, WorkspacePermission>> = {
-  "pricing-studio": "manageForms", "private-templates": "manageForms", "service-library": "manageForms", quotations: "prepareQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
+  "pricing-studio": "manageForms", "private-templates": "manageForms", "service-library": "manageForms", quotations: "prepareQuotations", bookings: "manageQuotations", conversion: "viewAnalytics", "quotation-emails": "manageAutomation", team: "manageTeam",
 };
 
 export default async function Page(props: OwnerRoute) {

@@ -313,7 +313,10 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
 }) {
   const url = `/api/workspaces/${profile.id}/quotations`;
   const catalogueUrl = `/api/workspaces/${profile.id}/services`;
-  const enquiry = useSearchParams().get("enquiry");
+  const searchParams = useSearchParams();
+  const enquiry = searchParams.get("enquiry");
+  const requestedQuote = searchParams.get("quote");
+  const quote = requestedQuote && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestedQuote) ? requestedQuote : null;
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [list, setList] = useState<QuotationList>();
   const [selected, setSelected] = useState<OpenQuotation>();
@@ -330,7 +333,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
     const query = new URLSearchParams({ page: String(page) });
     if (filter.search) query.set("q", filter.search);
     if (filter.status) query.set("status", filter.status);
-    if (selected || catalogueOpen || (enquiry && busy)) return;
+    if (selected || catalogueOpen || ((enquiry || quote) && busy)) return;
     let checking = false;
     async function load(background = false) {
       if (checking || (background && document.hidden)) return;
@@ -351,7 +354,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", recheck);
     };
-  }, [url, page, refresh, filter, selected, catalogueOpen, canIssue, enquiry, busy]);
+  }, [url, page, refresh, filter, selected, catalogueOpen, canIssue, enquiry, quote, busy]);
 
   const read = useCallback(async (id: string, signal?: AbortSignal): Promise<OpenQuotation> => {
     const result = await quotationRequest<(ManualQuotationRecord & { quotation?: never }) | { quotation: FormalQuotation; enquiry?: QuotationEnquiry }>(
@@ -360,19 +363,20 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
   }, [url]);
 
   useEffect(() => {
-    if (!enquiry) return;
+    if (!enquiry && !quote) return;
     const controller = new AbortController();
     setBusy(true);
     setError("");
-    void quotationRequest<{ id: string }>(url, { method: "POST", body: { enquiry } }, controller.signal)
-      .then(({ id }) => read(id, controller.signal))
+    const opening = quote ? read(quote, controller.signal) : quotationRequest<{ id: string }>(url,
+      { method: "POST", body: { enquiry } }, controller.signal).then(({ id }) => read(id, controller.signal));
+    void opening
       .then((record) => { if (!controller.signal.aborted) setSelected(record); })
       .catch((problem: unknown) => {
-        if (!controller.signal.aborted) setError(problem instanceof Error ? problem.message : "This enquiry could not be opened.");
+        if (!controller.signal.aborted) setError(problem instanceof Error ? problem.message : "This quotation could not be opened.");
       })
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
-  }, [enquiry, read, url]);
+  }, [enquiry, quote, read, url]);
 
   async function open(id: string) {
     setBusy(true);
@@ -400,7 +404,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
   function close() {
     setSelected(undefined);
     setError("");
-    if (enquiry) window.history.replaceState(null, "", "/app/quotations");
+    if (enquiry || quote) window.history.replaceState(null, "", "/app/quotations");
     setRefresh((value) => value + 1);
   }
 

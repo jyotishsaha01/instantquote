@@ -32,3 +32,5 @@ export const reserveQuotationDocumentPreview = localWindowLimit(30, 120);
 export const reservePricingStudio = localWindowLimit(30, 120);
 
 export const reserveQuotationAcceptance = localWindowLimit(30, 600, 32);
+
+export const reserveBookingRequest = localWindowLimit(30, 600, 32);

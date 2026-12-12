@@ -2611,3 +2611,39 @@ h1, h2, h3, p { margin: 0; }
 .quotation-acceptance-summary > div { flex: 1 1 14rem; min-width: 0; }
 .quotation-acceptance-summary h3 { font-weight: 680; color: var(--quotation-teal); }
 .quotation-acceptance-summary p { color: var(--muted); font-size: .9rem; }
+
+.customer-booking { margin-block: 4px; scroll-margin: 14px; }
+.customer-booking.private-quote-status { display: grid; padding: clamp(14px, 3.7vw, 25px); }
+.customer-booking.private-quote-status > svg { color: var(--brand-secondary-ink); }
+.customer-booking-fields { display: grid; gap: 14px; }
+.customer-booking-fields .input-field { margin: 0; }
+.customer-booking-fields .input-field :is(input,select,textarea) { min-width: 0; width: 100%; }
+.customer-booking-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.customer-booking-review > div {
+  display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1.4fr); align-items: start;
+  gap: 10px; padding-block: 9px; border-bottom: 1px solid var(--private-quote-rule);
+}
+.customer-booking-review dd { font-weight: 600; }
+.customer-booking .private-quote-facts { border-block: 1px solid var(--private-quote-rule); padding-block: 14px; }
+@media (max-width: 540px) {
+  .customer-booking-grid { grid-template-columns: 1fr; }
+  .customer-booking-review > div { grid-template-columns: auto minmax(0,1fr); }
+  .customer-booking-review dd { grid-column: 2; }
+}
+
+.booking-owner-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.booking-owner-metrics > div { padding: clamp(10px, 2.5vw, 20px); }
+.booking-owner-metrics dt { color: var(--muted); font-size: .92rem; }
+.booking-owner-metrics dd { color: var(--quotation-teal); font-size: 1.45rem; font-weight: 700; }
+.booking-owner-detail { display: grid; gap: 14px; padding: clamp(14px, 3vw, 26px); overflow-wrap: anywhere; }
+.booking-owner-detail h2 { font-size: 1.2rem; font-weight: 680; }
+.booking-owner-header { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; justify-content: space-between; }
+.booking-owner-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px; }
+.booking-owner-facts > div { padding-block: 8px; border-bottom: 1px solid var(--line); }
+.booking-owner-facts dt, .booking-owner-detail time { color: var(--muted); font-size: .88rem; }
+.booking-owner-facts dd { font-weight: 600; }
+.booking-owner-detail li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.workspace-bookings .enquiry-pill { width: fit-content; white-space: normal; text-align: center; }
+@media (max-width: 520px) {
+  .booking-owner-facts { grid-template-columns: 1fr; }
+}

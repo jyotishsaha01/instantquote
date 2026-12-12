@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Suspense, useEffect, useRef, type ComponentProps } from "react";
-import { ArrowUpRight, Bookmark, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound, Wrench } from "lucide-react";
+import { ArrowUpRight, Bookmark, CalendarDays, ChartNoAxesCombined, CodeXml, FileText, Inbox, LayoutDashboard, Layers3, LogOut, Plus, Settings as SettingsIcon, Sparkles, UserRound, UsersRound, Wrench } from "lucide-react";
 import { BrandIcon, Wordmark } from "../components/ui";
 import type { QuoteFormSummary } from "../domain/quote-publication";
 import { hasWorkspacePermission, type WorkspaceChoice, type WorkspaceRole } from "../domain/workspace-team";
@@ -18,6 +18,7 @@ import type { WorkspaceDashboardData } from "../server/workspace-dashboard";
 import { useWorkspace, useWorkspaceContext } from "./workspace";
 import { WorkspaceConversionReport } from "./conversion-report";
 import { QuotationEmailEditor } from "./quotation-email";
+import { WorkspaceBookings } from "./workspace-bookings";
 import { ManualQuotations } from "./manual-quotations";
 import { Team } from "./workspace-team";
 import { ServiceLibrary } from "./service-library";
@@ -76,6 +77,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {profile && canManageForms && <Link className="sidebar-link" href="/app/private-templates" aria-current={section === "private-templates" || editingTemplate ? "page" : undefined}><Bookmark size={18} /><span>Private templates</span></Link>}
         {profile && canManageForms && <Link className="sidebar-link" href="/app/service-library" aria-current={section === "service-library" ? "page" : undefined}><Wrench size={18} /><span>Services and packages</span></Link>}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
+        {profile && canManageQuotations && <Link className="sidebar-link" href="/app/bookings" aria-current={section === "bookings" ? "page" : undefined}><CalendarDays size={18} /><span>Booking requests</span></Link>}
         {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
@@ -112,6 +114,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
           : <DemoOverview />)}
         {section === "leads" && <Leads canManageEnquiries={role && hasWorkspacePermission(role, "manageEnquiries")} canExport={canExport} />}
         {section === "quotations" && profile && canPrepareQuotations && <ManualQuotations key={profile.id} profile={profile} canIssue={Boolean(canManageQuotations)} canExport={canExport} canDelete={canDelete} switchGuard={manualDraftGuard} />}
+        {section === "bookings" && profile && canManageQuotations && <WorkspaceBookings key={profile.id} profile={profile} />}
         {section === "integration" && <Integration forms={forms} selectedForm={selectedForm} preview={integrationPreview} share={integrationShare} />}
         {section === "templates" && <Templates />}
         {section === "private-templates" && profile && canManageForms && <PrivateTemplateLibrary key={profile.id} workspaceId={profile.id} workspaces={workspaceChoices} />}

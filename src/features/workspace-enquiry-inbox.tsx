@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownUp, CalendarDays, ChevronRight, CircleCheck, Download, Inbox, Search, UsersRound, Wallet, X } from "lucide-react";
 import type { BusinessProfile } from "../domain/business-profile";
@@ -37,9 +38,12 @@ function SummaryCards({ summary, locale }: { summary: EnquirySummary; locale: st
 export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
   workspaceId: string; profile: BusinessProfile; canExport: boolean;
 }) {
-  const [search, setSearch] = useState("");
+  const reference = useSearchParams().get("reference");
+  const initial = reference && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reference) ? reference : "";
+  const openReference = useRef(initial);
+  const [search, setSearch] = useState(initial);
   const [dateOpen, setDateOpen] = useState(false);
-  const [request, setRequest] = useState<{ filters: Filters; cursor: string | null }>({ filters: emptyFilters, cursor: null });
+  const [request, setRequest] = useState<{ filters: Filters; cursor: string | null }>({ filters: { ...emptyFilters, q: initial }, cursor: null });
   const [page, setPage] = useState<EnquiryPage>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
@@ -74,6 +78,11 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
         return response.json() as Promise<EnquiryPage>;
       }).then((next) => {
         if (controller.signal.aborted) return;
+        if (openReference.current) {
+          const matched = next.enquiries.find(({ reference }) => reference === openReference.current);
+          openReference.current = "";
+          if (matched) setSelected(matched);
+        }
         setPage((previous) => cursor && previous ? {
           ...previous, enquiries: [...previous.enquiries, ...next.enquiries], nextCursor: next.nextCursor,
         } : next);
