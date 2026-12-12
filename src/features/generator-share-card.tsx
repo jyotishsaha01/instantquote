@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Camera, Download, Ellipsis, Link2, Mail, MessageCircle, Phone, QrCode, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { defaultShareMessage, generatorShareContent, shareMessageLimit, type GeneratorSharing } from "../domain/generator-sharing";
+import { defaultShareMessage, generatorShareContent, generatorSourceUrl, shareMessageLimit, type GeneratorSharing } from "../domain/generator-sharing";
 import { CopyPublicLink, CopyShareText } from "./copy-public-link";
 import type { generateQuotationQr } from "./generator-qr-assets";
 
@@ -17,7 +17,8 @@ export function GeneratorShareCard({ detail, onCopied }: { detail: GeneratorShar
   const [opening, setOpening] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
-  const content = generatorShareContent(detail.url, detail.title, personalize ? message : "");
+  const shareUrl = generatorSourceUrl(detail.url, "shared");
+  const content = generatorShareContent(shareUrl, detail.title, personalize ? message : "");
 
   async function openShare(target: "instagram" | "system") {
     if (opening) return;
@@ -59,9 +60,9 @@ export function GeneratorShareCard({ detail, onCopied }: { detail: GeneratorShar
     <section role="tabpanel" id={id + "-panel-0"} aria-labelledby={id + "-tab-0"} hidden={tab !== 0}>
       <div>
         <h2>Your quotation link</h2>
-        <div className="integration-url"><span>{detail.url}</span>
-          <CopyPublicLink path={detail.url} label="Copy link" prominent onCopied={onCopied} /></div>
-        <a className="text-link generator-open-link" href={detail.url} target="_blank" rel="noopener noreferrer">Open quotation <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <div className="integration-url"><span>{shareUrl}</span>
+          <CopyPublicLink path={shareUrl} label="Copy link" prominent onCopied={onCopied} /></div>
+        <a className="text-link generator-open-link" href={shareUrl} target="_blank" rel="noopener noreferrer">Open quotation <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
       <div>
         <h2>Share with your customers</h2>
@@ -93,7 +94,7 @@ export function GeneratorShareCard({ detail, onCopied }: { detail: GeneratorShar
         {personalize && <><label className="input-field"><span>Sharing message</span>
           <textarea rows={3} maxLength={shareMessageLimit} value={message} onChange={(event) => setMessage(event.target.value)} /></label>
           <div className="generator-share-preview"><h3>Message preview</h3><p className="generator-share-message">{content.native.text}</p>
-            <p>{detail.url}</p>{!fallback && copyMessage}</div></>}
+            <p>{shareUrl}</p>{!fallback && copyMessage}</div></>}
       </div>
     </section>
     <section role="tabpanel" id={id + "-panel-1"} aria-labelledby={id + "-tab-1"} hidden={tab !== 1}>
@@ -103,16 +104,17 @@ export function GeneratorShareCard({ detail, onCopied }: { detail: GeneratorShar
 }
 
 function GeneratorQr({ detail }: { detail: GeneratorSharing }) {
+  const { url } = detail;
   const [asset, setAsset] = useState<ReturnType<typeof generateQuotationQr>>();
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
     void import("./generator-qr-assets").then(({ generateQuotationQr }) => {
-      if (current) setAsset(generateQuotationQr(detail.url));
+      if (current) setAsset(generateQuotationQr(generatorSourceUrl(url, "qr")));
     }).catch(() => { if (current) setError(true); });
     return () => { current = false; };
-  }, [detail.url, attempt]);
+  }, [url, attempt]);
   return <>
     <div className="generator-qr-preview">
       <h2>Scan to get a quote</h2>
@@ -129,7 +131,7 @@ function GeneratorQr({ detail }: { detail: GeneratorSharing }) {
       <a className="button button-outline" href={asset.svg} download="quotation-qr.svg"><Download size={17} aria-hidden="true" />
         <span>Download SVG<small>For print</small></span></a>
     </div>}
-    {error && <a className="text-link" href={detail.url} target="_blank" rel="noopener noreferrer">Open quotation <ArrowUpRight size={15} aria-hidden="true" /></a>}
+    {error && <a className="text-link" href={url} target="_blank" rel="noopener noreferrer">Open quotation <ArrowUpRight size={15} aria-hidden="true" /></a>}
     <p className="generator-qr-note"><RefreshCw size={17} aria-hidden="true" />Your link and QR code stay the same when you publish updates.</p>
   </>;
 }

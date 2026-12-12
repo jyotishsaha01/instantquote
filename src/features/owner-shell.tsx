@@ -78,7 +78,7 @@ export default function OwnerShell({ section, industry, initialTab, role, worksp
         {profile && canManageForms && <Link className="sidebar-link" href="/app/service-library" aria-current={section === "service-library" ? "page" : undefined}><Wrench size={18} /><span>Services and packages</span></Link>}
         {profile && canPrepareQuotations && <Link className="sidebar-link" href="/app/quotations" aria-current={section === "quotations" ? "page" : undefined}><FileText size={18} /><span>Quotations</span></Link>}
         {profile && canManageQuotations && <Link className="sidebar-link" href="/app/bookings" aria-current={section === "bookings" ? "page" : undefined}><CalendarDays size={18} /><span>Booking requests</span></Link>}
-        {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Conversion</span></Link>}
+        {profile && canViewAnalytics && <Link className="sidebar-link" href="/app/conversion" aria-current={section === "conversion" ? "page" : undefined}><ChartNoAxesCombined size={18} /><span>Business performance</span></Link>}
         {profile && <Link className="sidebar-link" href="/app/settings" aria-current={section === "settings" ? "page" : undefined}><SettingsIcon size={18} /><span>Business settings</span></Link>}
         {authenticated && <Link className="sidebar-link" href="/app/account" aria-current={section === "account" ? "page" : undefined}><UserRound size={18} /><span>My account</span></Link>}
         {showFounderStudio && <Link className="sidebar-link" href="/app/founder"><Sparkles size={18} /><span>Founder Studio</span></Link>}

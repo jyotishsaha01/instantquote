@@ -10,7 +10,7 @@ import type { Answers, Currency, Line, Quote } from "./quote.ts";
 
 export type QuoteEnquirySubmission = {
   version: number; submissionKey: string; name: string; email?: string; phone?: string; notes?: string;
-  source?: EnquirySource; answers: Answers; consent: true; website?: string; marketingConsent?: true;
+  source?: EnquirySource; attribution?: string; answers: Answers; consent: true; website?: string; marketingConsent?: true;
 };
 export const enquirySources = ["hosted", "inline", "popup"] as const;
 export type EnquirySource = typeof enquirySources[number];

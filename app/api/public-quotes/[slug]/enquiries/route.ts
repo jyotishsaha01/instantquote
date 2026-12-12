@@ -3,11 +3,12 @@ import { groupPrefix } from "../../../../../src/domain/pricing-library";
 import { activeTip, tipAnswer } from "../../../../../src/domain/pricing-model";
 import { resolveQuoteConditions } from "../../../../../src/domain/quote-conditions";
 import { publishedSlug } from "../../../../../src/domain/quote-publication";
+import { attributedSource, excludedAnalyticsRequest } from "../../../../../src/server/quote-attribution";
 import { enquirySubmission, submitQuoteEnquiry } from "../../../../../src/server/quote-enquiries";
 import { readPublishedQuote, readUnavailableQuote } from "../../../../../src/server/quote-publications";
 import { readJsonObject } from "../../../../../src/server/request-json";
 import { sameOrigin } from "../../../../../src/server/supabase";
-import { failed, json } from "../../../../../src/server/workspaces";
+import { currentAccount, failed, json } from "../../../../../src/server/workspaces";
 
 async function unavailable(slug: string) {
   const settings = await readUnavailableQuote(slug).catch(() => undefined);
@@ -20,7 +21,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const { slug } = await params;
     if (!publishedSlug.test(slug)) return unavailable(slug);
     let contactIssue: ReturnType<typeof enquiryContactIssue>;
-    const submission = enquirySubmission(await readJsonObject(request, 16 * 1024), (issue) => { contactIssue = issue; });
+    const input = await readJsonObject(request, 16 * 1024);
+    const submission = enquirySubmission(input, (issue) => { contactIssue = issue; });
     if (!submission) return json(contactIssue ? { contactField: contactIssue.fieldId, error: contactIssue.error } : { error: "Check your contact details and confirm you want to share them." }, 400);
     const publication = await readPublishedQuote(slug);
     let snapshot = null;
@@ -48,7 +50,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       if (!snapshot) return json(issue ?? { error: "Check your answers before sending this enquiry." }, 422);
       if (submission.marketingConsent) snapshot.answers.push({ fieldId: "__marketing", label: "Optional marketing consent", value: true, displayValue: "Yes" });
     }
-    const { data, error, formalQuotationUrl } = await submitQuoteEnquiry(slug, submission, snapshot);
+    const account = snapshot && request.headers.has("cookie") ? await currentAccount().catch(() => null) : null;
+    const { data, error, formalQuotationUrl } = await submitQuoteEnquiry(slug, submission, snapshot, {
+      source: attributedSource(slug, input?.attribution),
+      excluded: excludedAnalyticsRequest(request),
+      actorId: account?.user.id,
+    });
     if (error || !data) return failed(503);
     switch (data.status) {
       case "saved":

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { generatorShareUrl } from "../../../src/domain/generator-sharing";
 import { isTemplatePhoto, studioArtwork } from "../../../src/domain/template-design";
 import { appOrigin } from "../../../src/server/supabase";
+import { quoteAttribution } from "../../../src/server/quote-attribution";
 import PublicQuote from "../../../src/features/public-quote";
 import { PublishedQuote } from "../../../src/features/published-quote";
 import { publishedSlug } from "../../../src/domain/quote-publication";
@@ -32,12 +33,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ via?: string | string[] }> }) {
   const { slug } = await params;
   if (publishedSlug.test(slug)) {
     const publication = await publicationFor(slug);
     const unavailable = publication ? undefined : await readUnavailableQuote(slug).catch(() => undefined);
-    return <PublishedQuote slug={slug} unavailable={unavailable} publication={publication && { quote: publication.quote, version: publication.version }} />;
+    const { via } = await searchParams;
+    const source = via === "shared" || via === "qr" || via === "button" ? via : "unknown";
+    return <PublishedQuote slug={slug} attribution={publication ? quoteAttribution(slug, source) : undefined} unavailable={unavailable} publication={publication && { quote: publication.quote, version: publication.version }} />;
   }
   return <PublicQuote slug={slug} hostedFallback />;
 }

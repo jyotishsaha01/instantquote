@@ -180,7 +180,7 @@ export function QuotePublicationControls({ workspaceId, timeSettings, forms, sel
         onClick={() => void create()}><Copy size={15} /> Duplicate form</button>}
       {livePath && <>
         <Link className="text-link" href={livePath} target="_blank" rel="noopener">Open public link</Link>
-        <CopyPublicLink key={livePath} path={livePath} />
+        <CopyPublicLink key={livePath} path={livePath + "?via=shared"} />
         {active !== null && <Link className="text-link" href={`/app/integration?form=${id}`}>Website integration</Link>}
       </>}
     </div>

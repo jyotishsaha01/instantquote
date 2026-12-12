@@ -165,8 +165,10 @@ export function IntegrationStudio({ workspace, business, website: businessWebsit
   const markCopied = () => {
     if (form.publishedVersion && canManage) void saveSetupCheck(workspace, form.id, "share", form.publishedVersion).catch(() => undefined);
   };
-  const copyLink = <CopyPublicLink path={hosted} label="Copy link" onCopied={markCopied} />;
-  const directLink = <div className="integration-url"><span>{origin + hosted}</span>{copyLink}</div>;
+  const shareLink = hosted + "?via=shared";
+  const copyLink = <CopyPublicLink path={shareLink} label="Copy link" onCopied={markCopied} />;
+  const buttonLink = hosted + "?via=button";
+  const directLink = <div className="integration-url"><span>{origin + shareLink}</span>{copyLink}</div>;
   const back = (next: Screen) => <button className="text-link" type="button" disabled={busy} onClick={() => go(next)}><ArrowLeft size={16} /> Back</button>;
   const primary = (label: string, task: () => void, disabled = false) => <button type="button" className="button button-primary"
     disabled={busy || disabled} onClick={task}>{label}<ArrowRight size={16} aria-hidden="true" /></button>;
@@ -289,7 +291,8 @@ export function IntegrationStudio({ workspace, business, website: businessWebsit
     heading = method === "button" ? "Add your quotation button" : wordpress ? "Install InstantQuote" : platform === "wix" ? "Display your quotation on Wix" : "Let's get you started";
     if (method === "button") {
       subtitle = `Add a button to ${site?.hostname ?? "your website"} using your website editor.`;
-      content = <><div><h2>Your quotation link</h2>{directLink}</div>
+      content = <><div><h2>Your quotation link</h2><div className="integration-url"><span>{origin + buttonLink}</span>
+        <CopyPublicLink path={buttonLink} label="Copy link" onCopied={markCopied} /></div></div>
         <ol className="integration-steps"><li>Open your website editor.</li><li>Add a button or select an existing one.</li>
           <li>Label it <strong>Get a Quote</strong>.</li><li>Attach your quotation link and publish the page.</li></ol>
         <div className="integration-actions">{primary("Verify installation", beginVerify)}{back("platform")}{finishLater}</div></>;

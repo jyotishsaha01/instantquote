@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { defaultShareMessage, generatorShareContent, generatorShareUrl } from "../src/domain/generator-sharing.ts";
+import { defaultShareMessage, generatorShareContent, generatorShareUrl, generatorSourceUrl } from "../src/domain/generator-sharing.ts";
 
 const slug = "q-0123456789abcdef0123456789abcdef";
 const link = "https://quote.example.org/quote/" + slug;
@@ -34,4 +34,13 @@ test("SQ20/25 · arbitrary plain text cannot add mail recipients or query parame
   assert.deepEqual([...email.searchParams.keys()], ["subject", "body"]);
   assert.equal(email.searchParams.get("subject"), "A Bcc: somebody@example.org");
   assert.equal(email.searchParams.get("body"), "Hi&cc=hidden@example.org�\r\n\r\n" + link);
+});
+
+test("BA06 · channel markers retain the canonical origin and slug without customer identifiers", () => {
+  for (const source of ["shared", "qr", "button"] as const) {
+    const tagged = new URL(generatorSourceUrl(link, source));
+    assert.equal(tagged.origin + tagged.pathname, link);
+    assert.deepEqual([...tagged.searchParams], [["via", source]]);
+    assert.equal(new URL(generatorShareContent(tagged.href, "Quotation", "").facebook).searchParams.get("u"), tagged.href);
+  }
 });

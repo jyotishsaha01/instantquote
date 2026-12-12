@@ -10,6 +10,12 @@ export function generatorShareUrl(origin: string, slug: string) {
   return new URL("/quote/" + slug, origin).href;
 }
 
+export function generatorSourceUrl(url: string, source: "shared" | "qr" | "button") {
+  const tagged = new URL(url);
+  tagged.searchParams.set("via", source);
+  return tagged.href;
+}
+
 export function generatorShareContent(url: string, title: string, message: string) {
   const subject = title.toWellFormed().replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, " ").trim();
   const text = message.slice(0, shareMessageLimit).toWellFormed().replace(/\r\n?/g, "\n")

@@ -6,17 +6,19 @@ import { enquiryContactIssue, enquirySources, enquiryText, normalizeEnquiryPhone
 import { fieldAnswerLimit, safeFieldText } from "../domain/field-library";
 import { groupPrefix } from "../domain/pricing-library";
 import { tipAnswer, type EstimateDetails } from "../domain/pricing-model";
+import type { AnalyticsSource } from "../domain/conversion-report";
 import type { Answers } from "../domain/quote";
 import { quotationShareDigest } from "./quotation-share";
 import { privilegedKey, privilegedSupabase, type serverSupabase } from "./supabase";
 import { workspaceIdFormat } from "./workspaces";
 
 type Client = Awaited<ReturnType<typeof serverSupabase>>;
-const submissionFields = new Set(["version", "submissionKey", "name", "email", "phone", "notes", "source", "answers", "consent", "website", "marketingConsent"]);
+const submissionFields = new Set(["version", "submissionKey", "name", "email", "phone", "notes", "source", "answers", "consent", "website", "marketingConsent", "attribution"]);
 const pageSize = 24;
 
 export function enquirySubmission(input: Record<string, unknown> | null, onContactIssue?: (issue: NonNullable<ReturnType<typeof enquiryContactIssue>>) => void): QuoteEnquirySubmission | null {
-  if (!input || Object.keys(input).some((key) => !submissionFields.has(key))) return null;
+  if (!input || Object.keys(input).some((key) => !submissionFields.has(key))
+    || (input.attribution !== undefined && (typeof input.attribution !== "string" || input.attribution.length > 52))) return null;
   const { version, submissionKey, consent, website, marketingConsent } = input;
   if (typeof version !== "number" || !Number.isInteger(version) || version < 1 || version > 2_147_483_647
     || typeof submissionKey !== "string" || !workspaceIdFormat.test(submissionKey)
@@ -41,7 +43,8 @@ export function enquirySubmission(input: Record<string, unknown> | null, onConta
     ...(typeof source === "string" && { source: source as EnquirySource }), answers: Object.fromEntries(entries) as Answers, consent, ...(marketingConsent === true && { marketingConsent }) };
 }
 
-export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquirySubmission, snapshot: object | null) {
+export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquirySubmission, snapshot: object | null,
+  analytics: { source: AnalyticsSource; excluded: boolean; actorId?: string }) {
   const { version, submissionKey, name, email, phone, notes, source, answers, consent, marketingConsent } = submission;
   const answerEntries = Object.entries(answers).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
   const requestHash = createHash("sha256").update(JSON.stringify([version, name, email, answerEntries, consent, ...(marketingConsent ? [true] : []), ...(phone || notes ? [{ phone, notes }] : [])])).digest("hex");
@@ -50,7 +53,9 @@ export async function submitQuoteEnquiry(slug: string, submission: QuoteEnquiryS
   const result = await privilegedSupabase().rpc("submit_quote_enquiry", {
     p_slug: slug, p_version: version, p_submission_key: submissionKey, p_request_hash: requestHash,
     p_customer_name: name, p_customer_email: email ?? null,
-    p_snapshot: snapshot ? { ...snapshot, contact: { phone, notes }, source: source ?? "unknown" } : null, p_link_digest: quotationShareDigest(linkToken),
+    p_snapshot: snapshot ? { ...snapshot, contact: { phone, notes }, source: source ?? "unknown",
+      analyticsSource: analytics.source, analyticsExcluded: analytics.excluded, analyticsActor: analytics.actorId } : null,
+    p_link_digest: quotationShareDigest(linkToken),
   });
   return { ...result, formalQuotationUrl: result.data?.formalQuotationAvailable ? "/quotation#" + linkToken : undefined };
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export function useQuoteTraffic(slug: string | undefined, version: number | undefined, estimated: boolean, embedded = false) {
+export function useQuoteTraffic(slug: string | undefined, version: number | undefined, estimated: boolean, embedded = false, attribution?: string) {
   const visit = useRef<{ slug: string; id: string }>(null);
   const sent = useRef<Set<string>>(new Set());
 
@@ -26,7 +26,7 @@ export function useQuoteTraffic(slug: string | undefined, version: number | unde
     sent.current.add(event);
     void fetch(`/api/public-quotes/${slug}/traffic`, {
       method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-      body: JSON.stringify({ version, visitId: visit.current.id, estimated, ...(embedded && { embedded: true }) }),
+      body: JSON.stringify({ version, visitId: visit.current.id, estimated, attribution, ...(embedded && { embedded: true }) }),
     }).catch(() => {});
-  }, [slug, version, estimated, embedded]);
+  }, [slug, version, estimated, embedded, attribution]);
 }

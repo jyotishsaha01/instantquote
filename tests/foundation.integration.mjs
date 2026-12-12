@@ -1,6 +1,7 @@
 import { emailDigest, processTransactionalEmailBatch, transactionalMessageId } from "../src/server/transactional-email-jobs.ts";
 import { mailpitTransactionalTransport } from "../src/server/transactional-email-delivery.ts";
 import { test } from "node:test";
+import { performanceFixture, seedBusinessPerformance } from "./business-performance-fixture.mjs";
 import assert from "node:assert/strict";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -3244,7 +3245,7 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual(await (await owner.actor.tab.request(capped)).json(), { draft, version: 1 });
   });
 
-  await t.test("TC-M17-R01-01 reports deduplicated published activity and scoped, currency-specific quotation outcomes", async () => {
+  await t.test("TC-M17-R01-01 reports deduplicated published activity and scoped acceptance records", async () => {
     const reportPath = owner.base + "/conversion?days=7";
     const traffic = `/api/public-quotes/${form.slug}/traffic`;
     const archived = await currentForm();
@@ -3296,13 +3297,10 @@ test("published quote enquiries", async (t) => {
     assert.equal(response.headers.get("cache-control"), "private, no-store");
     const report = await response.json();
     assert.equal(report.views, 2);
-    assert.equal(report.estimates, 1);
     assert.equal(report.enquiries, Number(count("workspace_quote_enquiries")));
-    assert.equal(report.enquiriesWon, 1);
-    assert.equal(report.quotations, 5);
     assert.equal(report.accepted, 1);
-    assert.equal(report.won, 1);
-    assert.deepEqual(report.estimatedRevenue, [{ currency: "GBP", cents: "17500" }]);
+    assert.deepEqual(report.sources.find(({ source }) => source === "unknown"),
+      { source: "unknown", views: 2, enquiries: report.enquiries });
     assert.equal(report.timeZone, "UTC");
     assert.equal((Date.parse(report.lastDate) - Date.parse(report.firstDate)) / 86400000, 6);
     assert.doesNotMatch(JSON.stringify(report), /example[.]com|customerEmail|visitId/);
@@ -3310,7 +3308,11 @@ test("published quote enquiries", async (t) => {
     assert.equal(foreign.timeZone, "America/New_York");
     assert.equal(foreign.views, 0);
     assert.equal(foreign.accepted, 0);
-    assert.deepEqual(foreign.estimatedRevenue, []);
+    assert.deepEqual(foreign.sources.find(({ source }) => source === "unknown"), {
+      source: "unknown", views: 0,
+      enquiries: Number(localSql(`select count(*) from public.workspace_quote_enquiries
+        where workspace_id='${other.id}' and not analytics_excluded;`)),
+    });
   });
 
   await t.test("TC-OWN17-01 reuses same-currency services in manual quotations and preserves issued prices when the catalogue changes", async () => {
@@ -4737,7 +4739,7 @@ test("Phase 3.4 dynamic builder, sample handoff and Agency access", async (t) =>
     const { slug } = (await (await owner.request(forms)).json()).find((entry) => entry.id === form);
     const guest = browser();
     const published = await (await guest.request("/quote/" + slug)).text();
-    assert.match(published, /Step 1 of 2/);
+    assert.match(published, /aria-current="step"[^>]*>[^]*?Your quotation[^]*?Your details[^]*?Confirmation/);
     assert.doesNotMatch(published, /Fictional private terms/);
     const enquiry = await guest.save(`/api/public-quotes/${slug}/enquiries`, "POST", {
       version: 1, submissionKey: randomUUID(), answers, name: "Fictional Visitor", email: "builder-visitor@example.com", consent: true, marketingConsent: true,
@@ -7155,5 +7157,150 @@ test("Phase 4.3 public website integration and scoped WordPress connections", as
     for (const table of ["workspace_quote_enquiries", "workspace_quote_enquiry_outbox", "workspace_quotation_outcome_events"]) {
       assert.equal(localSql(`select count(*) from public.${table} where workspace_id = '${owner.id}';`), "0");
     }
+  });
+});
+
+test("Phase 4.14 basic business analytics", async (t) => {
+  const service = createClient(api, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const users = [];
+  const workspaces = [];
+  t.after(async () => {
+    for (const id of workspaces) localSql(`delete from public.workspaces where id='${id}';`);
+    for (const id of users) assert.equal((await service.auth.admin.deleteUser(id)).error, null);
+  });
+  async function account(label) {
+    const email = `ba-${label}-${nonce}@example.test`;
+    const password = `A-${randomUUID()}`;
+    const { data, error } = await service.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(error, null);
+    const id = data.user.id;
+    users.push(id);
+    const tab = browser();
+    assert.equal(location(await tab.auth("login", { email, password })).pathname, "/app");
+    return { id, tab, email };
+  }
+  async function workspace(owner) {
+    const response = await owner.tab.save("/api/workspaces", "POST", { ...businessB, contactEmail: owner.email, timeZone: "America/Los_Angeles" });
+    assert.equal(response.status, 200);
+    const { id } = await response.json();
+    workspaces.push(id);
+    return id;
+  }
+  const owner = await account("owner");
+  const teammate = await account("teammate");
+  const foreignOwner = await account("outside");
+  const id = await workspace(owner);
+  const other = await workspace(foreignOwner);
+  const reportUrl = `/api/workspaces/${id}/conversion`;
+  const formsUrl = `/api/workspaces/${id}/forms`;
+  const guest = browser();
+  async function read(filters = "", tab = owner.tab) {
+    const response = await tab.request(reportUrl + filters);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    return response.json();
+  }
+  const created = await owner.tab.save(formsUrl, "POST", { action: "create", template: "cleaning" });
+  assert.equal(created.status, 201);
+  const { id: primary } = await created.json();
+  const live = await owner.tab.save(formsUrl, "POST", {
+    action: "publish", form: primary, lastVersion: 0, publishedVersion: null, revision: 1, pricingChecked: true,
+  });
+  assert.equal(live.status, 200);
+  const { slug } = await live.json();
+  const secondary = randomUUID();
+  const empty = randomUUID();
+  seedBusinessPerformance(localSql, id, owner.id, { primary, secondary, empty });
+
+  await t.test("BA01–10/14–16 · reconciles the approved fixture and timezone, period, historical and empty filters", async () => {
+    const report = await read();
+    assert.deepEqual([report.views, report.enquiries, report.accepted], [1350, 187, 74]);
+    assert.deepEqual(report.sources, performanceFixture.map(({ source, views, enquiries }) => ({ source, views, enquiries })));
+    assert.equal(report.timeZone, "America/Los_Angeles");
+    assert.equal(report.lastDate, new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: report.timeZone }).format(new Date()));
+    assert.equal((Date.parse(report.lastDate) - Date.parse(report.firstDate)) / 86400000, 29);
+    assert.ok(report.generators.some(({ id, title }) => id === secondary && title === "Studio portraits"));
+    const week = await read("?days=7");
+    assert.deepEqual([week.views, week.enquiries, week.accepted], [1180, 166, 74]);
+    const older = await read("?days=90");
+    assert.deepEqual([older.views, older.enquiries, older.accepted], [1351, 188, 75]);
+    const focused = await read("?days=7&form=" + secondary);
+    assert.deepEqual([focused.views, focused.enquiries, focused.accepted], [100, 10, 5]);
+    assert.equal(focused.sources.find(({ source }) => source === "shared").views, 100);
+    const blank = await read("?form=" + empty);
+    assert.deepEqual([blank.views, blank.enquiries, blank.accepted], [0, 0, 0]);
+    assert.equal(blank.sources.length, 6);
+    assert.ok(blank.sources.every(({ views, enquiries }) => views === 0 && enquiries === 0));
+    assert.doesNotMatch(JSON.stringify(report), /@example[.]test|customerEmail|visitDigest|estimatedRevenue/);
+    assert.equal(Number(localSql(`select count(*) from public.workspace_transactional_email_outbox where workspace_id='${id}';`)), 0);
+  });
+
+  await t.test("BA11–16 · serves only authorized aggregates on a Free workspace", async () => {
+    assert.equal((await guest.request(reportUrl)).status, 401);
+    assert.equal((await foreignOwner.tab.request(reportUrl)).status, 404);
+    assert.equal((await owner.tab.request(reportUrl + "?days=2")).status, 400);
+    assert.equal((await owner.tab.request(reportUrl + "?form=bogus")).status, 400);
+    assert.equal((await owner.tab.request(`/api/workspaces/${other}/conversion?form=${primary}`)).status, 404);
+    assert.equal((await foreignOwner.tab.request(`/api/workspaces/${other}/conversion?form=${primary}`)).status, 404);
+    localSql(`insert into public.workspace_memberships (workspace_id,user_id,role)
+      values ('${id}','${teammate.id}','admin');`);
+    assert.equal((await read("", teammate.tab)).views, 1350);
+    localSql(`update public.workspace_memberships set role='member' where workspace_id='${id}' and user_id='${teammate.id}';`);
+    assert.equal((await teammate.tab.request(reportUrl)).status, 403);
+    assert.ok((await anonymousClient().rpc("workspace_business_performance", {
+      p_workspace_id: id, p_actor_id: owner.id, p_days: 30,
+    })).error);
+    assert.ok((await anonymousClient().from("workspace_quote_form_visits").select("visit_digest")).error);
+  });
+  await t.test("BA02/03/06/10–13 · attributes live traffic and durable enquiries, deduplicates and excludes internal activity", async () => {
+    const quote = "/quote/" + slug;
+    const traffic = "/api/public-quotes/" + slug + "/traffic";
+    const enquiries = "/api/public-quotes/" + slug + "/enquiries";
+    const evidence = async (path, source, headers) => {
+      const response = await guest.request(path, { headers });
+      assert.equal(response.status, 200);
+      const token = (await response.text()).match(new RegExp(source + "[.][A-Za-z0-9_-]{43}"))?.[0];
+      assert.ok(token, "Expected signed attribution for " + source);
+      return token;
+    };
+    const shared = await evidence(quote + "?via=shared", "shared");
+    const qr = await evidence(quote + "?via=qr", "qr");
+    const button = await evidence(quote + "?via=button", "button");
+    const inline = await evidence("/embed/" + slug, "inline", { "Sec-Fetch-Dest": "iframe" });
+    const installation = randomUUID();
+    localSql(`insert into public.workspace_website_integrations
+      (id,workspace_id,form_id,method,website,platform,step,connected_at,widget_mode)
+      values ('${installation}','${id}','${primary}','inline','https://studio.example.com','wordpress','verify',statement_timestamp(),'popup');`);
+    const popup = await evidence("/embed/" + slug + "?" + new URLSearchParams({
+      display: "popup", installation, parent: "https://studio.example.com", instance: randomUUID(),
+    }), "popup", { "Sec-Fetch-Dest": "iframe" });
+    const preview = await guest.request("/embed/" + slug + "?placement=preview", { headers: { "Sec-Fetch-Dest": "iframe" } });
+    assert.doesNotMatch(await preview.text(), /inline[.][A-Za-z0-9_-]{43}/);
+    const record = { version: 1, visitId: randomUUID(), estimated: false, attribution: shared };
+    const events = await Promise.all([record, record, { ...record, estimated: true }].map((body) => guest.save(traffic, "POST", body)));
+    assert.ok(events.every(({ status }) => status === 204));
+    for (const attribution of [qr, button, inline, popup, "popup." + "x".repeat(43), undefined]) {
+      assert.equal((await guest.save(traffic, "POST", { ...record, visitId: randomUUID(), attribution })).status, 204);
+    }
+    assert.equal((await owner.tab.save(traffic, "POST", { ...record, visitId: randomUUID() })).status, 204);
+    for (const headers of [{ "User-Agent": "Googlebot" }, { Referer: app + "/embed/" + slug + "?placement=preview" }]) {
+      const response = await guest.request(traffic, { method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...record, visitId: randomUUID() }) });
+      assert.equal(response.status, 204);
+    }
+
+    const submission = { version: 1, name: "Synthetic submission", email: "synthetic-ba@example.test",
+      answers: { rooms: "2", service: "deep", oven: true }, consent: true, submissionKey: randomUUID(), attribution: qr };
+    const submissions = await Promise.all([submission, submission].map((body) => guest.save(enquiries, "POST", body)));
+    assert.deepEqual(submissions.map(({ status }) => status).sort(), [200, 201]);
+    assert.equal((await guest.save(enquiries, "POST", { ...submission, attribution: shared })).status, 200);
+    assert.equal((await guest.save(enquiries, "POST", { ...submission, submissionKey: randomUUID(), attribution: "popup." + "x".repeat(43) })).status, 201);
+    assert.equal((await owner.tab.save(enquiries, "POST", { ...submission, submissionKey: randomUUID() })).status, 201);
+    const report = await read();
+    assert.deepEqual([report.views, report.enquiries, report.accepted], [1357, 189, 74]);
+    const expected = {
+      shared: [451,60], inline: [361,51], popup: [241,37], qr: [131,19], button: [116,15], unknown: [57,7],
+    };
+    for (const { source, views, enquiries } of report.sources) assert.deepEqual([views, enquiries], expected[source]);
   });
 });

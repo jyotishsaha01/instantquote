@@ -42,7 +42,7 @@ type CustomerTest = {
 };
 
 export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePublication, preview = false, sample = false, setupTest, customerTest, popup = false }: {
-  quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean; source?: EnquirySource };
+  quote: Quote; onEnquiry?: (enquiry: SampleEnquiry) => void; publication?: { slug: string; version: number; embed?: boolean; attribution?: string; source?: EnquirySource };
   preview?: boolean; sample?: boolean; popup?: boolean; setupTest?: SetupTest; customerTest?: CustomerTest;
 }) {
   const publication = customerTest || preview || sample || setupTest ? undefined : livePublication;
@@ -199,7 +199,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
     requestAnimationFrame(() => estimateStep.current?.focus());
   }
   const personalized = publication && Object.keys(changed).length > 0 && Boolean(verified);
-  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed);
+  useQuoteTraffic(publication?.slug, activePublication?.version ?? publication?.version, Boolean(personalized || receipt), publication?.embed, publication?.attribution);
   const showcase = quote.design?.frame === "showcase";
   const photoLed = !popup && (showcase || quote.design?.frame === "portfolio");
   const journey = portfolioJourney(quote.industry, quote.design);
@@ -362,7 +362,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
       setContactIssue(undefined);
       const customer = new FormData(event.currentTarget);
       void sendEnquiry({ version: activePublication?.version ?? publication.version, submissionKey: crypto.randomUUID(),
-        ...contact, source: publication.source, answers: visibleAnswers, consent: true, website: String(customer.get("website") ?? ""),
+        ...contact, source: publication.source, attribution: publication.attribution, answers: visibleAnswers, consent: true, website: String(customer.get("website") ?? ""),
         ...(experience?.marketingOptIn && marketing && { marketingConsent: true as const }) });
       return;
     }

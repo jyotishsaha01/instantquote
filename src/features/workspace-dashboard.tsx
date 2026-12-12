@@ -43,7 +43,7 @@ export function WorkspaceDashboard({ profile, data: dashboard, canManageForms, f
         {publicForms.map(({ id, title, slug }) => <li className="team-row" key={id}>
           <Link href={`/quote/${slug}`} target="_blank" rel="noopener" className="text-link">{title}<ArrowRight size={15} aria-hidden="true" /></Link>
           <div className="integration-actions dashboard-share-actions">
-            <CopyPublicLink path={`/quote/${slug}`} title={title} />
+            <CopyPublicLink path={`/quote/${slug}?via=shared`} title={title} />
             <Link href={`/app/integration?form=${id}&share=1`} className="text-link" aria-label={`Share ${title}`}><Share2 size={15} aria-hidden="true" />Share</Link>
           </div>
         </li>)}

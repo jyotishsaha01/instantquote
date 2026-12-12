@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { quoteAttribution } from "../../../src/server/quote-attribution";
 import PublicQuote from "../../../src/features/public-quote";
 import { PublishedQuote } from "../../../src/features/published-quote";
 import { embedParent, websiteInstallationId } from "../../../src/domain/website-integration";
@@ -29,7 +31,10 @@ export default async function Page({ params, searchParams }: {
     const popupFrame = popup && (popupPreview || scopedParent) && instanceId && requestedParent
       ? { parent: requestedParent, instance: instanceId } : undefined;
     const unavailable = publication ? undefined : await readUnavailableQuote(slug).catch(() => undefined);
-    return <PublishedQuote slug={slug} unavailable={unavailable} publication={publication && { quote: publication.quote, version: publication.version }} embed sizing={popup ? undefined : sizing} placementPreview={placement === "preview"}
+    const frame = (await headers()).get("sec-fetch-dest") === "iframe";
+    const attribution = publication && frame && !popupPreview && placement !== "preview"
+      ? quoteAttribution(slug, popup ? "popup" : "inline") : undefined;
+    return <PublishedQuote slug={slug} attribution={attribution} unavailable={unavailable} publication={publication && { quote: publication.quote, version: publication.version }} embed sizing={popup ? undefined : sizing} placementPreview={placement === "preview"}
       popup={popup} popupPreview={popupPreview} popupFrame={popupFrame} />;
   }
   return <PublicQuote slug={slug} embed />;
