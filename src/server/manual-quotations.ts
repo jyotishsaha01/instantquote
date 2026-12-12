@@ -13,11 +13,12 @@ type EnquiryRow = {
   id: string; form_id: string; quote_version: number; quote_title: string; customer_name: string; customer_email: string | null;
   customer_phone: string | null; customer_notes: string | null; answers: QuotationEnquiry["answers"]; line_items: QuotationEnquiry["lines"];
   total_cents: number | null; currency: QuotationEnquiry["currency"]; estimate_details: QuotationEnquiry["estimate"] | null;
+  follow_up_status: QuotationEnquiry["status"];
 };
 
 async function quoteEnquiry(client: Client, workspaceId: string, id: string) {
   const { data, error } = await client.from("workspace_quote_enquiries")
-    .select("id,form_id,quote_version,quote_title,customer_name,customer_email,customer_phone,customer_notes,answers,line_items,total_cents,currency,estimate_details")
+    .select("id,form_id,quote_version,quote_title,customer_name,customer_email,customer_phone,customer_notes,answers,line_items,total_cents,currency,estimate_details,follow_up_status")
     .eq("workspace_id", workspaceId).eq("id", id).maybeSingle<EnquiryRow>();
   if (error) throw error;
   return data;
@@ -28,7 +29,7 @@ export async function quotationEnquiryDetails(client: Client, workspaceId: strin
   return source ? {
     reference: source.id, title: source.quote_title, name: source.customer_name, email: source.customer_email, phone: source.customer_phone,
     totalCents: source.total_cents, currency: source.currency, ...(source.estimate_details && { estimate: source.estimate_details }),
-    answers: source.answers, lines: source.line_items, notes: source.customer_notes,
+    answers: source.answers, lines: source.line_items, notes: source.customer_notes, status: source.follow_up_status,
   } : null;
 }
 

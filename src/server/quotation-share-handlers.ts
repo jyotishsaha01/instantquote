@@ -13,14 +13,11 @@ type QuotationSource = "quotation" | "enquiry";
 
 export async function readQuotationSharing(request: Request, id: string, reference: string, source: QuotationSource) {
   try {
-    const result = await managedIssuedQuotation(id, reference, source);
-    if (result.status !== 200) return failed(result.status);
-    const { access, issued: { quotation } } = result;
     const expected = requestedQuotationRevision(new URL(request.url).searchParams.get("revision"));
     if (expected === null) return failed(400);
-    if (expected !== undefined && quotation.revision !== expected) {
-      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
-    }
+    const result = await managedIssuedQuotation(id, reference, source, expected);
+    if (result.status !== 200) return failed(result.status);
+    const { access, issued: { quotation } } = result;
     return json(await quotationShareStatus(access.row.id, quotation));
   } catch {
     return failed(503);
@@ -73,14 +70,8 @@ export async function configureQuotationSharing(request: Request, id: string, re
 export async function changeQuotationSharing(request: Request, id: string, reference: string, source: QuotationSource) {
   if (!sameOrigin(request)) return failed(403);
   try {
-    const result = await managedIssuedQuotation(id, reference, source);
-    if (result.status !== 200) return failed(result.status);
-    const { access, issued: { quotation } } = result;
     const expected = requestedQuotationRevision(new URL(request.url).searchParams.get("revision"));
     if (expected === null) return failed(400);
-    if (expected !== undefined && quotation.revision !== expected) {
-      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
-    }
     const input = await readJsonObject(request, 256);
     const action = input?.action;
     const generation = input?.generation;
@@ -88,6 +79,12 @@ export async function changeQuotationSharing(request: Request, id: string, refer
       || (generation !== null && (typeof generation !== "string" || !workspaceIdFormat.test(generation)))
       || Object.keys(input ?? {}).some((key) => key !== "action" && key !== "generation")) return failed(400);
 
+    const result = await managedIssuedQuotation(id, reference, source, action === "revoke" ? expected : undefined);
+    if (result.status !== 200) return failed(result.status);
+    const { access, issued: { quotation } } = result;
+    if (expected !== undefined && quotation.revision !== expected) {
+      return json({ error: "There is a newer quotation revision. Reopen the latest quotation to manage its link." }, 409);
+    }
     const token = action === "create" ? randomBytes(32).toString("base64url") : null;
     const { data, error } = await privilegedSupabase().rpc("change_quotation_share", {
       p_workspace_id: access.row.id, p_actor_id: access.user.id, p_quotation_id: quotation.id,

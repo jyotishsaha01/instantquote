@@ -2,7 +2,7 @@ import { currencies, currencyDigits, parseDecimal } from "./currency.ts";
 import { quotationPdfSettings, type QuotationPdfSettings } from "./quotation-pdf-settings.ts";
 import { quotationTerms, type QuotationStatus } from "./formal-quotation.ts";
 import type { EstimateDetails } from "./pricing-model.ts";
-import type { QuoteEnquiryAnswer } from "./quote-enquiry.ts";
+import type { EnquiryStatus, QuoteEnquiryAnswer } from "./quote-enquiry.ts";
 import { maxCents, type Currency, type Line } from "./quote.ts";
 
 export type ManualQuotationItem = { label: string; quantity: number; unitCents: number };
@@ -14,7 +14,7 @@ export type ManualQuotationDraft = ManualQuotationPrice & {
 export type QuotationEnquiry = {
   reference: string; name: string; email: string | null; phone: string | null; title: string;
   totalCents: number | null; currency: Currency; estimate?: EstimateDetails;
-  answers: QuoteEnquiryAnswer[]; lines: Line[]; notes: string | null;
+  answers: QuoteEnquiryAnswer[]; lines: Line[]; notes: string | null; status: EnquiryStatus;
 };
 export type ManualQuotationRecord = {
   draft: ManualQuotationDraft; version: number; enquiry?: QuotationEnquiry;

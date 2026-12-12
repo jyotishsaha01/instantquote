@@ -6,10 +6,11 @@ import { quotationStatusLabels, type FormalQuotation, type QuotationStatus } fro
 import type { QuotationRevisionEntry } from "../domain/quotation-revision";
 import { money } from "../domain/quote";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
+import { QuotationSharing } from "./quotation-sharing";
 import { QuotationDocument } from "./quotation-document";
 
-export function QuotationRevisions({ url, quotation, onStatus, disabled }: {
-  url: string; quotation: Pick<FormalQuotation,"revision" | "locale" | "timeZone">; onStatus?: (status: QuotationStatus) => void; disabled?: boolean;
+export function QuotationRevisions({ url, quotation, onVersion, disabled, workspaceId }: {
+  url: string; quotation: Pick<FormalQuotation,"revision" | "locale" | "timeZone">; onVersion?: (entry: QuotationRevisionEntry) => void; disabled?: boolean; workspaceId?: string;
 }) {
   const [history, setHistory] = useState<QuotationRevisionEntry[]>();
   const [cursor, setCursor] = useState<number | null>(null);
@@ -17,22 +18,29 @@ export function QuotationRevisions({ url, quotation, onStatus, disabled }: {
   const [selected, setSelected] = useState<{ quotation: FormalQuotation; status: QuotationStatus }>();
   const [error, setError] = useState("");
 
-  async function load(before?: number, signal?: AbortSignal) {
-    setBusy(true);
-    setError("");
+  async function load(before?: number, signal?: AbortSignal, quiet = false) {
+    if (!quiet) { setBusy(true); setError(""); }
     try {
       const response = await fetch(url + "/revisions" + (before ? "?before=" + before : ""), { cache: "no-store", signal });
       if (!response.ok) throw new Error();
       const result: { revisions: QuotationRevisionEntry[]; next: number | null } = await response.json();
       if (signal?.aborted) return;
-      setHistory((prior) => before ? [...(prior ?? []), ...result.revisions] : result.revisions);
-      setCursor(result.next);
+      setHistory((prior) => {
+        if (before) return [...(prior ?? []), ...result.revisions];
+        if (quiet && prior?.length) {
+          const oldest = result.revisions.at(-1)?.revision;
+          return oldest === undefined ? result.revisions
+            : [...result.revisions, ...prior.filter(({ revision }) => revision < oldest)];
+        }
+        return result.revisions;
+      });
+      if (!quiet) setCursor(result.next);
       const entry = result.revisions.find(({ revision }) => revision === quotation.revision);
-      if (entry) onStatus?.(entry.status);
+      if (entry) onVersion?.(entry);
     } catch {
-      if (!signal?.aborted) setError("Version history couldn’t be loaded. Try again.");
+      if (!quiet && !signal?.aborted) setError("Version history couldn’t be loaded. Try again.");
     } finally {
-      if (!signal?.aborted) setBusy(false);
+      if (!quiet && !signal?.aborted) setBusy(false);
     }
   }
 
@@ -41,6 +49,25 @@ export function QuotationRevisions({ url, quotation, onStatus, disabled }: {
     void load(undefined, controller.signal);
     return () => controller.abort();
   }, [url, quotation.revision]);
+
+  useEffect(() => {
+    if (!onVersion) return;
+    const controller = new AbortController();
+    let checking = false;
+    async function refresh() {
+      if (checking || document.hidden) return;
+      checking = true;
+      try { await load(undefined, controller.signal, true); }
+      finally { checking = false; }
+    }
+    const timer = window.setInterval(refresh, 12000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [url, quotation.revision, onVersion]);
 
   async function view(entry: QuotationRevisionEntry) {
     setBusy(true);
@@ -75,6 +102,9 @@ export function QuotationRevisions({ url, quotation, onStatus, disabled }: {
       <QuotationDocument quotation={selected.quotation} status={selected.status}
         logo={selected.quotation.hasLogo ? `${url}?asset=logo&revision=${selected.quotation.revision}` : undefined} />
       <a className="button button-outline" href={`${url}/pdf?revision=${selected.quotation.revision}`} download>Download version PDF</a>
+      {workspaceId && selected.quotation.revision !== history?.[0]?.revision &&
+        <QuotationSharing key={selected.quotation.revision} url={`${url}/share?revision=${selected.quotation.revision}`}
+          quotation={selected.quotation} workspaceId={workspaceId} historical />}
     </div>}
   </section>;
 }

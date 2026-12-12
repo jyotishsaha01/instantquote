@@ -1,6 +1,6 @@
 import "server-only";
 
-function localWindowLimit(actorLimit = 12, totalLimit = 60) {
+function localWindowLimit(actorLimit = 12, totalLimit = 60, concurrentLimit = 4) {
   const windowSeconds = 60;
   let minute = -1;
   let renders = 0;
@@ -17,7 +17,7 @@ function localWindowLimit(actorLimit = 12, totalLimit = 60) {
     }
     const used = actorRenders.get(actorId) ?? 0;
     if (used >= actorLimit || renders >= totalLimit) return { retryAfter: windowSeconds - seconds % windowSeconds };
-    if (active >= 4) return { retryAfter: 1 };
+    if (active >= concurrentLimit) return { retryAfter: 1 };
     active++;
     renders++;
     actorRenders.set(actorId, used + 1);
@@ -30,3 +30,5 @@ export const reserveQuotationPreview = localWindowLimit();
 export const reserveQuotationDocumentPreview = localWindowLimit(30, 120);
 
 export const reservePricingStudio = localWindowLimit(30, 120);
+
+export const reserveQuotationAcceptance = localWindowLimit(30, 600, 32);

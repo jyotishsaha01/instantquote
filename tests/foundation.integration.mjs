@@ -2094,7 +2094,12 @@ test("published quote enquiries", async (t) => {
   const sharePath = quotationPath(owner, receipt.reference) + "/share";
   const customerPath = "/api/public-quotations/access";
   const linkAction = (action, generation) => owner.actor.tab.save(sharePath, "POST", { action, generation });
-  const openQuotation = (token, action = "view") => guest.save(customerPath, "POST", { token, action });
+  const confirmation = (quote) => ({
+    revision: quote.revision, totalCents: quote.totalCents, currency: quote.currency, acknowledged: true,
+  });
+  const openQuotation = (token, action = "view", quote = issuedQuotation) => guest.save(customerPath, "POST", {
+    token, action, ...(action === "accept" && confirmation(quote)),
+  });
   const disabledOptions = { acceptanceEnabled: false, email: null, phone: null, whatsapp: null };
   let share;
   let acceptedAt;
@@ -2103,6 +2108,7 @@ test("published quote enquiries", async (t) => {
     const shell = await guest.request("/quotation");
     assert.equal(shell.status, 200);
     assert.equal(shell.headers.get("referrer-policy"), "no-referrer");
+    assert.match(shell.headers.get("cache-control"), /no-store/);
     assert.match(shell.headers.get("x-robots-tag"), /noindex/);
     assert.equal(shell.headers.get("x-frame-options"), "DENY");
     assert.equal((await guest.request(customerPath)).status, 405);
@@ -2125,9 +2131,9 @@ test("published quote enquiries", async (t) => {
     assert.equal(viewed.status, 200);
     assert.equal(viewed.headers.get("cache-control"), "private, no-store");
     assert.equal(viewed.headers.get("referrer-policy"), "no-referrer");
-    const { quotation, expiresAt, options } = await viewed.json();
+    const { quotation, viewUntil, options } = await viewed.json();
     assert.deepEqual(options, disabledOptions);
-    assert.equal(expiresAt, share.expiresAt);
+    assert.equal(viewUntil, share.expiresAt);
     for (const key of ["id", "revision", "totalCents", "lines", "businessName", "terms"]) {
       assert.deepEqual(quotation[key], issuedQuotation[key]);
     }
@@ -2162,7 +2168,20 @@ test("published quote enquiries", async (t) => {
     const open = await (await openQuotation(share.token)).json();
     assert.deepEqual(open.options, { ...settings, phone: "+12025550123" });
     assert.equal(open.acceptedAt, null);
-    assert.equal((await guest.save(customerPath, "POST", { token: share.token, action: "accept", totalCents: 1 })).status, 404);
+    assert.equal((await guest.save(customerPath, "POST", { token: share.token, action: "accept" })).status, 400);
+    assert.equal((await guest.save(customerPath, "POST", {
+      token: share.token, action: "accept", ...confirmation(issuedQuotation), acknowledged: false,
+    })).status, 400);
+    for (const different of [{ totalCents: 1 }, { revision: 2 }, { currency: "AUD" }]) {
+      const response = await openQuotation(share.token, "accept", { ...issuedQuotation, ...different });
+      assert.equal(response.status, 409);
+      assert.equal((await response.json()).code, "mismatch");
+    }
+    assert.equal((await guest.save(customerPath, "POST", {
+      token: share.token, action: "accept", ...confirmation(issuedQuotation), workspaceId: other.id,
+    })).status, 404);
+    assert.equal((await (await openQuotation(share.token)).json()).status, "active");
+    const original = await (await openQuotation(share.token, "pdf")).arrayBuffer();
 
     const responses = await Promise.all([openQuotation(share.token, "accept"), openQuotation(share.token, "accept")]);
     assert.deepEqual(responses.map(({ status }) => status), [200, 200]);
@@ -2173,11 +2192,19 @@ test("published quote enquiries", async (t) => {
     const manager = await (await owner.actor.tab.request(sharePath)).json();
     assert.equal(manager.acceptedAt, acceptedAt);
     assert.equal((await (await openQuotation(share.token)).json()).acceptedAt, acceptedAt);
-    const row = await fixtures.from("workspace_quotation_acceptances").select("revision,accepted_at")
+    assert.equal((await (await openQuotation(share.token)).json()).status, "accepted");
+    const row = await fixtures.from("workspace_quotation_acceptances").select("revision,accepted_at,total_cents,currency,terms_acknowledged,business_notification_pending")
       .eq("workspace_id", owner.id).eq("quotation_id", issuedQuotation.id).single();
     assert.equal(row.error, null);
     assert.equal(row.data.revision, issuedQuotation.revision);
     assert.equal(row.data.accepted_at, acceptedAt);
+    assert.equal(row.data.total_cents, 17500);
+    assert.equal(row.data.currency, issuedQuotation.currency);
+    assert.equal(row.data.terms_acknowledged, true);
+    assert.equal(row.data.business_notification_pending, true);
+    assert.deepEqual(await (await openQuotation(share.token, "pdf")).arrayBuffer(), original);
+    const lead = await (await owner.actor.tab.request(`${inboxUrl}/${receipt.reference}/follow-up`)).json();
+    assert.deepEqual(lead.followUp, { status: "new", notes: "", version: 1 });
     assert.ok((await fixtures.from("workspace_quotation_acceptances").update({ accepted_at: "2000-01-01T00:00:00Z" })
       .eq("workspace_id", owner.id)).error);
 
@@ -2190,7 +2217,7 @@ test("published quote enquiries", async (t) => {
     assert.deepEqual((await (await owner.actor.tab.request(quotationPath(owner, receipt.reference))).json()).quotation, issuedQuotation);
   });
 
-  await t.test("TC-M13-R03-02 rotation, revocation, expiry and supersession block reads and downloads", async () => {
+  await t.test("TC-M13-R03-02 rotation, revocation and access expiry block reads and supersession keeps accepted history", async () => {
     const rotated = await linkAction("create", share.generation);
     assert.equal(rotated.status, 200);
     const replacement = await rotated.json();
@@ -2244,7 +2271,13 @@ test("published quote enquiries", async (t) => {
     assert.equal(revised.sourceVersion, 1);
     assert.deepEqual(revised.lines, issuedQuotation.lines);
     assert.equal((await owner.actor.tab.save(revisions, "POST", { ...change, terms: "Changed retry" })).status, 409);
-    await assertUnavailable(latest.token);
+    const archived = await openQuotation(latest.token);
+    assert.equal(archived.status, 200);
+    const archivedQuote = await archived.json();
+    assert.equal(archivedQuote.status, "accepted");
+    assert.equal(archivedQuote.acceptedAt, acceptedAt);
+    assert.equal(archivedQuote.quotation.revision, 1);
+    assert.equal((await openQuotation(latest.token, "accept")).status, 200);
     const history = await (await owner.actor.tab.request(revisions)).json();
     assert.deepEqual(history.revisions.map(({ revision, acceptedAt, status }) => [revision, acceptedAt, status]), [[2, null, "issued"], [1, acceptedAt, "accepted"]]);
     assert.deepEqual((await (await owner.actor.tab.request(quotePath + "?revision=1")).json()).quotation, issuedQuotation);
@@ -2263,6 +2296,12 @@ test("published quote enquiries", async (t) => {
     const customer = await (await openQuotation((await updatedShare.json()).token)).json();
     assert.equal(customer.quotation.revision, 2);
     assert.equal(customer.acceptedAt, null);
+    const historicShare = quotePath + "/share?revision=1";
+    assert.equal((await other.actor.tab.request(historicShare)).status, 404);
+    const historicLink = await (await owner.actor.tab.request(historicShare)).json();
+    assert.equal(historicLink.generation, latest.generation);
+    assert.equal((await owner.actor.tab.save(historicShare, "POST", { action: "revoke", generation: historicLink.generation })).status, 200);
+    await assertUnavailable(latest.token);
     assert.equal((await (await owner.actor.tab.request(quotationPath(owner, receipt.reference))).json()).usage.used, 5);
   });
 
@@ -2276,11 +2315,105 @@ test("published quote enquiries", async (t) => {
       assert.ok((await client.from("workspace_quotation_share_links").select("token_digest")).error);
       assert.ok((await client.rpc("read_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex") })).error);
       assert.ok((await client.from("workspace_quotation_acceptances").select("accepted_at")).error);
-      assert.ok((await client.rpc("accept_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex") })).error);
+      assert.equal((await client.rpc("accept_shared_quotation", { p_digest: createHash("sha256").update(share.token).digest("hex"),
+        p_revision: issuedQuotation.revision, p_total_cents: issuedQuotation.totalCents, p_currency: issuedQuotation.currency, p_acknowledged: true,
+      })).error?.code, "42501");
     }
   });
 
-  await t.test("TC-M13-R04-01 sharing ends at midnight after the workspace validity date", async () => {
+  await t.test("QA01–20 · expired and superseded links retain the issued PDF and prevent new acceptance", async () => {
+    const studio = await workspace(await actor("acceptance-lifecycle"), businessB);
+    const url = studio.base + "/quotations/" + randomUUID();
+    const draft = {
+      title: "Fictional acceptance fixture", customerName: "Alex Review", customerEmail: "review@example.com",
+      currency: "USD", items: [{ label: "Service", unitCents: 234900, quantity: 1 }], discountCents: 0, taxCents: 0,
+      validUntil: localSql("select (statement_timestamp() at time zone 'America/New_York')::date + 3;"), terms: "Named coverage.",
+    };
+    const saved = await studio.actor.tab.save(url, "PUT", { version: 0, draft });
+    assert.equal(saved.status, 201);
+    const review = await (await studio.actor.tab.request(url + "?preview=1")).json();
+    const issued = await studio.actor.tab.save(url, "POST", { version: review.version, review: review.review });
+    assert.equal(issued.status, 201);
+    const { quotation } = await issued.json();
+    const linkPath = url + "/share";
+    const created = await studio.actor.tab.save(linkPath, "POST", { action: "create", generation: null });
+    assert.equal(created.status, 200);
+    const link = await created.json();
+    const configured = await studio.actor.tab.save(linkPath, "PATCH", {
+      generation: link.generation, ...disabledOptions, acceptanceEnabled: true, email: "questions@example.com",
+    });
+    assert.equal(configured.status, 200);
+    const acceptanceDeadline = (await (await openQuotation(link.token)).json()).expiresAt;
+    const initial = await (await openQuotation(link.token, "pdf")).arrayBuffer();
+
+    // Age only the synthetic quotation. The immutable record cannot be edited through the app.
+    localSql(`update public.workspace_quotation_versions set valid_until = (statement_timestamp() at time zone 'America/New_York')::date - 1
+      where (workspace_id,id,revision) = ('${studio.id}','${quotation.id}',1);
+      update public.workspace_quotation_share_links set expires_at = statement_timestamp() - interval '1 second'
+      where (workspace_id,quotation_id,revision) = ('${studio.id}','${quotation.id}',1);`);
+    const expired = await openQuotation(link.token, "accept", quotation);
+    assert.equal(expired.status, 409);
+    assert.equal((await expired.json()).code, "expired");
+    const readExpired = await (await openQuotation(link.token)).json();
+    assert.equal(readExpired.status, "expired");
+    assert.equal(readExpired.options.email, "questions@example.com");
+    assert.equal((await openQuotation(link.token, "pdf")).status, 200);
+
+    // Restore the synthetic date so that a concurrent revision is the only reason acceptance could fail.
+    localSql(`update public.workspace_quotation_versions set valid_until = '${draft.validUntil}'
+      where (workspace_id,id,revision) = ('${studio.id}','${quotation.id}',1);
+      update public.workspace_quotation_share_links set expires_at = '${acceptanceDeadline}'
+      where (workspace_id,quotation_id,revision) = ('${studio.id}','${quotation.id}',1);`);
+    const change = { revision: 1, terms: "Revised coverage terms.", validUntil: draft.validUntil, pricing: null, requestId: randomUUID() };
+    const [revision, acceptance] = await Promise.all([
+      studio.actor.tab.save(url + "/revisions", "POST", change),
+      openQuotation(link.token, "accept", quotation),
+    ]);
+    assert.equal(revision.status, 201);
+    assert.ok([200,409].includes(acceptance.status));
+    const archived = await (await openQuotation(link.token)).json();
+    assert.equal(archived.quotation.revision, 1);
+    const ledger = await fixtures.from("workspace_quotation_acceptances").select("revision,accepted_at,business_notification_pending")
+      .eq("workspace_id", studio.id).eq("quotation_id", quotation.id);
+    assert.equal(ledger.error, null);
+    if (acceptance.status === 409) {
+      assert.equal((await acceptance.json()).code, "superseded");
+      assert.equal(archived.status, "superseded");
+      assert.equal(ledger.data.length, 0);
+      assert.equal((await openQuotation(link.token, "accept", quotation)).status, 409);
+    } else {
+      assert.equal(archived.status, "accepted");
+      assert.equal(ledger.data.length, 1);
+      assert.equal(ledger.data[0].revision, 1);
+      assert.equal(ledger.data[0].business_notification_pending, false);
+      assert.equal(ledger.data[0].accepted_at, (await acceptance.json()).acceptedAt);
+    }
+    assert.deepEqual(await (await openQuotation(link.token, "pdf")).arrayBuffer(), initial);
+    const dashboard = await (await studio.actor.tab.request(url + "/revisions")).json();
+    assert.equal(dashboard.revisions[0].revision, 2);
+    assert.equal(dashboard.revisions[0].acceptedAt, null);
+
+    const secondLink = await (await studio.actor.tab.save(url + "/share?revision=2", "POST", { action: "create", generation: null })).json();
+    assert.equal((await studio.actor.tab.save(url + "/share?revision=2", "PATCH", {
+      generation: secondLink.generation, ...disabledOptions, acceptanceEnabled: true,
+    })).status, 200);
+    const second = (await (await openQuotation(secondLink.token)).json()).quotation;
+    assert.equal((await studio.actor.tab.save(url + "/revisions", "POST", {
+      ...change, revision: 2, terms: "Latest coverage terms.", requestId: randomUUID(),
+    })).status, 201);
+    const old = await openQuotation(secondLink.token, "accept", second);
+    assert.equal(old.status, 409);
+    assert.equal((await old.json()).code, "superseded");
+    assert.equal((await (await openQuotation(secondLink.token)).json()).status, "superseded");
+    assert.equal((await openQuotation(secondLink.token, "pdf")).status, 200);
+
+    localSql(`update public.workspace_quotation_share_links set expires_at = statement_timestamp() - interval '1 second',
+      view_until = statement_timestamp() - interval '1 second'
+      where (workspace_id,quotation_id,revision) = ('${studio.id}','${quotation.id}',1);`);
+    assert.equal((await openQuotation(link.token)).status, 404);
+  });
+
+  await t.test("TC-M13-R04-01 online acceptance ends at midnight in the quotation time zone", async () => {
     const { enquiries } = await readInbox(other.actor, other.base + "/enquiries");
     const record = enquiries.find((item) => item.reference !== enquiries[0].reference);
     assert.ok(record);
@@ -2290,7 +2423,9 @@ test("published quote enquiries", async (t) => {
     assert.equal((await other.actor.tab.save(path, "POST", { validUntil, terms: "" })).status, 201);
     const shared = await other.actor.tab.save(path + "/share", "POST", { action: "create", generation: null });
     assert.equal(shared.status, 200);
-    assert.equal(Date.parse((await shared.json()).expiresAt), Number(expiry) * 1000);
+    const opened = await (await openQuotation((await shared.json()).token)).json();
+    assert.equal(Date.parse(opened.expiresAt), Number(expiry) * 1000);
+    assert.ok(Date.parse(opened.viewUntil) >= Date.parse(opened.expiresAt));
   });
 
   await t.test("TC-M14-R01-01 persists notes and audited statuses with scoped search, stale-edit protection and immutable pricing", async () => {
@@ -2742,7 +2877,11 @@ test("published quote enquiries", async (t) => {
     assert.equal((await pricedRevision.json()).quotation.totalCents, 19392);
     assert.equal((await (await business.actor.tab.request(list)).json()).usage.used, 1);
     assert.equal((await (await business.actor.tab.request(path + "?revision=1")).json()).quotation.totalCents, 5255);
-    assert.equal((await guest.save("/api/public-quotations/access", "POST", { token, action: "view" })).status, 404);
+    const priorCustomerView = await guest.save("/api/public-quotations/access", "POST", { token, action: "view" });
+    assert.equal(priorCustomerView.status, 200);
+    const priorCustomer = await priorCustomerView.json();
+    assert.equal(priorCustomer.status, "superseded");
+    assert.equal(priorCustomer.quotation.totalCents, 5255);
 
     const capped = owner.base + "/quotations/" + randomUUID();
     assert.equal((await owner.actor.tab.save(capped, "PUT", { draft, version: 0 })).status, 201);
@@ -2927,8 +3066,10 @@ test("published quote enquiries", async (t) => {
     assert.equal(issued.quotation.validUntil, localSql("select (statement_timestamp() at time zone 'Asia/Kolkata')::date + 4;"));
     assert.equal(issued.options.acceptanceEnabled, true);
     assert.equal("customerEmail" in issued.quotation, false);
-    assert.equal((await openQuotation(token, "accept")).status, 200);
+    assert.equal((await openQuotation(token, "accept", issued.quotation)).status, 200);
     const digest = createHash("sha256").update(token).digest("hex");
+    assert.equal((await fixtures.from("workspace_quotation_acceptances").select("business_notification_pending")
+      .eq("workspace_id", acct.id).eq("quotation_id", issued.quotation.id).single()).data.business_notification_pending, false);
     assert.equal((await fixtures.from("workspace_quotation_share_links").select("token_digest")
       .eq("workspace_id", acct.id).single()).data.token_digest, digest);
     assert.equal((await submit({ ...first, name: "Mismatched fictional user" })).status, 409);

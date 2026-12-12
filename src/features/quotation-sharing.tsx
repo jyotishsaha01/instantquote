@@ -14,7 +14,7 @@ const contactOptions = [
   { key: "phone", label: "Telephone", type: "tel" },
 ] as const;
 
-export function QuotationSharing({ url, quotation, workspaceId }: { url: string; quotation: FormalQuotation; workspaceId: string }) {
+export function QuotationSharing({ url, quotation, workspaceId, historical = false }: { url: string; quotation: FormalQuotation; workspaceId: string; historical?: boolean }) {
   const { profile } = useWorkspaceContext();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -115,7 +115,7 @@ export function QuotationSharing({ url, quotation, workspaceId }: { url: string;
       {error && <button type="button" className="button button-quiet" disabled={busy} onClick={() => void load()}>Reload link status</button>}
       {share && <>
         {share.expiresAt ? <p>Link expires <time dateTime={share.expiresAt}>{formatWorkspaceTimestamp(share.expiresAt, quotation)}</time>.</p>
-          : <p>Anyone with the link can view and download this quotation until the link expires or you revoke it.</p>}
+          : <p>{historical ? "There is no active customer link for this version." : "Anyone with the link can view and download this quotation until the link expires or you revoke it."}</p>}
         {link && <label className="input-field">
           <span>Shareable quotation link</span>
           <input ref={linkInput} value={link} readOnly onFocus={(event) => event.target.select()} />
@@ -123,15 +123,15 @@ export function QuotationSharing({ url, quotation, workspaceId }: { url: string;
         <div className="inline-actions flex-wrap">
           {link && <button type="button" className="button button-primary" disabled={busy}
             onClick={() => void copy(link)}><Copy size={15} /> Copy link</button>}
-          <button type="button" className={link ? "button button-outline" : "button button-primary"} disabled={busy}
-            onClick={() => void change("create")}>{share.expiresAt ? "Replace link" : "Create link"}</button>
+          {!historical && <button type="button" className={link ? "button button-outline" : "button button-primary"} disabled={busy}
+            onClick={() => void change("create")}>{share.expiresAt ? "Replace link" : "Create link"}</button>}
           {share.expiresAt && <button type="button" className="button button-outline" disabled={busy}
             onClick={() => void change("revoke")}>Revoke link</button>}
         </div>
         {link && <QuotationEmailComposer key={link} workspaceId={workspaceId} quotation={quotation} link={link} />}
         {share.acceptedAt && <p role="status"><strong>Customer accepted</strong> · <time dateTime={share.acceptedAt}>
           {formatWorkspaceTimestamp(share.acceptedAt, quotation)}</time></p>}
-        {share.generation && options && <form className="space-y-3" onSubmit={saveOptions}>
+        {!historical && share.generation && options && <form className="space-y-3" onSubmit={saveOptions}>
           <fieldset disabled={busy} className="space-y-3">
             <legend className="font-semibold">Customer options</legend>
             <label className="check-field">

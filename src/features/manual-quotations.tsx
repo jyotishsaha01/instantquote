@@ -17,6 +17,7 @@ import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
 import { defaultQuotationPdf, quotationPdfSettings, type QuotationPdfSettings } from "../domain/quotation-pdf-settings";
 import { QuotationPdfPanel } from "./quotation-pdf-panel";
 import { QuotationDocument } from "./quotation-document";
+import { enquiryStatusLabels } from "../domain/quote-enquiry";
 import { QuotationRevisions } from "./quotation-revisions";
 import { IssuedQuotation } from "./enquiry-quotation";
 import { QuotationPriceEditor, quotationPriceFields, readQuotationPriceFields, type QuotationPriceFields } from "./quotation-price-fields";
@@ -53,6 +54,7 @@ function EnquirySummary({ enquiry, locale }: { enquiry: QuotationEnquiry; locale
     <div><h2>{enquiry.name}</h2>
       <p>{[enquiry.email, enquiry.phone].filter(Boolean).join(" · ")}</p>
       <p className="quotation-paper-ref">Enquiry {enquiry.reference}</p>
+      <p>Lead status · {enquiryStatusLabels[enquiry.status]}</p>
     </div>
     <div><span>Original customer estimate</span><strong>{estimateLabel(enquiry.totalCents, enquiry.currency, enquiry.estimate, locale)}</strong>
       <span>{enquiry.currency}</span></div>
@@ -328,11 +330,28 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
     const query = new URLSearchParams({ page: String(page) });
     if (filter.search) query.set("q", filter.search);
     if (filter.status) query.set("status", filter.status);
-    void quotationRequest<QuotationList>(`${url}?${query}`, undefined, abort.signal)
-      .then((result) => { if (!abort.signal.aborted) setList(result); })
-      .catch(() => { if (!abort.signal.aborted) setError("Your quotations could not be loaded. Try again."); });
-    return () => abort.abort();
-  }, [url, page, refresh, filter]);
+    if (selected || catalogueOpen || (enquiry && busy)) return;
+    let checking = false;
+    async function load(background = false) {
+      if (checking || (background && document.hidden)) return;
+      checking = true;
+      try {
+        const result = await quotationRequest<QuotationList>(`${url}?${query}`, undefined, abort.signal);
+        if (!abort.signal.aborted) setList(result);
+      } catch {
+        if (!abort.signal.aborted && !background) setError("Your quotations could not be loaded. Try again.");
+      } finally { checking = false; }
+    }
+    void load();
+    const recheck = () => { if (canIssue) void load(true); };
+    const timer = canIssue ? window.setInterval(recheck, 12000) : undefined;
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      abort.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", recheck);
+    };
+  }, [url, page, refresh, filter, selected, catalogueOpen, canIssue, enquiry, busy]);
 
   const read = useCallback(async (id: string, signal?: AbortSignal): Promise<OpenQuotation> => {
     const result = await quotationRequest<(ManualQuotationRecord & { quotation?: never }) | { quotation: FormalQuotation; enquiry?: QuotationEnquiry }>(
@@ -417,7 +436,7 @@ export function ManualQuotations({ profile, canIssue, canExport, canDelete, swit
       {selected.quotation ? <>
         <button type="button" className="text-link quotation-back" onClick={close}><ArrowLeft size={16} /> All quotations</button>
         {selected.enquiry && <EnquirySummary enquiry={selected.enquiry} locale={profile.locale} />}
-        <IssuedQuotation key={selected.quotation.revision} quotation={selected.quotation} workspaceId={profile.id} working={busy}
+        <IssuedQuotation key={selected.quotation.revision} quotation={selected.quotation} workspaceId={profile.id} working={busy} customerPhone={selected.enquiry?.phone}
           onRevision={() => void createRevision(selected.quotation)} />
       </> : <ManualQuotationEditor key={selected.id} url={`${url}/${selected.id}`} catalogueUrl={catalogueUrl} record={selected.record}
         profile={profile} usage={usage} canIssue={canIssue} canDelete={canDelete} switchGuard={switchGuard}

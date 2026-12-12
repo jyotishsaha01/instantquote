@@ -2528,3 +2528,86 @@ h1, h2, h3, p { margin: 0; }
   .quotation-pdf-heading > .inline-actions { grid-column: 1 / -1; }
 }
 .quotation-pdf-panel:has(.quotation-pdf-layout) + .quotation-paper { display: none; }
+
+/* Private issued quotation and acceptance */
+.private-quotation-shell {
+  --private-quote-rule: color-mix(in srgb, var(--brand-text, #172521) 18%, var(--brand-background, white));
+  --private-quote-card-ink: #29231d;
+  min-height: 100svh;
+  padding: clamp(12px, 3.2vw, 42px);
+  background: var(--brand-background, #f7f8f6);
+  color: var(--brand-text, #172521);
+  overflow-wrap: anywhere;
+}
+.private-quotation-shell[data-wedding="true"] { --private-quote-rule: #dfd7cb; --private-quote-card-ink: #40352c; }
+.private-quotation-shell[data-wedding="true"] :focus-visible { outline-color: #806344; }
+.private-quote-document, .private-quote-unavailable { width: min(100%, 48rem); margin-inline: auto; }
+.private-quote-unavailable { padding: clamp(18px, 4vw, 36px); display: grid; gap: 12px; }
+.private-quote-brand { display: grid; justify-items: center; gap: 5px; text-align: center; padding: 6px 6px 22px; border-bottom: 1px solid var(--private-quote-rule); }
+.private-quote-brand p { font: 400 clamp(1.7rem, 5vw, 2.45rem)/1.12 var(--brand-font); }
+.private-quote-brand span:not(.private-quote-monogram) { font-size: .88rem; }
+.private-quote-brand em { font: italic 400 1rem/1.4 var(--brand-font); }
+.private-quote-logo, .private-quote-monogram { width: 66px; height: 66px; margin-bottom: 5px; object-fit: contain; }
+.private-quote-monogram {
+  position: relative; display: grid; place-items: center; border: 1px solid var(--brand-color);
+  border-radius: 50%; color: var(--brand-text); font: 400 1.2rem/1 var(--brand-font);
+}
+[data-wedding="true"] .private-quote-monogram { border-color: #927450; }
+.private-quote-monogram::after { content: ""; position: absolute; inset: 4px; border: inherit; border-radius: inherit; }
+.private-quote-cover { width: 100%; max-height: 240px; object-fit: cover; margin-top: 14px; border-radius: 12px; }
+.private-quote-content { display: grid; gap: 17px; padding-top: clamp(20px, 4vw, 34px); }
+.private-quote-content h1 { font: 400 clamp(2rem, 5vw, 3.05rem)/1.08 var(--brand-font); }
+.private-quote-content h2 { font: 400 clamp(1.28rem, 3vw, 1.65rem)/1.2 var(--brand-font); }
+.private-quote-intro { display: grid; gap: 6px; }
+.private-quote-intro p, .private-quote-facts dt, .private-quote-deposit { font-size: .88rem; }
+.private-quote-copy, .private-quote-terms p, .private-quote-contact p { line-height: 1.55; }
+.private-quote-facts { display: grid; grid-template-columns: 1fr auto auto; column-gap: clamp(12px, 3vw, 30px); row-gap: 12px; }
+.private-quote-facts dd { font-weight: 620; margin-top: 3px; }
+.private-quote-card {
+  color: var(--private-quote-card-ink); background: #fff; border: 1px solid var(--private-quote-rule);
+  border-radius: 14px; padding: clamp(14px, 3.7vw, 25px); display: grid; gap: 13px;
+}
+.private-quote-items > div, .private-quote-total { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: baseline; gap: 10px; }
+.private-quote-items > div { padding-block: 9px; border-bottom: 1px solid var(--private-quote-rule); }
+.private-quote-items dd, .private-quote-total strong { text-align: right; font-variant-numeric: tabular-nums; }
+.private-quote-items dt small { display: block; }
+.private-quote-total strong { font: 400 clamp(1.48rem, 5vw, 2.3rem)/1.1 var(--brand-font); }
+.private-quote-total strong small { font: 650 .75rem/1.2 system-ui, sans-serif; }
+.private-quote-terms { display: grid; gap: 5px; }
+.private-quote-business { border-top: 1px solid var(--private-quote-rule); padding-block: 12px; font-size: .86rem; }
+.private-quote-business:empty { display: none; }
+.private-quote-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.private-quote-actions:empty { display: none; }
+.private-quote-actions .button, .private-quote-link { min-height: 44px; white-space: normal; text-align: center; }
+.private-quote-actions .button svg { flex-shrink: 0; }
+.private-quote-outline { border: 1px solid var(--private-quote-rule); color: inherit; background: transparent; border-radius: var(--brand-radius, 9px); }
+.private-quote-outline:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.private-quote-link { display: inline-flex; gap: 6px; align-items: center; justify-self: start; text-decoration: underline; }
+.private-quote-status, .private-quote-check { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 9px; }
+.private-quote-status { background: var(--brand-secondary); color: var(--brand-secondary-ink); }
+.private-quote-status svg { flex: none; }
+.private-quote-confirm .private-quote-facts, .private-quote-thanks .private-quote-facts { border-block: 1px solid var(--private-quote-rule); padding-block: 14px; }
+.private-quote-confirm details { padding-block: 4px; }
+.private-quote-check { align-items: center; background: #f8f6f2; color: var(--private-quote-card-ink); cursor: pointer; min-height: 44px; }
+.private-quote-check input { width: 18px; height: 18px; flex: none; accent-color: var(--brand-color); }
+.private-quote-thanks { text-align: center; }
+.private-quote-thanks .private-quote-actions { justify-content: center; }
+.private-quote-success { margin-inline: auto; color: #326650; }
+.private-quote-message { display: grid; gap: 6px; }
+.private-quote-message textarea { width: 100%; border: 1px solid #847c72; border-radius: 7px; padding: 10px; }
+.private-quote-pdf iframe { width: 100%; min-height: 65vh; border: 1px solid var(--private-quote-rule); }
+@media (max-width: 580px) {
+  .private-quote-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .private-quote-facts > :first-child { grid-column: 1 / -1; }
+  .private-quote-actions > .button { flex: 1 0 100%; }
+  .private-quote-contact .private-quote-actions > .button { flex: 1 1 auto; }
+  .private-quote-thanks .private-quote-facts { text-align: start; }
+}
+
+.quotation-acceptance-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px;
+  border-color: var(--quotation-teal); overflow-wrap: anywhere;
+}
+.quotation-acceptance-summary > div { flex: 1 1 14rem; min-width: 0; }
+.quotation-acceptance-summary h3 { font-weight: 680; color: var(--quotation-teal); }
+.quotation-acceptance-summary p { color: var(--muted); font-size: .9rem; }
