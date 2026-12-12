@@ -8,10 +8,10 @@ const config: NextConfig = {
   logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/, /^\/api\/workspaces(?:\/|\?|$)/] } },
   serverExternalPackages: ["pdfkit", "fontkit"],
   outputFileTracingIncludes: {
-    "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf"],
+    "/api/workspaces/*/enquiries/*/quotation/pdf": ["./src/server/assets/geist-regular.ttf", "./src/server/assets/source-serif-4-regular.ttf", "./src/server/assets/source-serif-4-italic.ttf", "./src/server/assets/quotation-japanese.ttf"],
     "/api/workspaces/*/quote-preview": ["./src/server/assets/geist-regular.ttf"],
-    "/api/workspaces/*/quotations/*/pdf": ["./src/server/assets/geist-regular.ttf"],
-    "/api/public-quotations/access": ["./src/server/assets/geist-regular.ttf"],
+    "/api/workspaces/*/quotations/*/pdf": ["./src/server/assets/geist-regular.ttf", "./src/server/assets/source-serif-4-regular.ttf", "./src/server/assets/source-serif-4-italic.ttf", "./src/server/assets/quotation-japanese.ttf"],
+    "/api/public-quotations/access": ["./src/server/assets/geist-regular.ttf", "./src/server/assets/source-serif-4-regular.ttf", "./src/server/assets/source-serif-4-italic.ttf", "./src/server/assets/quotation-japanese.ttf"],
   },
   async headers() {
     const embedAncestors = readAppEnvironment(process.env).mode === "local"

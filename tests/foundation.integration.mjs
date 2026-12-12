@@ -2542,6 +2542,87 @@ test("published quote enquiries", async (t) => {
     })).error);
   });
 
+  await t.test("PDF01–18 · protected document preview, explicit appearance revision and byte-stable issued downloads", async () => {
+    const studio = await workspace(await actor("pdf-management"), businessB);
+    const list = studio.base + "/quotations";
+    const id = randomUUID();
+    const route = list + "/" + id;
+    const document = route + "/pdf";
+    const logoFile = await sharp({ create: { width: 96, height: 52, channels: 3, background: "#927450" } }).png().toBuffer();
+    const logoBody = new FormData();
+    logoBody.set("logo", new Blob([logoFile], { type: "image/png" }), "fictional-logo.png");
+    assert.equal((await studio.actor.tab.request(studio.base + "/logo", { method: "POST", body: logoBody })).status, 200);
+    const logoPath = (await fixtures.from("workspaces").select("logo_path").eq("id",studio.id).single()).data.logo_path;
+    t.after(() => fixtures.storage.from("workspace-logos").remove([logoPath]));
+
+    const original = { title: "Event photography", customerName: "Élodie Dvořák", customerEmail: "pdf@example.com", currency: "USD",
+      items: [{ label: "Photography coverage", quantity: 2, unitCents: 12525 }, { label: "Album", quantity: 1, unitCents: 3000 }],
+      validUntil: localSql("select current_date + 30;"), terms: "Venue access and delivery dates subject to agreement.",
+      discountCents: 1500, taxCents: 2250,
+    };
+    const save = await studio.actor.tab.save(route, "PUT", { version: 0, draft: original });
+    assert.equal(save.status, 201);
+    const ready = await (await studio.actor.tab.request(route + "?preview=1")).json();
+    assert.equal(ready.quotation.totalCents, 28800);
+    const options = { version: 1, style: "elegant", color: "#927450", introduction: "Welcome to your photography quotation." };
+    const preview = { review: ready.review, settings: options, page: 1 };
+    const image = await studio.actor.tab.save(document, "POST", preview);
+    assert.equal(image.status, 200);
+    assert.equal(image.headers.get("content-type"), "image/png");
+    assert.equal(image.headers.get("cache-control"), "private, no-store");
+    assert.equal(image.headers.get("x-quotation-pages"), "1");
+    assert.equal((await guest.save(document, "POST", preview)).status, 401);
+    assert.equal((await other.actor.tab.save(document, "POST", preview)).status, 404);
+    assert.equal((await studio.actor.tab.save(document, "POST", { ...preview, settings: { ...options, logoUrl: "https://example.test/logo" } })).status, 400);
+    assert.equal((await studio.actor.tab.save(document, "POST", { ...preview, review: "0".repeat(64) })).status, 409);
+    assert.equal((await studio.actor.tab.request(document)).status, 404);
+    const draftPdf = await studio.actor.tab.save(document, "POST", { review: ready.review, settings: options });
+    assert.equal(draftPdf.status, 200);
+    assert.match(draftPdf.headers.get("content-disposition"), /draft-quotation-/);
+    assert.match(Buffer.from(await draftPdf.arrayBuffer()).toString("latin1"), /\/Subtype \/Image/);
+
+    const saved = await studio.actor.tab.save(route, "PUT", { version: ready.version, draft: { ...original, pdf: options } });
+    assert.equal(saved.status, 200);
+    assert.equal((await studio.actor.tab.save(document, "POST", preview)).status, 409);
+    const approve = async (path) => {
+      const { review, version } = await (await studio.actor.tab.request(path + "?preview=1")).json();
+      const issued = await studio.actor.tab.save(path, "POST", { version, review });
+      assert.equal(issued.status, 201);
+      return (await issued.json()).quotation;
+    };
+    const first = await approve(route);
+    assert.equal(first.totalCents, 28800);
+    assert.deepEqual(first.pdf, options);
+    const pdf = await studio.actor.tab.request(document + "?revision=1");
+    assert.equal(pdf.status, 200);
+    const frozen = Buffer.from(await pdf.arrayBuffer());
+    const share = await studio.actor.tab.save(route + "/share", "POST", { action: "create", generation: null });
+    assert.equal(share.status, 200);
+    const { token } = await share.json();
+    const customerPdf = await guest.save("/api/public-quotations/access", "POST", { action: "pdf", token });
+    assert.equal(customerPdf.status, 200);
+    assert.deepEqual(Buffer.from(await customerPdf.arrayBuffer()), frozen);
+
+    const { id: revision } = await (await studio.actor.tab.save(list, "POST", { quotation: id, revision: 1 })).json();
+    const path = list + "/" + revision;
+    const draft = await (await studio.actor.tab.request(path)).json();
+    const modern = { version: 1, style: "modern", color: "#172554", showLogo: false, showIntroduction: false, showThankYou: false };
+    assert.equal((await studio.actor.tab.save(path, "PUT", { version: draft.version, draft: { ...draft.draft, pdf: modern } })).status, 200);
+    const second = await approve(path);
+    assert.equal(second.revision, 2);
+    assert.equal(second.totalCents, 28800);
+    assert.deepEqual(second.pdf, modern);
+    assert.equal((await studio.actor.tab.save(studio.base, "PATCH", {
+      ...businessB, name: "Updated business branding", color: "#17c093",
+    })).status, 200);
+    const historic = await studio.actor.tab.request(document + "?revision=1&color=%23000000");
+    assert.deepEqual(Buffer.from(await historic.arrayBuffer()), frozen);
+    const modernPdf = Buffer.from(await (await studio.actor.tab.request(document + "?revision=2")).arrayBuffer());
+    assert.doesNotMatch(modernPdf.toString("latin1"), /\/Subtype \/Image/);
+    assert.notDeepEqual(modernPdf, frozen);
+    assert.equal((await other.actor.tab.request(document + "?revision=1&page=1")).status, 404);
+  });
+
   await t.test("TC-M13-OUTCOME-01 records scoped declined and lost outcomes without rewriting quotations or customer acceptance", async () => {
     const path = `${owner.base}/quotations/${issuedQuotation.id}/outcome`;
     assert.equal((await guest.request(path)).status, 401);

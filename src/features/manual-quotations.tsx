@@ -14,6 +14,8 @@ import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps";
 import { ServiceCatalogue } from "./service-catalogue";
 import { createDraftAutosave, DraftRequestError, hasUnsavedDraft } from "./draft-autosave";
 import { useUnsavedDraftWarning } from "./use-unsaved-draft-warning";
+import { defaultQuotationPdf, quotationPdfSettings, type QuotationPdfSettings } from "../domain/quotation-pdf-settings";
+import { QuotationPdfPanel } from "./quotation-pdf-panel";
 import { QuotationDocument } from "./quotation-document";
 import { QuotationRevisions } from "./quotation-revisions";
 import { IssuedQuotation } from "./enquiry-quotation";
@@ -84,9 +86,13 @@ function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canI
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [review, setReview] = useState<QuotationReview>();
+  const [pdfOptions, setPdfOptions] = useState<QuotationPdfSettings>();
+  const pdfChanged = Boolean(pdfOptions && JSON.stringify(quotationPdfSettings(pdfOptions)) !==
+    JSON.stringify(quotationPdfSettings(review?.quotation.pdf ?? defaultQuotationPdf)));
   const [reviewedVersion, setReviewedVersion] = useState<number>();
   const reviewHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (review) reviewHeading.current?.focus(); }, [review]);
+  const reviewing = Boolean(review);
+  useEffect(() => { if (reviewing) reviewHeading.current?.focus(); }, [reviewing]);
   const draft = draftFromFields(fields);
   const invalid = draft === null;
   const atLimit = !record.base && usage && usage.used >= usage.allowance;
@@ -142,7 +148,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canI
   }
 
   async function approve() {
-    if (!review || !canIssue || busy) return;
+    if (!review || !canIssue || busy || pdfChanged) return;
     setBusy(true);
     setError("");
     try {
@@ -152,6 +158,36 @@ function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canI
       onIssue(result.quotation);
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "The quotation could not be issued. Your draft is saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePdfAppearance() {
+    if (!pdfOptions || !draft || busy) return;
+    const pdf = quotationPdfSettings(pdfOptions);
+    if (!pdf) { setError("Check the PDF appearance settings before saving."); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const next = { ...draft, pdf };
+      editor.replace(next);
+      if (!await editor.flush()) {
+        setError(editor.snapshot().error ?? "The PDF appearance could not be saved.");
+        return;
+      }
+      const latest = await quotationRequest<QuotationReview>(url + "?preview=1");
+      if (latest.version !== editor.snapshot().revision) {
+        setError("This draft changed in another tab. Open the latest version before approving.");
+        setReviewedVersion(latest.version);
+        setReview(undefined);
+        return;
+      }
+      setFields((current) => ({ ...current, pdf }));
+      setReview(latest);
+      setPdfOptions(undefined);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "The PDF appearance could not be saved.");
     } finally {
       setBusy(false);
     }
@@ -178,6 +214,7 @@ function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canI
     if (latest) setFields(fieldsFromDraft(latest));
     setError("");
     setReviewedVersion(undefined);
+    setPdfOptions(undefined);
   }
 
   async function close() {
@@ -204,13 +241,16 @@ function ManualQuotationEditor({ url, catalogueUrl, record, profile, usage, canI
       <div className="quotation-state-toolbar"><div><h2 ref={reviewHeading} tabIndex={-1}>Review quotation</h2><p>Draft · Version {review.quotation.revision}</p></div>
         <div className="inline-actions flex-wrap">
           <button type="button" className="button button-outline" disabled={busy} onClick={() => { setReview(undefined); setError(""); }}>Edit quotation</button>
-          {canIssue && <button type="button" className="button button-primary" disabled={busy || Boolean(atLimit)}
+          {canIssue && <button type="button" className="button button-primary" disabled={busy || Boolean(atLimit) || pdfChanged}
             onClick={() => void approve()}>{busy ? "Issuing…" : "Approve and issue"}</button>}
         </div>
       </div>
       {atLimit && <p className="notice">The monthly Free limit has been reached. Your draft is saved.</p>}
       {error && <p className="notice error-notice" role="alert">{error}</p>}
       {!canIssue && <p className="notice">An owner or manager can approve and issue this quotation.</p>}
+      <QuotationPdfPanel url={url + "/pdf"} quotation={review.quotation}
+        draft={{ review: review.review, settings: pdfOptions ?? review.quotation.pdf ?? defaultQuotationPdf,
+          change: setPdfOptions, changed: pdfChanged, busy, save: () => void savePdfAppearance() }} />
       <QuotationDocument quotation={review.quotation} status="draft" logo={review.quotation.hasLogo ? url + "?preview=1&asset=logo" : undefined} />
     </section> : <form onSubmit={save} className="panel quotation-editor" aria-label="Prepare quotation">
     <div className="quotation-state-toolbar">

@@ -8,6 +8,8 @@ import { buffer } from "node:stream/consumers";
 import { create } from "fontkit";
 import PDFDocument from "pdfkit";
 import sharp from "sharp";
+import { renderProfessionalQuotationPdf, UnsupportedQuotationGlyphs } from "./professional-quotation-pdf";
+import { quotationPdfSettings } from "../domain/quotation-pdf-settings";
 import type { FormalQuotation } from "../domain/formal-quotation.ts";
 import { readableBrandText, resolveBrandTheme } from "../domain/branding.ts";
 import { formatWorkspaceTimestamp } from "../domain/workspace-timestamps.ts";
@@ -24,7 +26,7 @@ async function loadQuotationFont() {
   return { bytes, face };
 }
 
-export class UnsupportedQuotationGlyphs extends Error {}
+export { UnsupportedQuotationGlyphs };
 
 function localeForPdf(locale: string) {
   try {
@@ -35,6 +37,15 @@ function localeForPdf(locale: string) {
 }
 
 export async function renderQuotationPdf(quotation: FormalQuotation, logo?: Buffer, cover?: Buffer, sample = false) {
+  if (!sample && quotation.pdf) {
+    const settings = quotationPdfSettings(quotation.pdf);
+    if (!settings) throw new Error("Unsupported quotation PDF settings.");
+    return renderProfessionalQuotationPdf(quotation, settings, logo);
+  }
+  return renderLegacyQuotationPdf(quotation, logo, cover, sample);
+}
+
+async function renderLegacyQuotationPdf(quotation: FormalQuotation, logo?: Buffer, cover?: Buffer, sample = false) {
   const [{ bytes: typeface, face }, image, banner] = await Promise.all([
     font ??= loadQuotationFont(),
     logo && sharp(logo, { limitInputPixels: 4_000_000 })

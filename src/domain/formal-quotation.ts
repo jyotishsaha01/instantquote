@@ -1,3 +1,4 @@
+import type { QuotationPdfSettings } from "./quotation-pdf-settings.ts";
 import type { EstimateDetails } from "./pricing-model.ts";
 import type { Currency, Line } from "./quote.ts";
 import type { BrandOverrides } from "./branding.ts";
@@ -9,6 +10,7 @@ export type QuotationSnapshot = {
   customerEmail: string;
   businessName: string;
   industry?: string;
+  pdf?: QuotationPdfSettings;
   businessEmail: string;
   brandColor: string;
   branding?: BrandOverrides;

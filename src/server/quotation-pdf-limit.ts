@@ -27,5 +27,6 @@ function localWindowLimit(actorLimit = 12, totalLimit = 60) {
 
 export const reserveQuotationPdf = localWindowLimit();
 export const reserveQuotationPreview = localWindowLimit();
+export const reserveQuotationDocumentPreview = localWindowLimit(30, 120);
 
 export const reservePricingStudio = localWindowLimit(30, 120);

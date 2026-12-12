@@ -74,7 +74,7 @@ export async function quotationFromSource(client: Client, profile: BusinessProfi
     defaultDraft = {
       ...manualQuotationDefaults(previous.currency), ...(pricing?.items.length ? pricing : {}),
       title: previous.title, customerName: previous.customerName, customerEmail: previous.customerEmail,
-      validUntil: previous.validUntil, terms: previous.terms,
+      validUntil: previous.validUntil, terms: previous.terms, ...(previous.pdf && { pdf: previous.pdf }),
     };
     quotation = previous.id;
     revision = previous.revision;

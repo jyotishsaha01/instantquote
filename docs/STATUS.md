@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.9 Quotation Management and History is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.10 Professional PDF Generation is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -24,7 +24,9 @@ Phase 4.9 Quotation Management and History is ready for local founder review. Th
 
 **4.9 · Quotation Management and History (QM01–QM20).** Quotations lists standalone and enquiry-linked records and supports search and status filters. Enquiries open a saved draft with imported contact details and itemized pricing beside the original estimate. The editor saves changes and shows a live total. Review uses the stored draft and branded document, and Owner/Manager approval issues that version atomically. Revision drafts retain the original enquiry and issued versions, and history shows each amount and actual status. Older accepted records remain Accepted. Issuance alone does not record delivery.
 
-**Next · 4.10 Professional PDF Generation**, pending founder approval.
+**4.10 · Professional PDF Generation (PDF01–PDF18).** Free and paid workspaces can download branded Elegant or Modern A4 PDFs. Drafts show a watermark and offer optional colour, logo, introduction and thank-you settings. Preview and export share the page layout. Issuance freezes appearance with pricing, terms and branding. Existing issued PDFs retain their original renderer. Historical downloads and authorized sharing continue to use their saved versions.
+
+**Next · 4.11 Quotation Acceptance and Customer Communication**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -120,6 +122,10 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 - Verification · 17 passed with `node --test --test-name-pattern='F381|official IDs|original IDs|regional handoffs|regional samples round trip' tests/trade-catalogue.test.ts tests/template-catalogue.test.ts tests/industry-catalogue.test.ts`. 5 passed with `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='Phase 3.8 public template catalogue and eligibility' tests/foundation.integration.mjs`.
 
 ## Latest checks and blockers
+
+- Phase 4.10 · `node --conditions=react-server --test tests/quotation-pdf.integration.mjs tests/manual-quotation.test.ts tests/quotation-revision.test.ts` passed 6. The focused app integration run (`node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement|F27 workspace branding|Phase 3.11 preview)' tests/foundation.integration.mjs`) passed 45. Zero failures or skips. Verified draft and shared downloads, cross-workspace rejection, stale preview rejection, and byte-identical history after appearance revisions. TypeScript, production build and local migration passed. Supabase security advisors reported no issues.
+- Chrome · 320, 390 and 1440 px. Verified live style and colour changes, paginated preview, saved appearance, narrow-viewport download and draft watermark. Rendered and inspected actual Elegant, Modern and five-page 50-line PDFs with Japanese and accented Latin text, repeated table headers and wrapped terms. The stress document reconciled to $2,561.11.
+- Release checks · Physical-device and independent manual checks and both Phase 3 deferred items remain open. Characters outside the bundled fonts produce a clear export error while the saved quotation remains available. Customer acceptance and automated email delivery remain in 4.11 and 4.13.
 
 - Phase 4.9 · `node --test tests/manual-quotation.test.ts tests/quotation-revision.test.ts tests/quotation-outcome.test.ts tests/draft-autosave.test.ts` passed 11. The focused integration run (`node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(published quote enquiries|workspace role enforcement)' tests/foundation.integration.mjs`) passed 36. Zero failures or skips. Verified import, approval binding, duplicate retries, stale revisions, local-date expiry, historical acceptance and immutability across branding and generator changes, tenant isolation and Member permissions. TypeScript, production build and local migration passed. Supabase security advisors reported no issues.
 - Chrome · 320, 390 and 1440 px. Created an enquiry-linked draft, resumed it, reviewed and issued $2,349.00, then applied a $234.90 discount and issued $2,114.10. Verified the original enquiry and version 1 stayed at $2,349.00. Opened the previous version without losing the revision draft. Captured all four desktop and mobile states.

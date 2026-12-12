@@ -2498,3 +2498,33 @@ h1, h2, h3, p { margin: 0; }
   .quotation-price-row > .input-field:first-child { grid-column: 1 / -1; }
   .quotation-price-row + .quotation-price-row { padding-top: 8px; border-top: 1px solid var(--line); }
 }
+
+.quotation-pdf-panel { padding: 15px; display: grid; gap: 12px; }
+.quotation-pdf-heading { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; }
+.quotation-pdf-heading h2 { font-size: 18px; font-weight: 680; letter-spacing: -.027em; }
+.quotation-pdf-heading p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.quotation-pdf-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 14px; }
+.quotation-pdf-layout.is-issued { grid-template-columns: minmax(0, 760px); justify-content: center; }
+.quotation-pdf-controls { display: grid; gap: 15px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.quotation-pdf-controls fieldset, .quotation-pdf-controls input, .quotation-pdf-controls textarea { min-width: 0; }
+.quotation-pdf-controls legend, .quotation-pdf-page-toolbar strong { font-size: 13px; font-weight: 680; }
+.quotation-pdf-controls legend { margin-bottom: 7px; }
+.quotation-pdf-styles, .quotation-pdf-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.quotation-pdf-styles label { display: flex; gap: 6px; align-items: center; min-height: 38px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.quotation-pdf-styles label:has(input:checked) { background: var(--quotation-teal-soft); border-color: var(--quotation-teal); }
+.quotation-pdf-color, .quotation-pdf-custom input { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 50%; }
+.quotation-pdf-color[aria-pressed="true"] { outline: 2px solid var(--quotation-teal); outline-offset: 2px; }
+.quotation-pdf-custom input { background: white; padding: 4px; cursor: pointer; }
+.quotation-pdf-options label { min-height: 35px; }
+.quotation-pdf-wording { padding-top: 7px; font-size: 13px; color: var(--muted); }
+.quotation-pdf-wording summary { color: var(--quotation-teal); cursor: pointer; }
+.quotation-pdf-wording label { margin-top: 8px; }
+.quotation-pdf-page-view { display: grid; gap: 10px; background: #edf3ef; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+.quotation-pdf-page-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+.quotation-pdf-page-toolbar .button { min-height: 32px; padding-inline: 8px; }
+.quotation-pdf-page-view img { display: block; width: 100%; height: auto; box-shadow: 0 2px 10px #173b2219; }
+@media (max-width: 700px) {
+  .quotation-pdf-layout, .quotation-pdf-layout.is-issued { grid-template-columns: minmax(0,1fr); }
+  .quotation-pdf-heading > .inline-actions { grid-column: 1 / -1; }
+}
+.quotation-pdf-panel:has(.quotation-pdf-layout) + .quotation-paper { display: none; }
