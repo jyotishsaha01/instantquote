@@ -188,7 +188,8 @@ begin
     left join public.workspace_quote_enquiries e
       on (e.workspace_id, e.id) = (q.workspace_id, q.enquiry_id)
     where a.workspace_id = p_workspace_id and a.accepted_at >= start_at and a.accepted_at < end_at
-      and (p_form_id is null or e.form_id = p_form_id) and e.analytics_excluded is not true
+      and (p_form_id is null or e.form_id = p_form_id)
+      and (e.id is null or e.analytics_excluded is not true)
   ),
   sources as (
     select s.source, s.position, coalesce(v.views, 0) as views, coalesce(e.enquiries, 0) as enquiries

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.14 Basic Business Analytics is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4.15 Integration Security and Performance is ready for local founder review. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -34,7 +34,9 @@ Phase 4.14 Basic Business Analytics is ready for local founder review. The [Phas
 
 **4.14 · Basic Business Analytics (BA01–BA16).** Business performance shows four metrics, 7/30/90-day workspace-local periods, a published and historical generator filter, six source bars, a reconciled source table and the leading source. Available to Owners and Managers on all plans. Recorded views are deduplicated per browser tab, generator and local day. Enquiries use saved submissions and acceptances use the actual acceptance time. Tagged share/QR/button links and iframe context supply attribution. Earlier records and unproven channels fall under Direct / unknown.
 
-**Next · 4.15 Security and performance**, pending founder approval.
+**4.15 · Integration Security and Performance (SP01–SP24).** Focused review found and fixed one analytics aggregation edge case: All quotations now counts accepted stand-alone quotations without an enquiry while excluding internal/test-linked records. Existing controls verified for server roles, tenant boundaries, RLS/service-only RPCs, immutable/private quote and PDF access, pricing validation, retries, idempotency, website SSRF and scoped widget authorization, SES entitlement at API and worker, cache headers/invalidation and bounded requests. No new security infrastructure or customer controls were added.
+
+**Next · 4.16 Integrated testing and release evidence**, pending founder approval.
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).
 
@@ -147,6 +149,11 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 The Phase 2.3 production account email and security gates still apply. Other native website connectors retain their approved delivery priorities. Live market expansion remains subject to approval.
 
 ## Latest checks and blockers
+
+- Phase 4.15 · `npm run typecheck`, `npm run build`, focused security/functional checks, `npm audit --omit=dev --audit-level=moderate` and Supabase local security advisors passed. Production dependency audit found zero advisories. The lockfile reports the existing dependency license set as 0BSD, Apache-2.0 (including LGPL-3.0-or-later combinations), BSD-3-Clause, CC-BY-4.0, ISC, LGPL-3.0-or-later, MIT, MPL-2.0 and OFL-1.1. No license or dependency changes were needed.
+- Phase 4.15 tests · 29 pricing, conditions, revisions, booking and notification tests passed. Focused local integration passed 50 tests with zero failures or skips, covering two-tenant roles, revocation, manipulated pricing, stale and duplicate enquiries, concurrent retries, quotation/PDF privacy, acceptance and booking idempotency, email eligibility, scoped widget/scan controls and analytics. The independent QA framework and its documentation commits remain intact.
+- Performance · Existing deterministic local pricing tests measured a slowest representative case of 0.68 ms across 200 calculations and bounded library calculations at 1.09 ms maximum. This is a local unit-test result, not user-perceived latency. Chrome screenshots and layout checks verified 320 px and wider without overflow; Phase 4.14 captures remain linked in the review folder. No production p75 LCP/INP/CLS or real-device metrics are available. The 2.5 s LCP, 200 ms INP and 0.1 CLS targets remain unverified outside laboratory conditions.
+- Regression · The final all-affected integration run passed 50 tests after correcting the stand-alone acceptance aggregation. Phase 4.16 retains consolidated regression, independent/browser/device verification and all release gates in DEF-01–DEF-10.
 
 - Phase 4.14 · `node --test tests/conversion-report.test.ts tests/generator-sharing.test.ts tests/website-integration.test.ts` passed 14. `node --conditions=react-server --env-file=.env.local --test --test-name-pattern='^(Phase 4.14 basic business analytics|published quote enquiries|Phase 4.3 public website|Phase 3.4 dynamic builder)' tests/foundation.integration.mjs` passed 49. Zero failures or skips. Verified six-channel reconciliation, workspace-local boundaries, historical and empty generator filters, uncapped rates, deduplication, exclusion of known internal activity, Free and paid access, and tenant/role isolation. The production build with TypeScript, local migration and Supabase security advisors passed.
 - Local Chrome at 320, 390 and 1440 px verified filter changes without overflow, six bars and source totals, zero-state N/A, and an actual QR-channel view that did not increase on refresh or placement preview. The approved independent fixture reconciled to 1,350 views, 187 enquiries, 74 acceptances and 13.9%. A macOS decoder verified PNG and SVG QR destinations. Captured populated, combined-filter and empty states on desktop and mobile. Production and physical-device verification remain in the release register.
