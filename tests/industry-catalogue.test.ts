@@ -32,7 +32,7 @@ const fixtures: Fixture[] = [
   ["FLOOR", 122000, 142000],      // 120 + 200 × 5.50, upper + 200
   ["FENCE", 87000, 103000],       // 150 + 30 × 24, upper + 160
   ["HAND", 17000],                // 40 + 2 × 65
-  ["EVT", 25000],                 // 250 portrait package
+  ["EVT", 149900],                // Approved Eleanor & Lucas Signature package
   ["VID", 52000, 64000],          // 220 + 3 × 100, upper + 120
   ["CAT", 59000],                 // 110 + 20 × 24
   ["EVENT", 45000, 65000],        // 250 + 40 × 5, upper + 200
@@ -127,11 +127,11 @@ test("F36-06/F36-14/F36-26 · the Wedding Signature sample uses its own hours an
   assert.ok(quote.pricingModel);
   quote.pricingModel.deposit = 2500;
   const answers = {
-    package: "wedding", hours: "2", album: true, "wedding-hours": "2", "wedding-album": true,
+    package: "wedding", "wedding-hours": "2", "wedding-album": true,
   };
   const estimate = enquiryEstimate(quote, answers);
   assert.equal(estimate?.totalCents, 199900); // $1,499 + 2 × $150 + $200
   assert.equal(estimate.estimate?.depositCents, 49975);
-  assert.ok(estimate.answers.every(({ fieldId }) => fieldId !== "hours" && fieldId !== "album"));
+  assert.equal(enquiryEstimate(quote, { ...answers, hours: "2", album: true }), null);
   assert.equal(publicationError(quoteDraft(quote, "USD")), null);
 });

@@ -5147,7 +5147,11 @@ test("Phase 3.6 catalogue defaults and reset", async (t) => {
     edited.fields = edited.fields.filter(({ id }) => id !== "album-details");
     edited.fields.push({ id: "cross-industry-option", label: "On-site setup", kind: "checkbox", required: false, rate: 4800, options: [] });
     const forged = structuredClone(edited);
-    forged.conditions.rules[0].when.value = "event";
+    forged.conditions.rules.push({
+      id: "custom-package-review", name: "Review essential coverage",
+      when: { field: "package", operator: "eq", value: "essential" },
+      then: { action: "outcome", outcome: "manual" },
+    });
     assert.equal((await free.tab.save(selected.draftPath, "PUT", { revision: 1, configuration: forged })).status, 403);
     assert.equal((await free.tab.save(selected.draftPath, "PUT", { revision: 1, configuration: edited })).status, 200);
     assert.equal((await request(free, { revision: 1, confirmed: true })).status, 409);
