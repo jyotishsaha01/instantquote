@@ -7303,4 +7303,33 @@ test("Phase 4.14 basic business analytics", async (t) => {
     };
     for (const { source, views, enquiries } of report.sources) assert.deepEqual([views, enquiries], expected[source]);
   });
+
+  await t.test("BA05/08/11 · counts stand-alone acceptances only for all quotations and excludes internal acceptances", async () => {
+    const allBefore = await read();
+    const generatorBefore = await read("?form=" + primary);
+    localSql(`with internal_enquiry as (
+      insert into public.workspace_quote_enquiries
+        (workspace_id,form_id,quote_version,submission_key,request_hash,customer_name,customer_email,
+         quote_title,answers,line_items,total_cents,currency,pricing_engine_version,analytics_excluded)
+      values ('${id}','${primary}',1,gen_random_uuid(),repeat('a',64),
+        'Internal analytics fixture','internal@example.test','Review generator','[]','[]',25000,'USD',1,true)
+      returning id
+    ), issued as (
+      insert into public.workspace_quotation_versions
+        (workspace_id,enquiry_id,issued_by,issued_at,valid_until,terms,total_cents,currency,snapshot)
+      select '${id}', enq.id, '${owner.id}', statement_timestamp() - interval '1 minute',
+        current_date + 30, 'Synthetic review fixture', 25000, 'USD', '{"timeZone":"America/Los_Angeles"}'
+      from (select id from internal_enquiry union all select null::uuid) enq
+      returning workspace_id,id,revision,total_cents,currency
+    )
+    insert into public.workspace_quotation_acceptances
+      (workspace_id,quotation_id,revision,accepted_at,total_cents,currency,terms_acknowledged)
+    select workspace_id,id,revision,statement_timestamp() - interval '30 seconds',total_cents,currency,true
+    from issued;`);
+    const all = await read();
+    const generator = await read("?form=" + primary);
+    assert.equal(all.accepted, allBefore.accepted + 1);
+    assert.equal(all.enquiries, allBefore.enquiries);
+    assert.equal(generator.accepted, generatorBefore.accepted);
+  });
 });
