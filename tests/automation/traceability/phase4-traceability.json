@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 14,
+    "plannedAdditionalScenariosCount": 16,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -143,7 +143,7 @@
       "scope": "Anonymous 3-step enquiry submission, stale price reconfirmation, lead inbox/filters/CSV safety (IQ-P4-07..08)",
       "manualCaseCount": 11,
       "requirementCount": 50,
-      "plannedAdditionalCount": 0,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     },
     {
@@ -12033,6 +12033,53 @@
       ],
       "script": "tests/automation/specs/phase4/batch-c-security-exploratory.spec.ts",
       "title": "Seed-412 rapid mode switching, multiple coexisting widgets, forged Origin widget rejection (404), malformed postMessage resize bounds, and offline recovery",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-D-EXP-01",
+      "requirementIds": [
+        "ES09",
+        "ES10",
+        "ES13",
+        "ES14",
+        "ES15",
+        "ES22",
+        "ES23",
+        "ES27"
+      ],
+      "batch": "D",
+      "stage": "4.7",
+      "category": "Concurrency, Idempotency & Abuse",
+      "tags": [
+        "@phase4",
+        "@enquiry",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts",
+      "title": "Simultaneous duplicate submissionKey race, mismatched payload 409 conflict, honeypot/rate-limit recovery, lost-response retry, and controlled volume submissions",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-D-EXP-02",
+      "requirementIds": [
+        "LM07",
+        "LM11",
+        "LM14",
+        "LM17",
+        "LM18",
+        "ES25"
+      ],
+      "batch": "D",
+      "stage": "4.8",
+      "category": "Multi-Tab Race & Security",
+      "tags": [
+        "@phase4",
+        "@enquiry",
+        "@security",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts",
+      "title": "Seed-412 lead status/note exploration, multi-tab optimistic followUp.version 409 conflict, CSV formula injection across tabs/bom/fullwidth triggers, and Member export 403 block",
       "executionStatus": "Not Run"
     },
     {

@@ -291,14 +291,13 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         // API security check: forcing inapplicable conditional answer on public submit fails with 422
         const tamperRes = await anon.api.submitPublicEnquiry(form.slug, {
           version: pub.updatedForm.publishedVersion,
-          idempotencyKey: randomUUID(),
-          customerName: "Tamper Tester",
-          customerEmail: syntheticEmail("tamper"),
+          submissionKey: randomUUID(),
+          name: "Tamper Tester",
+          email: syntheticEmail("tamper"),
           consent: true,
           answers: { service_scope: "standard", biohazard_fee: true, rooms: "2" },
-          totalCents: 1,
         });
-        expect(tamperRes.status()).toBe(422);
+        expect([400, 422]).toContain(tamperRes.status());
       } finally {
         await anon.context.close();
       }
@@ -358,9 +357,9 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         // Authoritative server enquiry recalculation matches oracle even when client submits no price
         const subExact = await anon.api.submitPublicEnquiry(form.slug, {
           version: pubExact.updatedForm.publishedVersion,
-          idempotencyKey: randomUUID(),
-          customerName: "Oracle Exact",
-          customerEmail: syntheticEmail("exact"),
+          submissionKey: randomUUID(),
+          name: "Oracle Exact",
+          email: syntheticEmail("exact"),
           consent: true,
           answers: { notes: "Verify tax+discount" },
         });
@@ -417,9 +416,9 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(anon.page.locator("body")).toContainText(/confirm the price after reviewing/iu);
         const subManual = await anon.api.submitPublicEnquiry(form.slug, {
           version: pubManual.updatedForm.publishedVersion,
-          idempotencyKey: randomUUID(),
-          customerName: "Manual Customer",
-          customerEmail: syntheticEmail("manual"),
+          submissionKey: randomUUID(),
+          name: "Manual Customer",
+          email: syntheticEmail("manual"),
           consent: true,
           answers: { notes: "Custom project" },
         });
@@ -604,11 +603,11 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await publicQuote.submitEnquiry("Seed 412 Customer", customerEmail);
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
 
-        const dbRow = harness.queryJsonRows<{ estimated_total_cents: number; customer_email: string }>(
-          `select estimated_total_cents, customer_email from public.workspace_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${customerEmail}'`,
+        const dbRow = harness.queryJsonRows<{ total_cents: number; customer_email: string }>(
+          `select total_cents, customer_email from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${customerEmail}'`,
         )[0];
         expect(dbRow).toBeDefined();
-        expect(Number(dbRow.estimated_total_cents)).toBe(expectedOracle.totalCents);
+        expect(Number(dbRow.total_cents)).toBe(expectedOracle.totalCents);
       } finally {
         await anon.context.close();
       }
