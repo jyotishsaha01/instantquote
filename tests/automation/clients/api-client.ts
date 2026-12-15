@@ -402,8 +402,15 @@ export class WorkspaceApiClient {
     });
   }
 
-  getConversionAnalytics(workspaceId: string, params?: { period?: string; form?: string }): Promise<APIResponse> {
-    const query = params ? `?${new URLSearchParams(params as Record<string, string>).toString()}` : "";
-    return this.request.get(`/api/workspaces/${workspaceId}/conversion${query}`);
+  getConversionAnalytics(
+    workspaceId: string,
+    params?: { days?: string | number; period?: string; form?: string },
+  ): Promise<APIResponse> {
+    const search = new URLSearchParams();
+    if (params?.days !== undefined) search.set("days", String(params.days));
+    else if (params?.period !== undefined) search.set("days", params.period);
+    if (params?.form !== undefined) search.set("form", params.form);
+    const encoded = search.toString();
+    return this.request.get(`/api/workspaces/${workspaceId}/conversion${encoded ? `?${encoded}` : ""}`);
   }
 }

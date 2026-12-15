@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 22,
+    "plannedAdditionalScenariosCount": 24,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -193,7 +193,7 @@
       "scope": "Six-channel business conversion analytics and 1,350/187/74 rate reconciliation (IQ-P4-14)",
       "manualCaseCount": 3,
       "requirementCount": 16,
-      "plannedAdditionalCount": 0,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     },
     {
@@ -12218,6 +12218,56 @@
       ],
       "script": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts",
       "title": "Signed/unsigned SES SNS webhook gating, monotone record_transactional_email_event transitions (duplicate/out-of-order/complaint precedence), bounce/complaint recipient suppression, CRLF header injection rejection, tenant isolation, and Seed-412 preference API retry recovery",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-H-EXP-01",
+      "requirementIds": [
+        "BA01",
+        "BA02",
+        "BA04",
+        "BA06",
+        "BA07",
+        "BA08",
+        "BA10",
+        "BA11",
+        "BA13"
+      ],
+      "batch": "H",
+      "stage": "4.14",
+      "category": "Analytics Concurrency, Filter Races, Timezone & Exclusions",
+      "tags": [
+        "@phase4",
+        "@analytics",
+        "@security",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-h-analytics-exploratory.spec.ts",
+      "title": "Concurrent visit deduplication race, rapid 7d/30d/90d + generator filter AbortController race, malformed query parameters (400/404), Pacific/Honolulu vs Asia/Tokyo midnight boundary, internal preview/bot/member exclusions, and 503 recovery",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-H-EXP-02",
+      "requirementIds": [
+        "BA03",
+        "BA05",
+        "BA06",
+        "BA09",
+        "BA12",
+        "BA14",
+        "BA15",
+        "BA16"
+      ],
+      "batch": "H",
+      "stage": "4.14",
+      "category": "Large-Volume Seeded Reconciliation, >100% Rates & Privacy",
+      "tags": [
+        "@phase4",
+        "@analytics",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-h-analytics-exploratory.spec.ts",
+      "title": "Seed-412 multi-channel 2,000-row bounded aggregation reconciliation (7d/30d/90d & per-generator), mathematically valid >100% rates, zero tracking cookies, DB index check (BA15 Partial), and 320px mobile overflow audit",
       "executionStatus": "Not Run"
     },
     {
