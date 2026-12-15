@@ -45,7 +45,7 @@ export default defineConfig({
       ? [
           {
             name: "firefox",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcd]-.*|ui\/.*|e2e\/.*))\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcde]-.*|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Firefox"] },
           },
         ]
@@ -54,7 +54,7 @@ export default defineConfig({
       ? [
           {
             name: "webkit",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcd]-.*|ui\/.*|e2e\/.*))\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcde]-.*|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Safari"] },
           },
         ]

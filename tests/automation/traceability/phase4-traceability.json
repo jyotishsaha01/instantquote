@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 16,
+    "plannedAdditionalScenariosCount": 18,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -156,7 +156,7 @@
       "scope": "Formal quotation editor, revisions, issuance, and branded A4 PDF generation/pagination/CJK boundaries (IQ-P4-09..10)",
       "manualCaseCount": 9,
       "requirementCount": 38,
-      "plannedAdditionalCount": 0,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     },
     {
@@ -12080,6 +12080,51 @@
       ],
       "script": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts",
       "title": "Seed-412 lead status/note exploration, multi-tab optimistic followUp.version 409 conflict, CSV formula injection across tabs/bom/fullwidth triggers, and Member export 403 block",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-E-EXP-01",
+      "requirementIds": [
+        "QM08",
+        "QM10",
+        "QM12",
+        "QM13",
+        "QM18",
+        "QM20"
+      ],
+      "batch": "E",
+      "stage": "4.9",
+      "category": "Financial Oracle, Concurrency & Revisions",
+      "tags": [
+        "@phase4",
+        "@quotation",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-e-concurrency-exploratory.spec.ts",
+      "title": "Independent $2,349 -> $2,114.10 revision oracle, concurrent issuance race, daily revision limit/idempotency, stale review digest rejection (409), and Member/Owner permission gates",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-E-EXP-02",
+      "requirementIds": [
+        "PDF04",
+        "PDF05",
+        "PDF09",
+        "PDF12",
+        "PDF14",
+        "PDF16"
+      ],
+      "batch": "E",
+      "stage": "4.10",
+      "category": "PDF Stress, Fault Recovery & Security",
+      "tags": [
+        "@phase4",
+        "@quotation",
+        "@security",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts",
+      "title": "50-line multi-page PDF header repetition & pagination verification, concurrent PDF rate-limit (429), cross-tenant PDF 404, malformed image recovery, and CJK vs unsupported script preservation",
       "executionStatus": "Not Run"
     },
     {

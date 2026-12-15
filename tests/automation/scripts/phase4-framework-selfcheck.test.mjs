@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import test from "node:test";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
+import { inspectPdfBuffer } from "../helpers/pdf-inspector.ts";
 import { decodePngQr, decodeSvgQr } from "../helpers/qr-decoder.ts";
 import {
   DEFAULT_PHASE4_SEED,
@@ -117,6 +118,12 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Sectio
   assert.equal(batchD.requirementCount, 50);
   assert.equal(batchD.plannedAdditionalCount, 2);
 
+  const batchE = manifest.batches.find((b) => b.batch === "E");
+  assert.ok(batchE);
+  assert.equal(batchE.manualCaseCount, 9);
+  assert.equal(batchE.requirementCount, 38);
+  assert.equal(batchE.plannedAdditionalCount, 2);
+
   assert.ok(Array.isArray(manifest.unresolvedValidationItems));
   assert.ok(manifest.unresolvedValidationItems.some((u) => u.id === "UNRESOLVED-TSC-NEXT-TYPES"));
 
@@ -130,6 +137,19 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Sectio
 test("independent QR decoder rejects malformed SVGs/PNGs safely", async () => {
   assert.throws(() => decodeSvgQr("<svg></svg>"), /viewBox/u);
   await assert.rejects(() => decodePngQr(Buffer.from("not-a-png")), /Input|PNG|dimensions/iu);
+});
+
+test("independent PDF inspector validates PDF headers, rejects malformed bytes, and parses synthetic pages/text", () => {
+  assert.throws(() => inspectPdfBuffer(Buffer.from("not-a-pdf")), /Invalid PDF header/u);
+  const samplePdf = Buffer.from(
+    "%PDF-1.4\n1 0 obj\n<< /Type /Page >>\nendobj\n2 0 obj\n<< /Title (Draft quotation) >>\nendobj\n3 0 obj\n<< /Length 36 >>\nstream\nBT ($2,349.00 · Page 1 of 1) Tj ET\nendstream\nendobj\n%%EOF\n",
+    "latin1",
+  );
+  const inspected = inspectPdfBuffer(samplePdf);
+  assert.equal(inspected.hasEof, true);
+  assert.equal(inspected.pageCount, 1);
+  assert.equal(inspected.infoTitle, "Draft quotation");
+  assert.ok(inspected.fullText.includes("$2,349.00"));
 });
 
 test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests", () => {

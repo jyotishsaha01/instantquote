@@ -77,6 +77,42 @@ export class WorkspaceApiClient {
     return this.request.get(`/api/workspaces/${workspaceId}/quotations`);
   }
 
+  getQuotationsWithQuery(workspaceId: string, params?: Record<string, string>): Promise<APIResponse> {
+    const suffix = params ? `?${new URLSearchParams(params).toString()}` : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations${suffix}`);
+  }
+
+  createQuotationFromSource(
+    workspaceId: string,
+    body: { enquiry: string } | { quotation: string; revision: number },
+  ): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getDraftPdfPreview(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/pdf`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getIssuedQuotationPdf(
+    workspaceId: string,
+    quotationId: string,
+    revision?: number,
+    options?: { inline?: boolean; page?: number },
+  ): Promise<APIResponse> {
+    const params = new URLSearchParams();
+    if (revision !== undefined) params.set("revision", String(revision));
+    if (options?.inline) params.set("inline", "1");
+    if (options?.page !== undefined) params.set("page", String(options.page));
+    const suffix = params.toString() ? `?${params.toString()}` : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}/pdf${suffix}`);
+  }
+
   saveManualQuotation(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
     return this.request.put(`/api/workspaces/${workspaceId}/quotations/${quotationId}`, {
       headers: this.headers({ "Content-Type": "application/json" }),
@@ -84,10 +120,34 @@ export class WorkspaceApiClient {
     });
   }
 
-  issueManualQuotation(workspaceId: string, quotationId: string, version: number): Promise<APIResponse> {
+  issueManualQuotation(workspaceId: string, quotationId: string, version: number, review?: string): Promise<APIResponse> {
     return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}`, {
       headers: this.headers({ "Content-Type": "application/json" }),
-      data: { version },
+      data: { version, ...(review ? { review } : {}) },
+    });
+  }
+
+  getQuotationDraftPreview(workspaceId: string, quotationId: string, asset?: "logo" | "cover"): Promise<APIResponse> {
+    const params = new URLSearchParams({ preview: "1", ...(asset ? { asset } : {}) });
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}?${params.toString()}`);
+  }
+
+  getQuotationRecord(workspaceId: string, quotationId: string, revision?: number): Promise<APIResponse> {
+    const suffix = revision !== undefined ? `?revision=${revision}` : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}${suffix}`);
+  }
+
+  deleteQuotationDraft(workspaceId: string, quotationId: string, version: number, confirm = true): Promise<APIResponse> {
+    return this.request.delete(`/api/workspaces/${workspaceId}/quotations/${quotationId}`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: { version, confirm },
+    });
+  }
+
+  postQuotationRevision(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/revisions`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
     });
   }
 

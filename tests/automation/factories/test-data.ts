@@ -82,7 +82,7 @@ export function buildQuotationDraftConfig(title = `QA Quote ${uniqueNonce("form"
   };
 }
 
-export function buildManualQuotationPayload(currency: "USD" | "GBP" | "EUR" | "AUD" = "GBP") {
+export function buildManualQuotationPayload(currency: "USD" | "GBP" | "EUR" | "AUD" | "JPY" = "GBP") {
   const nonce = uniqueNonce("mq");
   return {
     title: `Manual Quote ${nonce}`,
