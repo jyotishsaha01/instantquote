@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { expect, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { WorkspaceApiClient } from "../clients/api-client.ts";
+import { buildManualQuotationPayload } from "../factories/test-data.ts";
 
 export interface FormLifecycleRecord {
   id: string;
@@ -118,5 +120,66 @@ export async function openAnonymousSession(
     context,
     page,
     api: new WorkspaceApiClient(context.request, baseURL),
+  };
+}
+
+export interface IssuedPrivateQuotationContext {
+  quotationId: string;
+  revision: number;
+  totalCents: number;
+  currency: "USD" | "GBP" | "EUR" | "AUD" | "JPY";
+  token: string;
+  generation: string;
+  expiresAt: string;
+}
+
+export async function createIssuedPrivateQuotation(
+  api: WorkspaceApiClient,
+  workspaceId: string,
+  options?: Partial<{
+    currency: "USD" | "GBP" | "EUR" | "AUD" | "JPY";
+    title: string;
+    customerName: string;
+    customerEmail: string;
+    validUntil: string;
+    items: Array<{ label: string; quantity: number; unitCents: number }>;
+    discountCents: number;
+    taxCents: number;
+  }>,
+): Promise<IssuedPrivateQuotationContext> {
+  const quotationId = randomUUID();
+  const base = buildManualQuotationPayload(options?.currency ?? "USD");
+  const draft = {
+    ...base,
+    ...(options?.title ? { title: options.title } : {}),
+    ...(options?.customerName ? { customerName: options.customerName } : {}),
+    ...(options?.customerEmail ? { customerEmail: options.customerEmail } : {}),
+    ...(options?.validUntil ? { validUntil: options.validUntil } : {}),
+    ...(options?.items ? { items: options.items } : {}),
+    ...(options?.discountCents !== undefined ? { discountCents: options.discountCents } : {}),
+    ...(options?.taxCents !== undefined ? { taxCents: options.taxCents } : {}),
+  };
+
+  expect((await api.saveManualQuotation(workspaceId, quotationId, { version: 0, draft })).status()).toBe(201);
+  const prev = await api.getQuotationDraftPreview(workspaceId, quotationId);
+  expect(prev.status()).toBe(200);
+  const { review } = (await prev.json()) as { review: string };
+
+  const issueRes = await api.issueManualQuotation(workspaceId, quotationId, 1, review);
+  expect(issueRes.status()).toBe(201);
+  const issued = (await issueRes.json()) as { quotation: { revision: number; totalCents: number; currency: IssuedPrivateQuotationContext["currency"] } };
+
+  const shareRes = await api.postQuotationShare(workspaceId, quotationId, { action: "create", generation: null });
+  expect(shareRes.status()).toBe(200);
+  const shareJson = (await shareRes.json()) as { token: string; generation: string; expiresAt: string };
+
+  return {
+    quotationId,
+    revision: issued.quotation.revision,
+    totalCents: issued.quotation.totalCents,
+    currency: issued.quotation.currency,
+    token: shareJson.token,
+    generation: shareJson.generation,
+    expiresAt: shareJson.expiresAt,
   };
 }

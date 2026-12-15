@@ -132,18 +132,18 @@ export function buildWebsiteIntegrationPayload(
 
 export function buildBookingRequestInput(overrides?: Partial<{
   token: string;
-  preferredDate: string;
-  preferredTime: string;
-  location: string;
-  notes: string;
+  date: string;
+  time: "morning" | "afternoon" | "evening" | "flexible" | null;
+  location: string | null;
+  notes: string | null;
 }>) {
   return {
     token: overrides?.token ?? "",
     details: {
-      preferredDate: overrides?.preferredDate ?? "2099-08-18",
-      preferredTime: overrides?.preferredTime ?? "14:00",
-      location: overrides?.location ?? "Rosewood Gardens",
-      notes: overrides?.notes ?? "Synthetic Phase 4 booking preference",
+      date: overrides?.date ?? "2099-08-18",
+      time: overrides?.time !== undefined ? overrides.time : "afternoon",
+      location: overrides?.location !== undefined ? overrides.location : "Rosewood Gardens",
+      notes: overrides?.notes !== undefined ? overrides.notes : "Synthetic Phase 4 booking preference",
     },
   };
 }

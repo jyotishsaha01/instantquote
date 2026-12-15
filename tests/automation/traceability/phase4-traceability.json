@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 18,
+    "plannedAdditionalScenariosCount": 20,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -169,7 +169,7 @@
       "scope": "Private token quotation acceptance and customer booking request lifecycle (IQ-P4-11..12)",
       "manualCaseCount": 10,
       "requirementCount": 40,
-      "plannedAdditionalCount": 0,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     },
     {
@@ -12125,6 +12125,54 @@
       ],
       "script": "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts",
       "title": "50-line multi-page PDF header repetition & pagination verification, concurrent PDF rate-limit (429), cross-tenant PDF 404, malformed image recovery, and CJK vs unsupported script preservation",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-F-EXP-01",
+      "requirementIds": [
+        "QA01",
+        "QA05",
+        "QA08",
+        "QA10",
+        "QA11",
+        "QA15",
+        "QA17"
+      ],
+      "batch": "F",
+      "stage": "4.11",
+      "category": "Private Link Expiry, Acceptance Race & Tamper",
+      "tags": [
+        "@phase4",
+        "@conversion",
+        "@security",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-f-concurrency-exploratory.spec.ts",
+      "title": "Concurrent double-accept race, tampered totalCents/currency/revision rejection (409/400), expired/revoked/superseded private links, DEF-08 30-day vs quotation expiry checks, and QA15 manual contact action audit",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-F-EXP-02",
+      "requirementIds": [
+        "BR07",
+        "BR08",
+        "BR12",
+        "BR13",
+        "BR14",
+        "BR16",
+        "BR18",
+        "BR20"
+      ],
+      "batch": "F",
+      "stage": "4.12",
+      "category": "Timezone Boundaries, Booking Races & Policy Review",
+      "tags": [
+        "@phase4",
+        "@conversion",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-f-concurrency-exploratory.spec.ts",
+      "title": "Workspace timezone yesterday/today boundary (Pacific/Honolulu vs Asia/Tokyo), concurrent customer booking race, concurrent manager decision version conflict, Seed-412 booking fault recovery, and DEF-09 unavailability status check",
       "executionStatus": "Not Run"
     },
     {
