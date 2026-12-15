@@ -110,4 +110,184 @@ export class WorkspaceApiClient {
       data: body,
     });
   }
+
+  postPublicQuoteTraffic(slug: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/public-quotes/${slug}/traffic`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getWebsiteIntegrations(workspaceId: string, formId: string, scope?: "hosted"): Promise<APIResponse> {
+    const query = new URLSearchParams({ form: formId, ...(scope ? { scope } : {}) }).toString();
+    return this.request.get(`/api/workspaces/${workspaceId}/website-integrations?${query}`);
+  }
+
+  postWebsiteIntegration(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/website-integrations`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  verifyWordPressConnection(body: unknown): Promise<APIResponse> {
+    return this.request.post("/api/website-integrations/connection", {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getPublicWidget(widgetId: string, params?: Record<string, string>): Promise<APIResponse> {
+    const suffix = params ? `?${new URLSearchParams(params).toString()}` : "";
+    return this.request.get(`/api/website-integrations/widget/${widgetId}${suffix}`);
+  }
+
+  getEnquiriesWithQuery(workspaceId: string, params: Record<string, string>): Promise<APIResponse> {
+    const suffix = new URLSearchParams(params).toString();
+    return this.request.get(`/api/workspaces/${workspaceId}/enquiries?${suffix}`);
+  }
+
+  getEnquiryFollowUp(workspaceId: string, enquiryId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/follow-up`);
+  }
+
+  patchEnquiryFollowUp(workspaceId: string, enquiryId: string, body: unknown): Promise<APIResponse> {
+    return this.request.patch(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/follow-up`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getEnquiryQuotation(workspaceId: string, enquiryId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/quotation`);
+  }
+
+  createEnquiryQuotation(workspaceId: string, enquiryId: string, body?: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/quotation`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      ...(body === undefined ? {} : { data: body }),
+    });
+  }
+
+  getEnquiryQuotationPdf(workspaceId: string, enquiryId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/quotation/pdf`);
+  }
+
+  shareEnquiryQuotation(workspaceId: string, enquiryId: string, body?: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/enquiries/${enquiryId}/quotation/share`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      ...(body === undefined ? {} : { data: body }),
+    });
+  }
+
+  getQuotationRevisions(workspaceId: string, quotationId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}/revisions`);
+  }
+
+  getQuotationOutcome(workspaceId: string, quotationId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}/outcome`);
+  }
+
+  patchQuotationOutcome(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.patch(`/api/workspaces/${workspaceId}/quotations/${quotationId}/outcome`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getQuotationShare(workspaceId: string, quotationId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}/share`);
+  }
+
+  patchQuotationShare(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.patch(`/api/workspaces/${workspaceId}/quotations/${quotationId}/share`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postQuotationShare(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/share`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getQuotationPdf(workspaceId: string, quotationId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/quotations/${quotationId}/pdf`);
+  }
+
+  postQuotationPdf(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/pdf`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postPublicQuotationAccess(body: unknown): Promise<APIResponse> {
+    return this.request.post("/api/public-quotations/access", {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postPublicQuotationBooking(body: unknown): Promise<APIResponse> {
+    return this.request.post("/api/public-quotations/booking", {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getBookings(workspaceId: string, params?: Record<string, string>): Promise<APIResponse> {
+    const suffix = params ? `?${new URLSearchParams(params).toString()}` : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/bookings${suffix}`);
+  }
+
+  patchBooking(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.patch(`/api/workspaces/${workspaceId}/bookings`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getTransactionalEmail(workspaceId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/transactional-email`);
+  }
+
+  putTransactionalEmail(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.put(`/api/workspaces/${workspaceId}/transactional-email`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postTransactionalEmail(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/transactional-email`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  getQuotationEmailTemplate(workspaceId: string): Promise<APIResponse> {
+    return this.request.get(`/api/workspaces/${workspaceId}/quotation-email-template`);
+  }
+
+  putQuotationEmailTemplate(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.put(`/api/workspaces/${workspaceId}/quotation-email-template`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postSesWebhook(body: unknown, extraHeaders?: Record<string, string>): Promise<APIResponse> {
+    return this.request.post("/api/notifications/ses", {
+      headers: { "Content-Type": "application/json", ...extraHeaders },
+      data: body,
+    });
+  }
+
+  getConversionAnalytics(workspaceId: string, params?: { period?: string; form?: string }): Promise<APIResponse> {
+    const query = params ? `?${new URLSearchParams(params as Record<string, string>).toString()}` : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/conversion${query}`);
+  }
 }

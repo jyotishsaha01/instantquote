@@ -21,6 +21,8 @@
     "qa:phase2": "playwright test --config tests/automation/playwright.config.ts --grep @phase2",
     "qa:phase3": "node tests/automation/phase3/run-phase3.mjs",
     "qa:phase3:smoke": "node tests/automation/phase3/run-phase3.mjs --smoke",
+    "qa:phase4": "playwright test --config tests/automation/playwright.config.ts --grep @phase4",
+    "qa:phase4:smoke": "playwright test --config tests/automation/playwright.config.ts --grep \"@phase4.*@smoke|@smoke.*@phase4\"",
     "qa:ui": "playwright test --config tests/automation/playwright.config.ts tests/automation/specs/ui",
     "qa:api": "playwright test --config tests/automation/playwright.config.ts tests/automation/specs/api",
     "qa:security": "playwright test --config tests/automation/playwright.config.ts --grep @security",
@@ -30,7 +32,7 @@
     "qa:dashboard": "node tests/automation/scripts/generate-dashboard.mjs",
     "qa:dashboard:open": "node tests/automation/scripts/open-dashboard.mjs",
     "qa:pipeline": "node tests/automation/scripts/run-qa-pipeline.mjs",
-    "qa:all": "npm test && npm run test:integration && npm run qa:phase2 && npm run qa:phase3"
+    "qa:all": "npm test && npm run test:integration && npm run qa:phase2 && npm run qa:phase3 && npm run qa:phase4"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.2.9",

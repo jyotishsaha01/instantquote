@@ -848,8 +848,165 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
   };
 }
 
+function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCaseId }) {
+  const manifest = readJsonIfExists(resolve(repoRoot, "tests/automation/traceability/phase4-traceability.json"));
+  if (!manifest) return null;
+
+  const phase4Results = readJsonIfExists(resolve(reportsDir, "phase4-results.json"));
+  const phase4SuiteRecord = pipelineSummary?.suites?.phase4 ?? null;
+  const scopeAllowsPhase4 = !pipelineSummary || pipelineSummary.scope === "phase4" || pipelineSummary.scope === "all";
+
+  let staleMismatchWarning = null;
+  let ignorePhase4Results = false;
+  if (phase4Results) {
+    if (!scopeAllowsPhase4 || phase4SuiteRecord?.status === "not-run") {
+      staleMismatchWarning = `Ignored stale reports/phase4-results.json because current scope="${pipelineSummary?.scope ?? "unknown"}" did not execute Phase 4.`;
+      ignorePhase4Results = true;
+    } else if (
+      pipelineSummary?.commit &&
+      phase4Results.appCommit &&
+      pipelineSummary.commit !== "HEAD" &&
+      phase4Results.appCommit !== pipelineSummary.commit
+    ) {
+      staleMismatchWarning = `Stale Phase 4 result mismatch: phase4-results.json targeted commit ${phase4Results.appCommit}, while current run targeted ${pipelineSummary.commit}. Treating stale statuses as Not Run.`;
+      ignorePhase4Results = true;
+    }
+  }
+
+  const effectiveResults = ignorePhase4Results ? null : phase4Results;
+  const resultCaseMap = new Map(
+    (effectiveResults?.cases ?? []).map((c) => [c.testCaseId ?? c.caseId, c]),
+  );
+
+  const explorerCases = (manifest.cases ?? []).map((c) => {
+    const rec = resultCaseMap.get(c.testCaseId);
+    const pwStatuses = !ignorePhase4Results && scopeAllowsPhase4 ? pwByCaseId.get(c.testCaseId) ?? [] : [];
+    const executionStatus = rec?.status
+      ? normalizeExecutionStatus(rec.status)
+      : pwStatuses.length > 0
+        ? combineCaseExecutionStatus(pwStatuses)
+        : "not-executed";
+
+    const coverageStatus =
+      c.coverageClass === "Manual / Visual Inspection"
+        ? "Manual only"
+        : c.coverageClass?.startsWith("Partial")
+          ? "Partially automated"
+          : "Automated";
+
+    return {
+      phase: "4 (Phase 4)",
+      packType: "phase4-manual",
+      stage: String(c.stage || "4.16"),
+      sheet: c.sheet || "Phase 4",
+      requirementId: (c.requirementIds ?? []).join(", ") || "Phase 4",
+      scenarioId: `Batch ${c.plannedBatch}`,
+      testCaseId: c.testCaseId,
+      title: c.title,
+      scopeGate: c.coverageClass?.includes("External") || c.stage === "4.16" ? "Release gate" : "Core",
+      priority: c.priority || "High",
+      testType: c.testType || "Functional",
+      testingCategory: testingCategoryOf(c.testType, c.sheet),
+      coverageStatus,
+      isAutomated: coverageStatus === "Automated" || coverageStatus === "Partially automated",
+      executionLayer: c.automationEligibility || "Manual / Playwright",
+      automationReferences: [`tests/automation/traceability/phase4-traceability.json (Batch ${c.plannedBatch})`],
+      notes: rec?.actualResult || (c.touchesHc17 ? "Priority HC17 auto-recovery gate" : c.touchesPriority61 ? "Touches Codex 61 partial/unverified reqs" : ""),
+      defectId: rec?.defectId || "",
+      moduleName: `Stage ${c.stage}`,
+      executionStatus,
+      plannedBatch: c.plannedBatch,
+    };
+  });
+
+  const requirementMap = new Map((effectiveResults?.requirements ?? []).map((r) => [r.requirementId, r]));
+  const reqVerdictCounts = {
+    "VERIFIED WORKING": 0,
+    PARTIAL: 0,
+    MISSING: 0,
+    BLOCKED: 0,
+    DEFERRED: 0,
+    UNVERIFIED: 0,
+  };
+  for (const r of manifest.requirements ?? []) {
+    const rec = requirementMap.get(r.requirementId);
+    const verdict = rec?.qaVerdict ?? r.qaVerdict ?? "UNVERIFIED";
+    reqVerdictCounts[verdict] = (reqVerdictCounts[verdict] ?? 0) + 1;
+  }
+
+  const batches = (manifest.batches ?? []).map((b) => {
+    const bCases = explorerCases.filter((c) => c.plannedBatch === b.batch);
+    const pass = bCases.filter((c) => c.executionStatus === "passed").length;
+    const fail = bCases.filter((c) => c.executionStatus === "failed").length;
+    const blocked = bCases.filter((c) => c.executionStatus === "blocked").length;
+    const deferred = bCases.filter((c) => c.executionStatus === "deferred").length;
+    const notRun = bCases.filter((c) => c.executionStatus === "not-executed").length;
+    const executed = pass + fail;
+    let status = "not-run";
+    if (b.batch === "A") {
+      status = "ready";
+    } else if (executed > 0 || blocked > 0) {
+      status = fail > 0 ? "failed" : blocked > 0 && executed === 0 ? "blocked" : "passed";
+    }
+    return {
+      ...b,
+      status,
+      pass,
+      fail,
+      blocked,
+      deferred,
+      notRun,
+      executed,
+      passRate: computePassRate(pass, 0, executed),
+    };
+  });
+
+  const pass = explorerCases.filter((c) => c.executionStatus === "passed").length;
+  const fail = explorerCases.filter((c) => c.executionStatus === "failed").length;
+  const blocked = explorerCases.filter((c) => c.executionStatus === "blocked").length;
+  const deferred = explorerCases.filter((c) => c.executionStatus === "deferred").length;
+  const notRun = explorerCases.filter((c) => c.executionStatus === "not-executed").length;
+  const executed = pass + fail;
+
+  return {
+    applicationBaseline: manifest.applicationBaseline,
+    sourceWorkbook: manifest.sourceWorkbook,
+    totalRequirements: manifest.summary?.totalRequirements ?? (manifest.requirements ?? []).length,
+    totalManualCases: explorerCases.length,
+    e2eJourneysCount: manifest.summary?.e2eJourneysCount ?? 25,
+    priorPhaseRegressionCount: manifest.summary?.priorPhaseRegressionCount ?? 12,
+    plannedAdditionalCount: manifest.summary?.plannedAdditionalScenariosCount ?? (manifest.plannedAdditionalScenarios ?? []).length,
+    codexDispositionCounts: manifest.summary?.codexDispositionCounts ?? {},
+    qaExecutionCounts: { pass, fail, blocked, deferred, notRun, executed },
+    reqVerdictCounts,
+    releaseGates: manifest.releaseGates ?? [],
+    batches,
+    plannedAdditionalScenarios: manifest.plannedAdditionalScenarios ?? [],
+    staleMismatchWarning,
+    explorerCases,
+    layerSummary: {
+      key: "phase4",
+      label: "Phase 4 QA Automation Suite (Batches A–J)",
+      suiteStatus: staleMismatchWarning
+        ? "stale"
+        : phase4SuiteRecord?.status ?? (executed > 0 ? (fail > 0 ? "failed" : "passed") : "not-run"),
+      total: executed > 0 ? explorerCases.length : 0,
+      passed: pass,
+      failed: fail,
+      skipped: 0,
+      flaky: 0,
+      blocked,
+      deferred,
+      interrupted: 0,
+      executed,
+      passRate: computePassRate(pass, 0, executed),
+      durationMs: safeNum(phase4SuiteRecord?.durationMs, 0),
+    },
+  };
+}
+
 /**
- * Discovers optional future phase packs (reports/phase4, reports/phase5, ...) so
+ * Discovers optional future phase packs (reports/phase5, reports/phase6, ...) so
  * the dashboard scales without redesigning the reporting pipeline.
  */
 function discoverFuturePhasePacks(reportsDir) {
@@ -861,7 +1018,7 @@ function discoverFuturePhasePacks(reportsDir) {
     const match = entry.name.match(/^phase(\d+)$/);
     if (!match) continue;
     const phaseNum = Number.parseInt(match[1], 10);
-    if (phaseNum <= 3) continue;
+    if (phaseNum <= 4) continue;
     const manifest = readJsonIfExists(resolve(reportsDir, entry.name, "manifest.json"));
     const results = readJsonIfExists(resolve(reportsDir, `${entry.name}-results.json`));
     if (!manifest && !results) continue;
@@ -955,10 +1112,16 @@ export function generateDashboard(options = {}) {
     phase3Results,
     runnerEvidence: { unitByFile, intByName, intBySuiteName, pwByCaseId, pwByFile },
   });
+  const phase4 = summarizePhase4Results({
+    repoRoot,
+    reportsDir,
+    pipelineSummary,
+    pwByCaseId,
+  });
   const futurePacks = discoverFuturePhasePacks(reportsDir);
 
   const layerBreakdown = [
-    { key: "unit", label: "Unit (Phase 1–3)", ...summarizeLayerTests(unitTests, pipelineSummary?.suites?.unit) },
+    { key: "unit", label: "Unit (Phase 1–4)", ...summarizeLayerTests(unitTests, pipelineSummary?.suites?.unit) },
     {
       key: "database",
       label: "Database (SQL / RLS / RPC)",
@@ -972,6 +1135,7 @@ export function generateDashboard(options = {}) {
     { key: "api", label: "API (Playwright)", ...summarizeLayerTests(apiTests, pipelineSummary?.suites?.playwright) },
     { key: "ui", label: "UI (Playwright)", ...summarizeLayerTests(uiTests, pipelineSummary?.suites?.playwright) },
     ...(phase3.layerSummary ? [phase3.layerSummary] : []),
+    ...(phase4?.layerSummary ? [phase4.layerSummary] : []),
     ...futurePacks.map((fp) => {
       const t = fp.results?.totals ?? {};
       const pass = safeNum(t.pass, 0);
@@ -1064,8 +1228,9 @@ export function generateDashboard(options = {}) {
   });
 
   // Keep granular test cases cleanly separated from Phase 3 Requirement checks (654) to prevent double-counting
-  const granularCases = [...phase2Cases, ...phase3.granularCases];
-  const allExplorerCases = [...phase2Cases, ...phase3.granularCases, ...phase3.requirementCases];
+  const phase4ExplorerCases = phase4?.explorerCases ?? [];
+  const granularCases = [...phase2Cases, ...phase3.granularCases, ...phase4ExplorerCases];
+  const allExplorerCases = [...phase2Cases, ...phase3.granularCases, ...phase3.requirementCases, ...phase4ExplorerCases];
 
   const totalGranular = granularCases.length;
   const passedCases = granularCases.filter((c) => c.executionStatus === "passed").length;
@@ -1104,6 +1269,14 @@ export function generateDashboard(options = {}) {
       (c) => c.executionStatus,
       (c) => c.isAutomated,
     ),
+    ...(phase4
+      ? buildBucketStats(
+          phase4.explorerCases,
+          () => `Phase 4 — Manual Baseline Cases (${phase4.totalManualCases})`,
+          (c) => c.executionStatus,
+          (c) => c.isAutomated,
+        )
+      : []),
   ];
 
   const moduleBreakdown = buildBucketStats(
@@ -1248,6 +1421,9 @@ export function generateDashboard(options = {}) {
     { label: "Integration Results JSON", href: "./integration-results.json", exists: existsSync(resolve(reportsDir, "integration-results.json")) },
     { label: "Phase 2 Exploratory Report", href: "./exploratory/phase2/testing-report.html", exists: existsSync(resolve(reportsDir, "exploratory/phase2/testing-report.html")) },
     { label: "Phase 2 Defects CSV", href: "./exploratory/phase2/defects.csv", exists: existsSync(resolve(reportsDir, "exploratory/phase2/defects.csv")) },
+    { label: "Phase 4 Manual Workbook (.xlsx)", href: "../resources/qa/InstantQuote_Phase_4_Manual_Test_Cases.xlsx", exists: existsSync(resolve(repoRoot, "resources/qa/InstantQuote_Phase_4_Manual_Test_Cases.xlsx")) },
+    { label: "Phase 4 Traceability JSON", href: "../tests/automation/traceability/phase4-traceability.json", exists: existsSync(resolve(repoRoot, "tests/automation/traceability/phase4-traceability.json")) },
+    { label: "Phase 4 Consolidated JSON", href: "./phase4-results.json", exists: existsSync(resolve(reportsDir, "phase4-results.json")) },
   ];
 
   const totalRunnerTests = layerBreakdown.reduce((sum, l) => sum + safeNum(l.total, 0), 0);
@@ -1259,12 +1435,13 @@ export function generateDashboard(options = {}) {
       safeNum(unitResults?.summary?.durationMs, 0) +
       safeNum(integrationResults?.summary?.durationMs, 0);
 
-  // Determine whether this run is a complete Phase 1-3 regression or a partial/targeted execution
+  // Determine whether this run is a complete regression or a partial/targeted execution
   const scope = pipelineSummary?.scope ?? (phase3Results ? "standalone" : "partial");
   const pwGrep = pipelineSummary?.pwGrep ?? (scope === "all" ? "@all" : "");
   const phase3Batch = pipelineSummary?.phase3Batch ?? (phase3.selectedBatches.length === PHASE3_BATCH_DEFS.length ? "all" : phase3.selectedBatches.join(",") || "none");
+  const phase4Batch = pipelineSummary?.phase4Batch ?? (phase4 && phase4.qaExecutionCounts.executed > 0 ? "partial" : "none");
   const notRunSuites = Object.entries(pipelineSummary?.suites ?? {})
-    .filter(([, s]) => s.status === "not-run" || s.status === "blocked")
+    .filter(([k, s]) => !(k === "phase4" && !phase4) && (s.status === "not-run" || s.status === "blocked"))
     .map(([k]) => k);
   const completenessReasons = [];
   if (scope !== "all") completenessReasons.push(`scope=${scope}`);
@@ -1273,6 +1450,7 @@ export function generateDashboard(options = {}) {
     completenessReasons.push(`phase3 batches=${phase3.selectedBatches.length}/${PHASE3_BATCH_DEFS.length}`);
   }
   if (notRunSuites.length > 0) completenessReasons.push(`unexecuted/blocked suites: ${notRunSuites.join(", ")}`);
+  if (phase4?.staleMismatchWarning) completenessReasons.push("stale phase4 commit mismatch");
   const isCompleteRegression = Boolean(pipelineSummary) && completenessReasons.length === 0;
 
   const meta = {
@@ -1283,8 +1461,13 @@ export function generateDashboard(options = {}) {
     appRef: pipelineSummary?.appRef ?? process.env.QA_APP_REF ?? null,
     pwGrep: pwGrep || "@all",
     phase3Batch,
+    phase4Batch,
     isCompleteRegression,
-    completenessLabel: isCompleteRegression ? "Complete Phase 1–3 Regression" : "Partial / Targeted Execution",
+    completenessLabel: isCompleteRegression
+      ? phase4
+        ? "Complete Phase 1–4 Regression"
+        : "Complete Phase 1–3 Regression"
+      : "Partial / Targeted Execution",
     completenessReasons,
     branch: pipelineSummary?.workflowBranch ?? pipelineSummary?.branch ?? gitInfo(repoRoot, ["rev-parse", "--abbrev-ref", "HEAD"]),
     commit: pipelineSummary?.commit ?? playwrightFailures?.gitCommit ?? gitInfo(repoRoot, ["rev-parse", "--short", "HEAD"]),
@@ -1310,6 +1493,10 @@ export function generateDashboard(options = {}) {
       phase3Supplemental: phase3.manifestMeta.supplementalCount,
       phase3Requirements: phase3.manifestMeta.uniqueRequirements,
       phase3DesignEntries: phase3.manifestMeta.totalDesignEntries,
+      phase4Total: phase4?.totalManualCases ?? 0,
+      phase4Requirements: phase4?.totalRequirements ?? 0,
+      phase4NotRun: phase4?.qaExecutionCounts.notRun ?? 0,
+      phase4Priority61: phase4?.codexDispositionCounts?.PriorityTotal ?? 0,
       passed: passedCases,
       failed: failedCases,
       skipped: skippedCases,
@@ -1337,6 +1524,24 @@ export function generateDashboard(options = {}) {
       reqVerdictCounts: phase3.reqVerdictCounts,
       securityBatch: phase3.securityBatch,
     },
+    phase4Summary: phase4
+      ? {
+          applicationBaseline: phase4.applicationBaseline,
+          sourceWorkbook: phase4.sourceWorkbook,
+          totalRequirements: phase4.totalRequirements,
+          totalManualCases: phase4.totalManualCases,
+          e2eJourneysCount: phase4.e2eJourneysCount,
+          priorPhaseRegressionCount: phase4.priorPhaseRegressionCount,
+          plannedAdditionalCount: phase4.plannedAdditionalCount,
+          codexDispositionCounts: phase4.codexDispositionCounts,
+          qaExecutionCounts: phase4.qaExecutionCounts,
+          reqVerdictCounts: phase4.reqVerdictCounts,
+          releaseGates: phase4.releaseGates,
+          batches: phase4.batches,
+          staleMismatchWarning: phase4.staleMismatchWarning,
+          layerSummary: phase4.layerSummary,
+        }
+      : null,
     databaseTesting: {
       layerStats: layerBreakdown.find((l) => l.key === "database"),
       analysis: dbAnalysis.summary,
@@ -1396,6 +1601,7 @@ function renderDashboardHtml(model) {
     workbookSummary,
     runnerSummary,
     phase3Summary,
+    phase4Summary,
     databaseTesting,
     breakdowns,
     failures,
@@ -1614,6 +1820,59 @@ function renderDashboardHtml(model) {
         </tbody>
       </table>
     </section>
+
+    ${
+      phase4Summary
+        ? `<section class="card">
+      <h2>Phase 4 QA Traceability, Batches (A–J) & Release Gates (DEF-01–DEF-10)</h2>
+      <p class="desc">Baseline candidate: <code>${escapeHtml(phase4Summary.applicationBaseline?.shortCommit || "d53fc4d")}</code> (${escapeHtml(phase4Summary.sourceWorkbook)}). Strict separation of Codex disposition vs independent QA execution (<code>Not Run</code> until authorized execution).</p>
+      ${phase4Summary.staleMismatchWarning ? `<div class="scope-banner">${escapeHtml(phase4Summary.staleMismatchWarning)}</div>` : ""}
+      <div class="pill-grid">
+        <div class="stat-pill"><strong>Requirements (381):</strong> QA Verified ${phase4Summary.reqVerdictCounts["VERIFIED WORKING"]} · Unverified ${phase4Summary.reqVerdictCounts.UNVERIFIED}</div>
+        <div class="stat-pill"><strong>Codex Priority (61):</strong> ${phase4Summary.codexDispositionCounts.Partial ?? 52} Partial · ${phase4Summary.codexDispositionCounts.Unverified ?? 4} Unverified (incl. HC17) · ${phase4Summary.codexDispositionCounts.Deferred ?? 1} Deferred · ${phase4Summary.codexDispositionCounts.Blocked ?? 4} Blocked</div>
+        <div class="stat-pill"><strong>Baseline Cases (122):</strong> ${phase4Summary.qaExecutionCounts.pass} Pass · ${phase4Summary.qaExecutionCounts.fail} Fail · ${phase4Summary.qaExecutionCounts.blocked} Blocked · ${phase4Summary.qaExecutionCounts.notRun} Not Run</div>
+        <div class="stat-pill"><strong>Journeys & Regression:</strong> ${phase4Summary.e2eJourneysCount} E2E · ${phase4Summary.priorPhaseRegressionCount} Prior-Phase Reg · ${phase4Summary.plannedAdditionalCount} Planned Extra</div>
+      </div>
+      <table>
+        <thead><tr><th>Batch</th><th>Scope & Stages</th><th>Status</th><th>Manual Cases</th><th>Reqs</th><th>Planned Extra</th><th>Pass</th><th>Fail</th><th>Blocked</th><th>Not Run</th><th>Pass Rate</th></tr></thead>
+        <tbody>
+          ${phase4Summary.batches
+            .map(
+              (b) => `<tr>
+                <td><strong>Batch ${escapeHtml(b.batch)} — ${escapeHtml(b.name)}</strong></td>
+                <td>${escapeHtml((b.stages || []).join(", "))}<br/><span class="muted">${escapeHtml(b.scope)}</span></td>
+                <td><span class="badge ${b.status === "passed" ? "badge-pass" : b.status === "failed" ? "badge-fail" : b.status === "ready" ? "badge-info" : "badge-neutral"}">${escapeHtml(b.status)}</span></td>
+                <td>${b.manualCaseCount}</td>
+                <td>${b.requirementCount}</td>
+                <td>${b.plannedAdditionalCount}</td>
+                <td class="num-pass">${b.pass}</td>
+                <td class="num-fail">${b.fail}</td>
+                <td>${b.blocked}</td>
+                <td>${b.notRun}</td>
+                <td><strong>${b.passRate === null ? "N/A" : `${b.passRate}%`}</strong></td>
+              </tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>
+      <h3 style="margin:16px 0 8px;font-size:0.96rem;">Preserved Release Gates (DEF-01–DEF-10)</h3>
+      <table>
+        <thead><tr><th>Gate ID</th><th>Classification</th><th>Description</th></tr></thead>
+        <tbody>
+          ${phase4Summary.releaseGates
+            .map(
+              (g) => `<tr>
+                <td><code>${escapeHtml(g.id)}</code></td>
+                <td><span class="badge badge-warn">${escapeHtml(g.classification)}</span></td>
+                <td>${escapeHtml(g.summary)}</td>
+              </tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </section>`
+        : ""
+    }
 
     <section class="card">
       <h2>Security & Database Testing (SQL, RLS, RPC & Phase 3 Isolation)</h2>

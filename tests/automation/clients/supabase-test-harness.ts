@@ -1,5 +1,6 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { QaEnvironment } from "../config/env.ts";
 import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../factories/test-data.ts";
@@ -7,6 +8,7 @@ import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../fact
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 export type WorkspaceDbRole = "owner" | "admin" | "member";
+export type SyntheticPlanTier = "free" | "starter" | "growth" | "agency";
 
 export interface ProvisionedUser {
   id: string;
@@ -72,6 +74,50 @@ export class MailpitClient {
     }
 
     throw new Error(`Timed out waiting for Mailpit ${type} email for ${email}.`);
+  }
+
+  async listMessages(limit = 50): Promise<MailpitMessageSummary[]> {
+    const response = await fetch(`${this.mailpitUrl}/api/v1/messages?limit=${limit}`);
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { messages?: MailpitMessageSummary[] };
+    return payload.messages ?? [];
+  }
+
+  async getMessageDetail(id: string): Promise<MailpitMessageDetail> {
+    const response = await fetch(`${this.mailpitUrl}/api/v1/message/${encodeURIComponent(id)}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Mailpit message ${id}: status ${response.status}`);
+    }
+    return (await response.json()) as MailpitMessageDetail;
+  }
+
+  async findMessagesFor(recipient: string, subjectIncludes?: string): Promise<MailpitMessageDetail[]> {
+    const target = recipient.toLowerCase();
+    const list = await this.listMessages(100);
+    const matching = list.filter(
+      (msg) =>
+        msg.To.some((to) => to.Address.toLowerCase() === target) &&
+        (!subjectIncludes || msg.Subject.toLowerCase().includes(subjectIncludes.toLowerCase())),
+    );
+    return Promise.all(matching.map((msg) => this.getMessageDetail(msg.ID)));
+  }
+
+  async waitForTransactionalEmail(
+    recipient: string,
+    subjectIncludes: string,
+    timeoutMs = 10_000,
+  ): Promise<MailpitMessageDetail> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const hits = await this.findMessagesFor(recipient, subjectIncludes);
+      if (hits.length > 0) return hits[0];
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, 200));
+    }
+    throw new Error(`Timed out waiting for Mailpit message to ${recipient} matching "${subjectIncludes}".`);
+  }
+
+  async clearMessages(): Promise<void> {
+    await fetch(`${this.mailpitUrl}/api/v1/messages`, { method: "DELETE" }).catch(() => {});
   }
 }
 
@@ -188,9 +234,67 @@ export class SupabaseTestHarness {
     );
   }
 
+  setWorkspacePlan(
+    workspaceId: string,
+    planKey: SyntheticPlanTier,
+    industryKey = "wedding-photography",
+  ): void {
+    if (!UUID_PATTERN.test(workspaceId)) {
+      throw new Error("Invalid workspace UUID for plan assignment.");
+    }
+    if (!/^[a-z0-9-]+$/u.test(industryKey)) {
+      throw new Error(`Invalid industry key: ${industryKey}`);
+    }
+    const premium = planKey !== "free";
+    const allowComp = planKey === "agency";
+    this.execSql(`
+      insert into public.pricing_plan_policies (industry_key, plan_key, version, premium, allow_compositions, decision_reference)
+      values ('${industryKey}', '${planKey}', 1, ${premium}, ${allowComp}, 'QA Phase 4 synthetic policy')
+      on conflict (industry_key, plan_key, version) do update
+        set premium = excluded.premium, allow_compositions = excluded.allow_compositions;
+      insert into public.workspace_pricing_assignments (workspace_id, industry_key, plan_key, decision_reference)
+      values ('${workspaceId}', '${industryKey}', '${planKey}', 'QA Phase 4 synthetic assignment')
+      on conflict (workspace_id) do update
+        set industry_key = excluded.industry_key, plan_key = excluded.plan_key, decision_reference = excluded.decision_reference;
+    `);
+  }
+
+  queryScalar(sql: string): string {
+    return this.execSql(sql);
+  }
+
+  queryJsonRows<T = Record<string, unknown>>(selectSql: string): T[] {
+    const trimmed = selectSql.trim().replace(/;+$/u, "");
+    const raw = this.execSql(`select coalesce(json_agg(t), '[]'::json) from (${trimmed}) t;`);
+    return raw ? (JSON.parse(raw) as T[]) : [];
+  }
+
+  runNotificationWorkerOnce(timeoutMs = 20_000): { status: number; stdout: string; stderr: string } {
+    const script = resolve(this.env.repoRoot, "scripts/enquiry-notification-worker.mjs");
+    const result = spawnSync(
+      process.execPath,
+      ["--conditions=react-server", "--env-file=.env.local", script, "--once"],
+      { cwd: this.env.repoRoot, encoding: "utf8", timeout: timeoutMs },
+    );
+    return {
+      status: result.status ?? 1,
+      stdout: result.stdout ?? "",
+      stderr: result.stderr ?? "",
+    };
+  }
+
+  startNotificationWorker(): ChildProcess {
+    const script = resolve(this.env.repoRoot, "scripts/enquiry-notification-worker.mjs");
+    return spawn(
+      process.execPath,
+      ["--conditions=react-server", "--env-file=.env.local", script],
+      { cwd: this.env.repoRoot, stdio: ["ignore", "pipe", "pipe"] },
+    );
+  }
+
   async cleanup(): Promise<void> {
     for (const workspaceId of this.createdWorkspaceIds) {
-      for (const bucket of ["workspace-logos", "workspace-covers"]) {
+      for (const bucket of ["workspace-logos", "workspace-covers", "quotation-pdfs"]) {
         const { data } = await this.admin.storage.from(bucket).list(workspaceId);
         if (data?.length) {
           await this.admin.storage.from(bucket).remove(data.map((item) => `${workspaceId}/${item.name}`));

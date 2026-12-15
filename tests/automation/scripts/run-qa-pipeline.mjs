@@ -83,28 +83,84 @@ function clearStaleArtifacts() {
     "failed-tests.csv",
     "pipeline-summary.json",
     "phase3-results.json",
+    "phase4-results.json",
   ]) {
     const target = resolve(reportsDir, name);
     if (existsSync(target)) rmSync(target, { force: true });
   }
 }
 
-function resolvePlaywrightGrep(scope, rawGrep) {
+const SUPPORTED_SCOPES = new Set(["phase1", "phase2", "phase3", "phase4", "all"]);
+const SUPPORTED_PHASE4_BATCHES = new Set(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "all"]);
+
+export function validatePhase4BatchInput(rawBatch) {
+  const normalized = String(rawBatch || "all").trim().toLowerCase();
+  if (!normalized || normalized === "none") return [];
+  const tokens = normalized.split(",").map((s) => s.trim()).filter(Boolean);
+  for (const token of tokens) {
+    if (!SUPPORTED_PHASE4_BATCHES.has(token)) {
+      throw new Error(`Unsupported QA_PHASE4_BATCH selector: "${token}". Expected all or A..J.`);
+    }
+  }
+  return tokens;
+}
+
+export function resolvePlaywrightGrep(scope, rawGrep) {
   const trimmed = String(rawGrep || "").trim();
   if (trimmed && trimmed !== "@all") return trimmed;
+  if (scope === "phase4") return "@phase4";
   if (scope === "phase3") return "@phase3";
   if (scope === "phase2") return "@phase2";
   return "";
 }
 
-async function main() {
-  clearStaleArtifacts();
+function verifyPlaywrightSelection(pwGrep) {
+  const pwBin = resolve(repoRoot, "node_modules/.bin/playwright");
+  const args = ["test", "--config", "tests/automation/playwright.config.ts", "--list"];
+  if (pwGrep) args.push("--grep", pwGrep);
+  const res = spawnSync(pwBin, args, {
+    cwd: repoRoot,
+    encoding: "utf8",
+    env: { ...process.env, QA_DISCOVERY_ONLY: "1" },
+  });
+  const output = `${res.stdout || ""}\n${res.stderr || ""}`;
+  const totalMatch = output.match(/Total:\s*(\d+)\s+test/iu);
+  const discoveredCount = totalMatch ? Number.parseInt(totalMatch[1], 10) : 0;
+  if (res.status !== 0 || discoveredCount <= 0) {
+    throw new Error(
+      `Playwright discovery failed or selected 0 tests (grep="${pwGrep || "@all"}", exit=${res.status}):\n${output.trim()}`,
+    );
+  }
+  return discoveredCount;
+}
 
+async function main() {
+  const validateOnly = process.argv.includes("--validate-selection");
   const scope = (process.env.QA_SCOPE || "phase2").toLowerCase();
+  if (!SUPPORTED_SCOPES.has(scope)) {
+    throw new Error(`Unsupported QA_SCOPE "${scope}". Expected one of: ${[...SUPPORTED_SCOPES].join(", ")}.`);
+  }
+
   const qaSource = (process.env.QA_SOURCE || "overlay").toLowerCase();
   const pwGrep = resolvePlaywrightGrep(scope, process.env.QA_PW_GREP);
-  const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "all";
+  const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "phase4" || scope === "all";
   const runPhase3 = scope === "phase3" || scope === "all";
+  const runPhase4 = scope === "phase4" || scope === "all";
+  const phase4Batches = runPhase4 ? validatePhase4BatchInput(process.env.QA_PHASE4_BATCH || "all") : [];
+
+  if (runPlaywright) {
+    const discovered = verifyPlaywrightSelection(pwGrep);
+    console.log(`Discovery preflight passed: ${discovered} Playwright test(s) selected for grep="${pwGrep || "@all"}".`);
+  }
+
+  if (validateOnly) {
+    console.log(
+      `Selection validation passed cleanly (scope=${scope}, grep=${pwGrep || "@all"}, phase4Batches=${phase4Batches.join(",") || "none"}). No application tests were executed.`,
+    );
+    return;
+  }
+
+  clearStaleArtifacts();
 
   let typecheckPassed = process.env.QA_TYPECHECK_PASSED === "1";
   const buildPassed = process.env.QA_BUILD_PASSED === "1";
@@ -118,6 +174,7 @@ async function main() {
     integration: { status: "not-run", exitCode: null, durationMs: 0, command: "npm run test:integration" },
     playwright: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test (${scope}${pwGrep ? `: ${pwGrep}` : ": all"})` },
     phase3: { status: "not-run", exitCode: null, durationMs: 0, command: "node tests/automation/phase3/run-phase3.mjs" },
+    phase4: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test --grep ${pwGrep || "@phase4"} (batches=${phase4Batches.join(",") || "none"})` },
   };
 
   let managedServer = null;
@@ -218,8 +275,15 @@ async function main() {
           QA_RUN_ID: runId,
           PW_BASE_URL: playwrightBaseUrl,
           PW_REUSE_SERVER: playwrightReuse,
+          QA_PHASE4_BATCH: phase4Batches.join(",") || "none",
         },
       );
+      if (runPhase4) {
+        suites.phase4 = {
+          ...suites.playwright,
+          command: `playwright test (${scope}, phase4 batches=${phase4Batches.join(",")})`,
+        };
+      }
     }
 
     if (runPhase3) {
@@ -257,6 +321,7 @@ async function main() {
       appRef: process.env.QA_APP_REF || null,
       pwGrep: pwGrep || "@all",
       phase3Batch: runPhase3 ? (process.env.QA_PHASE3_BATCH || "all") : "none",
+      phase4Batch: runPhase4 ? (phase4Batches.join(",") || "all") : "none",
       startedAt,
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - startMs,

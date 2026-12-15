@@ -13,6 +13,45 @@ export interface QaEnvironment {
   supabaseSecretKey: string;
   mailpitUrl: string;
   testDbUrl: string;
+  discoveryOnly: boolean;
+  expectedAppCommit?: string;
+}
+
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0"]);
+
+export function assertSafeLocalTarget(rawUrl: string, label: string, allowExtraHosts = false): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid URL for ${label}: ${rawUrl}`);
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (hostname.endsWith(".supabase.co") || hostname.endsWith(".supabase.in")) {
+    throw new Error(`QA safety block: hosted Supabase target forbidden for ${label} (${hostname}).`);
+  }
+  const allowed = new Set(
+    (process.env.QA_ALLOWED_ORIGINS || "")
+      .split(",")
+      .map((s) => {
+        try {
+          return new URL(s.trim()).hostname.toLowerCase();
+        } catch {
+          return s.trim().toLowerCase();
+        }
+      })
+      .filter(Boolean),
+  );
+  if (!LOOPBACK_HOSTS.has(hostname) && !(allowExtraHosts && allowed.has(hostname))) {
+    throw new Error(
+      `QA safety block: ${label} must target a local loopback address (got ${parsed.origin}). Set QA_ALLOWED_ORIGINS only for authorized isolated staging.`,
+    );
+  }
+  return parsed;
+}
+
+export function isDiscoveryOnlyInvocation(): boolean {
+  return process.env.QA_DISCOVERY_ONLY === "1" || process.argv.includes("--list");
 }
 
 function parseEnvFile(filePath: string): Record<string, string> {
@@ -34,8 +73,9 @@ export function resolveRepoRoot(): string {
   return resolve(import.meta.dirname, "../../..");
 }
 
-export function loadQaEnvironment(): QaEnvironment {
+export function loadQaEnvironment(options?: { discoveryOnly?: boolean }): QaEnvironment {
   const repoRoot = resolveRepoRoot();
+  const discoveryOnly = options?.discoveryOnly ?? isDiscoveryOnlyInvocation();
   const fileEnv = parseEnvFile(resolve(repoRoot, ".env.local"));
   const merged: Record<string, string | undefined> = { ...fileEnv, ...process.env };
 
@@ -43,8 +83,10 @@ export function loadQaEnvironment(): QaEnvironment {
     throw new Error("QA automation refuses to run against INSTANTQUOTE_ENV=production.");
   }
 
-  const baseURL = new URL(
+  const baseURL = assertSafeLocalTarget(
     process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3016",
+    "baseURL",
+    true,
   ).origin;
 
   const validated = readAppEnvironment({
@@ -54,6 +96,23 @@ export function loadQaEnvironment(): QaEnvironment {
   });
 
   if (!validated.supabase) {
+    if (discoveryOnly) {
+      const parsedBase = new URL(baseURL);
+      return {
+        repoRoot,
+        baseURL,
+        host: parsedBase.hostname,
+        port: Number(parsedBase.port || "3016"),
+        reuseExistingServer: false,
+        supabaseUrl: "http://127.0.0.1:54321",
+        supabasePublishableKey: "discovery-placeholder",
+        supabaseSecretKey: "discovery-placeholder",
+        mailpitUrl: "http://127.0.0.1:54324",
+        testDbUrl: "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+        discoveryOnly: true,
+        expectedAppCommit: process.env.QA_APP_COMMIT || undefined,
+      };
+    }
     throw new Error(
       "QA automation requires an isolated local Supabase stack. Run `npm run backend:start` first.",
     );
@@ -67,6 +126,10 @@ export function loadQaEnvironment(): QaEnvironment {
     );
   }
 
+  assertSafeLocalTarget(validated.supabase.url, "supabaseUrl");
+  const safeMailpit = assertSafeLocalTarget(mailpitUrl, "mailpitUrl");
+  assertSafeLocalTarget(testDbUrl, "testDbUrl");
+
   const parsedBase = new URL(validated.appOrigin);
   return {
     repoRoot,
@@ -77,7 +140,9 @@ export function loadQaEnvironment(): QaEnvironment {
     supabaseUrl: validated.supabase.url,
     supabasePublishableKey: validated.supabase.publishableKey,
     supabaseSecretKey: validated.supabase.secretKey,
-    mailpitUrl: new URL(mailpitUrl).origin,
+    mailpitUrl: safeMailpit.origin,
     testDbUrl,
+    discoveryOnly: false,
+    expectedAppCommit: process.env.QA_APP_COMMIT || undefined,
   };
 }

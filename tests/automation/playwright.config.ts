@@ -30,9 +30,9 @@ export default defineConfig({
   ],
   use: {
     baseURL: qaEnv.baseURL,
-    screenshot: "off",
+    screenshot: "only-on-failure",
     video: "off",
-    trace: "off",
+    trace: process.env.QA_TRACE_MODE === "off" ? "off" : "retain-on-failure",
     actionTimeout: 15_000,
     navigationTimeout: 20_000,
   },
@@ -45,7 +45,7 @@ export default defineConfig({
       ? [
           {
             name: "firefox",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite)\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Firefox"] },
           },
         ]
@@ -54,7 +54,7 @@ export default defineConfig({
       ? [
           {
             name: "webkit",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite)\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Safari"] },
           },
         ]

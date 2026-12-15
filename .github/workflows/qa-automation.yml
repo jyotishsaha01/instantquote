@@ -15,6 +15,7 @@ on:
         default: "phase3"
         type: choice
         options:
+          - "phase4"
           - "phase3"
           - "phase2"
           - "phase1"
@@ -31,11 +32,17 @@ on:
         type: choice
         options:
           - "@all"
+          - "@phase4"
           - "@phase3"
           - "@phase2"
           - "@smoke"
       phase3_batch:
         description: "Phase 3 batch filter (all, or comma-separated e.g. pricing,security,release)"
+        required: false
+        default: "all"
+        type: string
+      phase4_batch:
+        description: "Phase 4 batch selector (all, or comma-separated e.g. A,B,C,D,E,F,G,H,I,J)"
         required: false
         default: "all"
         type: string
@@ -144,6 +151,7 @@ jobs:
           QA_SCOPE: ${{ inputs.scope || 'phase3' }}
           QA_PW_GREP: ${{ inputs.suite != '@all' && inputs.suite || '' }}
           QA_PHASE3_BATCH: ${{ inputs.phase3_batch || 'all' }}
+          QA_PHASE4_BATCH: ${{ inputs.phase4_batch || 'all' }}
           QA_SOURCE: ${{ inputs.qa_source || 'overlay' }}
           QA_APP_REF: ${{ inputs.app_ref || 'milestone-2/foundation' }}
           QA_APP_COMMIT: ${{ steps.app_meta.outputs.commit }}

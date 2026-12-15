@@ -5,6 +5,7 @@ import {
   SupabaseTestHarness,
   type ProvisionedUser,
   type ProvisionedWorkspace,
+  type SyntheticPlanTier,
   type WorkspaceDbRole,
 } from "../clients/supabase-test-harness.ts";
 import { AuthPage } from "../pages/auth.page.ts";
@@ -23,6 +24,13 @@ export interface RoleMatrixFixture {
   member: ActorSession;
 }
 
+export interface TenantPairFixture {
+  workspaceA: ProvisionedWorkspace;
+  workspaceB: ProvisionedWorkspace;
+  ownerA: ActorSession;
+  ownerB: ActorSession;
+}
+
 type QaFixtures = {
   qaEnv: QaEnvironment;
   harness: SupabaseTestHarness;
@@ -31,6 +39,17 @@ type QaFixtures = {
     workspaceName?: string;
     currency?: "USD" | "GBP" | "EUR" | "AUD";
   }) => Promise<RoleMatrixFixture>;
+  provisionWorkspaceWithPlan: (options?: {
+    plan?: SyntheticPlanTier;
+    industry?: string;
+    industryKey?: string;
+    currency?: "USD" | "GBP" | "EUR" | "AUD";
+    workspaceName?: string;
+  }) => Promise<{ workspace: ProvisionedWorkspace; owner: ActorSession }>;
+  provisionTenantPair: (options?: {
+    planA?: SyntheticPlanTier;
+    planB?: SyntheticPlanTier;
+  }) => Promise<TenantPairFixture>;
 };
 
 async function openAuthenticatedActor(
@@ -101,6 +120,47 @@ export const test = base.extend<QaFixtures>({
       ]);
 
       return { workspace, owner, manager, member };
+    });
+  },
+
+  provisionWorkspaceWithPlan: async ({ harness, signInActor }, use) => {
+    await use(async (options) => {
+      const ownerUser = await harness.createConfirmedUser();
+      const workspace = await harness.createWorkspaceForOwner(ownerUser, {
+        name: options?.workspaceName,
+        currency: options?.currency ?? "USD",
+        industry: options?.industry ?? "Wedding photography",
+      });
+      if (options?.plan) {
+        harness.setWorkspacePlan(workspace.id, options.plan, options.industryKey ?? "wedding-photography");
+      }
+      const owner = await signInActor(ownerUser);
+      return { workspace, owner };
+    });
+  },
+
+  provisionTenantPair: async ({ harness, signInActor }, use) => {
+    await use(async (options) => {
+      const [userA, userB] = await Promise.all([
+        harness.createConfirmedUser(),
+        harness.createConfirmedUser(),
+      ]);
+      const [workspaceA, workspaceB] = await Promise.all([
+        harness.createWorkspaceForOwner(userA, {
+          name: "Eleanor & Lucas Studio (QA A)",
+          currency: "USD",
+          industry: "Wedding photography",
+        }),
+        harness.createWorkspaceForOwner(userB, {
+          name: "Harbor Crest Studio (QA B)",
+          currency: "USD",
+          industry: "Wedding photography",
+        }),
+      ]);
+      if (options?.planA) harness.setWorkspacePlan(workspaceA.id, options.planA);
+      if (options?.planB) harness.setWorkspacePlan(workspaceB.id, options.planB);
+      const [ownerA, ownerB] = await Promise.all([signInActor(userA), signInActor(userB)]);
+      return { workspaceA, workspaceB, ownerA, ownerB };
     });
   },
 });

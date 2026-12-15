@@ -7,7 +7,7 @@ import { generateDashboard } from "./generate-dashboard.mjs";
 
 const realRepoRoot = resolve(import.meta.dirname, "../../..");
 
-function createTempDashboardWorkspace({ copyBatchResults = false } = {}) {
+function createTempDashboardWorkspace({ copyBatchResults = false, copyPhase4 = false } = {}) {
   const dir = mkdtempSync(resolve(tmpdir(), "iq-dash-test-"));
   mkdirSync(resolve(dir, "tests/automation/traceability"), { recursive: true });
   mkdirSync(resolve(dir, "tests/automation/reporters"), { recursive: true });
@@ -25,6 +25,12 @@ function createTempDashboardWorkspace({ copyBatchResults = false } = {}) {
     resolve(realRepoRoot, "reports/phase3/manifest.json"),
     resolve(dir, "reports/phase3/manifest.json"),
   );
+  if (copyPhase4) {
+    cpSync(
+      resolve(realRepoRoot, "tests/automation/traceability/phase4-traceability.json"),
+      resolve(dir, "tests/automation/traceability/phase4-traceability.json"),
+    );
+  }
 
   if (copyBatchResults) {
     for (const fn of [
@@ -110,14 +116,14 @@ test("complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 sta
     assert.equal(model.meta.isCompleteRegression, true);
     assert.equal(model.workbookSummary.phase2Total, 132);
     assert.equal(model.workbookSummary.phase3GranularOriginal, 1092);
-    assert.equal(model.workbookSummary.phase3Supplemental, 9);
+    assert.equal(model.workbookSummary.phase3Supplemental, 16);
     assert.equal(model.workbookSummary.phase3Requirements, 654);
-    assert.equal(model.workbookSummary.parameterizedVariations, 1101);
+    assert.equal(model.workbookSummary.parameterizedVariations, 1108);
     assert.equal(model.phase3Summary.stageBreakdown.length, 17);
     assert.ok(model.phase3Summary.stageBreakdown.some((s) => s.stage === "3.8.1"));
     // Without unit-results.json / integration-results.json, stage-mapped requirements stay UNVERIFIED (zero stage auto-pass!)
     assert.ok(model.phase3Summary.reqVerdictCounts.UNVERIFIED > 0, "Stage auto-pass must be disabled when unit/integration evidence is absent");
-    assert.equal(model.phase3Summary.reqVerdictCounts.BLOCKED, 3);
+    assert.equal(model.phase3Summary.reqVerdictCounts.BLOCKED, 5);
     assert.equal(model.phase3Summary.reqVerdictCounts.PARTIAL, 7);
     assert.ok(visible.includes("Complete Phase 1–3 Regression"));
   } finally {
@@ -225,6 +231,66 @@ test("failed, blocked, and deferred statuses are tracked separately and never co
     assert.equal(p3Layer.passRate, 50.0);
     assert.ok(model.failures.length >= 3);
     assert.ok(model.nonPassedEntries.some((e) => e.testCaseId === "IQ-ENT-0118" && e.status === "deferred"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Phase 4 manifest keeps all 122 cases Not Run, 381 reqs UNVERIFIED, and preserves DEF-01..DEF-10", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: false, copyPhase4: true });
+  try {
+    const { outPath, model } = generateDashboard({ repoRoot: dir });
+    const visible = assertCleanHtml(outPath);
+    assert.ok(model.phase4Summary);
+    assert.equal(model.phase4Summary.totalRequirements, 381);
+    assert.equal(model.phase4Summary.totalManualCases, 122);
+    assert.equal(model.phase4Summary.qaExecutionCounts.notRun, 122);
+    assert.equal(model.phase4Summary.qaExecutionCounts.pass, 0);
+    assert.equal(model.phase4Summary.reqVerdictCounts.UNVERIFIED, 381);
+    assert.equal(model.phase4Summary.codexDispositionCounts.PriorityTotal, 61);
+    assert.equal(model.phase4Summary.releaseGates.length, 10);
+    assert.ok(visible.includes("DEF-01"));
+    assert.ok(visible.includes("DEF-10"));
+    assert.ok(visible.includes("Phase 4 QA Traceability"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("stale Phase 4 results for mismatched commit SHA are rejected and forced back to Not Run", () => {
+  const dir = createTempDashboardWorkspace({ copyBatchResults: false, copyPhase4: true });
+  try {
+    writeFileSync(
+      resolve(dir, "reports/pipeline-summary.json"),
+      JSON.stringify({
+        runId: "test-stale-p4",
+        scope: "phase4",
+        pwGrep: "@phase4",
+        phase4Batch: "A",
+        commit: "d53fc4d",
+        overallStatus: "not-run",
+        suites: {
+          unit: { status: "not-run", durationMs: 0 },
+          integration: { status: "not-run", durationMs: 0 },
+          playwright: { status: "not-run", durationMs: 0 },
+          phase3: { status: "not-run", durationMs: 0 },
+          phase4: { status: "not-run", durationMs: 0 },
+        },
+      }),
+    );
+    writeFileSync(
+      resolve(dir, "reports/phase4-results.json"),
+      JSON.stringify({
+        appCommit: "old0000",
+        cases: [{ testCaseId: "IQ-P4-01-TC001", status: "Pass", actualResult: "stale pass" }],
+      }),
+    );
+    const { model } = generateDashboard({ repoRoot: dir });
+    assert.ok(model.phase4Summary.staleMismatchWarning);
+    assert.equal(model.phase4Summary.qaExecutionCounts.pass, 0);
+    assert.equal(model.phase4Summary.qaExecutionCounts.notRun, 122);
+    assert.equal(model.phase4Summary.layerSummary.suiteStatus, "stale");
+    assert.equal(model.runnerSummary.layers.find((l) => l.key === "phase4").suiteStatus, "stale");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

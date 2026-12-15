@@ -107,3 +107,106 @@ export async function syntheticPngBuffer(color = "#214e75", width = 64, height =
     .png()
     .toBuffer();
 }
+
+export function buildWebsiteIntegrationPayload(
+  formId: string,
+  overrides?: Partial<{
+    action: "save" | "health" | "remove" | "connect";
+    method: "inline" | "button";
+    widgetMode: "inline" | "popup";
+    platform: "wordpress" | "elementor" | "wix" | "custom" | "other";
+    website: string;
+    popupLabel: string;
+    popupTheme: "accent" | "dark" | "light";
+  }>,
+) {
+  return {
+    form: formId,
+    action: overrides?.action ?? "save",
+    method: overrides?.method ?? "inline",
+    widget_mode: overrides?.widgetMode ?? "inline",
+    platform: overrides?.platform ?? "custom",
+    website: overrides?.website ?? "https://eleanor-lucas-studio.example.test",
+    ...(overrides?.popupLabel ? { popup_button_label: overrides.popupLabel } : {}),
+    ...(overrides?.popupTheme ? { popup_theme: overrides.popupTheme } : {}),
+  };
+}
+
+export function buildBookingRequestInput(overrides?: Partial<{
+  token: string;
+  preferredDate: string;
+  preferredTime: string;
+  location: string;
+  notes: string;
+}>) {
+  return {
+    token: overrides?.token ?? "",
+    details: {
+      preferredDate: overrides?.preferredDate ?? "2099-08-18",
+      preferredTime: overrides?.preferredTime ?? "14:00",
+      location: overrides?.location ?? "Rosewood Gardens",
+      notes: overrides?.notes ?? "Synthetic Phase 4 booking preference",
+    },
+  };
+}
+
+export function buildSesSnsPayload(overrides?: Partial<{
+  type: "Notification" | "SubscriptionConfirmation";
+  eventType: "Delivery" | "Bounce" | "Complaint";
+  messageId: string;
+  recipient: string;
+  topicArn: string;
+  bounceType: "Permanent" | "Transient";
+}>) {
+  const messageId = overrides?.messageId ?? `ses-${uniqueNonce("msg")}`;
+  const recipient = overrides?.recipient ?? syntheticEmail("bounce");
+  const eventType = overrides?.eventType ?? "Bounce";
+  const inner = JSON.stringify({
+    eventType,
+    mail: {
+      messageId,
+      destination: [recipient],
+      timestamp: new Date().toISOString(),
+    },
+    ...(eventType === "Bounce"
+      ? {
+          bounce: {
+            bounceType: overrides?.bounceType ?? "Permanent",
+            bouncedRecipients: [{ emailAddress: recipient }],
+          },
+        }
+      : {}),
+    ...(eventType === "Complaint"
+      ? {
+          complaint: {
+            complainedRecipients: [{ emailAddress: recipient }],
+          },
+        }
+      : {}),
+  });
+
+  return {
+    Type: overrides?.type ?? "Notification",
+    MessageId: randomUUID(),
+    TopicArn: overrides?.topicArn ?? "arn:aws:sns:us-east-1:000000000000:instantquote-ses-events",
+    Timestamp: new Date().toISOString(),
+    Message: inner,
+  };
+}
+
+export function buildWeddingEnquiryContact(overrides?: Partial<{
+  name: string;
+  email: string;
+  phone: string;
+  eventDate: string;
+  venue: string;
+}>) {
+  const nonce = uniqueNonce("guest");
+  return {
+    name: overrides?.name ?? `Alex Morgan ${nonce}`,
+    email: overrides?.email ?? syntheticEmail("alex", nonce),
+    phone: overrides?.phone ?? "+15550199283",
+    eventDate: overrides?.eventDate ?? "2099-09-20",
+    venue: overrides?.venue ?? "Rosewood Gardens",
+  };
+}
