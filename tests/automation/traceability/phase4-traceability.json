@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 20,
+    "plannedAdditionalScenariosCount": 22,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -181,7 +181,7 @@
       "scope": "Transactional email queue, preferences, Mailpit/SES delivery and signed SNS callbacks (IQ-P4-13)",
       "manualCaseCount": 8,
       "requirementCount": 20,
-      "plannedAdditionalCount": 0,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     },
     {
@@ -12173,6 +12173,51 @@
       ],
       "script": "tests/automation/specs/phase4/batch-f-concurrency-exploratory.spec.ts",
       "title": "Workspace timezone yesterday/today boundary (Pacific/Honolulu vs Asia/Tokyo), concurrent customer booking race, concurrent manager decision version conflict, Seed-412 booking fault recovery, and DEF-09 unavailability status check",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-G-EXP-01",
+      "requirementIds": [
+        "EN03",
+        "EN08",
+        "EN10",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN19"
+      ],
+      "batch": "G",
+      "stage": "4.13",
+      "category": "Email Outbox Concurrency, Worker Recovery & Commit Isolation",
+      "tags": [
+        "@phase4",
+        "@email",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts",
+      "title": "Concurrent worker claim SKIP LOCKED duplicate prevention, SIGTERM worker restart recovery, mid-flight plan downgrade and preference toggle recheck (skipped), stale/revoked alias rejection, queue backlog throughput, and proof email failure never corrupts committed enquiry/acceptance/booking",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-G-EXP-02",
+      "requirementIds": [
+        "EN15",
+        "EN16",
+        "EN17",
+        "EN18",
+        "EN20"
+      ],
+      "batch": "G",
+      "stage": "4.13",
+      "category": "Provider Feedback State Machine, Suppression & Security",
+      "tags": [
+        "@phase4",
+        "@email",
+        "@security",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts",
+      "title": "Signed/unsigned SES SNS webhook gating, monotone record_transactional_email_event transitions (duplicate/out-of-order/complaint precedence), bounce/complaint recipient suppression, CRLF header injection rejection, tenant isolation, and Seed-412 preference API retry recovery",
       "executionStatus": "Not Run"
     },
     {

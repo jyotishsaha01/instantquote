@@ -352,8 +352,15 @@ export class WorkspaceApiClient {
     });
   }
 
-  getTransactionalEmail(workspaceId: string): Promise<APIResponse> {
-    return this.request.get(`/api/workspaces/${workspaceId}/transactional-email`);
+  getTransactionalEmail(workspaceId: string, params?: { quote?: string; revision?: number }): Promise<APIResponse> {
+    const query = params
+      ? `?${new URLSearchParams(
+          Object.entries(params)
+            .filter(([, value]) => value !== undefined)
+            .map(([key, value]) => [key, String(value)]),
+        ).toString()}`
+      : "";
+    return this.request.get(`/api/workspaces/${workspaceId}/transactional-email${query}`);
   }
 
   putTransactionalEmail(workspaceId: string, body: unknown): Promise<APIResponse> {
@@ -376,6 +383,13 @@ export class WorkspaceApiClient {
 
   putQuotationEmailTemplate(workspaceId: string, body: unknown): Promise<APIResponse> {
     return this.request.put(`/api/workspaces/${workspaceId}/quotation-email-template`, {
+      headers: this.headers({ "Content-Type": "application/json" }),
+      data: body,
+    });
+  }
+
+  postQuotationEmailTemplate(workspaceId: string, body: unknown): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/quotation-email-template`, {
       headers: this.headers({ "Content-Type": "application/json" }),
       data: body,
     });

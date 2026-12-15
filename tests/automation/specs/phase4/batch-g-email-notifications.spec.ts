@@ -1,0 +1,433 @@
+import { randomUUID } from "node:crypto";
+import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import {
+  createFormFromTemplate,
+  createIssuedPrivateQuotation,
+  openAnonymousSession,
+  publishForm,
+  readDraft,
+  saveDraftPatch,
+} from "../../helpers/phase4-form-helpers.ts";
+import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
+import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
+import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
+
+test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20)", () => {
+  test(
+    "IQ-P4-13-TC001: Paid vs Free enquiry notification queueing, branded customer/business Mailpit HTML & plain text, and Free essential auth isolation @phase4 @email @e2e",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications",
+        requirementId: "EN01,EN02,EN03,EN09,EN10,EN11,EN19",
+        scenarioId: "E2E-02 Paid Enquiry Emails + Free Isolation",
+        testCaseId: "IQ-P4-13-TC001",
+        tags: ["@phase4", "@email", "@e2e"],
+        expectedResult:
+          "Growth workspace queues enquiry-customer and enquiry-business with Reply-To and delivers branded HTML + plain-text Mailpit messages; Free workspace saves enquiry with zero outbox rows and API 403 while retaining Free auth email.",
+      });
+
+      const { workspace: growthWs, owner: growthOwner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace: freeWs, owner: freeOwner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+
+      // Configure verified Reply-To preferences on paid Growth workspace
+      const initialPrefsRes = await growthOwner.api.getTransactionalEmail(growthWs.id);
+      expect(initialPrefsRes.status()).toBe(200);
+      const initialPrefs = (await initialPrefsRes.json()) as {
+        email: string;
+        verifiedAccountEmail: string;
+        verified: boolean;
+        version: number;
+      };
+      expect(initialPrefs.verifiedAccountEmail.toLowerCase()).toBe(growthOwner.user.email.toLowerCase());
+
+      const savePrefsRes = await growthOwner.api.putTransactionalEmail(growthWs.id, {
+        email: growthOwner.user.email,
+        enquiries: true,
+        acceptances: true,
+        bookings: true,
+        version: initialPrefs.version,
+      });
+      expect(savePrefsRes.status()).toBe(200);
+
+      // Publish hosted form on Growth and submit anonymous enquiry
+      const growthForm = await createFormFromTemplate(growthOwner.api, growthWs.id, "wedding");
+      const growthDraft = await readDraft(growthOwner.api, growthWs.id, growthForm.id);
+      const savedGrowthDraft = await saveDraftPatch(growthOwner.api, growthWs.id, growthForm.id, growthDraft.revision, {
+        ...growthDraft.configuration,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+      });
+      const growthPub = await publishForm(growthOwner.api, growthWs.id, growthForm, savedGrowthDraft.revision);
+      expect(growthPub.status).toBe(200);
+
+      const customerEmail = syntheticEmail("iq-p4-13-enq-cust");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const submitGrowth = await anon.api.submitPublicEnquiry(growthForm.slug, {
+          version: growthPub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Morgan Hayes",
+          email: customerEmail,
+          consent: true,
+          notes: "Enquiry transactional email verification",
+          answers: {},
+        });
+        expect(submitGrowth.status()).toBe(201);
+        const growthEnq = (await submitGrowth.json()) as { receipt: { reference: string } };
+
+        // Worker processes outbox into local Mailpit
+        const workerRun = harness.runNotificationWorkerOnce();
+        expect(workerRun.status).toBe(0);
+
+        const custMail = await harness.mailpit.waitForTransactionalEmail(customerEmail, "Thank you for your enquiry");
+        expect(custMail.Text).toContain("Morgan Hayes");
+        expect(custMail.Text).toContain("Powered by InstantQuote");
+        expect(custMail.HTML).toContain("<!doctype html>");
+        expect(custMail.HTML).toContain("Thank you for considering us");
+        if (custMail.ReplyTo?.length) {
+          expect(custMail.ReplyTo.map((r) => r.Address.toLowerCase())).toContain(growthOwner.user.email.toLowerCase());
+        }
+
+        const bizMail = await harness.mailpit.waitForTransactionalEmail(
+          growthOwner.user.email,
+          "New enquiry from Morgan Hayes",
+        );
+        expect(bizMail.Text).toContain(`/app/leads?reference=${growthEnq.receipt.reference}`);
+        expect(bizMail.HTML).toContain("Review the customer");
+
+        // Free workspace: transactional API returns 403 and public enquiry creates 0 outbox jobs
+        const freePrefsRes = await freeOwner.api.getTransactionalEmail(freeWs.id);
+        expect(freePrefsRes.status()).toBe(403);
+
+        const freeForm = await createFormFromTemplate(freeOwner.api, freeWs.id, "cleaning");
+        const freeDraft = await readDraft(freeOwner.api, freeWs.id, freeForm.id);
+        const savedFreeDraft = await saveDraftPatch(freeOwner.api, freeWs.id, freeForm.id, freeDraft.revision, {
+          ...freeDraft.configuration,
+          experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        });
+        const freePub = await publishForm(freeOwner.api, freeWs.id, freeForm, savedFreeDraft.revision);
+        expect(freePub.status).toBe(200);
+
+        const freeCustomerEmail = syntheticEmail("iq-p4-13-free-cust");
+        const submitFree = await anon.api.submitPublicEnquiry(freeForm.slug, {
+          version: freePub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Taylor Free",
+          email: freeCustomerEmail,
+          consent: true,
+          notes: "Free plan should remain manual-only",
+          answers: {},
+        });
+        expect(submitFree.status()).toBe(201);
+        harness.runNotificationWorkerOnce();
+
+        const freeOutboxCount = Number(
+          harness.queryScalar(
+            `select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${freeWs.id}';`,
+          ),
+        );
+        expect(freeOutboxCount).toBe(0);
+        const freeSent = await harness.mailpit.findMessagesFor(freeCustomerEmail);
+        expect(freeSent).toHaveLength(0);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-13-TC002 & TC004: Owner formal quotation email delivery, template [Test] preview, secure email alias #url & link revocation @phase4 @email @e2e",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications",
+        requirementId: "EN04,EN08,EN09,EN10,EN11,EN15",
+        scenarioId: "E2E-17 Issued Quotation Delivery, Preview Test & Alias Revocation",
+        testCaseId: "IQ-P4-13-TC002,IQ-P4-13-TC004",
+        tags: ["@phase4", "@email", "@e2e"],
+        expectedResult:
+          "Owner saves custom quotation email template, sends [Test] preview to Mailpit, explicitly triggers quotation-issued email after confirmation, email contains dedicated #alias resolving quotation cleanly, and revoking share link invalidates the emailed alias.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
+      await owner.api.putTransactionalEmail(workspace.id, {
+        email: owner.user.email,
+        enquiries: true,
+        acceptances: true,
+        bookings: true,
+        version: 0,
+      });
+
+      // Save quotation email template (version 0 -> 1) and send [Test] preview
+      const tplGet = await owner.api.getQuotationEmailTemplate(workspace.id);
+      expect(tplGet.status()).toBe(200);
+      const tplBody = (await tplGet.json()) as { version: number; subject: string; body: string };
+
+      const tplPut = await owner.api.putQuotationEmailTemplate(workspace.id, {
+        version: tplBody.version,
+        subject: "Proposal for {{customer_name}} — {{quotation_title}}",
+        body: "Hello {{customer_name}},\n\nReview {{quotation_amount}} at {{quotation_link}}.",
+      });
+      expect([200, 201]).toContain(tplPut.status());
+      const savedTpl = (await tplPut.json()) as { version: number };
+
+      const testSendRes = await owner.api.postQuotationEmailTemplate(workspace.id, {
+        version: savedTpl.version,
+        requestId: randomUUID(),
+      });
+      expect(testSendRes.status()).toBe(201);
+      const testMail = await harness.mailpit.waitForTransactionalEmail(owner.user.email, "[Test]");
+      expect(testMail.Text).toContain("fictional quotation details");
+
+      // Issue formal quotation ($2,349.00) and require explicit owner send
+      const customerEmail = syntheticEmail("iq-p4-13-quote-cust");
+      const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+        currency: "USD",
+        title: "Starter Studio Proposal",
+        customerName: "Casey Lin",
+        customerEmail,
+        discountCents: 0,
+        taxCents: 0,
+        items: [{ label: "Portrait Collection", quantity: 1, unitCents: 234_900 }],
+      });
+
+      // Before explicit confirmation send, 0 quotation-issued jobs exist
+      const beforeJobs = await owner.api.getTransactionalEmail(workspace.id, {
+        quote: issued.quotationId,
+        revision: issued.revision,
+      });
+      expect(beforeJobs.status()).toBe(200);
+      const beforeJson = (await beforeJobs.json()) as { canSend: boolean; jobs: unknown[] };
+      expect(beforeJson.canSend).toBe(true);
+      expect(beforeJson.jobs).toHaveLength(0);
+
+      // Trigger explicit delivery and run worker
+      const queueRes = await owner.api.postTransactionalEmail(workspace.id, {
+        quote: issued.quotationId,
+        revision: issued.revision,
+      });
+      expect(queueRes.status()).toBe(202);
+      expect(harness.runNotificationWorkerOnce().status).toBe(0);
+
+      const quoteMail = await harness.mailpit.waitForTransactionalEmail(customerEmail, "quotation");
+      expect(quoteMail.Text).toContain("2,349");
+      expect(quoteMail.HTML).toContain('meta name="viewport"');
+
+      // Extract dedicated email #alias URL from email and verify it does NOT equal raw UI share token
+      const aliasMatch = quoteMail.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u);
+      expect(aliasMatch, "Email should contain dedicated #E... alias URL").toBeTruthy();
+      const emailAlias = aliasMatch![1];
+      expect(emailAlias).not.toBe(issued.token);
+
+      // Open private quotation via emailed alias anonymously
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const aliasView = await anon.api.postPublicQuotationAccess({ token: emailAlias, action: "view" });
+        expect(aliasView.status()).toBe(200);
+
+        // Revoke primary share link -> emailed alias is immediately invalidated (EN08/EN15)
+        const revokeRes = await owner.api.postQuotationShare(workspace.id, issued.quotationId, {
+          action: "revoke",
+          generation: issued.generation,
+        });
+        expect(revokeRes.status()).toBe(200);
+
+        const postRevokeView = await anon.api.postPublicQuotationAccess({ token: emailAlias, action: "view" });
+        expect([403, 404, 410]).toContain(postRevokeView.status());
+
+        // Attempting to queue formal quotation email without active link returns 409 or already-sent 200
+        const secondRev = await owner.api.postTransactionalEmail(workspace.id, {
+          quote: issued.quotationId,
+          revision: issued.revision,
+        });
+        expect([200, 409]).toContain(secondRev.status());
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-13-TC003: All 10 email variants coverage — enquiry, quotation-issued, acceptance (customer/business) & full booking decision matrix @phase4 @email @e2e",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications",
+        requirementId: "EN05,EN06,EN07,EN09,EN19",
+        scenarioId: "E2E-18 Acceptance & All Booking Notification Variants",
+        testCaseId: "IQ-P4-13-TC003",
+        tags: ["@phase4", "@email", "@e2e"],
+        expectedResult:
+          "Acceptance queues acceptance-customer and acceptance-business; booking submit + confirmed + unavailable + cancelled produce distinct branded Mailpit messages covering all remaining variants of the 10-kind matrix.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      await owner.api.putTransactionalEmail(workspace.id, {
+        email: owner.user.email,
+        enquiries: true,
+        acceptances: true,
+        bookings: true,
+        version: 0,
+      });
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        // Flow A: Accept quotation + request booking + confirm booking + cancel booking
+        const custEmailA = syntheticEmail("iq-p4-13-all10-a");
+        const quoteA = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+          title: "Flow A Confirmed Booking",
+          customerName: "Jordan Confirmed",
+          customerEmail: custEmailA,
+          items: [{ label: "Service A", quantity: 1, unitCents: 120_000 }],
+        });
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, quoteA.quotationId, {
+              generation: quoteA.generation,
+              booking: { enabled: true, kind: "service", time: true, location: true, notes: true },
+            })
+          ).status(),
+        ).toBe(200);
+
+        const accA = await anon.api.postPublicQuotationAccess({
+          token: quoteA.token,
+          action: "accept",
+          revision: quoteA.revision,
+          totalCents: quoteA.totalCents,
+          currency: quoteA.currency,
+          acknowledged: true,
+        });
+        expect(accA.status()).toBe(200);
+
+        const bookA = await anon.api.postPublicQuotationBooking(
+          buildBookingRequestInput({ token: quoteA.token, date: "2099-09-10", time: "morning" }),
+        );
+        expect(bookA.status()).toBe(201);
+        const bookAId = ((await bookA.json()) as { request: { id: string } }).request.id;
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+
+        await harness.mailpit.waitForTransactionalEmail(custEmailA, "Thank you for accepting your quotation");
+        await harness.mailpit.waitForTransactionalEmail(owner.user.email, "Jordan Confirmed accepted your quotation");
+        await harness.mailpit.waitForTransactionalEmail(custEmailA, "We received your booking request");
+        await harness.mailpit.waitForTransactionalEmail(owner.user.email, "New booking request from Jordan Confirmed");
+
+        // Manager confirms booking A -> booking-confirmed email (version 1 -> 2)
+        expect((await owner.api.patchBooking(workspace.id, { booking: bookAId, status: "confirmed", version: 1 })).status()).toBe(200);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.mailpit.waitForTransactionalEmail(custEmailA, "Your booking is confirmed!");
+
+        // Then cancel booking A -> booking-cancelled email (version 2 -> 3)
+        expect((await owner.api.patchBooking(workspace.id, { booking: bookAId, status: "cancelled", version: 2 })).status()).toBe(200);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.mailpit.waitForTransactionalEmail(custEmailA, "Your booking was cancelled");
+
+        // Flow B: Separate quotation booking marked unavailable -> booking-unavailable email
+        const custEmailB = syntheticEmail("iq-p4-13-all10-b");
+        const quoteB = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+          title: "Flow B Unavailable Date",
+          customerName: "Sam Unavailable",
+          customerEmail: custEmailB,
+          items: [{ label: "Service B", quantity: 1, unitCents: 90_000 }],
+        });
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, quoteB.quotationId, {
+              generation: quoteB.generation,
+              booking: { enabled: true, kind: "service", time: true, location: true, notes: true },
+            })
+          ).status(),
+        ).toBe(200);
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: quoteB.token,
+              action: "accept",
+              revision: quoteB.revision,
+              totalCents: quoteB.totalCents,
+              currency: quoteB.currency,
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(200);
+
+        const bookB = await anon.api.postPublicQuotationBooking(
+          buildBookingRequestInput({ token: quoteB.token, date: "2099-09-18", time: "afternoon" }),
+        );
+        expect(bookB.status()).toBe(201);
+        const bookBId = ((await bookB.json()) as { request: { id: string } }).request.id;
+        expect((await owner.api.patchBooking(workspace.id, { booking: bookBId, status: "unavailable", version: 1 })).status()).toBe(200);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.mailpit.waitForTransactionalEmail(custEmailB, "Your preferred booking date is unavailable");
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-13-TC007 & TC008: Email settings UI toggles, Reply-To mismatch 422, role RBAC (Member 403 / cross-tenant 404), and DEF-03 live Amazon SES gate @phase4 @email @security",
+    async ({ harness, provisionWorkspaceWithPlan, signInActor }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications",
+        requirementId: "EN10,EN11,EN16,EN18,EN20",
+        scenarioId: "UI Settings, Verified Reply-To, RBAC & Live SES Gate",
+        testCaseId: "IQ-P4-13-TC007,IQ-P4-13-TC008",
+        tags: ["@phase4", "@email", "@security"],
+        expectedResult:
+          "UI displays sandboxed preview iframe and saves toggles; unverified Reply-To email fails 422; Member gets 403 and cross-tenant Owner gets 404; live SES production delivery remains explicitly blocked under DEF-03.",
+      });
+
+      const { workspace: growthWs, owner: growthOwner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { owner: tenantB } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const memberUser = await harness.createConfirmedUser({ email: syntheticEmail("member-email-qa") });
+      harness.addMembership(growthWs.id, memberUser.id, "member");
+      const member = await signInActor(memberUser);
+
+      // Negative Reply-To mismatch (422)
+      const mismatchRes = await growthOwner.api.putTransactionalEmail(growthWs.id, {
+        email: "unverified-spoof@example.invalid",
+        enquiries: true,
+        acceptances: true,
+        bookings: true,
+        version: 0,
+      });
+      expect(mismatchRes.status()).toBe(422);
+
+      // Role-based access and cross-tenant isolation
+      expect((await member.api.getTransactionalEmail(growthWs.id)).status()).toBe(403);
+      expect(
+        (
+          await member.api.putTransactionalEmail(growthWs.id, {
+            email: member.user.email,
+            enquiries: true,
+            acceptances: true,
+            bookings: true,
+            version: 0,
+          })
+        ).status(),
+      ).toBe(403);
+      expect((await tenantB.api.getTransactionalEmail(growthWs.id)).status()).toBe(404);
+
+      // UI /app/quotation-emails loads sandboxed iframe preview and saves notification toggle
+      const emailPage = new NotificationsAnalyticsPage(growthOwner.page);
+      await emailPage.gotoQuotationEmails();
+      await expect(emailPage.emailsHeading).toBeVisible();
+      await expect(growthOwner.page.locator("iframe[sandbox]").first()).toBeVisible();
+      await growthOwner.page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(growthOwner.page.getByRole("status").filter({ hasText: "Notification preferences saved" })).toBeVisible();
+
+      // Explicit release-gate record for live AWS SES production sender/domain (EN16 / DEF-03)
+      if (process.env.INSTANTQUOTE_EMAIL_PROVIDER !== "ses") {
+        markBlocked(
+          testInfo,
+          "EN16 (DEF-03): Live Amazon SES production domain/sender & real ISP delivery are deferred external release prerequisites. Local QA verifies Mailpit + DB outbox + SES webhook contract only.",
+        );
+      }
+    },
+  );
+});

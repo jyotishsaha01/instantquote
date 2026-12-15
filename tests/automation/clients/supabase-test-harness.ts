@@ -33,6 +33,9 @@ export interface MailpitMessageDetail {
   Subject: string;
   Text: string;
   HTML: string;
+  From?: { Name?: string; Address: string };
+  ReplyTo?: { Address: string }[];
+  MessageID?: string;
 }
 
 export class MailpitClient {
