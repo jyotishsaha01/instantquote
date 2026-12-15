@@ -94,7 +94,22 @@ export interface Phase4TraceabilityManifest {
     qaExecutionCounts: Record<string, number>;
   };
   releaseGates: Array<{ id: string; classification: string; summary: string }>;
-  batches: Array<Record<string, unknown>>;
+  unresolvedValidationItems?: Array<{
+    id: string;
+    severity: string;
+    status: string;
+    summary: string;
+    resolutionCriteria: string;
+  }>;
+  batches: Array<{
+    batch: string;
+    name: string;
+    stages: string[];
+    manualCaseCount: number;
+    requirementCount: number;
+    plannedAdditionalCount: number;
+    executionStatus: string;
+  }>;
   requirements: Array<{
     requirementId: string;
     stage: string;

@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 8,
+    "plannedAdditionalScenariosCount": 12,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -83,10 +83,19 @@
       "summary": "Live payment provider integration and commercial billing in Phase 6."
     }
   ],
+  "unresolvedValidationItems": [
+    {
+      "id": "UNRESOLVED-TSC-NEXT-TYPES",
+      "severity": "Medium",
+      "status": "Unresolved",
+      "summary": "Full-repository `tsc --noEmit` reported 59 errors in stale `.next/types/` build cache files on qa-automation; isolated TypeScript strict check over `tests/automation/**/*.ts` (`--ignoreConfig`) passed cleanly.",
+      "resolutionCriteria": "Confirm `npm run typecheck` cleanly against regenerated `.next/types/` after `next build` / `next typegen` on application baseline d53fc4d."
+    }
+  ],
   "batches": [
     {
       "batch": "A",
-      "name": "Framework Foundation & Traceability",
+      "name": "Foundation and Mapping",
       "stages": [
         "Setup"
       ],
@@ -98,122 +107,118 @@
     },
     {
       "batch": "B",
-      "name": "Public Presence, Website Integration, Popup Widget, Sharing/QR & Health Checker",
+      "name": "Public and Pricing (4.1–4.2)",
       "stages": [
         "4.1",
-        "4.2",
+        "4.2"
+      ],
+      "scope": "Hosted quotation pages (HP01–12), public customer experience (CE01–18), IQ-P4-01-TC001–005, IQ-P4-02-TC001–006, and aggressive exploratory/pricing/security automation",
+      "manualCaseCount": 11,
+      "requirementCount": 30,
+      "plannedAdditionalCount": 5,
+      "executionStatus": "Not Run"
+    },
+    {
+      "batch": "C",
+      "name": "Integration and Distribution (4.3–4.6)",
+      "stages": [
         "4.3",
         "4.4",
         "4.5",
         "4.6"
       ],
-      "scope": "Hosted links, public customer experience, WordPress/Wix/embed wizard, popup widget, QR/share, and HC01–HC28 incl. HC17 automatic recovery",
-      "manualCaseCount": 33,
-      "requirementCount": 175,
-      "plannedAdditionalCount": 1,
-      "executionStatus": "Not Run"
-    },
-    {
-      "batch": "C",
-      "name": "Enquiries, Lead Management, Quotations, Revisions & PDF Generation",
-      "stages": [
-        "4.7",
-        "4.8",
-        "4.9",
-        "4.10"
-      ],
-      "scope": "3-step enquiry submission, lead inbox & CSV safety, quotation editor/revisions, Elegant/Modern A4 PDF & CJK boundaries",
-      "manualCaseCount": 20,
-      "requirementCount": 88,
+      "scope": "Two-choice wizard, WordPress/Wix/embed, popup widget, QR/sharing, and health checker incl. HC17 automatic recovery (IQ-P4-03..06)",
+      "manualCaseCount": 22,
+      "requirementCount": 145,
       "plannedAdditionalCount": 1,
       "executionStatus": "Not Run"
     },
     {
       "batch": "D",
-      "name": "Acceptance, Booking Requests, Transactional Email & Business Analytics",
+      "name": "Enquiry and Lead (4.7–4.8)",
       "stages": [
-        "4.11",
-        "4.12",
-        "4.13",
-        "4.14"
+        "4.7",
+        "4.8"
       ],
-      "scope": "Private quote acceptance, booking request lifecycle, Mailpit/SES worker & webhooks, 6-channel conversion analytics & 1,350/187/74 oracle",
-      "manualCaseCount": 21,
-      "requirementCount": 76,
+      "scope": "Anonymous 3-step enquiry submission, stale price reconfirmation, lead inbox/filters/CSV safety (IQ-P4-07..08)",
+      "manualCaseCount": 11,
+      "requirementCount": 50,
       "plannedAdditionalCount": 0,
       "executionStatus": "Not Run"
     },
     {
       "batch": "E",
-      "name": "Security, Authorization, SSRF, RLS, Privacy & Concurrency",
+      "name": "Quote and PDF (4.9–4.10)",
       "stages": [
-        "4.15"
+        "4.9",
+        "4.10"
       ],
-      "scope": "Multi-tenant isolation, RBAC, token entropy/revocation, SSRF DNS pinning, HMAC widget/SNS replay, fixed-point server recalculation",
-      "manualCaseCount": 7,
-      "requirementCount": 24,
-      "plannedAdditionalCount": 3,
+      "scope": "Formal quotation editor, revisions, issuance, and branded A4 PDF generation/pagination/CJK boundaries (IQ-P4-09..10)",
+      "manualCaseCount": 9,
+      "requirementCount": 38,
+      "plannedAdditionalCount": 0,
       "executionStatus": "Not Run"
     },
     {
       "batch": "F",
-      "name": "Mandatory End-to-End Business & Customer Journeys",
+      "name": "Acceptance and Booking (4.11–4.12)",
       "stages": [
-        "4.16"
+        "4.11",
+        "4.12"
       ],
-      "scope": "All 25 mandatory end-to-end journeys (IQ-P4-E2E-TC001..025) and multi-actor state workflows",
-      "manualCaseCount": 25,
-      "requirementCount": 18,
+      "scope": "Private token quotation acceptance and customer booking request lifecycle (IQ-P4-11..12)",
+      "manualCaseCount": 10,
+      "requirementCount": 40,
       "plannedAdditionalCount": 0,
       "executionStatus": "Not Run"
     },
     {
       "batch": "G",
-      "name": "Exploratory, Seeded Chaos, Network Fault Injection & Restart Recovery",
+      "name": "Paid Email (4.13)",
       "stages": [
-        "4.16"
+        "4.13"
       ],
-      "scope": "Seed-412 randomized/monkey runs, double-submit/back-button races, fault injection, multi-tab conflicts, notification worker restart recovery",
-      "manualCaseCount": 3,
-      "requirementCount": 0,
-      "plannedAdditionalCount": 2,
+      "scope": "Transactional email queue, preferences, Mailpit/SES delivery and signed SNS callbacks (IQ-P4-13)",
+      "manualCaseCount": 8,
+      "requirementCount": 20,
+      "plannedAdditionalCount": 0,
       "executionStatus": "Not Run"
     },
     {
       "batch": "H",
-      "name": "Performance, Volume, Memory Stability & Accessibility",
+      "name": "Analytics (4.14)",
       "stages": [
-        "4.16"
+        "4.14"
       ],
-      "scope": "Local p95 load/budget checks, 50-line PDF stress, zero-overflow 320–1440px responsive sweeps, keyboard/WCAG automation checks",
-      "manualCaseCount": 1,
-      "requirementCount": 0,
-      "plannedAdditionalCount": 1,
+      "scope": "Six-channel business conversion analytics and 1,350/187/74 rate reconciliation (IQ-P4-14)",
+      "manualCaseCount": 3,
+      "requirementCount": 16,
+      "plannedAdditionalCount": 0,
       "executionStatus": "Not Run"
     },
     {
       "batch": "I",
-      "name": "Cross-Browser & Phase 1–3 Regression Suite",
+      "name": "Cross-Cutting Security & Performance (4.15)",
       "stages": [
-        "4.16",
-        "Reg 1-3"
+        "4.15"
       ],
-      "scope": "Chromium/Firefox/WebKit coverage and IQ-P4-REG-TC001..012 backward compatibility checks",
-      "manualCaseCount": 12,
-      "requirementCount": 0,
-      "plannedAdditionalCount": 0,
+      "scope": "SSRF, RBAC, tenant isolation, RLS, tamper resistance, lab performance and a11y smoke (IQ-P4-15)",
+      "manualCaseCount": 7,
+      "requirementCount": 24,
+      "plannedAdditionalCount": 4,
       "executionStatus": "Not Run"
     },
     {
       "batch": "J",
-      "name": "Consolidated Full Execution, Traceability Reconciliation & Sign-Off Report",
+      "name": "Full Regression & Release Gate (4.16 + Prior Reg)",
       "stages": [
-        "All"
+        "4.16",
+        "Reg 1-3"
       ],
-      "scope": "Complete Phase 1–4 execution gate, requirement disposition reconciliation, DEF-01..DEF-10 review",
-      "manualCaseCount": 0,
-      "requirementCount": 0,
-      "plannedAdditionalCount": 0,
+      "scope": "All 25 E2E journeys (IQ-P4-E2E-TC001–025), 4 exploratory/release cases (TC026–029), and IQ-P4-REG-TC001–012",
+      "manualCaseCount": 41,
+      "requirementCount": 18,
+      "plannedAdditionalCount": 2,
       "executionStatus": "Not Run"
     }
   ],
@@ -1074,7 +1079,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1090,7 +1095,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1109,7 +1114,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1125,7 +1130,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1141,7 +1146,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1157,7 +1162,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1173,7 +1178,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1189,7 +1194,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1205,7 +1210,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1222,7 +1227,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1239,7 +1244,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1256,7 +1261,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1273,7 +1278,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1289,7 +1294,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1305,7 +1310,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1321,7 +1326,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1337,7 +1342,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1353,7 +1358,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1369,7 +1374,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1385,7 +1390,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1401,7 +1406,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1417,7 +1422,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1433,7 +1438,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1449,7 +1454,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1467,7 +1472,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1485,7 +1490,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1503,7 +1508,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1519,7 +1524,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1535,7 +1540,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1554,7 +1559,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1571,7 +1576,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1587,7 +1592,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1603,7 +1608,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1619,7 +1624,7 @@
       "codexDisposition": "Unverified",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1636,7 +1641,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1652,7 +1657,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1668,7 +1673,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1686,7 +1691,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1703,7 +1708,7 @@
       "codexDisposition": "Blocked",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1721,7 +1726,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1738,7 +1743,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1756,7 +1761,7 @@
       "codexDisposition": "Deferred",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1774,7 +1779,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1792,7 +1797,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1809,7 +1814,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1826,7 +1831,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1842,7 +1847,7 @@
       "codexDisposition": "Unverified",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1860,7 +1865,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1877,7 +1882,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1894,7 +1899,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1910,7 +1915,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1927,7 +1932,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1943,7 +1948,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1960,7 +1965,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1977,7 +1982,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -1993,7 +1998,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2009,7 +2014,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2026,7 +2031,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2042,7 +2047,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2058,7 +2063,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2075,7 +2080,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2091,7 +2096,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2107,7 +2112,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2125,7 +2130,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2143,7 +2148,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2161,7 +2166,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2179,7 +2184,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2195,7 +2200,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2211,7 +2216,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2228,7 +2233,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2245,7 +2250,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2261,7 +2266,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2277,7 +2282,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2294,7 +2299,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2312,7 +2317,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2329,7 +2334,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2346,7 +2351,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2363,7 +2368,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2380,7 +2385,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2396,7 +2401,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2413,7 +2418,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2429,7 +2434,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2447,7 +2452,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2463,7 +2468,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2479,7 +2484,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2496,7 +2501,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2512,7 +2517,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2528,7 +2533,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2545,7 +2550,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2562,7 +2567,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2579,7 +2584,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2596,7 +2601,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2612,7 +2617,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2628,7 +2633,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2644,7 +2649,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2660,7 +2665,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2676,7 +2681,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2692,7 +2697,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2708,7 +2713,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2724,7 +2729,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2741,7 +2746,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2758,7 +2763,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2775,7 +2780,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2793,7 +2798,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2809,7 +2814,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2825,7 +2830,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2842,7 +2847,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2858,7 +2863,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2874,7 +2879,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2890,7 +2895,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2906,7 +2911,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2922,7 +2927,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2938,7 +2943,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2954,7 +2959,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2970,7 +2975,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -2986,7 +2991,7 @@
       "codexDisposition": "Unverified",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3002,7 +3007,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3018,7 +3023,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3035,7 +3040,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3051,7 +3056,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3067,7 +3072,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3083,7 +3088,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3100,7 +3105,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3116,7 +3121,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3133,7 +3138,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3149,7 +3154,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3165,7 +3170,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3181,7 +3186,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3197,7 +3202,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3213,7 +3218,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3229,7 +3234,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3245,7 +3250,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3261,7 +3266,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3277,7 +3282,7 @@
       "codexDisposition": "Unverified",
       "isPriority61": true,
       "isHc17Priority": true,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3294,7 +3299,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3311,7 +3316,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3327,7 +3332,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3344,7 +3349,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3360,7 +3365,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3376,7 +3381,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3392,7 +3397,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3408,7 +3413,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3424,7 +3429,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3440,7 +3445,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3456,7 +3461,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3472,7 +3477,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3489,7 +3494,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3506,7 +3511,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3523,7 +3528,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3541,7 +3546,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3558,7 +3563,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3574,7 +3579,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3590,7 +3595,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3607,7 +3612,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3624,7 +3629,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3641,7 +3646,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3659,7 +3664,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3676,7 +3681,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3694,7 +3699,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3712,7 +3717,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3730,7 +3735,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3747,7 +3752,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3766,7 +3771,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3782,7 +3787,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3799,7 +3804,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3817,7 +3822,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3834,7 +3839,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3850,7 +3855,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3866,7 +3871,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3884,7 +3889,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3902,7 +3907,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3918,7 +3923,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3934,7 +3939,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3950,7 +3955,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3969,7 +3974,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -3985,7 +3990,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4001,7 +4006,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4018,7 +4023,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4034,7 +4039,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4051,7 +4056,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4068,7 +4073,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4085,7 +4090,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4102,7 +4107,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4119,7 +4124,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4135,7 +4140,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4151,7 +4156,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4167,7 +4172,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4184,7 +4189,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4200,7 +4205,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4216,7 +4221,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4232,7 +4237,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4248,7 +4253,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4264,7 +4269,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4282,7 +4287,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4298,7 +4303,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4315,7 +4320,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4332,7 +4337,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4349,7 +4354,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4366,7 +4371,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4384,7 +4389,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4400,7 +4405,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4417,7 +4422,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4434,7 +4439,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4450,7 +4455,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4467,7 +4472,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4483,7 +4488,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4502,7 +4507,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4520,7 +4525,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4538,7 +4543,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4556,7 +4561,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4572,7 +4577,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4588,7 +4593,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4606,7 +4611,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4623,7 +4628,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4640,7 +4645,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4657,7 +4662,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4673,7 +4678,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4689,7 +4694,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4706,7 +4711,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4725,7 +4730,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4742,7 +4747,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4759,7 +4764,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4776,7 +4781,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4792,7 +4797,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4808,7 +4813,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4825,7 +4830,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4843,7 +4848,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4861,7 +4866,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4879,7 +4884,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4896,7 +4901,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4912,7 +4917,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4930,7 +4935,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4946,7 +4951,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4964,7 +4969,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4980,7 +4985,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -4996,7 +5001,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5012,7 +5017,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5028,7 +5033,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5046,7 +5051,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5063,7 +5068,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5081,7 +5086,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5099,7 +5104,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5118,7 +5123,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5136,7 +5141,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5153,7 +5158,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5170,7 +5175,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5186,7 +5191,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5202,7 +5207,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5221,7 +5226,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5240,7 +5245,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5257,7 +5262,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5274,7 +5279,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5291,7 +5296,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5308,7 +5313,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5325,7 +5330,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5343,7 +5348,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5360,7 +5365,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5378,7 +5383,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5396,7 +5401,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5413,7 +5418,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5429,7 +5434,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5445,7 +5450,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5462,7 +5467,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5479,7 +5484,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5497,7 +5502,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5515,7 +5520,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5534,7 +5539,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5551,7 +5556,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5569,7 +5574,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5586,7 +5591,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5603,7 +5608,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5619,7 +5624,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5638,7 +5643,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5655,7 +5660,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5672,7 +5677,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5690,7 +5695,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5707,7 +5712,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5724,7 +5729,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5741,7 +5746,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5758,7 +5763,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5775,7 +5780,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5791,7 +5796,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5808,7 +5813,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5825,7 +5830,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5842,7 +5847,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5859,7 +5864,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5876,7 +5881,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5894,7 +5899,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5910,7 +5915,7 @@
       "codexDisposition": "Blocked",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5927,7 +5932,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5945,7 +5950,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5965,7 +5970,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -5984,7 +5989,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6000,7 +6005,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6018,7 +6023,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6037,7 +6042,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6055,7 +6060,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6075,7 +6080,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6093,7 +6098,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6111,7 +6116,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6129,7 +6134,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6145,7 +6150,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6162,7 +6167,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6179,7 +6184,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6196,7 +6201,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6213,7 +6218,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6229,7 +6234,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6245,7 +6250,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6261,7 +6266,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6278,7 +6283,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6295,7 +6300,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6311,7 +6316,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6327,7 +6332,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6343,7 +6348,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6359,7 +6364,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6375,7 +6380,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6391,7 +6396,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6408,7 +6413,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6424,7 +6429,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6441,7 +6446,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6458,7 +6463,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6474,7 +6479,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6490,7 +6495,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6507,7 +6512,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6524,7 +6529,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6541,7 +6546,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6558,7 +6563,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6574,7 +6579,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6590,7 +6595,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6606,7 +6611,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6623,7 +6628,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6640,7 +6645,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6657,7 +6662,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6675,7 +6680,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6703,7 +6708,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6724,7 +6729,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6741,7 +6746,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6759,7 +6764,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6776,7 +6781,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6792,7 +6797,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6809,7 +6814,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6826,7 +6831,7 @@
       "codexDisposition": "Blocked",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6842,7 +6847,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6859,7 +6864,7 @@
       "codexDisposition": "Partial",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6876,7 +6881,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6904,7 +6909,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6920,7 +6925,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6936,7 +6941,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6953,7 +6958,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6969,7 +6974,7 @@
       "codexDisposition": "Verified",
       "isPriority61": false,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     },
@@ -6985,7 +6990,7 @@
       "codexDisposition": "Blocked",
       "isPriority61": true,
       "isHc17Priority": false,
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "qaExecutionStatus": "Not Run",
       "qaVerdict": "UNVERIFIED"
     }
@@ -7454,7 +7459,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.3; no duplicate Connect later choice.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7494,7 +7499,7 @@
       "automationEligibility": "Manual + external",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "External editor permissions needed; local test site sufficient for local path.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7540,7 +7545,7 @@
       "automationEligibility": "Manual + API + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Directory availability/public HTTPS separate; do not fake approval.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7583,7 +7588,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "If live editor unavailable mark Blocked; local wizard not live evidence.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7624,7 +7629,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "No paid detection dependency.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7671,7 +7676,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "Use separate iframe origins and compare instances.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7714,7 +7719,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "No fabricated verification.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7757,7 +7762,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "Existing entitlement; no new separate fee.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7796,7 +7801,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Targets §1.1; no invented completion rate.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7831,7 +7836,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No real internal endpoints or external probes.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7870,7 +7875,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Do not modify external site without explicit approval.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7912,7 +7917,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.4 desktop + native mobile.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -7949,7 +7954,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.4 optional controls collapsed until needed.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -7994,7 +7999,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Older installation update prerequisite; no extra plugin.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8032,7 +8037,7 @@
       "automationEligibility": "Manual + inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "§5.3 and §22.0/22.4.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8072,7 +8077,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.5.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8117,7 +8122,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Do not actually send or publish.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8158,7 +8163,7 @@
       "automationEligibility": "Manual + External + inspection",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "No paid QR API; print 32mm reference.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8193,7 +8198,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Detailed attribution 4.14.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8236,7 +8241,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.6.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8284,7 +8289,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Actual external browser needed for mobile/render proof.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8326,7 +8331,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No continuous monitoring or paid service.",
-      "plannedBatch": "B",
+      "plannedBatch": "C",
       "touchesPriority61": true,
       "touchesHc17": true
     },
@@ -8378,7 +8383,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "§22.7.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8421,7 +8426,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "At least one valid contact; actual configured constraints.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8461,7 +8466,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Use controlled local request fixture only.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8504,7 +8509,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Do not use UI double click as sole concurrency proof.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8545,7 +8550,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Do not invent allowance.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8580,7 +8585,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No arbitrary real traffic.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8618,7 +8623,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Use inert local markers, not live attack.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8663,7 +8668,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.8; no revenue claim.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8705,7 +8710,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "Lead status independent from quote/booking.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -8742,7 +8747,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No invented CSV entitlement.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8779,7 +8784,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Actual version-conflict behavior verified, no invented merge.",
-      "plannedBatch": "C",
+      "plannedBatch": "D",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8825,7 +8830,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.9; validity choices illustrative, not policy limits.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8865,7 +8870,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "Use exact approved independent calculations.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8904,7 +8909,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "No extra CRM.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8942,7 +8947,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Approval requires reviewed stored version.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -8980,7 +8985,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Validity 7/15/30/60/90 illustrative, not hard caps.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9027,7 +9032,7 @@
       "automationEligibility": "Manual + artifact inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "§22.10; inspect actual files not screenshot only.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9067,7 +9072,7 @@
       "automationEligibility": "Manual + artifact inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "Actual file inspection.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9105,7 +9110,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Reuse shared renderer; §22.10.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9142,7 +9147,7 @@
       "automationEligibility": "Manual + artifact inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "G07; launch language coverage requires approval.",
-      "plannedBatch": "C",
+      "plannedBatch": "E",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9188,7 +9193,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.11.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9226,7 +9231,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "G08 review separate.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9266,7 +9271,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No duplicate or stale notification.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9305,7 +9310,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "No real sends/calls.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9342,7 +9347,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "G08 unresolved; do not invent extension or loosen token security.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9387,7 +9392,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "§22.12.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9425,7 +9430,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Use actual policy, not device date alone.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9464,7 +9469,7 @@
       "automationEligibility": "Manual + API",
       "coverageClass": "Automatable",
       "remarks": "One request per version reported; no automatic allocation.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9504,7 +9509,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "One request per accepted version.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9541,7 +9546,7 @@
       "automationEligibility": "Manual UI",
       "coverageClass": "Automatable (UI + Manual Confirmation)",
       "remarks": "G09: alternative dates via direct discussion; new scheduling not approved.",
-      "plannedBatch": "D",
+      "plannedBatch": "F",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9579,7 +9584,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "No actual external sending.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9616,7 +9621,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Issuance alone does not mean sent.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9654,7 +9659,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Use separate fixtures for unavailable/cancel.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9692,7 +9697,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "§22.13; mail client evidence, no external send.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9730,7 +9735,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Use configured retry policy; don't invent cap.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9767,7 +9772,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "SES production gate G10.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -9803,7 +9808,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "G01/G10: unresolved downgrade/backlog rules.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9842,7 +9847,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Confirm allowed setting mutations from actual role matrix.",
-      "plannedBatch": "D",
+      "plannedBatch": "G",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9887,7 +9892,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "§22.14; fixture not production hardcoding.",
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9928,7 +9933,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Share/QR source distinction pending actual evidence G11.",
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -9967,7 +9972,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No invasive tracking or artificial source.",
-      "plannedBatch": "D",
+      "plannedBatch": "H",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10008,7 +10013,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Reuse feature evidence, independently test affected routes.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10045,7 +10050,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Reuse ES/QM/QA/BR cases; no public targets.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10083,7 +10088,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "No live internal address probing.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10122,7 +10127,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "§20.3 targets, not achieved; no production load.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10159,7 +10164,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Use Device Matrix; mark unavailable Not Run/Blocked.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10197,7 +10202,7 @@
       "automationEligibility": "Inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "No dependency install/update or product change.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10237,7 +10242,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "Use agreed bounds; no claim of load capacity.",
-      "plannedBatch": "E",
+      "plannedBatch": "I",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10283,7 +10288,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10332,7 +10337,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10374,7 +10379,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10419,7 +10424,7 @@
       "automationEligibility": "Manual + External + technical",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10460,7 +10465,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10500,7 +10505,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10543,7 +10548,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10588,7 +10593,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10629,7 +10634,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10670,7 +10675,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10709,7 +10714,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10751,7 +10756,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10792,7 +10797,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10833,7 +10838,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10873,7 +10878,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10921,7 +10926,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -10961,7 +10966,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -10999,7 +11004,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11039,7 +11044,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11079,7 +11084,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11125,7 +11130,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11165,7 +11170,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11206,7 +11211,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11245,7 +11250,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11282,7 +11287,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Local candidate; use linked feature cases for deeper negative/visual assertions.",
-      "plannedBatch": "F",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11318,7 +11323,7 @@
       "automationEligibility": "Technical-assisted",
       "coverageClass": "Automatable",
       "remarks": "RT04: 35 industries/70 templates baseline, refresh before test.",
-      "plannedBatch": "G",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11357,7 +11362,7 @@
       "automationEligibility": "Manual + External + inspection",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "No pixel identity claim from description alone.",
-      "plannedBatch": "G",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11396,7 +11401,7 @@
       "automationEligibility": "Inspection",
       "coverageClass": "Manual / Visual Inspection",
       "remarks": "Not authorization to update status or release now.",
-      "plannedBatch": "G",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11434,7 +11439,7 @@
       "automationEligibility": "Manual + External",
       "coverageClass": "Partial (Automated + External/Manual Gate)",
       "remarks": "Planning-only; document observations and seed, not fabricated results.",
-      "plannedBatch": "H",
+      "plannedBatch": "J",
       "touchesPriority61": true,
       "touchesHc17": false
     },
@@ -11469,7 +11474,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11504,7 +11509,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11539,7 +11544,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11574,7 +11579,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11609,7 +11614,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11644,7 +11649,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11679,7 +11684,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11714,7 +11719,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11749,7 +11754,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11784,7 +11789,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11819,7 +11824,7 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     },
@@ -11854,12 +11859,117 @@
       "automationEligibility": "Manual + technical",
       "coverageClass": "Automatable",
       "remarks": "Reuse Phase 3 evidence only where candidate/configuration still matches; no execution now.",
-      "plannedBatch": "I",
+      "plannedBatch": "J",
       "touchesPriority61": false,
       "touchesHc17": false
     }
   ],
   "plannedAdditionalScenarios": [
+    {
+      "id": "P4-B-EXP-01",
+      "requirementIds": [
+        "HP01",
+        "HP02",
+        "HP03",
+        "HP08",
+        "HP10"
+      ],
+      "batch": "B",
+      "stage": "4.1",
+      "category": "Concurrency & Lifecycle",
+      "tags": [
+        "@phase4",
+        "@pricing"
+      ],
+      "script": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts",
+      "title": "Concurrent publish/pause/restore/archive transitions vs active anonymous tabs and stale version isolation",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-B-EXP-02",
+      "requirementIds": [
+        "HP09",
+        "HP10",
+        "HP11"
+      ],
+      "batch": "B",
+      "stage": "4.1",
+      "category": "Security & Cache Privacy",
+      "tags": [
+        "@phase4",
+        "@pricing",
+        "@security"
+      ],
+      "script": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts",
+      "title": "Public slug projection safety, hidden logo/cover 404 enforcement, private field omission, ETag/304 revalidation, and XSS payload encoding",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-B-EXP-03",
+      "requirementIds": [
+        "CE03",
+        "CE04",
+        "CE05",
+        "CE06",
+        "CE10",
+        "CE11"
+      ],
+      "batch": "B",
+      "stage": "4.2",
+      "category": "Financial Oracle & Seeded Exploratory",
+      "tags": [
+        "@phase4",
+        "@pricing",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+      "title": "Seed-412 randomized conditional pricing sequences, exact/range/manual outcomes, inclusive/exclusive/fixed taxes, discounts, minimums, and zero-decimal currency rounding",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-B-EXP-04",
+      "requirementIds": [
+        "CE07",
+        "CE08",
+        "CE09",
+        "CE12",
+        "CE14",
+        "CE16",
+        "CE18"
+      ],
+      "batch": "B",
+      "stage": "4.2",
+      "category": "Chaos, Navigation & Fault Recovery",
+      "tags": [
+        "@phase4",
+        "@pricing",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+      "title": "Rapid toggles, negative/decimal/Unicode/emoji/oversized inputs, browser Back/Forward/Reload persistence, offline/503 recovery, hosted vs embed parity, and 320px/keyboard accessibility",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-B-EXP-05",
+      "requirementIds": [
+        "HP04",
+        "HP05",
+        "CE02",
+        "CE05",
+        "CE13",
+        "CE17"
+      ],
+      "batch": "B",
+      "stage": "4.2",
+      "category": "Catalogue Template Parity",
+      "tags": [
+        "@phase4",
+        "@pricing"
+      ],
+      "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+      "title": "Risk-based representative industry & template rendering, no-network local recalculation, terms/disclaimers, and zero third-party ads",
+      "executionStatus": "Not Run"
+    },
     {
       "id": "P4-AUTO-HC17-01",
       "requirementIds": [
@@ -11869,14 +11979,12 @@
         "HC08",
         "HC26"
       ],
-      "batch": "B",
+      "batch": "C",
       "stage": "4.6",
       "category": "Recovery",
       "tags": [
         "@phase4",
-        "@integration",
-        "@health",
-        "@smoke"
+        "@integration"
       ],
       "title": "HC17 automatic recovery transition after transient check failure and republish version revalidation",
       "executionStatus": "Not Run"
@@ -11891,7 +11999,7 @@
         "SP12",
         "SP16"
       ],
-      "batch": "E",
+      "batch": "I",
       "stage": "4.15",
       "category": "Security",
       "tags": [
@@ -11912,7 +12020,7 @@
         "SP13",
         "SP17"
       ],
-      "batch": "E",
+      "batch": "I",
       "stage": "4.15",
       "category": "Security",
       "tags": [
@@ -11934,7 +12042,7 @@
         "SP09",
         "SP10"
       ],
-      "batch": "E",
+      "batch": "I",
       "stage": "4.15",
       "category": "Security",
       "tags": [
@@ -11956,13 +12064,13 @@
         "QA10",
         "BR07"
       ],
-      "batch": "G",
+      "batch": "J",
       "stage": "4.16",
       "category": "Exploratory / Seeded",
       "tags": [
         "@phase4",
-        "@exploratory",
-        "@concurrency"
+        "@regression",
+        "@exploratory"
       ],
       "title": "Seed-412 deterministic random-walk monkey exploration across builder, public quote, leads CSV/notes, and double-click acceptance/booking",
       "executionStatus": "Not Run"
@@ -11977,35 +12085,15 @@
         "EN14",
         "HC17"
       ],
-      "batch": "G",
+      "batch": "J",
       "stage": "4.16",
       "category": "Fault / Restart",
       "tags": [
         "@phase4",
-        "@exploratory",
-        "@email"
+        "@regression",
+        "@exploratory"
       ],
       "title": "Network offline/503 fault injection during save/accept/booking and notification worker SIGTERM restart recovery without duplicate Mailpit sends",
-      "executionStatus": "Not Run"
-    },
-    {
-      "id": "P4-AUTO-MATH-01",
-      "requirementIds": [
-        "ES15",
-        "QM08",
-        "PDF06",
-        "BA10",
-        "BA15"
-      ],
-      "batch": "C",
-      "stage": "4.9",
-      "category": "Financial & Analytics Oracle",
-      "tags": [
-        "@phase4",
-        "@pricing",
-        "@analytics"
-      ],
-      "title": "Independent fixed-point integer cent oracle ($2,349 -> $2,114.10 / $499.75) and 1,350/187/74/13.9% analytics reconciliation",
       "executionStatus": "Not Run"
     },
     {
@@ -12017,8 +12105,8 @@
         "SP24",
         "BA16"
       ],
-      "batch": "H",
-      "stage": "4.16",
+      "batch": "I",
+      "stage": "4.15",
       "category": "Performance & Volume",
       "tags": [
         "@phase4",

@@ -5,6 +5,7 @@ import test from "node:test";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
 import {
   DEFAULT_PHASE4_SEED,
+  calculateConfiguredQuoteOracle,
   calculateConversionRates,
   calculateItemizedQuotation,
   createSeededPrng,
@@ -58,12 +59,35 @@ test("financial oracle & analytics calculations match independent golden expecta
   const rates = calculateConversionRates(1350, 187, 74);
   assert.equal(rates.enquiryRatePercent, 13.9);
 
+  const exactTaxDiscount = calculateConfiguredQuoteOracle({
+    baseCents: 234_900,
+    rules: [{ id: "disc10", name: "10% off", direction: "discount", mode: "percent", value: 1000 }],
+    taxes: [{ id: "tax8", name: "Sales Tax", mode: "exclusive", value: 800 }],
+  });
+  assert.equal(exactTaxDiscount.discountCents, 23_490);
+  assert.equal(exactTaxDiscount.taxAddedCents, 16_913);
+  assert.equal(exactTaxDiscount.totalCents, 228_323);
+
+  const flooredRange = calculateConfiguredQuoteOracle({
+    baseCents: 3000,
+    minimumCents: 8000,
+    outcome: "range",
+    rangeAllowanceBps: 1500,
+  });
+  assert.equal(flooredRange.minimumAdjustmentCents, 5000);
+  assert.equal(flooredRange.totalCents, 8000);
+  assert.equal(flooredRange.upperCents, 9200);
+
+  const manual = calculateConfiguredQuoteOracle({ baseCents: 5000, outcome: "manual" });
+  assert.equal(manual.totalCents, null);
+  assert.equal(manual.upperCents, null);
+
   const r1 = createSeededPrng(DEFAULT_PHASE4_SEED);
   const r2 = createSeededPrng(DEFAULT_PHASE4_SEED);
   assert.deepEqual([r1(), r1(), r1()], [r2(), r2(), r2()]);
 });
 
-test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, 61 priority reqs, HC17, DEF-01..DEF-10", () => {
+test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Section 14.4 Batch B (30 reqs / 11 cases), HC17, DEF-01..DEF-10, unresolved validation", () => {
   const manifest = loadPhase4Traceability(repoRoot);
   assert.ok(manifest);
   assert.equal(manifest.summary.totalRequirements, 381);
@@ -73,6 +97,16 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, 61 pri
   assert.equal(manifest.summary.codexDispositionCounts.PriorityTotal, 61);
   assert.equal(manifest.summary.qaExecutionCounts["Not Run"], 122);
   assert.equal(manifest.releaseGates.length, 10);
+
+  const batchB = manifest.batches.find((b) => b.batch === "B");
+  assert.ok(batchB);
+  assert.equal(batchB.manualCaseCount, 11);
+  assert.equal(batchB.requirementCount, 30);
+  assert.equal(batchB.plannedAdditionalCount, 5);
+
+  assert.ok(Array.isArray(manifest.unresolvedValidationItems));
+  assert.ok(manifest.unresolvedValidationItems.some((u) => u.id === "UNRESOLVED-TSC-NEXT-TYPES"));
+
   const hc17 = manifest.requirements.find((r) => r.requirementId === "HC17");
   assert.equal(hc17?.codexDisposition, "Unverified");
   assert.equal(hc17?.isHc17Priority, true);

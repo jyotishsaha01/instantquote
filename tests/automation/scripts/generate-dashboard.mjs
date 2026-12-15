@@ -980,6 +980,7 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
     qaExecutionCounts: { pass, fail, blocked, deferred, notRun, executed },
     reqVerdictCounts,
     releaseGates: manifest.releaseGates ?? [],
+    unresolvedValidationItems: manifest.unresolvedValidationItems ?? [],
     batches,
     plannedAdditionalScenarios: manifest.plannedAdditionalScenarios ?? [],
     staleMismatchWarning,
@@ -1537,6 +1538,7 @@ export function generateDashboard(options = {}) {
           qaExecutionCounts: phase4.qaExecutionCounts,
           reqVerdictCounts: phase4.reqVerdictCounts,
           releaseGates: phase4.releaseGates,
+          unresolvedValidationItems: phase4.unresolvedValidationItems,
           batches: phase4.batches,
           staleMismatchWarning: phase4.staleMismatchWarning,
           layerSummary: phase4.layerSummary,
@@ -1870,6 +1872,26 @@ function renderDashboardHtml(model) {
             .join("")}
         </tbody>
       </table>
+      ${
+        phase4Summary.unresolvedValidationItems?.length
+          ? `<h3 style="margin:16px 0 8px;font-size:0.96rem;">Unresolved Static / Framework Validation Items</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Severity</th><th>Status</th><th>Summary & Resolution Criteria</th></tr></thead>
+        <tbody>
+          ${phase4Summary.unresolvedValidationItems
+            .map(
+              (u) => `<tr>
+                <td><code>${escapeHtml(u.id)}</code></td>
+                <td><span class="badge badge-warn">${escapeHtml(u.severity)}</span></td>
+                <td><span class="badge badge-fail">${escapeHtml(u.status)}</span></td>
+                <td>${escapeHtml(u.summary)}<br/><span class="muted">${escapeHtml(u.resolutionCriteria)}</span></td>
+              </tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>`
+          : ""
+      }
     </section>`
         : ""
     }

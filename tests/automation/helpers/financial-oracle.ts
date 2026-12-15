@@ -132,3 +132,158 @@ export function formatUsdCents(cents: number): string {
   const remainder = String(abs % 100).padStart(2, "0");
   return `${negative ? "-" : ""}$${dollars}.${remainder}`;
 }
+
+export interface OraclePricingRule {
+  id: string;
+  name: string;
+  direction: "charge" | "discount";
+  mode: "fixed" | "percent" | "units";
+  value: number;
+  taxable?: boolean;
+  quantity?: number;
+  active?: boolean;
+}
+
+export interface OracleTaxRule {
+  id: string;
+  name: string;
+  mode: "inclusive" | "exclusive" | "fixed";
+  value: number;
+  active?: boolean;
+}
+
+export interface OracleConfiguredResult {
+  outcome: "exact" | "range" | "manual";
+  subtotalCents: number;
+  surchargeCents: number;
+  discountCents: number;
+  minimumAdjustmentCents: number;
+  taxAddedCents: number;
+  taxIncludedCents: number;
+  totalCents: number | null;
+  upperCents: number | null;
+}
+
+function roundBigHalfUp(numerator: bigint, denominator: bigint): bigint {
+  return (numerator + denominator / 2n) / denominator;
+}
+
+/**
+ * Independent BigInt half-up financial oracle covering Stage 3.1/4.2 configurable pricing
+ * semantics: quantity × rate (milli-units / 1000), fixed/percent rules, surcharge (bps),
+ * minimum floor, exclusive/inclusive/fixed taxes, exact/range/manual outcomes.
+ */
+export function calculateConfiguredQuoteOracle(input: {
+  baseCents: number;
+  minimumCents?: number;
+  surchargeBps?: number;
+  outcome?: "exact" | "range" | "manual";
+  rangeAllowanceBps?: number;
+  lineItems?: readonly { cents: number; taxable?: boolean }[];
+  rules?: readonly OraclePricingRule[];
+  taxes?: readonly OracleTaxRule[];
+}): OracleConfiguredResult {
+  const outcome = input.outcome ?? "exact";
+  if (outcome === "manual") {
+    return {
+      outcome: "manual",
+      subtotalCents: 0,
+      surchargeCents: 0,
+      discountCents: 0,
+      minimumAdjustmentCents: 0,
+      taxAddedCents: 0,
+      taxIncludedCents: 0,
+      totalCents: null,
+      upperCents: null,
+    };
+  }
+
+  const BPS = 10_000n;
+  const THOUSAND = 1000n;
+  let gross = BigInt(input.baseCents);
+  let taxable = BigInt(input.baseCents);
+
+  for (const item of input.lineItems ?? []) {
+    const c = BigInt(item.cents);
+    gross += c;
+    if (item.taxable !== false) taxable += c;
+  }
+
+  const activeRules = (input.rules ?? []).filter((r) => r.active !== false);
+  for (const r of activeRules) {
+    if (r.direction !== "charge" || r.mode === "percent") continue;
+    const val = BigInt(r.value);
+    const charge = r.mode === "units" ? roundBigHalfUp(val * BigInt(r.quantity ?? 0), THOUSAND) : val;
+    gross += charge;
+    if (r.taxable !== false) taxable += charge;
+  }
+
+  const subtotal = gross;
+  const baseSurcharge = input.surchargeBps ? roundBigHalfUp(subtotal * BigInt(input.surchargeBps), BPS) : 0n;
+  gross += baseSurcharge;
+  taxable += baseSurcharge;
+
+  let pctChargeTotal = 0n;
+  for (const r of activeRules) {
+    if (r.direction !== "charge" || r.mode !== "percent") continue;
+    const c = roundBigHalfUp(subtotal * BigInt(r.value), BPS);
+    gross += c;
+    pctChargeTotal += c;
+    if (r.taxable !== false) taxable += c;
+  }
+
+  const beforeDiscountGross = gross;
+  let discountTotal = 0n;
+  const applyDiscount = (raw: bigint) => {
+    const bounded = raw > gross ? gross : raw;
+    if (bounded <= 0n) return;
+    taxable -= gross > 0n ? roundBigHalfUp(taxable * bounded, gross) : 0n;
+    gross -= bounded;
+    discountTotal += bounded;
+  };
+
+  for (const r of activeRules) {
+    if (r.direction === "discount" && r.mode === "fixed") applyDiscount(BigInt(r.value));
+  }
+  for (const r of activeRules) {
+    if (r.direction === "discount" && r.mode === "percent") applyDiscount(roundBigHalfUp(beforeDiscountGross * BigInt(r.value), BPS));
+  }
+
+  let minimumAdjustment = 0n;
+  if (input.minimumCents && BigInt(input.minimumCents) > gross) {
+    minimumAdjustment = BigInt(input.minimumCents) - gross;
+    taxable += minimumAdjustment;
+    gross = BigInt(input.minimumCents);
+  }
+
+  const activeTaxes = (input.taxes ?? []).filter((t) => t.active !== false);
+  let taxIncluded = 0n;
+  let taxAdded = 0n;
+  for (const tax of activeTaxes) {
+    if (tax.mode === "inclusive") {
+      taxIncluded += taxable - roundBigHalfUp(taxable * BPS, BPS + BigInt(tax.value));
+    } else if (tax.mode === "exclusive") {
+      taxAdded += roundBigHalfUp(taxable * BigInt(tax.value), BPS);
+    } else {
+      taxAdded += taxable > 0n ? BigInt(tax.value) : 0n;
+    }
+  }
+
+  const total = gross + taxAdded;
+  const upper =
+    outcome === "range"
+      ? total + roundBigHalfUp(total * BigInt(input.rangeAllowanceBps ?? 0), BPS)
+      : null;
+
+  return {
+    outcome,
+    subtotalCents: Number(subtotal),
+    surchargeCents: Number(baseSurcharge + pctChargeTotal),
+    discountCents: Number(discountTotal),
+    minimumAdjustmentCents: Number(minimumAdjustment),
+    taxAddedCents: Number(taxAdded),
+    taxIncludedCents: Number(taxIncluded),
+    totalCents: Number(total),
+    upperCents: upper === null ? null : Number(upper),
+  };
+}

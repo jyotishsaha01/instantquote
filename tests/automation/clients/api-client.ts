@@ -104,6 +104,46 @@ export class WorkspaceApiClient {
     });
   }
 
+  uploadCover(workspaceId: string, fileName: string, mimeType: string, content: Buffer): Promise<APIResponse> {
+    return this.request.post(`/api/workspaces/${workspaceId}/cover`, {
+      headers: this.headers(),
+      multipart: {
+        cover: {
+          name: fileName,
+          mimeType,
+          buffer: content,
+        },
+      },
+    });
+  }
+
+  getFormHistory(workspaceId: string, formId: string, before?: number): Promise<APIResponse> {
+    const params = new URLSearchParams({ form: formId, ...(before !== undefined ? { before: String(before) } : {}) });
+    return this.request.get(`/api/workspaces/${workspaceId}/forms?${params.toString()}`);
+  }
+
+  getPublicQuotePage(slug: string, via?: string): Promise<APIResponse> {
+    const suffix = via ? `?via=${encodeURIComponent(via)}` : "";
+    return this.request.get(`/quote/${slug}${suffix}`);
+  }
+
+  getPublicEmbedPage(slug: string, params?: Record<string, string>): Promise<APIResponse> {
+    const suffix = params ? `?${new URLSearchParams(params).toString()}` : "";
+    return this.request.get(`/embed/${slug}${suffix}`);
+  }
+
+  getPublicQuoteLogo(slug: string, version: number, ifNoneMatch?: string): Promise<APIResponse> {
+    return this.request.get(`/api/public-quotes/${slug}/logo?v=${version}`, {
+      headers: ifNoneMatch ? { "If-None-Match": ifNoneMatch } : undefined,
+    });
+  }
+
+  getPublicQuoteCover(slug: string, version: number, ifNoneMatch?: string): Promise<APIResponse> {
+    return this.request.get(`/api/public-quotes/${slug}/cover?v=${version}`, {
+      headers: ifNoneMatch ? { "If-None-Match": ifNoneMatch } : undefined,
+    });
+  }
+
   submitPublicEnquiry(slug: string, body: unknown): Promise<APIResponse> {
     return this.request.post(`/api/public-quotes/${slug}/enquiries`, {
       headers: this.headers({ "Content-Type": "application/json" }),

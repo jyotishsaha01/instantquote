@@ -61,33 +61,98 @@ DEF_GATES = [
 ]
 
 BATCH_CATALOG = [
-    {"batch": "A", "name": "Framework Foundation & Traceability", "stages": ["Setup"], "scope": "Framework architecture, 381-req/122-case traceability, factories, oracle, CI & dashboard extensions (no app test execution)"},
-    {"batch": "B", "name": "Public Presence, Website Integration, Popup Widget, Sharing/QR & Health Checker", "stages": ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"], "scope": "Hosted links, public customer experience, WordPress/Wix/embed wizard, popup widget, QR/share, and HC01–HC28 incl. HC17 automatic recovery"},
-    {"batch": "C", "name": "Enquiries, Lead Management, Quotations, Revisions & PDF Generation", "stages": ["4.7", "4.8", "4.9", "4.10"], "scope": "3-step enquiry submission, lead inbox & CSV safety, quotation editor/revisions, Elegant/Modern A4 PDF & CJK boundaries"},
-    {"batch": "D", "name": "Acceptance, Booking Requests, Transactional Email & Business Analytics", "stages": ["4.11", "4.12", "4.13", "4.14"], "scope": "Private quote acceptance, booking request lifecycle, Mailpit/SES worker & webhooks, 6-channel conversion analytics & 1,350/187/74 oracle"},
-    {"batch": "E", "name": "Security, Authorization, SSRF, RLS, Privacy & Concurrency", "stages": ["4.15"], "scope": "Multi-tenant isolation, RBAC, token entropy/revocation, SSRF DNS pinning, HMAC widget/SNS replay, fixed-point server recalculation"},
-    {"batch": "F", "name": "Mandatory End-to-End Business & Customer Journeys", "stages": ["4.16"], "scope": "All 25 mandatory end-to-end journeys (IQ-P4-E2E-TC001..025) and multi-actor state workflows"},
-    {"batch": "G", "name": "Exploratory, Seeded Chaos, Network Fault Injection & Restart Recovery", "stages": ["4.16"], "scope": "Seed-412 randomized/monkey runs, double-submit/back-button races, fault injection, multi-tab conflicts, notification worker restart recovery"},
-    {"batch": "H", "name": "Performance, Volume, Memory Stability & Accessibility", "stages": ["4.16"], "scope": "Local p95 load/budget checks, 50-line PDF stress, zero-overflow 320–1440px responsive sweeps, keyboard/WCAG automation checks"},
-    {"batch": "I", "name": "Cross-Browser & Phase 1–3 Regression Suite", "stages": ["4.16", "Reg 1-3"], "scope": "Chromium/Firefox/WebKit coverage and IQ-P4-REG-TC001..012 backward compatibility checks"},
-    {"batch": "J", "name": "Consolidated Full Execution, Traceability Reconciliation & Sign-Off Report", "stages": ["All"], "scope": "Complete Phase 1–4 execution gate, requirement disposition reconciliation, DEF-01..DEF-10 review"},
+    {"batch": "A", "name": "Foundation and Mapping", "stages": ["Setup"], "scope": "Framework architecture, 381-req/122-case traceability, factories, oracle, CI & dashboard extensions (no app test execution)"},
+    {"batch": "B", "name": "Public and Pricing (4.1–4.2)", "stages": ["4.1", "4.2"], "scope": "Hosted quotation pages (HP01–12), public customer experience (CE01–18), IQ-P4-01-TC001–005, IQ-P4-02-TC001–006, and aggressive exploratory/pricing/security automation"},
+    {"batch": "C", "name": "Integration and Distribution (4.3–4.6)", "stages": ["4.3", "4.4", "4.5", "4.6"], "scope": "Two-choice wizard, WordPress/Wix/embed, popup widget, QR/sharing, and health checker incl. HC17 automatic recovery (IQ-P4-03..06)"},
+    {"batch": "D", "name": "Enquiry and Lead (4.7–4.8)", "stages": ["4.7", "4.8"], "scope": "Anonymous 3-step enquiry submission, stale price reconfirmation, lead inbox/filters/CSV safety (IQ-P4-07..08)"},
+    {"batch": "E", "name": "Quote and PDF (4.9–4.10)", "stages": ["4.9", "4.10"], "scope": "Formal quotation editor, revisions, issuance, and branded A4 PDF generation/pagination/CJK boundaries (IQ-P4-09..10)"},
+    {"batch": "F", "name": "Acceptance and Booking (4.11–4.12)", "stages": ["4.11", "4.12"], "scope": "Private token quotation acceptance and customer booking request lifecycle (IQ-P4-11..12)"},
+    {"batch": "G", "name": "Paid Email (4.13)", "stages": ["4.13"], "scope": "Transactional email queue, preferences, Mailpit/SES delivery and signed SNS callbacks (IQ-P4-13)"},
+    {"batch": "H", "name": "Analytics (4.14)", "stages": ["4.14"], "scope": "Six-channel business conversion analytics and 1,350/187/74 rate reconciliation (IQ-P4-14)"},
+    {"batch": "I", "name": "Cross-Cutting Security & Performance (4.15)", "stages": ["4.15"], "scope": "SSRF, RBAC, tenant isolation, RLS, tamper resistance, lab performance and a11y smoke (IQ-P4-15)"},
+    {"batch": "J", "name": "Full Regression & Release Gate (4.16 + Prior Reg)", "stages": ["4.16", "Reg 1-3"], "scope": "All 25 E2E journeys (IQ-P4-E2E-TC001–025), 4 exploratory/release cases (TC026–029), and IQ-P4-REG-TC001–012"},
+]
+
+UNRESOLVED_VALIDATION_ITEMS = [
+    {
+        "id": "UNRESOLVED-TSC-NEXT-TYPES",
+        "severity": "Medium",
+        "status": "Unresolved",
+        "summary": "Full-repository `tsc --noEmit` reported 59 errors in stale `.next/types/` build cache files on qa-automation; isolated TypeScript strict check over `tests/automation/**/*.ts` (`--ignoreConfig`) passed cleanly.",
+        "resolutionCriteria": "Confirm `npm run typecheck` cleanly against regenerated `.next/types/` after `next build` / `next typegen` on application baseline d53fc4d.",
+    }
 ]
 
 PLANNED_ADDITIONAL_SCENARIOS = [
     {
+        "id": "P4-B-EXP-01",
+        "requirementIds": ["HP01", "HP02", "HP03", "HP08", "HP10"],
+        "batch": "B",
+        "stage": "4.1",
+        "category": "Concurrency & Lifecycle",
+        "tags": ["@phase4", "@pricing"],
+        "script": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts",
+        "title": "Concurrent publish/pause/restore/archive transitions vs active anonymous tabs and stale version isolation",
+        "executionStatus": "Not Run",
+    },
+    {
+        "id": "P4-B-EXP-02",
+        "requirementIds": ["HP09", "HP10", "HP11"],
+        "batch": "B",
+        "stage": "4.1",
+        "category": "Security & Cache Privacy",
+        "tags": ["@phase4", "@pricing", "@security"],
+        "script": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts",
+        "title": "Public slug projection safety, hidden logo/cover 404 enforcement, private field omission, ETag/304 revalidation, and XSS payload encoding",
+        "executionStatus": "Not Run",
+    },
+    {
+        "id": "P4-B-EXP-03",
+        "requirementIds": ["CE03", "CE04", "CE05", "CE06", "CE10", "CE11"],
+        "batch": "B",
+        "stage": "4.2",
+        "category": "Financial Oracle & Seeded Exploratory",
+        "tags": ["@phase4", "@pricing", "@exploratory"],
+        "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+        "title": "Seed-412 randomized conditional pricing sequences, exact/range/manual outcomes, inclusive/exclusive/fixed taxes, discounts, minimums, and zero-decimal currency rounding",
+        "executionStatus": "Not Run",
+    },
+    {
+        "id": "P4-B-EXP-04",
+        "requirementIds": ["CE07", "CE08", "CE09", "CE12", "CE14", "CE16", "CE18"],
+        "batch": "B",
+        "stage": "4.2",
+        "category": "Chaos, Navigation & Fault Recovery",
+        "tags": ["@phase4", "@pricing", "@exploratory"],
+        "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+        "title": "Rapid toggles, negative/decimal/Unicode/emoji/oversized inputs, browser Back/Forward/Reload persistence, offline/503 recovery, hosted vs embed parity, and 320px/keyboard accessibility",
+        "executionStatus": "Not Run",
+    },
+    {
+        "id": "P4-B-EXP-05",
+        "requirementIds": ["HP04", "HP05", "CE02", "CE05", "CE13", "CE17"],
+        "batch": "B",
+        "stage": "4.2",
+        "category": "Catalogue Template Parity",
+        "tags": ["@phase4", "@pricing"],
+        "script": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+        "title": "Risk-based representative industry & template rendering, no-network local recalculation, terms/disclaimers, and zero third-party ads",
+        "executionStatus": "Not Run",
+    },
+    {
         "id": "P4-AUTO-HC17-01",
         "requirementIds": ["HC17", "HC05", "HC06", "HC08", "HC26"],
-        "batch": "B",
+        "batch": "C",
         "stage": "4.6",
         "category": "Recovery",
-        "tags": ["@phase4", "@integration", "@health", "@smoke"],
+        "tags": ["@phase4", "@integration"],
         "title": "HC17 automatic recovery transition after transient check failure and republish version revalidation",
         "executionStatus": "Not Run",
     },
     {
         "id": "P4-AUTO-SEC-01",
         "requirementIds": ["IE56", "IE57", "IE65", "SP01", "SP12", "SP16"],
-        "batch": "E",
+        "batch": "I",
         "stage": "4.15",
         "category": "Security",
         "tags": ["@phase4", "@security", "@ssrf"],
@@ -97,7 +162,7 @@ PLANNED_ADDITIONAL_SCENARIOS = [
     {
         "id": "P4-AUTO-SEC-02",
         "requirementIds": ["EN05", "EN15", "SP04", "SP08", "SP13", "SP17"],
-        "batch": "E",
+        "batch": "I",
         "stage": "4.15",
         "category": "Security",
         "tags": ["@phase4", "@security", "@email"],
@@ -107,7 +172,7 @@ PLANNED_ADDITIONAL_SCENARIOS = [
     {
         "id": "P4-AUTO-SEC-03",
         "requirementIds": ["IE37", "PW14", "QA05", "BR12", "SP06", "SP09", "SP10"],
-        "batch": "E",
+        "batch": "I",
         "stage": "4.15",
         "category": "Security",
         "tags": ["@phase4", "@security", "@tamper"],
@@ -117,38 +182,28 @@ PLANNED_ADDITIONAL_SCENARIOS = [
     {
         "id": "P4-AUTO-CHAOS-01",
         "requirementIds": ["CE10", "ES18", "ES28", "LM14", "QM15", "QA10", "BR07"],
-        "batch": "G",
+        "batch": "J",
         "stage": "4.16",
         "category": "Exploratory / Seeded",
-        "tags": ["@phase4", "@exploratory", "@concurrency"],
+        "tags": ["@phase4", "@regression", "@exploratory"],
         "title": "Seed-412 deterministic random-walk monkey exploration across builder, public quote, leads CSV/notes, and double-click acceptance/booking",
         "executionStatus": "Not Run",
     },
     {
         "id": "P4-AUTO-RESIL-01",
         "requirementIds": ["ES14", "QM19", "QA11", "EN08", "EN14", "HC17"],
-        "batch": "G",
+        "batch": "J",
         "stage": "4.16",
         "category": "Fault / Restart",
-        "tags": ["@phase4", "@exploratory", "@email"],
+        "tags": ["@phase4", "@regression", "@exploratory"],
         "title": "Network offline/503 fault injection during save/accept/booking and notification worker SIGTERM restart recovery without duplicate Mailpit sends",
-        "executionStatus": "Not Run",
-    },
-    {
-        "id": "P4-AUTO-MATH-01",
-        "requirementIds": ["ES15", "QM08", "PDF06", "BA10", "BA15"],
-        "batch": "C",
-        "stage": "4.9",
-        "category": "Financial & Analytics Oracle",
-        "tags": ["@phase4", "@pricing", "@analytics"],
-        "title": "Independent fixed-point integer cent oracle ($2,349 -> $2,114.10 / $499.75) and 1,350/187/74/13.9% analytics reconciliation",
         "executionStatus": "Not Run",
     },
     {
         "id": "P4-AUTO-PERF-01",
         "requirementIds": ["PDF09", "PDF11", "SP22", "SP24", "BA16"],
-        "batch": "H",
-        "stage": "4.16",
+        "batch": "I",
+        "stage": "4.15",
         "category": "Performance & Volume",
         "tags": ["@phase4", "@performance"],
         "title": "50-line PDF pagination stress, concurrent view deduplication under load, and p95 API latency budget validation",
@@ -197,35 +252,45 @@ def normalize_stage(raw_stage: str, sheet_name: str, test_case_id: str) -> str:
 
 
 def batch_for_case(stage: str, test_case_id: str) -> str:
-    if stage in {"4.1", "4.2", "4.3", "4.4", "4.5", "4.6"}:
+    if stage in {"4.1", "4.2"}:
         return "B"
-    if stage in {"4.7", "4.8", "4.9", "4.10"}:
+    if stage in {"4.3", "4.4", "4.5", "4.6"}:
         return "C"
-    if stage in {"4.11", "4.12", "4.13", "4.14"}:
+    if stage in {"4.7", "4.8"}:
         return "D"
-    if stage == "4.15":
+    if stage in {"4.9", "4.10"}:
         return "E"
-    if test_case_id in {"IQ-P4-E2E-TC026", "IQ-P4-E2E-TC027", "IQ-P4-E2E-TC028"}:
-        return "G"
-    if test_case_id == "IQ-P4-E2E-TC029":
-        return "H"
-    if test_case_id.startswith("IQ-P4-REG-"):
-        return "I"
-    if stage == "4.16":
+    if stage in {"4.11", "4.12"}:
         return "F"
+    if stage == "4.13":
+        return "G"
+    if stage == "4.14":
+        return "H"
+    if stage == "4.15":
+        return "I"
+    if stage == "4.16" or test_case_id.startswith("IQ-P4-REG-") or test_case_id.startswith("IQ-P4-E2E-"):
+        return "J"
     return "J"
 
 
 def batch_for_stage(stage: str) -> str:
-    if stage in {"4.1", "4.2", "4.3", "4.4", "4.5", "4.6"}:
+    if stage in {"4.1", "4.2"}:
         return "B"
-    if stage in {"4.7", "4.8", "4.9", "4.10"}:
+    if stage in {"4.3", "4.4", "4.5", "4.6"}:
         return "C"
-    if stage in {"4.11", "4.12", "4.13", "4.14"}:
+    if stage in {"4.7", "4.8"}:
         return "D"
-    if stage == "4.15":
+    if stage in {"4.9", "4.10"}:
         return "E"
-    return "F"
+    if stage in {"4.11", "4.12"}:
+        return "F"
+    if stage == "4.13":
+        return "G"
+    if stage == "4.14":
+        return "H"
+    if stage == "4.15":
+        return "I"
+    return "J"
 
 
 def classify_coverage(elig: str) -> str:
@@ -458,6 +523,7 @@ def parse_workbook() -> dict:
             },
         },
         "releaseGates": DEF_GATES,
+        "unresolvedValidationItems": UNRESOLVED_VALIDATION_ITEMS,
         "batches": batch_summary,
         "testData": test_data,
         "devices": devices,
