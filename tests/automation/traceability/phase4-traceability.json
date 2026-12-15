@@ -14,7 +14,7 @@
     "e2eJourneysCount": 25,
     "phase416AllCount": 29,
     "priorPhaseRegressionCount": 12,
-    "plannedAdditionalScenariosCount": 12,
+    "plannedAdditionalScenariosCount": 14,
     "codexDispositionCounts": {
       "Verified": 320,
       "Partial": 52,
@@ -130,7 +130,7 @@
       "scope": "Two-choice wizard, WordPress/Wix/embed, popup widget, QR/sharing, and health checker incl. HC17 automatic recovery (IQ-P4-03..06)",
       "manualCaseCount": 22,
       "requirementCount": 145,
-      "plannedAdditionalCount": 1,
+      "plannedAdditionalCount": 3,
       "executionStatus": "Not Run"
     },
     {
@@ -11977,7 +11977,8 @@
         "HC05",
         "HC06",
         "HC08",
-        "HC26"
+        "HC26",
+        "HC28"
       ],
       "batch": "C",
       "stage": "4.6",
@@ -11986,7 +11987,52 @@
         "@phase4",
         "@integration"
       ],
+      "script": "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts",
       "title": "HC17 automatic recovery transition after transient check failure and republish version revalidation",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-C-EXP-01",
+      "requirementIds": [
+        "IE25",
+        "IE35",
+        "IE40",
+        "IE56",
+        "IE57",
+        "IE68"
+      ],
+      "batch": "C",
+      "stage": "4.3",
+      "category": "Security & SSRF",
+      "tags": [
+        "@phase4",
+        "@integration",
+        "@security"
+      ],
+      "script": "tests/automation/specs/phase4/batch-c-security-exploratory.spec.ts",
+      "title": "Website scanner SSRF private IP/localhost/cloud-metadata block, redirect hop validation, scanner rate limit (429), and connector challenge replay denial",
+      "executionStatus": "Not Run"
+    },
+    {
+      "id": "P4-C-EXP-02",
+      "requirementIds": [
+        "IE09",
+        "IE11",
+        "IE12",
+        "PW13",
+        "PW14",
+        "PW15"
+      ],
+      "batch": "C",
+      "stage": "4.4",
+      "category": "Exploratory & Isolation",
+      "tags": [
+        "@phase4",
+        "@integration",
+        "@exploratory"
+      ],
+      "script": "tests/automation/specs/phase4/batch-c-security-exploratory.spec.ts",
+      "title": "Seed-412 rapid mode switching, multiple coexisting widgets, forged Origin widget rejection (404), malformed postMessage resize bounds, and offline recovery",
       "executionStatus": "Not Run"
     },
     {

@@ -111,24 +111,22 @@ export async function syntheticPngBuffer(color = "#214e75", width = 64, height =
 export function buildWebsiteIntegrationPayload(
   formId: string,
   overrides?: Partial<{
-    action: "save" | "health" | "remove" | "connect";
+    id: string;
+    action: "save" | "health" | "remove" | "widget" | "authorize" | "verify" | "detect";
     method: "inline" | "button";
-    widgetMode: "inline" | "popup";
-    platform: "wordpress" | "elementor" | "wix" | "custom" | "other";
+    platform: "wordpress" | "elementor" | "wix" | "shopify" | "squarespace" | "webflow" | "unknown";
+    step: "platform" | "install" | "verify";
     website: string;
-    popupLabel: string;
-    popupTheme: "accent" | "dark" | "light";
   }>,
 ) {
   return {
     form: formId,
+    ...(overrides?.id ? { id: overrides.id } : {}),
     action: overrides?.action ?? "save",
     method: overrides?.method ?? "inline",
-    widget_mode: overrides?.widgetMode ?? "inline",
-    platform: overrides?.platform ?? "custom",
-    website: overrides?.website ?? "https://eleanor-lucas-studio.example.test",
-    ...(overrides?.popupLabel ? { popup_button_label: overrides.popupLabel } : {}),
-    ...(overrides?.popupTheme ? { popup_theme: overrides.popupTheme } : {}),
+    platform: overrides?.platform ?? "wordpress",
+    step: overrides?.step ?? "platform",
+    website: overrides?.website ?? "https://eleanor-lucas-studio.example.com",
   };
 }
 

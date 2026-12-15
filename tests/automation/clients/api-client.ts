@@ -177,9 +177,11 @@ export class WorkspaceApiClient {
     });
   }
 
-  getPublicWidget(widgetId: string, params?: Record<string, string>): Promise<APIResponse> {
+  getPublicWidget(widgetId: string, params?: Record<string, string>, extraHeaders?: Record<string, string>): Promise<APIResponse> {
     const suffix = params ? `?${new URLSearchParams(params).toString()}` : "";
-    return this.request.get(`/api/website-integrations/widget/${widgetId}${suffix}`);
+    return this.request.get(`/api/website-integrations/widget/${widgetId}${suffix}`, {
+      ...(extraHeaders ? { headers: extraHeaders } : {}),
+    });
   }
 
   getEnquiriesWithQuery(workspaceId: string, params: Record<string, string>): Promise<APIResponse> {

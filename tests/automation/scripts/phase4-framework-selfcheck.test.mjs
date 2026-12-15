@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import test from "node:test";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
+import { decodePngQr, decodeSvgQr } from "../helpers/qr-decoder.ts";
 import {
   DEFAULT_PHASE4_SEED,
   calculateConfiguredQuoteOracle,
@@ -104,13 +105,25 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Sectio
   assert.equal(batchB.requirementCount, 30);
   assert.equal(batchB.plannedAdditionalCount, 5);
 
+  const batchC = manifest.batches.find((b) => b.batch === "C");
+  assert.ok(batchC);
+  assert.equal(batchC.manualCaseCount, 22);
+  assert.equal(batchC.requirementCount, 145);
+  assert.equal(batchC.plannedAdditionalCount, 3);
+
   assert.ok(Array.isArray(manifest.unresolvedValidationItems));
   assert.ok(manifest.unresolvedValidationItems.some((u) => u.id === "UNRESOLVED-TSC-NEXT-TYPES"));
 
   const hc17 = manifest.requirements.find((r) => r.requirementId === "HC17");
   assert.equal(hc17?.codexDisposition, "Unverified");
   assert.equal(hc17?.isHc17Priority, true);
+  assert.equal(hc17?.plannedBatch, "C");
   assert.ok(manifest.cases.every((c) => c.executionStatus === "Not Run"));
+});
+
+test("independent QR decoder rejects malformed SVGs/PNGs safely", async () => {
+  assert.throws(() => decodeSvgQr("<svg></svg>"), /viewBox/u);
+  await assert.rejects(() => decodePngQr(Buffer.from("not-a-png")), /Input|PNG|dimensions/iu);
 });
 
 test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests", () => {
