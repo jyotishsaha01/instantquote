@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConfiguredQuoteOracle, calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
@@ -52,6 +53,17 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       });
       const pub1 = await publishForm(owner.api, workspace.id, form, saved1.revision);
       expect(pub1.status).toBe(200);
+      await owner.page.goto(`/app/integration?form=${form.id}&published=1`);
+      await expect(owner.page.getByRole("heading", { name: "Your quotation is live!" })).toBeVisible();
+      const choices = owner.page.locator(".integration-choices");
+      await expect(choices.getByRole("button")).toHaveCount(2);
+      await expect(choices.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
+      await choices.getByRole("button", { name: /Share my quotation directly/iu }).click();
+      await expect(owner.page.getByRole("heading", { name: "Your quotation link" })).toBeVisible();
+      const sharingCard = owner.page.getByRole("tabpanel", { name: "Share link" });
+      const actualShareLink = sharingCard.getByRole("link", { name: "Open quotation", exact: true });
+      await expect(actualShareLink).toHaveAttribute("href", new URL(`/quote/${form.slug}?via=shared`, qaEnv.baseURL).href);
+      const sharedUrl = (await actualShareLink.getAttribute("href"))!;
 
       // Publish v2 then restore v1 (IQ-P4-E2E-TC022)
       const draft2 = await readDraft(owner.api, workspace.id, form.id);
@@ -82,7 +94,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       try {
         const custEmail = syntheticEmail("e2e-free");
         const publicQuote = new PublicQuotePage(anon.page);
-        await publicQuote.gotoHosted(form.slug);
+        await anon.page.goto(sharedUrl);
         await expect(anon.page.getByRole("heading", { name: "Free E2E Cleaning Service" })).toBeVisible();
         await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
         await expect(anon.page.locator(".estimate strong").first()).toHaveText("$100.00");
@@ -109,6 +121,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
         await expect(detail.locator(".enquiry-reference")).toHaveText(receipt.reference);
         await expect(detail.locator(".enquiry-detail-amount strong")).toHaveText("$100.00");
+        await owner.page.getByRole("link", { name: "Website", exact: true }).click();
+        await expect(owner.page.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
 
         const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: receipt.reference });
         expect(conv.status()).toBe(200);
@@ -207,6 +221,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const customerQuote = new CustomerConversionPage(anon.page);
         await customerQuote.gotoQuotation(shareJson.token);
         await expect(customerQuote.itemizedPricingRegion.getByText("Comprehensive Scope")).toBeVisible();
+        const downloading = anon.page.waitForEvent("download");
+        await customerQuote.downloadPdfButton.click();
+        const customerPdf = await downloading;
+        expect(customerPdf.suggestedFilename()).toMatch(/-r2\.pdf$/u);
+        expect(inspectPdfBuffer(await readFile(await customerPdf.path())).pagesText).toEqual(pdf2.pagesText);
         await customerQuote.acceptButton.click();
         const confirm = anon.page.getByRole("button", { name: "Confirm acceptance" });
         await expect(confirm).toBeDisabled();
@@ -225,6 +244,15 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         });
         expect(repeat.status()).toBe(200);
         expect(Date.parse((await repeat.json()).acceptedAt)).toBe(Date.parse(acceptanceRows[0].accepted_at));
+        await anon.page.reload();
+        await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
+        await expect(customerQuote.acceptButton).toHaveCount(0);
+        expect(harness.queryScalar(`
+          select follow_up_status from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and id = '${receipt.reference}'
+        `)).toBe("new");
+        expect(await (await owner.api.getQuotationOutcome(workspace.id, quotationId)).json())
+          .toMatchObject({ status: "accepted" });
 
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
         await anon.page.getByLabel("Preferred service date").fill("2099-11-20");
@@ -245,7 +273,10 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           enquiries: number;
           accepted: number;
         };
-        expect(analytics).toMatchObject({ enquiries: 1, accepted: 1 });
+        const recordedViews = Number(harness.queryScalar(`
+          select count(*) from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'
+        `));
+        expect(analytics).toMatchObject({ views: recordedViews, enquiries: 1, accepted: 1 });
       } finally {
         await anon.context.close();
       }
@@ -290,60 +321,65 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const p1 = await publishForm(owner.api, workspace.id, form, s1.revision);
       expect(p1.status).toBe(200);
 
-      // Material price change -> publish v2 while customer still submits against stale v1 (IQ-P4-E2E-TC010)
-      const d2 = await readDraft(owner.api, workspace.id, form.id);
-      const s2 = await saveDraftPatch(owner.api, workspace.id, form.id, d2.revision, {
-        ...d2.configuration,
-        pricing: { base: 25_000, minimum: 25_000, surcharge: 0, discount: 0 },
-      });
-      const p2 = await publishForm(owner.api, workspace.id, p1.updatedForm, s2.revision);
-      expect(p2.status).toBe(200);
-
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
         const custEmail = syntheticEmail("e2e-paid-gbp");
-        const staleSub = await anon.api.submitPublicEnquiry(form.slug, {
-          version: p1.updatedForm.publishedVersion,
-          submissionKey: randomUUID(),
-          name: "Taylor Paid GBP",
-          email: custEmail,
-          consent: true,
-          notes: "Stale price detection E2E",
-          answers: {},
-        });
-        expect(staleSub.status()).toBe(409);
-        expect(await staleSub.json()).toMatchObject({ code: "stale", publication: { version: 2 } });
+        const customer = new PublicQuotePage(anon.page);
+        await customer.gotoHosted(form.slug);
+        await expect(anon.page.locator(".estimate strong").first()).toHaveText("£100.00");
+        await customer.continueButton.click();
+        await customer.nameInput.fill("Taylor Paid GBP");
+        await customer.emailInput.fill(custEmail);
+        await customer.consentCheckbox.check();
 
-        // Resubmit against updated v2 with same retry key succeeds 201 and queues enquiry emails
-        const subKey = randomUUID();
-        const freshSub = await anon.api.submitPublicEnquiry(form.slug, {
-          version: p2.updatedForm.publishedVersion,
-          submissionKey: subKey,
-          name: "Taylor Paid GBP",
-          email: custEmail,
-          consent: true,
-          notes: "Fresh v2 price confirmed",
-          answers: {},
+        const current = await readDraft(owner.api, workspace.id, form.id);
+        const updated = await saveDraftPatch(owner.api, workspace.id, form.id, current.revision, {
+          ...current.configuration,
+          pricing: { base: 25_000, minimum: 25_000, surcharge: 0, discount: 0 },
         });
-        expect(freshSub.status()).toBe(201);
-        const enqId = ((await freshSub.json()) as { receipt: { reference: string } }).receipt.reference;
+        const p2 = await publishForm(owner.api, workspace.id, p1.updatedForm, updated.revision);
+        expect(p2.status).toBe(200);
+        expect(p2.updatedForm.publishedVersion).toBe(2);
 
-        // Idempotent retry on identical key returns 200 without duplicate row (IQ-P4-E2E-TC011)
-        const dupSub = await anon.api.submitPublicEnquiry(form.slug, {
-          version: p2.updatedForm.publishedVersion,
-          submissionKey: subKey,
-          name: "Taylor Paid GBP",
-          email: custEmail,
-          consent: true,
-          notes: "Fresh v2 price confirmed",
-          answers: {},
-        });
-        expect(dupSub.status()).toBe(200);
-        expect(await dupSub.json()).toMatchObject({ receipt: { reference: enqId, currency: "GBP", totalCents: 25_000 } });
+        const awaitSubmission = () => anon.page.waitForResponse((response) =>
+          response.url().endsWith(`/api/public-quotes/${form.slug}/enquiries`) && response.request().method() === "POST");
+        const staleResponse = awaitSubmission();
+        await customer.submitButton.click();
+        const stale = await staleResponse;
+        expect(stale.status()).toBe(409);
+        expect(await stale.json()).toMatchObject({ code: "stale", publication: { version: 2 } });
+        const priceReview = anon.page.locator(".enquiry-change-notice");
+        await expect(priceReview).toBeFocused();
+        await expect(priceReview.locator("dd")).toHaveText(["£100.00", "£250.00"]);
+        await expect(customer.continueButton).toBeDisabled();
         expect(harness.queryJsonRows(`
-          select id, total_cents, currency from public.workspace_quote_enquiries
-          where workspace_id = '${workspace.id}' and submission_key = '${subKey}'
-        `)).toEqual([{ id: enqId, total_cents: 25_000, currency: "GBP" }]);
+          select id from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+        `)).toEqual([]);
+
+        await priceReview.getByRole("button", { name: "Confirm updated estimate" }).click();
+        await customer.continueButton.click();
+        await expect(customer.nameInput).toHaveValue("Taylor Paid GBP");
+        await expect(customer.emailInput).toHaveValue(custEmail);
+        await expect(customer.consentCheckbox).not.toBeChecked();
+        await customer.consentCheckbox.check();
+        const acceptedResponse = awaitSubmission();
+        await customer.submitButton.click();
+        const accepted = await acceptedResponse;
+        expect(accepted.status()).toBe(201);
+        const { receipt } = (await accepted.json()) as { receipt: { reference: string; totalCents: number; currency: string } };
+        expect(receipt).toMatchObject({ totalCents: 25_000, currency: "GBP" });
+        const enqId = receipt.reference;
+        await expect(customer.referenceText).toHaveText(enqId);
+
+        // Replay the browser's exact accepted submission, including the original submission key.
+        const submission = accepted.request().postDataJSON() as { submissionKey: string };
+        const duplicate = await anon.api.submitPublicEnquiry(form.slug, submission);
+        expect(duplicate.status()).toBe(200);
+        expect(await duplicate.json()).toMatchObject({ receipt });
+        expect(harness.queryJsonRows(`
+          select id, quote_version, total_cents, currency from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+        `)).toEqual([{ id: enqId, quote_version: 2, total_cents: 25_000, currency: "GBP" }]);
 
         // Preserve the local delivery, then model a process exit before the outbox receipt committed.
         const worker = harness.startNotificationWorker();
@@ -454,27 +490,49 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
       expect(pub.status).toBe(200);
 
-      // Save WordPress Gutenberg + Elementor + Wix + Unknown integrations via API cleanly
-      for (const platform of ["wordpress", "elementor", "wix", "unknown"] as const) {
-        const res = await owner.api.postWebsiteIntegration(
-          workspace.id,
-          buildWebsiteIntegrationPayload(form.id, {
-            action: "save",
-            platform,
-            method: platform === "wordpress" ? "button" : "inline",
-            step: "install",
-            website: `https://${platform}.example.com`,
-          }),
-        );
-        expect([200, 201]).toContain(res.status());
+      // Seed installation records, then exercise the actual platform-specific resume screens.
+      const sharing = new WebsiteIntegrationPage(owner.page);
+      const platforms = [
+        { platform: "wordpress", heading: "Install InstantQuote", instruction: "Open WordPress admin" },
+        { platform: "elementor", heading: "Install InstantQuote", instruction: "Open WordPress admin" },
+        { platform: "wix", heading: "Display your quotation on Wix", instruction: "Quotation address for Wix" },
+        { platform: "unknown", heading: "Let's get you started", instruction: "Share my quotation directly" },
+      ] as const;
+      let wordpressId = "";
+      for (const { platform, heading, instruction } of platforms) {
+        const website = `https://${platform}.example.com`;
+        const response = await owner.api.postWebsiteIntegration(workspace.id,
+          buildWebsiteIntegrationPayload(form.id, { action: "save", platform, method: "inline", step: "install", website }));
+        expect(response.status()).toBe(201);
+        const saved = (await response.json()) as { id: string };
+        if (platform === "wordpress") wordpressId = saved.id;
+
+        await sharing.goto({ form: form.id });
+        const installation = sharing.installationsSection.getByRole("listitem").filter({ hasText: new URL(website).hostname });
+        await installation.getByRole("button", { name: "Resume", exact: true }).click();
+        await expect(sharing.heading).toHaveText(heading);
+        if (platform === "wordpress" || platform === "elementor") {
+          await expect(owner.page.getByRole("link", { name: instruction })).toHaveAttribute("href", `${website}/wp-admin/`);
+          await expect(owner.page.getByText("One plugin for the WordPress block editor and Elementor.")).toBeVisible();
+        } else if (platform === "wix") {
+          await expect(owner.page.getByRole("heading", { name: instruction })).toBeVisible();
+          await expect(owner.page.getByText("Open the Wix editor.", { exact: true })).toBeVisible();
+        } else {
+          await expect(owner.page.getByLabel("Iframe example")).not.toBeVisible();
+          await owner.page.getByRole("button", { name: instruction }).click();
+          await expect(owner.page.getByRole("heading", { name: "Your quotation link" })).toBeVisible();
+        }
       }
 
-      // Switch popup setting cleanly (IQ-P4-E2E-TC008)
-      const widgetPopup = await owner.api.postWebsiteIntegration(
-        workspace.id,
-        buildWebsiteIntegrationPayload(form.id, { action: "widget", method: "button" }),
-      );
-      expect([200, 201]).toContain(widgetPopup.status());
+      const widgetPopup = await owner.api.postWebsiteIntegration(workspace.id, {
+        form: form.id, id: wordpressId, action: "widget", mode: "popup",
+        settings: { label: "Get a quote", color: "#14532d", position: "right", style: "text", floating: false },
+      });
+      expect(widgetPopup.status()).toBe(200);
+      expect(await widgetPopup.json()).toMatchObject({ id: wordpressId, widget_mode: "popup" });
+      await sharing.goto({ form: form.id });
+      await expect(sharing.installationsSection.getByRole("listitem").filter({ hasText: "wordpress.example.com" }))
+        .toContainText("Popup quotation");
 
       // QR SVG decoding preserves stable hosted destination across republish (IQ-P4-E2E-TC009)
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -483,7 +541,6 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await anon.page.goto(`/quote/${form.slug}`);
         await assertNoHorizontalOverflow(anon.page);
 
-        const sharing = new WebsiteIntegrationPage(owner.page);
         await sharing.goto({ form: form.id, share: true });
         await owner.page.getByRole("tab", { name: "QR code" }).click();
         const svgDownload = owner.page.locator('a[href^="data:image/svg+xml,"]');

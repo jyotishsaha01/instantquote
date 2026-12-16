@@ -27,6 +27,10 @@ test.describe("Batch F — Acceptance & Booking Concurrency, Tampering & Seed-41
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const preferences = await owner.api.putTransactionalEmail(workspace.id, {
+        email: owner.user.email, enquiries: true, acceptances: true, bookings: true, version: 0,
+      });
+      expect(preferences.status()).toBe(200);
       const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
         currency: "USD",
         items: [{ label: "Luxury Package", quantity: 1, unitCents: 249_900 }],
@@ -46,31 +50,44 @@ test.describe("Batch F — Acceptance & Booking Concurrency, Tampering & Seed-41
           expect([400, 409]).toContain(r.status());
         }
 
-        // Synchronized 4-way acceptance race
+        // All identical requests may succeed while recording only one acceptance and one set of intents.
+        expect(issued.totalCents).toBe(249_900);
         const race = await runSynchronizedRace(
           Array.from({ length: 4 }, () => async () => {
             const res = await anon.api.postPublicQuotationAccess({
               token: issued.token,
               action: "accept",
               revision: issued.revision,
-              totalCents: issued.totalCents,
-              currency: issued.currency,
+              totalCents: 249_900,
+              currency: "USD",
               acknowledged: true,
             });
-            return res.status();
+            expect(res.status()).toBe(200);
+            return (await res.json()) as { acceptedAt: string };
           }),
         );
-        const codes = race.map((r) => (r as PromiseFulfilledResult<number>).value);
-        expect(codes.filter((c) => c === 200)).toHaveLength(1);
-        expect(codes.every((c) => c === 200 || c === 409 || c === 429)).toBe(true);
 
-        // Exactly 1 immutable accepted outcome recorded
-        const acceptedEvents = Number(
-          harness.queryScalar(
-            `select count(*)::int from public.workspace_quotation_outcome_events where quotation_id = '${issued.quotationId}' and status = 'accepted'`,
-          ),
-        );
-        expect(acceptedEvents).toBe(1);
+        const acceptances = harness.queryJsonRows<{ accepted_at: string }>(`
+          select revision, total_cents, currency, terms_acknowledged, accepted_at
+          from public.workspace_quotation_acceptances
+          where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
+        `);
+        expect(acceptances).toMatchObject([{
+          revision: 1, total_cents: 249_900, currency: "USD", terms_acknowledged: true,
+        }]);
+        for (const result of race) {
+          if (result.status === "rejected") throw result.reason;
+          expect(Date.parse(result.value.acceptedAt)).toBe(Date.parse(acceptances[0].accepted_at));
+        }
+
+        const intents = harness.queryJsonRows(`
+          select kind, state, revision from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' and record_id = '${issued.quotationId}' order by kind
+        `);
+        expect(intents).toEqual([
+          { kind: "acceptance-business", state: "queued", revision: 1 },
+          { kind: "acceptance-customer", state: "queued", revision: 1 },
+        ]);
       } finally {
         await anon.context.close();
       }
@@ -137,23 +154,54 @@ test.describe("Batch F — Acceptance & Booking Concurrency, Tampering & Seed-41
             return { status: res.status(), id: body.request?.id };
           }),
         );
-        const fulfilled = bookRace.map((r) => (r as PromiseFulfilledResult<{ status: number; id?: string }>).value);
-        expect(fulfilled.some((x) => x.status === 201)).toBe(true);
-        const bookingId = fulfilled.find((x) => x.id)?.id;
-        expect(bookingId).toBeTruthy();
+        const fulfilled = bookRace.map((result) => {
+          if (result.status === "rejected") throw result.reason;
+          return result.value;
+        });
+        expect(fulfilled.map(({ status }) => status).sort()).toEqual([200, 200, 201]);
+        const bookingId = fulfilled[0].id!;
+        expect(bookingId).toMatch(/^[a-f0-9-]{36}$/u);
+        expect(fulfilled.map(({ id }) => id)).toEqual([bookingId, bookingId, bookingId]);
 
-        // Paid workspace created both acceptance + booking notification intents in outbox
-        const outboxCount = Number(
-          harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'`),
-        );
-        expect(outboxCount).toBeGreaterThanOrEqual(1);
+        const bookings = harness.queryJsonRows(`
+          select id, revision, preferred_date, time_preference, location, notes, status, version
+          from public.workspace_booking_requests
+          where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
+        `);
+        expect(bookings).toEqual([{
+          id: bookingId, revision: 1, preferred_date: "2099-11-15", time_preference: preferredTime,
+          location: "Harbor Loft", notes: "Seed-412 concurrent request", status: "pending", version: 1,
+        }]);
+        const different = await anon.api.postPublicQuotationBooking(buildBookingRequestInput({
+          ...bookingInput.details, token: issued.token, date: "2099-11-16",
+        }));
+        expect(different.status()).toBe(409);
+        expect(await different.json()).toMatchObject({ request: { id: bookingId } });
 
-        // 2) Concurrent manager decision race at version=1 -> one 200, one 409 conflict
-        const decisionRace = await runSynchronizedRace([
-          async () => (await owner.api.patchBooking(workspace.id, { booking: bookingId!, version: 1, status: "confirmed" })).status(),
-          async () => (await manager.api.patchBooking(workspace.id, { booking: bookingId!, version: 1, status: "cancelled" })).status(),
+        const intents = harness.queryJsonRows(`
+          select kind, state, revision from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' and record_id = '${bookingId}' order by kind
+        `);
+        expect(intents).toEqual([
+          { kind: "booking-business", state: "queued", revision: 1 },
+          { kind: "booking-customer", state: "queued", revision: 1 },
         ]);
-        expect(decisionRace.map((r) => (r as PromiseFulfilledResult<number>).value).sort()).toEqual([200, 409]);
+
+        // At pending, both proposed decisions are legal. Exactly one wins the optimistic version race.
+        const decisionRace = await runSynchronizedRace([
+          async () => (await owner.api.patchBooking(workspace.id, { booking: bookingId, version: 1, status: "confirmed" })).status(),
+          async () => (await manager.api.patchBooking(workspace.id, { booking: bookingId, version: 1, status: "unavailable" })).status(),
+        ]);
+        const codes = decisionRace.map((result) => {
+          if (result.status === "rejected") throw result.reason;
+          return result.value;
+        });
+        expect([...codes].sort()).toEqual([200, 409]);
+        const winner = codes[0] === 200 ? "confirmed" : "unavailable";
+        expect(harness.queryJsonRows(`
+          select version, status from public.workspace_booking_events
+          where workspace_id = '${workspace.id}' and booking_id = '${bookingId}' order by version
+        `)).toEqual([{ version: 1, status: "pending" }, { version: 2, status: winner }]);
 
         // 3) Private page transient 503 access recovery across multi-tab / reload
         const customerPage = new CustomerConversionPage(anon.page);
@@ -162,13 +210,15 @@ test.describe("Batch F — Acceptance & Booking Concurrency, Tampering & Seed-41
           status: 503,
         });
         await customerPage.gotoQuotation(issued.token);
+        await expect(anon.page.getByRole("alert")).toHaveText("The quotation could not be loaded. Try again.");
+        await expect.poll(fault.interceptedCount).toBe(1);
         const steps = await executeSeededActions(DEFAULT_PHASE4_SEED, [
           {
             name: "recover-after-transient-503",
             run: async () => {
               await fault.restore();
-              await anon.page.reload();
-              await expect(customerPage.titleHeading).toBeVisible();
+              await anon.page.getByRole("button", { name: "Try again", exact: true }).click();
+              await expect(anon.page.getByRole("region", { name: "Booking status" })).toHaveAttribute("data-booking-status", winner);
               return "recovered";
             },
           },

@@ -13,11 +13,15 @@ import { buildWebsiteIntegrationPayload, uniqueNonce } from "../../factories/tes
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
-function buildHostHtml(widgets: Array<{ installationId: string; appOrigin: string; hostHeading?: string }>) {
+function buildHostHtml(appOrigin: string, widgets: Array<{ installationId: string; slug: string }>) {
   const widgetDivs = widgets
     .map(
       (w, idx) =>
-        `<div id="host-slot-${idx}" style="margin:24px 0;"><div data-instantquote-widget="${w.installationId}" data-fallback-url="${w.appOrigin}/quote/fallback"></div></div>`,
+        `<div id="host-slot-${idx}" style="margin:24px 0;">
+          <div class="instantquote-embed" data-instantquote-widget="${w.installationId}"
+            data-instantquote-manifest="${appOrigin}/api/website-integrations/widget/${w.installationId}">
+            <a href="${appOrigin}/quote/${w.slug}">Open quotation on InstantQuote</a>
+          </div></div>`,
     )
     .join("\n");
   return `<!doctype html>
@@ -26,6 +30,7 @@ function buildHostHtml(widgets: Array<{ installationId: string; appOrigin: strin
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>External Studio Host Fixture</title>
+    ${widgets.length ? `<link rel="stylesheet" href="${appOrigin}/widgets/quotation.css">` : ""}
     <style>
       body { font-family: Georgia, serif; margin: 0; padding: 16px; color: #111827; background: #f9fafb; }
       #host-unrelated-banner { color: rgb(20, 83, 45); font-size: 18px; }
@@ -35,7 +40,7 @@ function buildHostHtml(widgets: Array<{ installationId: string; appOrigin: strin
     <h1 id="host-unrelated-banner">Host Photography Portfolio</h1>
     <button id="host-unrelated-btn" type="button">Host Native Action</button>
     ${widgetDivs}
-    <script src="${widgets[0]?.appOrigin}/widgets/quotation.js"></script>
+    ${widgets.length ? `<script defer src="${appOrigin}/widgets/quotation.js"></script>` : ""}
   </body>
 </html>`;
 }
@@ -199,7 +204,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       expect(createRes.status()).toBe(201);
       const inst = (await createRes.json()) as { id: string };
 
-      const verifier = randomBytes(24).toString("hex");
+      const verifier = randomBytes(32).toString("hex");
       const challenge = createHash("sha256").update(verifier).digest("hex");
 
       // Approve connection challenge (requires HTTPS + exact matching saved site)
@@ -224,12 +229,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       // WordPress plugin completes connection exchange anonymously with verifier
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
-        const connectRes = await anon.api.verifyWordPressConnection({ site: wpSite, verifier });
+        const connectRes = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
         expect(connectRes.status()).toBe(200);
 
         // Replay with same verifier must fail cleanly (single-use proof consumed on connect)
-        const replayRes = await anon.api.verifyWordPressConnection({ site: wpSite, verifier });
-        expect(replayRes.status()).toBeGreaterThanOrEqual(400);
+        const replayRes = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
+        expect(replayRes.status()).toBe(404);
 
         // Widget config endpoint allows matching Origin, denies wrong Origin with 404
         const widgetOk = await anon.api.getPublicWidget(inst.id, undefined, { Origin: wpSite });
@@ -266,7 +271,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           }),
         );
         const expInst = (await expCreate.json()) as { id: string };
-        const expVerifier = randomBytes(24).toString("hex");
+        const expVerifier = randomBytes(32).toString("hex");
         const expChallenge = createHash("sha256").update(expVerifier).digest("hex");
         expect(
           (
@@ -283,10 +288,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           `update public.workspace_website_integrations set connection_expires_at = now() - interval '10 minutes' where id = '${expInst.id}';`,
         );
         const expiredExchange = await anon.api.verifyWordPressConnection({
-          site: "https://expired-wp.example.com",
+          website: "https://expired-wp.example.com",
           verifier: expVerifier,
         });
-        expect(expiredExchange.status()).toBeGreaterThanOrEqual(400);
+        expect(expiredExchange.status()).toBe(404);
 
         // Remove/disconnect connected installation revokes widget endpoint
         const removeRes = await owner.api.postWebsiteIntegration(workspace.id, {
@@ -310,7 +315,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         phase: "4",
         batch: "C",
         module: "4.4 Popup Widget & Multi-Widget Embed",
-        requirementId: "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22",
+        requirementId: "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE18,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22",
         scenarioId: "Inline <-> Popup Switching, Floating Button & Isolated Multi-Widget Rendering",
         testCaseId: "IQ-P4-03-TC006,IQ-P4-03-TC008,IQ-P4-04-TC001,IQ-P4-04-TC002,IQ-P4-04-TC003,IQ-P4-04-TC004",
         tags: ["@phase4", "@integration"],
@@ -350,17 +355,19 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             website: hostOrigin,
           }),
         );
+        expect(res.status()).toBe(201);
         const rec = (await res.json()) as { id: string };
-        const verifier = randomBytes(24).toString("hex");
+        const verifier = randomBytes(32).toString("hex");
         const challenge = createHash("sha256").update(verifier).digest("hex");
-        await owner.api.postWebsiteIntegration(workspace.id, {
+        const approval = await owner.api.postWebsiteIntegration(workspace.id, {
           form: formId,
           id: rec.id,
           action: "authorize",
           website: `${hostOrigin}/`,
           challenge,
         });
-        expect((await anon.api.verifyWordPressConnection({ site: hostOrigin, verifier })).status()).toBe(200);
+        expect(approval.status()).toBe(200);
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
         return rec.id;
       };
 
@@ -388,25 +395,51 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
         expect(switchToPopup.status()).toBe(200);
 
-        // Serve local controlled external HTTPS host page with TWO coexisting widgets + parent CSS checks
+        const expectedStartupAssets = ["/widgets/quotation.css", "/widgets/quotation.js"];
+        const startupAssets: string[] = [];
+        let popupPageRequests = 0;
+        anon.page.on("request", (request) => {
+          const destination = new URL(request.url());
+          if (destination.origin !== qaEnv.baseURL) return;
+          if (destination.pathname.startsWith("/widgets/")) startupAssets.push(destination.pathname);
+          if (destination.pathname === `/embed/${formA.slug}`) popupPageRequests += 1;
+        });
+
+        // Fulfill the parent fixture locally and serve the actual connector resources from the test application.
         await anon.page.route(`${hostOrigin}/**`, async (route) => {
           const url = route.request().url();
-          if (url === `${hostOrigin}/` || url === `${hostOrigin}/index.html`) {
+          if (url === `${hostOrigin}/` || url === `${hostOrigin}/control`) {
             await route.fulfill({
               status: 200,
               contentType: "text/html",
-              body: buildHostHtml([
-                { installationId: widgetPopupId, appOrigin: qaEnv.baseURL },
-                { installationId: widgetInlineId, appOrigin: qaEnv.baseURL },
+              body: buildHostHtml(qaEnv.baseURL, url.endsWith("/control") ? [] : [
+                { installationId: widgetPopupId, slug: formA.slug },
+                { installationId: widgetInlineId, slug: formB.slug },
               ]),
             });
             return;
           }
-          await route.continue();
+          await route.abort();
         });
 
         await anon.page.setViewportSize({ width: 390, height: 844 });
+        const parentNavigation = () => anon.page.evaluate(() => {
+          const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+          return {
+            interactiveMs: navigation.domInteractive,
+            contentLoadedMs: navigation.domContentLoadedEventEnd,
+            headingTop: document.querySelector("#host-unrelated-banner")!.getBoundingClientRect().top,
+          };
+        });
+        await anon.page.goto(`${hostOrigin}/control`);
+        const control = await parentNavigation();
         await anon.page.goto(`${hostOrigin}/`);
+        const integrated = await parentNavigation();
+        expect(integrated.headingTop).toBe(control.headingTop);
+        await testInfo.attach("parent-navigation-timing", {
+          contentType: "application/json",
+          body: JSON.stringify({ environment: "single controlled browser navigation", control, integrated }),
+        });
 
         // Unrelated host CSS & button remain untouched (IE13 / PW15)
         const hostColor = await anon.page
@@ -416,24 +449,52 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // Popup dialog MUST NOT auto-open without explicit click (PW01/PW02)
         const dialog = anon.page.locator("dialog.iq-quotation-dialog");
-        await expect(dialog).not.toHaveAttribute("open", "");
+        await expect(dialog).toHaveCount(1);
+        await expect(dialog).not.toBeVisible();
+        await expect(dialog.locator("iframe")).toHaveCount(0);
+        expect(popupPageRequests).toBe(0);
+        expect(startupAssets.sort()).toEqual(expectedStartupAssets);
+        const inlineFrame = anon.page.locator("#host-slot-1 iframe.iq-inline-quotation");
+        await expect(inlineFrame).toHaveAttribute("loading", "lazy");
+        await expect(inlineFrame).toHaveAttribute("src", new RegExp(`/embed/${formB.slug}\\?`, "u"));
 
         // Trigger popup via launcher button, inspect iframe content, close via Escape, verify focus restoration
-        const launcher = anon.page.getByRole("button", { name: "Check availability" }).or(
-          anon.page.getByRole("link", { name: "Check availability" }),
-        );
+        const launcher = anon.page.locator("#host-slot-0 .instantquote-embed > a").first();
+        await expect(launcher).toHaveAccessibleName("Check availability");
+        await expect(anon.page.locator(".iq-floating-launch")).toHaveAttribute("data-position", "left");
         await expect(launcher).toBeVisible();
         await launcher.focus();
         await launcher.click();
         await expect(dialog).toBeVisible();
 
-        // Coexisting inline widget renders concurrently in second slot without ID collision (IE12)
-        const inlineFrame = anon.page.locator("#host-slot-1 iframe.iq-inline-quotation");
+        await expect(anon.page.getByRole("dialog", { name: "Your personalized quotation" })).toBeVisible();
+        const close = dialog.getByRole("button", { name: "Close quotation" });
+        const hostedFallback = dialog.getByRole("link", { name: "Open hosted quotation" });
+        await expect(close).toBeFocused();
+        await expect(hostedFallback).toHaveAttribute("href", new URL(`/quote/${formA.slug}`, qaEnv.baseURL).href);
+        const mobileDialog = await dialog.evaluate((element) => {
+          const bounds = element.getBoundingClientRect();
+          return { widthShare: bounds.width / innerWidth, heightShare: bounds.height / innerHeight,
+            scroll: getComputedStyle(element.querySelector(".iq-dialog-body")!).overflowY };
+        });
+        expect(mobileDialog.widthShare).toBeGreaterThanOrEqual(0.9);
+        expect(mobileDialog.heightShare).toBeGreaterThanOrEqual(0.9);
+        expect(mobileDialog.scroll).toBe("auto");
+        await anon.page.keyboard.press("Shift+Tab");
+        await expect(hostedFallback).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(close).toBeFocused();
+        await expect.poll(() => popupPageRequests).toBe(1);
         await expect(inlineFrame).toHaveCount(1);
 
         // Close popup via Escape key and verify focus returns cleanly (PW16)
         await anon.page.keyboard.press("Escape");
         await expect(dialog).not.toBeVisible();
+        await expect(launcher).toBeFocused();
+        await launcher.click();
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button", { name: "Close quotation" }).click();
+        await expect(launcher).toBeFocused();
 
         // Switch popup widget cleanly back inline -> same connector preserved
         const switchToInline = await owner.api.postWebsiteIntegration(workspace.id, {

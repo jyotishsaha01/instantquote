@@ -27,7 +27,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         module: "4.13 Transactional Email Notifications",
         requirementId: "EN03,EN08,EN10,EN12,EN13,EN14,EN19",
         scenarioId: "Queue Concurrency, SIGTERM Recovery & Commit Isolation",
-        testCaseId: "IQ-P4-13-TC005",
+        testCaseId: "IQ-P4-13-TC005,P4-G-EXP-01",
         tags: ["@phase4", "@email", "@exploratory"],
         expectedResult:
           "Concurrent workers process jobs without duplicate Mailpit sends; mid-flight Free downgrade transitions queued job to skipped without emailing; long-running worker survives SIGTERM shutdown; 5-retry exhaustion sets failed cleanly; and failing notification outbox never rolls back committed enquiries.",
@@ -225,7 +225,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         module: "4.13 Transactional Email Notifications",
         requirementId: "EN14,EN15,EN16,EN17,EN18,EN20",
         scenarioId: "SES Webhook Security, Suppression State Machine & Exploratory Resilience",
-        testCaseId: "IQ-P4-13-TC006",
+        testCaseId: "IQ-P4-13-TC006,P4-G-EXP-02",
         tags: ["@phase4", "@email", "@security", "@exploratory"],
         expectedResult:
           "Unsigned/forged SNS payloads never mutate outbox state (403/404); record_transactional_email_event enforces monotone precedence (complained > bounced > delivered > sent), idempotent duplicates, and suppression of future sends; CRLF header injection is rejected/neutralized; Seed-412 transient 503 recovers cleanly.",

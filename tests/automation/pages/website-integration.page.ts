@@ -13,7 +13,7 @@ export class WebsiteIntegrationPage {
     this.heading = page.locator("#integration-heading");
     this.installationsSection = page.getByLabel("Website installations");
     this.shareSection = page.getByLabel("Quotation sharing");
-    this.checkHealthButton = page.getByRole("button", { name: /Check health/iu });
+    this.checkHealthButton = page.getByRole("button", { name: /^(?:Check my integration|Check again)$/iu });
     this.popupPreviewRegion = page.getByLabel("Preview size");
     this.hostedLinkHeading = page.getByRole("heading", { name: "Your quotation link" }).first();
     this.qrHeading = page.getByRole("heading", { name: "Scan to get a quote" });

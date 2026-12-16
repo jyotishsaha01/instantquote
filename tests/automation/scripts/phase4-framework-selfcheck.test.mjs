@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
@@ -277,4 +278,30 @@ test("Phase 3 launch options preserve pipeline headed mode and validated slow mo
   assert.deepEqual(phase3BrowserOptions({ QA_HEADED: "1", QA_SLOW_MO: "40" }, []), { headless: false, slowMo: 40 });
   assert.deepEqual(phase3BrowserOptions({}, ["--headed", "--slow-mo=60"]), { headless: false, slowMo: 60 });
   assert.throws(() => phase3BrowserOptions({ QA_SLOW_MO: "-1" }, []), /slow motion/u);
+});
+
+test("continuation register classifies every pinned requirement and preserves unrun application evidence", () => {
+  const traceDir = resolve(repoRoot, "tests/automation/traceability");
+  const original = JSON.parse(readFileSync(resolve(traceDir, "phase4-traceability.json"), "utf8"));
+  const audited = JSON.parse(readFileSync(resolve(traceDir, "phase4-assertion-audit.json"), "utf8"));
+  const allowed = new Set(["Complete automated assertion coverage", "Partial", "Manual-only", "External", "Deferred", "Missing"]);
+  for (const [rows, expected, key] of [
+    [audited.requirements, original.requirements, "requirementId"],
+    [audited.workbookCases, original.cases, "testCaseId"],
+    [audited.exploratoryScenarioLinks, original.plannedAdditionalScenarios, "id"],
+  ]) {
+    assert.deepEqual(rows.map((row) => row.id), expected.map((row) => row[key]));
+    for (const row of rows) {
+      assert.ok(allowed.has(row.coverage), row.id + " must have a reviewed classification");
+      assert.equal(row.execution, "Not Run", row.id + " must retain the application execution restriction");
+      assert.ok(row.assessment?.length, row.id + " must describe the assertion or gap");
+      if (row.coverage === "Complete automated assertion coverage") assert.ok(row.candidateTests.length, row.id);
+    }
+  }
+  for (const id of ["IE34", "IE47", "SQ24"]) {
+    assert.ok(["Manual-only", "External"].includes(audited.requirements.find((r) => r.id === id).coverage));
+  }
+  assert.equal(audited.requirements.filter((r) => r.priority).length, 61);
+  assert.deepEqual(original.releaseGates.map((r) => r.id),
+    Array.from({ length: 10 }, (_, i) => "DEF-" + String(i + 1).padStart(2, "0")));
 });

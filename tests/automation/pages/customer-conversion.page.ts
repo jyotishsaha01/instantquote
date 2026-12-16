@@ -18,6 +18,6 @@ export class CustomerConversionPage {
   }
 
   async gotoQuotation(token: string): Promise<void> {
-    await this.page.goto(`/quotation?token=${encodeURIComponent(token)}`);
+    await this.page.goto(`/quotation#${encodeURIComponent(token)}`);
   }
 }

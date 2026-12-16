@@ -138,7 +138,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         module: "4.16 Release Readiness & Novice Exploratory",
         requirementId: "RT01,RT02,RT07,RT08,RT09,RT11,RT14,RT15,RT16,RT17,RT18,CE10,ES18,ES28,LM14,QM15,QA10,BR07",
         scenarioId: "Release Gate Audit, DEF-01..DEF-10 Verification & Seed-416 Novice Charter",
-        testCaseId: "IQ-P4-E2E-TC027,IQ-P4-E2E-TC028,IQ-P4-E2E-TC029,P4-AUTO-CHAOS-01",
+        testCaseId: "IQ-P4-E2E-TC027,IQ-P4-E2E-TC028,IQ-P4-E2E-TC029,P4-AUTO-CHAOS-01,P4-J-REG-01",
         tags: ["@phase4", "@regression", "@release", "@exploratory"],
         expectedResult:
           "Traceability register reconciles 381 reqs and 122 cases accurately; DEF-01..DEF-10 remain preserved; novice random navigation survives without crashes; explicit Founder approval (RT18) remains blocked pending execution review.",

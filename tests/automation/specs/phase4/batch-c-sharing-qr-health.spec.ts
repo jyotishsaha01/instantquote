@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import {
   createFormFromTemplate,
@@ -8,7 +9,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodePngQr, decodeSvgQr } from "../../helpers/qr-decoder.ts";
-import { injectTransientNetworkFailure } from "../../helpers/resilience.ts";
+import { assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
 import { buildWebsiteIntegrationPayload } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -37,18 +38,38 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
 
       const integrationPage = new WebsiteIntegrationPage(owner.page);
 
-      // Simulate missing/cancelled native Web Share & clipboard permission denial fallback (SQ21 / SQ22)
+      // Stub local browser capabilities so no external application opens.
       await owner.page.addInitScript(() => {
+        Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
         Object.defineProperty(navigator, "share", {
           configurable: true,
-          value: async () => {
+          value: async (data: { title: string; text: string; url: string }) => {
+            document.documentElement.dataset.qaSharePayload = JSON.stringify(data);
             throw new DOMException("Share cancelled by user", "AbortError");
           },
+        });
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { async writeText(text: string) {
+            document.documentElement.dataset.qaCopied = text;
+            if (document.documentElement.dataset.qaDenyClipboard === "true") throw new Error("Clipboard denied");
+          } },
         });
       });
 
       await integrationPage.goto({ form: form.id, share: true });
       await expect(integrationPage.shareSection).toBeVisible();
+      const url = new URL(`/quote/${form.slug}?via=shared`, qaEnv.baseURL).href;
+      const html = owner.page.locator("html");
+      const copyLink = owner.page.getByRole("button", { name: "Copy link", exact: true });
+      await copyLink.click();
+      await expect(html).toHaveAttribute("data-qa-copied", url);
+      await expect(owner.page.getByText("Public link copied.", { exact: true })).toBeVisible();
+      await html.evaluate((node) => node.setAttribute("data-qa-deny-clipboard", "true"));
+      await copyLink.click();
+      const manualCopy = owner.page.getByLabel("Copy this public link");
+      await expect(manualCopy).toHaveValue(url);
+      await expect(manualCopy).toBeFocused();
 
       // Keyboard navigation across Share link <-> QR code tabs (ArrowRight / Home / End)
       const shareTab = owner.page.getByRole("tab", { name: "Share link" });
@@ -74,19 +95,31 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const mailLink = owner.page.locator('a[href^="mailto:"]').first();
       const mailHref = await mailLink.getAttribute("href");
       expect(mailHref).toBeTruthy();
-      expect(decodeURIComponent(mailHref!)).toContain(`/quote/${form.slug}?via=shared`);
+      const email = new URL(mailHref!);
+      expect(email.protocol).toBe("mailto:");
+      expect(email.searchParams.get("subject")).toBe(draft.configuration.title);
+      expect(email.searchParams.get("body")).toBe(`${unicodeMsg}\r\n\r\n${url}`);
+      const facebook = await owner.page.getByRole("link", { name: "Facebook" }).getAttribute("href");
+      expect(new URL(facebook!).searchParams.get("u")).toBe(url);
 
       // Cancelled navigator.share on Instagram / More apps triggers manual copy fallback without hanging button (SQ21)
       await owner.page.getByRole("button", { name: /Instagram/iu }).click();
       await expect(owner.page.getByRole("status").filter({ hasText: /Instagram|copy/iu })).toBeVisible();
+      await html.evaluate((node) => node.removeAttribute("data-qa-share-payload"));
       await owner.page.getByRole("button", { name: /More apps/iu }).click();
+      await expect.poll(async () => JSON.parse((await html.getAttribute("data-qa-share-payload")) ?? "null")).toEqual({
+        title: draft.configuration.title, text: unicodeMsg, url,
+      });
       await expect(owner.page.getByRole("button", { name: /Copy message and link/iu })).toBeVisible();
+      await owner.page.setViewportSize({ width: 320, height: 840 });
+      await assertNoHorizontalOverflow(owner.page);
 
       // SQ13: Sharing actions must NOT record synthetic enquiries or conversion claims
       const enquiryCount = Number(
         harness.queryScalar(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`),
       );
       expect(enquiryCount).toBe(0);
+      expect(harness.queryScalar(`select count(*) from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`)).toBe("0");
 
       // Anonymously visiting the shared URL with ?via=shared resolves cleanly
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -129,30 +162,24 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await owner.page.getByRole("tab", { name: "QR code" }).click();
       await expect(integrationPage.qrHeading).toBeVisible();
 
-      // Extract rendered PNG data URL and SVG download href directly from UI
-      const assets = await owner.page.evaluate(() => {
-        const img = document.querySelector('img[src^="data:image/png"]') as HTMLImageElement | null;
-        const svgLink = document.querySelector('a[href^="data:image/svg+xml"]') as HTMLAnchorElement | null;
-        const pngLink = document.querySelector('a[href^="data:image/png"]') as HTMLAnchorElement | null;
-        return {
-          pngSrc: img?.getAttribute("src") ?? pngLink?.getAttribute("href") ?? "",
-          svgHref: svgLink?.getAttribute("href") ?? "",
-        };
-      });
-      expect(assets.pngSrc.startsWith("data:image/png;base64,")).toBe(true);
-      expect(assets.svgHref.startsWith("data:image/svg+xml,")).toBe(true);
+      async function downloadQr(format: "PNG" | "SVG") {
+        const link = owner.page.getByRole("link", { name: new RegExp(`^Download ${format}`, "u") });
+        const pending = owner.page.waitForEvent("download");
+        await link.click();
+        const download = await pending;
+        expect(download.suggestedFilename()).toBe(`quotation-qr.${format.toLowerCase()}`);
+        return readFile(await download.path());
+      }
 
-      // Decode PNG & SVG independently (without app decoder!) and assert destination + quiet zone + contrast
-      const expectedDestinationSuffix = `/quote/${form.slug}?via=qr`;
-      const decodedPng = await decodePngQr(assets.pngSrc);
-      const decodedSvg = decodeSvgQr(assets.svgHref);
-
-      expect(decodedPng.text.endsWith(expectedDestinationSuffix)).toBe(true);
-      expect(decodedSvg.text.endsWith(expectedDestinationSuffix)).toBe(true);
-      expect(decodedPng.text).toBe(decodedSvg.text);
+      // Decode downloaded bytes independently, including filename, quiet zone and pixel contrast.
+      const decodedPng = await decodePngQr(await downloadQr("PNG"));
+      const decodedSvg = decodeSvgQr((await downloadQr("SVG")).toString("utf8"));
+      const expectedDestination = new URL(`/quote/${form.slug}?via=qr`, qaEnv.baseURL).href;
+      expect(decodedPng.text).toBe(expectedDestination);
+      expect(decodedSvg.text).toBe(expectedDestination);
       expect(decodedPng.quietZoneModules).toBeGreaterThanOrEqual(3.5);
       expect(decodedSvg.quietZoneModules).toBeGreaterThanOrEqual(4);
-      expect(decodedPng.contrastRatio ?? 21).toBeGreaterThanOrEqual(15);
+      expect(decodedPng.contrastRatio).toBeGreaterThanOrEqual(15);
 
       // Republish v2 & verify identical decoded QR destination serves v2 cleanly
       const savedV2 = await saveDraftPatch(owner.api, workspace.id, form.id, savedV1.revision, {
@@ -224,9 +251,15 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       // UI displays troubleshooting disclosure when degraded
       const integrationPage = new WebsiteIntegrationPage(owner.page);
       await integrationPage.goto({ form: form.id, health: true });
-      await expect(owner.page.getByText("Help me fix this")).toBeVisible();
+      const result = owner.page.getByRole("status").filter({ has: owner.page.getByRole("heading", { name: "Your integration needs attention" }) });
+      await expect(result).toHaveAttribute("data-state", "failed");
+      await expect(result.locator("time").first()).toHaveAttribute("datetime", degraded.checked_at);
+      await expect(result.locator("time").last()).toHaveAttribute("datetime", healthy.checked_at);
+      const troubleshooting = owner.page.getByText("Help me fix this", { exact: true });
+      await troubleshooting.click();
+      await expect(owner.page.getByRole("link", { name: "Open quote builder" })).toHaveAttribute("href", `/app/builder?form=${form.id}`);
 
-      // Resume -> Save two independent website installations -> off-domain verify rejected 400
+      // Resume and save a website destination before checking URL scope.
       const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
       expect(resumed.status).toBe(200);
 
@@ -240,14 +273,155 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           website: "https://site-alpha.example.com",
         }),
       );
+      expect(instARes.status()).toBe(201);
       const instA = (await instARes.json()) as { id: string };
       const wrongDomainVerify = await owner.api.postWebsiteIntegration(workspace.id, {
         form: form.id,
         id: instA.id,
         action: "verify",
-        page: "https://evil-different.example.com/quote",
+        page: "https://site-beta.example.com/quote",
       });
       expect(wrongDomainVerify.status()).toBe(400);
+    },
+  );
+
+  test(
+    "Hosted health remains available across plans and scoped to authorized workspace roles @phase4 @integration",
+    async ({ browser, harness, provisionRoleMatrix, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.6 Integration Health Checker",
+        requirementId: "HC23,HC24,HC25,HC26",
+        scenarioId: "Hosted health entitlements, bounded checks and authorization",
+        testCaseId: "IQ-P4-06-TC001,IQ-P4-06-TC002",
+        expectedResult: "All plans can check health, and denied or over-budget checks leave health records unchanged.",
+      });
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix();
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      expect((await publishForm(owner.api, workspace.id, form, draft.revision)).status).toBe(200);
+
+      const check = { action: "health", form: form.id };
+      const health = () => owner.api.getWebsiteIntegrations(workspace.id, form.id, "hosted");
+      for (const plan of ["free", "starter", "growth", "agency"] as const) {
+        await test.step(`Hosted health on ${plan}`, async () => {
+          harness.setWorkspacePlan(workspace.id, plan);
+          const response = await owner.api.postWebsiteIntegration(workspace.id, check);
+          expect(response.status()).toBe(200);
+          const result = await response.json();
+          expect(result).toMatchObject({ checks: { hosted: "pass", qr: "pass", verifiedVersion: 1 } });
+          expect(result.checked_at).toBe(result.checks.lastSuccessful);
+          expect(await (await health()).json()).toEqual(result);
+        });
+      }
+
+      const other = await provisionWorkspaceWithPlan({ plan: "free" });
+      const guest = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const install = await owner.api.postWebsiteIntegration(workspace.id, buildWebsiteIntegrationPayload(form.id, {
+          action: "save", method: "button", platform: "unknown", website: "https://site-alpha.example.com/", step: "verify",
+        }));
+        expect(install.status()).toBe(201);
+        const { id } = (await install.json()) as { id: string };
+        const readInstallations = async () => (await owner.api.getWebsiteIntegrations(workspace.id, form.id)).json();
+        const saved = await readInstallations();
+        const hosted = await (await health()).json();
+        const budget = () => harness.queryScalar(
+          `select requests from public.workspace_website_scan_budget where workspace_id = '${workspace.id}'`,
+        );
+
+        const initialBudget = budget();
+
+        // Assert benign scope mismatches without opening an external destination.
+        const denied = await owner.api.postWebsiteIntegration(workspace.id, {
+          form: form.id, id, action: "verify", page: "https://site-beta.example.com/quote",
+        });
+        expect(denied.status()).toBe(400);
+        expect(await denied.json()).toEqual({ error: "Enter a published page on the website you selected." });
+
+        for (const [api, status] of [[guest.api, 401], [member.api, 403], [other.owner.api, 404]] as const) {
+          expect((await api.getWebsiteIntegrations(workspace.id, form.id, "hosted")).status()).toBe(status);
+          expect((await api.postWebsiteIntegration(workspace.id, check)).status()).toBe(status);
+          expect((await api.postWebsiteIntegration(workspace.id, { form: form.id, id, action: "verify" })).status()).toBe(status);
+        }
+        expect(await readInstallations()).toEqual(saved);
+        expect(await (await health()).json()).toEqual(hosted);
+        expect(budget()).toBe(initialBudget);
+        expect((await manager.api.getWebsiteIntegrations(workspace.id, form.id, "hosted")).status()).toBe(200);
+
+        // Two admitted checks, one rejected. Seed only the test workspace's window.
+        harness.queryScalar(`update public.workspace_website_scan_budget set window_start = now(), requests = 4
+          where workspace_id = '${workspace.id}'`);
+        expect((await manager.api.postWebsiteIntegration(workspace.id, check)).status()).toBe(200);
+        expect((await owner.api.postWebsiteIntegration(workspace.id, check)).status()).toBe(200);
+        const atLimit = await (await health()).json();
+        const limited = await owner.api.postWebsiteIntegration(workspace.id, check);
+        expect(limited.status()).toBe(429);
+        expect(await limited.json()).toEqual({ error: "Too many website checks. Wait a minute and try again." });
+        expect(budget()).toBe("6");
+        expect(await (await health()).json()).toEqual(atLimit);
+        const neighbor = await createFormFromTemplate(other.owner.api, other.workspace.id, "cleaning");
+        const neighborDraft = await readDraft(other.owner.api, other.workspace.id, neighbor.id);
+        expect((await publishForm(other.owner.api, other.workspace.id, neighbor, neighborDraft.revision)).status).toBe(200);
+        const neighborCheck = await other.owner.api.postWebsiteIntegration(other.workspace.id, { ...check, form: neighbor.id });
+        expect(neighborCheck.status()).toBe(200);
+        expect(await neighborCheck.json()).toMatchObject({ checks: { hosted: "pass" } });
+
+        harness.queryScalar(`update public.workspace_website_scan_budget set window_start = now() - interval '61 seconds'
+          where workspace_id = '${workspace.id}'`);
+        expect((await owner.api.postWebsiteIntegration(workspace.id, check)).status()).toBe(200);
+        expect(budget()).toBe("1");
+      } finally {
+        await guest.context.close();
+      }
+    },
+  );
+
+  test(
+    "Website diagnostics end inconclusively on a stalled lookup or bounded redirect chain @phase4 @integration",
+    async ({}, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4", batch: "C", module: "4.6 Integration Health Checker",
+        requirementId: "HC24,HC25", scenarioId: "Scanner deadline, redirect budget and HTTPS integrity",
+        testCaseId: "IQ-P4-06-TC002",
+      });
+
+      // Resolve from the application checkout and use injected, network-free adapters.
+      const moduleUrl = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+      const { inspectWebsite } = await import(moduleUrl.href);
+      const website = new URL("https://business.example.org/");
+      const started = performance.now();
+      let transportCalls = 0;
+      const stalled = await inspectWebsite(website, () => new Promise(() => {}), () => {
+        transportCalls += 1;
+        throw new Error("Transport must never run without a resolved destination");
+      });
+      expect(stalled).toEqual({ kind: "unverified" });
+      const elapsed = performance.now() - started;
+      expect(elapsed).toBeGreaterThan(5_000);
+      expect(elapsed).toBeLessThan(8_000);
+      expect(transportCalls).toBe(0);
+
+      const destinations: string[] = [];
+      const redirects = await inspectWebsite(website, async () => [{ address: "8.8.8.8", family: 4 }], async (url: URL) => {
+        destinations.push(url.href);
+        return { status: 302, headers: { location: `/article-${destinations.length}` }, html: "" };
+      });
+      expect(redirects).toEqual({ kind: "unverified" });
+      expect(destinations).toEqual([
+        website.href, new URL("/article-1", website).href,
+        new URL("/article-2", website).href, new URL("/article-3", website).href,
+      ]);
+
+      const opportunities: string[] = [];
+      const downgraded = await inspectWebsite(website, async () => [{ address: "8.8.8.8", family: 4 }], async (url: URL) => {
+        opportunities.push(url.href);
+        return { status: 302, headers: { location: "http://business.example.org/article" }, html: "" };
+      });
+      expect(downgraded).toEqual({ kind: "unverified" });
+      expect(opportunities).toEqual([website.href]);
     },
   );
 
