@@ -139,8 +139,28 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await expect(anon.page.getByText(publishedTitle)).toBeVisible();
         await expect(anon.page.getByText(secretDraftTitle)).toHaveCount(0);
 
-        // HP07: Owner clipboard grant -> copy -> verify status & clipboard content -> repeated copy -> republish URL stability
-        await owner.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: qaEnv.baseURL }).catch(() => {});
+        // HP07: Owner clipboard grant -> copy -> verify status & exact copied URL across Chromium/Firefox/WebKit -> repeated copy -> permission-denied fallback
+        const browserName = testInfo.project.name;
+        if (browserName === "chromium") {
+          await owner.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: qaEnv.baseURL });
+        } else {
+          // Non-Chromium engines lack reliable clipboard-read test grants; spy writeText transparently without altering real behaviour
+          await owner.page.addInitScript(() => {
+            const origClipboard = navigator.clipboard;
+            if (!origClipboard?.writeText) return;
+            const origWrite = origClipboard.writeText.bind(origClipboard);
+            (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts = [];
+            Object.defineProperty(navigator, "clipboard", {
+              configurable: true,
+              value: {
+                writeText: async (text: string) => {
+                  (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts?.push(text);
+                  return origWrite(text);
+                },
+              },
+            });
+          });
+        }
         await owner.page.goto(`/app/builder?form=${form.id}`);
         const canonicalHref = owner.page.locator(`a[href*="/quote/${form.slug}"]`).first();
         await expect(canonicalHref).toBeVisible();
@@ -150,10 +170,17 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await copyBtn.click();
         await expect(owner.page.getByRole("status").filter({ hasText: "Public link copied." })).toBeVisible();
 
-        const copiedValue = await owner.page.evaluate(() => navigator.clipboard.readText().catch(() => null));
-        if (copiedValue !== null) {
+        if (browserName === "chromium") {
+          const copiedValue = await owner.page.evaluate(() => navigator.clipboard.readText());
           expect(copiedValue).toContain(`/quote/${form.slug}`);
           expect(copiedValue).not.toContain(workspace.id);
+        } else {
+          const spyTexts = await owner.page.evaluate(
+            () => (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts ?? [],
+          );
+          expect(spyTexts.length).toBeGreaterThanOrEqual(1);
+          expect(spyTexts[spyTexts.length - 1]).toContain(`/quote/${form.slug}`);
+          expect(spyTexts[spyTexts.length - 1]).not.toContain(workspace.id);
         }
 
         // Repeated copy click remains functional
@@ -517,7 +544,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           await expect(anon.page.locator("body")).not.toContainText(/Pay now|Card charged|Book immediately/iu);
           await assertNoHorizontalOverflow(anon.page);
 
-          // Primary CTA stays inside viewport width & meets .button CSS >= 42px height
+          // Primary CTA and interactive form controls stay non-overlapping, inside viewport width & meet >= 42px height
           const submitBtn = anon.page.locator("form.customer-form button[type='submit']");
           await expect(submitBtn).toBeVisible();
           const box = await submitBtn.boundingBox();
@@ -525,6 +552,23 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           expect(box!.height).toBeGreaterThanOrEqual(42);
           expect(box!.x).toBeGreaterThanOrEqual(0);
           expect(box!.x + box!.width).toBeLessThanOrEqual(width + 2);
+
+          const overlaps = await anon.page.locator("form.customer-form").evaluate((formEl) => {
+            const rects = Array.from(formEl.querySelectorAll("select, input:not([type='hidden']):not(.enquiry-website), button[type='submit']"))
+              .map((el) => ({ tag: el.tagName, r: el.getBoundingClientRect() }))
+              .filter(({ r }) => r.width > 0 && r.height > 0);
+            for (let i = 0; i < rects.length; i += 1) {
+              for (let j = i + 1; j < rects.length; j += 1) {
+                const a = rects[i].r;
+                const b = rects[j].r;
+                const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+                const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+                if (ix > 1 && iy > 1) return `${rects[i].tag} overlaps ${rects[j].tag}`;
+              }
+            }
+            return null;
+          });
+          expect(overlaps, `Interactive control overlap detected at ${width}px`).toBeNull();
         }
 
         // Objective style/token + natural loaded logo verification (HP04)
@@ -817,7 +861,12 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
             ...draft.configuration,
             currencyOverride: item.currency,
-            experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+            experience: {
+              layout: "single",
+              summary: "breakdown",
+              contactMethod: "email-only",
+              disclaimer: "Includes eco-safe supplies & local service guarantee.",
+            },
             pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
             fields: [
               {
@@ -851,7 +900,8 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
                 { id: "disc-10", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 },
               ],
               taxes: [{ id: "tax-10", name: "Service tax", mode: "exclusive", value: 1000 }],
-              deposit: 0,
+              deposit: 2500,
+              depositEnabled: true,
               tip: null,
             },
           });
@@ -874,6 +924,9 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
 
             const expectedFormatted = `${item.expectedSymbol}${(item.expectedCents / 100).toFixed(2)}`;
             await expect(anon.page.locator('[role="status"]').first()).toContainText(expectedFormatted);
+            await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Includes eco-safe supplies & local service guarantee.");
+            await expect(anon.page.locator("body")).toContainText(`Indicative deposit ${item.expectedSymbol}25.00`);
+            await expect(anon.page.locator("body")).toContainText("No payment is collected here.");
 
             const custEmail = syntheticEmail(`hp12-matrix-${DEFAULT_PHASE4_SEED}`);
             await publicPage.submitEnquiry("Matrix Customer", custEmail);

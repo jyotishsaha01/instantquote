@@ -113,7 +113,7 @@
     {
       "id": "P4-B-EXP-01",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:681"
+        "batch-b-hosted-pages.spec.ts:725"
       ],
       "coverage": "Partial",
       "assessment": "Exact concurrent saved/replayed publication and stale 409, plus lifecycle covering restore/pause/resume in a separate browser spec. No race at each action boundary.",
@@ -122,7 +122,7 @@
     {
       "id": "P4-B-EXP-02",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:582"
+        "batch-b-hosted-pages.spec.ts:626"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Populated Tenant A records, SSR/RSC secret omission, hidden no-store 404 assets, and cross-tenant 403/404 denials with unchanged DB state are directly asserted.",
@@ -381,7 +381,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:681",
+        "batch-b-hosted-pages.spec.ts:725",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -393,7 +393,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:681"
+        "batch-b-hosted-pages.spec.ts:725"
       ],
       "evidence": "batch-b-hosted-pages.spec.ts:17",
       "proves": "Anonymous context loads the publication using the stable slug.",
@@ -406,8 +406,8 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:189",
-        "batch-b-hosted-pages.spec.ts:681"
+        "batch-b-hosted-pages.spec.ts:216",
+        "batch-b-hosted-pages.spec.ts:725"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -419,8 +419,8 @@
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:90",
         "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:454",
-        "batch-b-hosted-pages.spec.ts:741"
+        "batch-b-hosted-pages.spec.ts:481",
+        "batch-b-hosted-pages.spec.ts:785"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -433,8 +433,8 @@
         "batch-b-customer-experience.spec.ts:90",
         "batch-b-customer-experience.spec.ts:307",
         "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:454",
-        "batch-b-hosted-pages.spec.ts:741"
+        "batch-b-hosted-pages.spec.ts:481",
+        "batch-b-hosted-pages.spec.ts:785"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -444,7 +444,7 @@
       "id": "HP06",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:454"
+        "batch-b-hosted-pages.spec.ts:481"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -466,8 +466,8 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:189",
-        "batch-b-hosted-pages.spec.ts:681",
+        "batch-b-hosted-pages.spec.ts:216",
+        "batch-b-hosted-pages.spec.ts:725",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -478,7 +478,7 @@
       "id": "HP09",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:347",
+        "batch-b-hosted-pages.spec.ts:374",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -489,8 +489,8 @@
       "id": "HP10",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:582",
-        "batch-b-hosted-pages.spec.ts:681"
+        "batch-b-hosted-pages.spec.ts:626",
+        "batch-b-hosted-pages.spec.ts:725"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -500,8 +500,8 @@
       "id": "HP11",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:189",
-        "batch-b-hosted-pages.spec.ts:582",
+        "batch-b-hosted-pages.spec.ts:216",
+        "batch-b-hosted-pages.spec.ts:626",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-i-performance.spec.ts:22"
       ],
@@ -514,9 +514,9 @@
       "id": "HP12",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:347",
-        "batch-b-hosted-pages.spec.ts:454",
-        "batch-b-hosted-pages.spec.ts:741",
+        "batch-b-hosted-pages.spec.ts:374",
+        "batch-b-hosted-pages.spec.ts:481",
+        "batch-b-hosted-pages.spec.ts:785",
         "batch-b-customer-experience.spec.ts:307"
       ],
       "execution": "Not Run",
@@ -4564,7 +4564,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:515",
-        "batch-b-hosted-pages.spec.ts:189",
+        "batch-b-hosted-pages.spec.ts:216",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-prior-regression-release.spec.ts:18",
@@ -4770,7 +4770,7 @@
     {
       "id": "IQ-P4-01-TC002",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:189"
+        "batch-b-hosted-pages.spec.ts:216"
       ],
       "coverage": "Partial",
       "assessment": "Same slug across republish/pause/resume/restore, ETag empty-body 304 for logo+cover, v1 404 invalidation, lab vitals, and 503 retry recovery are asserted; production INP remains external.",
@@ -4779,7 +4779,7 @@
     {
       "id": "IQ-P4-01-TC003",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:347"
+        "batch-b-hosted-pages.spec.ts:374"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Unpublished draft, paused, archived, stale open browser tab submit, and malformed slugs verify unavailable UI, HTTP rejection, and zero DB enquiries/visits/outbox side effects.",
@@ -4788,8 +4788,8 @@
     {
       "id": "IQ-P4-01-TC004",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:454",
-        "batch-b-hosted-pages.spec.ts:741"
+        "batch-b-hosted-pages.spec.ts:481",
+        "batch-b-hosted-pages.spec.ts:785"
       ],
       "coverage": "Partial",
       "assessment": "Branding CSS tokens, natural logo, removed logo, 1440/768/390/320px CTA geometry, sequential Tab traversal, and hosted currency/conditional pricing are asserted; subjective human visual review remains manual.",
@@ -4798,7 +4798,7 @@
     {
       "id": "IQ-P4-01-TC005",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:582"
+        "batch-b-hosted-pages.spec.ts:626"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Populated Tenant A enquiries, internal notes, unpublished v2 draft, and hidden assets remain private from anonymous SSR/RSC and foreign Tenant B cross-tenant API mutations.",
@@ -5728,7 +5728,7 @@
     {
       "id": "IQ-P4-E2E-TC022",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:189",
+        "batch-b-hosted-pages.spec.ts:216",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "assessment": "The original QR is parsed independently; the stable share and QR destinations resolve restored v4 with the independent earlier price. Pause/resume exercises the same QR in-browser. The pre-restoration issue PDF, logo bytes, original enquiry and acceptance are preserved exactly.",
@@ -6563,7 +6563,16 @@
         "HP06",
         "HP11"
       ],
-      "applicationExecution": "Not Run"
+      "applicationExecution": "Not Run",
+      "reviewerVerification": {
+        "verdict": "APPROVED WITH EXPLICIT LIMITATIONS",
+        "defectsFixedInReview": [
+          "HP07 clipboard: removed silent null bypass on non-Chromium browsers by enforcing unconditional Chromium readText() assertion and transparent writeText spy on Firefox/WebKit.",
+          "HP06 geometry: added pairwise bounding-box non-overlap checks across select/input/submit controls across 1440/768/390/320px.",
+          "HP05/HP12 matrix: added indicative deposit ($25/EUR25) and custom business disclaimer (p.customer-disclaimer) verification alongside conditional rush fee and non-payment assurance."
+        ],
+        "applicationExecution": "Not Run"
+      }
     }
   }
 }
