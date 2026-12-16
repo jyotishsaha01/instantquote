@@ -29,7 +29,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD", market: "US" });
 
       // Publish two forms in separate currencies (USD $120 and GBP £95) to test multi-currency separation
       const usdForm = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
@@ -170,7 +170,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           "Lead detail shows original answers, mailto/tel links, transitions through all five statuses recording immutable audit events, and enforces <=2000 note bounds.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD", market: "US" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {

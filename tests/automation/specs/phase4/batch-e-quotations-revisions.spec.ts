@@ -217,7 +217,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
           "Member can prepare/preview drafts but is denied issuance/delete (403); Owner B is denied access (404); past validUntil, >30 items, negative prices, and stale review digests reject cleanly.",
       });
 
-      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
       const { ownerB } = await provisionTenantPair({ planA: "starter", planB: "starter" });
       const quotationId = randomUUID();
       const draft = { ...buildManualQuotationPayload("USD"), title: "Matrix service original" };

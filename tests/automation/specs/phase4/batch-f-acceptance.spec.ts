@@ -25,7 +25,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
       });
 
       // Verify paid Growth workspace queues business acceptance intent while preserving strict privacy headers
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD", market: "US" });
       const terms = "Original terms: retain the agreed coverage and album.";
       const originalLogo = await syntheticPngBuffer("#8c6741", 64, 64);
       expect((await owner.api.uploadLogo(workspace.id, "original.png", "image/png", originalLogo)).status()).toBe(200);

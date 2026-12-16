@@ -30,8 +30,8 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           "Growth delivers customer and business receipts through local Mailpit. Free saves enquiries without automated mail, retains the manual email handoff and receives a working account recovery link.",
       });
 
-      const { workspace: growthWs, owner: growthOwner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
-      const { workspace: freeWs, owner: freeOwner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const { workspace: growthWs, owner: growthOwner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD", market: "US" });
+      const { workspace: freeWs, owner: freeOwner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
 
       // Configure verified Reply-To preferences on paid Growth workspace
       const initialPrefsRes = await growthOwner.api.getTransactionalEmail(growthWs.id);

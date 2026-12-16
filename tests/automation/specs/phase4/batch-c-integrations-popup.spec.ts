@@ -419,7 +419,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({
         plan: "starter",
-        currency: "USD",
+        currency: "USD", market: "US",
         industry: "Wedding photography",
       });
       const formA = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");

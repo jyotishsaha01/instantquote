@@ -307,7 +307,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
   test(
     "IQ-P4-02-TC004 IQ-P4-E2E-TC023: Published pricing decision table reconciles browser, receipt and database @phase4 @pricing",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      test.setTimeout(120_000);
+      test.setTimeout(150_000);
       attachTraceability(testInfo, {
         phase: "4", batch: "B", module: "4.2 Customer Quotation Experience",
         requirementId: "CE05,CE10,CE11,SP03,RT04",
@@ -316,7 +316,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         tags: ["@phase4", "@pricing"],
         expectedResult: "Independently calculated exact, range and manual prices survive public rendering, real submission and persisted state across six currencies.",
       });
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD", market: "US" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const scenarios = [
         {
@@ -445,6 +445,67 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             }]);
           });
         }
+
+        const hvac = await createFormFromTemplate(owner.api, workspace.id, "TPL-HVAC-002");
+        const hvacDraft = await readDraft(owner.api, workspace.id, hvac.id);
+        const hvacPublished = await publishForm(owner.api, workspace.id, hvac, hvacDraft.revision);
+        expect(hvacPublished.status).toBe(200);
+        const hvacReceipt = async (name: string, outcome: "range" | "manual", total: number | null, upper: number | null) => {
+          const ready = anon.page.waitForResponse((response) =>
+            new URL(response.url()).pathname === `/api/public-quotes/${hvac.slug}/enquiries` && response.request().method() === "POST");
+          await customer.submitEnquiry(name, syntheticEmail(`hvac-${outcome}`));
+          const response = await ready;
+          expect(response.status()).toBe(201);
+          const { receipt } = await response.json() as {
+            receipt: { reference: string; totalCents: number | null; estimate: { outcome: string; upperCents?: number } };
+          };
+          expect(receipt).toMatchObject({ totalCents: total, currency: "USD", estimate: { outcome } });
+          expect(receipt.estimate.upperCents ?? null).toBe(upper);
+          await expect(customer.referenceText).toHaveText(receipt.reference);
+          expect(harness.queryJsonRows(`
+            select total_cents, currency, quote_version, estimate_details->>'outcome' as outcome,
+              (estimate_details->>'upperCents')::bigint as upper_cents
+            from public.workspace_quote_enquiries
+            where workspace_id = '${workspace.id}' and form_id = '${hvac.id}' and id = '${receipt.reference}'
+          `)).toEqual([{
+            total_cents: total, currency: "USD", quote_version: hvacPublished.updatedForm.publishedVersion,
+            outcome, upper_cents: upper,
+          }]);
+          return response.request().postDataJSON() as { answers: Record<string, unknown> };
+        };
+        const range = calculateConfiguredQuoteOracle({
+          baseCents: 0, lineItems: [{ cents: 3 * 90_000 }, { cents: 3 * 20_000 }, { cents: 10_000 }],
+          outcome: "range", rangeAllowanceCents: 60_000,
+        });
+        expect({ total: range.totalCents, upper: range.upperCents }).toEqual({ total: 340_000, upper: 400_000 });
+        await anon.page.setViewportSize({ width: 1440, height: 900 });
+        await customer.gotoHosted(hvac.slug);
+        const estimate = anon.page.locator(".estimate").first();
+        await anon.page.getByRole("radio", { name: "Scope known for a budget range", exact: true }).check();
+        await anon.page.getByRole("spinbutton", { name: /Equipment and installation units/u }).fill("3");
+        await anon.page.getByRole("radio", { name: "Replace existing equipment", exact: true }).check();
+        await anon.page.getByRole("checkbox", { name: /Remove existing equipment once/u }).check();
+        await expect(estimate.getByRole("status").locator("strong")).toHaveText("$3,400.00 â€“ $4,000.00");
+        await estimate.getByText("View range breakdown", { exact: true }).click();
+        await expect(estimate.locator(".estimate-line-total dd")).toHaveText(["$3,400.00", "$4,000.00"]);
+        await assertNoHorizontalOverflow(anon.page);
+        const known = await hvacReceipt("HVAC Budget Customer", "range", range.totalCents, range.upperCents);
+        expect(known.answers).toMatchObject({ scope: "estimate", units: "3", installation: "replacement", removal: true });
+        await expect(anon.page.locator(".enquiry-success")).toContainText("$3,400.00 â€“ $4,000.00");
+
+        await anon.page.setViewportSize({ width: 320, height: 850 });
+        await customer.gotoHosted(hvac.slug);
+        await anon.page.getByRole("radio", { name: "Site or equipment unknown", exact: true }).check();
+        await expect(anon.page.getByRole("spinbutton", { name: /Equipment and installation units/u })).toHaveCount(0);
+        await expect(estimate.getByRole("status").locator("strong")).toHaveText("Manual review");
+        await expect(estimate.getByText("View range breakdown", { exact: true })).toHaveCount(0);
+        await assertNoHorizontalOverflow(anon.page);
+        const unknown = await hvacReceipt("HVAC Review Customer", "manual", null, null);
+        expect(unknown.answers).toMatchObject({ scope: "unknown" });
+        for (const hidden of ["units", "system", "installation", "removal"]) {
+          expect(unknown.answers).not.toHaveProperty(hidden);
+        }
+        await expect(anon.page.locator(".enquiry-success")).toContainText("Manual review");
       } finally {
         await anon.context.close();
       }
@@ -650,7 +711,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       });
 
       // Zero-decimal currency check (JPY: Â¥15,000 minor units without .00)
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD", market: "US" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const savedJpy = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {

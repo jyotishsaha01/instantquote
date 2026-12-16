@@ -37,12 +37,14 @@ type QaFixtures = {
   signInActor: (user: ProvisionedUser) => Promise<ActorSession>;
   provisionRoleMatrix: (overrides?: {
     workspaceName?: string;
+    market?: "US";
     currency?: "USD" | "GBP" | "EUR" | "AUD";
   }) => Promise<RoleMatrixFixture>;
   provisionWorkspaceWithPlan: (options?: {
     plan?: SyntheticPlanTier;
     industry?: string;
     industryKey?: string;
+    market?: "US";
     currency?: "USD" | "GBP" | "EUR" | "AUD";
     workspaceName?: string;
   }) => Promise<{ workspace: ProvisionedWorkspace; owner: ActorSession }>;
@@ -102,6 +104,7 @@ export const test = base.extend<QaFixtures>({
         harness.createConfirmedUser(),
       ]);
       const workspace = await harness.createWorkspaceForOwner(ownerUser, {
+        ...(overrides?.market === "US" && { countryCode: "US", locale: "en-US" }),
         name: overrides?.workspaceName,
         currency: overrides?.currency,
       });
@@ -127,6 +130,7 @@ export const test = base.extend<QaFixtures>({
     await use(async (options) => {
       const ownerUser = await harness.createConfirmedUser();
       const workspace = await harness.createWorkspaceForOwner(ownerUser, {
+        ...(options?.market === "US" && { countryCode: "US", locale: "en-US" }),
         name: options?.workspaceName,
         currency: options?.currency ?? "USD",
         industry: options?.industry ?? "Wedding photography",

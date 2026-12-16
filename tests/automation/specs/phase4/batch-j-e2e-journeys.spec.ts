@@ -111,7 +111,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           "Free workspace publishes immediately without website, captures anonymous enquiry with exact oracle price, converts to $2,349 -> $2,114.10 revision history preserving v1 PDF/snapshot, accepts once, saves booking, restores v1 form safely, and keeps Free transactional email blocked (403).",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
       const privacyNotice = "We use your email only to reply to this cleaning enquiry.";
       const originalLogo = await syntheticPngBuffer("#927450", 64, 64);
       expect((await owner.api.uploadLogo(workspace.id, "initial-brand.png", "image/png", originalLogo)).status()).toBe(200);
