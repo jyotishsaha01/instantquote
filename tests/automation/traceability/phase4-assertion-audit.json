@@ -134,7 +134,7 @@
     {"id": "P4-AUTO-CHAOS-01", "candidateTests": ["batch-j-prior-regression-release.spec.ts:132"], "coverage": "Partial", "assessment": "A seeded short customer navigation walk exists. Builder/lead/booking permutations use separate bounded samples and are not a single end-to-end monkey run.", "execution": "Not Run"},
     {"id": "P4-AUTO-RESIL-01", "candidateTests": ["batch-j-e2e-journeys.spec.ts:550", "batch-j-e2e-journeys.spec.ts:98"], "coverage": "Partial", "assessment": "Actual browser responses are dropped after enquiry, acceptance and booking commits; retries preserve exact records. Local Mailpit lease recovery is covered separately. The broader combined restart matrix remains open.", "execution": "Not Run"},
     {"id": "P4-J-REG-01", "candidateTests": ["batch-j-prior-regression-release.spec.ts:132"], "coverage": "Partial", "assessment": "Batch J has assertion samples plus DEF preservation. No blanket completion of the 12 prior-phase cases follows without independent execution.", "execution": "Not Run", "additionalTests": ["batch-j-prior-regression-release.spec.ts:132"]},
-    {"id": "P4-AUTO-PERF-01", "candidateTests": ["batch-i-performance.spec.ts:22"], "coverage": "Partial", "assessment": "Long PDF and bounded local p95 and dedup tests exist across specs. All named load scenarios and actual committed performance targets are not asserted together.", "execution": "Not Run"},
+    {"id": "P4-AUTO-PERF-01", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193"], "coverage": "Partial", "assessment": "The PDF workload uses the supported 30-item maximum. Independent local thresholds and exact bounded enquiry/database reconciliation are asserted, with stress/endurance separate. Real-user evidence and larger production profiles remain open.", "execution": "Not Run"},
     {"id": "P4-I-EXP-01", "candidateTests": ["batch-i-exploratory-monkey.spec.ts:23"], "coverage": "Partial", "assessment": "Seed 412 exercises ten browser actions with exact prices, contact edits, back navigation and a durable successful submission. An exact HTTP 409 and saved draft readback protect against stale overwrites. Logout during an in-flight action and broader stress combinations remain open.", "execution": "Not Run"},
     {"id": "P4-I-EXP-02", "candidateTests": ["batch-i-exploratory-monkey.spec.ts:137"], "coverage": "Partial", "assessment": "503/retry around the private quote and booking is sampled; exact before/after-persistence fault coverage is not exhaustive and does not imply a real process crash.", "execution": "Not Run"},
     {"id": "P4-I-EXP-03", "candidateTests": ["batch-i-stress-endurance.spec.ts:27"], "coverage": "Partial", "assessment": "Independent opt-in stress measures bounded burst, summed enquiries and API/PDF timing; endurance measures real price updates and supported heap. No long-run production, scanner/backlog or multi-engine stress claim.", "execution": "Not Run"}
@@ -150,7 +150,7 @@
     {"id": "HP08", "assertion": "Mapped only", "candidateTests": ["batch-b-customer-experience.spec.ts:617", "batch-b-hosted-pages.spec.ts:91", "batch-b-hosted-pages.spec.ts:375", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Partial", "assessment": "Browser sees the newly republished version at the same slug and durable history count is three. Stale open sessions and historical formal quotations are exercised in separate paths."},
     {"id": "HP09", "assertion": "Mapped only", "candidateTests": ["batch-b-hosted-pages.spec.ts:197"], "execution": "Not Run", "coverage": "Partial", "assessment": "Paused, archived and malformed page handling checks unavailable copy and no tenant/customer data leakage; no exhaustive inactive submission matrix in this case."},
     {"id": "HP10", "assertion": "Mapped only", "candidateTests": ["batch-b-hosted-pages.spec.ts:315", "batch-b-hosted-pages.spec.ts:375"], "execution": "Not Run", "coverage": "Partial", "assessment": "Known workspace IDs, owner email and hidden assets are absent/private; cross-workspace control is rejected. All private attributes and arbitrary draft/asset combinations not asserted."},
-    {"id": "HP11", "assertion": "Mapped only", "candidateTests": ["batch-b-hosted-pages.spec.ts:91", "batch-b-hosted-pages.spec.ts:315", "batch-j-e2e-journeys.spec.ts:98"], "priority": true, "coverage": "Partial", "assessment": "Versioned logo ETag revalidates with 304, new publication rejects stale asset version, and hidden assets return private no-store. No full route/payload cache matrix or loading budget.", "execution": "Not Run"},
+    {"id": "HP11", "assertion": "Mapped only", "candidateTests": ["batch-b-hosted-pages.spec.ts:91", "batch-b-hosted-pages.spec.ts:315", "batch-j-e2e-journeys.spec.ts:98", "batch-i-performance.spec.ts:22"], "priority": true, "coverage": "Partial", "assessment": "The versioned logo must return ETag and 304 with empty body, and republishing yields new ETag and bytes. Exact 2.5s/0.1 lab budgets are asserted where supported. The full route/asset matrix and production loading remain open.", "execution": "Not Run"},
     {"id": "HP12", "assertion": "Mapped only", "candidateTests": ["batch-b-hosted-pages.spec.ts:197", "batch-b-hosted-pages.spec.ts:259"], "execution": "Not Run", "coverage": "Partial", "assessment": "GBP and no fake card/payment copy are checked. Terms, currency/locale variations and disclaimer treatment need more exact checks."},
     {"id": "CE01", "assertion": "Mapped only", "candidateTests": ["batch-b-customer-experience.spec.ts:26"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "A separate browser context opens the published form without auth cookies; the customer flow exposes no sign-in navigation and accepts anonymous submissions."},
     {"id": "CE02", "assertion": "Mapped only", "candidateTests": ["batch-b-customer-experience.spec.ts:26", "batch-b-customer-experience.spec.ts:90", "batch-b-customer-experience.spec.ts:617"], "execution": "Not Run", "coverage": "Partial", "assessment": "Selected gallery entries and configured versions render forms. Industry terminology, CTA and theme matrix remain partial."},
@@ -487,29 +487,29 @@
     {"id": "SP06", "assertion": "Mapped only", "candidateTests": ["batch-i-security-authz.spec.ts:193", "batch-i-security-authz.spec.ts:358"], "execution": "Not Run", "coverage": "Partial", "assessment": "Origin-scoped manifest, cross-origin denied request and iframe policy are asserted. Full positive/negative message exchange is incomplete."},
     {"id": "SP07", "assertion": "Mapped only", "candidateTests": ["batch-i-security-authz.spec.ts:358"], "execution": "Not Run", "coverage": "Partial", "assessment": "App and embedding CSP/header values are checked for known pages. Policy matrix across all integration methods and contexts is incomplete."},
     {"id": "SP08", "assertion": "Mapped only", "candidateTests": ["batch-i-security-authz.spec.ts:358"], "execution": "Not Run", "coverage": "Partial", "assessment": "Existing safe scanner tests and new mismatch, budget, controlled timeout/redirect assertions cover separate layers. Full live scanner egress and limits are not verified here."},
-    {"id": "SP09", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:145", "batch-i-security-authz.spec.ts:193", "batch-i-security-authz.spec.ts:358", "batch-i-stress-endurance.spec.ts:27"], "execution": "Not Run", "coverage": "Partial", "assessment": "Public enquiry and diagnostic budgets are exercised, with exact diagnostic upper bound and reset. Total limits for every endpoint and workload remain open."},
+    {"id": "SP09", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:193", "batch-i-security-authz.spec.ts:193", "batch-i-security-authz.spec.ts:358", "batch-i-stress-endurance.spec.ts:27"], "execution": "Not Run", "coverage": "Partial", "assessment": "Public enquiry and diagnostic budgets are exercised, with exact diagnostic upper bound and reset. Total limits for every endpoint and workload remain open."},
     {"id": "SP10", "assertion": "Mapped only", "candidateTests": ["batch-i-exploratory-monkey.spec.ts:23", "batch-i-security-authz.spec.ts:193"], "execution": "Not Run", "coverage": "Partial", "assessment": "Representative input and upload policies are tested alongside tenant guards. Some assertions accept multiple generic failures and do not establish exact handling across input types."},
     {"id": "SP11", "assertion": "Mapped only", "candidateTests": ["batch-i-exploratory-monkey.spec.ts:23", "batch-i-exploratory-monkey.spec.ts:137", "batch-i-security-authz.spec.ts:193", "batch-j-e2e-journeys.spec.ts:550", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Lost-response and concurrent retries across enquiry, acceptance and booking reconcile the exact original payload and receipt to one durable record per operation. Other suites cover altered payloads and paid-intent deduplication."},
     {"id": "SP12", "assertion": "Mapped only", "candidateTests": ["batch-i-security-authz.spec.ts:23"], "execution": "Not Run", "coverage": "Partial", "assessment": "Free Owner and Manager are denied paid email, and a Member is denied. Paid-plan role and queued-operation combinations remain open."},
     {"id": "SP13", "assertion": "Mapped only", "candidateTests": ["batch-i-exploratory-monkey.spec.ts:137", "batch-i-security-authz.spec.ts:23"], "execution": "Not Run", "coverage": "Partial", "assessment": "Owner can retrieve the issued PDF while the foreign owner cannot. Real storage access and service-only outbox grants are also asserted. Email API role/lifecycle coverage remains partial."},
     {"id": "SP14", "assertion": "Mapped only", "candidateTests": ["batch-i-security-authz.spec.ts:23"], "priority": true, "coverage": "Partial", "assessment": "Private headers and sanitized denied responses are checked. Log sinks and secret redaction across all artifacts are unverified.", "execution": "Not Run"},
-    {"id": "SP15", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:145", "batch-i-stress-endurance.spec.ts:27"], "priority": true, "coverage": "Partial", "assessment": "Local LCP/CLS proxies and widget loading are measured in controlled scenarios. Production page/widget performance is unverified.", "execution": "Not Run"},
-    {"id": "SP16", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:145"], "priority": true, "coverage": "Partial", "assessment": "Three indexes and bounded local response times are asserted; query plans and optimization under representative production traffic remain open.", "execution": "Not Run"},
-    {"id": "SP17", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:145"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Versioned logo response revalidates with 304 and old proofs become unavailable following publication refresh, with new version reachable."},
-    {"id": "SP18", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:145", "batch-i-stress-endurance.spec.ts:27"], "priority": true, "coverage": "Partial", "assessment": "Local lab LCP/CLS proxies, API p95 and bounded endurance are asserted. No demonstrated real-user metrics, INP check or all approved targets.", "execution": "Not Run"},
+    {"id": "SP15", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193", "batch-i-stress-endurance.spec.ts:27"], "priority": true, "coverage": "Partial", "assessment": "Explicit Chromium LCP availability and local budgets are checked alongside real rendered controls. Local Event Timing reports observed durations with absence recorded as null. Performance after deploy and native devices remains open.", "execution": "Not Run"},
+    {"id": "SP16", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193"], "priority": true, "coverage": "Partial", "assessment": "Conversion, enquiry list and complete PDF body timings each have separate bounded p95 values, with exact response checks and three named indexes. Query plans and production-sized traffic remain open.", "execution": "Not Run"},
+    {"id": "SP17", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Matching ETag must revalidate to 304, while new publication emits a new ETag and distinct image bytes. Prior stale version handling is asserted in hosted tests."},
+    {"id": "SP18", "assertion": "Mapped only", "candidateTests": ["batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193", "batch-i-stress-endurance.spec.ts:27"], "priority": true, "coverage": "Partial", "assessment": "Spec now asserts approved local LCP/CLS budgets where supported, checks observed Event Timing durations, and records independent per-operation p95 samples. Laboratory samples cannot establish production INP or scale.", "execution": "Not Run"},
     {"id": "SP19", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:27", "batch-j-e2e-journeys.spec.ts:98"], "priority": true, "coverage": "Partial", "assessment": "Three browser projects discover checks for hosted, private quotation, lead and analytics layouts at 320/390/768/1440 px, plus the PDF viewer at 320/1440 px. Actual browsers, physical devices and native accessibility remain unverified.", "execution": "Not Run"},
     {"id": "SP20", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:115"], "execution": "Not Run", "coverage": "Partial", "assessment": "The direct runtime package inventory checks lockfile source and integrity and compares installed version and licence metadata. Current advisories and transitive licensing remain explicitly unverified and need release-stage evidence."},
     {"id": "SP21", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:115"], "execution": "Not Run", "coverage": "Partial", "assessment": "Analytics case checks zero tracking cookies and scoped endpoint access; all privacy/residual outcomes are not established."},
     {"id": "SP22", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:27", "batch-i-compatibility-a11y.spec.ts:115", "batch-i-exploratory-monkey.spec.ts:23", "batch-i-exploratory-monkey.spec.ts:137", "batch-i-security-authz.spec.ts:23"], "execution": "Not Run", "coverage": "Partial", "assessment": "Friendly errors and no technical leakage are asserted in several scenarios. Failing paths across the whole application are not exhaustively covered."},
     {"id": "SP23", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:27", "batch-i-exploratory-monkey.spec.ts:137", "batch-i-performance.spec.ts:22", "batch-i-exploratory-monkey.spec.ts:23", "batch-j-e2e-journeys.spec.ts:98"], "priority": true, "coverage": "Partial", "assessment": "Hosted and private customer views assert keyboard focus, responsive presentation, the friendly unavailable state and retained behaviour across interrupted navigation. Full approved design comparison and optimization parity remain open.", "execution": "Not Run"},
-    {"id": "SP24", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:115", "batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:145"], "execution": "Not Run", "coverage": "Manual-only", "assessment": "Test evidence can support the risk report and DEF preservation. The actual release risk review is a separate human assessment."},
+    {"id": "SP24", "assertion": "Mapped only", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:115", "batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193"], "execution": "Not Run", "coverage": "Manual-only", "assessment": "Test evidence can support the risk report and DEF preservation. The actual release risk review is a separate human assessment."},
     {"id": "RT01", "assertion": "Mapped only", "candidateTests": ["batch-a-foundation.spec.ts:12", "batch-j-prior-regression-release.spec.ts:18", "batch-j-prior-regression-release.spec.ts:78", "batch-j-prior-regression-release.spec.ts:132"], "priority": true, "coverage": "Partial", "assessment": "Manifest counts and selected prior-phase workflows have assertions. No aggregate test proves all 381 product outcomes.", "execution": "Not Run"},
     {"id": "RT02", "assertion": "Mapped only", "candidateTests": ["batch-b-customer-experience.spec.ts:434", "batch-b-hosted-pages.spec.ts:91", "batch-j-e2e-journeys.spec.ts:98", "batch-j-e2e-journeys.spec.ts:550", "batch-j-prior-regression-release.spec.ts:18", "batch-j-prior-regression-release.spec.ts:132"], "execution": "Not Run", "coverage": "Partial", "assessment": "Free and paid browsers now exercise meaningful customer paths and database outcomes, with several business issuance, distribution and provider operations still API-led. The full native integration matrix is open."},
     {"id": "RT03", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:742"], "priority": true, "coverage": "Partial", "assessment": "Distribution fixture saves CMS configurations, local widget and browser QR behavior are addressed elsewhere. Native CMS integrations and device evidence remain external.", "execution": "Not Run"},
     {"id": "RT04", "assertion": "Mapped only", "candidateTests": ["batch-b-customer-experience.spec.ts:307", "batch-j-e2e-journeys.spec.ts:550", "batch-j-prior-regression-release.spec.ts:78"], "priority": true, "coverage": "Partial", "assessment": "Independent monetary fixtures and selected catalogue validation exist. All released templates are not exercised across full lifecycle and industry combinations.", "execution": "Not Run"},
     {"id": "RT05", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:98", "batch-j-e2e-journeys.spec.ts:550"], "execution": "Not Run", "coverage": "Partial", "assessment": "Free restrictions and local eligible paid behavior are asserted. Not every commercial entitlements path is tested."},
     {"id": "RT06", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:550"], "execution": "Not Run", "coverage": "Partial", "assessment": "Role, tenant and privacy checks cover critical server boundaries. A complete security review and product-wide verification have not been executed."},
-    {"id": "RT07", "assertion": "Mapped only", "candidateTests": ["batch-j-prior-regression-release.spec.ts:132"], "priority": true, "coverage": "Partial", "assessment": "Local lab LCP/CLS proxies, API p95 and bounded endurance are asserted. No demonstrated real-user metrics, INP check or all approved targets.", "execution": "Not Run"},
+    {"id": "RT07", "assertion": "Mapped only", "candidateTests": ["batch-j-prior-regression-release.spec.ts:132", "batch-i-performance.spec.ts:22", "batch-i-performance.spec.ts:193"], "priority": true, "coverage": "Partial", "assessment": "Lab budgets and supported Event Timing, separated endpoint timings, maximum supported document size and exact bounded workload persistence are asserted. Real-user and staged performance remain open.", "execution": "Not Run"},
     {"id": "RT08", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:742", "batch-j-prior-regression-release.spec.ts:132"], "priority": true, "coverage": "Partial", "assessment": "Discovery spans three engines and the compatibility test asserts no overflow across four viewport widths. Native browser/device evidence and actual execution remain open.", "execution": "Not Run"},
     {"id": "RT09", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:742", "batch-j-prior-regression-release.spec.ts:132"], "gap": "Viewport automation cannot verify physical devices.", "releaseGate": "Blocked", "priority": true, "coverage": "External", "assessment": "Actual physical device coverage is a separate manual release gate.", "execution": "Not Run"},
     {"id": "RT10", "assertion": "Mapped only", "candidateTests": ["batch-j-e2e-journeys.spec.ts:742"], "priority": true, "coverage": "Partial", "assessment": "Responsive overflow and keyboard focus smoke cover samples of high-risk screens. Native accessibility and full journey matrix remain open.", "execution": "Not Run"},
@@ -603,7 +603,7 @@
     {"id": "IQ-P4-15-TC004", "candidateTests": ["batch-i-performance.spec.ts:22"], "coverage": "Partial", "assessment": "ETag invalidation, local vitals and PDF timing are checked; production and full UX validation are not established.", "execution": "Not Run"},
     {"id": "IQ-P4-15-TC005", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:27"], "coverage": "Partial", "assessment": "The loaded hosted, private, leads and analytics views assert overflow across four viewports; the 320 px flow requires keyboard focus on the contact heading and first control, and the broken link must show friendly actionable copy. Native browsers, physical devices and screen readers remain open.", "execution": "Not Run"},
     {"id": "IQ-P4-15-TC006", "candidateTests": ["batch-i-compatibility-a11y.spec.ts:115"], "visualReviewRequired": true, "coverage": "Partial", "assessment": "The direct runtime dependency inventory checks version, source, integrity and licences. Live vulnerability, transitive licence and runtime privacy evidence remain separate. The existing release gates stay recorded.", "execution": "Not Run"},
-    {"id": "IQ-P4-15-TC007", "candidateTests": ["batch-i-performance.spec.ts:145"], "coverage": "Partial", "assessment": "Separate bounded workload and browser endurance plus seeded fault checks exist. Comparable performance budget and complete recovery audit remain open.", "execution": "Not Run"},
+    {"id": "IQ-P4-15-TC007", "candidateTests": ["batch-i-performance.spec.ts:193"], "coverage": "Partial", "assessment": "Five synchronized distinct submissions require five exact durable references, amounts and versions. The opt-in stress/endurance specs remain separate. Broader system-restart/load mixes remain partial.", "execution": "Not Run"},
     {"id": "IQ-P4-E2E-TC001", "candidateTests": ["batch-j-e2e-journeys.spec.ts:98"], "assessment": "Free owner uses browser for quotation approval, private link and booking setup, confirmation/cancellation, filtered analytics and historical generator restoration. Initial authoring and setup publication still use APIs.", "coverage": "Partial", "execution": "Not Run"},
     {"id": "IQ-P4-E2E-TC002", "candidateTests": ["batch-j-e2e-journeys.spec.ts:550"], "assessment": "Paid owner uses browser for lead-to-quote, issuance, private link, email queue, booking decision and link revocation. Customer confirms stale price, accepts, requests booking and sees unavailable and revoked states. Local Mailpit and durable records assert the lifecycle; generator authoring and external delivery remain open.", "coverage": "Partial", "execution": "Not Run"},
     {"id": "IQ-P4-E2E-TC003", "candidateTests": ["batch-j-e2e-journeys.spec.ts:98"], "assessment": "In the browser publication success offers exactly the two primary choices, sharing exposes the correct hosted URL, and the anonymous workflow creates a durable lead without a website.", "coverage": "Complete automated assertion coverage", "execution": "Not Run", "additionalTests": ["batch-j-e2e-journeys.spec.ts:98"]},
@@ -943,7 +943,111 @@
         },
         "remaining": "Full native/customer time zone journey, all entitlement combinations, real SES and externally audited browser paths.",
         "next": "Strengthen the lab performance and bounded workload assertions without starting the application."
+      },
+      {
+        "name": "Laboratory performance and bounded concurrency",
+        "requirements": [
+          "HP11",
+          "SP15",
+          "SP16",
+          "SP17",
+          "SP18",
+          "RT07"
+        ],
+        "tests": [
+          "batch-i-performance.spec.ts:22",
+          "batch-i-performance.spec.ts:193"
+        ],
+        "validation": {
+          "compile": "Passed",
+          "discovery": {
+            "specInstances": 4,
+            "browserVariants": 8
+          },
+          "execution": "Not Run"
+        },
+        "remaining": "Production traffic, authentic field metrics, query plans and complete fault/restart workload coverage.",
+        "next": "Once application execution is authorized, run bounded local Phase 4 browser and worker suites and reconcile failures against this register. Before consolidation, finish the paid role/entitlement and historical recovery combinations listed here."
       }
-    ]
+    ],
+    "checkpoint": {
+      "newlyComplete": [
+        "IE02",
+        "IE06",
+        "IE09",
+        "IE33",
+        "IE37",
+        "IE43",
+        "IE64",
+        "IE65",
+        "IE66",
+        "IE67",
+        "PW05",
+        "PW06",
+        "PW09",
+        "PW10",
+        "PW12",
+        "SQ08",
+        "ES25",
+        "LM09",
+        "LM10",
+        "LM13",
+        "QM11",
+        "PDF07",
+        "PDF17",
+        "BR12",
+        "BR13",
+        "BA01"
+      ],
+      "remainingByHighestLinkedWorkbookPriority": {
+        "Partial": {
+          "Critical": 119,
+          "High": 124
+        },
+        "External": {
+          "Critical": 5,
+          "High": 3
+        },
+        "Manual-only": {
+          "High": 3,
+          "Critical": 2
+        },
+        "Deferred": {
+          "Critical": 1
+        }
+      },
+      "unresolved": [
+        {
+          "verification": "Local automation and execution",
+          "examples": [
+            "Paid role and downgrade before dequeue matrix (SP12, EN20)",
+            "Private disclosure/logging and all permission combinations (SP01, SP13, SP14)",
+            "Combined historical pricing/branding and restored QR flow (IQ-P4-E2E-TC012, IQ-P4-E2E-TC022)",
+            "Remaining mandatory and supplemental journeys with partial assertions"
+          ]
+        },
+        {
+          "verification": "Release, native and external",
+          "examples": [
+            "Real installation and CMS delivery (DEF-04 and DEF-05)",
+            "Physical QR and native application hand-offs (DEF-02 and DEF-06)",
+            "Native accessibility and founder visual fidelity",
+            "Current advisory and transitive licence evidence (SP20)",
+            "Production SES and signed feedback (DEF-03)"
+          ]
+        },
+        {
+          "verification": "Policy and deferred development",
+          "examples": [
+            "Commercial downgrade grace policy (DEF-01)",
+            "PDF script support and private link and alternative dates (DEF-07 through DEF-09)",
+            "Live payments and billing (DEF-10)"
+          ]
+        }
+      ],
+      "nextUnfinished": "Add one cross-plan formal-quotation email worker entitlement matrix covering paid authorization, downgrade after enqueue, a Free direct enqueue denial and exact unchanged quotation/booking state; then complete the historical branding/QR restoration E2E assertions.",
+      "applicationExecution": "Not Run",
+      "validation": "Affected QA TypeScript overlay compiled against d53fc4d. Affected Playwright discovery, workbook traceability validation, targeted framework self-checks and all 79 distinct candidate spec anchors passed."
+    }
   }
 }
