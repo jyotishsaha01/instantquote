@@ -9,7 +9,7 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { syntheticEmail } from "../../factories/test-data.ts";
+import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -18,6 +18,91 @@ function sha256Hex(value: string): string {
 }
 
 test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Webhooks & Exploratory (EN01–EN20)", () => {
+  test(
+    "Formal email respects paid plans and roles, and downgrade preserves the accepted quotation and booking @phase4 @email",
+    async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
+      attachTraceability(testInfo, {
+        phase: "4", batch: "G", module: "4.13 Transactional Email Notifications",
+        requirementId: "EN03,EN13,EN18,EN19,EN20,SP12", scenarioId: "Role and plan entitlement at API and dequeue",
+        testCaseId: "IQ-P4-13-TC005,IQ-P4-E2E-TC018",
+        expectedResult: "Free and unauthorized actors cannot queue or inspect email. Paid roles are authorized, and pre-existing jobs stop after downgrade without changing accepted customer records.",
+      });
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+      const { ownerB } = await provisionTenantPair({ planB: "free" });
+      harness.setWorkspacePlan(workspace.id, "free");
+      const customerEmail = syntheticEmail("formal-entitlement");
+      const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, { customerEmail });
+      const input = { quote: issued.quotationId, revision: issued.revision };
+      const jobs = () => harness.queryJsonRows<{ id: string; kind: string; state: string }>(`
+        select id, kind, state from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' order by kind, id
+      `);
+      const durableState = () => harness.queryJsonRows(`
+        select a.revision, a.currency, a.total_cents, a.accepted_at, a.terms_acknowledged,
+          b.id as booking, b.status, b.version
+        from public.workspace_quotation_acceptances a
+        join public.workspace_booking_requests b using (workspace_id, quotation_id, revision)
+        where a.workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
+      `);
+      for (const client of [owner.api, manager.api, member.api]) {
+        expect((await client.getTransactionalEmail(workspace.id, input)).status()).toBe(403);
+        expect((await client.postTransactionalEmail(workspace.id, input)).status()).toBe(403);
+      }
+      expect(jobs()).toEqual([]);
+      for (const plan of ["starter", "growth", "agency"] as const) {
+        harness.setWorkspacePlan(workspace.id, plan);
+        for (const client of [owner.api, manager.api]) {
+          const allowed = await client.getTransactionalEmail(workspace.id, input);
+          expect(allowed.status(), plan).toBe(200);
+          expect(await allowed.json(), plan).toEqual({ canSend: true, jobs: [] });
+        }
+        expect((await member.api.getTransactionalEmail(workspace.id, input)).status(), plan).toBe(403);
+        expect((await member.api.postTransactionalEmail(workspace.id, input)).status(), plan).toBe(403);
+        expect((await ownerB.api.postTransactionalEmail(workspace.id, input)).status(), plan).toBe(404);
+        expect(jobs(), plan).toEqual([]);
+      }
+
+      expect((await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
+        generation: issued.generation,
+        booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
+      })).status()).toBe(200);
+      const guest = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        expect((await guest.api.postPublicQuotationAccess({
+          token: issued.token, action: "accept", revision: issued.revision,
+          totalCents: issued.totalCents, currency: issued.currency, acknowledged: true,
+        })).status()).toBe(200);
+        expect((await guest.api.postPublicQuotationBooking(buildBookingRequestInput({
+          token: issued.token, time: null, location: null, notes: null,
+        }))).status()).toBe(201);
+        const before = durableState();
+        expect(before).toMatchObject([{
+          revision: issued.revision, currency: issued.currency, total_cents: issued.totalCents,
+          terms_acknowledged: true, status: "pending", version: 1,
+        }]);
+
+        expect((await manager.api.postTransactionalEmail(workspace.id, input)).status()).toBe(202);
+        const queued = jobs();
+        expect(queued.filter(({ kind }) => kind === "quotation-issued")).toHaveLength(1);
+        expect(queued.every(({ state }) => state === "queued")).toBe(true);
+
+        harness.setWorkspacePlan(workspace.id, "free");
+        expect((await owner.api.postTransactionalEmail(workspace.id, input)).status()).toBe(403);
+        expect((await manager.api.getTransactionalEmail(workspace.id, input)).status()).toBe(403);
+        expect(jobs()).toEqual(queued);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        expect(jobs()).toEqual(queued.map((job) => ({ ...job, state: "skipped" })));
+        expect(await harness.mailpit.findMessagesFor(customerEmail)).toHaveLength(0);
+        expect(durableState()).toEqual(before);
+        expect((await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId)).status()).toBe(200);
+        expect((await guest.api.postPublicQuotationAccess({ token: issued.token, action: "view" })).status()).toBe(200);
+      } finally {
+        await guest.context.close();
+      }
+    },
+  );
+
   test(
     "IQ-P4-13-TC005 / P4-G-EXP-01: Outbox worker concurrency (SKIP LOCKED), SIGTERM recovery, mid-flight plan downgrade, stale preference recheck, retry cap & committed-data isolation @phase4 @email @exploratory",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
