@@ -14,6 +14,7 @@ import {
   formatUsdCents,
 } from "../helpers/financial-oracle.ts";
 import { loadPhase4Traceability } from "../traceability/test-metadata.ts";
+import { percentile95, resolveWorkloadProfile } from "../helpers/workload-profiles.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
@@ -142,6 +143,12 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Sectio
   assert.equal(batchH.requirementCount, 16);
   assert.equal(batchH.plannedAdditionalCount, 2);
 
+  const batchI = manifest.batches.find((b) => b.batch === "I");
+  assert.ok(batchI);
+  assert.equal(batchI.manualCaseCount, 7);
+  assert.equal(batchI.requirementCount, 24);
+  assert.equal(batchI.plannedAdditionalCount, 7);
+
   assert.ok(Array.isArray(manifest.unresolvedValidationItems));
   assert.ok(manifest.unresolvedValidationItems.some((u) => u.id === "UNRESOLVED-TSC-NEXT-TYPES"));
 
@@ -201,4 +208,15 @@ test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, an
   });
   assert.equal(validPhase4.status, 0, validPhase4.stderr);
   assert.match(validPhase4.stdout, /Discovery preflight passed:/u);
+});
+
+test("workload profiles enforce bounded limits and accurate p95 latency calculation", () => {
+  const light = resolveWorkloadProfile("light");
+  const moderate = resolveWorkloadProfile("moderate");
+  const heavy = resolveWorkloadProfile("heavy");
+  assert.ok(light.seedRows < moderate.seedRows && moderate.seedRows <= heavy.seedRows);
+  assert.ok(heavy.seedRows <= 5000 && heavy.pdfIterations <= 25 && heavy.enduranceCycles <= 50);
+  assert.throws(() => resolveWorkloadProfile("extreme"), /Unsupported QA_WORKLOAD_PROFILE/u);
+  assert.equal(percentile95([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]), 100);
+  assert.equal(percentile95([]), 0);
 });
