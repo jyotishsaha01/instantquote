@@ -712,6 +712,16 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         for (const frame of [inlineFrame.contentFrame(), popup]) {
           await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
           await expect(frame.locator('[aria-label="Advertisement"], [data-ad-slot], iframe[src*="doubleclick"]')).toHaveCount(0);
+          const externalEmbedAssets = await frame.locator("body").evaluate(() => ({
+            scripts: Array.from(document.querySelectorAll("script[src]"))
+              .map((s) => s.getAttribute("src") ?? "")
+              .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+            frames: Array.from(document.querySelectorAll("iframe[src]"))
+              .map((f) => f.getAttribute("src") ?? "")
+              .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+          }));
+          expect(externalEmbedAssets.scripts).toEqual([]);
+          expect(externalEmbedAssets.frames).toEqual([]);
         }
 
         // Close popup via Escape key and verify focus returns cleanly (PW16)
@@ -1391,6 +1401,347 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         );
         expect(hostedTokenColor).toBe(brandColor);
         await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY: Scoped CSP/CORS headers, popup postMessage spoof guard, full authorize wizard, no-code flows, Free+RBAC entitlements, privacy attribution & multi-method verify @phase4 @integration @security",
+    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.3 Website Integration (P05 Deep Security, Wizard, Entitlements & Attribution)",
+        requirementId: "IE17,IE18,IE19,IE20,IE21,IE22,IE23,IE24,IE25,IE28,IE29,IE30",
+        scenarioId: "Frame/Widget Security Headers, Auth Wizard, Entitlements, No-Code Flows & Attribution",
+        testCaseId: "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Embed/manifest/private routes emit exact CSP & CORS headers; forged popup postMessages and http:// parents are rejected; authorize wizard enforces scoped permissions & Back decline without credential creation; Free owner/manager manage integrations while member is 403 & Starter templates stay blocked; shared/button/unknown attributions reconcile without PII; verify checks distinguish pass/unverified/failed honestly.",
+      });
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+      const freeForm = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const freeDraft = await readDraft(owner.api, workspace.id, freeForm.id);
+      const savedFree = await saveDraftPatch(owner.api, workspace.id, freeForm.id, freeDraft.revision, {
+        ...freeDraft.configuration,
+        title: "P05 Free Wizard Form",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 8000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2000, options: [] }],
+      });
+      const pubFree = await publishForm(owner.api, workspace.id, freeForm, savedFree.revision);
+      expect(pubFree.status).toBe(200);
+
+      // IE21 Entitlements: Starter-tier template remains blocked on Free plan, and unpublished form cannot attach integration (404)
+      const gatedStarterForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const starterDraft = await readDraft(owner.api, workspace.id, gatedStarterForm.id);
+      const blockedPublish = await publishForm(owner.api, workspace.id, gatedStarterForm, starterDraft.revision);
+      expect([402, 403]).toContain(blockedPublish.status);
+      const unpubIntegration = await owner.api.postWebsiteIntegration(
+        workspace.id,
+        buildWebsiteIntegrationPayload(gatedStarterForm.id, {
+          action: "save",
+          method: "button",
+          platform: "shopify",
+          step: "install",
+          website: "https://blocked-unpub.example.com",
+        }),
+      );
+      expect(unpubIntegration.status()).toBe(404);
+
+      // IE21 RBAC: `member` role is 403 denied on API and sees no website management controls in UI; `manager` IS authorized
+      expect((await member.api.getWebsiteIntegrations(workspace.id, freeForm.id)).status()).toBe(403);
+      expect(
+        (
+          await member.api.postWebsiteIntegration(
+            workspace.id,
+            buildWebsiteIntegrationPayload(freeForm.id, {
+              action: "save",
+              method: "button",
+              platform: "unknown",
+              step: "install",
+              website: "https://member-denied.example.com",
+            }),
+          )
+        ).status(),
+      ).toBe(403);
+      await member.page.goto(`/app/integration?form=${freeForm.id}`);
+      await expect(member.page.getByRole("button", { name: /Connect my website/iu })).toHaveCount(0);
+      await expect(member.page.locator('section[aria-label="Website installations"]')).toHaveCount(0);
+
+      const mgrIntegrationRes = await manager.api.postWebsiteIntegration(
+        workspace.id,
+        buildWebsiteIntegrationPayload(freeForm.id, {
+          action: "save",
+          method: "button",
+          platform: "squarespace",
+          step: "install",
+          website: "https://manager-ok.example.com",
+        }),
+      );
+      expect([200, 201]).toContain(mgrIntegrationRes.status());
+
+      // IE23 + IE24 + IE28: Full no-code UI journey from scratch for Button setup (zero raw <textarea>/<pre>/<code> across standard screens)
+      const noCodeIntegrationPage = new WebsiteIntegrationPage(owner.page);
+      const stage = owner.page.locator(".integration-stage").filter({ has: noCodeIntegrationPage.heading });
+      const btnSite = "https://nocode-btn.example.com/";
+      const detectStubPattern = `**/api/workspaces/${workspace.id}/website-integrations`;
+      await owner.page.route(detectStubPattern, async (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.action === "detect") {
+          const w = String(route.request().postDataJSON()?.website ?? "");
+          await route.fulfill({ json: { platform: w.includes("nocode-wp") ? "wordpress" : "shopify", reachable: true, website: w } });
+          return;
+        }
+        await route.fallback();
+      });
+
+      await noCodeIntegrationPage.goto({ form: freeForm.id });
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByRole("button", { name: /Connect my website/iu }).click();
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByRole("radio", { name: /Add a quotation button/iu }).check();
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByLabel("Website address").fill(btnSite);
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(noCodeIntegrationPage.heading).toHaveText("Shopify identified");
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByRole("button", { name: "Continue with Shopify", exact: true }).click();
+      await expect(noCodeIntegrationPage.heading).toHaveText("Add your quotation button");
+      await expect(stage.locator("ol.integration-steps li")).toHaveCount(4);
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+
+      // IE29 UI Verify action on saved button record against unreachable test host -> must show honest Unverified, never fake Verified
+      await stage.getByRole("button", { name: "Verify installation", exact: true }).click();
+      await expect(noCodeIntegrationPage.heading).toHaveText("Verify your installation");
+      const statusChecks = stage.locator(".integration-checks strong");
+      await expect(statusChecks).toHaveCount(4);
+      await expect(stage.locator('.integration-checks strong[data-state="pass"]').first()).toBeVisible();
+      await expect(stage.locator('.integration-checks li', { hasText: "Website reachable" }).locator("strong")).not.toHaveAttribute("data-state", "pass");
+      await owner.page.unroute(detectStubPattern);
+
+      // IE25: Traverse FULL customer-facing authorization wizard (`/app/integration?form=...&connect=...&site=...`)
+      const wpSite = "https://wizard-auth.example.com";
+      const verifier = randomBytes(32).toString("hex");
+      const challenge = createHash("sha256").update(verifier).digest("hex");
+
+      // Negative IE25: non-HTTPS `site` in query MUST NOT open the authorization screen
+      await owner.page.goto(`/app/integration?form=${freeForm.id}&connect=${challenge}&site=${encodeURIComponent("http://insecure-wp.example.com")}`);
+      await expect(noCodeIntegrationPage.heading).not.toHaveText("Connect your account");
+
+      // Valid HTTPS authorization wizard UI: minimal 3-bullet scoped permissions + named form & site -> click Back (decline) first
+      await owner.page.goto(`/app/integration?form=${freeForm.id}&connect=${challenge}&site=${encodeURIComponent(wpSite)}`);
+      await expect(stage).toContainText("Step 4 — Authorization");
+      await expect(noCodeIntegrationPage.heading).toHaveText("Connect your account");
+      await expect(stage).toContainText(`${wpSite}/`);
+      await expect(stage).toContainText("P05 Free Wizard Form");
+      await expect(stage.locator("ul.integration-permissions li")).toHaveCount(3);
+      await expect(stage).toContainText("Access the selected published quotation");
+      await expect(stage).toContainText("Display it on the pages you approve in WordPress");
+      await expect(stage).toContainText("Reflect your published updates automatically");
+      await stage.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(noCodeIntegrationPage.heading).toHaveText("Your quotation is live!");
+      expect(
+        Number(
+          harness.queryScalar(
+            `select count(*)::int from public.workspace_website_integrations where workspace_id = '${workspace.id}' and connection_hash is not null`,
+          ),
+        ),
+      ).toBe(0);
+
+      // Re-open authorize wizard, approve, complete WordPress handshake, verify UI "Connected to WordPress", then UI Remove cleanup
+      await owner.page.goto(`/app/integration?form=${freeForm.id}&connect=${challenge}&site=${encodeURIComponent(wpSite)}`);
+      await stage.getByRole("button", { name: "Authorize connection", exact: true }).click();
+      await expect(stage.getByRole("status")).toContainText("Approved. Return to InstantQuote settings in WordPress and choose Finish connection.");
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      });
+      try {
+        const handshake = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
+        expect(handshake.status()).toBe(200);
+        const { installation: wpInstId } = (await handshake.json()) as { installation: string };
+
+        await noCodeIntegrationPage.goto({ form: freeForm.id });
+        const wpItem = noCodeIntegrationPage.installationsSection.getByRole("listitem").filter({ hasText: "wizard-auth.example.com" });
+        await expect(wpItem).toContainText("Connected to WordPress");
+
+        // Switch connected WP record to popup with default settings (IE28 sensible defaults)
+        expect(
+          (
+            await owner.api.postWebsiteIntegration(workspace.id, {
+              form: freeForm.id,
+              id: wpInstId,
+              action: "widget",
+              mode: "popup",
+              settings: { label: "Get a Quote", color: "#214e75", position: "right", style: "both", floating: false },
+            })
+          ).status(),
+        ).toBe(200);
+
+        // IE17: Verify HTTP security headers on /embed, private /app + /api/workspaces routes, and widget manifest CORS headers
+        const embedResp = await anon.context.request.get(`${qaEnv.baseURL}/embed/${freeForm.slug}`);
+        expect(embedResp.status()).toBe(200);
+        expect(embedResp.headers()["content-security-policy"]).toContain("frame-ancestors 'self' https:");
+        expect(embedResp.headers()["referrer-policy"]).toBe("no-referrer");
+
+        const privAppResp = await owner.context.request.get(`${qaEnv.baseURL}/app/integration?form=${freeForm.id}`);
+        expect(privAppResp.headers()["x-frame-options"]).toBe("DENY");
+        expect(privAppResp.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+
+        const manifestResp = await anon.api.getPublicWidget(wpInstId, undefined, { Origin: wpSite });
+        expect(manifestResp.status()).toBe(200);
+        expect(manifestResp.headers()["cache-control"]).toBe("no-store");
+        expect(manifestResp.headers()["vary"]).toContain("Origin");
+        expect(manifestResp.headers()["x-content-type-options"]).toBe("nosniff");
+        expect(manifestResp.headers()["access-control-allow-origin"]).toBe(wpSite);
+        expect(manifestResp.headers()["access-control-allow-origin"]).not.toBe("*");
+
+        // Negative IE17: http:// non-localhost parent on /embed renders unavailable (no customer-form)
+        await anon.page.goto(`/embed/${freeForm.slug}?display=popup&installation=${wpInstId}&parent=http://insecure.example.com&instance=${wpInstId}`);
+        await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
+
+        // IE17 + IE18 + IE20 + IE22: Popup host with non-widget frame-ancestors check, zero ad scripts, forged popup postMessage rejections & real Escape close
+        await anon.page.route(`${wpSite}/**`, async (route) => {
+          if (new URL(route.request().url()).pathname === "/") {
+            await route.fulfill({
+              status: 200,
+              contentType: "text/html",
+              body: `<!doctype html><html><head><link rel="stylesheet" href="${qaEnv.baseURL}/widgets/quotation.css"></head><body>
+                <h1>Auth Popup Host</h1>
+                <div class="instantquote-embed" data-instantquote-widget="${wpInstId}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${wpInstId}">
+                  <a href="${qaEnv.baseURL}/quote/${freeForm.slug}">Open quote</a>
+                </div>
+                <script defer src="${qaEnv.baseURL}/widgets/quotation.js"></script>
+              </body></html>`,
+            });
+            return;
+          }
+          await route.abort();
+        });
+        await anon.page.setViewportSize({ width: 320, height: 800 });
+        await anon.page.goto(`${wpSite}/`);
+        await anon.page.locator(".instantquote-embed a").click();
+        const dlg = anon.page.locator("dialog.iq-quotation-dialog");
+        await expect(dlg).toBeVisible();
+        const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
+        await expect(popupFrame.locator("form.customer-form")).toBeVisible();
+
+        // IE20: zero third-party ad scripts or iframes inside popup frame
+        const popupExternal = await popupFrame.locator("body").evaluate(() => ({
+          scripts: Array.from(document.querySelectorAll("script[src]"))
+            .map((s) => s.getAttribute("src") ?? "")
+            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+          frames: Array.from(document.querySelectorAll("iframe[src]"))
+            .map((f) => f.getAttribute("src") ?? "")
+            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+        }));
+        expect(popupExternal.scripts).toEqual([]);
+        expect(popupExternal.frames).toEqual([]);
+
+        // IE17 negative: forged popup-close:v1 & popup-unavailable:v1 from wrong origin/source or wrong instance MUST NOT close/hide dialog
+        await anon.page.evaluate(() => {
+          window.postMessage({ type: "instantquote:popup-close:v1", instance: "00000000-0000-4000-8000-000000000000" }, "*");
+          window.postMessage({ type: "instantquote:popup-unavailable:v1", instance: "00000000-0000-4000-8000-000000000000" }, "*");
+        });
+        await popupFrame.locator("main").evaluate(() => {
+          window.parent.postMessage({ type: "instantquote:popup-close:v1", instance: "wrong-instance" }, "*");
+        });
+        await expect(dlg).toBeVisible();
+        await expect(dlg.locator("iframe.iq-popup-frame")).toBeVisible();
+
+        // Real Escape inside popup iframe sends authentic popup-close:v1 and closes dialog cleanly
+        await popupFrame.getByRole("spinbutton", { name: /Rooms/u }).focus();
+        await anon.page.keyboard.press("Escape");
+        await expect(dlg).not.toBeVisible();
+
+        // IE28 fallback default sizing check when no resize.js script is mounted (760px fallback at 320px without horizontal overflow)
+        await anon.page.goto(`/embed/${freeForm.slug}`);
+        await expect(anon.page.locator("form.customer-form")).toBeVisible();
+        await assertNoHorizontalOverflow(anon.page);
+
+        // IE19: Privacy-conscious source attribution across direct (?via missing -> unknown), ?via=button -> button, ?via=shared -> shared, and forged attribution -> unknown
+        const emailDirect = syntheticEmail("ie19-direct");
+        const emailBtn = syntheticEmail("ie19-button");
+        const emailShared = syntheticEmail("ie19-shared");
+        for (const [url, email] of [
+          [`/quote/${freeForm.slug}`, emailDirect],
+          [`/quote/${freeForm.slug}?via=button`, emailBtn],
+          [`/quote/${freeForm.slug}?via=shared`, emailShared],
+        ] as const) {
+          await anon.page.goto(url);
+          await anon.page.getByLabel("Your name").fill("Attribution Tester");
+          await anon.page.getByLabel("Email address").fill(email);
+          await anon.page.getByLabel("I agree to share my details for this enquiry").check();
+          await anon.page.locator("form.customer-form button[type='submit']").click();
+          await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
+        }
+
+        // Tampered attribution MAC in API degrades honestly to `unknown`
+        const emailTampered = syntheticEmail("ie19-tampered");
+        const tamperedRes = await anon.api.submitPublicEnquiry(freeForm.slug, {
+          version: pubFree.updatedForm.publishedVersion,
+          submissionKey: crypto.randomUUID(),
+          name: "Tampered Attr",
+          email: emailTampered,
+          attribution: "popup.tamperedSignature1234567890123456789012",
+          consent: true,
+          answers: { rooms: "2" },
+        });
+        expect(tamperedRes.status()).toBe(201);
+
+        const attrRows = harness.queryJsonRows<{ customer_email: string; analytics_source: string; source: string }>(
+          `select lower(customer_email) as customer_email, analytics_source, source from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) in ('${emailDirect}','${emailBtn}','${emailShared}','${emailTampered}')`,
+        );
+        const byEmail = Object.fromEntries(attrRows.map((r) => [r.customer_email, r]));
+        expect(byEmail[emailDirect]?.analytics_source).toBe("unknown");
+        expect(byEmail[emailBtn]?.analytics_source).toBe("button");
+        expect(byEmail[emailShared]?.analytics_source).toBe("shared");
+        expect(byEmail[emailTampered]?.analytics_source).toBe("unknown");
+
+        // Zero IP / user-agent PII columns on workspace_quote_form_visits
+        const visitCols = harness.queryJsonRows<{ column_name: string }>(
+          `select column_name from information_schema.columns where table_schema = 'public' and table_name = 'workspace_quote_form_visits'`,
+        ).map((c) => c.column_name);
+        expect(visitCols.some((c) => /ip_address|user_agent|cookie/iu.test(c))).toBe(false);
+
+        const analyticsRes = await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: freeForm.id });
+        expect(analyticsRes.status()).toBe(200);
+        const analyticsJson = await analyticsRes.json() as { sources: Array<{ source: string; enquiries: number }> };
+        expect(analyticsJson.sources.find((s) => s.source === "button")?.enquiries).toBe(1);
+        expect(analyticsJson.sources.find((s) => s.source === "shared")?.enquiries).toBe(1);
+        expect(analyticsJson.sources.find((s) => s.source === "unknown")?.enquiries).toBeGreaterThanOrEqual(2);
+
+        // IE29 multi-method verification rules (`button`, `inline`, `popup`, dynamic script page, `404` missing page)
+        const scanUrl = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+        const { inspectWebsite, quotationPlacement } = await import(scanUrl.href);
+        const siteUrl = new URL("https://multi-method-check.example.com/");
+        const buttonTarget = new URL(`/quote/${freeForm.slug}?via=button`, qaEnv.baseURL);
+        const inlineTarget = new URL(`/embed/${freeForm.slug}?installation=${wpInstId}`, qaEnv.baseURL);
+        expect(quotationPlacement(`<a href="${buttonTarget.href}">Quote</a>`, siteUrl, buttonTarget, "button")).toBe("expected");
+        expect(quotationPlacement(`<iframe src="${inlineTarget.href}"></iframe>`, siteUrl, inlineTarget, "inline", wpInstId, false)).toBe("expected");
+        expect(quotationPlacement(`<iframe src="${inlineTarget.href}"></iframe>`, siteUrl, inlineTarget, "inline", wpInstId, true)).toBe("other");
+        expect(quotationPlacement(`<div data-instantquote-widget="${wpInstId}"></div>`, siteUrl, inlineTarget, "inline", wpInstId, true)).toBe("expected");
+        expect(
+          await inspectWebsite(siteUrl, async () => [{ address: "8.8.8.8", family: 4 }], async () => ({ status: 404, headers: { "content-type": "text/html" }, html: "" })),
+        ).toEqual({ kind: "missing" });
+        expect(
+          await inspectWebsite(siteUrl, async () => [{ address: "8.8.8.8", family: 4 }], async () => ({ status: 503, headers: { "content-type": "text/html" }, html: "" })),
+        ).toEqual({ kind: "unverified" });
+
+        // IE25 UI Remove cleanup + zero deletion of Free form / historical leads (DEF-01 respected)
+        owner.page.once("dialog", (dialog) => dialog.accept());
+        await wpItem.getByRole("button", { name: "Remove" }).click();
+        await expect(noCodeIntegrationPage.installationsSection.getByRole("listitem").filter({ hasText: "wizard-auth.example.com" })).toHaveCount(0);
+        expect((await anon.api.getPublicQuotePage(freeForm.slug)).status()).toBe(200);
       } finally {
         await anon.context.close();
       }
