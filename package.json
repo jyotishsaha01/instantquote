@@ -27,6 +27,7 @@
     "qa:phase4:headed": "playwright test --config tests/automation/playwright.config.ts --grep @phase4 --headed --workers=1",
     "qa:phase4:smoke": "playwright test --config tests/automation/playwright.config.ts --grep \"@phase4.*@smoke|@smoke.*@phase4\"",
     "qa:phase4:stress": "playwright test --config tests/automation/playwright.config.ts --grep @stress",
+    "qa:phase4:endurance": "playwright test --config tests/automation/playwright.config.ts --grep @endurance",
     "qa:ui": "playwright test --config tests/automation/playwright.config.ts tests/automation/specs/ui",
     "qa:api": "playwright test --config tests/automation/playwright.config.ts tests/automation/specs/api",
     "qa:security": "playwright test --config tests/automation/playwright.config.ts --grep @security",

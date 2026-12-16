@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
@@ -35,11 +35,16 @@ function main() {
   const { batch, headed, slowMo, browser } = parseArgs();
   const wanted = batch === "all" ? BATCHES.map((b) => b.key) : batch.split(",").map((s) => s.trim());
   const selected = BATCHES.filter((b) => wanted.includes(b.key));
-  if (selected.length === 0) {
+  if (selected.length === 0 || wanted.some((key) => !BATCHES.some((item) => item.key === key))) {
     console.error(`Unknown Phase 3 batch selection: ${batch}`);
     process.exit(2);
   }
 
+  if (process.env.QA_DISCOVERY_ONLY === "1" || process.env.INSTANTQUOTE_ENV === "production") {
+    throw new Error("Phase 3 execution requires an isolated application environment.");
+  }
+  mkdirSync(resolve(repoRoot, "reports/phase3"), { recursive: true });
+  rmSync(resolve(repoRoot, "reports/phase3-results.json"), { force: true });
   let total = 0, pass = 0, fail = 0, blocked = 0, deferred = 0;
   const defects = [];
   const batchSummaries = [];
@@ -53,6 +58,8 @@ function main() {
 
   for (const item of selected) {
     console.log(`\n=== Phase 3 Batch: ${item.key} (${item.script}) ===`);
+    const resultPath = resolve(repoRoot, item.result);
+    rmSync(resultPath, { force: true });
     const res = spawnSync(
       process.execPath,
       ["--disable-warning=ExperimentalWarning", "--experimental-strip-types", "--conditions=react-server", item.script],
@@ -63,7 +70,6 @@ function main() {
       batchSummaries.push({ batch: item.key, status: "error", exitCode: res.status ?? 1 });
       continue;
     }
-    const resultPath = resolve(repoRoot, item.result);
     if (!existsSync(resultPath)) {
       executionError = true;
       batchSummaries.push({ batch: item.key, status: "missing-result" });
@@ -89,6 +95,8 @@ function main() {
 
   const summary = {
     generatedAt: new Date().toISOString(),
+    runId: process.env.QA_RUN_ID ?? null,
+    appCommit: process.env.QA_APP_COMMIT ?? null,
     selectedBatches: selected.map((b) => b.key),
     totals: { total, pass, fail, blocked, deferred },
     defects,
@@ -97,7 +105,7 @@ function main() {
   writeFileSync(resolve(repoRoot, "reports/phase3-results.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
 
   console.log(`\nPhase 3 Consolidated Summary: total=${total}, pass=${pass}, fail=${fail}, blocked=${blocked}, deferred=${deferred}, defects=${defects.length}`);
-  if (executionError || fail > 0 || defects.length > 0) {
+  if (executionError || pass === 0 || fail > 0 || defects.length > 0) {
     process.exitCode = 1;
   }
 }

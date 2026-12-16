@@ -7,12 +7,17 @@ const qaEnv = loadQaEnvironment();
 const automationDir = import.meta.dirname;
 const reportsDir = resolve(qaEnv.repoRoot, "reports");
 
-const hasFirefox = Boolean(process.env.CI) || existsSync(firefox.executablePath());
-const hasWebKit = Boolean(process.env.CI) || existsSync(webkit.executablePath());
+const hasFirefox = (Boolean(process.env.CI) || process.env.QA_BROWSER === "firefox") || existsSync(firefox.executablePath());
+const hasWebKit = (Boolean(process.env.CI) || process.env.QA_BROWSER === "webkit") || existsSync(webkit.executablePath());
 const isHeaded = process.env.QA_HEADED === "1" || process.argv.includes("--headed");
 const slowMoMs = Number.parseInt(process.env.QA_SLOW_MO || "0", 10) || 0;
 
 export default defineConfig({
+  metadata: {
+    qaRunId: process.env.QA_RUN_ID ?? "",
+    qaAppCommit: process.env.QA_APP_COMMIT ?? "",
+    qaCommit: process.env.QA_FRAMEWORK_COMMIT ?? "",
+  },
   testDir: resolve(automationDir, "specs"),
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),

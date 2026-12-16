@@ -104,6 +104,8 @@ test("complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 sta
     writeFileSync(
       resolve(dir, "reports/phase3-results.json"),
       JSON.stringify({
+        runId: "test-complete",
+        appCommit: "5581847",
         generatedAt: "2026-12-09T17:05:00Z",
         selectedBatches: ["pricing", "fields", "templates", "regional", "entitlements", "security", "e2e", "release"],
         totals: { total: 1101, pass: 1088, fail: 0, blocked: 12, deferred: 1 },
@@ -111,6 +113,10 @@ test("complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 sta
         batches: [],
       }),
     );
+    writeFileSync(resolve(dir, "reports/results.json"), JSON.stringify({
+      config: { metadata: { qaRunId: "test-complete", qaAppCommit: "5581847", qaCommit: "3da6363" } },
+      suites: [],
+    }));
     const { outPath, model } = generateDashboard({ repoRoot: dir });
     const visible = assertCleanHtml(outPath);
     assert.equal(model.meta.isCompleteRegression, true);
@@ -291,6 +297,40 @@ test("stale Phase 4 results for mismatched commit SHA are rejected and forced ba
     assert.equal(model.phase4Summary.qaExecutionCounts.notRun, 122);
     assert.equal(model.phase4Summary.layerSummary.suiteStatus, "stale");
     assert.equal(model.runnerSummary.layers.find((l) => l.key === "phase4").suiteStatus, "stale");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Phase 4 linked runner results are counted once and cannot pass an entire workbook case", () => {
+  const dir = createTempDashboardWorkspace({ copyPhase4: true });
+  try {
+    writeFileSync(resolve(dir, "reports/pipeline-summary.json"), JSON.stringify({
+      runId: "current", commit: "application", qaCommit: "framework", scope: "phase4",
+      suites: { phase4: { status: "passed" }, playwright: { status: "passed" } },
+    }));
+    const browserReport = {
+      config: { metadata: { qaRunId: "current", qaAppCommit: "application", qaCommit: "framework" } },
+      suites: [{ specs: [{
+        file: "phase4/batch-b-hosted-pages.spec.ts",
+        title: "Synthetic linked check",
+        tests: [{ results: [{ status: "passed" }],
+          annotations: [{ type: "testCaseId", description: "IQ-P4-01-TC001" }] }],
+      }] }],
+    };
+    const result = resolve(dir, "reports/results.json");
+    writeFileSync(result, JSON.stringify(browserReport));
+    const current = generateDashboard({ repoRoot: dir }).model;
+    assert.equal(current.runnerSummary.layers.find((layer) => layer.key === "ui").passed, 1);
+    assert.equal(current.phase4Summary.qaExecutionCounts.pass, 0);
+    assert.equal(current.phase4Summary.qaExecutionCounts.notRun, 122);
+    assert.equal(current.phase4Summary.reqVerdictCounts.UNVERIFIED, 381);
+
+    browserReport.config.metadata.qaRunId = "older";
+    writeFileSync(result, JSON.stringify(browserReport));
+    const stale = generateDashboard({ repoRoot: dir }).model;
+    assert.equal(stale.runnerSummary.layers.find((layer) => layer.key === "ui").passed, 0);
+    assert.equal(stale.phase4Summary.qaExecutionCounts.notRun, 122);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

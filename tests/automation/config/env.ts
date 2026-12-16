@@ -24,7 +24,7 @@ export function assertSafeLocalTarget(rawUrl: string, label: string, allowExtraH
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error(`Invalid URL for ${label}: ${rawUrl}`);
+    throw new Error(`Invalid URL for ${label}.`);
   }
   const hostname = parsed.hostname.toLowerCase();
   if (hostname.endsWith(".supabase.co") || hostname.endsWith(".supabase.in")) {
@@ -51,7 +51,11 @@ export function assertSafeLocalTarget(rawUrl: string, label: string, allowExtraH
 }
 
 export function isDiscoveryOnlyInvocation(): boolean {
-  return process.env.QA_DISCOVERY_ONLY === "1" || process.argv.includes("--list");
+  const listing = process.argv.includes("--list");
+  if (!listing && process.env.QA_DISCOVERY_ONLY === "1") {
+    throw new Error("QA_DISCOVERY_ONLY requires Playwright --list.");
+  }
+  return listing;
 }
 
 function parseEnvFile(filePath: string): Record<string, string> {

@@ -197,21 +197,21 @@ function collectPlaywrightLeafTests(pwResults) {
       for (const testEntry of spec.tests ?? []) {
         const results = testEntry.results ?? [];
         const latest = results[results.length - 1];
-        const annotations = testEntry.annotations ?? latest?.annotations ?? [];
+        const annotations = [...(testEntry.annotations ?? []), ...(latest?.annotations ?? [])];
         const blockedNote = annotations.find((a) => a.type === "blocked")?.description;
         const tcAnnotation = annotations.find((a) => a.type === "testCaseId")?.description ?? "";
         const testCaseIds = tcAnnotation
           ? tcAnnotation.split(",").map((id) => id.trim()).filter(Boolean)
           : [...(spec.title.match(/TC-[A-Z0-9.-]+/gu) ?? [])];
 
-        let status = "passed";
-        if (blockedNote) status = "blocked";
-        else if (testEntry.status === "flaky") status = "flaky";
-        else if (testEntry.status === "skipped" || latest?.status === "skipped") status = "skipped";
+        let status = "not-executed";
+        if (testEntry.status === "flaky") status = "flaky";
         else if (latest?.status === "interrupted") status = "interrupted";
-        else if (testEntry.status === "unexpected" || latest?.status === "failed" || latest?.status === "timedOut") {
+        else if (testEntry.status === "unexpected" || ["failed", "timedOut"].includes(latest?.status)) {
           status = "failed";
-        }
+        } else if (blockedNote && latest) status = "blocked";
+        else if (latest?.status === "skipped" || testEntry.expectedStatus === "skipped") status = "skipped";
+        else if (latest?.status === "passed") status = "passed";
 
         collected.push({
           title: spec.title,
@@ -416,7 +416,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
     activeBatchKeys = new Set();
   } else if (Array.isArray(phase3Results?.selectedBatches)) {
     activeBatchKeys = new Set(phase3Results.selectedBatches);
-  } else if (phase3SuiteRecord && phase3SuiteRecord.status !== "not-run") {
+  } else if (!pipelineSummary?.qaCommit && phase3SuiteRecord && phase3SuiteRecord.status !== "not-run") {
     activeBatchKeys = new Set(PHASE3_BATCH_DEFS.map((b) => b.key));
   } else if (!pipelineSummary) {
     // Standalone invocation on saved artifacts
@@ -848,51 +848,41 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
   };
 }
 
-function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCaseId }) {
+function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, phase4ByCaseId }) {
   const manifest = readJsonIfExists(resolve(repoRoot, "tests/automation/traceability/phase4-traceability.json"));
   if (!manifest) return null;
 
+  const audit = readJsonIfExists(resolve(repoRoot, "tests/automation/traceability/phase4-assertion-audit.json"));
+  const auditedCases = new Map((audit?.workbookCases ?? []).map((testCase) => [testCase.id, testCase]));
   const phase4Results = readJsonIfExists(resolve(reportsDir, "phase4-results.json"));
   const phase4SuiteRecord = pipelineSummary?.suites?.phase4 ?? null;
-  const scopeAllowsPhase4 = !pipelineSummary || pipelineSummary.scope === "phase4" || pipelineSummary.scope === "all";
-
-  let staleMismatchWarning = null;
-  let ignorePhase4Results = false;
-  if (phase4Results) {
-    if (!scopeAllowsPhase4 || phase4SuiteRecord?.status === "not-run") {
-      staleMismatchWarning = `Ignored stale reports/phase4-results.json because current scope="${pipelineSummary?.scope ?? "unknown"}" did not execute Phase 4.`;
-      ignorePhase4Results = true;
-    } else if (
-      pipelineSummary?.commit &&
-      phase4Results.appCommit &&
-      pipelineSummary.commit !== "HEAD" &&
-      phase4Results.appCommit !== pipelineSummary.commit
-    ) {
-      staleMismatchWarning = `Stale Phase 4 result mismatch: phase4-results.json targeted commit ${phase4Results.appCommit}, while current run targeted ${pipelineSummary.commit}. Treating stale statuses as Not Run.`;
-      ignorePhase4Results = true;
-    }
-  }
-
-  const effectiveResults = ignorePhase4Results ? null : phase4Results;
+  const scopeAllowsPhase4 = ["phase4", "all"].includes(pipelineSummary?.scope)
+    && phase4SuiteRecord?.status !== "not-run";
+  const validIdentity = scopeAllowsPhase4 && pipelineSummary.runId && pipelineSummary.commit && pipelineSummary.qaCommit;
+  const freshResult = validIdentity && phase4Results?.runId === pipelineSummary.runId
+    && phase4Results.appCommit === pipelineSummary.commit && phase4Results.qaCommit === pipelineSummary.qaCommit;
+  const staleMismatchWarning = phase4Results && !freshResult
+    ? "Phase 4 result ignored because its run, application or framework identity does not match the current Phase 4 execution."
+    : null;
+  const effectiveResults = freshResult ? phase4Results : null;
   const resultCaseMap = new Map(
     (effectiveResults?.cases ?? []).map((c) => [c.testCaseId ?? c.caseId, c]),
   );
 
   const explorerCases = (manifest.cases ?? []).map((c) => {
     const rec = resultCaseMap.get(c.testCaseId);
-    const pwStatuses = !ignorePhase4Results && scopeAllowsPhase4 ? pwByCaseId.get(c.testCaseId) ?? [] : [];
+    const linkedOutcome = combineCaseExecutionStatus(scopeAllowsPhase4 ? phase4ByCaseId.get(c.testCaseId) ?? [] : []);
     const executionStatus = rec?.status
       ? normalizeExecutionStatus(rec.status)
-      : pwStatuses.length > 0
-        ? combineCaseExecutionStatus(pwStatuses)
+      : ["failed", "interrupted", "blocked", "skipped", "flaky"].includes(linkedOutcome)
+        ? linkedOutcome
         : "not-executed";
 
-    const coverageStatus =
-      c.coverageClass === "Manual / Visual Inspection"
-        ? "Manual only"
-        : c.coverageClass?.startsWith("Partial")
-          ? "Partially automated"
-          : "Automated";
+    const assessment = auditedCases.get(c.testCaseId);
+    const candidates = assessment?.candidateTests ?? [];
+    const coverageStatus = c.coverageClass === "Manual / Visual Inspection" && !candidates.length
+      ? "Manual only"
+      : assessment && !candidates.length ? "Not automated" : "Partially automated";
 
     return {
       phase: "4 (Phase 4)",
@@ -910,8 +900,10 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
       coverageStatus,
       isAutomated: coverageStatus === "Automated" || coverageStatus === "Partially automated",
       executionLayer: c.automationEligibility || "Manual / Playwright",
-      automationReferences: [`tests/automation/traceability/phase4-traceability.json (Batch ${c.plannedBatch})`],
-      notes: rec?.actualResult || (c.touchesHc17 ? "Priority HC17 auto-recovery gate" : c.touchesPriority61 ? "Touches Codex 61 partial/unverified reqs" : ""),
+      automationReferences: candidates.map((source) => `tests/automation/specs/phase4/${source}`),
+      notes: rec?.actualResult || (linkedOutcome === "passed"
+        ? "Linked Playwright checks passed. Full workbook case awaits explicit reconciliation."
+        : assessment?.assessment || (c.touchesHc17 ? "Priority HC17 auto-recovery gate" : c.touchesPriority61 ? "Touches Codex 61 partial/unverified reqs" : "")),
       defectId: rec?.defectId || "",
       moduleName: `Stage ${c.stage}`,
       executionStatus,
@@ -941,13 +933,13 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
     const blocked = bCases.filter((c) => c.executionStatus === "blocked").length;
     const deferred = bCases.filter((c) => c.executionStatus === "deferred").length;
     const notRun = bCases.filter((c) => c.executionStatus === "not-executed").length;
-    const executed = pass + fail;
-    let status = "not-run";
-    if (b.batch === "A") {
-      status = "ready";
-    } else if (executed > 0 || blocked > 0) {
-      status = fail > 0 ? "failed" : blocked > 0 && executed === 0 ? "blocked" : "passed";
-    }
+    const skipped = bCases.filter((c) => c.executionStatus === "skipped").length;
+    const flaky = bCases.filter((c) => c.executionStatus === "flaky").length;
+    const interrupted = bCases.filter((c) => c.executionStatus === "interrupted").length;
+    const executed = pass + fail + flaky + interrupted;
+    const status = fail > 0 ? "failed" : interrupted > 0 ? "interrupted" : blocked > 0 ? "blocked"
+      : skipped > 0 || flaky > 0 || (executed > 0 && notRun > 0) ? "partial"
+        : executed > 0 ? "passed" : "not-run";
     return {
       ...b,
       status,
@@ -955,9 +947,12 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
       fail,
       blocked,
       deferred,
+      skipped,
+      flaky,
+      interrupted,
       notRun,
       executed,
-      passRate: computePassRate(pass, 0, executed),
+      passRate: computePassRate(pass, flaky, executed),
     };
   });
 
@@ -966,7 +961,10 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
   const blocked = explorerCases.filter((c) => c.executionStatus === "blocked").length;
   const deferred = explorerCases.filter((c) => c.executionStatus === "deferred").length;
   const notRun = explorerCases.filter((c) => c.executionStatus === "not-executed").length;
-  const executed = pass + fail;
+  const skipped = explorerCases.filter((c) => c.executionStatus === "skipped").length;
+  const flaky = explorerCases.filter((c) => c.executionStatus === "flaky").length;
+  const interrupted = explorerCases.filter((c) => c.executionStatus === "interrupted").length;
+  const executed = pass + fail + flaky + interrupted;
 
   return {
     applicationBaseline: manifest.applicationBaseline,
@@ -977,7 +975,7 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
     priorPhaseRegressionCount: manifest.summary?.priorPhaseRegressionCount ?? 12,
     plannedAdditionalCount: manifest.summary?.plannedAdditionalScenariosCount ?? (manifest.plannedAdditionalScenarios ?? []).length,
     codexDispositionCounts: manifest.summary?.codexDispositionCounts ?? {},
-    qaExecutionCounts: { pass, fail, blocked, deferred, notRun, executed },
+    qaExecutionCounts: { pass, fail, blocked, deferred, skipped, flaky, interrupted, notRun, executed },
     reqVerdictCounts,
     releaseGates: manifest.releaseGates ?? [],
     unresolvedValidationItems: manifest.unresolvedValidationItems ?? [],
@@ -987,18 +985,18 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, pwByCas
     explorerCases,
     layerSummary: {
       key: "phase4",
-      label: "Phase 4 QA Automation Suite (Batches A–J)",
+      label: "Phase 4 workbook evidence (Batches A–J)",
       suiteStatus: staleMismatchWarning
         ? "stale"
         : phase4SuiteRecord?.status ?? (executed > 0 ? (fail > 0 ? "failed" : "passed") : "not-run"),
-      total: executed > 0 ? explorerCases.length : 0,
+      total: executed + skipped + blocked + deferred,
       passed: pass,
       failed: fail,
-      skipped: 0,
-      flaky: 0,
+      skipped,
+      flaky,
       blocked,
       deferred,
-      interrupted: 0,
+      interrupted,
       executed,
       passRate: computePassRate(pass, 0, executed),
       durationMs: safeNum(phase4SuiteRecord?.durationMs, 0),
@@ -1062,9 +1060,15 @@ export function generateDashboard(options = {}) {
   const pipelineSummary = readJsonIfExists(resolve(reportsDir, "pipeline-summary.json"));
   const unitResults = readJsonIfExists(resolve(reportsDir, "unit-results.json"));
   const integrationResults = readJsonIfExists(resolve(reportsDir, "integration-results.json"));
-  const playwrightResults = readJsonIfExists(resolve(reportsDir, "results.json"));
+  const candidatePlaywrightResults = readJsonIfExists(resolve(reportsDir, "results.json"));
+  const browserMetadata = candidatePlaywrightResults?.config?.metadata;
+  const currentPlaywright = pipelineSummary?.runId && browserMetadata?.qaRunId === pipelineSummary.runId
+    && browserMetadata.qaAppCommit === pipelineSummary.commit && browserMetadata.qaCommit === pipelineSummary.qaCommit;
+  const playwrightResults = !pipelineSummary || currentPlaywright ? candidatePlaywrightResults : null;
   const playwrightFailures = readJsonIfExists(resolve(reportsDir, "failed-tests.json"));
-  const phase3Results = readJsonIfExists(resolve(reportsDir, "phase3-results.json"));
+  const phase3Report = readJsonIfExists(resolve(reportsDir, "phase3-results.json"));
+  const phase3Results = !pipelineSummary?.qaCommit || (phase3Report?.runId === pipelineSummary.runId
+    && phase3Report.appCommit === pipelineSummary.commit) ? phase3Report : null;
 
   const dbAnalysis = analyzeIntegrationDatabaseCoverage(repoRoot);
   const playwrightLeafTests = collectPlaywrightLeafTests(playwrightResults);
@@ -1083,12 +1087,17 @@ export function generateDashboard(options = {}) {
   // Index executed test outcomes before Phase 3 reconciliation so both Phase 2 and Phase 3 reuse live evidence
   const pwByCaseId = new Map();
   const pwByFile = new Map();
+  const phase4ByCaseId = new Map();
   for (const pwTest of playwrightLeafTests) {
     if (!pwByFile.has(pwTest.file)) pwByFile.set(pwTest.file, []);
     pwByFile.get(pwTest.file).push(pwTest.status);
     for (const tcId of pwTest.testCaseIds) {
       if (!pwByCaseId.has(tcId)) pwByCaseId.set(tcId, []);
       pwByCaseId.get(tcId).push(pwTest.status);
+      if (currentPlaywright && pwTest.file.startsWith("tests/automation/specs/phase4/")) {
+        if (!phase4ByCaseId.has(tcId)) phase4ByCaseId.set(tcId, []);
+        phase4ByCaseId.get(tcId).push(pwTest.status);
+      }
     }
   }
   const unitByFile = new Map();
@@ -1117,8 +1126,21 @@ export function generateDashboard(options = {}) {
     repoRoot,
     reportsDir,
     pipelineSummary,
-    pwByCaseId,
+    phase4ByCaseId,
   });
+  if (options.writePhase4Evidence && phase4 && currentPlaywright
+    && pipelineSummary.suites?.phase4?.status !== "not-run") {
+    const report = {
+      runId: pipelineSummary.runId,
+      appCommit: pipelineSummary.commit,
+      qaCommit: pipelineSummary.qaCommit,
+      cases: phase4.explorerCases.map(({ testCaseId, executionStatus, notes }) => ({
+        testCaseId, status: executionStatus === "not-executed" ? "Not Run" : executionStatus, actualResult: notes,
+      })),
+      requirements: [],
+    };
+    writeFileSync(resolve(reportsDir, "phase4-results.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
+  }
   const futurePacks = discoverFuturePhasePacks(reportsDir);
 
   const layerBreakdown = [
@@ -1424,12 +1446,14 @@ export function generateDashboard(options = {}) {
     { label: "Phase 2 Defects CSV", href: "./exploratory/phase2/defects.csv", exists: existsSync(resolve(reportsDir, "exploratory/phase2/defects.csv")) },
     { label: "Phase 4 Manual Workbook (.xlsx)", href: "../resources/qa/InstantQuote_Phase_4_Manual_Test_Cases.xlsx", exists: existsSync(resolve(repoRoot, "resources/qa/InstantQuote_Phase_4_Manual_Test_Cases.xlsx")) },
     { label: "Phase 4 Traceability JSON", href: "../tests/automation/traceability/phase4-traceability.json", exists: existsSync(resolve(repoRoot, "tests/automation/traceability/phase4-traceability.json")) },
+    { label: "Phase 4 Assertion Audit", href: "../tests/automation/traceability/phase4-assertion-audit.json", exists: existsSync(resolve(repoRoot, "tests/automation/traceability/phase4-assertion-audit.json")) },
     { label: "Phase 4 Consolidated JSON", href: "./phase4-results.json", exists: existsSync(resolve(reportsDir, "phase4-results.json")) },
   ];
 
-  const totalRunnerTests = layerBreakdown.reduce((sum, l) => sum + safeNum(l.total, 0), 0);
-  const totalRunnerPassed = layerBreakdown.reduce((sum, l) => sum + safeNum(l.passed, 0) + safeNum(l.flaky, 0), 0);
-  const totalRunnerFailed = layerBreakdown.reduce((sum, l) => sum + safeNum(l.failed, 0) + safeNum(l.interrupted, 0), 0);
+  const runnerLayers = layerBreakdown.filter((layer) => layer.key !== "phase4");
+  const totalRunnerTests = runnerLayers.reduce((sum, l) => sum + safeNum(l.total, 0), 0);
+  const totalRunnerPassed = runnerLayers.reduce((sum, l) => sum + safeNum(l.passed, 0) + safeNum(l.flaky, 0), 0);
+  const totalRunnerFailed = runnerLayers.reduce((sum, l) => sum + safeNum(l.failed, 0) + safeNum(l.interrupted, 0), 0);
   const totalDurationMs =
     pipelineSummary?.durationMs ??
     safeNum(playwrightResults?.stats?.duration, 0) +
@@ -1451,7 +1475,10 @@ export function generateDashboard(options = {}) {
     completenessReasons.push(`phase3 batches=${phase3.selectedBatches.length}/${PHASE3_BATCH_DEFS.length}`);
   }
   if (notRunSuites.length > 0) completenessReasons.push(`unexecuted/blocked suites: ${notRunSuites.join(", ")}`);
-  if (phase4?.staleMismatchWarning) completenessReasons.push("stale phase4 commit mismatch");
+  if (phase4 && phase4Batch !== "all") completenessReasons.push(`phase4 batches=${phase4Batch}`);
+  if (pipelineSummary?.browser) completenessReasons.push(`browser=${pipelineSummary.browser}`);
+  if (phase4?.staleMismatchWarning) completenessReasons.push("stale phase4 evidence");
+  if (pipelineSummary?.qaCommit && !currentPlaywright) completenessReasons.push("missing current browser evidence");
   const isCompleteRegression = Boolean(pipelineSummary) && completenessReasons.length === 0;
 
   const meta = {
@@ -1832,7 +1859,7 @@ function renderDashboardHtml(model) {
       <div class="pill-grid">
         <div class="stat-pill"><strong>Requirements (381):</strong> QA Verified ${phase4Summary.reqVerdictCounts["VERIFIED WORKING"]} · Unverified ${phase4Summary.reqVerdictCounts.UNVERIFIED}</div>
         <div class="stat-pill"><strong>Codex Priority (61):</strong> ${phase4Summary.codexDispositionCounts.Partial ?? 52} Partial · ${phase4Summary.codexDispositionCounts.Unverified ?? 4} Unverified (incl. HC17) · ${phase4Summary.codexDispositionCounts.Deferred ?? 1} Deferred · ${phase4Summary.codexDispositionCounts.Blocked ?? 4} Blocked</div>
-        <div class="stat-pill"><strong>Baseline Cases (122):</strong> ${phase4Summary.qaExecutionCounts.pass} Pass · ${phase4Summary.qaExecutionCounts.fail} Fail · ${phase4Summary.qaExecutionCounts.blocked} Blocked · ${phase4Summary.qaExecutionCounts.notRun} Not Run</div>
+        <div class="stat-pill"><strong>Baseline Cases (122):</strong> ${phase4Summary.qaExecutionCounts.pass} Pass · ${phase4Summary.qaExecutionCounts.fail} Fail · ${phase4Summary.qaExecutionCounts.blocked} Blocked · ${phase4Summary.qaExecutionCounts.skipped} Skipped · ${phase4Summary.qaExecutionCounts.deferred} Deferred · ${phase4Summary.qaExecutionCounts.flaky} Flaky · ${phase4Summary.qaExecutionCounts.interrupted} Interrupted · ${phase4Summary.qaExecutionCounts.notRun} Not Run</div>
         <div class="stat-pill"><strong>Journeys & Regression:</strong> ${phase4Summary.e2eJourneysCount} E2E · ${phase4Summary.priorPhaseRegressionCount} Prior-Phase Reg · ${phase4Summary.plannedAdditionalCount} Planned Extra</div>
       </div>
       <table>

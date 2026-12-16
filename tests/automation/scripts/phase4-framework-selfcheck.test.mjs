@@ -14,6 +14,8 @@ import {
   formatUsdCents,
 } from "../helpers/financial-oracle.ts";
 import { loadPhase4Traceability } from "../traceability/test-metadata.ts";
+import { buildPlaywrightSelection, summarizePlaywrightSelection, validatePhase4BatchInput } from "./run-qa-pipeline.mjs";
+import { phase3BrowserOptions } from "../phase3/lib/live-harness.mjs";
 import { percentile95, resolveWorkloadProfile } from "../helpers/workload-profiles.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
@@ -173,7 +175,7 @@ test("independent QR decoder rejects malformed SVGs/PNGs safely", async () => {
 test("independent PDF inspector validates PDF headers, rejects malformed bytes, and parses synthetic pages/text", () => {
   assert.throws(() => inspectPdfBuffer(Buffer.from("not-a-pdf")), /Invalid PDF header/u);
   const samplePdf = Buffer.from(
-    "%PDF-1.4\n1 0 obj\n<< /Type /Page >>\nendobj\n2 0 obj\n<< /Title (Draft quotation) >>\nendobj\n3 0 obj\n<< /Length 36 >>\nstream\nBT ($2,349.00 · Page 1 of 1) Tj ET\nendstream\nendobj\n%%EOF\n",
+    "%PDF-1.4\n1 0 obj\n<< /Type /Page /Contents 3 0 R >>\nendobj\n2 0 obj\n<< /Title (Draft quotation) >>\nendobj\n3 0 obj\n<< /Length 36 >>\nstream\nBT ($2,349.00 · Page 1 of 1) Tj ET\nendstream\nendobj\n%%EOF\n",
     "latin1",
   );
   const inspected = inspectPdfBuffer(samplePdf);
@@ -213,7 +215,7 @@ test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, an
     env: { ...process.env, QA_SCOPE: "phase4", QA_PHASE4_BATCH: "all", QA_PW_GREP: "@all" },
   });
   assert.equal(validPhase4.status, 0, validPhase4.stderr);
-  assert.match(validPhase4.stdout, /Discovery preflight passed:/u);
+  assert.match(validPhase4.stdout, /Discovery preflight found [1-9]\d* runnable Playwright variations/u);
 });
 
 test("workload profiles enforce bounded limits and accurate p95 latency calculation", () => {
@@ -225,4 +227,54 @@ test("workload profiles enforce bounded limits and accurate p95 latency calculat
   assert.throws(() => resolveWorkloadProfile("extreme"), /Unsupported QA_WORKLOAD_PROFILE/u);
   assert.equal(percentile95([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]), 100);
   assert.equal(percentile95([]), 0);
+});
+
+test("selection intersects batches, browser and tags and excludes opt-in workloads by default", () => {
+  const args = buildPlaywrightSelection("phase4", { rawGrep: "@regression", browser: "webkit", headed: true }, validatePhase4BatchInput("B,J,b"));
+  assert.ok(args.includes("specs/phase4/batch-[bj]-"));
+  assert.deepEqual(args.slice(-7), ["--grep", "@regression", "--grep-invert", "@stress|@endurance", "--project", "webkit", "--headed"]);
+  assert.throws(() => validatePhase4BatchInput("all,B"), /cannot combine/u);
+  const stress = buildPlaywrightSelection("phase4", { rawGrep: "@stress" }, ["i"]);
+  assert.ok(stress.includes("@stress"));
+  assert.ok(!stress.includes("--grep-invert"));
+  const phase2 = buildPlaywrightSelection("phase2", { rawGrep: "@security" }, []);
+  const grep = new RegExp(phase2[phase2.indexOf("--grep") + 1]);
+  assert.ok(grep.test("@phase2 @security"));
+  assert.ok(!grep.test("@phase4 @security"));
+});
+
+test("discovery variations cannot masquerade as executed tests or include static skips", () => {
+  const outcome = summarizePlaywrightSelection({ suites: [{ specs: [
+    { file: "phase4/batch-c-sharing.spec.ts", tests: [
+      { expectedStatus: "skipped", results: [{ status: "skipped" }] },
+      { expectedStatus: "passed", results: [] },
+      { expectedStatus: "passed", results: [{ status: "interrupted" }] },
+    ] },
+    { file: "ui/other.spec.ts", tests: [{ expectedStatus: "passed", results: [{ status: "passed" }] }] },
+  ] }] });
+  assert.deepEqual(outcome, { variations: 3, phase4Variations: 2, executed: 1, phase4Executed: 0, phase4Status: "interrupted" });
+});
+
+test("PDF inspection resolves per-page font maps with colliding glyph IDs", () => {
+  const cmap = (hex) => `<< >>\nstream\n1 beginbfrange\n<0001> <0001> [<${hex}>]\nendbfrange\nendstream`;
+  const objects = [
+    "<< /Type /Page /Contents 2 0 R /Resources 3 0 R >>",
+    "<< >>\nstream\nBT /F1 10 Tf [<0001>] TJ /F2 11 Tf [<0001>] TJ ET\nendstream",
+    "<< /Font << /F1 4 0 R /F2 5 0 R >> >>",
+    "<< /Type /Font /ToUnicode 6 0 R >>",
+    "<< /Type /Font /ToUnicode 7 0 R >>",
+    cmap("0024"),
+    cmap("0032"),
+    "<< /Type /Page /Contents 8 0 R /Resources 3 0 R >>",
+  ];
+  const pdf = Buffer.from("%PDF-1.4\n" + objects.map((body, i) =>
+    `${i + 1} 0 obj\n${body}\nendobj\n`).join("") + "%%EOF\n");
+  assert.deepEqual(inspectPdfBuffer(pdf).pagesText, ["$ 2", ""]);
+});
+
+test("Phase 3 launch options preserve pipeline headed mode and validated slow motion", () => {
+  assert.deepEqual(phase3BrowserOptions({}, []), { headless: true });
+  assert.deepEqual(phase3BrowserOptions({ QA_HEADED: "1", QA_SLOW_MO: "40" }, []), { headless: false, slowMo: 40 });
+  assert.deepEqual(phase3BrowserOptions({}, ["--headed", "--slow-mo=60"]), { headless: false, slowMo: 60 });
+  assert.throws(() => phase3BrowserOptions({ QA_SLOW_MO: "-1" }, []), /slow motion/u);
 });

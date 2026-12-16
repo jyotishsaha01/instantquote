@@ -158,7 +158,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         // Simulated expired DB deadline rejects acceptance
         const q2 = await createIssuedPrivateQuotation(ownerA.api, workspaceA.id, { currency: "USD" });
         harness.queryScalar(
-          `update public.workspace_quotation_shares set expires_at = now() - interval '2 hours' where quotation_id = '${q2.quotationId}';`,
+          `update public.workspace_quotation_share_links set expires_at = now() - interval '2 hours' where quotation_id = '${q2.quotationId}';`,
         );
         const expiredAccept = await anon.api.postPublicQuotationAccess({
           token: q2.token,

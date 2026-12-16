@@ -1,5 +1,6 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { resolve } from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { QaEnvironment } from "../config/env.ts";
@@ -80,14 +81,14 @@ export class MailpitClient {
   }
 
   async listMessages(limit = 50): Promise<MailpitMessageSummary[]> {
-    const response = await fetch(`${this.mailpitUrl}/api/v1/messages?limit=${limit}`);
-    if (!response.ok) return [];
+    const response = await fetch(`${this.mailpitUrl}/api/v1/messages?limit=${limit}`, { signal: AbortSignal.timeout(3000) });
+    if (!response.ok) throw new Error(`Mailpit message listing failed: HTTP ${response.status}`);
     const payload = (await response.json()) as { messages?: MailpitMessageSummary[] };
     return payload.messages ?? [];
   }
 
   async getMessageDetail(id: string): Promise<MailpitMessageDetail> {
-    const response = await fetch(`${this.mailpitUrl}/api/v1/message/${encodeURIComponent(id)}`);
+    const response = await fetch(`${this.mailpitUrl}/api/v1/message/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(3000) });
     if (!response.ok) {
       throw new Error(`Failed to fetch Mailpit message ${id}: status ${response.status}`);
     }
@@ -277,7 +278,7 @@ export class SupabaseTestHarness {
     const result = spawnSync(
       process.execPath,
       ["--conditions=react-server", "--env-file=.env.local", script, "--once"],
-      { cwd: this.env.repoRoot, encoding: "utf8", timeout: timeoutMs },
+      { cwd: this.env.repoRoot, encoding: "utf8", timeout: timeoutMs, env: this.notificationWorkerEnv() },
     );
     return {
       status: result.status ?? 1,
@@ -291,8 +292,35 @@ export class SupabaseTestHarness {
     return spawn(
       process.execPath,
       ["--conditions=react-server", "--env-file=.env.local", script],
-      { cwd: this.env.repoRoot, stdio: ["ignore", "pipe", "pipe"] },
+      { cwd: this.env.repoRoot, stdio: ["ignore", "ignore", "inherit"], env: this.notificationWorkerEnv() },
     );
+  }
+
+  private notificationWorkerEnv(): NodeJS.ProcessEnv {
+    if (this.env.discoveryOnly) throw new Error("Notification workers cannot run during discovery.");
+    return {
+      ...process.env,
+      INSTANTQUOTE_ENV: "local",
+      INSTANTQUOTE_EMAIL_PROVIDER: "",
+      INSTANTQUOTE_SES_SEND_ENABLED: "0",
+      INSTANTQUOTE_MAILPIT_URL: this.env.mailpitUrl,
+      SUPABASE_URL: this.env.supabaseUrl,
+      SUPABASE_PUBLISHABLE_KEY: this.env.supabasePublishableKey,
+      SUPABASE_SECRET_KEY: this.env.supabaseSecretKey,
+    };
+  }
+
+  async stopNotificationWorker(worker: ChildProcess): Promise<void> {
+    if (worker.exitCode !== null || worker.signalCode !== null) return;
+    const exited = once(worker, "exit");
+    const forceExit = setTimeout(() => worker.kill("SIGKILL"), 5_000);
+    worker.kill("SIGTERM");
+    try {
+      const [code, signal] = await exited;
+      if (code !== 0 && signal !== "SIGTERM") throw new Error(`Notification worker shutdown failed: ${code ?? signal}`);
+    } finally {
+      clearTimeout(forceExit);
+    }
   }
 
   async cleanup(): Promise<void> {

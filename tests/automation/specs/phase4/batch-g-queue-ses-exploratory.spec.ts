@@ -73,10 +73,10 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         const downgradeStates = harness.queryJsonRows<{ kind: string; state: string }>(
           `select kind, state from public.workspace_transactional_email_outbox where workspace_id = '${downgradeWs.id}' and record_id = '${enq1.receipt.reference}';`,
         );
-        expect(downgradeStates.length).toBeGreaterThanOrEqual(1);
-        for (const row of downgradeStates) {
-          expect(row.state).toBe("skipped");
-        }
+        expect(downgradeStates.sort((a, b) => a.kind.localeCompare(b.kind))).toEqual([
+          { kind: "enquiry-business", state: "skipped" },
+          { kind: "enquiry-customer", state: "skipped" },
+        ]);
         expect(await harness.mailpit.findMessagesFor(downgradeCustomer)).toHaveLength(0);
         // Committed enquiry row must remain completely intact (email skipping never reverts enquiries)
         expect(
@@ -125,10 +125,10 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         const workerA = harness.startNotificationWorker();
         const workerB = harness.startNotificationWorker();
         try {
-          await harness.mailpit.waitForTransactionalEmail(bulkEmails[bulkEmails.length - 1], "Thank you for your enquiry", 15_000);
+          await Promise.all(bulkEmails.map((recipient) =>
+            harness.mailpit.waitForTransactionalEmail(recipient, "Thank you for your enquiry", 15_000)));
         } finally {
-          workerA.kill("SIGTERM");
-          workerB.kill("SIGTERM");
+          await Promise.all([harness.stopNotificationWorker(workerA), harness.stopNotificationWorker(workerB)]);
         }
 
         // Every customer must receive EXACTLY 1 acknowledgement despite concurrent workers

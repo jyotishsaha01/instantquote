@@ -22,131 +22,139 @@ import { attachTraceability } from "../../traceability/test-metadata.ts";
  * Excluded from routine `@phase4` regression by design (`@stress @endurance`);
  * configure scale via `QA_WORKLOAD_PROFILE=light|moderate|heavy`.
  */
-test.describe("Batch I — Separately Selectable Stress, Volume & Endurance Suite (@stress @endurance)", () => {
-  test(
-    "P4-I-EXP-03: Configurable bounded workload (large dataset, repeated pricing/PDF/scanner burst, worker backlog & memory endurance) @stress @endurance @performance",
-    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      const profile = resolveWorkloadProfile();
-      attachTraceability(testInfo, {
-        phase: "4",
-        batch: "I",
-        module: "4.15 Stress, Volume & Endurance",
-        requirementId: "SP09,SP15,SP16,SP18,SP24",
-        scenarioId: `Bounded Workload Profile=${profile.name}`,
-        testCaseId: "P4-I-EXP-03",
-        tags: ["@stress", "@endurance", "@performance"],
-        expectedResult:
-          "Configurable light/moderate/heavy stress profile maintains p95 latency bounds, 0 unintended 500s, clean worker backlog drainage, and bounded JS heap growth across endurance loops.",
-      });
+test.describe("Batch I — Opt-in stress and browser endurance", () => {
+  for (const mode of ["stress", "endurance"] as const) {
+    test(
+      `P4-I-EXP-03: Bounded ${mode} workload @${mode} @performance`,
+      async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+        const profile = resolveWorkloadProfile();
+        test.setTimeout(180_000);
+        attachTraceability(testInfo, {
+          phase: "4",
+          batch: "I",
+          module: "4.15 Stress, Volume & Endurance",
+          requirementId: mode === "stress" ? "SP09,SP18" : "SP15,SP18",
+          scenarioId: `Bounded Workload Profile=${profile.name}`,
+          testCaseId: "P4-I-EXP-03",
+          tags: [`@${mode}`, "@performance"],
+          expectedResult: mode === "stress"
+            ? "The analytics report reconciles seeded and submitted enquiries, and the bounded bursts stay within the API p95 budget."
+            : "Every reload recalculates the correct local price and Chromium heap growth stays bounded when supported.",
+        });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
-      await owner.api.putTransactionalEmail(workspace.id, {
-        email: owner.user.email,
-        enquiries: true,
-        acceptances: true,
-        bookings: true,
-        version: 0,
-      });
+        const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
 
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
-      const draft = await readDraft(owner.api, workspace.id, form.id);
-      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
-        ...draft.configuration,
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
-        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
-      });
-      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
+        const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+        const draft = await readDraft(owner.api, workspace.id, form.id);
+        const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+          ...draft.configuration,
+          pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+          experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+          fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+        });
+        const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+        expect(pub.status).toBe(200);
 
-      // 1. Seed profile.seedRows durable enquiries + visits into workspace for query-volume stress
-      harness.queryScalar(`
-        insert into public.workspace_quote_enquiries
-          (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
-           quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
-        select
-          '${workspace.id}',
-          '${form.id}',
-          ${pub.updatedForm.publishedVersion ?? 1},
-          gen_random_uuid(),
-          encode(sha256(convert_to('stress-enq-' || g::text, 'UTF8')), 'hex'),
-          'Volume Guest ' || g::text,
-          'vol-' || g::text || '@example.test',
-          'Volume Stress Quote',
-          '[]'::jsonb,
-          '[{"label":"Base","amountCents":5000}]'::jsonb,
-          5000,
-          'USD',
-          1,
-          'shared',
-          clock_timestamp() - interval '1 hour'
-        from generate_series(1, ${profile.seedRows}) as g;
-      `);
-
-      // 2. Concurrent customer enquiry burst up to profile.maxEnquiryBurst / concurrency
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
-      const latencies: number[] = [];
-      let serverErrors = 0;
-      try {
-        const batchSize = Math.min(profile.maxEnquiryBurst, profile.concurrentRequests);
-        const burstResults = await runSynchronizedRace(
-          Array.from({ length: batchSize }, (_, i) => async () => {
-            const t0 = performance.now();
-            const res = await anon.api.submitPublicEnquiry(form.slug, {
-              version: pub.updatedForm.publishedVersion,
-              submissionKey: randomUUID(),
-              name: `Stress Guest ${i}`,
-              email: `stress-${i}-${randomUUID().slice(0, 6)}@example.test`,
-              consent: true,
-              notes: `Workload profile ${profile.name}`,
-              answers: { rooms: (i % 5) + 1 },
-            });
-            latencies.push(performance.now() - t0);
-            return res.status();
-          }),
-        );
-        for (const r of burstResults) {
-          if (r.status === "rejected" || r.value >= 500) serverErrors += 1;
-        }
-
-        // 3. Endurance loop on browser public page verifying zero runaway JS heap growth (SP15, SP18)
-        const publicPage = new PublicQuotePage(anon.page);
-        await publicPage.gotoHosted(form.slug);
-        const baselineVitals = await collectBrowserWebVitals(anon.page);
-
-        for (let cycle = 0; cycle < profile.enduranceCycles; cycle += 1) {
-          await anon.page.reload({ waitUntil: "domcontentloaded" });
-          const qtyInput = anon.page.locator("input[type='number']").first();
-          if (await qtyInput.isVisible()) {
-            await qtyInput.fill(String((cycle % 8) + 1));
+        const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+        if (mode === "endurance") {
+          try {
+            const publicPage = new PublicQuotePage(anon.page);
+            await publicPage.gotoHosted(form.slug);
+            const baseline = await collectBrowserWebVitals(anon.page);
+            const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+            for (let cycle = 0; cycle < profile.enduranceCycles; cycle += 1) {
+              await anon.page.reload({ waitUntil: "domcontentloaded" });
+              const rooms = (cycle % 8) + 1;
+              await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill(String(rooms));
+              await expect(anon.page.locator(".estimate strong").first()).toHaveText(usd.format(rooms * 25));
+            }
+            const final = await collectBrowserWebVitals(anon.page);
+            if (baseline.jsHeapUsedMb !== null && final.jsHeapUsedMb !== null) {
+              expect(final.jsHeapUsedMb - baseline.jsHeapUsedMb).toBeLessThanOrEqual(profile.maxHeapGrowthMb);
+            } else {
+              testInfo.annotations.push({ type: "measurement-unavailable", description: "Browser does not expose used JS heap." });
+            }
+          } finally {
+            await anon.context.close();
           }
+          return;
         }
-        const finalVitals = await collectBrowserWebVitals(anon.page);
-        if (baselineVitals.jsHeapUsedMb !== null && finalVitals.jsHeapUsedMb !== null) {
-          const heapDeltaMb = finalVitals.jsHeapUsedMb - baselineVitals.jsHeapUsedMb;
-          expect(heapDeltaMb).toBeLessThanOrEqual(profile.maxHeapGrowthMb);
+
+        // Seed a known enquiry population before measuring the filtered analytics query.
+        harness.queryScalar(`
+          insert into public.workspace_quote_enquiries
+            (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
+             quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
+          select
+            '${workspace.id}',
+            '${form.id}',
+            ${pub.updatedForm.publishedVersion ?? 1},
+            gen_random_uuid(),
+            encode(sha256(convert_to('stress-enq-' || g::text, 'UTF8')), 'hex'),
+            'Volume Guest ' || g::text,
+            'vol-' || g::text || '@example.test',
+            'Volume Stress Quote',
+            '[]'::jsonb,
+            '[{"label":"Base","amountCents":5000}]'::jsonb,
+            5000,
+            'USD',
+            1,
+            'shared',
+            clock_timestamp() - interval '1 hour'
+          from generate_series(1, ${profile.seedRows}) as g;
+        `);
+
+        const latencies: number[] = [];
+        let successful = 0;
+        try {
+          for (let start = 0; start < profile.maxEnquiryBurst; start += profile.concurrentRequests) {
+            const length = Math.min(profile.concurrentRequests, profile.maxEnquiryBurst - start);
+            const group = Array.from({ length }, (_, i) => {
+              const key = randomUUID();
+              const rooms = ((start + i) % 5) + 1;
+              return async () => {
+                const t0 = performance.now();
+                const response = await anon.api.submitPublicEnquiry(form.slug, {
+                  version: pub.updatedForm.publishedVersion, submissionKey: key,
+                  name: `Stress Guest ${start + i}`, email: `stress-${key}@example.test`,
+                  consent: true, answers: { rooms },
+                });
+                latencies.push(performance.now() - t0);
+                expect(response.status()).toBe(201);
+                expect(await response.json()).toMatchObject({ receipt: { totalCents: rooms * 2500, currency: "USD" } });
+              };
+            });
+            const results = await runSynchronizedRace(group);
+            for (const result of results) {
+              if (result.status === "rejected") throw result.reason;
+              successful += 1;
+            }
+          }
+        } finally {
+          await anon.context.close();
         }
-      } finally {
-        await anon.context.close();
-      }
+        expect(successful).toBe(profile.maxEnquiryBurst);
+        const analysisStart = performance.now();
+        const report = await owner.api.getConversionAnalytics(workspace.id, { days: 30, form: form.id });
+        latencies.push(performance.now() - analysisStart);
+        expect(report.status()).toBe(200);
+        expect(await report.json()).toMatchObject({ enquiries: profile.seedRows + successful, accepted: 0 });
 
-      // 4. Repeated PDF export stress + large-list dashboard query latency verification
-      const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
-        currency: "USD",
-        items: [{ label: "Endurance Service", quantity: 1, unitCents: 95_000 }],
-      });
-      for (let i = 0; i < profile.pdfIterations; i += 1) {
-        const t0 = performance.now();
-        const pdfRes = await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId);
-        latencies.push(performance.now() - t0);
-        if (pdfRes.status() >= 500) serverErrors += 1;
-        expect([200, 429]).toContain(pdfRes.status());
-      }
+        // 4. Repeated PDF export stress + large-list dashboard query latency verification
+        const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+          currency: "USD",
+          items: [{ label: "Endurance Service", quantity: 1, unitCents: 95_000 }],
+        });
+        for (let i = 0; i < profile.pdfIterations; i += 1) {
+          const t0 = performance.now();
+          const pdfRes = await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId);
+          latencies.push(performance.now() - t0);
+          expect(pdfRes.status()).toBe(200);
+          expect(pdfRes.headers()["content-type"]).toContain("application/pdf");
+        }
 
-      // Drain queued email backlog via worker cleanly
-      expect(harness.runNotificationWorkerOnce(45_000).status).toBe(0);
-
-      expect(serverErrors, "Stress profile produced 5xx server errors").toBe(0);
-      expect(percentile95(latencies)).toBeLessThanOrEqual(profile.maxP95ApiMs);
-    },
-  );
+        expect(percentile95(latencies)).toBeLessThanOrEqual(profile.maxP95ApiMs);
+      },
+    );
+  }
 });

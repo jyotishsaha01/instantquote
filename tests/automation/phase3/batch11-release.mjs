@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, launchPhase3Browser, phase3BrowserOptions, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
@@ -39,9 +39,7 @@ async function runEngineSmoke(browserType, engineName, baseURL, slug) {
   if (!executable || !existsSync(executable)) {
     return { status: "Blocked", ok: false, note: `Blocked: Playwright ${engineName} binary not installed at ${executable}.` };
   }
-  const headed = process.env.QA_HEADED === "1" || process.argv.includes("--headed");
-  const slowMo = Number.parseInt(process.env.QA_SLOW_MO || "0", 10) || 0;
-  const browser = await browserType.launch({ headless: !headed, ...(slowMo > 0 ? { slowMo } : {}) });
+  const browser = await browserType.launch(phase3BrowserOptions());
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });

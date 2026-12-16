@@ -4,6 +4,14 @@
 
 Phase 2 foundation is the only active development priority. Use the [Phase 2 Implementation Addendum, revision 1.1](../resources/product/InstantQuote_Phase_2_Implementation_Addendum.md). Later-phase work is paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md), which retains the prior task queue and evidence.
 
+## Phase 4 independent QA framework audit
+
+This checkpoint applies to the QA branch only. The [assertion audit](../tests/automation/traceability/phase4-assertion-audit.json) reconciles the workbook with the Phase 4 addendum and uses the application at `d53fc4d`. It distinguishes 21 requirements with reviewed direct assertions, 352 with candidate mappings and eight with no direct mapping. All 122 workbook cases remain **Not Run**. The previously reported local application evidence and DEF-01–DEF-10 remain separate.
+
+Repaired batch selection, stale and duplicate evidence handling, false passes from manual placeholders and no-result runs, quotation journey payloads, diagnostics and analytics fixtures, and independent PDF extraction. The paid restart case models an expired Mailpit delivery lease and requires recovery without a duplicate message. The stress and endurance profiles are separate opt-in selections.
+
+Discovery found 78 distinct Phase 4 test instances across 230 browser variations. Six variations are explicitly skipped external/manual placeholders. Chromium discovers both opt-in workload variants. The full application run, browser behavior, native/external integrations, broader assertion validation and original visual comparisons remain open. Hold branch consolidation and QA execution for founder review.
+
 ## Current and next stage
 
 **Signed off · 2.1 Application Foundation and Environment Configuration.** Founder approved the [verification at `9c8321a`](https://github.com/jyotishsaha01/instantquote/blob/9c8321a775203705bde8eb25d0c5c143197434d9/docs/STATUS.md).

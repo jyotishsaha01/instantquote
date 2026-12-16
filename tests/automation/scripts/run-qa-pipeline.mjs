@@ -1,8 +1,9 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { generateDashboard } from "./generate-dashboard.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
@@ -84,9 +85,10 @@ function clearStaleArtifacts() {
     "pipeline-summary.json",
     "phase3-results.json",
     "phase4-results.json",
+    "html",
   ]) {
     const target = resolve(reportsDir, name);
-    if (existsSync(target)) rmSync(target, { force: true });
+    if (existsSync(target)) rmSync(target, { recursive: true, force: true });
   }
 }
 
@@ -96,7 +98,10 @@ const SUPPORTED_PHASE4_BATCHES = new Set(["a", "b", "c", "d", "e", "f", "g", "h"
 export function validatePhase4BatchInput(rawBatch) {
   const normalized = String(rawBatch || "all").trim().toLowerCase();
   if (!normalized || normalized === "none") return [];
-  const tokens = normalized.split(",").map((s) => s.trim()).filter(Boolean);
+  const tokens = [...new Set(normalized.split(",").map((s) => s.trim()))];
+  if (tokens.includes("all") && tokens.length > 1) {
+    throw new Error("QA_PHASE4_BATCH cannot combine all with individual batches.");
+  }
   for (const token of tokens) {
     if (!SUPPORTED_PHASE4_BATCHES.has(token)) {
       throw new Error(`Unsupported QA_PHASE4_BATCH selector: "${token}". Expected all or A..J.`);
@@ -106,12 +111,29 @@ export function validatePhase4BatchInput(rawBatch) {
 }
 
 export function resolvePlaywrightGrep(scope, rawGrep) {
-  const trimmed = String(rawGrep || "").trim();
-  if (trimmed && trimmed !== "@all") return trimmed;
-  if (scope === "phase4") return "@phase4";
-  if (scope === "phase3") return "@phase3";
-  if (scope === "phase2") return "@phase2";
-  return "";
+  const requested = String(rawGrep || "").trim();
+  const filter = requested && requested !== "@all" ? requested : "";
+  const phaseTag = { phase2: "@phase2", phase3: "@phase3" }[scope];
+  if (phaseTag && filter) return `(?=.*${phaseTag})(?=.*(?:${filter}))`;
+  return phaseTag || filter;
+}
+
+export function buildPlaywrightSelection(scope, opts, phase4Batches) {
+  const args = ["test", "--config", "tests/automation/playwright.config.ts"];
+  const grep = resolvePlaywrightGrep(scope, opts.rawGrep);
+  if (scope === "phase4" || scope === "all") {
+    const phase4 = phase4Batches.includes("all")
+      ? "phase4/"
+      : phase4Batches.length ? `phase4/batch-[${phase4Batches.join("")}]-` : "(?!)";
+    args.push(scope === "all" ? `specs/(?!phase4/)|specs/${phase4}` : `specs/${phase4}`);
+  }
+  if (grep) args.push("--grep", grep);
+  if (opts.rawGrep !== "@stress" && opts.rawGrep !== "@endurance") {
+    args.push("--grep-invert", "@stress|@endurance");
+  }
+  if (opts.browser) args.push("--project", opts.browser);
+  if (opts.headed) args.push("--headed");
+  return args;
 }
 
 function parsePipelineOptions() {
@@ -135,25 +157,40 @@ function parsePipelineOptions() {
   };
 }
 
-function verifyPlaywrightSelection(pwGrep, browserProject = "") {
-  const pwBin = resolve(repoRoot, "node_modules/.bin/playwright");
-  const args = ["test", "--config", "tests/automation/playwright.config.ts", "--list"];
-  if (pwGrep) args.push("--grep", pwGrep);
-  if (browserProject) args.push("--project", browserProject);
-  const res = spawnSync(pwBin, args, {
+function listPlaywrightSelection(args, env) {
+  const res = spawnSync(resolve(repoRoot, "node_modules/.bin/playwright"), [...args, "--list", "--reporter=json"], {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, QA_DISCOVERY_ONLY: "1" },
+    env: { ...process.env, ...env, QA_DISCOVERY_ONLY: "1" },
+    maxBuffer: 16 * 1024 * 1024,
   });
-  const output = `${res.stdout || ""}\n${res.stderr || ""}`;
-  const totalMatch = output.match(/Total:\s*(\d+)\s+test/iu);
-  const discoveredCount = totalMatch ? Number.parseInt(totalMatch[1], 10) : 0;
-  if (res.status !== 0 || discoveredCount <= 0) {
-    throw new Error(
-      `Playwright discovery failed or selected 0 tests (grep="${pwGrep || "@all"}", project="${browserProject || "all"}", exit=${res.status}):\n${output.trim()}`,
-    );
+  if (res.status !== 0) throw new Error(`Playwright discovery failed: ${res.stderr || res.stdout || res.error}`);
+  return summarizePlaywrightSelection(JSON.parse(res.stdout));
+}
+
+export function summarizePlaywrightSelection(report) {
+  const specs = [];
+  function visit(suite) {
+    specs.push(...(suite.specs ?? []));
+    for (const child of suite.suites ?? []) visit(child);
   }
-  return discoveredCount;
+  for (const suite of report?.suites ?? []) visit(suite);
+  const phase4 = specs.filter((spec) => /(?:^|\/)phase4\//.test(spec.file));
+  const entries = (items) => items.flatMap((spec) => spec.tests ?? []);
+  const discovered = (tests) => tests.filter((test) => test.expectedStatus !== "skipped").length;
+  const completed = (tests) => tests.filter((test) => test.results?.some((result) =>
+    ["passed", "failed", "timedOut"].includes(result.status))).length;
+  const phase4Tests = entries(phase4);
+  const phase4Executed = completed(phase4Tests);
+  const phase4Failed = phase4Tests.some((test) => test.status === "unexpected");
+  const phase4Interrupted = phase4Tests.some((test) => test.results?.at(-1)?.status === "interrupted");
+  return {
+    variations: discovered(entries(specs)),
+    phase4Variations: discovered(phase4Tests),
+    phase4Executed,
+    executed: completed(entries(specs)),
+    phase4Status: phase4Failed ? "failed" : phase4Interrupted ? "interrupted" : phase4Executed ? "passed" : "blocked",
+  };
 }
 
 async function main() {
@@ -165,7 +202,7 @@ async function main() {
   }
 
   const qaSource = opts.qaSource;
-  const pwGrep = resolvePlaywrightGrep(scope, opts.rawGrep);
+  const pwGrep = opts.rawGrep || "@all";
   const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "phase4" || scope === "all";
   const runPhase3 = scope === "phase3" || scope === "all";
   const runPhase4 = scope === "phase4" || scope === "all";
@@ -174,9 +211,22 @@ async function main() {
     throw new Error(`Unsupported QA_BROWSER "${opts.browser}". Expected chromium | firefox | webkit.`);
   }
 
-  if (runPlaywright) {
-    const discovered = verifyPlaywrightSelection(pwGrep, opts.browser);
-    console.log(`Discovery preflight passed: ${discovered} Playwright test(s) selected for grep="${pwGrep || "@all"}" (project="${opts.browser || "default"}").`);
+  if (opts.slowMo && (!/^\d+$/.test(opts.slowMo) || Number(opts.slowMo) > 5000)) {
+    throw new Error("QA_SLOW_MO must be an integer between 0 and 5000 milliseconds.");
+  }
+  const browserEnv = {
+    QA_HEADED: opts.headed ? "1" : "0",
+    QA_SLOW_MO: opts.slowMo,
+    QA_BROWSER: opts.browser,
+    QA_WORKLOAD_PROFILE: opts.workload,
+  };
+  const pwArgs = buildPlaywrightSelection(scope, opts, phase4Batches);
+  const discovered = runPlaywright ? listPlaywrightSelection(pwArgs, browserEnv) : null;
+  if (discovered) {
+    if (!discovered.variations || (scope === "phase4" && !discovered.phase4Variations)) {
+      throw new Error("Playwright selected zero runnable tests for the requested scope, batch, browser and suite.");
+    }
+    console.log(`Discovery preflight found ${discovered.variations} runnable Playwright variations, including ${discovered.phase4Variations} in Phase 4.`);
   }
 
   if (validateOnly) {
@@ -186,13 +236,17 @@ async function main() {
     return;
   }
 
+  if (process.env.QA_DISCOVERY_ONLY === "1" || process.env.INSTANTQUOTE_ENV === "production") {
+    throw new Error("Application execution is incompatible with the discovery-only or production environment.");
+  }
   clearStaleArtifacts();
 
   let typecheckPassed = process.env.QA_TYPECHECK_PASSED === "1";
   const buildPassed = process.env.QA_BUILD_PASSED === "1";
   if (!typecheckPassed && existsSync(resolve(repoRoot, "node_modules/.bin/tsc"))) {
-    const tc = runCommand(resolve(repoRoot, "node_modules/.bin/tsc"), ["--noEmit"]);
-    typecheckPassed = tc.status === "passed";
+    const generated = runCommand(resolve(repoRoot, "node_modules/.bin/next"), ["typegen"]);
+    typecheckPassed = generated.status === "passed"
+      && runCommand(resolve(repoRoot, "node_modules/.bin/tsc"), ["--noEmit"]).status === "passed";
   }
 
   const suites = {
@@ -203,6 +257,8 @@ async function main() {
     phase4: { status: "not-run", exitCode: null, durationMs: 0, command: `playwright test --grep ${pwGrep || "@phase4"} (batches=${phase4Batches.join(",") || "none"})` },
   };
 
+  const appCommit = process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "HEAD"]);
+  const qaCommit = process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "HEAD"]);
   let managedServer = null;
   let playwrightBaseUrl = process.env.PW_BASE_URL || "http://127.0.0.1:3016";
   let playwrightReuse = process.env.PW_REUSE_SERVER === "1" ? "1" : "0";
@@ -220,6 +276,7 @@ async function main() {
   try {
     console.log("\n=== [1/3] Running Unit Tests ===");
     suites.unit = runCommand(process.execPath, [
+      "--conditions=react-server",
       "--disable-warning=ExperimentalWarning",
       "--test",
       "--test-reporter=spec",
@@ -231,6 +288,10 @@ async function main() {
 
     console.log("\n=== [2/3] Running Integration & Database Tests ===");
     const envLocalPath = resolve(repoRoot, ".env.local");
+    if (existsSync(envLocalPath)) {
+      const { loadQaEnvironment } = await import("../config/env.ts");
+      loadQaEnvironment({ discoveryOnly: false });
+    }
     if (!existsSync(envLocalPath)) {
       const reason = "Missing .env.local. Run `npm run backend:start` to start the isolated local Supabase stack.";
       console.warn(`Integration suite blocked: ${reason}`);
@@ -292,28 +353,28 @@ async function main() {
 
     if (runPlaywright) {
       console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
-      const pwArgs = ["test", "--config", "tests/automation/playwright.config.ts"];
-      if (pwGrep) pwArgs.push("--grep", pwGrep);
-      if (opts.browser) pwArgs.push("--project", opts.browser);
-      if (opts.headed) pwArgs.push("--headed", "--workers=1");
-      suites.playwright = runCommand(
-        resolve(repoRoot, "node_modules/.bin/playwright"),
-        pwArgs,
-        {
-          QA_RUN_ID: runId,
-          PW_BASE_URL: playwrightBaseUrl,
-          PW_REUSE_SERVER: playwrightReuse,
-          QA_PHASE4_BATCH: phase4Batches.join(",") || "none",
-          ...(opts.headed ? { QA_HEADED: "1" } : {}),
-          ...(opts.slowMo ? { QA_SLOW_MO: opts.slowMo } : {}),
-          ...(opts.browser ? { QA_BROWSER: opts.browser } : {}),
-          ...(opts.workload ? { QA_WORKLOAD_PROFILE: opts.workload } : {}),
-        },
-      );
-      if (runPhase4) {
+      suites.playwright = runCommand(resolve(repoRoot, "node_modules/.bin/playwright"), pwArgs, {
+        ...browserEnv,
+        QA_RUN_ID: runId,
+        QA_APP_COMMIT: appCommit,
+        QA_FRAMEWORK_COMMIT: qaCommit,
+        PW_BASE_URL: playwrightBaseUrl,
+        PW_REUSE_SERVER: playwrightReuse,
+      });
+      const resultPath = resolve(reportsDir, "results.json");
+      const report = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, "utf8")) : null;
+      const counts = summarizePlaywrightSelection(report);
+      if (suites.playwright.status === "passed" && !counts.executed) {
+        Object.assign(suites.playwright, { status: "blocked", exitCode: 1, reason: "No Playwright variation executed." });
+      }
+      if (discovered.phase4Variations) {
+        const status = counts.phase4Status;
         suites.phase4 = {
-          ...suites.playwright,
-          command: `playwright test (${scope}, phase4 batches=${phase4Batches.join(",")})`,
+          status,
+          exitCode: status === "passed" ? 0 : 1,
+          durationMs: 0,
+          command: "Phase 4 subset of Playwright (counted once)",
+          executedVariations: counts.phase4Executed,
         };
       }
     }
@@ -330,9 +391,9 @@ async function main() {
           QA_PHASE3_BATCH: opts.phase3Batch,
           QA_TYPECHECK_PASSED: typecheckPassed ? "1" : "0",
           QA_BUILD_PASSED: buildPassed ? "1" : "0",
-          ...(opts.headed ? { QA_HEADED: "1" } : {}),
-          ...(opts.slowMo ? { QA_SLOW_MO: opts.slowMo } : {}),
-          ...(opts.browser ? { QA_BROWSER: opts.browser } : {}),
+          ...browserEnv,
+          QA_RUN_ID: runId,
+          QA_APP_COMMIT: appCommit,
         },
       );
     }
@@ -354,6 +415,8 @@ async function main() {
       runId,
       scope,
       qaSource,
+      browser: opts.browser || null,
+      headed: opts.headed,
       appRef: process.env.QA_APP_REF || null,
       pwGrep: pwGrep || "@all",
       phase3Batch: runPhase3 ? opts.phase3Batch : "none",
@@ -363,8 +426,8 @@ async function main() {
       durationMs: Date.now() - startMs,
       branch: gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
       workflowBranch: process.env.GITHUB_REF_NAME || gitInfo(["rev-parse", "--abbrev-ref", "HEAD"]),
-      commit: process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
-      qaCommit: process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "--short", "HEAD"]),
+      commit: appCommit,
+      qaCommit,
       checks: {
         typecheck: typecheckPassed,
         build: buildPassed,
@@ -389,14 +452,14 @@ async function main() {
     }
 
     writeFileSync(resolve(reportsDir, "pipeline-summary.json"), JSON.stringify(summaryPayload, null, 2) + "\n", "utf8");
-    const { outPath } = generateDashboard({ repoRoot });
+    const { outPath } = generateDashboard({ repoRoot, writePhase4Evidence: runPhase4 });
     console.log(`\nConsolidated QA dashboard written to ${outPath}`);
 
     const firstFailure = Object.values(suites).find((s) => s.exitCode && s.exitCode !== 0);
-    if (interrupted || firstFailure) {
+    if (interrupted || firstFailure || !typecheckPassed) {
       process.exitCode = firstFailure?.exitCode ?? 1;
     }
   }
 }
 
-await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

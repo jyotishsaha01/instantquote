@@ -34,7 +34,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
 
       // BA16: Analytics must work natively on Free plan as well as paid plans
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
-      await owner.api.patchWorkspace(
+      const updatedProfile = await owner.api.patchWorkspace(
         workspace.id,
         buildBusinessProfile({
           contactEmail: owner.user.email,
@@ -45,6 +45,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         }),
       );
 
+      expect(updatedProfile.status()).toBe(200);
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
@@ -57,18 +58,19 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       // Seed exact approved 6-source distribution summing to 1,350 views / 187 enquiries / 74 acceptances
       // Independent expected math: 187 / 1350 = 13.85185...% -> 13.9%
       const goldenSources = [
-        { source: "shared", views: 420, enquiries: 68 },
-        { source: "inline", views: 310, enquiries: 45 },
-        { source: "qr", views: 240, enquiries: 31 },
-        { source: "popup", views: 190, enquiries: 22 },
-        { source: "button", views: 110, enquiries: 14 },
-        { source: "unknown", views: 80, enquiries: 7 },
+        { source: "shared", views: 450, enquiries: 60, accepted: 25 },
+        { source: "inline", views: 360, enquiries: 51, accepted: 21 },
+        { source: "popup", views: 240, enquiries: 37, accepted: 14 },
+        { source: "qr", views: 130, enquiries: 18, accepted: 7 },
+        { source: "button", views: 115, enquiries: 15, accepted: 6 },
+        { source: "unknown", views: 55, enquiries: 6, accepted: 1 },
       ] as const;
       const totalViews = goldenSources.reduce((sum, s) => sum + s.views, 0);
       const totalEnquiries = goldenSources.reduce((sum, s) => sum + s.enquiries, 0);
-      const totalAccepted = 74;
+      const totalAccepted = goldenSources.reduce((sum, s) => sum + s.accepted, 0);
       expect(totalViews).toBe(1350);
       expect(totalEnquiries).toBe(187);
+      expect(totalAccepted).toBe(74);
 
       const oracle = calculateConversionRates(totalViews, totalEnquiries, totalAccepted);
       expect(oracle.enquiryRatePercent).toBe(13.9);
@@ -91,10 +93,9 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       }
 
       // Seed 187 durable enquiries across all 6 sources + 74 linked acceptances
-      const insertedEnquiryIds: string[] = [];
       let enqSeq = 0;
       for (const s of goldenSources) {
-        const rows = harness.queryJsonRows<{ id: string }>(`
+        harness.queryScalar(`
           insert into public.workspace_quote_enquiries
             (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
              quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
@@ -114,16 +115,22 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
             1,
             '${s.source}',
             clock_timestamp() - interval '1 hour'
-          from generate_series(1, ${s.enquiries}) as g
-          returning id;
+          from generate_series(1, ${s.enquiries}) as g;
         `);
         enqSeq += s.enquiries;
-        for (const r of rows) insertedEnquiryIds.push(r.id);
-      }
-      expect(insertedEnquiryIds).toHaveLength(187);
 
-      // Link first 74 enquiries to formal quotations & recorded acceptances
-      const first74Sql = insertedEnquiryIds.slice(0, 74).map((id) => `'${id}'::uuid`).join(",");
+      }
+      const insertedEnquiries = harness.queryJsonRows<{ id: string; analytics_source: string }>(`
+        select id, analytics_source from public.workspace_quote_enquiries
+        where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+        order by customer_name, id
+      `);
+      expect(insertedEnquiries).toHaveLength(187);
+
+      const acceptedEnquiryIds = goldenSources.flatMap(({ source, accepted }) =>
+        insertedEnquiries.filter((row) => row.analytics_source === source).slice(0, accepted));
+      expect(acceptedEnquiryIds).toHaveLength(74);
+      const first74Sql = acceptedEnquiryIds.map(({ id }) => `'${id}'::uuid`).join(",");
       harness.queryScalar(`
         with chosen as (
           select id as enquiry_id, gen_random_uuid() as q_id
@@ -147,8 +154,9 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
           from chosen c
           returning id, revision
         )
-        insert into public.workspace_quotation_acceptances (workspace_id, quotation_id, revision, accepted_at)
-        select '${workspace.id}', iq.id, iq.revision, clock_timestamp() - interval '15 minutes'
+        insert into public.workspace_quotation_acceptances
+          (workspace_id, quotation_id, revision, accepted_at, total_cents, currency, terms_acknowledged)
+        select '${workspace.id}', iq.id, iq.revision, clock_timestamp() - interval '15 minutes', 18500, 'USD', true
         from inserted_quotes iq;
       `);
 
@@ -167,9 +175,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       expect(report.enquiries).toBe(187);
       expect(report.accepted).toBe(74);
       expect(report.timeZone).toBe("America/New_York");
-      expect(report.sources).toHaveLength(6);
-      expect(report.sources[0]).toMatchObject({ source: "shared", views: 420, enquiries: 68 });
-      expect(report.sources[report.sources.length - 1]).toMatchObject({ source: "unknown", views: 80, enquiries: 7 });
+      expect(report.sources).toEqual(goldenSources.map(({ source, views, enquiries }) => ({ source, views, enquiries })));
 
       // UI verification: cards, bars, table, best-source insight, desktop + 320px mobile overflow
       const analyticsPage = new NotificationsAnalyticsPage(owner.page);

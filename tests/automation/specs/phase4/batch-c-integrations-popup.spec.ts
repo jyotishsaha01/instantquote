@@ -11,7 +11,7 @@ import {
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { buildWebsiteIntegrationPayload, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
-import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
+import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 function buildHostHtml(widgets: Array<{ installationId: string; appOrigin: string; hostHeading?: string }>) {
   const widgetDivs = widgets
@@ -456,26 +456,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     },
   );
 
-  test(
+  test.skip(
     "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES: Track external WordPress directory & Wix editor real-device gates separately @phase4 @integration",
-    async ({}, testInfo) => {
-      attachTraceability(testInfo, {
-        phase: "4",
-        batch: "C",
-        module: "4.3 External Manual Gates",
-        requirementId: "IE34,IE39,IE42,IE47",
-        scenarioId: "Unautomated External & Physical Device Gates",
-        testCaseId: "IQ-P4-03-TC009",
-        tags: ["@phase4", "@integration"],
-        coverageClass: "Partial (Automated + External/Manual Gate)",
-        manualGate: "DEF-04 / DEF-05 / IE34 / IE39 / IE42 / IE47",
-        expectedResult:
-          "Live WordPress.org directory (IE39), live Wix public site placement (DEF-05), unaided real-user usability study (IE34), mobile external editor (IE47), and Deferred IE42 remain blocked/manual-only until human verification.",
-      });
-      markBlocked(
-        testInfo,
-        "Requires live WordPress directory plugin approval (DEF-04/IE39), live Wix editor (DEF-05), real-user unaided study (IE34), and physical mobile CMS test (IE47).",
-      );
-    },
+    { annotation: [
+      { type: "blocked", description: "Requires live WordPress directory plugin approval (DEF-04/IE39), live Wix editor (DEF-05), real-user unaided study (IE34), and physical mobile CMS test (IE47)." },
+      { type: "testCaseId", description: "IQ-P4-03-TC009" },
+    ] },
+    () => {},
   );
 });

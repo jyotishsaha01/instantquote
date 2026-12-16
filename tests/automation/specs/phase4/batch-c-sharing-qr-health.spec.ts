@@ -11,7 +11,7 @@ import { decodePngQr, decodeSvgQr } from "../../helpers/qr-decoder.ts";
 import { injectTransientNetworkFailure } from "../../helpers/resilience.ts";
 import { buildWebsiteIntegrationPayload } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
-import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
+import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Checker (SQ01–SQ25, HC01–HC28)", () => {
   test(
@@ -84,7 +84,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
 
       // SQ13: Sharing actions must NOT record synthetic enquiries or conversion claims
       const enquiryCount = Number(
-        harness.queryScalar(`select count(*) from public.workspace_enquiries where workspace_id = '${workspace.id}'`),
+        harness.queryScalar(`select count(*) from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`),
       );
       expect(enquiryCount).toBe(0);
 
@@ -258,12 +258,12 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         phase: "4",
         batch: "C",
         module: "4.6 Health Auto-Recovery (HC17 Priority)",
-        requirementId: "HC02,HC17,HC23,HC24,HC25,HC26,HC27,HC28",
+        requirementId: "HC17,HC28",
         scenarioId: "HC17 Automatic Recovery & Zero Side Effects",
         testCaseId: "IQ-P4-06-TC003,P4-AUTO-HC17-01",
         tags: ["@phase4", "@integration"],
         expectedResult:
-          "Paused/broken forms never auto-recover falsely; republishing or supported mode switching revalidates live version and updates verifiedVersion/lastSuccessful only on verified health; zero enquiries, emails, or traffic rows written.",
+          "Hosted health records the paused failure, preserves the previous success time, and automatically revalidates the newer publication. Diagnostics create no enquiries, emails, bookings or visits.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter" });
@@ -289,6 +289,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pubV1.updatedForm, "pause");
       expect(paused.status).toBe(200);
       const pauseCheckRes = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, action: "health" });
+      expect(pauseCheckRes.status()).toBe(200);
       const pauseCheck = (await pauseCheckRes.json()) as {
         checked_at: string;
         checks: { hosted: string; lastSuccessful?: string };
@@ -312,12 +313,18 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           async () => {
             const res = await owner.api.getWebsiteIntegrations(workspace.id, form.id, "hosted");
             if (res.status() !== 200) return null;
-            const data = (await res.json()) as { checks?: { verifiedVersion?: number; hosted?: string } } | null;
-            return data?.checks?.verifiedVersion === 2 ? data.checks.hosted : null;
+            const data = (await res.json()) as {
+              checks?: { verifiedVersion?: number; hosted?: string; publication?: string; lastSuccessful?: string };
+              checked_at?: string;
+            } | null;
+            return data?.checks?.verifiedVersion === 2
+              && data.checks.hosted === "pass" && data.checks.publication === "pass"
+              && data.checks.lastSuccessful === data.checked_at
+              && Date.parse(data.checked_at ?? "") > Date.parse(pauseCheck.checked_at);
           },
           { timeout: 10_000, message: "Expected HC17 automatic hosted health revalidation to update verifiedVersion to 2" },
         )
-        .toBe("pass");
+        .toBe(true);
 
       // 4) Simulate interrupted manual UI check (first POST 503 -> must NOT falsely turn green -> second retry succeeds)
       const integrationPage = new WebsiteIntegrationPage(owner.page);
@@ -328,40 +335,31 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       });
       const checkBtn = integrationPage.checkHealthButton.first();
       await checkBtn.click();
-      expect(fault.interceptedCount()).toBe(1);
+      await expect.poll(fault.interceptedCount).toBe(1);
+      await expect(owner.page.getByRole("alert")).toContainText("Injected QA HTTP 503 fault");
       await fault.restore();
 
       await checkBtn.click();
       await expect(owner.page.locator('.integration-health-result[data-state="healthy"]')).toBeVisible();
 
       // 5) HC28: Zero unintended enquiries, bookings, notification outbox emails, or traffic views created
-      const counts = harness.queryJsonRows<{ enquiries: number; outbox: number; traffic: number }>(`
+      const counts = harness.queryJsonRows<{ enquiries: number; outbox: number; bookings: number; traffic: number }>(`
         select
-          (select count(*)::int from public.workspace_enquiries where workspace_id = '${workspace.id}') as enquiries,
+          (select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}') as enquiries,
           (select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}') as outbox,
-          (select count(*)::int from public.workspace_quote_traffic where workspace_id = '${workspace.id}') as traffic
+          (select count(*)::int from public.workspace_booking_requests where workspace_id = '${workspace.id}') as bookings,
+          (select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}') as traffic
       `)[0];
-      expect(counts).toEqual({ enquiries: 0, outbox: 0, traffic: 0 });
+      expect(counts).toEqual({ enquiries: 0, outbox: 0, bookings: 0, traffic: 0 });
     },
   );
 
-  test(
+  test.skip(
     "IQ-P4-05-MANUAL-GATES: Track native iOS/Android camera QR scan and installed WhatsApp/email app handoffs @phase4 @integration",
-    async ({}, testInfo) => {
-      attachTraceability(testInfo, {
-        phase: "4",
-        batch: "C",
-        module: "4.5 Physical Device Sharing Gates",
-        requirementId: "SQ24",
-        scenarioId: "Physical Device Share & Camera QR Scan",
-        testCaseId: "IQ-P4-05-TC002",
-        tags: ["@phase4", "@integration"],
-        coverageClass: "Partial (Automated + External/Manual Gate)",
-        manualGate: "DEF-06 / SQ24",
-        expectedResult:
-          "Actual Android/iOS camera QR scanning and OS share-sheet / installed WhatsApp/Instagram handoffs require physical phone testing per DEV-05/06/14.",
-      });
-      markBlocked(testInfo, "Physical iOS/Android camera QR scan and installed native app handoff (DEF-06 / SQ24).");
-    },
+    { annotation: [
+      { type: "blocked", description: "Physical iOS/Android camera QR scan and installed native app handoff (DEF-06 / SQ24)." },
+      { type: "testCaseId", description: "IQ-P4-05-TC002" },
+    ] },
+    () => {},
   );
 });

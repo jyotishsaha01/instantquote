@@ -5,13 +5,21 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 
+export function phase3BrowserOptions(env = process.env, args = process.argv) {
+  const headless = !(env.QA_HEADED === "1" || args.includes("--headed"));
+  const slowMoOption = args.find((arg) => arg.startsWith("--slow-mo="));
+  const slowMo = Number(slowMoOption?.slice("--slow-mo=".length) ?? env.QA_SLOW_MO ?? 0);
+  if (!Number.isInteger(slowMo) || slowMo < 0 || slowMo > 5000) {
+    throw new Error("Phase 3 slow motion must be an integer between 0 and 5000 milliseconds.");
+  }
+  return { headless, ...(slowMo ? { slowMo } : {}) };
+}
+
 export async function launchPhase3Browser(engineOverride) {
-  const headed = process.env.QA_HEADED === "1" || process.argv.includes("--headed");
-  const slowMoArg = process.argv.find((a) => a.startsWith("--slow-mo="));
-  const slowMo = Number.parseInt(slowMoArg ? slowMoArg.slice("--slow-mo=".length) : (process.env.QA_SLOW_MO || "0"), 10) || 0;
   const target = (engineOverride || process.env.QA_BROWSER || "chromium").toLowerCase();
-  const launcher = target === "firefox" ? firefox : target === "webkit" ? webkit : chromium;
-  return launcher.launch({ headless: !headed, ...(slowMo > 0 ? { slowMo } : {}) });
+  const launcher = { chromium, firefox, webkit }[target];
+  if (!launcher) throw new Error(`Unsupported Phase 3 browser: ${target}`);
+  return launcher.launch(phase3BrowserOptions());
 }
 
 export function resolveAppCommit(repoRoot = resolve(import.meta.dirname, "../../../..")) {
