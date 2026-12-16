@@ -1,6 +1,7 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import { calculateConfiguredQuoteOracle } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
   openAnonymousSession,
@@ -861,6 +862,174 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           (select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}') as traffic
       `)[0];
       expect(counts).toEqual({ enquiries: 0, outbox: 0, bookings: 0, traffic: 0 });
+    },
+  );
+
+  test(
+    "IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS: Centralized method health switching, automatic WP+mode-change rechecks, pending progress, plugin failed vs unverified states & oracle calculation validation @phase4 @integration @security",
+    async ({ browser, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.6 Integration Health Checker (P10 Centralized UI, Automatic Checks, Plugin & Rendering)",
+        requirementId: "HC01,HC02,HC03,HC05,HC06,HC07,HC08,HC09,HC11",
+        scenarioId: "Centralized Method Switch, Automatic Re-Check, Plugin Status Matrix & Rendering Validation",
+        testCaseId: "IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Integration health opens via both entry button and per-item Check health, switches cleanly across Hosted/Button/Inline/Popup without state leakage; WP connection and Inline->Popup mode switch trigger automatic checks; manual Check asserts pending aria-busy progress; connected WP plugin shows unverified while disconnected shows failed and button omits plugin row; valid defaults yield rendering=pass reconciling $150.00 oracle while inline and missing-default forms stay unverified.",
+      });
+
+      const { workspaceA, workspaceB, ownerA, ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
+      const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
+      const savedA = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draftA.revision, {
+        ...draftA.configuration,
+        title: "P10 Oracle Health Form",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 12_000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 3000, options: [] }],
+      });
+      expect((await publishForm(ownerA.api, workspaceA.id, formA, savedA.revision)).status).toBe(200);
+
+      // Workspace B form with required text lacking default -> enquiryEstimate(defaultAnswers) === null -> rendering="unverified"
+      const formB = await createFormFromTemplate(ownerB.api, workspaceB.id, "cleaning");
+      const draftB = await readDraft(ownerB.api, workspaceB.id, formB.id);
+      const savedB = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, draftB.revision, {
+        ...draftB.configuration,
+        conditions: undefined,
+        pricingModel: undefined,
+        pricing: { base: 9000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "access_req", label: "Gate access code", kind: "text", required: true, options: [] }],
+      });
+      expect((await publishForm(ownerB.api, workspaceB.id, formB, savedB.revision)).status).toBe(200);
+
+      // Scan #1 (Workspace A): Hosted health confirms rendering=pass and matches $150.00 ($120 base + 1*$30) oracle in public browser
+      const hostRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, action: "health" });
+      expect(hostRes.status()).toBe(200);
+      expect((await hostRes.json()).checks).toMatchObject({ hosted: "pass", qr: "pass", publication: "pass", rendering: "pass" });
+
+      // Workspace B Scan #1: Valid hosted page with required empty default triggers honest `rendering: "unverified"`
+      const unconfRes = await ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, action: "health" });
+      expect(unconfRes.status()).toBe(200);
+      expect((await unconfRes.json()).checks).toMatchObject({ hosted: "pass", publication: "pass", rendering: "unverified" });
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        expect(calculateConfiguredQuoteOracle({ baseCents: 12_000, lineItems: [{ cents: 3000 }] }).totalCents).toBe(15_000);
+        await anon.page.goto(`/quote/${formA.slug}`);
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$150.00");
+
+        // Create 3 installations on formA: Connected WP (Inline->Popup), Pending WP (disconnected), and Shopify Button
+        const wpSiteA = "https://p10-wp-connected.example.com/";
+        const wpInstId = ((await (
+          await ownerA.api.postWebsiteIntegration(workspaceA.id, buildWebsiteIntegrationPayload(formA.id, {
+            action: "save", method: "inline", platform: "wordpress", step: "install", website: wpSiteA,
+          }))
+        ).json()) as { id: string }).id;
+        const verifier = randomBytes(32).toString("hex");
+        const challenge = createHash("sha256").update(verifier).digest("hex");
+        expect((await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: wpInstId, action: "authorize", website: wpSiteA, challenge })).status()).toBe(200);
+        // Scan #2 (Workspace A): Connection handshake triggers automatic post-connect recordInstallationCheck (`plugin: "unverified"` since test domain is unresolvable)
+        expect((await anon.api.verifyWordPressConnection({ website: wpSiteA, verifier })).status()).toBe(200);
+
+        let afterConnectAt = "";
+        await expect.poll(async () => {
+          const rows = (await (await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id)).json()) as Array<{
+            id: string; checked_at: string | null; page_url: string | null;
+            checks?: { plugin?: string; rendering?: string; website?: string; verifiedVersion?: number };
+          }>;
+          const r = rows.find((x) => x.id === wpInstId);
+          afterConnectAt = r?.checked_at ?? "";
+          return Boolean(r?.checked_at && r.page_url === wpSiteA && r.checks?.plugin === "unverified" && r.checks.rendering === "unverified" && r.checks.verifiedVersion === 1);
+        }, { timeout: 10_000 }).toBe(true);
+
+        // Scan #3 (Workspace A): Inline -> Popup mode switch on record with page_url automatically triggers recordInstallationCheck updating checked_at
+        const widgetSwitch = await ownerA.api.postWebsiteIntegration(workspaceA.id, {
+          form: formA.id, id: wpInstId, action: "widget", mode: "popup",
+          settings: { label: "Get a Quote", color: null, position: "right", style: "both", floating: false },
+        });
+        expect(widgetSwitch.status()).toBe(200);
+        const switchedBody = (await widgetSwitch.json()) as { checked_at: string; widget_mode: string; checks: { plugin: string; rendering: string } };
+        expect(switchedBody.widget_mode).toBe("popup");
+        expect(switchedBody.checks).toMatchObject({ plugin: "unverified", rendering: "unverified" });
+        expect(Date.parse(switchedBody.checked_at)).toBeGreaterThanOrEqual(Date.parse(afterConnectAt));
+
+        const wpPendingId = ((await (
+          await ownerA.api.postWebsiteIntegration(workspaceA.id, buildWebsiteIntegrationPayload(formA.id, {
+            action: "save", method: "inline", platform: "wordpress", step: "verify", website: "https://p10-wp-pending.example.com/",
+          }))
+        ).json()) as { id: string }).id;
+
+        const btnId = ((await (
+          await ownerA.api.postWebsiteIntegration(workspaceA.id, buildWebsiteIntegrationPayload(formA.id, {
+            action: "save", method: "button", platform: "shopify", step: "verify", website: "https://p10-shop-btn.example.com/",
+          }))
+        ).json()) as { id: string }).id;
+
+        // Scan #4 (Workspace A): Pending disconnected WP `verify` returns `checks.plugin === "failed"` (vs connected `unverified`)
+        const pendingVerify = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: wpPendingId, action: "verify" });
+        expect(pendingVerify.status()).toBe(200);
+        expect((await pendingVerify.json()).checks.plugin).toBe("failed");
+
+        // HC01 + HC03 + HC06 + HC07 + HC08 + HC09 + HC11 UI: Open via entry link, open via per-item `Check health`, switch dropdown & verify deterministic pending state
+        const integrationPage = new WebsiteIntegrationPage(ownerA.page);
+        await integrationPage.goto({ form: formA.id });
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p10-shop-btn.example.com" }).getByRole("button", { name: "Check health" }).click();
+        await expect(integrationPage.heading).toHaveText("Integration health");
+
+        const methodSelect = ownerA.page.getByLabel("Integration method");
+        await expect(methodSelect).toHaveValue(btnId);
+
+        // Scan #5 (Workspace A): Gate one-click `Check my integration` on Website button -> assert aria-busy, disabled button & pending text -> check rendering=pass and zero Plugin row
+        let releaseBtnGate!: () => void;
+        const btnGate = new Promise<void>((r) => { releaseBtnGate = r; });
+        const apiPattern = `**/api/workspaces/${workspaceA.id}/website-integrations`;
+        let gatedOnce = false;
+        await ownerA.page.route(apiPattern, async (route) => {
+          if (!gatedOnce && route.request().method() === "POST") {
+            gatedOnce = true;
+            await btnGate;
+          }
+          await route.continue();
+        });
+        await integrationPage.checkHealthButton.click();
+        await expect(ownerA.page.locator(".integration-health")).toHaveAttribute("aria-busy", "true");
+        await expect(ownerA.page.getByRole("button", { name: /Checking your integration…/u })).toBeDisabled();
+        await expect(ownerA.page.locator(".integration-health-progress")).toContainText("Checking website button…");
+        releaseBtnGate();
+
+        const btnCheckRows = ownerA.page.locator(".integration-health-checks li");
+        await expect(btnCheckRows.filter({ hasText: "Quotation functionality" })).toHaveAttribute("data-state", "pass");
+        await expect(btnCheckRows.filter({ hasText: "Hosted quotation page" })).toHaveAttribute("data-state", "pass");
+        await expect(btnCheckRows.filter({ hasText: "Business website" })).toHaveAttribute("data-state", "unverified");
+        await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveCount(0);
+        await ownerA.page.unroute(apiPattern);
+
+        // Switch method dropdown -> Connected Popup (`plugin: "unverified"`, `rendering: "unverified"`), Pending Inline (`plugin: "failed"`), Hosted & QR (`pass`)
+        await methodSelect.selectOption(wpInstId);
+        await expect(ownerA.page.locator(".integration-health-result")).toContainText("Popup quotation");
+        await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveAttribute("data-state", "unverified");
+        await expect(btnCheckRows.filter({ hasText: "Quotation functionality" })).toHaveAttribute("data-state", "unverified");
+
+        await methodSelect.selectOption(wpPendingId);
+        await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveAttribute("data-state", "failed");
+        await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toContainText("Connect the InstantQuote plugin in WordPress");
+
+        await methodSelect.selectOption("");
+        await expect(ownerA.page.locator(".integration-health-result")).toHaveAttribute("data-state", "healthy");
+
+        // Central discovery from Integration entry CTA button also opens health screen directly (`HC01`)
+        await integrationPage.goto({ form: formA.id });
+        await ownerA.page.getByRole("button", { name: "Integration health" }).click();
+        await expect(integrationPage.heading).toHaveText("Integration health");
+      } finally {
+        await anon.context.close();
+      }
     },
   );
 

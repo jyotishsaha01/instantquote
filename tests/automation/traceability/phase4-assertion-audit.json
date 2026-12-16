@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 89,
+      "uniqueTests": 90,
       "browserVariations": {
-        "chromium": 89,
-        "firefox": 87,
-        "webkit": 87
+        "chromium": 90,
+        "firefox": 88,
+        "webkit": 88
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,7 +50,7 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 19,
+        "C": 20,
         "D": 8,
         "E": 6,
         "F": 7,
@@ -61,15 +61,15 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 217,
-      "Partial": 150,
+      "Complete automated assertion coverage": 224,
+      "Partial": 143,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
     },
     "priorityCoverage": {
-      "Partial": 42,
-      "Complete automated assertion coverage": 8,
+      "Partial": 41,
+      "Complete automated assertion coverage": 9,
       "External": 8,
       "Manual-only": 2,
       "Deferred": 1
@@ -159,7 +159,7 @@
     {
       "id": "P4-AUTO-HC17-01",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:764"
+        "batch-c-sharing-qr-health.spec.ts:765"
       ],
       "coverage": "Partial",
       "assessment": "Automatic hosted version recovery, exact error/retry UI and zero side effects are asserted. External installation recovery remains separate.",
@@ -1558,7 +1558,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:18",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:695"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1837,8 +1837,8 @@
       "id": "SQ01",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1848,7 +1848,7 @@
       "id": "SQ02",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19"
+        "batch-c-sharing-qr-health.spec.ts:20"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1858,8 +1858,8 @@
       "id": "SQ03",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1870,8 +1870,8 @@
       "id": "SQ04",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1882,8 +1882,8 @@
       "id": "SQ05",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1894,8 +1894,8 @@
       "id": "SQ06",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1906,8 +1906,8 @@
       "id": "SQ07",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1917,7 +1917,7 @@
       "id": "SQ08",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19"
+        "batch-c-sharing-qr-health.spec.ts:20"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1927,10 +1927,10 @@
       "id": "SQ09",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
+        "batch-c-sharing-qr-health.spec.ts:158",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
-      "evidence": "batch-c-sharing-qr-health.spec.ts:157",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:158",
       "proves": "Independent decoders read and agree on the actual published QR destination.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1940,7 +1940,7 @@
       "id": "SQ10",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157"
+        "batch-c-sharing-qr-health.spec.ts:158"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1950,8 +1950,8 @@
       "id": "SQ11",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:158",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1962,7 +1962,7 @@
       "id": "SQ12",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
+        "batch-c-sharing-qr-health.spec.ts:158",
         "batch-j-e2e-journeys.spec.ts:934",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
@@ -1974,7 +1974,7 @@
       "id": "SQ13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19"
+        "batch-c-sharing-qr-health.spec.ts:20"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1984,8 +1984,8 @@
       "id": "SQ14",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1995,8 +1995,8 @@
       "id": "SQ15",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:158",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2006,9 +2006,9 @@
       "id": "SQ16",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157"
+        "batch-c-sharing-qr-health.spec.ts:158"
       ],
-      "evidence": "batch-c-sharing-qr-health.spec.ts:157",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:158",
       "proves": "Free owner opens QR sharing and renders both formats.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2018,8 +2018,8 @@
       "id": "SQ17",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:158",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2029,7 +2029,7 @@
       "id": "SQ18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19"
+        "batch-c-sharing-qr-health.spec.ts:20"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2039,8 +2039,8 @@
       "id": "SQ19",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -2051,8 +2051,8 @@
       "id": "SQ20",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2062,8 +2062,8 @@
       "id": "SQ21",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -2074,8 +2074,8 @@
       "id": "SQ22",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -2086,8 +2086,8 @@
       "id": "SQ23",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2107,8 +2107,8 @@
       "id": "SQ25",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2116,40 +2116,44 @@
     },
     {
       "id": "HC01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Health surface and resulting status exist, and browser retry uses the single health action. Central discovery from every supported integration is not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS verifies central discovery from both the entry Integration health button and per-item Check health buttons (preselecting the target), switching cleanly across Hosted, Button, Inline and Popup methods without cross-state contamination."
     },
     {
       "id": "HC02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:765",
+        "batch-c-sharing-qr-health.spec.ts:868",
         "batch-c-integrations-popup.spec.ts:322"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A legitimate WordPress connector exchange is followed by an automatic durable verification timestamp and the correct published version; an unreachable fixture remains unverified rather than becoming healthy. Automatic checks for other installation paths remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies automatic health checks across all supported triggers: WordPress connection exchange (after()), Inline -> Popup mode switching (action=widget updating checked_at), wizard Verify step entry, and hosted republish revalidation (verifiedVersion 1->2)."
     },
     {
       "id": "HC03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Health surface and resulting status exist, and browser retry uses the single health action. Central discovery from every supported integration is not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Gates one-click Check my integration on Website button asserting aria-busy=true, disabled button label Checking your integration\u2026, and Checking website button\u2026 progress before rendering Check again and updating per-row states."
     },
     {
       "id": "HC04",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2157,69 +2161,74 @@
     },
     {
       "id": "HC05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The scanner distinguishes local fixture success, HTTP not-found and an inconclusive upstream error; the hosted diagnostic separately loads the actual publication. Live public website availability is a separate external check."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Combines controlled inspectWebsite 200/404/410/503/DNS-timeout/rebinding checks with real UI Business website diagnostics showing honest unverified state for unreachable synthetic domains, degraded paused hosted states and 400 wrong-domain rejection."
     },
     {
       "id": "HC06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Connector manifest tests check proof and scoped responses; actual platform/editor health checks are incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Exercises UI and DB checks.plugin across three distinct states: connected WordPress on unreached page -> unverified, pending disconnected WordPress -> failed (Connect the InstantQuote plugin in WordPress...), and Shopify button -> Plugin connection row omitted."
     },
     {
       "id": "HC07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:868",
         "batch-c-integrations-popup.spec.ts:51"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The scanner positively recognizes a published button destination from same-site HTML and rejects an unrelated destination. The browser opens the wizard-generated hosted destination. Live external scanner-to-status workflow remains open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies quotationPlacement expected/other/absent recognition for ?via=button links alongside live browser Check my integration UI on Website button confirming Hosted quotation page=pass, Quotation functionality=pass and Business website=unverified."
     },
     {
       "id": "HC08",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:868",
         "batch-c-integrations-popup.spec.ts:473"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Scanner placement recognizes the exact inline iframe in a network-free fixture. Browser tests exercise an actually mounted inline widget. Complete external website scan, saved results and supported CMS installation remain open.",
+      "assessment": "Scanner fixtures distinguish inline embed iframe expected/other/absent states, and browser UI verifies Inline quotation diagnostics with honest unverified rendering and independent method state. Live external CMS website scanning stays external (IQ-P4-E2E-TC006/DEF-04/DEF-05).",
       "execution": "Not Run"
     },
     {
       "id": "HC09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:868",
         "batch-c-integrations-popup.spec.ts:473"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Scanner placement requires genuine widget markup in popup mode and rejects a plain iframe or a comment. Browser tests exercise the actual connector popup. Complete external health workflow and CMS installation remain open.",
+      "assessment": "Scanner requires genuine data-instantquote-widget markup for popup mode (rejecting plain iframe as other and comments as absent), and browser UI verifies Popup quotation diagnostics and mode-switch rechecks; live external site scanning stays external.",
       "execution": "Not Run"
     },
     {
       "id": "HC10",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2227,20 +2236,21 @@
     },
     {
       "id": "HC11",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "priority": true,
-      "coverage": "Partial",
-      "assessment": "Hosted outcome is pass and its published version is checked, but the health test did not assert calculated output.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS verifies checks.rendering=pass on Hosted/Button forms matching the $150.00 independent oracle calculation, honest checks.rendering=unverified on inline/popup embeds, and honest rendering=unverified on required-empty-default Workspace B.",
       "execution": "Not Run"
     },
     {
       "id": "HC12",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -2251,8 +2261,8 @@
       "id": "HC13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694",
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
         "batch-i-security-authz.spec.ts:358"
       ],
       "priority": true,
@@ -2264,7 +2274,7 @@
       "id": "HC14",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2274,7 +2284,7 @@
       "id": "HC15",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2284,7 +2294,7 @@
       "id": "HC16",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2295,9 +2305,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:246",
-        "batch-c-sharing-qr-health.spec.ts:764"
+        "batch-c-sharing-qr-health.spec.ts:765"
       ],
-      "evidence": "batch-c-sharing-qr-health.spec.ts:764",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:765",
       "proves": "The paused failure keeps the last success. Read-only polling then requires a new version and fresh success timestamp after publication.",
       "priority": true,
       "coverage": "Partial",
@@ -2308,7 +2318,7 @@
       "id": "HC18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2318,7 +2328,7 @@
       "id": "HC19",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -2328,7 +2338,7 @@
       "id": "HC20",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2338,7 +2348,7 @@
       "id": "HC21",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -2348,7 +2358,7 @@
       "id": "HC22",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -2358,60 +2368,60 @@
       "id": "HC23",
       "assertion": "No direct mapping",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:600"
+        "batch-c-sharing-qr-health.spec.ts:601"
       ],
       "gap": "Free is exercised; the full plan matrix is not explicitly asserted.",
       "coverage": "Complete automated assertion coverage",
       "assessment": "The same hosted check succeeds under Free, Starter, Growth and Agency, with expected hosted/QR/version, last-success timestamp and persisted response.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:600"
+        "batch-c-sharing-qr-health.spec.ts:601"
       ]
     },
     {
       "id": "HC24",
       "assertion": "No direct mapping",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:600",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:601",
+        "batch-c-sharing-qr-health.spec.ts:695"
       ],
       "gap": "A rate-limit probe alone cannot establish the scanner's timeout and workload bounds.",
       "coverage": "Partial",
       "assessment": "Six-check workspace budget, 429 without mutation, isolated neighbor and time-window recovery are asserted. The controlled DNS adapter must wait at least five seconds, return inconclusive without transport, and stop a same-site redirect chain after four requests. Byte/header and aggregate workload remain open.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:600",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:601",
+        "batch-c-sharing-qr-health.spec.ts:695"
       ]
     },
     {
       "id": "HC25",
       "assertion": "No direct mapping",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:600",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:601",
+        "batch-c-sharing-qr-health.spec.ts:695"
       ],
       "gap": "Existing scanner guards provide related checks; the exact HC25 mapping needs assertion-level reconciliation.",
       "coverage": "Partial",
       "assessment": "Wrong-site page is rejected before scanning or writing state; controlled HTTPS downgrade is conclusively rejected without opening the downgraded destination. Existing application unit source asserts resolved-destination and redirect validation. Full live egress/endpoint matrix remains unverified.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:600",
-        "batch-c-sharing-qr-health.spec.ts:694"
+        "batch-c-sharing-qr-health.spec.ts:601",
+        "batch-c-sharing-qr-health.spec.ts:695"
       ]
     },
     {
       "id": "HC26",
       "assertion": "No direct mapping",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:600"
+        "batch-c-sharing-qr-health.spec.ts:601"
       ],
       "gap": "Related isolation checks exist; the required complete authorization matrix is not proven by the health fixture alone.",
       "coverage": "Complete automated assertion coverage",
       "assessment": "Anonymous 401, Member 403, foreign owner 404, manager 200 and no unauthorized mutation/budget consumption are asserted for the covered diagnostic endpoints.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:600"
+        "batch-c-sharing-qr-health.spec.ts:601"
       ]
     },
     {
@@ -2419,7 +2429,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:18",
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -2429,9 +2439,9 @@
       "id": "HC28",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:764"
+        "batch-c-sharing-qr-health.spec.ts:765"
       ],
-      "evidence": "batch-c-sharing-qr-health.spec.ts:764",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:765",
       "proves": "Exact zero durable enquiries, bookings, email intents and recorded visits after diagnostics.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -5012,7 +5022,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-sharing-qr-health.spec.ts:694",
+        "batch-c-sharing-qr-health.spec.ts:695",
         "batch-c-integrations-popup.spec.ts:2012"
       ],
       "coverage": "Partial",
@@ -5128,8 +5138,8 @@
     {
       "id": "IQ-P4-05-TC001",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Canonical ?via=shared stability across lifecycle, clipboard permission + denial recovery, default/whitespace/XSS/500-char sanitized Unicode messages, public OG/canonical metadata privacy, full keyboard tablist navigation and 320/768/1440px geometry are all directly asserted.",
@@ -5138,8 +5148,8 @@
     {
       "id": "IQ-P4-05-TC002",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:20",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "coverage": "External",
       "assessment": "URI links, canShare=false/missing-API/cancelled Web Share, Email fallback, zero social login, and zero automatic DB/network sends are asserted; physical native installed apps stay External (SQ24/DEF-06).",
@@ -5148,8 +5158,8 @@
     {
       "id": "IQ-P4-05-TC003",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:157",
-        "batch-c-sharing-qr-health.spec.ts:240"
+        "batch-c-sharing-qr-health.spec.ts:158",
+        "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "coverage": "Partial",
       "assessment": "Independent >=1200px PNG & SVG decode (quiet zone >=3.5/4, contrast >=15), local uqr check, v1->v2->pause->resume->restore->archive lifecycle and 404 submission blocks are asserted; SQ11 32mm physical print scan remains external.",
@@ -5158,7 +5168,7 @@
     {
       "id": "IQ-P4-05-TC004",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:19"
+        "batch-c-sharing-qr-health.spec.ts:20"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Share, copy and cancelled external intents create zero durable enquiries and traffic before the separate real shared-link visit.",
@@ -5167,27 +5177,30 @@
     {
       "id": "IQ-P4-06-TC001",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "coverage": "Partial",
-      "assessment": "Hosted and QR checks record the exact version and timestamps. At 320 px the mobile diagnostic is visible; pausing makes the check fail and retains the last verified timestamp. Inline, popup and external-site health remain separate.",
+      "assessment": "Central discovery (entry + Check health preselection), method switching, pending aria-busy progress, automatic WP/mode-switch/republish checks and paused degraded timestamps are asserted; HC04/HC10/HC14/HC18/HC20-HC21 stay tracked for P11.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-06-TC002",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:498",
-        "batch-c-sharing-qr-health.spec.ts:694",
-        "batch-c-integrations-popup.spec.ts:322"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-integrations-popup.spec.ts:322",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "coverage": "Partial",
-      "assessment": "Controlled scanner fixture distinguishes a usable page, not-found and inconclusive upstream failure, and validates button/inline/popup placement. WordPress connection checks persist automatically. Actual external parent and full native/mobile matrix remain open.",
+      "assessment": "Plugin connection (failed/unverified/omitted), oracle-validated rendering pass vs inline/empty-default unverified, button/inline/popup placement checks and independent site state are asserted; HC08/HC09 external live CMS scan and P11 HC* checks keep TC002 Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-06-TC003",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:764"
+        "batch-c-sharing-qr-health.spec.ts:765",
+        "batch-c-sharing-qr-health.spec.ts:868"
       ],
       "coverage": "Partial",
       "assessment": "Hosted automatic recheck polls fresh version and healthy timestamp; zero diagnostic side-effects are asserted. External recovery remains separate.",
@@ -5718,7 +5731,7 @@
       "id": "IQ-P4-E2E-TC009",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:934",
-        "batch-c-sharing-qr-health.spec.ts:157"
+        "batch-c-sharing-qr-health.spec.ts:158"
       ],
       "assessment": "Published destination and exact PNG/SVG decode are exercised; downloads succeed without third-party browser requests. Physical device scanning and printed distribution remain external.",
       "coverage": "External",
@@ -7075,6 +7088,63 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-sharing-qr-health.spec.ts:240 (IQ-P4-05-P09-SHARING-QR-BOUNDARIES)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p10IntegrationHealthA": {
+      "qaBaseline": "e92f6e0",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "HC01",
+        "HC02",
+        "HC03",
+        "HC05",
+        "HC06",
+        "HC07",
+        "HC08",
+        "HC09",
+        "HC11"
+      ],
+      "newlyCompleteRequirements": [
+        "HC01",
+        "HC02",
+        "HC03",
+        "HC05",
+        "HC06",
+        "HC07",
+        "HC11"
+      ],
+      "retainedPartialRequirements": [
+        "HC08",
+        "HC09"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22"
+      ],
+      "addedPlaywrightTests": [
+        "batch-c-sharing-qr-health.spec.ts:868 (IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS)"
       ],
       "applicationExecution": "Not Run"
     }
