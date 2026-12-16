@@ -10,6 +10,7 @@ import {
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
+import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18)", () => {
@@ -28,7 +29,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
 
       // Publish two forms in separate currencies (USD $120 and GBP £95) to test multi-currency separation
       const usdForm = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
@@ -36,6 +37,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const sUsd = await saveDraftPatch(owner.api, workspace.id, usdForm.id, dUsd.revision, {
         ...dUsd.configuration,
         currencyOverride: "USD",
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 12_000, minimum: 12_000, surcharge: 0, discount: 0 },
         fields: [{ id: "notes", label: "Details", kind: "text", required: false, rate: 0, options: [] }],
       });
@@ -46,6 +48,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const sGbp = await saveDraftPatch(owner.api, workspace.id, gbpForm.id, dGbp.revision, {
         ...dGbp.configuration,
         currencyOverride: "GBP",
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 9500, minimum: 9500, surcharge: 0, discount: 0 },
         fields: [{ id: "notes", label: "Details", kind: "text", required: false, rate: 0, options: [] }],
       });
@@ -53,33 +56,25 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
-        expect(
-          (
-            await anon.api.submitPublicEnquiry(usdForm.slug, {
-              version: 1,
-              submissionKey: randomUUID(),
-              name: "Dollar Lead Alpha",
-              email: syntheticEmail("usd"),
-              consent: true,
-              source: "hosted",
-              answers: { notes: "USD request" },
-            })
-          ).status(),
-        ).toBe(201);
+        const hosted = new PublicQuotePage(anon.page);
+        await anon.page.goto(`/quote/${usdForm.slug}?via=shared`);
+        await expect(anon.page.locator(".estimate strong").first()).toHaveText("$120.00");
+        await hosted.submitEnquiry("Dollar Lead Alpha", syntheticEmail("usd"));
+        await expect(hosted.receiptHeading).toHaveText("Thank you, Dollar!");
 
-        expect(
-          (
-            await anon.api.submitPublicEnquiry(gbpForm.slug, {
-              version: 1,
-              submissionKey: randomUUID(),
-              name: "Sterling Lead Beta",
-              email: syntheticEmail("gbp"),
-              consent: true,
-              source: "inline",
-              answers: { notes: "GBP request" },
-            })
-          ).status(),
-        ).toBe(201);
+        await anon.page.route("**/qa-enquiry-parent", (route) => route.fulfill({
+          contentType: "text/html",
+          body: `<!doctype html><title>Local test website</title><iframe title="Embedded quote" src="/embed/${gbpForm.slug}"></iframe>`,
+        }));
+        await anon.page.goto("/qa-enquiry-parent");
+        const inline = anon.page.frameLocator('iframe[title="Embedded quote"]');
+        await expect(inline.locator(".estimate strong").first()).toHaveText("£95.00");
+        await inline.getByRole("button", { name: "Continue", exact: true }).click();
+        await inline.getByLabel("Your name").fill("Sterling Lead Beta");
+        await inline.getByLabel("Email address").fill(syntheticEmail("gbp"));
+        await inline.getByLabel("I agree to share my details for this enquiry").check();
+        await inline.locator("form.customer-form button[type='submit']").click();
+        await expect(inline.getByRole("heading", { name: "Thank you, Sterling!" })).toBeVisible();
       } finally {
         await anon.context.close();
       }
@@ -91,6 +86,10 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         enquiries: Array<{ name: string; currency: string; source: string }>;
         summary: { total: number; newCount: number; wonCount: number; openValue: Array<{ currency: string; minorUnits: string }> };
       };
+      expect(pageJson.enquiries.map(({ name, currency, source }) => ({ name, currency, source }))).toEqual([
+        { name: "Sterling Lead Beta", currency: "GBP", source: "inline" },
+        { name: "Dollar Lead Alpha", currency: "USD", source: "hosted" },
+      ]);
       expect(pageJson.summary.total).toBe(2);
       expect(pageJson.summary.newCount).toBe(2);
       expect(pageJson.summary.openValue).toEqual(
@@ -128,9 +127,31 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await expect(leadsPage.leadSummary).toContainText("GBP");
       await assertNoHorizontalOverflow(owner.page);
 
+      const rows = leadsPage.leadList.getByRole("button", { name: /^Open enquiry from/u });
+      await expect(leadsPage.leadSortSelect).toHaveValue("newest");
+      await expect(rows).toHaveText([/Sterling Lead Beta/u, /Dollar Lead Alpha/u]);
+      await leadsPage.leadSortSelect.selectOption("oldest");
+      await expect(rows).toHaveText([/Dollar Lead Alpha/u, /Sterling Lead Beta/u]);
+
+      await leadsPage.leadSearchInput.fill("Sterling");
       await leadsPage.leadSourceFilter.selectOption("inline");
-      await expect(leadsPage.leadList).toContainText("Sterling Lead Beta");
-      await expect(leadsPage.leadList).not.toContainText("Dollar Lead Alpha");
+      await leadsPage.leadStatusFilter.selectOption("new");
+      await expect(rows).toHaveText([/Sterling Lead Beta/u]);
+      await rows.first().click();
+      const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
+      await expect(detail.getByRole("heading", { name: "Sterling Lead Beta", exact: true })).toBeFocused();
+      await detail.getByRole("button", { name: "All enquiries" }).click();
+      await expect(leadsPage.leadSearchInput).toHaveValue("Sterling");
+      await expect(leadsPage.leadSourceFilter).toHaveValue("inline");
+      await expect(leadsPage.leadStatusFilter).toHaveValue("new");
+      await expect(leadsPage.leadSortSelect).toHaveValue("oldest");
+      await expect(rows).toHaveText([/Sterling Lead Beta/u]);
+      await expect(rows.first()).toBeFocused();
+
+      await owner.page.getByRole("button", { name: "Date range", exact: true }).click();
+      await owner.page.getByLabel("From date").fill("2099-01-01");
+      await owner.page.getByLabel("Through date").fill("2099-12-31");
+      await expect(leadsPage.leadList.getByRole("heading", { name: "No matching enquiries" })).toBeVisible();
     },
   );
 
@@ -217,10 +238,11 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       expect(dbEventsCount).toBeGreaterThanOrEqual(3);
 
       // UI detail exposes mailto/tel contact links (LM12 priority)
-      const leadsPage = new LeadsAndQuotationsPage(owner.page);
       await owner.page.goto(`/app/leads?reference=${enquiryId}`);
-      await expect(leadsPage.leadsHeading.or(owner.page.locator(`a[href="mailto:${leadEmail}"]`))).toBeVisible();
-      await expect(owner.page.locator(`a[href="mailto:${leadEmail}"]`)).toBeVisible();
+      const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
+      await expect(detail.getByRole("heading", { name: "Taylor Brooks", exact: true })).toBeVisible();
+      await expect(detail.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", `mailto:${leadEmail}`);
+      await expect(detail.getByRole("link", { name: "Call", exact: true })).toHaveAttribute("href", "tel:+15550192834");
     },
   );
 

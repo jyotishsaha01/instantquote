@@ -25,7 +25,10 @@ async function reviewAndIssueInBrowser(page: Page, workspaceId: string, expected
   await expect(editor.getByLabel("Live quotation total").locator("dd").last()).toHaveText(expectedAmount);
   await editor.getByRole("button", { name: "Review quotation", exact: true }).click();
   const review = page.getByRole("region", { name: "Review quotation" });
-  await expect(review.getByRole("article", { name: "Quotation document" })).toContainText(expectedAmount);
+  const draftDocument = review.getByRole("article", { name: "Quotation document" });
+  await expect(draftDocument).toContainText(expectedAmount);
+  await expect(draftDocument.locator(".quotation-paper-heading").getByText("Draft", { exact: true })).toBeVisible();
+  await expect(draftDocument.getByText(/^Issued /u)).toHaveCount(0);
   const issuance = page.waitForResponse((response) =>
     new URL(response.url()).pathname.startsWith(`/api/workspaces/${workspaceId}/quotations/`)
     && response.request().method() === "POST");
@@ -70,7 +73,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         phase: "4",
         batch: "J",
         module: "4.16 Integrated E2E Regression",
-        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,LM01,QM02,QM03,QM04,QM06,QM08,QM09,QM10,QM12,QM13,QM14,QM18,PDF01,PDF05,PDF11,PDF13,PDF15,QA06,QA08,QA12,QA13,BR10,BR12,EN18,EN20,BA03,BA05",
+        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,ES25,LM01,LM13,QM02,QM03,QM04,QM06,QM08,QM09,QM10,QM12,QM13,QM14,QM18,QM19,PDF01,PDF05,PDF07,PDF11,PDF13,PDF15,PDF17,QA06,QA08,QA12,QA13,QA18,BR10,BR12,BR17,EN18,EN20,BA03,BA05",
         scenarioId: "Complete Free-Plan E2E Journey + Historical Restoration",
         testCaseId: "IQ-P4-E2E-TC001,IQ-P4-E2E-TC003,IQ-P4-E2E-TC012,IQ-P4-E2E-TC013,IQ-P4-E2E-TC014,IQ-P4-E2E-TC018,IQ-P4-E2E-TC022",
         tags: ["@phase4", "@e2e", "@regression"],
@@ -79,6 +82,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const privacyNotice = "We use your email only to reply to this cleaning enquiry.";
 
       // Free plan bypass check (EN18, EN20, SP12)
       expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
@@ -89,7 +93,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const saved1 = await saveDraftPatch(owner.api, workspace.id, form.id, draft1.revision, {
         ...draft1.configuration,
         title: "Free E2E Cleaning Service",
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: false, privacyNotice },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
@@ -140,6 +144,19 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByRole("heading", { name: "Free E2E Cleaning Service" })).toBeVisible();
         await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
         await expect(anon.page.locator(".estimate strong").first()).toHaveText("$100.00");
+        await publicQuote.continueButton.click();
+        await expect(anon.page.getByText(privacyNotice, { exact: true })).toBeVisible();
+        await expect(anon.page.getByLabel("Phone number")).toHaveCount(0);
+        await expect(anon.page.getByLabel("Anything else we should know?")).toHaveCount(0);
+        await expect(anon.page.getByLabel("Send me occasional marketing updates")).toHaveCount(0);
+        const rejectedExtraData = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 3, submissionKey: crypto.randomUUID(), name: "Excess contact fields",
+          email: custEmail, phone: "+12025550119", notes: "Disabled optional field", consent: true, answers: { rooms: "2" },
+        });
+        expect(rejectedExtraData.status()).toBe(422);
+        expect(await rejectedExtraData.json()).toMatchObject({ contactField: "phone" });
+        expect(harness.queryScalar(`select count(*) from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}'`)).toBe("0");
         const enquiryEndpoint = `/api/public-quotes/${form.slug}/enquiries`;
         const lostEnquiry = await loseFirstPostResponse(anon.page, "**" + enquiryEndpoint);
         await publicQuote.submitEnquiry("Jordan Free Journey", custEmail);
@@ -152,12 +169,13 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           receipt: { reference: string; totalCents: number; currency: string };
         };
         const enquiries = () => harness.queryJsonRows(`
-          select id, total_cents, currency, quote_version
+          select id, total_cents, currency, quote_version, customer_phone, customer_notes
           from public.workspace_quote_enquiries
           where workspace_id = '${workspace.id}' and form_id = '${form.id}'
         `);
         expect(enquiries()).toEqual([{
           id: committedReceipt.receipt.reference, total_cents: 10_000, currency: "USD", quote_version: 3,
+          customer_phone: null, customer_notes: null,
         }]);
         await lostEnquiry.stop();
         const replayEnquiry = anon.page.waitForResponse((response) =>
@@ -186,6 +204,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const originalEnquiry = owner.page.getByRole("region", { name: "Original enquiry" });
         await expect(originalEnquiry).toContainText(receipt.reference);
         await expect(originalEnquiry).toContainText("$100.00");
+        for (const width of [320, 1440]) {
+          await owner.page.setViewportSize({ width, height: 850 });
+          await expect(editor.getByRole("button", { name: "Review quotation" })).toBeVisible();
+          await assertNoHorizontalOverflow(owner.page);
+        }
         await expect(editor.getByLabel("Customer name")).toHaveValue("Jordan Free Journey");
         await expect(editor.getByLabel("Customer email (optional)")).toHaveValue(custEmail);
 
@@ -223,6 +246,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const originalPdf = await pdfV1.body();
         const pdf1 = inspectPdfBuffer(originalPdf);
         expect(pdf1.fullText).toContain("$2,349.00");
+        expect(pdf1.fullText).toContain("Standard E2E terms.");
+        expect(pdf1.fullText).not.toContain("DRAFT");
 
         // Create revision 2 with $234.90 discount -> $2,114.10 while rev 1 remains immutably $2,349.00
         const oracleV2 = calculateItemizedQuotation({
@@ -266,6 +291,19 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(pdf1After.pagesText).toEqual(pdf1.pagesText);
         expect(pdf1After.imageCount).toBe(pdf1.imageCount);
         expect(pdf2.fullText).toContain("$2,114.10");
+        expect(pdf2.fullText).toContain("Revised 10% courtesy discount.");
+        expect(pdf2.fullText).not.toContain("Standard E2E terms.");
+
+        await inbox.gotoLeads();
+        await owner.page.getByRole("button", { name: "Open enquiry from Jordan Free Journey" }).click();
+        await owner.page.getByRole("region", { name: "Enquiry detail" }).getByRole("link", { name: "Manage quotation" }).click();
+        await expect(owner.page.getByRole("region", { name: "Original enquiry" })).toContainText(receipt.reference);
+        for (const width of [320, 1440]) {
+          await owner.page.setViewportSize({ width, height: 850 });
+          await expect(history.getByRole("button", { name: "View version 1" })).toBeVisible();
+          await expect(history.getByRole("button", { name: "View version 2" })).toBeVisible();
+          await assertNoHorizontalOverflow(owner.page);
+        }
 
         // Share link + booking enabled -> customer accepts rev 2 once -> second accept rejected -> submits booking
         const shareJson = (await (
@@ -283,6 +321,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const customerQuote = new CustomerConversionPage(anon.page);
         await customerQuote.gotoQuotation(shareJson.token);
         await expect(customerQuote.itemizedPricingRegion.getByText("Comprehensive Scope")).toBeVisible();
+        const unsupportedActions = /(?:decline|reject|request (?:a )?(?:revision|change))/iu;
+        await expect(anon.page.getByRole("button", { name: unsupportedActions })).toHaveCount(0);
+        await expect(anon.page.getByRole("link", { name: unsupportedActions })).toHaveCount(0);
         const viewPdf = anon.page.getByRole("button", { name: "View PDF", exact: true });
         const pdfFrame = anon.page.locator('iframe[title="Issued quotation PDF"]');
         for (const width of [320, 1440]) {
@@ -359,10 +400,13 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(acceptedSummary).toContainText("Version 2 · $2,114.10 USD");
         await expect(owner.page.getByRole("region", { name: "Original enquiry" })).toContainText("Lead status · New");
 
+        await anon.page.setViewportSize({ width: 320, height: 850 });
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
         await anon.page.getByLabel("Preferred service date").fill("2099-11-20");
+        await assertNoHorizontalOverflow(anon.page);
         await anon.page.getByRole("button", { name: "Review booking request" }).click();
         await expect(anon.page.getByText(/Version 2.*2,114.10/u)).toBeVisible();
+        await assertNoHorizontalOverflow(anon.page);
         const submitBooking = anon.page.getByRole("button", { name: "Submit booking request" });
         const endpoint = "**/api/public-quotations/booking";
         const lostBooking = await loseFirstPostResponse(anon.page, endpoint, (body) => Boolean(body.details));
@@ -384,6 +428,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(bookingResponse.request().postDataJSON()).toEqual(lostBooking.submitted());
         expect(await bookingResponse.json()).toMatchObject({ request: { id: committedBooking[0].id } });
         await expect(anon.page.getByRole("heading", { name: "Request received!" })).toBeVisible();
+        for (const width of [320, 768, 1440]) {
+          await anon.page.setViewportSize({ width, height: 850 });
+          await expect(anon.page.getByRole("region", { name: "Booking status" })).toHaveAttribute("data-booking-status", "pending");
+          await assertNoHorizontalOverflow(anon.page);
+        }
         expect(bookings()).toEqual(committedBooking);
 
         // Zero automated emails on Free + Analytics reconciles enquiry & acceptance
