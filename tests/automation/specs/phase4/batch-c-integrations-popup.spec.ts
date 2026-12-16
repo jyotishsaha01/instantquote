@@ -10,7 +10,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
-import { buildWebsiteIntegrationPayload, uniqueNonce } from "../../factories/test-data.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -403,13 +403,13 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
   test(
     "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004: Inline/popup widget switching, customization, multi-widget host isolation & keyboard focus @phase4 @integration",
-    async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      test.setTimeout(95_000);
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "C",
         module: "4.4 Popup Widget & Multi-Widget Embed",
-        requirementId: "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE18,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22",
+        requirementId: "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE18,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22,ES02,ES17,BA06",
         scenarioId: "Inline <-> Popup Switching, Floating Button & Isolated Multi-Widget Rendering",
         testCaseId: "IQ-P4-03-TC006,IQ-P4-03-TC008,IQ-P4-04-TC001,IQ-P4-04-TC002,IQ-P4-04-TC003,IQ-P4-04-TC004",
         tags: ["@phase4", "@integration"],
@@ -427,6 +427,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const savedA = await saveDraftPatch(owner.api, workspace.id, formA.id, draftA.revision, {
         ...draftA.configuration,
         title: "Eleanor Popup Widget Quote",
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         fields: [{ id: "coverage", label: "Coverage units", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
@@ -435,11 +436,18 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
       const formB = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draftB = await readDraft(owner.api, workspace.id, formB.id);
-      const pubB = await publishForm(owner.api, workspace.id, formB, draftB.revision);
+      const savedB = await saveDraftPatch(owner.api, workspace.id, formB.id, draftB.revision, {
+        ...draftB.configuration, currencyOverride: "USD", fields: [], conditions: undefined, pricingModel: undefined,
+        pricing: { base: 9000, minimum: 0, surcharge: 0, discount: 0 },
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+      });
+      const pubB = await publishForm(owner.api, workspace.id, formB, savedB.revision);
       expect(pubB.status).toBe(200);
 
       const hostOrigin = "https://eleanor-host.example.com";
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      });
 
       const connectWp = async (formId: string) => {
         const res = await owner.api.postWebsiteIntegration(
@@ -673,7 +681,40 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(popup.locator(".estimate strong").first()).toHaveText("$155.00");
         await expect(dialog.getByRole("link", { name: "Open hosted quotation" }))
           .toHaveAttribute("href", new URL(`/quote/${formA.slug}`, qaEnv.baseURL).href);
-        await dialog.getByRole("button", { name: "Close quotation" }).click();
+
+        for (const { source, frame, form, shown, cents, version } of [
+          { source: "popup", frame: popup, form: formA, shown: "$155.00", cents: 15_500, version: 2 },
+          { source: "inline", frame: inlineFrame.contentFrame(), form: formB, shown: "$90.00", cents: 9000, version: 1 },
+        ]) {
+          await expect(frame.locator(".estimate strong").first()).toHaveText(shown);
+          await frame.getByRole("button", { name: "Continue", exact: true }).click();
+          await frame.getByLabel("Your name").fill("Widget Channel Customer");
+          await frame.getByLabel("Email address").fill(syntheticEmail(source));
+          await frame.getByLabel("I agree to share my details for this enquiry").check();
+          const responseReady = anon.page.waitForResponse((response) =>
+            new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && response.request().method() === "POST");
+          await frame.locator("form.customer-form button[type='submit']").click();
+          const response = await responseReady;
+          expect(response.status()).toBe(201);
+          const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+          expect(receipt).toMatchObject({ totalCents: cents, currency: "USD" });
+          await expect(frame.locator(".enquiry-reference")).toHaveText(receipt.reference);
+          expect(harness.queryJsonRows(`
+            select source, analytics_source, quote_version, total_cents from public.workspace_quote_enquiries
+            where workspace_id = '${workspace.id}' and form_id = '${form.id}' and id = '${receipt.reference}'
+          `)).toEqual([{ source, analytics_source: source, quote_version: version, total_cents: cents }]);
+          const recordedViews = () => Number(harness.queryScalar(`
+            select count(*) from public.workspace_quote_form_visits
+            where workspace_id = '${workspace.id}' and form_id = '${form.id}' and analytics_source = '${source}'
+          `));
+          await expect.poll(recordedViews).toBeGreaterThan(0);
+          const report = await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: form.id });
+          expect(report.status()).toBe(200);
+          expect(await report.json()).toMatchObject({
+            enquiries: 1, sources: expect.arrayContaining([{ source, views: recordedViews(), enquiries: 1 }]),
+          });
+          if (source === "popup") await dialog.getByRole("button", { name: "Close quotation" }).click();
+        }
 
         // Switch popup widget cleanly back inline -> same connector preserved
         const switchToInline = await owner.api.postWebsiteIntegration(workspace.id, {

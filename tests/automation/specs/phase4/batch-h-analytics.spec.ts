@@ -9,8 +9,9 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
-import { buildBusinessProfile } from "../../factories/test-data.ts";
+import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
+import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 const CLEAN_VISITOR_UA =
@@ -201,8 +202,9 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
   );
 
   test(
-    "IQ-P4-14-TC002: Zero-denominator safety (N/A), mathematically valid >100% rate, real visitor attribution + unknown fallback, date windows (7/30/90) & multi-generator filtering @phase4 @analytics @e2e",
+    "IQ-P4-14-TC002: Zero-denominator safety, valid >100% rate, browser channel attribution and date/generator filters @phase4 @analytics @e2e",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "H",
@@ -230,10 +232,12 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       const draftA = await readDraft(owner.api, workspace.id, formA.id);
       const savedA = await saveDraftPatch(owner.api, workspace.id, formA.id, draftA.revision, {
         ...draftA.configuration,
-        title: "Alpha Generator",
+        title: "Alpha Generator", currencyOverride: "USD", fields: [], conditions: undefined, pricingModel: undefined,
+        pricing: { base: 5000, minimum: 0, surcharge: 0, discount: 0 },
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
       });
       const pubA = await publishForm(owner.api, workspace.id, formA, savedA.revision);
+      expect(pubA.status).toBe(200);
 
       const formB = await createFormFromTemplate(owner.api, workspace.id, "wedding");
       const draftB = await readDraft(owner.api, workspace.id, formB.id);
@@ -242,7 +246,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         title: "Beta Generator",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
       });
-      await publishForm(owner.api, workspace.id, formB, savedB.revision);
+      expect((await publishForm(owner.api, workspace.id, formB, savedB.revision)).status).toBe(200);
 
       // Non-bot visitor context ensures traffic & real enquiries are counted (BA02/BA03/BA06)
       const cleanContext = await browser.newContext({ baseURL: qaEnv.baseURL, userAgent: CLEAN_VISITOR_UA });
@@ -337,7 +341,67 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         await owner.page.getByLabel("Quotation generator").selectOption(formB.id);
         await expect(analyticsPage.performanceSummary).toContainText("N/A");
         await owner.page.getByLabel("Date range").selectOption("90");
-        await expect(analyticsPage.performanceSummary).toContainText("1");
+        const sourceTable = owner.page.getByRole("table", { name: "Source performance" });
+        const totals = sourceTable.getByRole("row").filter({ has: owner.page.getByRole("rowheader", { name: "Total", exact: true }) });
+        await expect(totals.getByRole("cell")).toHaveText(["1", "0", "0%"]);
+
+        const scenarios = [
+          { via: "?via=shared", source: "shared", label: "Shared links", views: 1, enquiries: 1, rate: "100%" },
+          { via: "?via=qr", source: "qr", label: "QR codes", views: 1, enquiries: 1, rate: "100%" },
+          { via: "?via=button", source: "button", label: "Website button", views: 1, enquiries: 1, rate: "100%" },
+          { via: "", source: "unknown", label: "Direct / unknown", views: 3, enquiries: 4, rate: "133.3%" },
+        ] as const;
+        for (const scenario of scenarios) {
+          const tab = await cleanContext.newPage();
+          const customer = new PublicQuotePage(tab);
+          const awaitPost = (route: "traffic" | "enquiries") => tab.waitForResponse((response) =>
+            new URL(response.url()).pathname === `/api/public-quotes/${formA.slug}/${route}` && response.request().method() === "POST");
+          try {
+            const trafficReady = awaitPost("traffic");
+            await tab.goto(`/quote/${formA.slug}${scenario.via}`);
+            const viewed = await trafficReady;
+            expect(viewed.status()).toBe(204);
+            await expect(tab.getByRole("heading", { name: "Alpha Generator", exact: true })).toBeVisible();
+            if (scenario.source === "shared") {
+              const reloadReady = awaitPost("traffic");
+              await tab.reload();
+              const reloaded = await reloadReady;
+              expect(reloaded.status()).toBe(204);
+              const visit = viewed.request().postDataJSON() as { visitId: string };
+              expect(reloaded.request().postDataJSON()).toMatchObject({ visitId: visit.visitId });
+            }
+            const submitted = awaitPost("enquiries");
+            await customer.submitEnquiry("Analytics Channel Customer", syntheticEmail(scenario.source));
+            const saved = await submitted;
+            expect(saved.status()).toBe(201);
+            const { receipt } = await saved.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+            expect(receipt).toMatchObject({ totalCents: 5000, currency: "USD" });
+            await expect(customer.referenceText).toHaveText(receipt.reference);
+            expect(harness.queryJsonRows(`
+              select analytics_source, total_cents, currency from public.workspace_quote_enquiries
+              where workspace_id = '${workspace.id}' and form_id = '${formA.id}' and id = '${receipt.reference}'
+            `)).toEqual([{ analytics_source: scenario.source, total_cents: 5000, currency: "USD" }]);
+          } finally {
+            await tab.close();
+          }
+        }
+
+        expect(harness.queryJsonRows(`
+          select analytics_source, count(*)::int as views from public.workspace_quote_form_visits
+          where workspace_id = '${workspace.id}' and form_id = '${formA.id}'
+          group by analytics_source order by analytics_source
+        `)).toEqual(scenarios.map(({ source, views }) => ({ analytics_source: source, views }))
+          .sort((left, right) => left.analytics_source.localeCompare(right.analytics_source)));
+        const byForm = await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formA.id });
+        expect(byForm.status()).toBe(200);
+        expect(await byForm.json()).toMatchObject({ views: 6, enquiries: 7, accepted: 0 });
+        await owner.page.getByLabel("Quotation generator").selectOption(formA.id);
+        await owner.page.getByLabel("Date range").selectOption("7");
+        for (const { label, views, enquiries, rate } of scenarios) {
+          const row = sourceTable.getByRole("row").filter({ has: owner.page.getByRole("rowheader", { name: label, exact: true }) });
+          await expect(row.getByRole("cell")).toHaveText([String(views), String(enquiries), rate]);
+        }
+        await expect(totals.getByRole("cell")).toHaveText(["6", "7", "116.7%"]);
       } finally {
         await cleanPage.close();
         await cleanContext.close();

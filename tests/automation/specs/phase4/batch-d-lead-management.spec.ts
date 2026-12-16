@@ -299,7 +299,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         for (const [label, value] of [
           ["Total enquiries", "1"], ["New enquiries", "0"], ["Open estimated value", "—"], ["Won enquiries", "0"],
         ]) {
-          await expect(summary.locator("article").filter({ has: summary.getByRole("heading", { name: label, exact: true }) })
+          await expect(summary.locator("article").filter({ has: owner.page.getByRole("heading", { name: label, exact: true }) })
             .locator(".enquiry-metric-value")).toHaveText(value);
         }
 
