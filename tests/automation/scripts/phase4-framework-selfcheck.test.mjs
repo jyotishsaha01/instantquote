@@ -301,7 +301,26 @@ test("continuation register classifies every pinned requirement and preserves un
   for (const id of ["IE34", "IE47", "SQ24"]) {
     assert.ok(["Manual-only", "External"].includes(audited.requirements.find((r) => r.id === id).coverage));
   }
-  assert.equal(audited.requirements.filter((r) => r.priority).length, 61);
+  const priority = audited.requirements.filter((r) => r.priority);
+  const mandatory = audited.workbookCases.filter((r) => {
+    const number = /^IQ-P4-E2E-TC(\d{3})$/u.exec(r.id)?.[1];
+    return number !== undefined && Number(number) <= original.summary.e2eJourneysCount;
+  });
+  assert.equal(priority.length, 61);
+  assert.equal(mandatory.length, original.summary.e2eJourneysCount);
+
+  for (const [key, rows] of [
+    ["continuationCoverage", audited.requirements],
+    ["priorityCoverage", priority],
+    ["workbookCoverage", audited.workbookCases],
+    ["mandatoryJourneyCoverage", mandatory],
+    ["supplementalCoverage", audited.exploratoryScenarioLinks],
+  ]) {
+    const counts = {};
+    for (const { coverage } of rows) counts[coverage] = (counts[coverage] ?? 0) + 1;
+    assert.deepEqual(audited.counts[key], counts, key);
+  }
+
   assert.deepEqual(original.releaseGates.map((r) => r.id),
     Array.from({ length: 10 }, (_, i) => "DEF-" + String(i + 1).padStart(2, "0")));
 });

@@ -83,7 +83,7 @@
       "Manual-only": 5
     },
     "mandatoryJourneyCoverage": {
-      "Partial": 20,
+      "Partial": 18,
       "Complete automated assertion coverage": 1,
       "External": 6
     },
