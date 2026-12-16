@@ -13,7 +13,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodeSvgQr } from "../../helpers/qr-decoder.ts";
 import { assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
-import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
@@ -113,6 +113,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
       const privacyNotice = "We use your email only to reply to this cleaning enquiry.";
+      const originalLogo = await syntheticPngBuffer("#927450", 64, 64);
+      expect((await owner.api.uploadLogo(workspace.id, "initial-brand.png", "image/png", originalLogo)).status()).toBe(200);
 
       // Free plan bypass check (EN18, EN20, SP12)
       expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
@@ -140,12 +142,21 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const actualShareLink = sharingCard.getByRole("link", { name: "Open quotation", exact: true });
       await expect(actualShareLink).toHaveAttribute("href", new URL(`/quote/${form.slug}?via=shared`, qaEnv.baseURL).href);
       const sharedUrl = (await actualShareLink.getAttribute("href"))!;
+      const readQr = async () => {
+        await owner.page.getByRole("tab", { name: "QR code", exact: true }).click();
+        const svg = owner.page.getByRole("link", { name: /^Download SVG/u });
+        await expect(svg).toBeVisible();
+        return decodeSvgQr((await svg.getAttribute("href"))!).text;
+      };
+      const originalQr = await readQr();
+      expect(originalQr).toBe(new URL(`/quote/${form.slug}?via=qr`, qaEnv.baseURL).href);
 
       // Publish v2 then restore v1 (IQ-P4-E2E-TC022)
       const draft2 = await readDraft(owner.api, workspace.id, form.id);
       const saved2 = await saveDraftPatch(owner.api, workspace.id, form.id, draft2.revision, {
         ...draft2.configuration,
         title: "Temporary V2 Title",
+        pricing: { base: 8000, minimum: 8000, surcharge: 0, discount: 0 },
       });
       const pub2 = await publishForm(owner.api, workspace.id, pub1.updatedForm, saved2.revision);
       expect(pub2.status).toBe(200);
@@ -221,7 +232,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(receipt).toMatchObject({ totalCents: oracleEnq.totalCents, currency: "USD" });
         await expect(publicQuote.receiptHeading).toHaveText("Thank you, Jordan!");
         await expect(publicQuote.referenceText).toHaveText(receipt.reference);
-        expect(enquiries()).toHaveLength(1);
+        const originalEnquiryRows = enquiries();
+        expect(originalEnquiryRows).toHaveLength(1);
 
         // Open the persisted enquiry on the business side before editing the formal quotation.
         const inbox = new LeadsAndQuotationsPage(owner.page);
@@ -280,6 +292,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(pdf1.fullText).toContain("$2,349.00");
         expect(pdf1.fullText).toContain("Standard E2E terms.");
         expect(pdf1.fullText).not.toContain("DRAFT");
+        expect(pdf1.imageCount).toBeGreaterThan(0);
+        const historicalLogoPath = `/api/workspaces/${workspace.id}/quotations/${quotationId}?asset=logo&revision=1`;
+        const originalIssuedLogo = await owner.context.request.get(historicalLogoPath);
+        expect(originalIssuedLogo.status()).toBe(200);
+        const originalIssuedLogoBytes = await originalIssuedLogo.body();
 
         // Create revision 2 with $234.90 discount -> $2,114.10 while rev 1 remains immutably $2,349.00
         const oracleV2 = calculateItemizedQuotation({
@@ -516,6 +533,14 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(sourceTable.getByRole("row").filter({ hasText: "Total" }).getByRole("cell").nth(1)).toHaveText("1");
 
         // Restore an earlier generator through the owner UI after a formal quotation was issued and accepted.
+        const newLogo = await syntheticPngBuffer("#2563eb", 64, 64);
+        expect((await owner.api.uploadLogo(workspace.id, "changed-brand.png", "image/png", newLogo)).status()).toBe(200);
+        const currentLogo = await owner.context.request.get(`/api/workspaces/${workspace.id}/logo`);
+        expect(currentLogo.status()).toBe(200);
+        expect((await currentLogo.body()).equals(originalIssuedLogoBytes)).toBe(false);
+        const issuedRecord = await owner.api.getQuotationRecord(workspace.id, quotationId, 1);
+        expect(issuedRecord.status()).toBe(200);
+        expect((await issuedRecord.json()).quotation).toMatchObject({ id: quotationId, revision: 1, totalCents: 234_900, hasLogo: true });
         await owner.page.goto(`/app/builder?form=${form.id}`);
         const publication = owner.page.getByRole("region", { name: "Quotation forms" });
         await expect(publication).toContainText("Live · Version 3");
@@ -531,12 +556,35 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(await liveWhileDraft.text()).toContain('data-published-version="3"');
         await publication.getByRole("button", { name: "Publish new version", exact: true }).click();
         await expect(owner.page.getByRole("heading", { name: "Your quotation is live!" })).toBeVisible();
-        await anon.page.goto(sharedUrl);
+        await owner.page.getByRole("button", { name: /Share my quotation directly/u }).click();
+        expect(await readQr()).toBe(originalQr);
+        await anon.page.goto(originalQr);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "4");
         await expect(anon.page.getByRole("heading", { name: "Temporary V2 Title", exact: true })).toBeVisible();
+        await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(anon.page.locator(".estimate strong").first()).toHaveText("$130.00");
+        const restoredShared = await anon.context.request.get(sharedUrl);
+        expect(restoredShared.status()).toBe(200);
+        expect(await restoredShared.text()).toContain('data-published-version="4"');
+
+        await owner.page.goto(`/app/builder?form=${form.id}`);
+        await publication.getByRole("button", { name: "Pause form", exact: true }).click();
+        await expect(publication).toContainText("Paused · Version 4");
+        await anon.page.reload();
+        await expect(anon.page.locator("[data-published-version]")).toHaveCount(0);
+        await expect(anon.page.getByText(/isn’t accepting quote requests|unavailable/iu).first()).toBeVisible();
+        await publication.getByRole("button", { name: "Resume form", exact: true }).click();
+        await expect(publication).toContainText("Live · Version 4");
+        await anon.page.reload();
+        await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "4");
+
         const preservedPdf = await owner.api.getIssuedQuotationPdf(workspace.id, quotationId, 1);
         expect(preservedPdf.status()).toBe(200);
-        expect(inspectPdfBuffer(await preservedPdf.body()).pagesText).toEqual(pdf1.pagesText);
+        expect(inspectPdfBuffer(await preservedPdf.body())).toEqual(pdf1);
+        const historicalLogo = await owner.context.request.get(historicalLogoPath);
+        expect(historicalLogo.status()).toBe(200);
+        expect((await historicalLogo.body()).equals(originalIssuedLogoBytes)).toBe(true);
+        expect(enquiries()).toEqual(originalEnquiryRows);
         expect(acceptances()).toEqual(acceptedRows);
 
         await owner.page.getByRole("link", { name: "Website", exact: true }).click();
