@@ -2009,6 +2009,262 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     },
   );
 
+  test(
+    "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX: Same-form coexisting methods, UI method swap, centralized lead inbox, Free allowance, progressive disclosure, no-jargon/no-support self-serve & failed setup preservation @phase4 @integration",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.3 Website Integration (P07 Coexistence, Detection & UX)",
+        requirementId: "IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70",
+        scenarioId: "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX",
+        testCaseId: "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX",
+        tags: ["@phase4", "@integration"],
+        expectedResult:
+          "Single Free generator coexists across shared link, button, inline and popup widgets, recording identical oracle totals ($150.00) in one workspace inbox with accurate per-source attribution; UI toggles inline <-> popup and removes button cleanly; no-website + failed-integration workspace keeps core quotation/leads intact; details/advanced disclosures default closed; zero jargon or paid AI dependencies exist.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        title: "P07 Unified Coexistence Form",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      // IE53 + IE57: Connect inline + popup + button on the SAME active Free-plan generator with $0 extra fee
+      const hostOrigin = "https://p07-coexist.example.com";
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      });
+
+      const connectSameForm = async (mode: "inline" | "popup") => {
+        const createRes = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(form.id, {
+            action: "save",
+            method: "inline",
+            platform: "wordpress",
+            step: "install",
+            website: hostOrigin,
+          }),
+        );
+        expect(createRes.status()).toBe(201);
+        const { id } = (await createRes.json()) as { id: string };
+        const verifier = randomBytes(32).toString("hex");
+        const challenge = createHash("sha256").update(verifier).digest("hex");
+        expect(
+          (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id, action: "authorize", website: `${hostOrigin}/`, challenge })).status(),
+        ).toBe(200);
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
+        if (mode === "popup") {
+          expect(
+            (
+              await owner.api.postWebsiteIntegration(workspace.id, {
+                form: form.id,
+                id,
+                action: "widget",
+                mode: "popup",
+                settings: { label: "Coexist Popup", color: "#214e75", position: "right", style: "both", floating: false },
+              })
+            ).status(),
+          ).toBe(200);
+        }
+        return id;
+      };
+
+      try {
+        const instInline = await connectSameForm("inline");
+        const instPopup = await connectSameForm("popup");
+        const btnSave = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(form.id, {
+            action: "save",
+            method: "button",
+            platform: "shopify",
+            step: "install",
+            website: `${hostOrigin}/contact`,
+          }),
+        );
+        expect(btnSave.status()).toBe(201);
+        const btnId = ((await btnSave.json()) as { id: string }).id;
+
+        await anon.page.route(`${hostOrigin}/**`, async (route) => {
+          if (new URL(route.request().url()).pathname === "/") {
+            await route.fulfill({
+              status: 200,
+              contentType: "text/html",
+              body: `<!doctype html><html><head><link rel="stylesheet" href="${qaEnv.baseURL}/widgets/quotation.css"></head><body>
+                <div id="slot-inline" class="instantquote-embed" data-instantquote-widget="${instInline}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instInline}">
+                  <a href="${qaEnv.baseURL}/quote/${form.slug}">Inline Quote</a>
+                </div>
+                <div id="slot-popup" class="instantquote-embed" data-instantquote-widget="${instPopup}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instPopup}">
+                  <a href="${qaEnv.baseURL}/quote/${form.slug}">Popup Quote</a>
+                </div>
+                <script defer src="${qaEnv.baseURL}/widgets/quotation.js"></script>
+              </body></html>`,
+            });
+            return;
+          }
+          await route.abort();
+        });
+
+        // IE55 + IE56: Same active generator & pricing ($100 + 2*$25 = $150.00) across shared link, button, inline & popup into ONE centralized inbox
+        const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }] });
+        expect(oracle.totalCents).toBe(15_000);
+
+        const emailShared = syntheticEmail("p07-shared");
+        const emailButton = syntheticEmail("p07-button");
+        const emailInline = syntheticEmail("p07-inline");
+        const emailPopup = syntheticEmail("p07-popup");
+
+        for (const [url, email] of [
+          [`/quote/${form.slug}?via=shared`, emailShared],
+          [`/quote/${form.slug}?via=button`, emailButton],
+        ] as const) {
+          await anon.page.goto(url);
+          await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+          await expect(anon.page.locator('[role="status"]').first()).toContainText("$150.00");
+          await anon.page.getByLabel("Your name").fill("Coexist Visitor");
+          await anon.page.getByLabel("Email address").fill(email);
+          await anon.page.getByLabel("I agree to share my details for this enquiry").check();
+          await anon.page.locator("form.customer-form button[type='submit']").click();
+          await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
+        }
+
+        await anon.page.goto(`${hostOrigin}/`);
+        const inlineFrame = anon.page.locator("#slot-inline iframe.iq-inline-quotation").contentFrame();
+        await expect(inlineFrame.locator("form.customer-form")).toBeVisible();
+        await inlineFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(inlineFrame.locator('[role="status"]').first()).toContainText("$150.00");
+        await inlineFrame.getByLabel("Your name").fill("Coexist Inline");
+        await inlineFrame.getByLabel("Email address").fill(emailInline);
+        await inlineFrame.getByLabel("I agree to share my details for this enquiry").check();
+        await inlineFrame.locator("form.customer-form button[type='submit']").click();
+        await expect(inlineFrame.locator(".enquiry-reference")).toBeVisible();
+
+        await anon.page.locator("#slot-popup a").click();
+        const dlg = anon.page.locator("dialog.iq-quotation-dialog");
+        await expect(dlg).toBeVisible();
+        const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
+        await popupFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$150.00");
+        await popupFrame.getByLabel("Your name").fill("Coexist Popup");
+        await popupFrame.getByLabel("Email address").fill(emailPopup);
+        await popupFrame.getByLabel("I agree to share my details for this enquiry").check();
+        await popupFrame.locator("form.customer-form button[type='submit']").click();
+        await expect(popupFrame.locator(".enquiry-reference")).toBeVisible();
+
+        // Reconcile centralized lead inbox API & DB records
+        const leadsRes = await owner.api.getEnquiries(workspace.id);
+        expect(leadsRes.status()).toBe(200);
+        const leadsBody = (await leadsRes.json()) as { enquiries: Array<{ email: string | null; totalCents: number; source: string }> };
+        for (const em of [emailShared, emailButton, emailInline, emailPopup]) {
+          expect(leadsBody.enquiries.some((e) => e.email?.toLowerCase() === em && e.totalCents === 15_000)).toBe(true);
+        }
+        const dbRows = harness.queryJsonRows<{ email: string; analytics_source: string; source: string; total_cents: number }>(
+          `select lower(customer_email) as email, analytics_source, source, total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`,
+        );
+        const mapByEmail = Object.fromEntries(dbRows.map((r) => [r.email, r]));
+        expect(mapByEmail[emailShared]).toMatchObject({ analytics_source: "shared", total_cents: 15_000 });
+        expect(mapByEmail[emailButton]).toMatchObject({ analytics_source: "button", total_cents: 15_000 });
+        expect(mapByEmail[emailInline]).toMatchObject({ analytics_source: "inline", source: "inline", total_cents: 15_000 });
+        expect(mapByEmail[emailPopup]).toMatchObject({ analytics_source: "popup", source: "popup", total_cents: 15_000 });
+
+        // IE54 + IE60 + IE59 + IE62: Browser UI method switch (Inline -> Popup -> Inline), progressive disclosure closed by default, plain-language & zero support-call gates
+        const integrationPage = new WebsiteIntegrationPage(owner.page);
+        const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+        await integrationPage.goto({ form: form.id });
+        await expect(integrationPage.heading).toHaveText("Your quotation is live!");
+        await expect(stage).not.toContainText(/Schedule call|Book onboarding call|Contact support to activate/iu);
+
+        // Resume inline installation -> disclosure details MUST start closed (IE60)
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p07-coexist.example.com" }).first().getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Install InstantQuote");
+        const wpDetails = stage.locator("details.integration-advanced").first();
+        expect(await wpDetails.getAttribute("open")).toBeNull();
+        await wpDetails.locator("summary").click();
+        expect(await wpDetails.getAttribute("open")).not.toBeNull();
+
+        // Switch Inline -> Popup in UI & save
+        const customizer = stage.locator(".integration-popup-settings");
+        await customizer.getByRole("radio", { name: "Popup", exact: true }).check();
+        await customizer.getByRole("button", { name: "Save display" }).click();
+        await expect(customizer.getByRole("status")).toHaveText("Display saved.");
+
+        // Remove button installation via UI -> inline/popup and all 4 enquiries remain untouched (IE54/IE31)
+        await integrationPage.goto({ form: form.id });
+        owner.page.once("dialog", (d) => d.accept());
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "Quotation button" }).getByRole("button", { name: "Remove" }).click();
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where id = '${btnId}'`)),
+        ).toBe(0);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
+        ).toBe(4);
+
+        // IE59 + IE60 + IE62 + IE63 + IE69 + IE70: Plain-language error/steps, closed Advanced HTML disclosure, same-origin-only detect call, and failed detect still allows direct hosted quote+enquiry
+        const externalDetectRequests: string[] = [];
+        owner.page.on("request", (req) => {
+          const u = new URL(req.url());
+          if (u.origin !== qaEnv.baseURL && req.url().startsWith("http")) externalDetectRequests.push(req.url());
+        });
+        await integrationPage.goto({ form: form.id });
+        await stage.getByRole("button", { name: /Connect my website/iu }).click();
+        await expect(stage).toContainText("Choose how visitors will open your quotation.");
+        await expect(stage).not.toContainText(/\b(?:CORS|CSP|SDK|OAuth|JWT|Webhook|JSON)\b/u);
+        await stage.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(stage).toContainText("We’ll look at your public website to find the right instructions.");
+
+        // Intercept detect cleanly with same-origin unknown result -> verify progressive disclosure + failure leaves hosted quote operational (IE70/IE58)
+        const unknownSite = "https://p07-unknown-nosite.example.com";
+        const detectRoute = `**/api/workspaces/${workspace.id}/website-integrations`;
+        await owner.page.route(detectRoute, async (route) => {
+          if (route.request().method() === "POST" && route.request().postDataJSON()?.action === "detect") {
+            await route.fulfill({ json: { platform: "unknown", reachable: false } });
+            return;
+          }
+          await route.fallback();
+        });
+        await stage.getByLabel("Website address").fill(unknownSite);
+        await stage.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(integrationPage.heading).toHaveText("We couldn't identify your website platform");
+        await stage.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(integrationPage.heading).toHaveText("Let's get you started");
+        const htmlDisclosure = stage.locator("details.integration-advanced");
+        expect(await htmlDisclosure.getAttribute("open")).toBeNull();
+        expect(externalDetectRequests).toEqual([]);
+        await owner.page.unroute(detectRoute);
+
+        // Hosted quotation still accepts an enquiry after failed/inconclusive integration setup (IE58 + IE70)
+        await anon.page.goto(`/quote/${form.slug}`);
+        await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        const fallbackEmail = syntheticEmail("p07-ie70-fallback");
+        await anon.page.getByLabel("Your name").fill("Post Failure Lead");
+        await anon.page.getByLabel("Email address").fill(fallbackEmail);
+        await anon.page.getByLabel("I agree to share my details for this enquiry").check();
+        await anon.page.locator("form.customer-form button[type='submit']").click();
+        await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
+        expect(
+          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${fallbackEmail}'`)),
+        ).toBe(15_000);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
   test.skip(
     "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES: Track external WordPress directory & Wix editor real-device gates separately @phase4 @integration",
     { annotation: [

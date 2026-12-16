@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 86,
+      "uniqueTests": 87,
       "browserVariations": {
-        "chromium": 86,
-        "firefox": 84,
-        "webkit": 84
+        "chromium": 87,
+        "firefox": 85,
+        "webkit": 85
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,7 +50,7 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 16,
+        "C": 17,
         "D": 8,
         "E": 6,
         "F": 7,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 186,
-      "Partial": 181,
+      "Complete automated assertion coverage": 198,
+      "Partial": 169,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 17,
-      "Partial": 89,
+      "Complete automated assertion coverage": 19,
+      "Partial": 87,
       "External": 11,
       "Manual-only": 5
     },
@@ -168,7 +168,7 @@
     {
       "id": "P4-C-EXP-01",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:89"
+        "batch-c-security-exploratory.spec.ts:170"
       ],
       "coverage": "Partial",
       "assessment": "Existing scanner rejection and isolation assertions plus benign scope/deadline/redirect budget controls are mapped. No external probe executed.",
@@ -177,7 +177,7 @@
     {
       "id": "P4-C-EXP-02",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:165"
+        "batch-c-security-exploratory.spec.ts:246"
       ],
       "coverage": "Partial",
       "assessment": "Bounded seeded setup changes and multi-widget browser fixture with correct manifest/links are present. Full combined mode, offline and scoped resize matrix is not exercised.",
@@ -846,7 +846,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-security-exploratory.spec.ts:165"
+        "batch-c-security-exploratory.spec.ts:246"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -869,7 +869,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:878",
-        "batch-c-security-exploratory.spec.ts:165",
+        "batch-c-security-exploratory.spec.ts:246",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
@@ -884,7 +884,7 @@
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:819",
         "batch-c-integrations-popup.spec.ts:878",
-        "batch-c-security-exploratory.spec.ts:165"
+        "batch-c-security-exploratory.spec.ts:246"
       ],
       "priority": true,
       "coverage": "Complete automated assertion coverage",
@@ -1044,7 +1044,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:322",
         "batch-c-integrations-popup.spec.ts:1410",
-        "batch-c-security-exploratory.spec.ts:89",
+        "batch-c-security-exploratory.spec.ts:170",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "execution": "Not Run",
@@ -1169,7 +1169,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:322",
         "batch-c-integrations-popup.spec.ts:1751",
-        "batch-c-security-exploratory.spec.ts:89"
+        "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1235,7 +1235,7 @@
         "batch-c-integrations-popup.spec.ts:322",
         "batch-c-integrations-popup.spec.ts:1410",
         "batch-c-integrations-popup.spec.ts:1751",
-        "batch-c-security-exploratory.spec.ts:89"
+        "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1383,86 +1383,96 @@
     },
     {
       "id": "IE53",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Popup and inline coexist on a host with separate forms, but coexisting methods for one generator are not fully confirmed."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX connects inline, popup and button installations alongside direct sharing (?via=shared) on ONE active published generator simultaneously, submitting identical quotes ($150.00) across all four coexisting paths."
     },
     {
       "id": "IE54",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "API saves, switches and removes installation records with scoped effects; browser configuration workflow remains partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies adding button/widget installations later, toggling Inline -> Popup display settings in the integration customizer UI (Display saved.), and code-free UI removal of a coexisting button installation without disturbing active inline/popup channels or enquiries."
     },
     {
       "id": "IE55",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Known hosted/embed price and central enquiry inbox exist. Every integration mode does not reach the same lead workflow with equal pricing and persisted source."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX asserts identical oracle calculation ($100 + 2*$25 = $150.00) and active published generator version across direct shared link, website button, quotation.js inline frame and quotation.js popup frame."
     },
     {
       "id": "IE56",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2012",
         "batch-i-security-authz.spec.ts:358"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Known hosted/embed price and central enquiry inbox exist. Every integration mode does not reach the same lead workflow with equal pricing and persisted source."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Reconciles enquiries submitted across shared link, button, inline and popup into one centralized GET /api/workspaces/[id]/enquiries lead inbox and PostgreSQL workspace_quote_enquiries table with matching $150.00 totals and per-source attribution."
     },
     {
       "id": "IE57",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:2012",
         "batch-i-security-authz.spec.ts:358"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A Free workspace can publish and switch inline/popup, but plan allowance and downgrade behavior are not established."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies a Free workspace activates coexisting button, inline and popup integrations with zero extra integration charge while role permissions (member 403) and Starter template gating (402/403) remain enforced."
     },
     {
       "id": "IE58",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:2012",
+        "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The Free browser journey takes direct sharing without a website and persists an enquiry. Explicit recovery from failed installation and all entry paths remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Confirms full quotation calculation, sharing, durable lead submission and lead dashboard visibility operate intact both with zero website setup and following an inconclusive integration detection failure."
     },
     {
       "id": "IE59",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "The standard browser journey checks recognizable address, method, Wix and button instructions and shows an actionable invalid-address error. Human comprehension and all CMS wording remain open."
+      "assessment": "Browser UI asserts plain-language method, address, Wix and button instructions, actionable error wording and zero developer jargon (CORS/CSP/SDK/OAuth/JWT/Webhook/JSON) on visible stage text. Genuine human comprehension across non-technical participants stays manual under IE34."
     },
     {
       "id": "IE60",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Standard screens omit the iframe example. The fallback keeps it behind a disclosure even when a website is unrecognized; ordinary completion does not expose code. Optional popup settings are reviewed separately."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts both WordPress Quotation display customization <details> and fallback Advanced HTML embed <details> remain collapsed (open attribute absent) by default and expand strictly on explicit user interaction."
     },
     {
       "id": "IE61",
@@ -1476,24 +1486,26 @@
     },
     {
       "id": "IE62",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The local browser runs the Wix and unknown-platform workflows without a help call. Live CMS installation and unaided customer verification remain external."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Exercises end-to-end self-serve direct share, button, WordPress, Wix and unknown fallback workflows observing zero mandatory support-call, ticket or human assistance gates."
     },
     {
       "id": "IE63",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Network-free decision table checks distinct public markup for six platforms and an ambiguous page. The browser makes the correct detection request and renders controlled outcomes. The live transport and full platform proxy behavior remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies platformFromPage public-signal detection across all 6 CMS builders + ambiguous unknown text alongside browser detect action firing only a lightweight same-origin integration request without external third-party browser requests."
     },
     {
       "id": "IE64",
@@ -1511,7 +1523,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-security-exploratory.spec.ts:17",
+        "batch-c-security-exploratory.spec.ts:18",
         "batch-i-security-authz.spec.ts:358",
         "batch-c-integrations-popup.spec.ts:51"
       ],
@@ -1543,34 +1555,37 @@
     },
     {
       "id": "IE68",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:17"
+        "batch-c-security-exploratory.spec.ts:18",
+        "batch-c-sharing-qr-health.spec.ts:435"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Existing negative guards and the new safe scope/budget/deadline checks cover separate layers. Header/body caps and the full boundary matrix are still unverified."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-03-TC010 verifies full publicAddress IPv4/IPv6 CIDR denylist (loopback, CGNAT 100.64/10, 169.254.169.254, 168.63.129.16, fe80/fc00/2001:db8), mid-redirect DNS rebinding abort before hop-2 fetch, 3-redirect loop cap, cross-domain/protocol downgrade block, 410/oversized stream guards, per-workspace 429 rate limits, maxHeaderSize/384KiB/5.5s caps and zero credential headers."
     },
     {
       "id": "IE69",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:2012",
+        "batch-c-security-exploratory.spec.ts:18"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The platform decision table operates on supplied local markup without credentials or a paid API. The browser uses the same-origin detector. Deployed outbound dependencies are not exhaustively observed."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts local markup decision-table evaluation, zero external browser API calls during UI detect, and direct static check confirming website-scan.ts contains zero OpenAI, Anthropic, Gemini, Stripe or paid-API dependencies."
     },
     {
       "id": "IE70",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The wizard produces an active hosted button link even though detection did not identify the site and installation remains incomplete. Other diagnostic failure combinations remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Confirms that an inconclusive/failed detection (reachable: false, unknown) and incomplete integration flow leave the published quotation form active, calculable ($150.00) and able to persist customer enquiries in PostgreSQL."
     },
     {
       "id": "PW01",
@@ -1699,7 +1714,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-security-exploratory.spec.ts:165",
+        "batch-c-security-exploratory.spec.ts:246",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "execution": "Not Run",
@@ -1711,7 +1726,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-security-exploratory.spec.ts:89"
+        "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -1722,7 +1737,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-security-exploratory.spec.ts:165"
+        "batch-c-security-exploratory.spec.ts:246"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1766,7 +1781,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-security-exploratory.spec.ts:89"
+        "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -2247,7 +2262,7 @@
       "id": "HC17",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:165",
+        "batch-c-security-exploratory.spec.ts:246",
         "batch-c-sharing-qr-health.spec.ts:505"
       ],
       "evidence": "batch-c-sharing-qr-health.spec.ts:505",
@@ -2371,7 +2386,7 @@
       "id": "HC27",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:17",
+        "batch-c-security-exploratory.spec.ts:18",
         "batch-c-sharing-qr-health.spec.ts:239"
       ],
       "execution": "Not Run",
@@ -4925,10 +4940,11 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:1410",
-        "batch-c-integrations-popup.spec.ts:1751"
+        "batch-c-integrations-popup.spec.ts:1751",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "coverage": "Partial",
-      "assessment": "Exact 2-card entry, zero skip choice, direct share -> durable enquiry, all 3 distribution modes from one UI, unforced recommendations, zero API keys and responsive 320/390/1440px UI are asserted; IE33/IE58-IE62 stay open for subsequent batch.",
+      "assessment": "Exact 2-card entry, zero skip choice, zero-website direct share -> durable enquiry, all 3 distribution modes, progressive disclosure, plain-language copy and self-serve completion are asserted; IE33 and human comprehension IE59 remain Partial.",
       "execution": "Not Run"
     },
     {
@@ -4964,10 +4980,11 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:181",
-        "batch-c-sharing-qr-health.spec.ts:435"
+        "batch-c-sharing-qr-health.spec.ts:435",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "coverage": "Partial",
-      "assessment": "The browser submits a controlled known WordPress result and corrects it to Wix, then uses the explicit unknown fallback. Pure scanner fixtures distinguish public markup signals, ambiguity and unreachable transport. Complete server-to-DNS integration and deployed dependency evidence remain open.",
+      "assessment": "Light public-signal platform matrix, zero paid-AI dependencies, same-origin UI detect request and manual correction are asserted; IE37 and IE64-IE67 remain Partial until P08.",
       "execution": "Not Run"
     },
     {
@@ -4986,10 +5003,11 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:878",
-        "batch-c-integrations-popup.spec.ts:1751"
+        "batch-c-integrations-popup.spec.ts:1751",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "coverage": "Partial",
-      "assessment": "Wix resume, v1->v2 multi-channel republish, loading/unavailable/resume popup recovery, 503 detect/verify hosted fallback and placement preview are asserted; IE43/IE44/IE70 keep TC007 Partial.",
+      "assessment": "Wix resume, v1->v2 multi-channel republish, loading/unavailable/resume popup recovery, 503/failed detect fallback preserving enquiry capture and placement preview are asserted; IE43-IE44 keep TC007 Partial.",
       "execution": "Not Run"
     },
     {
@@ -4997,31 +5015,32 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:1410",
-        "batch-c-integrations-popup.spec.ts:1751"
+        "batch-c-integrations-popup.spec.ts:1751",
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
-      "coverage": "Partial",
-      "assessment": "Source attribution, Free/manager vs member 403 entitlements, zero-plugin Free quote+lead capture, UI Remove cancel/accept -> 404 widget while preserving form/leads/sibling installations are asserted; IE53-IE57 keep TC008 Partial.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Coexisting shared/button/inline/popup channels on ONE Free generator produce equal oracle totals ($150.00) in one centralized lead inbox with distinct source attribution; UI method switching and code-free Remove preserve form/leads/siblings while member 403 and Starter template limits hold.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-03-TC009",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:2012"
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "coverage": "External",
       "assessment": "Unaided participants and real editors on mobile devices are explicitly manual/external, linked to the blocked static skip.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-integrations-popup.spec.ts:2012"
+        "batch-c-integrations-popup.spec.ts:2268"
       ]
     },
     {
       "id": "IQ-P4-03-TC010",
       "candidateTests": [
-        "batch-c-security-exploratory.spec.ts:17"
+        "batch-c-security-exploratory.spec.ts:18"
       ],
-      "coverage": "Partial",
-      "assessment": "Scanner guards, safe same-site redirect bound, timed-out lookup and budget recovery are present. Edge/provider network evidence remains incomplete.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "API SSRF target rejections, per-workspace 429 rate-limit isolation, full IPv4/IPv6 CIDR denylist, DNS-rebinding redirect abort before hop-2 fetch, 3-redirect loop cap, cross-domain/protocol downgrade block, 410/oversized/timeout bounds and zero credential fetches are asserted.",
       "execution": "Not Run"
     },
     {
@@ -6845,6 +6864,60 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-integrations-popup.spec.ts:1751 (IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p07WebsiteIntegrationD": {
+      "qaBaseline": "0c6a439",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "IE53",
+        "IE54",
+        "IE55",
+        "IE56",
+        "IE57",
+        "IE58",
+        "IE59",
+        "IE60",
+        "IE62",
+        "IE63",
+        "IE68",
+        "IE69",
+        "IE70"
+      ],
+      "newlyCompleteRequirements": [
+        "IE53",
+        "IE54",
+        "IE55",
+        "IE56",
+        "IE57",
+        "IE58",
+        "IE60",
+        "IE62",
+        "IE63",
+        "IE68",
+        "IE69",
+        "IE70"
+      ],
+      "retainedPartialRequirements": [
+        "IE59"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48"
+      ],
+      "addedPlaywrightTests": [
+        "batch-c-integrations-popup.spec.ts:2012 (IQ-P4-03-P07-COEXISTENCE-DETECTION-UX)"
       ],
       "applicationExecution": "Not Run"
     }

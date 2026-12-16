@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { createSeededPrng, DEFAULT_PHASE4_SEED, pickSeeded } from "../../helpers/financial-oracle.ts";
 import {
@@ -83,6 +84,86 @@ test.describe("Batch C — Aggressive Security, SSRF & Seed-412 Exploratory Suit
 
       const tenantBHealth = await ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, action: "health" });
       expect(tenantBHealth.status()).toBe(200);
+
+      // IE68 + IE69 direct scanner boundary matrix (CIDR blocks, IPv6, DNS rebinding across redirect, >3 hops, scoped origin/downgrade, >384KiB/410 & zero paid AI/credentials)
+      const scanUrl = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+      const { inspectWebsite, publicAddress } = await import(scanUrl.href);
+      for (const deniedIp of [
+        "0.0.0.0", "10.0.0.1", "100.64.0.1", "127.0.0.1", "169.254.169.254",
+        "168.63.129.16", "172.16.0.5", "192.168.1.10", "224.0.0.1",
+        "::1", "fe80::1", "fc00::1", "2001:db8::1", "2002::1",
+      ]) {
+        expect(publicAddress(deniedIp), `Denied IP ${deniedIp} must be blocked`).toBe(false);
+      }
+      expect(publicAddress("8.8.8.8")).toBe(true);
+      expect(publicAddress("2606:4700:4700::1111")).toBe(true);
+
+      // DNS rebinding mid-redirect: hop 1 public 8.8.8.8 -> 302 to hop 2 that resolves to 127.0.0.1 MUST abort before hop 2 HTTP send
+      let rebindFetches = 0;
+      const rebindResult = await inspectWebsite(
+        new URL("https://rebind.example.com/"),
+        async (host: string) => [{ address: host.startsWith("internal.") ? "127.0.0.1" : "8.8.8.8", family: 4 }],
+        async () => {
+          rebindFetches += 1;
+          return { status: 302, headers: { location: "https://internal.rebind.example.com/secret" }, html: "" };
+        },
+        false,
+      );
+      expect(rebindResult).toEqual({ kind: "unverified" });
+      expect(rebindFetches).toBe(1);
+
+      // Scoped cross-domain redirect & >3 redirect loop halt cleanly
+      let crossDomainFetches = 0;
+      expect(
+        await inspectWebsite(
+          new URL("https://origin-a.example.com/"),
+          async () => [{ address: "8.8.8.8", family: 4 }],
+          async () => {
+            crossDomainFetches += 1;
+            return { status: 302, headers: { location: "https://other-origin.example.com/" }, html: "" };
+          },
+          true,
+        ),
+      ).toEqual({ kind: "unverified" });
+      expect(crossDomainFetches).toBe(1);
+
+      let loopFetches = 0;
+      expect(
+        await inspectWebsite(
+          new URL("https://loop.example.com/"),
+          async () => [{ address: "8.8.8.8", family: 4 }],
+          async () => {
+            loopFetches += 1;
+            return { status: 302, headers: { location: `/hop-${loopFetches}` }, html: "" };
+          },
+        ),
+      ).toEqual({ kind: "unverified" });
+      expect(loopFetches).toBe(4);
+
+      // 410 Gone -> missing; non-HTML content-type & thrown oversized stream -> unverified
+      expect(
+        await inspectWebsite(
+          new URL("https://gone.example.com/"),
+          async () => [{ address: "8.8.8.8", family: 4 }],
+          async () => ({ status: 410, headers: { "content-type": "text/html" }, html: "" }),
+        ),
+      ).toEqual({ kind: "missing" });
+      expect(
+        await inspectWebsite(
+          new URL("https://oversized.example.com/"),
+          async () => [{ address: "8.8.8.8", family: 4 }],
+          async () => {
+            throw new Error("Website exceeds scan size");
+          },
+        ),
+      ).toEqual({ kind: "unverified" });
+
+      // Static source check confirming 16KiB header cap, 384KiB body cap, 5.5s timeout, no auth/cookies, and zero paid AI/SDK dependencies (IE68/IE69)
+      const scannerSource = await readFile(scanUrl, "utf8");
+      expect(scannerSource).toContain("maxHeaderSize: 16384");
+      expect(scannerSource).toContain("393216");
+      expect(scannerSource).toContain("AbortSignal.timeout(5500)");
+      expect(scannerSource).not.toMatch(/authorization|cookie|openai|anthropic|gemini|stripe/iu);
     },
   );
 
