@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
-import { createSeededPrng, DEFAULT_PHASE4_SEED } from "../../helpers/financial-oracle.ts";
+import { createSeededPrng, DEFAULT_PHASE4_SEED, pickSeeded } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
   createIssuedPrivateQuotation,
@@ -15,12 +15,13 @@ import {
   runSynchronizedRace,
 } from "../../helpers/resilience.ts";
 import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
+import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault Recovery", () => {
   test(
-    "P4-I-EXP-01: Seed-412 reproducible monkey walk across builder, public quote Unicode/boundaries, Back/Forward, multi-tab conflicts & mid-session workspace switch @phase4 @exploratory",
+    "P4-I-EXP-01: Seed-412 reproducible monkey walk across stale drafts and interrupted public quotation @phase4 @exploratory",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4",
@@ -31,18 +32,20 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
         testCaseId: "P4-I-EXP-01",
         tags: ["@phase4", "@exploratory"],
         expectedResult:
-          "Seed-412 deterministic action log reproduces Back/Forward navigation, mid-entry refresh, Unicode/emoji extremes, multi-tab stale draft conflict rejection, and logout mid-flow without leaving orphan records or JS runtime crashes.",
+          "Seed-412 chooses a bounded mix of quantity changes, contact edits and navigation interruptions, with independent prices, stale draft rejection and exactly one submitted receipt.",
       });
 
+      test.setTimeout(90_000);
       const { workspace: wsA, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, wsA.id, "cleaning");
       const draft = await readDraft(owner.api, wsA.id, form.id);
       const saved = await saveDraftPatch(owner.api, wsA.id, form.id, draft.revision, {
         ...draft.configuration,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
-      await publishForm(owner.api, wsA.id, form, saved.revision);
+      expect((await publishForm(owner.api, wsA.id, form, saved.revision)).status).toBe(200);
 
       // Multi-tab owner conflict check: Tab 1 saves draft -> Tab 2 with stale revision must fail cleanly (409)
       const tab1Save = await owner.api.saveDraft(
@@ -56,7 +59,8 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
         { revision: saved.revision, configuration: { ...saved.configuration, title: "Tab 2 Stale Overwrite" } },
         form.id,
       );
-      expect([409, 412]).toContain(tab2StaleSave.status());
+      expect(tab2StaleSave.status()).toBe(409);
+      expect((await readDraft(owner.api, wsA.id, form.id)).configuration.title).toBe("Tab 1 Fresh Title");
 
       // Seed-412 reproducible public visitor chaos walk
       const rng = createSeededPrng(DEFAULT_PHASE4_SEED);
@@ -66,63 +70,64 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
 
       try {
         const guestEmail = syntheticEmail("seed412-monkey");
-        const stepLog = await executeSeededActions(DEFAULT_PHASE4_SEED, [
-          {
-            name: "open-hosted-quote",
-            run: async () => {
-              await anon.page.goto(`/quote/${form.slug}`);
-              return anon.page.url();
-            },
-          },
-          {
-            name: "random-boundary-and-unicode-fill",
-            run: async () => {
-              const nameInput = anon.page.getByLabel("Your name");
-              const emailInput = anon.page.getByLabel("Email address");
-              if (await nameInput.isVisible()) {
-                await nameInput.fill(`🧹 Homeowner ${Math.floor(rng() * 1000)} ✨`);
-              }
-              if (await emailInput.isVisible()) {
-                await emailInput.fill(guestEmail);
-              }
-              return "filled-unicode";
-            },
-          },
-          {
-            name: "navigate-away-back-and-reload",
-            run: async () => {
-              await anon.page.goto("/login");
-              await anon.page.goBack();
-              await anon.page.reload();
-              await anon.page.waitForLoadState("networkidle");
-              return anon.page.url();
-            },
-          },
-          {
-            name: "resubmit-valid-enquiry-with-consent",
-            run: async () => {
-              const nameInput = anon.page.getByLabel("Your name");
-              const emailInput = anon.page.getByLabel("Email address");
-              const consent = anon.page.getByLabel("I agree to share my details for this enquiry");
-              await nameInput.fill("🧹 Resilient Monkey Customer");
-              await emailInput.fill(guestEmail);
-              if (await consent.isVisible()) await consent.check();
-              await anon.page.locator("form.customer-form button[type='submit']").click();
-              await expect(anon.page.getByRole("heading", { level: 1 })).toBeVisible();
-              return "submitted-after-reload";
-            },
-          },
-        ]);
+        const publicQuote = new PublicQuotePage(anon.page);
+        const rooms = anon.page.getByRole("spinbutton", { name: /Rooms/iu });
+        const estimate = anon.page.locator(".estimate strong").first();
+        const usDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+        const setRooms = async (quantity: number) => {
+          await rooms.fill(String(quantity));
+          await expect(estimate).toHaveText(usDollars.format(quantity * 25));
+        };
 
-        expect(stepLog).toHaveLength(4);
-        expect(pageErrors, `Uncaught client exceptions: ${pageErrors.join("; ")}`).toHaveLength(0);
+        await publicQuote.gotoHosted(form.slug);
+        await expect(rooms).toBeVisible();
+        const actions = Array.from({ length: 10 }, (_, index) => {
+          const quantity = pickSeeded(rng, [1, 2, 4, 8, 12] as const);
+          const action = pickSeeded(rng, ["edit", "contact-back", "history-reload"] as const);
+          return {
+            name: `${index + 1}-${action}`,
+            run: async () => {
+              await setRooms(quantity);
+              if (action === "contact-back") {
+                await publicQuote.continueButton.click();
+                await publicQuote.nameInput.fill(`Homeowner café ${index} ✨`);
+                await publicQuote.emailInput.fill(guestEmail);
+                await anon.page.getByRole("button", { name: "Edit my selections" }).click();
+                await expect(rooms).toHaveValue(String(quantity));
+                await expect(estimate).toHaveText(usDollars.format(quantity * 25));
+              }
+              if (action === "history-reload") {
+                await anon.page.goto("/templates");
+                await anon.page.goBack();
+                await expect(anon.page).toHaveURL(new URL(`/quote/${form.slug}`, qaEnv.baseURL).href);
+                await anon.page.reload();
+                await setRooms(quantity);
+              }
+              return String(quantity);
+            },
+          };
+        });
+        const stepLog = await executeSeededActions(DEFAULT_PHASE4_SEED, actions);
+        await testInfo.attach("seeded-quote-actions", {
+          contentType: "application/json", body: JSON.stringify(stepLog),
+        });
 
-        const count = Number(
-          harness.queryScalar(
-            `select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${wsA.id}' and customer_email = '${guestEmail}';`,
-          ),
-        );
-        expect(count).toBeGreaterThanOrEqual(1);
+        const readEnquiries = () => harness.queryJsonRows<{ id: string; total_cents: number; currency: string; quote_version: number }>(`
+          select id, total_cents, currency, quote_version from public.workspace_quote_enquiries
+          where workspace_id = '${wsA.id}' and form_id = '${form.id}'
+        `);
+        expect(readEnquiries()).toEqual([]);
+        await setRooms(4);
+        const receipt = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
+          && response.request().method() === "POST");
+        await publicQuote.submitEnquiry("Resilient Monkey Customer ✨", guestEmail);
+        const response = await receipt;
+        expect(response.status()).toBe(201);
+        const { receipt: { reference } } = (await response.json()) as { receipt: { reference: string } };
+        await expect(publicQuote.referenceText).toHaveText(reference);
+        expect(readEnquiries()).toEqual([{ id: reference, total_cents: 10_000, currency: "USD", quote_version: 1 }]);
+        expect(pageErrors).toEqual([]);
       } finally {
         await anon.context.close();
       }

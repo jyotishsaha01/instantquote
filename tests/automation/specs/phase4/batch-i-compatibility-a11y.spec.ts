@@ -7,9 +7,11 @@ import {
   openAnonymousSession,
   publishForm,
   readDraft,
+  saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { assertFocusInside, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
+import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -40,7 +42,13 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
-      await publishForm(owner.api, workspace.id, form, draft.revision);
+      const configured = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      await publishForm(owner.api, workspace.id, form, configured.revision);
       const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, { currency: "USD" });
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -48,35 +56,49 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
         const publicPage = new PublicQuotePage(anon.page);
         await publicPage.gotoHosted(form.slug);
 
+        await expect(publicPage.continueButton).toBeVisible();
         for (const vp of VIEWPORT_MATRIX) {
           await anon.page.setViewportSize({ width: vp.width, height: vp.height });
           await assertNoHorizontalOverflow(anon.page);
         }
 
-        // Keyboard accessibility check: Tab moves focus inside interactive form controls cleanly
-        await anon.page.setViewportSize({ width: 1440, height: 900 });
+        await anon.page.setViewportSize({ width: 320, height: 780 });
+        await anon.page.getByLabel("Rooms").fill("2");
+        await publicPage.continueButton.focus();
+        await anon.page.keyboard.press("Enter");
+        await expect(anon.page.getByRole("heading", { name: "Where should we send your quotation?" })).toBeFocused();
         await anon.page.keyboard.press("Tab");
-        await assertFocusInside(anon.page.locator("body"));
-        await expect(anon.page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(publicPage.nameInput).toBeFocused();
+        await assertNoHorizontalOverflow(anon.page);
 
         // Private customer quotation view across mobile/desktop + friendly unavailable token state
         const customerPage = new CustomerConversionPage(anon.page);
         await customerPage.gotoQuotation(issued.token);
+        await expect(customerPage.acceptButton).toBeVisible();
         for (const vp of VIEWPORT_MATRIX) {
           await anon.page.setViewportSize({ width: vp.width, height: vp.height });
           await assertNoHorizontalOverflow(anon.page);
         }
 
         await customerPage.gotoQuotation("nonexistent-friendly-token-000");
+        await expect(anon.page.getByRole("status").filter({ hasText: "This quotation link is unavailable" })).toBeVisible();
         const friendlyText = await anon.page.locator("body").innerText();
         expect(friendlyText).not.toMatch(/TypeError|ReferenceError|ECONNREFUSED|supabase/iu);
       } finally {
         await anon.context.close();
       }
 
-      // Business analytics view responsiveness
+      const leadsPage = new LeadsAndQuotationsPage(owner.page);
+      await leadsPage.gotoLeads();
+      await expect(leadsPage.leadsHeading).toBeVisible();
+      for (const vp of VIEWPORT_MATRIX) {
+        await owner.page.setViewportSize({ width: vp.width, height: vp.height });
+        await assertNoHorizontalOverflow(owner.page);
+      }
+
       const analyticsPage = new NotificationsAnalyticsPage(owner.page);
       await analyticsPage.gotoAnalytics();
+      await expect(analyticsPage.analyticsHeading).toBeVisible();
       for (const vp of VIEWPORT_MATRIX) {
         await owner.page.setViewportSize({ width: vp.width, height: vp.height });
         await assertNoHorizontalOverflow(owner.page);

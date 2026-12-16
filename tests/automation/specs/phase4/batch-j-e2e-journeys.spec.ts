@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import type { Page, Route } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConfiguredQuoteOracle, calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
@@ -13,22 +13,39 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodeSvgQr } from "../../helpers/qr-decoder.ts";
 import { assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
-import { buildBookingRequestInput, buildManualQuotationPayload, buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
+import { buildBookingRequestInput, buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
+async function reviewAndIssueInBrowser(page: Page, workspaceId: string, expectedAmount: string) {
+  const editor = page.getByRole("form", { name: "Prepare quotation" });
+  await expect(editor.getByLabel("Live quotation total").locator("dd").last()).toHaveText(expectedAmount);
+  await editor.getByRole("button", { name: "Review quotation", exact: true }).click();
+  const review = page.getByRole("region", { name: "Review quotation" });
+  await expect(review.getByRole("article", { name: "Quotation document" })).toContainText(expectedAmount);
+  const issuance = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.startsWith(`/api/workspaces/${workspaceId}/quotations/`)
+    && response.request().method() === "POST");
+  await review.getByRole("button", { name: "Approve and issue", exact: true }).click();
+  const issued = await issuance;
+  expect(issued.status()).toBe(201);
+  await expect(review).not.toBeVisible();
+  return (await issued.json()) as { quotation: { id: string; revision: number; totalCents: number; currency: string } };
+}
+
 test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25)", () => {
   test(
     "IQ-P4-E2E-TC001 TC003 TC012 TC013 TC014 TC018 TC022: Free lifecycle (no-website publish -> enquiry -> revise $2,349->$2,114.10 -> PDF -> accept -> booking -> restore & Free email denial) @phase4 @e2e @regression",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
         module: "4.16 Integrated E2E Regression",
-        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,LM01,QM02,QM03,QM12,QM13,QM18,PDF01,PDF05,PDF13,PDF15,QA06,QA08,QA12,QA13,BR12,EN18,EN20,BA03,BA05",
+        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,LM01,QM02,QM03,QM04,QM06,QM08,QM09,QM10,QM12,QM13,QM14,QM18,PDF01,PDF05,PDF11,PDF13,PDF15,QA06,QA08,QA12,QA13,BR10,BR12,EN18,EN20,BA03,BA05",
         scenarioId: "Complete Free-Plan E2E Journey + Historical Restoration",
         testCaseId: "IQ-P4-E2E-TC001,IQ-P4-E2E-TC003,IQ-P4-E2E-TC012,IQ-P4-E2E-TC013,IQ-P4-E2E-TC014,IQ-P4-E2E-TC018,IQ-P4-E2E-TC022",
         tags: ["@phase4", "@e2e", "@regression"],
@@ -121,47 +138,41 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
         await expect(detail.locator(".enquiry-reference")).toHaveText(receipt.reference);
         await expect(detail.locator(".enquiry-detail-amount strong")).toHaveText("$100.00");
-        await owner.page.getByRole("link", { name: "Website", exact: true }).click();
-        await expect(owner.page.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
-
-        const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: receipt.reference });
-        expect(conv.status()).toBe(200);
-        const { id: draftId } = (await conv.json()) as { id: string };
-        const qRec1 = (await (await owner.api.getQuotationRecord(workspace.id, draftId)).json()) as {
-          version: number; draft: { customerName: string; customerEmail: string };
-        };
-        expect(qRec1.draft).toMatchObject({ customerName: "Jordan Free Journey", customerEmail: custEmail });
+        await detail.getByRole("link", { name: "Manage quotation" }).click();
+        const editor = owner.page.getByRole("form", { name: "Prepare quotation" });
+        const originalEnquiry = owner.page.getByRole("region", { name: "Original enquiry" });
+        await expect(originalEnquiry).toContainText(receipt.reference);
+        await expect(originalEnquiry).toContainText("$100.00");
+        await expect(editor.getByLabel("Customer name")).toHaveValue("Jordan Free Journey");
+        await expect(editor.getByLabel("Customer email (optional)")).toHaveValue(custEmail);
 
         const oracleV1 = calculateItemizedQuotation({
-          items: [{ label: "Comprehensive Scope", quantity: 1, unitCents: 234_900 }],
-          discountCents: 0,
-          taxCents: 0,
+          items: [{ label: "Comprehensive Scope", quantity: 2, unitCents: 117_450 }],
+          discountCents: 0, taxCents: 0,
         });
         expect(oracleV1.totalCents).toBe(234_900);
-
-        expect(
-          (
-            await owner.api.saveManualQuotation(workspace.id, draftId, {
-              version: qRec1.version,
-              draft: {
-                ...buildManualQuotationPayload("USD"),
-                title: "E2E Formal V1",
-                customerName: "Jordan Free Journey",
-                customerEmail: custEmail,
-                currency: "USD",
-                validUntil: "2099-12-31",
-                terms: "Standard E2E terms.",
-                discountCents: 0,
-                taxCents: 0,
-                items: [{ label: "Comprehensive Scope", quantity: 1, unitCents: 234_900 }],
-              },
-            })
-          ).status(),
-        ).toBe(200);
-        const prev1 = (await (await owner.api.getQuotationDraftPreview(workspace.id, draftId)).json()) as { review: string; version: number };
-        const issueV1 = await owner.api.issueManualQuotation(workspace.id, draftId, prev1.version, prev1.review);
-        expect(issueV1.status()).toBe(201);
-        const { quotation: { id: quotationId } } = (await issueV1.json()) as { quotation: { id: string } };
+        await editor.getByLabel("Quotation title").fill("E2E Formal V1");
+        const lines = editor.getByRole("button", { name: /Remove item/iu });
+        for (let count = await lines.count(); count > 1; count -= 1) await lines.last().click();
+        await editor.getByLabel("Item 1 description").fill("Comprehensive Scope");
+        await editor.getByLabel("Item 1 quantity").fill("2");
+        await editor.getByLabel("Item 1 unit price").fill("1174.50");
+        await editor.getByLabel("Valid through").fill("2099-12-31");
+        await editor.getByLabel("Terms (optional)").fill("Standard E2E terms.");
+        await editor.getByRole("button", { name: "Save draft", exact: true }).click();
+        await expect(editor.getByRole("status")).toHaveText("Draft saved.");
+        await editor.getByRole("button", { name: "All quotations", exact: true }).click();
+        const row = owner.page.getByRole("region", { name: "Quotations", exact: true })
+          .getByRole("listitem").filter({ hasText: "E2E Formal V1" });
+        await expect(row).toContainText("Draft · Version 1");
+        await row.getByRole("button", { name: "Resume draft" }).click();
+        await expect(editor.getByLabel("Quotation title")).toHaveValue("E2E Formal V1");
+        await expect(editor.getByLabel("Item 1 quantity")).toHaveValue("2");
+        await expect(editor.getByLabel("Valid through")).toHaveValue("2099-12-31");
+        await expect(editor.getByLabel("Terms (optional)")).toHaveValue("Standard E2E terms.");
+        const { quotation: firstIssued } = await reviewAndIssueInBrowser(owner.page, workspace.id, "$2,349.00");
+        expect(firstIssued).toMatchObject({ revision: 1, totalCents: oracleV1.totalCents, currency: "USD" });
+        const quotationId = firstIssued.id;
 
         // Export rev1 PDF & verify $2,349.00
         const pdfV1 = await owner.api.getIssuedQuotationPdf(workspace.id, quotationId, 1);
@@ -172,26 +183,34 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
 
         // Create revision 2 with $234.90 discount -> $2,114.10 while rev 1 remains immutably $2,349.00
         const oracleV2 = calculateItemizedQuotation({
-          items: [{ label: "Comprehensive Scope", quantity: 1, unitCents: 234_900 }],
+          items: [{ label: "Comprehensive Scope", quantity: 2, unitCents: 117_450 }],
           discountCents: 23_490,
           taxCents: 0,
         });
         expect(oracleV2.totalCents).toBe(211_410);
-        const revisionDraft = await owner.api.createQuotationFromSource(workspace.id, { quotation: quotationId, revision: 1 });
-        expect(revisionDraft.status()).toBe(200);
-        const { id: revisedDraftId } = (await revisionDraft.json()) as { id: string };
-        const qRec2 = (await (await owner.api.getQuotationRecord(workspace.id, revisedDraftId)).json()) as {
-          version: number; draft: Record<string, unknown>;
-        };
-        const savedRevision = await owner.api.saveManualQuotation(workspace.id, revisedDraftId, {
-          version: qRec2.version,
-          draft: { ...qRec2.draft, terms: "Revised 10% courtesy discount.", discountCents: 23_490 },
-        });
-        expect(savedRevision.status()).toBe(200);
-        const prev2 = (await (await owner.api.getQuotationDraftPreview(workspace.id, revisedDraftId)).json()) as { review: string; version: number };
-        const issueV2 = await owner.api.issueManualQuotation(workspace.id, revisedDraftId, prev2.version, prev2.review);
-        expect(issueV2.status()).toBe(201);
-        expect(await issueV2.json()).toMatchObject({ quotation: { id: quotationId, revision: 2, totalCents: 211_410 } });
+        await owner.page.getByRole("button", { name: "Create revised quotation", exact: true }).click();
+        await expect(editor.getByRole("heading", { name: "Prepare revised quotation" })).toBeVisible();
+        await expect(editor.getByLabel("Item 1 unit price")).toHaveValue("1174.50");
+        await editor.getByLabel("Discount amount").fill("234.90");
+        await editor.getByLabel("Terms (optional)").fill("Revised 10% courtesy discount.");
+        const { quotation: secondIssued } = await reviewAndIssueInBrowser(owner.page, workspace.id, "$2,114.10");
+        expect(secondIssued).toMatchObject({ id: quotationId, revision: 2, totalCents: oracleV2.totalCents });
+        const history = owner.page.getByRole("region", { name: "Version history" });
+        const originalVersion = history.getByRole("listitem").filter({ hasText: "Version 1" });
+        const currentVersion = history.getByRole("listitem").filter({ hasText: "Version 2" });
+        await expect(originalVersion).toContainText("$2,349.00");
+        await expect(currentVersion).toContainText("$2,114.10");
+        await originalVersion.getByRole("button", { name: "View version 1" }).click();
+        await expect(history.getByRole("article", { name: "Quotation document" })).toContainText("Standard E2E terms.");
+
+        expect(harness.queryJsonRows(`
+          select revision, total_cents, currency, terms, enquiry_id
+          from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${quotationId}' order by revision
+        `)).toEqual([
+          { revision: 1, total_cents: 234_900, currency: "USD", terms: "Standard E2E terms.", enquiry_id: receipt.reference },
+          { revision: 2, total_cents: 211_410, currency: "USD", terms: "Revised 10% courtesy discount.", enquiry_id: receipt.reference },
+        ]);
 
         // Both historical v1 ($2,349.00) and v2 ($2,114.10) PDFs remain independently intact
         const revisitedPdf = await owner.api.getIssuedQuotationPdf(workspace.id, quotationId, 1);
@@ -221,6 +240,24 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const customerQuote = new CustomerConversionPage(anon.page);
         await customerQuote.gotoQuotation(shareJson.token);
         await expect(customerQuote.itemizedPricingRegion.getByText("Comprehensive Scope")).toBeVisible();
+        const viewPdf = anon.page.getByRole("button", { name: "View PDF", exact: true });
+        const pdfFrame = anon.page.locator('iframe[title="Issued quotation PDF"]');
+        for (const width of [320, 1440]) {
+          await anon.page.setViewportSize({ width, height: 850 });
+          const pdfResponse = anon.page.waitForResponse((response) =>
+            response.headers()["content-type"] === "application/pdf" && response.request().method() === "POST");
+          await viewPdf.click();
+          const viewed = await pdfResponse;
+          expect(viewed.status()).toBe(200);
+          expect(inspectPdfBuffer(await viewed.body()).pagesText).toEqual(pdf2.pagesText);
+          await expect(anon.page.getByRole("heading", { name: "Issued quotation PDF" })).toBeFocused();
+          await expect(pdfFrame).toBeVisible();
+          await expect(pdfFrame).toHaveAttribute("src", /^blob:/u);
+          await assertNoHorizontalOverflow(anon.page);
+          await anon.page.getByRole("button", { name: "Close PDF" }).click();
+          await expect(pdfFrame).toHaveCount(0);
+          await expect(viewPdf).toBeFocused();
+        }
         const downloading = anon.page.waitForEvent("download");
         await customerQuote.downloadPdfButton.click();
         const customerPdf = await downloading;
@@ -253,17 +290,48 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         `)).toBe("new");
         expect(await (await owner.api.getQuotationOutcome(workspace.id, quotationId)).json())
           .toMatchObject({ status: "accepted" });
+        await owner.page.goto(`/app/quotations?quote=${quotationId}`);
+        const acceptedSummary = owner.page.getByRole("region", { name: "Customer acceptance" });
+        await expect(acceptedSummary.getByRole("heading", { name: "Quotation accepted" })).toBeVisible();
+        await expect(acceptedSummary).toContainText("Version 2 · $2,114.10 USD");
+        await expect(owner.page.getByRole("region", { name: "Original enquiry" })).toContainText("Lead status · New");
 
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
         await anon.page.getByLabel("Preferred service date").fill("2099-11-20");
         await anon.page.getByRole("button", { name: "Review booking request" }).click();
         await expect(anon.page.getByText(/Version 2.*2,114.10/u)).toBeVisible();
-        await anon.page.getByRole("button", { name: "Submit booking request" }).click();
-        await expect(anon.page.getByRole("heading", { name: "Request received!" })).toBeVisible();
-        expect(harness.queryJsonRows(`
-          select revision, preferred_date, status from public.workspace_booking_requests
+        const submitBooking = anon.page.getByRole("button", { name: "Submit booking request" });
+        const endpoint = "**/api/public-quotations/booking";
+        let lostStatus: number | undefined;
+        const dropCommittedResponse = async (route: Route) => {
+          const request = route.request().postDataJSON() as { details?: unknown };
+          if (lostStatus !== undefined || !request.details) {
+            await route.continue();
+            return;
+          }
+          const committed = await route.fetch({ timeout: 8_000 });
+          lostStatus = committed.status();
+          await route.abort();
+        };
+        await anon.page.route(endpoint, dropCommittedResponse);
+        await submitBooking.click();
+        await expect(anon.page.getByRole("alert")).toHaveText("The request couldn’t be saved. Try again.");
+        expect(lostStatus).toBe(201);
+        await anon.page.unroute(endpoint, dropCommittedResponse);
+        const bookings = () => harness.queryJsonRows<{ id: string }>(`
+          select id, revision, preferred_date, status from public.workspace_booking_requests
           where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
-        `)).toEqual([{ revision: 2, preferred_date: "2099-11-20", status: "pending" }]);
+        `);
+        const committedBooking = bookings();
+        expect(committedBooking).toMatchObject([{ revision: 2, preferred_date: "2099-11-20", status: "pending" }]);
+        const replayBooking = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/public-quotations/booking" && response.request().method() === "POST");
+        await submitBooking.click();
+        const bookingResponse = await replayBooking;
+        expect(bookingResponse.status()).toBe(200);
+        expect(await bookingResponse.json()).toMatchObject({ request: { id: committedBooking[0].id } });
+        await expect(anon.page.getByRole("heading", { name: "Request received!" })).toBeVisible();
+        expect(bookings()).toEqual(committedBooking);
 
         // Zero automated emails on Free + Analytics reconciles enquiry & acceptance
         expect(
@@ -277,6 +345,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           select count(*) from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'
         `));
         expect(analytics).toMatchObject({ views: recordedViews, enquiries: 1, accepted: 1 });
+        await owner.page.getByRole("link", { name: "Website", exact: true }).click();
+        await expect(owner.page.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
       } finally {
         await anon.context.close();
       }
@@ -286,6 +356,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
   test(
     "IQ-P4-E2E-TC002 TC010 TC011 TC015 TC016 TC017 TC019 TC021 TC023 P4-AUTO-RESIL-01: Paid full lifecycle (GBP currency/Mailpit/retries/stale price reconfirm/booking states/RBAC) @phase4 @e2e @regression @exploratory",
     async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
@@ -406,15 +477,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(await harness.mailpit.findMessagesFor(custEmail, "Thank you for your enquiry")).toHaveLength(1);
 
         // Convert -> Issue -> Share -> Queue formal email -> Accept -> Book -> Revoke link check (IQ-P4-E2E-TC015..019)
-        const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: enqId });
-        expect(conv.status()).toBe(200);
-        const { id: draftId } = (await conv.json()) as { id: string };
-        const preview = await owner.api.getQuotationDraftPreview(workspace.id, draftId);
-        expect(preview.status()).toBe(200);
-        const { review, version } = (await preview.json()) as { review: string; version: number };
-        const issued = await owner.api.issueManualQuotation(workspace.id, draftId, version, review);
-        expect(issued.status()).toBe(201);
-        const { quotation: { id: quotationId } } = (await issued.json()) as { quotation: { id: string } };
+        await owner.page.goto(`/app/quotations?enquiry=${enqId}`);
+        await expect(owner.page.getByRole("region", { name: "Original enquiry" })).toContainText("£250.00");
+        const { quotation: paidQuote } = await reviewAndIssueInBrowser(owner.page, workspace.id, "£250.00");
+        expect(paidQuote).toMatchObject({ revision: 1, totalCents: 25_000, currency: "GBP" });
+        const quotationId = paidQuote.id;
 
         const share = (await (await owner.api.postQuotationShare(workspace.id, quotationId, { action: "create", generation: null })).json()) as {
           token: string;
@@ -472,6 +539,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
   test(
     "IQ-P4-E2E-TC004 TC005 TC006 TC007 TC008 TC009 TC020 TC024: Distribution wizard (WordPress/Elementor/Wix/Unknown/Popup/QR), responsive matrix & physical-device block @phase4 @e2e @regression",
     async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
