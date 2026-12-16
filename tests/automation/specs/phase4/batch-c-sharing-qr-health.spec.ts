@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import {
   createFormFromTemplate,
@@ -9,8 +10,8 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodePngQr, decodeSvgQr } from "../../helpers/qr-decoder.ts";
-import { assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
-import { buildWebsiteIntegrationPayload } from "../../factories/test-data.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -230,6 +231,264 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await runPublicationLifecycleAction(owner.api, workspace.id, pubV2.updatedForm, "pause");
         await anon.page.reload();
         await expect(anon.page.getByText(/isn’t accepting quote requests|unavailable/iu)).toBeVisible();
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-05-P09-SHARING-QR-BOUNDARIES: Default/sanitized message bounds, unavailable share fallbacks, multi-viewport tabs & QR lifecycle/archive blocking @phase4 @integration @security",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.5 Shareable Links & QR (P09 Full Boundaries & Lifecycle)",
+        requirementId: "SQ01,SQ03,SQ04,SQ05,SQ06,SQ07,SQ11,SQ14,SQ15,SQ17,SQ19,SQ20,SQ21,SQ22,SQ23,SQ25",
+        scenarioId: "Share Default/Max/XSS Bounds, Unsupported/Denied Fallbacks, QR Resolution & Archived Blocking",
+        testCaseId: "IQ-P4-05-P09-SHARING-QR-BOUNDARIES",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Default share text, whitespace fallback, HTML-escaped/control-char stripping and 500-char caps preserve clean encoding across wa.me/mailto/Facebook; End/ArrowLeft tabs and 320/768/1440px sharing layouts stay accessible without overflow; Email, canShare=false and missing navigator.share trigger copy fallback without automatic sending/enquiries; QR PNG (>=1200px) & SVG use local uqr without paid APIs; v1->v2->pause->resume->restore->archive enforce exact unavailability (404) with 0 DB leakage.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const formA = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draftA = await readDraft(owner.api, workspace.id, formA.id);
+      const savedV1 = await saveDraftPatch(owner.api, workspace.id, formA.id, draftA.revision, {
+        ...draftA.configuration,
+        title: "P09 Clean & Shine v1",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [],
+      });
+      const pubV1 = await publishForm(owner.api, workspace.id, formA, savedV1.revision);
+      expect(pubV1.status).toBe(200);
+
+      // Distinct generator slug uniqueness (`SQ01`)
+      const formB = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draftB = await readDraft(owner.api, workspace.id, formB.id);
+      expect((await publishForm(owner.api, workspace.id, formB, draftB.revision)).status).toBe(200);
+      expect(formA.slug).not.toBe(formB.slug);
+
+      // Stub clipboard denial + navigator.canShare toggling cleanly to exercise unsupported/denied fallback paths
+      await owner.page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            async writeText(text: string) {
+              document.documentElement.dataset.qaCopied = text;
+              if (document.documentElement.dataset.qaDenyClipboard === "true") throw new Error("Clipboard denied");
+            },
+          },
+        });
+        Object.defineProperty(navigator, "canShare", {
+          configurable: true,
+          value: () => document.documentElement.dataset.qaCanShare !== "false",
+        });
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          get() {
+            if (document.documentElement.dataset.qaNoShare === "true") return undefined;
+            return async (data: { title: string; text: string; url: string }) => {
+              document.documentElement.dataset.qaSharePayload = JSON.stringify(data);
+              throw new DOMException("Cancelled", "AbortError");
+            };
+          },
+        });
+      });
+
+      const externalCalls: string[] = [];
+      owner.page.on("request", (req) => {
+        const u = req.url();
+        if (u.startsWith("http") && new URL(u).origin !== qaEnv.baseURL) externalCalls.push(u);
+      });
+
+      const integrationPage = new WebsiteIntegrationPage(owner.page);
+      await integrationPage.goto({ form: formA.id, share: true });
+      const shareSection = integrationPage.shareSection;
+      await expect(shareSection).toBeVisible();
+      const sharedUrl = new URL(`/quote/${formA.slug}?via=shared`, qaEnv.baseURL).href;
+
+      // SQ23 + SQ25: Zero social OAuth / connect prompts anywhere on share UI
+      await expect(owner.page.getByText(/connect (?:facebook|instagram|whatsapp|social)|sign in to (?:facebook|instagram)/iu)).toHaveCount(0);
+
+      // SQ07: Default share message applies automatically before personalization is enabled
+      const defaultMsg = "Get your personalized quotation in just a few simple steps.";
+      const waDefault = await owner.page.locator('a[href*="wa.me"]').first().getAttribute("href");
+      expect(decodeURIComponent(waDefault!)).toContain(defaultMsg);
+      const mailDefault = new URL((await owner.page.locator('a[href^="mailto:"]').first().getAttribute("href"))!);
+      expect(mailDefault.searchParams.get("body")).toBe(`${defaultMsg}\r\n\r\n${sharedUrl}`);
+
+      // Whitespace-only input falls back cleanly to defaultMsg; HTML/control-char input stays plain text capped <= 500 chars
+      const personalizeCheck = owner.page.getByLabel("Personalize sharing message");
+      await personalizeCheck.check();
+      const msgBox = owner.page.getByLabel("Sharing message");
+      await expect(msgBox).toHaveValue(defaultMsg);
+      await expect(msgBox).toHaveAttribute("maxlength", "500");
+      await msgBox.fill("   \t  ");
+      await expect(owner.page.locator(".generator-share-message")).toHaveText(defaultMsg);
+
+      const xssSpecial = `<img src=x onerror=alert(1)> A&B – café 日本 ✨ ${"Z".repeat(480)}`;
+      await msgBox.fill(xssSpecial);
+      const previewText = (await owner.page.locator(".generator-share-message").textContent()) ?? "";
+      expect(previewText.length).toBeLessThanOrEqual(500);
+      expect(previewText).toContain("<img src=x onerror=alert(1)>");
+      expect(previewText).toContain("A&B – café 日本 ✨");
+      await expect(owner.page.locator(".generator-share-preview img")).toHaveCount(0);
+
+      // Encoded special characters (&, Unicode) in WhatsApp & Mailto links
+      const waCustom = new URL((await owner.page.locator('a[href*="wa.me"]').first().getAttribute("href"))!);
+      expect(waCustom.searchParams.get("text")).toContain("A&B – café 日本 ✨");
+      const mailCustom = new URL((await owner.page.locator('a[href^="mailto:"]').first().getAttribute("href"))!);
+      expect(mailCustom.searchParams.get("subject")).toBe("P09 Clean & Shine v1");
+      expect(mailCustom.searchParams.get("body")).toContain("A&B – café 日本 ✨");
+
+      // SQ19 + SQ21 + SQ22 + SQ14: Email fallback, canShare=false, missing navigator.share & multiline clipboard denial fallback
+      const htmlEl = owner.page.locator("html");
+      await htmlEl.evaluate((n) => { n.setAttribute("data-qa-can-share", "false"); n.setAttribute("data-qa-deny-clipboard", "true"); });
+      await owner.page.getByRole("button", { name: /More apps/iu }).click();
+      await expect(owner.page.getByRole("status").filter({ hasText: /copy your message and link/iu })).toBeVisible();
+
+      await htmlEl.evaluate((n) => { n.removeAttribute("data-qa-can-share"); n.setAttribute("data-qa-no-share", "true"); });
+      await owner.page.getByRole("button", { name: /Instagram/iu }).click();
+      await expect(owner.page.getByRole("status").filter({ hasText: /Instagram/iu })).toBeVisible();
+      await expect(owner.page.getByRole("link", { name: "Open Instagram" })).toHaveAttribute("href", "https://www.instagram.com/");
+
+      // Clicking Email shows email-app fallback notice + Copy message and link with multiline manual textarea recovery on denied clipboard
+      await owner.page.locator('a[href^="mailto:"]').evaluate((a) => a.addEventListener("click", (e) => e.preventDefault()));
+      await owner.page.locator('a[href^="mailto:"]').click();
+      await expect(owner.page.getByRole("status").filter({ hasText: /email app didn’t open/iu })).toBeVisible();
+      await owner.page.getByRole("button", { name: /Copy message and link/iu }).click();
+      const manualMultiline = owner.page.getByLabel("Copy this message and link");
+      await expect(manualMultiline).toBeFocused();
+      await expect(manualMultiline).toHaveValue(`${previewText}\n\n${sharedUrl}`);
+
+      // SQ14: Keyboard End & ArrowLeft tabs + aria-controls + multi-viewport geometry (320 / 768 / 1440px)
+      const shareTab = owner.page.getByRole("tab", { name: "Share link" });
+      const qrTab = owner.page.getByRole("tab", { name: "QR code" });
+      await shareTab.focus();
+      await owner.page.keyboard.press("End");
+      await expect(qrTab).toHaveAttribute("aria-selected", "true");
+      await expect(qrTab).toHaveAttribute("tabindex", "0");
+      await expect(shareTab).toHaveAttribute("tabindex", "-1");
+      await owner.page.keyboard.press("ArrowLeft");
+      await expect(shareTab).toHaveAttribute("aria-selected", "true");
+      await owner.page.keyboard.press("End");
+
+      for (const width of [320, 768, 1440]) {
+        await owner.page.setViewportSize({ width, height: 840 });
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(shareSection, width);
+      }
+
+      // SQ11 + SQ17: Download QR PNG, verify high resolution (>=1200px PNG IHDR), local uqr source & zero paid external endpoints
+      await owner.page.setViewportSize({ width: 1280, height: 840 });
+      await expect(integrationPage.qrHeading).toBeVisible();
+      const dlWait = owner.page.waitForEvent("download");
+      await owner.page.getByRole("link", { name: /^Download PNG/u }).click();
+      const pngBytes = await readFile(await (await dlWait).path());
+      const pngWidth = pngBytes.readUInt32BE(16);
+      const pngHeight = pngBytes.readUInt32BE(20);
+      expect(pngWidth).toBeGreaterThanOrEqual(1200);
+      expect(pngHeight).toBe(pngWidth);
+      const decodedPng = await decodePngQr(pngBytes);
+      expect(decodedPng.text).toBe(new URL(`/quote/${formA.slug}?via=qr`, qaEnv.baseURL).href);
+      expect(decodedPng.quietZoneModules).toBeGreaterThanOrEqual(3.5);
+      expect(decodedPng.contrastRatio).toBeGreaterThanOrEqual(15);
+
+      const qrAssetSrc = await readFile(new URL("../../../../src/features/generator-qr-assets.ts", import.meta.url), "utf8");
+      expect(qrAssetSrc).toContain('from "uqr"');
+      expect(qrAssetSrc).not.toMatch(/qrserver|chart\.googleapis|bit\.ly|apikey|bearer/iu);
+      expect(externalCalls).toEqual([]);
+
+      // SQ25: Zero outbound social/email/enquiry/view mutations caused by owner share interactions
+      expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)).toBe("0");
+      expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`)).toBe("0");
+      expect(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'`)).toBe("0");
+
+      // SQ01 + SQ15: Full lifecycle on `?via=shared` & `?via=qr` -> republish v2 ($145) -> pause (UI unavailable + API 404 + 0 DB) -> resume -> restore v1 ($100 + submit) -> archive (404 + 0 DB)
+      const draftV2 = await readDraft(owner.api, workspace.id, formA.id);
+      const savedV2 = await saveDraftPatch(owner.api, workspace.id, formA.id, draftV2.revision, {
+        ...draftV2.configuration,
+        title: "P09 Clean & Shine v2",
+        pricing: { base: 14_500, minimum: 0, surcharge: 0, discount: 0 },
+      });
+      const pubV2 = await publishForm(owner.api, workspace.id, pubV1.updatedForm, savedV2.revision);
+      expect(pubV2.status).toBe(200);
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        // Republish v2 shows $145.00 at canonical URL & decoded QR destination
+        for (const pathUrl of [`/quote/${formA.slug}?via=shared`, `/quote/${formA.slug}?via=qr`]) {
+          await anon.page.goto(pathUrl);
+          await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "2");
+          await expect(anon.page.locator('[role="status"]').first()).toContainText("$145.00");
+        }
+
+        // Pause -> UI unavailable + API submit 404 with 0 enquiries saved
+        const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pubV2.updatedForm, "pause");
+        expect(paused.status).toBe(200);
+        await anon.page.goto(`/quote/${formA.slug}?via=qr`);
+        await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
+        const pauseSubmit = await anon.api.submitPublicEnquiry(formA.slug, {
+          version: 2,
+          submissionKey: randomUUID(),
+          name: "Paused Blocked",
+          email: syntheticEmail("sq15-pause"),
+          consent: true,
+          answers: {},
+        });
+        expect(pauseSubmit.status()).toBe(404);
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)).toBe("0");
+
+        // Resume + Restore v1 to draft + publish v3 -> same URL/QR renders v3 carrying restored $100.00 and submits cleanly
+        const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
+        expect(resumed.status).toBe(200);
+        const restored = await runPublicationLifecycleAction(owner.api, workspace.id, resumed.updatedForm, "restore", {
+          restoreVersion: 1,
+          revision: savedV2.revision,
+          confirmed: true,
+        });
+        expect(restored.status).toBe(200);
+        const postRestoreDraft = await readDraft(owner.api, workspace.id, formA.id);
+        const pubV3 = await publishForm(owner.api, workspace.id, restored.updatedForm, postRestoreDraft.revision);
+        expect(pubV3.status).toBe(200);
+
+        await anon.page.goto(`/quote/${formA.slug}?via=qr`);
+        await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "3");
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+        const restoredEmail = syntheticEmail("sq01-restored");
+        await anon.page.getByLabel("Your name").fill("Restored QR Visitor");
+        await anon.page.getByLabel("Email address").fill(restoredEmail);
+        await anon.page.getByLabel("I agree to share my details for this enquiry").check();
+        await anon.page.locator("form.customer-form button[type='submit']").click();
+        await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
+        expect(
+          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${restoredEmail}'`)),
+        ).toBe(10_000);
+
+        // Archive -> BOTH `?via=shared` & `?via=qr` block forms & direct API POST returns 404 preserving DB count at 1
+        const archived = await runPublicationLifecycleAction(owner.api, workspace.id, pubV3.updatedForm, "archive");
+        expect(archived.status).toBe(200);
+        for (const archUrl of [`/quote/${formA.slug}?via=shared`, `/quote/${formA.slug}?via=qr`]) {
+          await anon.page.goto(archUrl);
+          await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
+        }
+        const archSubmit = await anon.api.submitPublicEnquiry(formA.slug, {
+          version: pubV3.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Archived Blocked",
+          email: syntheticEmail("sq15-archive"),
+          consent: true,
+          answers: {},
+        });
+        expect(archSubmit.status()).toBe(404);
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)).toBe("1");
       } finally {
         await anon.context.close();
       }
