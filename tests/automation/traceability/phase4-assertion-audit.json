@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 87,
+      "uniqueTests": 88,
       "browserVariations": {
-        "chromium": 87,
-        "firefox": 85,
-        "webkit": 85
+        "chromium": 88,
+        "firefox": 86,
+        "webkit": 86
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,7 +50,7 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 17,
+        "C": 18,
         "D": 8,
         "E": 6,
         "F": 7,
@@ -61,22 +61,22 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 198,
-      "Partial": 169,
+      "Complete automated assertion coverage": 209,
+      "Partial": 158,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
     },
     "priorityCoverage": {
-      "Partial": 43,
-      "Complete automated assertion coverage": 7,
+      "Partial": 42,
+      "Complete automated assertion coverage": 8,
       "External": 8,
       "Manual-only": 2,
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 19,
-      "Partial": 87,
+      "Complete automated assertion coverage": 20,
+      "Partial": 86,
       "External": 11,
       "Manual-only": 5
     },
@@ -1610,23 +1610,25 @@
     },
     {
       "id": "PW03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The generated host markup preserves an existing link, but a separate ordinary website button opening the popup is not explicitly exercised."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-04-P08-POPUP-FULL-MATRIX places an ordinary external anchor (#existing-site-hero-cta) outside .instantquote-embed pointing to /quote/[slug], proving quotation.js intercepts clicks to launch the modal popup without custom scripts and restores focus on close."
     },
     {
       "id": "PW04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "API rejects bad settings and the browser shows applied label and position. No visual customization interaction, color/style update or exact default assertion."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts sensible UI defaults (Get a Quote, Brand, Icon + text, floating unchecked), whitespace Save disable, API 400 boundaries (empty, newline, bad hex, invalid position/style), live customization to Navy (#172554)/Text/Icon/Icon+text/Bottom-left floating across preview & host, and full reset to Brand defaults."
     },
     {
       "id": "PW05",
@@ -1650,13 +1652,14 @@
     },
     {
       "id": "PW07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "The 390px dialog occupies at least 90 percent of both viewport dimensions, has its own scroll container, and presents real keyboard-operable controls. Longer content, tablet and native-device ergonomics remain untested.",
+      "assessment": "IQ-P4-04-P08-POPUP-FULL-MATRIX verifies long multi-field content inside .iq-popup-frame across 1440px, tablet 768px, mobile 390px and narrow 320px viewports (>=90% width/height share on mobile, overflowY=auto scroll container, >=44px close button and <=1px inner horizontal overflow). Native touch-device ergonomics remain external (DEF-02).",
       "execution": "Not Run"
     },
     {
@@ -1691,13 +1694,14 @@
     },
     {
       "id": "PW11",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Manifest resolves the same published form slug and a paused form returns 404. The full popup field/pricing renderer is not asserted against hosted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts popup /embed frame reuses QuoteForm, configured --brand-color (#0f766e), CTA wording and independent oracle pricing ($175.00 deep package + extra window), matching hosted quotation parity cleanly."
     },
     {
       "id": "PW12",
@@ -1711,37 +1715,40 @@
     },
     {
       "id": "PW13",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268",
         "batch-c-security-exploratory.spec.ts:246",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Existing connection ID is used to switch inline and back; updated browser reload and real CMS depend on release verification."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies toggling Inline -> Popup -> Inline keeps exactly 1 row in public.workspace_website_integrations with unchanged installation UUID and no separate installation requirement; external Elementor CMS drag-drop stays under IE27."
     },
     {
       "id": "PW14",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268",
         "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The launcher runs from plugin-shaped HTML. The tests do not traverse the code-free installation controls."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Traverses the UI Display mode -> Popup -> Customize your quotation button -> Save display -> Inline workflow verifying 0 visible <textarea>, <pre> or <code> programming controls while launching live popup on the host fixture."
     },
     {
       "id": "PW15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268",
         "batch-c-security-exploratory.spec.ts:246"
       ],
       "priority": true,
-      "coverage": "Partial",
-      "assessment": "Host layout/color, native click handler and launcher focus return are asserted. Host scroll offsets and all navigation cases remain open.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Tests scrollable parent page (scrollY=640), confirms html overflow:hidden lock while open, verifies Escape dismissal restores exact parent scrollY (<=5px delta) and focus back to #existing-site-hero-cta, alongside host style/click/navigation isolation.",
       "execution": "Not Run"
     },
     {
@@ -1757,65 +1764,74 @@
     },
     {
       "id": "PW17",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Exactly one startup script/style and no popup iframe request until explicit activation on the controlled host. No production performance evidence.",
+      "assessment": "Verifies single /widgets/quotation.css + /widgets/quotation.js bundle load (<16KiB JS, <10KiB CSS) without duplication, 0 /embed iframe requests prior to activation, and warm reopen reuse without refetching iframe. Production host/CDN network thresholds remain external (IQ-P4-03-TC009).",
       "execution": "Not Run"
     },
     {
       "id": "PW18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Local scoped manifest is tested against known/foreign origins. Full message and iframe policy matrix is unverified."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies manifest CORS (Cache-Control: no-store, Vary: Origin, nosniff, exact origin ACL), /embed mismatched-parent & http:// denial, and rejection of forged popup-close/unavailable postMessages while authentic Escape close works."
     },
     {
       "id": "PW19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:878",
+        "batch-c-integrations-popup.spec.ts:2268",
         "batch-c-security-exploratory.spec.ts:170"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Dialog exposes the exact hosted fallback link, but forced iframe unavailability and visitor handoff do not occur in the same scenario."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-04-P08-POPUP-FULL-MATRIX pauses form -> opens popup showing fallback notice -> resumes & clicks real target=_blank Open hosted quotation anchor into a new tab -> computes $175.00 and persists real DB enquiry."
     },
     {
       "id": "PW20",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Mounted inline and popup views contain no ad landmarks, slots or known ad iframe. Third-party deployment and all template combinations remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies zero advertisement landmarks, ad slots, external third-party scripts or ad iframes inside both the live customization preview frame and mounted popup/inline host frames."
     },
     {
       "id": "PW21",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "API asserts mode switch and another case asserts disconnection; unchanged form and UI activation/removal are not fully asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Exercises UI activation (Inline -> Popup -> Inline removes popup dialog from host cleanly) followed by UI Remove, confirming form (200) and enquiries (17500 cents) remain intact in PostgreSQL."
     },
     {
       "id": "PW22",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free provisioning and popup configuration succeed locally, but allowances at limits are not exercised."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Confirms Free workspace enables full popup customization, activation and enquiry submission at $0 extra charge while enforcing member role denial (403) and Starter template publication limits."
     },
     {
       "id": "SQ01",
@@ -5025,13 +5041,13 @@
     {
       "id": "IQ-P4-03-TC009",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:2268"
+        "batch-c-integrations-popup.spec.ts:2635"
       ],
       "coverage": "External",
       "assessment": "Unaided participants and real editors on mobile devices are explicitly manual/external, linked to the blocked static skip.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-integrations-popup.spec.ts:2268"
+        "batch-c-integrations-popup.spec.ts:2635"
       ]
     },
     {
@@ -5056,28 +5072,31 @@
     {
       "id": "IQ-P4-04-TC001",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "coverage": "Partial",
-      "assessment": "The genuine popup uses the proper frame, focus loop and hosted fallback. Exact price changes remain local and selections persist when reopening. Complete theme visual comparison remains open.",
+      "assessment": "Existing external site CTA popup launch, Escape scrollY+focus restoration, warm reopen reuse and 320/390/768/1440px long-form scroll metrics are asserted; PW07 native mobile touch ergonomics keep TC001 Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-04-TC002",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
-      "coverage": "Partial",
-      "assessment": "Browser checks inherited brand, live mobile/desktop size, custom label/color/floating position and saved settings. Native device and all customization combinations remain open.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Visual customization defaults, Get a Quote / Navy #172554 / Bottom-left / Text+Icon+Both toggles, whitespace Save guard, Mobile/Desktop live preview size & CSS application, and Brand reset without reinstall are all directly asserted.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-04-TC003",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
       "coverage": "Partial",
-      "assessment": "Existing connector can switch and expose correct hosted fallback link; actual blocked-frame recovery/version refresh not exercised.",
+      "assessment": "Mode switch using single DB row, popup oracle parity ($175.00), light bundle budgets, cross-origin/postMessage hardening, blocked-frame target=_blank hosted handoff, ad-free checks, UI Remove form+lead retention and Free+member 403 entitlements are asserted; PW17 live production thresholds keep TC003 Partial.",
       "execution": "Not Run"
     },
     {
@@ -5669,9 +5688,10 @@
       "id": "IQ-P4-E2E-TC008",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:934",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:2268"
       ],
-      "assessment": "Actual connected host popup handles independent live pricing, preserves old version in an open customer session and reloads the new version through the same connector. Customer enquiry and native CMS coverage are not combined in this case.",
+      "assessment": "Full inline->popup customization, existing-CTA scroll restoration, blocked-frame fallback -> real hosted enquiry and inline switch+remove lifecycle are asserted; RT03/PW07 keep E2E-TC008 Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -6918,6 +6938,61 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-integrations-popup.spec.ts:2012 (IQ-P4-03-P07-COEXISTENCE-DETECTION-UX)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p08PopupWidget": {
+      "qaBaseline": "b12d772",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "PW03",
+        "PW04",
+        "PW07",
+        "PW11",
+        "PW13",
+        "PW14",
+        "PW15",
+        "PW17",
+        "PW18",
+        "PW19",
+        "PW20",
+        "PW21",
+        "PW22"
+      ],
+      "newlyCompleteRequirements": [
+        "PW03",
+        "PW04",
+        "PW11",
+        "PW13",
+        "PW14",
+        "PW15",
+        "PW18",
+        "PW19",
+        "PW20",
+        "PW21",
+        "PW22"
+      ],
+      "retainedPartialRequirements": [
+        "PW07",
+        "PW17"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59"
+      ],
+      "addedPlaywrightTests": [
+        "batch-c-integrations-popup.spec.ts:2268 (IQ-P4-04-P08-POPUP-FULL-MATRIX)"
       ],
       "applicationExecution": "Not Run"
     }

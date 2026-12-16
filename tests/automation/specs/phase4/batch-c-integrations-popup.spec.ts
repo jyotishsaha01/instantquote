@@ -2265,6 +2265,373 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     },
   );
 
+  test(
+    "IQ-P4-04-P08-POPUP-FULL-MATRIX: Existing site CTA trigger, customizer defaults/styles/Navy+reset, boundary rejections, 320/390/768/1440 long-form dialog scroll, scrollY restoration, bundle size budget, Free+member entitlements, popup<->inline lifecycle & blocked-frame hosted handoff @phase4 @integration @security",
+    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.4 Popup Widget (P08 Complete Matrix & Boundaries)",
+        requirementId: "PW03,PW04,PW07,PW11,PW13,PW14,PW15,PW17,PW18,PW19,PW20,PW21,PW22",
+        scenarioId: "Popup Trigger Compatibility, Visual Customization, Multi-Viewport Dialog, Scroll Preservation, Lifecycle & Blocked Fallback Handoff",
+        testCaseId: "IQ-P4-04-P08-POPUP-FULL-MATRIX",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Free workspace configures all popup text/icon/color/position options with zero code and single connection row; existing outside <a href='/quote/slug'> triggers popup and restores focus+scrollY; invalid/control-char popup settings reject 400 and member rejects 403; dialog adapts cleanly across 320/390/768/1440px with long-form scroll; asset bundles remain lightweight without duplication; blocked popup hands off via real target=_blank link to hosted form and persists DB enquiry; mode switch & Remove keep form and leads intact.",
+      });
+
+      const brandColor = "#0f766e";
+      const customCta = "Get P08 Popup Estimate";
+      const { workspace, owner, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
+      await owner.api.patchWorkspace(
+        workspace.id,
+        buildBusinessProfile({
+          name: "P08 Popup Cleaning",
+          color: brandColor,
+          currency: "USD",
+          locale: "en-US",
+          countryCode: "US",
+          contactEmail: owner.user.email,
+        }),
+      );
+
+      // Long-content published form on Free workspace (`PW07` long scroll + `PW11` hosted<->popup renderer/pricing parity + `PW22` Free allowance)
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        title: "P08 Free Popup Experience",
+        currencyOverride: "USD",
+        appearance: { primary: brandColor, font: "serif", button: "pill", cta: customCta },
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "tier",
+            label: "Cleaning package",
+            kind: "select",
+            required: true,
+            options: [
+              { id: "std", label: "Standard", price: 0 },
+              { id: "deep", label: "Deep Clean", price: 5000 },
+            ],
+          },
+          { id: "windows", label: "Extra windows", kind: "quantity", required: false, rate: 2500, options: [] },
+          { id: "note_a", label: "Property entry guidance", kind: "text", required: false, options: [] },
+          { id: "note_b", label: "Parking instructions", kind: "text", required: false, options: [] },
+          { id: "note_c", label: "Pet & alarm notes", kind: "text", required: false, options: [] },
+        ],
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      // Connect ONE WordPress installation (`PW13` reuse single connection row across modes)
+      const hostOrigin = "https://p08-popup-site.example.com";
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const saveRes = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(form.id, {
+            action: "save",
+            method: "inline",
+            platform: "wordpress",
+            step: "install",
+            website: hostOrigin,
+          }),
+        );
+        expect(saveRes.status()).toBe(201);
+        const { id: instId } = (await saveRes.json()) as { id: string };
+        const verifier = randomBytes(32).toString("hex");
+        const challenge = createHash("sha256").update(verifier).digest("hex");
+        expect(
+          (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id: instId, action: "authorize", website: `${hostOrigin}/`, challenge })).status(),
+        ).toBe(200);
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
+
+        // PW04 + PW22 negative validation: member role 403 denied; malformed/control-char/extra-key/oversized settings rejected 400
+        expect(
+          (
+            await member.api.postWebsiteIntegration(workspace.id, {
+              form: form.id,
+              id: instId,
+              action: "widget",
+              mode: "popup",
+              settings: { label: "Get a Quote", color: null, position: "right", style: "both", floating: false },
+            })
+          ).status(),
+        ).toBe(403);
+
+        for (const badSettings of [
+          { label: "   ", color: null, position: "right", style: "both", floating: false },
+          { label: "Line\nBreak", color: null, position: "right", style: "both", floating: false },
+          { label: "Good Label", color: "#12345z", position: "right", style: "both", floating: false },
+          { label: "Good Label", color: null, position: "center", style: "both", floating: false },
+          { label: "Good Label", color: null, position: "right", style: "badge", floating: false },
+        ]) {
+          expect(
+            (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id: instId, action: "widget", mode: "popup", settings: badSettings })).status(),
+          ).toBe(400);
+        }
+
+        // PW04 + PW14 + PW20 + PW21: UI no-code popup customization (`Get a Quote`, Navy #172554, Bottom left, Icon+text, Mobile/Desktop preview) & Save display
+        const integrationPage = new WebsiteIntegrationPage(owner.page);
+        await integrationPage.goto({ form: form.id });
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Install InstantQuote");
+        const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+        await stage.locator("details.integration-advanced summary").filter({ hasText: /Quotation display/u }).click();
+        const customizer = stage.locator(".integration-popup-settings");
+
+        await customizer.getByRole("radio", { name: "Popup", exact: true }).check();
+        await customizer.getByText("Customize your quotation button", { exact: true }).click();
+        // Verify sensible defaults before modifying
+        await expect(customizer.getByLabel("Button text")).toHaveValue("Get a Quote");
+        await expect(customizer.getByRole("radio", { name: "Brand", exact: true })).toBeChecked();
+        await expect(customizer.getByRole("radio", { name: "Icon + text", exact: true })).toBeChecked();
+        await expect(customizer.getByLabel("Show a floating quotation button")).not.toBeChecked();
+        // PW14: zero mandatory programming inputs/code blocks during popup customization
+        await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+
+        // Configure Navy (#172554), Text-only then Icon-only then Icon+text, Bottom left floating, toggle Mobile/Desktop, check PW20 ad-free preview
+        await customizer.getByRole("radio", { name: "Text", exact: true }).check();
+        await expect(customizer.locator('iframe[title="Live quotation popup preview"]').contentFrame().locator(".iq-launch-symbol")).toHaveCount(0);
+        await customizer.getByRole("radio", { name: "Icon", exact: true }).check();
+        await customizer.getByRole("radio", { name: "Icon + text", exact: true }).check();
+        await customizer.getByRole("radio", { name: "Navy", exact: true }).check();
+        await customizer.getByLabel("Show a floating quotation button").check();
+        await customizer.getByRole("radio", { name: "Bottom left", exact: true }).check();
+
+        // Whitespace-only label disables Save display safely
+        await customizer.getByLabel("Button text").fill("   ");
+        await expect(customizer.getByRole("button", { name: "Save display" })).toBeDisabled();
+        await customizer.getByLabel("Button text").fill("Get a Quote");
+
+        const previewFrame = customizer.locator('iframe[title="Live quotation popup preview"]');
+        await expect(previewFrame.contentFrame().locator('[aria-label="Advertisement"], [data-ad-slot]')).toHaveCount(0);
+        await customizer.getByRole("button", { name: "Mobile" }).click();
+        await expect(previewFrame).toHaveAttribute("data-device", "mobile");
+        await customizer.getByRole("button", { name: "Desktop" }).click();
+        await expect(previewFrame).toHaveAttribute("data-device", "desktop");
+
+        await customizer.getByRole("button", { name: "Save display" }).click();
+        await expect(customizer.getByRole("status")).toHaveText("Display saved.");
+
+        // Confirm PW13: still ONLY 1 installation row in PostgreSQL after switching Inline -> Popup
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where workspace_id = '${workspace.id}' and form_id = '${form.id}'`)),
+        ).toBe(1);
+
+        // Build scrollable host page with an EXISTING website CTA button outside `.instantquote-embed` (`PW03` + `PW15`)
+        const assetSizes: Record<string, number> = {};
+        const startupUrls: string[] = [];
+        let iframeFetches = 0;
+        anon.page.on("request", (req) => {
+          const p = new URL(req.url()).pathname;
+          if (req.url().startsWith(qaEnv.baseURL) && p.startsWith("/widgets/")) startupUrls.push(p);
+          if (req.url().startsWith(qaEnv.baseURL) && p === `/embed/${form.slug}`) iframeFetches += 1;
+        });
+        anon.page.on("response", async (res) => {
+          const p = new URL(res.url()).pathname;
+          if (res.url().startsWith(qaEnv.baseURL) && (p === "/widgets/quotation.js" || p === "/widgets/quotation.css")) {
+            assetSizes[p] = (await res.body().catch(() => Buffer.alloc(0))).byteLength;
+          }
+        });
+
+        await anon.page.route(`${hostOrigin}/**`, async (route) => {
+          const u = new URL(route.request().url());
+          if (u.pathname === "/other-page") {
+            await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><h1>Other Page</h1>" });
+            return;
+          }
+          if (u.pathname === "/") {
+            await route.fulfill({
+              status: 200,
+              contentType: "text/html",
+              body: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1" />
+                <link rel="stylesheet" href="${qaEnv.baseURL}/widgets/quotation.css">
+                <style>body{margin:0;padding:24px;font-family:system-ui;} .spacer{height:750px;}</style>
+              </head><body>
+                <h1 id="host-h1">Scrollable Portfolio</h1>
+                <a id="unrelated-host-link" href="${hostOrigin}/other-page">Portfolio Work</a>
+                <div class="spacer"></div>
+                <a id="existing-site-hero-cta" href="${qaEnv.baseURL}/quote/${form.slug}">Book Your Clean</a>
+                <div class="spacer"></div>
+                <div id="mount-a" class="instantquote-embed" data-instantquote-widget="${instId}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instId}">
+                  <a href="${qaEnv.baseURL}/quote/${form.slug}">Fallback link</a>
+                </div>
+                <script defer src="${qaEnv.baseURL}/widgets/quotation.js"></script>
+              </body></html>`,
+            });
+            return;
+          }
+          await route.abort();
+        });
+
+        // Desktop (1440px): verify PW17 light script size + 0 pre-click popup iframe fetches + applied Navy (#172554) bottom-left floating button
+        await anon.page.setViewportSize({ width: 1440, height: 900 });
+        await anon.page.goto(`${hostOrigin}/`);
+        expect(iframeFetches).toBe(0);
+        expect(startupUrls.sort()).toEqual(["/widgets/quotation.css", "/widgets/quotation.js"]);
+        expect(assetSizes["/widgets/quotation.js"]).toBeGreaterThan(500);
+        expect(assetSizes["/widgets/quotation.js"]).toBeLessThan(16_384);
+        expect(assetSizes["/widgets/quotation.css"]).toBeLessThan(10_240);
+
+        const floatingBtn = anon.page.locator(".iq-floating-launch");
+        await expect(floatingBtn).toHaveAttribute("data-position", "left");
+        await expect(floatingBtn).toHaveCSS("background-color", "rgb(23, 37, 84)");
+
+        // PW03 + PW15: Scroll parent window to Y=640, click existing site hero CTA OUTSIDE `.instantquote-embed`, verify scroll lock, scroll inside popup, Escape restores scrollY & focus
+        await anon.page.evaluate(() => window.scrollTo(0, 640));
+        const beforeOpenY = await anon.page.evaluate(() => window.scrollY);
+        expect(beforeOpenY).toBeGreaterThanOrEqual(500);
+
+        const existingCta = anon.page.locator("#existing-site-hero-cta");
+        await existingCta.click();
+        const dlg = anon.page.locator("dialog.iq-quotation-dialog");
+        await expect(dlg).toBeVisible();
+        await expect.poll(() => iframeFetches).toBe(1);
+
+        // Host scroll locked while modal dialog is open
+        const lockedOverflow = await anon.page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+        expect(lockedOverflow).toBe("hidden");
+
+        // PW11: Renderer & calculation parity inside popup against oracle ($100 + $50 + $25 = $175.00)
+        const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
+        await expect(popupFrame.locator("form.customer-form")).toBeVisible();
+        const tokenColor = await popupFrame.locator("section.customer-card").evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
+        );
+        expect(tokenColor).toBe(brandColor);
+        await expect(popupFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+
+        const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }, { cents: 2500 }] });
+        expect(oracle.totalCents).toBe(17_500);
+        await popupFrame.getByLabel("Cleaning package").selectOption("deep");
+        await popupFrame.getByLabel("Extra windows").fill("1");
+        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$175.00");
+
+        // Press Escape -> closes popup, restores focus to `#existing-site-hero-cta` AND preserves host scrollY!
+        await dlg.getByRole("button", { name: "Close quotation" }).focus();
+        await anon.page.keyboard.press("Escape");
+        await expect(dlg).not.toBeVisible();
+        await expect(existingCta).toBeFocused();
+        const afterCloseY = await anon.page.evaluate(() => window.scrollY);
+        expect(Math.abs(afterCloseY - beforeOpenY)).toBeLessThanOrEqual(5);
+
+        // PW17 warm reopen: reopening does NOT fetch `/embed/[slug]` a second time (`iframeFetches === 1`) and retains answers
+        await existingCta.click();
+        await expect(dlg).toBeVisible();
+        expect(iframeFetches).toBe(1);
+        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$175.00");
+
+        // PW07 multi-viewport checks across Tablet (768x1024), Mobile (390x844), and Narrow Mobile (320x700)
+        for (const [w, h, mobileExpect] of [
+          [768, 1024, false],
+          [390, 844, true],
+          [320, 700, true],
+        ] as const) {
+          await anon.page.setViewportSize({ width: w, height: h });
+          const metrics = await dlg.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const closeBox = el.querySelector(".iq-dialog-close")!.getBoundingClientRect();
+            const bodyOverflowY = getComputedStyle(el.querySelector(".iq-dialog-body")!).overflowY;
+            return {
+              widthShare: r.width / window.innerWidth,
+              heightShare: r.height / window.innerHeight,
+              closeW: closeBox.width,
+              closeH: closeBox.height,
+              bodyOverflowY,
+            };
+          });
+          expect(metrics.closeW).toBeGreaterThanOrEqual(44);
+          expect(metrics.closeH).toBeGreaterThanOrEqual(44);
+          expect(metrics.bodyOverflowY).toBe("auto");
+          if (mobileExpect) {
+            expect(metrics.widthShare).toBeGreaterThanOrEqual(0.9);
+            expect(metrics.heightShare).toBeGreaterThanOrEqual(0.9);
+          }
+          const innerOverflow = await popupFrame.locator("body").evaluate(() => ({
+            scroll: document.documentElement.scrollWidth,
+            inner: window.innerWidth,
+          }));
+          expect(innerOverflow.scroll).toBeLessThanOrEqual(innerOverflow.inner + 1);
+        }
+        await dlg.getByRole("button", { name: "Close quotation" }).click();
+
+        // PW18 negative: mismatched parent on `/embed/[slug]?display=popup` blocked
+        const blockedPop = await openAnonymousSession(browser, qaEnv.baseURL);
+        try {
+          await blockedPop.page.goto(`/embed/${form.slug}?display=popup&installation=${instId}&parent=https://wrong-parent.example.com&instance=${instId}`);
+          await expect(blockedPop.page.locator("form.customer-form")).toHaveCount(0);
+        } finally {
+          await blockedPop.context.close();
+        }
+
+        // PW19 combined blocked-frame unavailability -> real visitor click on `Open hosted quotation` opens `/quote/[slug]` tab and submits enquiry ($175.00)
+        const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "pause");
+        expect(paused.status).toBe(200);
+        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.locator("#existing-site-hero-cta").click();
+        await expect(dlg.locator(".iq-dialog-status")).toContainText("The quotation couldn’t open here. You can open the hosted quotation below.");
+        await expect(dlg.locator("iframe.iq-popup-frame")).toBeHidden();
+
+        // Resume form cleanly before clicking fallback link to confirm real hosted handoff completes full customer submission
+        const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
+        expect(resumed.status).toBe(200);
+
+        const [hostedTab] = await Promise.all([
+          anon.context.waitForEvent("page"),
+          dlg.getByRole("link", { name: "Open hosted quotation" }).click(),
+        ]);
+        await hostedTab.waitForLoadState("domcontentloaded");
+        expect(hostedTab.url()).toBe(new URL(`/quote/${form.slug}`, qaEnv.baseURL).href);
+        await hostedTab.getByLabel("Cleaning package").selectOption("deep");
+        await hostedTab.getByLabel("Extra windows").fill("1");
+        const handoffEmail = syntheticEmail("pw19-handoff");
+        await hostedTab.getByLabel("Your name").fill("Popup Fallback Visitor");
+        await hostedTab.getByLabel("Email address").fill(handoffEmail);
+        await hostedTab.getByLabel("I agree to share my details for this enquiry").check();
+        await hostedTab.locator("form.customer-form button[type='submit']").click();
+        await expect(hostedTab.locator(".enquiry-reference")).toBeVisible();
+        await hostedTab.close();
+        expect(
+          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${handoffEmail}'`)),
+        ).toBe(17_500);
+
+        // PW04 reset to Brand defaults & floating false + PW21 switch back Inline -> Popup removed from host -> UI Remove preserves form & lead
+        await integrationPage.goto({ form: form.id });
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" }).getByRole("button", { name: "Resume" }).click();
+        await stage.locator("details.integration-advanced summary").filter({ hasText: /Quotation display/u }).click();
+        await customizer.getByText("Customize your quotation button", { exact: true }).click();
+        await customizer.getByRole("radio", { name: "Brand", exact: true }).check();
+        await customizer.getByLabel("Show a floating quotation button").uncheck();
+        await customizer.getByRole("radio", { name: "Inline", exact: true }).check();
+        await customizer.getByRole("button", { name: "Save display" }).click();
+        await expect(customizer.getByRole("status")).toHaveText("Display saved.");
+
+        await anon.page.goto(`${hostOrigin}/`);
+        await expect(anon.page.locator("#mount-a iframe.iq-inline-quotation")).toHaveCount(1);
+        await expect(anon.page.locator("dialog.iq-quotation-dialog")).toHaveCount(0);
+
+        // UI Remove removes installation without deleting form or historical lead
+        await integrationPage.goto({ form: form.id });
+        owner.page.once("dialog", (d) => d.accept());
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" }).getByRole("button", { name: "Remove" }).click();
+        await expect(integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" })).toHaveCount(0);
+        expect((await anon.api.getPublicQuotePage(form.slug)).status()).toBe(200);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${handoffEmail}'`)),
+        ).toBe(1);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
   test.skip(
     "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES: Track external WordPress directory & Wix editor real-device gates separately @phase4 @integration",
     { annotation: [
