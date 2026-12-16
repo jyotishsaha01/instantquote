@@ -113,8 +113,9 @@ export async function runPublicationLifecycleAction(
 export async function openAnonymousSession(
   browser: Browser,
   baseURL: string,
+  options?: { userAgent: string },
 ): Promise<{ context: BrowserContext; page: Page; api: WorkspaceApiClient }> {
-  const context = await browser.newContext({ baseURL });
+  const context = await browser.newContext({ baseURL, ...options });
   const page = await context.newPage();
   return {
     context,

@@ -13,8 +13,9 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodeSvgQr } from "../../helpers/qr-decoder.ts";
 import { assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
-import { buildBookingRequestInput, buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
+import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
@@ -64,16 +65,45 @@ async function loseFirstPostResponse(page: Page, endpoint: string, matches = (_b
   };
 }
 
+async function createBookingLinkInBrowser(page: Page) {
+  const issued = page.getByRole("region", { name: "Issued quotation" });
+  await issued.getByText("Sharing and business outcome", { exact: true }).click();
+  await issued.getByRole("button", { name: "Customer link", exact: true }).click();
+  await issued.getByRole("button", { name: "Create link", exact: true }).click();
+  const link = issued.getByLabel("Shareable quotation link");
+  await expect(link).toBeVisible();
+  expect(await link.evaluate((field: HTMLInputElement) => /\/quotation#[a-zA-Z0-9_-]{43}$/u.test(field.value))).toBe(true);
+  await issued.getByLabel("Allow online acceptance").check();
+  await issued.getByRole("button", { name: "Save customer options" }).click();
+  await expect(issued.getByText("Customer options saved.", { exact: true })).toBeVisible();
+  await issued.getByText(/^Booking requests/u).click();
+  await issued.getByLabel("Offer booking requests after acceptance").check();
+  await issued.getByLabel("Booking type").selectOption("service");
+  await issued.getByRole("button", { name: "Save booking options" }).click();
+  await expect(issued.getByText("Booking options saved.", { exact: true })).toBeVisible();
+  return new URL(await link.inputValue()).hash.slice(1);
+}
+
+async function openBookingInBrowser(page: Page, reference: string) {
+  const bookings = new NotificationsAnalyticsPage(page);
+  await bookings.gotoBookings();
+  await expect(bookings.bookingsHeading).toBeVisible();
+  const request = bookings.bookingsList.getByRole("listitem").filter({ hasText: reference });
+  await request.getByRole("button", { name: "View request", exact: true }).click();
+  await expect(bookings.bookingDetails).toContainText(reference);
+  return bookings;
+}
+
 test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25)", () => {
   test(
     "IQ-P4-E2E-TC001 TC003 TC012 TC013 TC014 TC018 TC022: Free lifecycle (no-website publish -> enquiry -> revise $2,349->$2,114.10 -> PDF -> accept -> booking -> restore & Free email denial) @phase4 @e2e @regression",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      test.setTimeout(150_000);
+      test.setTimeout(180_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
         module: "4.16 Integrated E2E Regression",
-        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,ES25,LM01,LM13,QM02,QM03,QM04,QM06,QM08,QM09,QM10,QM12,QM13,QM14,QM18,QM19,PDF01,PDF05,PDF07,PDF11,PDF13,PDF15,PDF17,QA06,QA08,QA12,QA13,QA18,BR10,BR12,BR17,EN18,EN20,BA03,BA05",
+        requirementId: "RT02,RT05,RT12,HP01,HP07,HP08,HP11,ES14,ES18,ES25,LM01,LM13,QM02,QM03,QM04,QM06,QM08,QM09,QM10,QM12,QM13,QM14,QM18,QM19,PDF01,PDF05,PDF07,PDF11,PDF13,PDF15,PDF17,QA06,QA08,QA12,QA13,QA18,BR10,BR12,BR13,BR15,BR16,BR17,EN18,EN20,BA01,BA02,BA03,BA05,BA06,BA09",
         scenarioId: "Complete Free-Plan E2E Journey + Historical Restoration",
         testCaseId: "IQ-P4-E2E-TC001,IQ-P4-E2E-TC003,IQ-P4-E2E-TC012,IQ-P4-E2E-TC013,IQ-P4-E2E-TC014,IQ-P4-E2E-TC018,IQ-P4-E2E-TC022",
         tags: ["@phase4", "@e2e", "@regression"],
@@ -136,7 +166,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       expect(oracleEnq.totalCents).toBe(10_000);
 
       // Anonymous customer submits enquiry
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) SyntheticInstantQuoteVisitor/1.0",
+      });
       try {
         const custEmail = syntheticEmail("e2e-free");
         const publicQuote = new PublicQuotePage(anon.page);
@@ -305,21 +337,13 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           await assertNoHorizontalOverflow(owner.page);
         }
 
-        // Share link + booking enabled -> customer accepts rev 2 once -> second accept rejected -> submits booking
-        const shareJson = (await (
-          await owner.api.postQuotationShare(workspace.id, quotationId, { action: "create", generation: null })
-        ).json()) as { token: string; generation: string };
-        expect(
-          (
-            await owner.api.patchQuotationShare(workspace.id, quotationId, {
-              generation: shareJson.generation,
-              booking: { enabled: true, kind: "service", time: true, location: true, notes: true },
-            })
-          ).status(),
-        ).toBe(200);
-
+        const customerToken = await createBookingLinkInBrowser(owner.page);
+        const issuedActions = owner.page.getByRole("region", { name: "Issued quotation" });
+        await expect(issuedActions.getByRole("heading", { name: "Quotation email delivery" })).toHaveCount(0);
+        await expect(issuedActions.getByRole("button", { name: "Email issued quotation" })).toHaveCount(0);
+        expect((await owner.api.postTransactionalEmail(workspace.id, { quote: quotationId, revision: 2 })).status()).toBe(403);
         const customerQuote = new CustomerConversionPage(anon.page);
-        await customerQuote.gotoQuotation(shareJson.token);
+        await customerQuote.gotoQuotation(customerToken);
         await expect(customerQuote.itemizedPricingRegion.getByText("Comprehensive Scope")).toBeVisible();
         const unsupportedActions = /(?:decline|reject|request (?:a )?(?:revision|change))/iu;
         await expect(anon.page.getByRole("button", { name: unsupportedActions })).toHaveCount(0);
@@ -434,6 +458,26 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           await assertNoHorizontalOverflow(anon.page);
         }
         expect(bookings()).toEqual(committedBooking);
+        const ownerBooking = await openBookingInBrowser(owner.page, committedBooking[0].id);
+        await expect(ownerBooking.bookingDetails).toContainText("$2,114.10 USD · Version 2");
+        await expect(ownerBooking.bookingDetails.getByRole("link", { name: receipt.reference }))
+          .toHaveAttribute("href", `/app/leads?reference=${receipt.reference}`);
+        await ownerBooking.bookingDetails.getByRole("button", { name: "Confirm booking", exact: true }).click();
+        await expect(ownerBooking.bookingDetails.getByRole("status")).toHaveText("Confirmed");
+        await anon.page.reload();
+        await expect(anon.page.getByRole("heading", { name: "Your booking is confirmed!" })).toBeVisible();
+        await ownerBooking.bookingDetails.getByRole("button", { name: "Cancel booking" }).click();
+        await expect(ownerBooking.bookingDetails.getByRole("status")).toHaveText("Confirmed");
+        await ownerBooking.bookingDetails.getByRole("button", { name: "Confirm cancellation" }).click();
+        await expect(ownerBooking.bookingDetails.getByRole("status")).toHaveText("Cancelled");
+        await expect(ownerBooking.bookingHistory.getByRole("listitem").locator("strong"))
+          .toHaveText(["Awaiting confirmation", "Confirmed", "Cancelled"]);
+        await anon.page.reload();
+        await expect(anon.page.getByRole("heading", { name: "Booking cancelled" })).toBeVisible();
+        expect(bookings()).toMatchObject([{ ...committedBooking[0], status: "cancelled" }]);
+        expect(acceptances()).toEqual(acceptedRows);
+        expect(harness.queryScalar(`select follow_up_status from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and id = '${receipt.reference}'`)).toBe("new");
 
         // Zero automated emails on Free + Analytics reconciles enquiry & acceptance
         expect(
@@ -447,6 +491,54 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           select count(*) from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'
         `));
         expect(analytics).toMatchObject({ views: recordedViews, enquiries: 1, accepted: 1 });
+        const dashboard = new NotificationsAnalyticsPage(owner.page);
+        await owner.page.getByRole("link", { name: "Business performance", exact: true }).click();
+        await expect(dashboard.analyticsHeading).toBeVisible();
+        const metrics = dashboard.performanceSummary;
+        await expect(metrics.getByRole("article")).toHaveCount(4);
+        const metric = (label: string) => metrics.getByRole("article").filter({ hasText: label }).locator("strong");
+        await expect(metric("Quotation views")).toHaveText(String(recordedViews));
+        await expect(metric("Customer enquiries")).toHaveText("1");
+        await expect(metric("Quotations accepted")).toHaveText("1");
+        await owner.page.getByLabel("Quotation generator").selectOption(form.id);
+        await expect(metric("Customer enquiries")).toHaveText("1");
+        const afterFilter = owner.page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.pathname.endsWith("/conversion") && url.searchParams.get("days") === "7"
+            && url.searchParams.get("form") === form.id;
+        });
+        await owner.page.getByLabel("Date range").selectOption("7");
+        expect((await afterFilter).status()).toBe(200);
+        const sourceTable = owner.page.getByRole("table", { name: "Source performance" });
+        await expect(dashboard.sourcesSection.getByRole("listitem")).toHaveCount(6);
+        await expect(dashboard.sourcesSection.getByRole("listitem").filter({ hasText: "Shared links" })).toContainText("100%");
+        await expect(sourceTable.getByRole("row").filter({ hasText: "Shared links" }).getByRole("cell").nth(1)).toHaveText("1");
+        await expect(sourceTable.getByRole("row").filter({ hasText: "Total" }).getByRole("cell").nth(1)).toHaveText("1");
+
+        // Restore an earlier generator through the owner UI after a formal quotation was issued and accepted.
+        await owner.page.goto(`/app/builder?form=${form.id}`);
+        const publication = owner.page.getByRole("region", { name: "Quotation forms" });
+        await expect(publication).toContainText("Live · Version 3");
+        await publication.getByRole("button", { name: "Version history", exact: true }).click();
+        const versionTwo = publication.getByRole("listitem").filter({ hasText: "Version 2 · Temporary V2 Title" });
+        owner.page.once("dialog", (dialog) => dialog.accept());
+        await versionTwo.getByRole("button", { name: "Restore to draft", exact: true }).click();
+        await expect(publication.getByRole("status")).toContainText("The selected version is in your draft.");
+        expect((await readDraft(owner.api, workspace.id, form.id)).configuration.title).toBe("Temporary V2 Title");
+
+        const liveWhileDraft = await anon.context.request.get(sharedUrl);
+        expect(liveWhileDraft.status()).toBe(200);
+        expect(await liveWhileDraft.text()).toContain('data-published-version="3"');
+        await publication.getByRole("button", { name: "Publish new version", exact: true }).click();
+        await expect(owner.page.getByRole("heading", { name: "Your quotation is live!" })).toBeVisible();
+        await anon.page.goto(sharedUrl);
+        await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "4");
+        await expect(anon.page.getByRole("heading", { name: "Temporary V2 Title", exact: true })).toBeVisible();
+        const preservedPdf = await owner.api.getIssuedQuotationPdf(workspace.id, quotationId, 1);
+        expect(preservedPdf.status()).toBe(200);
+        expect(inspectPdfBuffer(await preservedPdf.body()).pagesText).toEqual(pdf1.pagesText);
+        expect(acceptances()).toEqual(acceptedRows);
+
         await owner.page.getByRole("link", { name: "Website", exact: true }).click();
         await expect(owner.page.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
       } finally {
@@ -458,7 +550,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
   test(
     "IQ-P4-E2E-TC002 TC010 TC011 TC015 TC016 TC017 TC019 TC021 TC023 P4-AUTO-RESIL-01: Paid full lifecycle (GBP currency/Mailpit/retries/stale price reconfirm/booking states/RBAC) @phase4 @e2e @regression @exploratory",
     async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
-      test.setTimeout(150_000);
+      test.setTimeout(180_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
@@ -475,13 +567,14 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       harness.setWorkspacePlan(workspace.id, "growth");
       const { ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
 
-      await owner.api.putTransactionalEmail(workspace.id, {
+      const preferences = await owner.api.putTransactionalEmail(workspace.id, {
         email: owner.user.email,
         enquiries: true,
         acceptances: true,
         bookings: true,
         version: 0,
       });
+      expect(preferences.status()).toBe(200);
 
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const d1 = await readDraft(owner.api, workspace.id, form.id);
@@ -585,53 +678,61 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(paidQuote).toMatchObject({ revision: 1, totalCents: 25_000, currency: "GBP" });
         const quotationId = paidQuote.id;
 
-        const share = (await (await owner.api.postQuotationShare(workspace.id, quotationId, { action: "create", generation: null })).json()) as {
-          token: string;
-          generation: string;
-        };
-        const bookingOptions = await owner.api.patchQuotationShare(workspace.id, quotationId, {
-          generation: share.generation,
-          booking: { enabled: true, kind: "service", time: true, location: true, notes: true },
-        });
-        expect(bookingOptions.status()).toBe(200);
-        const { generation } = (await bookingOptions.json()) as { generation: string };
-        expect((await owner.api.postTransactionalEmail(workspace.id, { quote: quotationId, revision: 1 })).status()).toBe(202);
+        const customerToken = await createBookingLinkInBrowser(owner.page);
+        const delivery = new NotificationsAnalyticsPage(owner.page).emailDeliverySection;
+        await delivery.getByRole("button", { name: "Email issued quotation" }).click();
+        await expect(delivery.getByText(`Email version 1 to ${custEmail}?`, { exact: true })).toBeVisible();
+        const queued = owner.page.waitForResponse((response) =>
+          new URL(response.url()).pathname.endsWith("/transactional-email") && response.request().method() === "POST");
+        await delivery.getByRole("button", { name: "Queue quotation email" }).click();
+        expect((await queued).status()).toBe(202);
+        await expect(delivery.getByRole("status")).toContainText("Queued");
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
         await harness.mailpit.waitForTransactionalEmail(custEmail, "quotation");
 
-        const viewJson = (await (await anon.api.postPublicQuotationAccess({ token: share.token, action: "view" })).json()) as {
-          quotation: { totalCents: number; currency: string };
-        };
-        expect(viewJson.quotation.currency).toBe("GBP");
+        const privateQuote = new CustomerConversionPage(anon.page);
+        await privateQuote.gotoQuotation(customerToken);
+        await expect(privateQuote.itemizedPricingRegion.locator(".private-quote-total strong")).toHaveText("£250.00 GBP");
+        await privateQuote.acceptButton.click();
+        await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
+        await anon.page.getByRole("button", { name: "Confirm acceptance" }).click();
+        await expect(privateQuote.titleHeading).toHaveText("Thank you, Taylor!");
 
-        // Security RBAC across quotation & bookings (IQ-P4-E2E-TC019)
+        // The role denials are independent of the customer's accepted quotation and booking.
         expect((await member.api.postTransactionalEmail(workspace.id, { quote: quotationId, revision: 1 })).status()).toBe(403);
         expect((await ownerB.api.getBookings(workspace.id)).status()).toBe(404);
 
-        // Accept + Booking + Unavailable decision
-        expect(
-          (
-            await anon.api.postPublicQuotationAccess({
-              token: share.token,
-              action: "accept",
-              revision: 1,
-              totalCents: viewJson.quotation.totalCents,
-              currency: "GBP",
-              acknowledged: true,
-            })
-          ).status(),
-        ).toBe(200);
-        const bookRes = await anon.api.postPublicQuotationBooking(buildBookingRequestInput({ token: share.token, date: "2099-12-05" }));
-        expect(bookRes.status()).toBe(201);
-        const bookingId = ((await bookRes.json()) as { request: { id: string } }).request.id;
-        expect((await owner.api.patchBooking(workspace.id, { booking: bookingId, version: 1, status: "unavailable" })).status()).toBe(200);
+        await anon.page.getByRole("button", { name: "Request a booking" }).click();
+        await anon.page.getByLabel("Preferred service date").fill("2099-12-05");
+        await anon.page.getByRole("button", { name: "Review booking request" }).click();
+        await expect(anon.page.getByText(/Version 1.*£250\.00 GBP/u)).toBeVisible();
+        const requestCreated = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/public-quotations/booking"
+          && response.request().method() === "POST" && !!response.request().postDataJSON()?.details);
+        await anon.page.getByRole("button", { name: "Submit booking request" }).click();
+        const booked = await requestCreated;
+        expect(booked.status()).toBe(201);
+        const bookingId = (await booked.json()).request.id;
+        const businessBooking = await openBookingInBrowser(owner.page, bookingId);
+        await businessBooking.bookingDetails.getByRole("button", { name: "Date unavailable", exact: true }).click();
+        await expect(businessBooking.bookingDetails.getByRole("status")).toHaveText("Date unavailable");
+        await expect(businessBooking.bookingHistory.getByRole("listitem").locator("strong"))
+          .toHaveText(["Awaiting confirmation", "Date unavailable"]);
+        await anon.page.reload();
+        await expect(anon.page.getByRole("heading", { name: "Let’s find another date" })).toBeVisible();
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
         await harness.mailpit.waitForTransactionalEmail(custEmail, "unavailable");
 
-        // Revoke private link -> public access denied (IQ-P4-E2E-TC015)
-        expect((await owner.api.postQuotationShare(workspace.id, quotationId, { action: "revoke", generation })).status()).toBe(200);
-        const postRevoke = await anon.api.postPublicQuotationAccess({ token: share.token, action: "view" });
-        expect(postRevoke.status()).toBe(404);
+        await businessBooking.bookingDetails.getByRole("link", { name: quotationId, exact: true }).click();
+        const issued = owner.page.getByRole("region", { name: "Issued quotation" });
+        await issued.getByText("Sharing and business outcome", { exact: true }).click();
+        await issued.getByRole("button", { name: "Customer link", exact: true }).click();
+        owner.page.once("dialog", (dialog) => dialog.accept());
+        await issued.getByRole("button", { name: "Revoke link", exact: true }).click();
+        await expect(issued.getByText("Customer link revoked.", { exact: true })).toBeVisible();
+        await anon.page.reload();
+        await expect(anon.page.getByRole("status").filter({ hasText: "This quotation link is unavailable." })).toBeVisible();
+        expect((await anon.api.postPublicQuotationAccess({ token: customerToken, action: "view" })).status()).toBe(404);
       } finally {
         await anon.context.close();
       }
