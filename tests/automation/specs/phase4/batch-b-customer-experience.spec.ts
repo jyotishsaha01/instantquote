@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import {
   calculateConfiguredQuoteOracle,
@@ -20,24 +20,24 @@ import {
   executeSeededActions,
   injectTransientNetworkFailure,
 } from "../../helpers/resilience.ts";
-import { buildBusinessProfile, syntheticEmail, syntheticPngBuffer, uniqueNonce } from "../../factories/test-data.ts";
+import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer, uniqueNonce } from "../../factories/test-data.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â€“CE18)", () => {
   test(
-    "IQ-P4-02-TC001: Single-page vs multi-step layout, progressive disclosure, terms & ad-free experience @phase4 @pricing",
-    async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+    "IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4",
         batch: "B",
         module: "4.2 Customer Quotation Experience",
         requirementId: "CE01,CE02,CE06,CE13,CE14,CE15,CE17",
-        scenarioId: "Customer Renderer & Layouts",
+        scenarioId: "Layouts, Disclaimers, Least-Data Contact & Ad-Free Marketing",
         testCaseId: "IQ-P4-02-TC001",
         tags: ["@phase4", "@pricing"],
         expectedResult:
-          "Single-page and multi-step layouts render without login, display progressive steps, terms, contact consent near end, and zero third-party ads.",
+          "Multi-step advances 0->1->2 keeping persistent summary visible; owner formalTerms stay hidden while disclaimer/estimate-note render; email-only hides phone/notes and blocks injected phone (422); optional marketing defaults unchecked without blocking; zero external ads exist.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({
@@ -47,11 +47,20 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       });
       const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
       const draft = await readDraft(owner.api, workspace.id, form.id);
+      const ownerOnlyFormalTerm = "OWNER-ONLY-FORMAL-CONTRACT-CLAUSE-77";
 
-      // Publish v1 in multi-step mode
+      // Publish v1 in multi-step mode with minimal email-only contact, custom disclaimer & optional marketing
       const savedStep = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
-        experience: { layout: "steps", summary: "breakdown" },
+        experience: {
+          layout: "steps",
+          summary: "breakdown",
+          contactMethod: "email-only",
+          askNotes: false,
+          marketingOptIn: true,
+          disclaimer: "Final travel logistics confirmed upon written quotation.",
+          formalTerms: ownerOnlyFormalTerm,
+        },
       });
       const pubStep = await publishForm(owner.api, workspace.id, form, savedStep.revision);
       expect(pubStep.status).toBe(200);
@@ -61,28 +70,153 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await anon.page.goto(`/quote/${form.slug}`);
         await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-layout", "steps");
         await expect(anon.page.getByRole("navigation").filter({ hasText: /Login|Sign in/iu })).toHaveCount(0);
-        await expect(anon.page.locator('ol.enquiry-steps[aria-label="Enquiry progress"]')).toBeVisible();
+
+        // CE14: Progress indicator at step 0 + persistent estimate visible on step 0
+        const progressItems = anon.page.locator('ol.enquiry-steps[aria-label="Enquiry progress"] li');
+        await expect(progressItems).toHaveCount(3);
+        await expect(progressItems.nth(0)).toHaveAttribute("aria-current", "step");
+        await expect(anon.page.locator(".estimate").first()).toBeVisible();
         await expect(anon.page.locator('[role="status"]').first()).toContainText(/Estimated/iu);
 
-        // Ensure zero third-party ad networks or injected external marketing banners
-        const thirdPartyScriptUrls = await anon.page.evaluate(() =>
-          Array.from(document.querySelectorAll("script[src]"))
+        // CE13: Visible disclaimer + estimate-note, owner-only formalTerms excluded, zero fake payment/card/booking confirmation copy
+        await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Final travel logistics confirmed upon written quotation.");
+        await expect(anon.page.locator("p.estimate-note")).toContainText("This is an estimate. The business confirms the final price and any booking.");
+        const step0Html = await anon.page.content();
+        expect(step0Html).not.toContain(ownerOnlyFormalTerm);
+        expect(step0Html).not.toMatch(/Pay now|Card charged|Booking confirmed/iu);
+
+        // CE17: Zero external ad scripts, zero third-party ad iframes
+        const externalAssets = await anon.page.evaluate(() => ({
+          scripts: Array.from(document.querySelectorAll("script[src]"))
             .map((s) => s.getAttribute("src") ?? "")
             .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-        );
-        expect(thirdPartyScriptUrls).toEqual([]);
+          frames: Array.from(document.querySelectorAll("iframe[src]"))
+            .map((f) => f.getAttribute("src") ?? "")
+            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+        }));
+        expect(externalAssets.scripts).toEqual([]);
+        expect(externalAssets.frames).toEqual([]);
 
-        // Republish v2 in single-page layout
+        // Advance Step 0 -> Step 1: step 0 marked complete, step 1 current, summary still persistent, contact at end, least-data enforced
+        await anon.page.getByRole("button", { name: /Continue|Next/iu }).first().click();
+        await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-enquiry-step", "1");
+        await expect(progressItems.nth(0)).toHaveAttribute("data-complete", "true");
+        await expect(progressItems.nth(1)).toHaveAttribute("aria-current", "step");
+        await expect(anon.page.getByRole("heading", { name: "Your quotation summary" })).toBeVisible();
+
+        // CE15: phone & notes hidden under email-only + askNotes=false; contact section placed after quote inputs in DOM
+        await expect(anon.page.getByLabel(/Phone/iu)).toHaveCount(0);
+        await expect(anon.page.getByLabel(/Notes|Anything else/iu)).toHaveCount(0);
+        const orderOk = await anon.page.evaluate(() => {
+          const inputs = document.querySelector(".quote-input-step");
+          const contact = document.querySelector(".enquiry-contact");
+          return Boolean(inputs && contact && (inputs.compareDocumentPosition(contact) & Node.DOCUMENT_POSITION_FOLLOWING));
+        });
+        expect(orderOk).toBe(true);
+
+        // CE17: Optional marketing checkbox defaults UNCHECKED and has no `required` attribute
+        const marketingBox = anon.page.getByLabel(/marketing updates \(optional\)/iu);
+        await expect(marketingBox).toBeVisible();
+        await expect(marketingBox).not.toBeChecked();
+        expect(await marketingBox.getAttribute("required")).toBeNull();
+
+        // CE15 negative API guard: direct submission trying to inject disallowed `phone` fails 422
+        const phoneInjectRes = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pubStep.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Least Data Probe",
+          email: syntheticEmail("ce15-phone"),
+          phone: "+15550109999",
+          consent: true,
+          answers: {},
+        });
+        expect([400, 422]).toContain(phoneInjectRes.status());
+
+        // Real submit WITHOUT checking optional marketing succeeds and advances to step 2 receipt
+        const minCustEmail = syntheticEmail("ce15-min");
+        const publicPage = new PublicQuotePage(anon.page);
+        await publicPage.submitEnquiry("Minimal Contact Visitor", minCustEmail);
+        await expect(publicPage.receiptHeading).toBeVisible();
+        await expect(anon.page.locator("dl.enquiry-confirmation")).toContainText("Awaiting business response");
+        const receiptHtml = await anon.page.content();
+        expect(receiptHtml).not.toContain(ownerOnlyFormalTerm);
+        expect(receiptHtml).not.toMatch(/Pay now|Card charged|Booking confirmed/iu);
+        const dbRow = harness.queryJsonRows<{ customer_email: string; customer_phone: string | null; customer_notes: string | null; answers_json: string }>(
+          `select customer_email, customer_phone, customer_notes, answers::text as answers_json from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${minCustEmail}'`,
+        )[0];
+        expect(dbRow.customer_phone).toBeNull();
+        expect(dbRow.customer_notes).toBeNull();
+        expect(dbRow.answers_json).not.toContain("__marketing");
+
+        // Republish v2 in single-page layout (marketingOptIn disabled): verify zero steps, summary+contact rendered, optional marketing hidden
         const savedSingle = await saveDraftPatch(owner.api, workspace.id, form.id, savedStep.revision, {
           ...savedStep.configuration,
-          experience: { layout: "single", summary: "breakdown" },
+          experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: false, marketingOptIn: false },
         });
         const pubSingle = await publishForm(owner.api, workspace.id, pubStep.updatedForm, savedSingle.revision);
         expect(pubSingle.status).toBe(200);
 
-        await anon.page.reload();
+        await anon.page.goto(`/quote/${form.slug}`);
         await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-layout", "single");
+        await expect(anon.page.locator("ol.enquiry-steps")).toHaveCount(0);
         await expect(anon.page.locator("form.customer-form")).toBeVisible();
+        await expect(anon.page.locator(".estimate").first()).toBeVisible();
+        await expect(anon.page.getByLabel(/marketing updates/iu)).toHaveCount(0);
+
+        // CE15 remaining contact policies: "phone" accepts phone without email (rejects blank phone) & "either" rejects empty contact
+        const savedPhone = await saveDraftPatch(owner.api, workspace.id, form.id, savedSingle.revision, {
+          ...savedSingle.configuration,
+          experience: { layout: "steps", summary: "breakdown", contactMethod: "phone", askNotes: false },
+        });
+        const pubPhone = await publishForm(owner.api, workspace.id, pubSingle.updatedForm, savedPhone.revision);
+        expect(pubPhone.status).toBe(200);
+
+        expect(
+          (
+            await anon.api.submitPublicEnquiry(form.slug, {
+              version: pubPhone.updatedForm.publishedVersion,
+              submissionKey: randomUUID(),
+              name: "Phone Missing Probe",
+              email: syntheticEmail("phone-req-fail"),
+              consent: true,
+              answers: {},
+            })
+          ).status(),
+        ).toBe(422);
+
+        const phoneOnlyRes = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pubPhone.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Phone Only Visitor",
+          phone: "+15550108877",
+          consent: true,
+          answers: {},
+        });
+        expect([200, 201]).toContain(phoneOnlyRes.status());
+        const phoneDb = harness.queryJsonRows<{ customer_email: string | null; customer_phone: string | null; customer_notes: string | null }>(
+          `select customer_email, customer_phone, customer_notes from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and customer_phone = '+15550108877'`,
+        )[0];
+        expect(phoneDb.customer_email).toBeNull();
+        expect(phoneDb.customer_phone).toBe("+15550108877");
+        expect(phoneDb.customer_notes).toBeNull();
+
+        const savedEither = await saveDraftPatch(owner.api, workspace.id, form.id, savedPhone.revision, {
+          ...savedPhone.configuration,
+          experience: { layout: "steps", summary: "breakdown", contactMethod: "either", askNotes: false },
+        });
+        const pubEither = await publishForm(owner.api, workspace.id, pubPhone.updatedForm, savedEither.revision);
+        expect(pubEither.status).toBe(200);
+        expect(
+          (
+            await anon.api.submitPublicEnquiry(form.slug, {
+              version: pubEither.updatedForm.publishedVersion,
+              submissionKey: randomUUID(),
+              name: "Blank Contact Probe",
+              consent: true,
+              answers: {},
+            })
+          ).status(),
+        ).toBe(422);
       } finally {
         await anon.context.close();
       }
@@ -609,17 +743,28 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(publicQuote.emailInput).toHaveAttribute("aria-invalid", "true");
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
 
-        // Fix email, inject 1 transient 503 failure, verify recoverable error + retry success after version change
+        // Fix email, inject offline abort fault + transient 503 fault -> verify retry button retains state and uses idempotent key
         await publicQuote.emailInput.fill(syntheticEmail("retry"));
-        const fault = await injectTransientNetworkFailure(anon.page, `**/api/public-quotes/${form.slug}/enquiries`, {
+        const abortFault = await injectTransientNetworkFailure(anon.page, `**/api/public-quotes/${form.slug}/enquiries`, {
+          failCount: 1,
+          abortErrorCode: "failed",
+        });
+        await publicQuote.submitButton.click();
+        expect(abortFault.interceptedCount()).toBe(1);
+        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(anon.page.getByRole("button", { name: "Retry enquiry" })).toBeVisible();
+        await expect(publicQuote.nameInput).toHaveValue(unicodeName);
+        await abortFault.restore();
+
+        const fault503 = await injectTransientNetworkFailure(anon.page, `**/api/public-quotes/${form.slug}/enquiries`, {
           failCount: 1,
           status: 503,
         });
-        await publicQuote.submitButton.click();
-        expect(fault.interceptedCount()).toBe(1);
+        await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
+        expect(fault503.interceptedCount()).toBe(1);
         await expect(anon.page.getByRole("alert")).toBeVisible();
-        await expect(publicQuote.nameInput).toHaveValue(unicodeName);
-        await fault.restore();
+        await expect(anon.page.getByRole("button", { name: "Retry enquiry" })).toBeVisible();
+        await fault503.restore();
 
         // Owner increases base price and removes `removed_fld` while retaining compatible fields
         const savedV2 = await saveDraftPatch(owner.api, workspace.id, form.id, savedV1.revision, {
@@ -630,19 +775,54 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         const pubV2 = await publishForm(owner.api, workspace.id, pubV1.updatedForm, savedV2.revision);
         expect(pubV2.status).toBe(200);
 
-        // Retry submit on stale v1 must show updated estimate reconfirmation, preserve compatible selections (pro/3/true), and accept cleanly
-        await publicQuote.submitButton.click();
+        // Retry submit on stale v1: verify deterministic loading state ("Sendingâ€¦"/disabled) before 409 stale notice, clear consent, preserve inputs, and succeed cleanly
+        let releaseStaleGate!: () => void;
+        const staleGate = new Promise<void>((resolve) => {
+          releaseStaleGate = resolve;
+        });
+        let gatedOnce = false;
+        const loadingRoutePattern = `**/api/public-quotes/${form.slug}/enquiries`;
+        await anon.page.route(loadingRoutePattern, async (route) => {
+          if (!gatedOnce) {
+            gatedOnce = true;
+            await staleGate;
+          }
+          await route.continue();
+        });
+        const retryBtn = anon.page.getByRole("button", { name: /Retry enquiry|Retrying/iu });
+        await retryBtn.click();
+        await expect(publicQuote.submitButton).toBeDisabled();
+        await expect(publicQuote.submitButton).toContainText("Sending");
+        releaseStaleGate();
         await expect(anon.page.locator(".enquiry-change-notice")).toBeVisible();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$320.00");
+        await anon.page.unroute(loadingRoutePattern);
+        await expect(anon.page.locator(".enquiry-price-change")).toContainText("$190.00");
+        await expect(anon.page.locator(".enquiry-price-change")).toContainText("$320.00");
+        await expect(continueBtn).toBeDisabled();
         await anon.page.getByRole("button", { name: "Confirm updated estimate" }).click();
+        await expect(continueBtn).toBeEnabled();
         await continueBtn.click();
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
-        if (await publicQuote.consentCheckbox.isVisible()) {
-          await publicQuote.consentCheckbox.check();
-        }
+        await expect(publicQuote.consentCheckbox).not.toBeChecked();
+        await publicQuote.consentCheckbox.check();
         await publicQuote.submitButton.click();
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
         await expect(anon.page.locator(".enquiry-success")).toContainText("$320.00");
+
+        // Graceful unavailable recovery (CE16): opening a form that gets paused mid-session transitions to QuoteUnavailableMessage cleanly
+        await anon.page.goto(`/quote/${form.slug}`);
+        await expect(anon.page.locator("section.customer-card")).toBeVisible();
+        const pauseRes = await owner.api.postFormAction(workspace.id, {
+          action: "pause",
+          form: form.id,
+          lastVersion: pubV2.updatedForm.lastVersion,
+          publishedVersion: pubV2.updatedForm.publishedVersion,
+          pausedVersion: pubV2.updatedForm.pausedVersion,
+        });
+        expect(pauseRes.status()).toBe(200);
+        await continueBtn.click();
+        await publicQuote.submitEnquiry("Mid Session Pause", syntheticEmail("ce16-mid-pause"));
+        await expect(anon.page.getByRole("heading", { level: 1, name: /Quote unavailable/iu })).toBeVisible();
       } finally {
         await anon.context.close();
       }
@@ -1280,6 +1460,194 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         expect(
           Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${okEmail}'`)),
         ).toBe(13_000);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-02-CE18-PARITY: Identical renderer, CSS brand tokens, conditional pricing oracle & submission across hosted, inline & popup @phase4 @pricing",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "B",
+        module: "4.2 Customer Quotation Experience",
+        requirementId: "CE13,CE17,CE18",
+        scenarioId: "Hosted vs Inline vs Popup Complete Renderer Parity",
+        testCaseId: "IQ-P4-02-TC002",
+        tags: ["@phase4", "@pricing"],
+        expectedResult:
+          "Hosted, inline embed, and popup renderers apply identical --brand-color/--brand-font tokens, CTA text, disclaimers, zero ads, and identical interactive conditional arithmetic ($100 -> $215 -> $100) with real DB persistence.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+
+      const brandColor = "#0f766e";
+      const customCta = "Confirm parity estimate";
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        title: "Cross-Context Parity Clean",
+        currencyOverride: "USD",
+        appearance: { primary: brandColor, font: "serif", button: "pill", cta: customCta },
+        experience: {
+          layout: "single",
+          summary: "breakdown",
+          contactMethod: "email-only",
+          disclaimer: "Consistent across hosted, inline, and popup contexts.",
+        },
+        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "scope",
+            label: "Cleaning level",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "standard", label: "Standard", cents: 0 },
+              { id: "deep", label: "Deep", cents: 4000 },
+            ],
+            settings: { preset: "dropdown", defaultValue: "standard" },
+          },
+          {
+            id: "rush_clean",
+            label: "Intensive treatment",
+            kind: "checkbox",
+            required: false,
+            rate: 7500,
+            options: [],
+          },
+          {
+            id: "rooms",
+            label: "Rooms",
+            kind: "quantity",
+            required: true,
+            rate: 2500,
+            options: [],
+            settings: { preset: "quantity", defaultValue: "2" },
+          },
+        ],
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      // Register real inline & popup installations on allowed HTTPS parent host
+      const hostOrigin = "https://ce18-parity.example.com";
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const registerChannel = async (method: "inline" | "button") => {
+          const saveRes = await owner.api.postWebsiteIntegration(
+            workspace.id,
+            buildWebsiteIntegrationPayload(form.id, {
+              action: "save",
+              method,
+              platform: "wordpress",
+              step: "install",
+              website: hostOrigin,
+            }),
+          );
+          expect([200, 201]).toContain(saveRes.status());
+          const { id } = (await saveRes.json()) as { id: string };
+          const verifier = randomBytes(32).toString("hex");
+          const challenge = createHash("sha256").update(verifier).digest("hex");
+          expect(
+            (
+              await owner.api.postWebsiteIntegration(workspace.id, {
+                form: form.id,
+                id,
+                action: "authorize",
+                website: `${hostOrigin}/`,
+                challenge,
+              })
+            ).status(),
+          ).toBe(200);
+          expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
+          return id;
+        };
+
+        const inlineId = await registerChannel("inline");
+        const popupId = await registerChannel("button");
+
+        const oracleStandard = calculateConfiguredQuoteOracle({ baseCents: 5000, lineItems: [{ cents: 5000 }] });
+        const oracleDeep = calculateConfiguredQuoteOracle({
+          baseCents: 5000,
+          lineItems: [{ cents: 4000 }, { cents: 7500 }, { cents: 5000 }],
+        });
+        expect(oracleStandard.totalCents).toBe(10_000);
+        expect(oracleDeep.totalCents).toBe(21_500);
+
+        const contexts = [
+          { name: "hosted", url: `/quote/${form.slug}`, isPopup: false },
+          {
+            name: "inline",
+            url: `/embed/${form.slug}?installation=${inlineId}&parent=${encodeURIComponent(hostOrigin)}&instance=${randomUUID()}`,
+            isPopup: false,
+          },
+          {
+            name: "popup",
+            url: `/embed/${form.slug}?display=popup&installation=${popupId}&parent=${encodeURIComponent(hostOrigin)}&instance=${randomUUID()}`,
+            isPopup: true,
+          },
+        ] as const;
+
+        for (const ctx of contexts) {
+          await test.step(`Parity across ${ctx.name}`, async () => {
+            await anon.page.goto(ctx.url);
+            const card = anon.page.locator("section.customer-card");
+            await expect(card).toBeVisible();
+            const styleTokens = await card.evaluate((el) => {
+              const s = getComputedStyle(el);
+              return {
+                color: s.getPropertyValue("--brand-color").trim().toLowerCase(),
+                font: s.getPropertyValue("--brand-font").trim(),
+                radius: s.getPropertyValue("--brand-radius").trim(),
+              };
+            });
+            expect(styleTokens.color).toBe(brandColor);
+            expect(styleTokens.font).toContain("Georgia");
+            expect(styleTokens.radius).toBe("999px");
+
+            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+            await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Consistent across hosted, inline, and popup contexts.");
+            await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+            const thirdPartyContextAssets = await anon.page.evaluate(() => ({
+              scripts: Array.from(document.querySelectorAll("script[src]"))
+                .map((s) => s.getAttribute("src") ?? "")
+                .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+              frames: Array.from(document.querySelectorAll("iframe[src]"))
+                .map((f) => f.getAttribute("src") ?? "")
+                .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+            }));
+            expect(thirdPartyContextAssets.scripts).toEqual([]);
+            expect(thirdPartyContextAssets.frames).toEqual([]);
+
+            await anon.page.getByLabel("Cleaning level").selectOption("deep");
+            await anon.page.getByLabel("Intensive treatment").check();
+            await expect(anon.page.locator('[role="status"]').first()).toContainText("$215.00");
+
+            if (ctx.isPopup) {
+              const popupCust = syntheticEmail("ce18-popup");
+              const publicPage = new PublicQuotePage(anon.page);
+              await publicPage.submitEnquiry("Popup Parity Guest", popupCust);
+              await expect(publicPage.receiptHeading).toBeVisible();
+              expect(
+                Number(
+                  harness.queryScalar(
+                    `select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${popupCust}'`,
+                  ),
+                ),
+              ).toBe(21_500);
+            } else {
+              await anon.page.getByLabel("Cleaning level").selectOption("standard");
+              await anon.page.getByLabel("Intensive treatment").uncheck();
+              await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+            }
+          });
+        }
       } finally {
         await anon.context.close();
       }
