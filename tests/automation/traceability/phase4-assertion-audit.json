@@ -61,12 +61,11 @@
       }
     },
     "continuationCoverage": {
-      "Partial": 236,
-      "Complete automated assertion coverage": 129,
+      "Partial": 233,
+      "Complete automated assertion coverage": 134,
       "External": 8,
       "Manual-only": 5,
-      "Deferred": 1,
-      "Complete": 2
+      "Deferred": 1
     },
     "priorityCoverage": {
       "Partial": 47,
@@ -76,11 +75,10 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 10,
+      "Complete automated assertion coverage": 11,
       "Partial": 95,
       "External": 11,
-      "Manual-only": 5,
-      "Complete": 1
+      "Manual-only": 5
     },
     "mandatoryJourneyCoverage": {
       "Partial": 17,
@@ -350,29 +348,29 @@
     {"id": "ES32", "assertion": "Mapped only", "candidateTests": ["batch-d-enquiry-submission.spec.ts:190"], "execution": "Not Run", "coverage": "Partial", "assessment": "Health and preview cases check zero synthetic rows/views and scoped attribution; all test markers and preview entry points are not exercised."},
     {"id": "LM01", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Workspace inbox renders and shows both known persisted enquiries with their lookup results."},
     {"id": "LM02", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Workspace inbox renders and shows both known persisted enquiries with their lookup results."},
-    {"id": "LM03", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Partial", "assessment": "Stored email and UI mailto are checked. Phone and configurable contact details do not all have exact assertions."},
-    {"id": "LM04", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Partial", "assessment": "The original estimate is exact and names are checked. Full durable service lines and submitted requirements are not reconciled in the detail view."},
+    {"id": "LM03", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Real customer step captures name, email and phone. The owner detail reconciles the known customer and exact configured contact links."},
+    {"id": "LM04", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "The persisted original answers and line breakdown reconcile with the real detail view, showing three rooms, customer message, $60 base, $75 services and $135 total."},
     {"id": "LM05", "assertion": "Reviewed direct assertion", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "evidence": "batch-j-e2e-journeys.spec.ts:98", "proves": "Business detail displays the same receipt reference and original estimate.", "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Same enquiry reference and amount are asserted in the buyer confirmation, stored lead, and owner inbox detail."},
-    {"id": "LM06", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Partial", "assessment": "Source filtering is exercised; exact displayed submission date and all source labels are not asserted."},
-    {"id": "LM07", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "API transitions reach won with expected version; concurrent update yields one save and one stale conflict with durable events."},
+    {"id": "LM06", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Partial", "assessment": "The owner detail displays the verified hosted label and its timestamp identifies the persisted submission. Inline/hosted filter tests remain; full label variations and timezone display expectations are open."},
+    {"id": "LM07", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Customer creates the lead, owner uses the five status options, all four transitions match exactly ordered persisted audit events, and Won/Lost update summaries. Existing concurrent edit tests retain conflict coverage."},
     {"id": "LM08", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "The browser searches Sterling Lead Beta and excludes the other persisted lead."},
     {"id": "LM09", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Actual hosted/inline sources, status, search, future date filtering and preserved inputs after opening and closing the enquiry are asserted."},
     {"id": "LM10", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Browser asserts newest-first default order for two separate durable enquiries, explicitly reverses the order and checks persistence after returning from detail."},
-    {"id": "LM11", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:158"], "execution": "Not Run", "coverage": "Partial", "assessment": "Private note mutation and overlength denial exist, with version history. Exact retained note values and customer/public invisibility are not fully checked."},
+    {"id": "LM11", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:158", "batch-d-lead-management.spec.ts:321"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Exact 2,000-character private note persists after refresh, 2,001 characters fail validation, and note updates preserve the original enquiry. Anonymous follow-up/receipt/form and foreign-workspace requests do not disclose the note."},
     {"id": "LM12", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:158"], "priority": true, "coverage": "Complete automated assertion coverage", "assessment": "Enquiry details expose the customer contact links with expected destinations in the browser. Actual installed-app handoffs are separate.", "execution": "Not Run"},
     {"id": "LM13", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:158", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "An owner returns to the original enquiry and opens its quotation history. The corresponding reference and both version actions remain available following issuance and revision."},
-    {"id": "LM14", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:249", "batch-j-prior-regression-release.spec.ts:132"], "execution": "Not Run", "coverage": "Partial", "assessment": "Owner export, Member/foreign denial, sanitized CSV and private headers are checked. Full Free/paid export entitlement matrix remains open."},
+    {"id": "LM14", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:321", "batch-j-prior-regression-release.spec.ts:132"], "execution": "Not Run", "coverage": "Partial", "assessment": "Owner export, Member/foreign denial, sanitized CSV and private headers are checked. Full Free/paid export entitlement matrix remains open."},
     {"id": "LM15", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Two exact total/new counts and separate USD/GBP open estimates reconcile to the two seeded enquiries."},
     {"id": "LM16", "assertion": "Mapped only", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "execution": "Not Run", "coverage": "Partial", "assessment": "Inbox has no horizontal overflow in sampled layout. Detail, empty states and responsive action retention are not fully covered."},
-    {"id": "LM17", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:249"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Known workspace Member can read/follow up with scoped restrictions, and foreign workspace cannot list or patch leads."},
-    {"id": "LM18", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:249"], "execution": "Not Run", "coverage": "Partial", "assessment": "Lead operation exists under representative plans. All four product plan entitlements are not explicitly asserted."},
-    {"id": "QM01", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204"], "execution": "Not Run", "coverage": "Complete", "assessment": "Owner follows the Quotations navigation into the central list and sees isolated draft/issued records with their statuses and independent money, supported by the existing enquiry-linked review and history assertions."},
+    {"id": "LM17", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:321"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Known workspace Member can read/follow up with scoped restrictions, and foreign workspace cannot list or patch leads."},
+    {"id": "LM18", "assertion": "Mapped only", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124", "batch-d-lead-management.spec.ts:321"], "execution": "Not Run", "coverage": "Partial", "assessment": "Lead operation exists under representative plans. All four product plan entitlements are not explicitly asserted."},
+    {"id": "QM01", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Owner follows the Quotations navigation into the central list and sees isolated draft/issued records with their statuses and independent money, supported by the existing enquiry-linked review and history assertions."},
     {"id": "QM02", "assertion": "Reviewed direct assertion", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-j-e2e-journeys.spec.ts:98"], "evidence": "batch-j-e2e-journeys.spec.ts:98", "proves": "Formal draft opens from the received enquiry and imports the matching customer.", "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "A formal draft is created using the received enquiry ID and verified in both dedicated and integrated scenarios."},
     {"id": "QM03", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Partial", "assessment": "The owner opens a persisted enquiry from the inbox. The editor displays its original reference and estimate and imports the exact customer name and email. The full submitted-requirements mapping before editing remains open."},
     {"id": "QM04", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "The owner edits the service description, quantity and unit price in the browser, then adds a discount to the revision. Independent arithmetic, the live total, approved preview and persisted amounts agree."},
     {"id": "QM05", "assertion": "Mapped only", "candidateTests": ["batch-e-concurrency-exploratory.spec.ts:93", "batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204"], "execution": "Not Run", "coverage": "Partial", "assessment": "Known amounts and discount/rounding are checked independently with revision fixtures. Full currency and shared pricing behavior is broader."},
     {"id": "QM06", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "The owner saves a draft, returns to the list, resumes that exact draft and verifies the title, quantity, validity and terms before issuing."},
-    {"id": "QM07", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204"], "execution": "Not Run", "coverage": "Complete", "assessment": "Impossible dates fail validation, an expired draft date is refused at review, and the chosen valid date is retained in the issued response and immutable version row."},
+    {"id": "QM07", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "Impossible dates fail validation, an expired draft date is refused at review, and the chosen valid date is retained in the issued response and immutable version row."},
     {"id": "QM08", "assertion": "Mapped only", "candidateTests": ["batch-a-foundation.spec.ts:38", "batch-e-concurrency-exploratory.spec.ts:19", "batch-e-concurrency-exploratory.spec.ts:93", "batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204", "batch-j-e2e-journeys.spec.ts:98"], "execution": "Not Run", "coverage": "Complete automated assertion coverage", "assessment": "The owner edits terms before issuance. Revision-specific terms are asserted in database snapshots and the original terms are rendered in browser history after a revision."},
     {"id": "QM09", "assertion": "Mapped only", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15", "batch-j-e2e-journeys.spec.ts:98", "batch-j-e2e-journeys.spec.ts:598"], "execution": "Not Run", "coverage": "Partial", "assessment": "The owner opens a branded review document and sees the exact independently priced amount before approval. Full founder styling comparison and all review states remain open."},
     {"id": "QM10", "assertion": "Mapped only", "candidateTests": ["batch-e-concurrency-exploratory.spec.ts:19", "batch-e-quotations-revisions.spec.ts:15", "batch-e-quotations-revisions.spec.ts:204", "batch-j-e2e-journeys.spec.ts:98", "batch-j-e2e-journeys.spec.ts:598"], "execution": "Not Run", "coverage": "Partial", "assessment": "A Member can review the draft, a changed draft rejects the old approval with exact 409 and no issued row, and concurrent approved requests return one issue plus one idempotent response. The existing editor test checks visual approval."},
@@ -565,13 +563,13 @@
     {"id": "IQ-P4-07-TC006", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:21"], "coverage": "Partial", "assessment": "Contact burst sees 429 and legitimate recovery succeeds; advanced spam decisions are not exercised.", "execution": "Not Run"},
     {"id": "IQ-P4-07-TC007", "candidateTests": ["batch-d-enquiry-submission.spec.ts:113"], "coverage": "Partial", "assessment": "Unicode/notes and bounds are asserted. Exact safe display/error expectations are not consistently checked.", "execution": "Not Run"},
     {"id": "IQ-P4-08-TC001", "candidateTests": ["batch-d-lead-management.spec.ts:17"], "coverage": "Complete automated assertion coverage", "assessment": "Actual hosted and inline customers submit independent currency examples. The dashboard asserts exact newest/oldest ordering, search/source/status and future-date filters, currency separation and focus/filter restoration after details.", "execution": "Not Run"},
-    {"id": "IQ-P4-08-TC002", "candidateTests": ["batch-d-lead-management.spec.ts:158"], "coverage": "Partial", "assessment": "Lead status timeline and email link are observed; exact note retention and no private exposure are not both asserted.", "execution": "Not Run"},
-    {"id": "IQ-P4-08-TC003", "candidateTests": ["batch-d-lead-management.spec.ts:249"], "coverage": "Partial", "assessment": "Scoped Member/Owner responses and CSV escaping are asserted. Full plan entitlement and workspace-switch isolation matrix remains partial.", "execution": "Not Run"},
+    {"id": "IQ-P4-08-TC002", "candidateTests": ["batch-d-lead-management.spec.ts:158", "batch-d-lead-management.spec.ts:321", "batch-e-quotations-revisions.spec.ts:15"], "coverage": "Partial", "assessment": "Real customer and owner browser flows verify the $135 independent original snapshot, configured contact actions, five statuses, exact audit history, summary changes and retained private notes. The workbook’s exact wedding amount is asserted by the linked formal quotation case.", "execution": "Not Run"},
+    {"id": "IQ-P4-08-TC003", "candidateTests": ["batch-d-lead-management.spec.ts:321"], "coverage": "Partial", "assessment": "Scoped Member/Owner responses and CSV escaping are asserted. Full plan entitlement and workspace-switch isolation matrix remains partial.", "execution": "Not Run"},
     {"id": "IQ-P4-08-TC004", "candidateTests": ["batch-d-concurrency-exploratory.spec.ts:124"], "coverage": "Partial", "assessment": "One write succeeds and one conflicts, with persisted event count. Browser recovery of the losing edit is not fully exercised.", "execution": "Not Run"},
     {"id": "IQ-P4-09-TC001", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15"], "coverage": "Partial", "assessment": "Browser opens the original lead and API imports customer and money, reviews and issues. Full browser edit/issue approval flow remains API-driven.", "execution": "Not Run"},
     {"id": "IQ-P4-09-TC002", "candidateTests": ["batch-e-quotations-revisions.spec.ts:15"], "coverage": "Complete automated assertion coverage", "assessment": "New immutable revision appears as 211410 cents, original 234900 stays retrievable, history shows both, and earlier PDF content is stable.", "execution": "Not Run"},
     {"id": "IQ-P4-09-TC003", "candidateTests": ["batch-e-quotations-revisions.spec.ts:204"], "coverage": "Partial", "assessment": "API search finds the correct ID, invalid pagination fails and draft delete/retrieve exists. Browser filter retention and resume remain partial.", "execution": "Not Run"},
-    {"id": "IQ-P4-09-TC004", "candidateTests": ["batch-e-quotations-revisions.spec.ts:204"], "coverage": "Complete", "assessment": "Member prepares and reviews but cannot issue or delete. Another tenant cannot read, overwrite, review or issue. Old approval returns exact conflict with no issued row, then parallel Owner/Manager issuance returns 201/200 for the same durable v1, which cannot be deleted.", "execution": "Not Run"},
+    {"id": "IQ-P4-09-TC004", "candidateTests": ["batch-e-quotations-revisions.spec.ts:204"], "coverage": "Complete automated assertion coverage", "assessment": "Member prepares and reviews but cannot issue or delete. Another tenant cannot read, overwrite, review or issue. Old approval returns exact conflict with no issued row, then parallel Owner/Manager issuance returns 201/200 for the same durable v1, which cannot be deleted.", "execution": "Not Run"},
     {"id": "IQ-P4-09-TC005", "candidateTests": ["batch-e-quotations-revisions.spec.ts:204"], "coverage": "Partial", "assessment": "Application rejects a table of quantity, item-count, minor-unit, currency, client-total and impossible-date inputs with exact outcomes. Past validity and excess discount cannot be reviewed; valid terms, date and independent cents survive issue. Formal-editor inclusive/exclusive and legal upper boundary witnesses remain.", "execution": "Not Run"},
     {"id": "IQ-P4-10-TC001", "candidateTests": ["batch-e-pdf-generation.spec.ts:10"], "visualReviewRequired": true, "coverage": "Partial", "assessment": "Owner and customer PDF outputs match across entry points; the standalone draft is clearly marked and no issued record exists before approval. Exact prices and historic text are asserted. Founder visual and wider font comparisons remain open.", "execution": "Not Run"},
     {"id": "IQ-P4-10-TC002", "candidateTests": ["batch-e-pdf-generation.spec.ts:172"], "visualReviewRequired": true, "coverage": "Partial", "assessment": "Long PDF has multiple pages, exact total and first/last page footers. Per-page no clipping/wrapping is unverified.", "execution": "Not Run"},
@@ -1060,6 +1058,27 @@
         },
         "remaining": "Formal list pagination and accepted/expired matches, alternate locales and remaining industry-specific conditional journeys.",
         "next": "Drive the lead detail through the five statuses in the browser and reconcile note and status history against persisted snapshots."
+      },
+      {
+        "name": "Lead status, original estimate and private note integrity",
+        "requirements": [
+          "LM03",
+          "LM04",
+          "LM06",
+          "LM07",
+          "LM11"
+        ],
+        "tests": [
+          "batch-d-lead-management.spec.ts:158",
+          "batch-d-lead-management.spec.ts:321"
+        ],
+        "validation": {
+          "compile": "Passed",
+          "discovery": "9 affected browser variants found",
+          "execution": "Not Run"
+        },
+        "remaining": "Complete the source-text/time-zone display cases and reconcile the workbook wedding lead detail flow.",
+        "next": "Exercise Free manual email sharing and the essential account delivery path alongside paid-only transactional notification gates."
       }
     ],
     "checkpoint": {
@@ -1083,21 +1102,29 @@
         "SQ08",
         "SQ12",
         "ES25",
+        "LM03",
+        "LM04",
         "LM09",
         "LM10",
+        "LM11",
         "LM13",
+        "QM01",
+        "QM07",
         "QM11",
         "PDF07",
         "PDF13",
         "PDF17",
+        "QA04",
+        "QA10",
+        "QA11",
         "BR12",
         "BR13",
         "BA01"
       ],
       "remainingByHighestLinkedWorkbookPriority": {
         "Partial": {
-          "Critical": 117,
-          "High": 123
+          "Critical": 113,
+          "High": 120
         },
         "External": {
           "Critical": 5,
@@ -1140,9 +1167,9 @@
           ]
         }
       ],
-      "nextUnfinished": "Extend IQ-P4-E2E-TC012 and IQ-P4-E2E-TC015 by accepting and preserving a prior formal revision, then opening its still-authorized private link after another formal revision and asserting exact PDF bytes/branding and expiry. Resolve remaining source/channel and full role/operation cases in the register.",
+      "nextUnfinished": "Exercise Free manual email sharing and essential account delivery alongside paid-only notification gates, then continue the remaining browser journeys and integration evidence.",
       "applicationExecution": "Not Run",
-      "validation": "Affected QA TypeScript overlay compiled against d53fc4d. Affected Playwright discovery, workbook traceability validation, targeted framework self-checks and all 80 distinct candidate spec anchors passed."
+      "validation": "Affected QA TypeScript compiled against d53fc4d. Batch B, D, E and F discovery, workbook traceability validation and targeted framework self-checks passed. Application execution remains Not Run."
     }
   }
 }

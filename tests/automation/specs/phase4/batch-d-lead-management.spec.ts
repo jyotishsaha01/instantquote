@@ -170,7 +170,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           "Lead detail shows original answers, mailto/tel links, transitions through all five statuses recording immutable audit events, and enforces <=2000 note bounds.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
@@ -182,67 +182,139 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
 
       const leadEmail = syntheticEmail("lead-detail");
+      const phone = "+15550192834";
+      const customerMessage = "Please use the north entrance.";
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
-      let enquiryId = "";
       try {
-        const sub = await anon.api.submitPublicEnquiry(form.slug, {
-          version: 1,
-          submissionKey: randomUUID(),
-          name: "Taylor Brooks",
-          email: leadEmail,
-          phone: "+15550192834",
-          consent: true,
-          answers: { rooms: "3" },
-        });
+        const customer = new PublicQuotePage(anon.page);
+        await anon.page.goto(`/quote/${form.slug}?via=shared`);
+        await anon.page.getByLabel("Rooms").fill("3");
+        await customer.continueButton.click();
+        await anon.page.getByLabel("Phone number").fill(phone);
+        await anon.page.getByLabel(/Anything else we should know/u).fill(customerMessage);
+        const requestReady = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && response.request().method() === "POST");
+        await customer.submitEnquiry("Taylor Brooks", leadEmail);
+        const sub = await requestReady;
+        const submitted = sub.request().postDataJSON() as Record<string, unknown>;
         expect(sub.status()).toBe(201);
-        const receipt = (await sub.json()) as { receipt: { reference: string } };
-        enquiryId = receipt.receipt.reference;
+        const initialReceipt = await sub.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+        const enquiryId = initialReceipt.receipt.reference;
+        expect(enquiryId).toMatch(/^[0-9a-f-]{36}$/u);
+        expect(initialReceipt.receipt).toMatchObject({ totalCents: 13_500, currency: "USD" });
+        await expect(customer.referenceText).toHaveText(enquiryId);
+
+        const snapshots = () => harness.queryJsonRows<{
+          total_cents: number; currency: string; source: string; quote_version: number; created_at: string;
+          answers: unknown[]; line_items: Array<{ label: string; cents: number }>;
+        }>(`
+          select total_cents, currency, source, quote_version, created_at, answers, line_items
+          from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and id = '${enquiryId}'
+        `);
+        const original = snapshots();
+        expect(original).toHaveLength(1);
+        expect(original[0]).toMatchObject({
+          total_cents: 13_500, currency: "USD", source: "hosted", quote_version: 1,
+          answers: [{ fieldId: "rooms", label: "Rooms", value: "3", displayValue: "3" }],
+          line_items: [{ label: "Base price", cents: 6000 }, { label: "Rooms × 3", cents: 7500 }],
+        });
+
+        await owner.page.goto(`/app/leads?reference=${enquiryId}`);
+        const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
+        await expect(detail.getByRole("heading", { name: "Taylor Brooks", exact: true })).toBeVisible();
+        await expect(detail.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", `mailto:${leadEmail}`);
+        await expect(detail.getByRole("link", { name: "Call", exact: true })).toHaveAttribute("href", `tel:${phone}`);
+        await expect(detail.getByText("Hosted link", { exact: true })).toBeVisible();
+        await expect(detail.locator(".enquiry-detail-header .enquiry-reference")).toHaveText(enquiryId);
+        const timestamp = detail.locator(".enquiry-detail-header time");
+        await expect(timestamp).toBeVisible();
+        expect(new Date((await timestamp.getAttribute("datetime"))!).getTime()).toBe(new Date(original[0].created_at).getTime());
+        const money = detail.locator(".enquiry-estimate-panel");
+        await expect(money.locator(".enquiry-price-lines dt")).toHaveText(["Base price", "Rooms × 3"]);
+        await expect(money.locator(".enquiry-price-lines dd")).toHaveText(["$60.00", "$75.00"]);
+        await expect(money.locator(".enquiry-detail-total strong")).toHaveText("$135.00");
+        await expect(money.locator(".enquiry-requirements").getByText("3", { exact: true })).toBeVisible();
+        await expect(money.getByText(customerMessage, { exact: true })).toBeVisible();
+        await expect(detail.getByRole("link", { name: "Manage quotation" })).toHaveAttribute("href", `/app/quotations?enquiry=${enquiryId}`);
+
+        const status = detail.getByLabel("Enquiry status");
+        await expect(status.getByRole("option")).toHaveText(["New", "Contacted", "Quotation sent", "Won", "Lost"]);
+        await expect(status).toHaveValue("new");
+        const transitions = [
+          { version: 2, previousStatus: "new", status: "contacted", label: "New → Contacted" },
+          { version: 3, previousStatus: "contacted", status: "quotation-sent", label: "Contacted → Quotation sent" },
+          { version: 4, previousStatus: "quotation-sent", status: "won", label: "Quotation sent → Won" },
+          { version: 5, previousStatus: "won", status: "lost", label: "Won → Lost" },
+        ] as const;
+        for (const transition of transitions) {
+          const requestReady = owner.page.waitForResponse((response) =>
+            new URL(response.url()).pathname.endsWith(`/enquiries/${enquiryId}/follow-up`) && response.request().method() === "PATCH");
+          await status.selectOption(transition.status);
+          const result = await requestReady;
+          expect(result.status()).toBe(200);
+          expect(await result.json()).toEqual({ followUp: { status: transition.status, notes: "", version: transition.version } });
+          await expect(detail.getByText("Status saved.", { exact: true })).toBeVisible();
+          if (transition.status === "won") {
+            const won = await owner.api.getEnquiriesWithQuery(workspace.id, { status: "won" });
+            expect(won.status()).toBe(200);
+            expect(await won.json()).toMatchObject({
+              enquiries: [{ reference: enquiryId }], summary: { wonCount: 1, newCount: 0, openValue: [] },
+            });
+          }
+        }
+
+        const privateNote = `QA internal follow-up ${randomUUID()}`.padEnd(2000, ".");
+        const notes = detail.getByRole("region", { name: "Enquiry follow-up" });
+        const editor = notes.getByRole("textbox", { name: "Private business notes" });
+        await editor.fill(privateNote);
+        await notes.getByRole("button", { name: "Save note" }).click();
+        await expect(notes.getByText("Note saved.", { exact: true })).toBeVisible();
+        const overflow = await owner.api.patchEnquiryFollowUp(workspace.id, enquiryId, { version: 6, status: "lost", notes: privateNote + "." });
+        expect(overflow.status()).toBe(400);
+        expect(await overflow.json()).toEqual({ error: "Choose a valid enquiry status and enter up to 2,000 characters of notes." });
+
+        await owner.page.reload();
+        await expect(editor).toHaveValue(privateNote);
+        await expect(status).toHaveValue("lost");
+        await notes.getByRole("button", { name: "Status history", exact: true }).click();
+        const history = notes.getByLabel("Recent status changes").getByRole("listitem");
+        await expect(history.locator("strong")).toHaveText(transitions.map(({ label }) => label).reverse());
+        const historyResponse = await owner.api.getEnquiryFollowUp(workspace.id, enquiryId);
+        expect(historyResponse.status()).toBe(200);
+        expect(await historyResponse.json()).toMatchObject({
+          followUp: { status: "lost", notes: privateNote, version: 6 },
+          history: transitions.map(({ version, previousStatus, status }) => ({ version, previousStatus, status, changedByYou: true })).reverse(),
+        });
+        expect(harness.queryJsonRows(`
+          select version, previous_status, status from public.workspace_enquiry_status_events
+          where workspace_id = '${workspace.id}' and enquiry_id = '${enquiryId}' order by version
+        `)).toEqual(transitions.map(({ version, previousStatus, status }) => ({ version, previous_status: previousStatus, status })));
+        expect(harness.queryJsonRows(`
+          select follow_up_status, follow_up_notes, follow_up_version from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and id = '${enquiryId}'
+        `)).toEqual([{ follow_up_status: "lost", follow_up_notes: privateNote, follow_up_version: 6 }]);
+        expect(snapshots()).toEqual(original);
+        await detail.getByRole("button", { name: "All enquiries" }).click();
+        const summary = owner.page.getByRole("region", { name: "Workspace enquiry summary" });
+        for (const [label, value] of [
+          ["Total enquiries", "1"], ["New enquiries", "0"], ["Open estimated value", "—"], ["Won enquiries", "0"],
+        ]) {
+          await expect(summary.locator("article").filter({ has: summary.getByRole("heading", { name: label, exact: true }) })
+            .locator(".enquiry-metric-value")).toHaveText(value);
+        }
+
+        const anonymousFollowUp = await anon.api.getEnquiryFollowUp(workspace.id, enquiryId);
+        expect(anonymousFollowUp.status()).toBe(401);
+        expect(await anonymousFollowUp.text()).not.toContain(privateNote);
+        const retry = await anon.api.submitPublicEnquiry(form.slug, submitted);
+        expect(retry.status()).toBe(200);
+        expect(await retry.json()).toEqual(initialReceipt);
+        await anon.page.goto(`/quote/${form.slug}`);
+        await expect(anon.page.getByRole("heading", { name: "Private business notes" })).toHaveCount(0);
+        expect(await anon.page.content()).not.toContain(privateNote);
       } finally {
         await anon.context.close();
       }
-
-      // Transition status: new (v1) -> contacted (v2) -> quotation-sent (v3) -> won (v4)
-      const transitions = [
-        { version: 1, status: "contacted", notes: "Left voicemail + intro email." },
-        { version: 2, status: "quotation-sent", notes: "Prepared bespoke quote v1." },
-        { version: 3, status: "won", notes: "Client confirmed schedule." },
-      ] as const;
-
-      for (const step of transitions) {
-        const res = await owner.api.patchEnquiryFollowUp(workspace.id, enquiryId, step);
-        expect(res.status()).toBe(200);
-      }
-
-      // Notes > 2,000 chars rejected 400
-      const tooLongNote = await owner.api.patchEnquiryFollowUp(workspace.id, enquiryId, {
-        version: 4,
-        status: "won",
-        notes: "N".repeat(2001),
-      });
-      expect(tooLongNote.status()).toBe(400);
-
-      // Verify immutable audit events history in API + DB
-      const histRes = await owner.api.getEnquiryFollowUp(workspace.id, enquiryId);
-      expect(histRes.status()).toBe(200);
-      const histJson = (await histRes.json()) as {
-        followUp: { status: string; version: number; notes: string };
-        history: Array<{ previousStatus: string; status: string; version: number }>;
-      };
-      expect(histJson.followUp.status).toBe("won");
-      expect(histJson.followUp.version).toBe(4);
-      expect(histJson.history.length).toBeGreaterThanOrEqual(3);
-
-      const dbEventsCount = Number(
-        harness.queryScalar(`select count(*)::int from public.workspace_enquiry_status_events where enquiry_id = '${enquiryId}'`),
-      );
-      expect(dbEventsCount).toBeGreaterThanOrEqual(3);
-
-      // UI detail exposes mailto/tel contact links (LM12 priority)
-      await owner.page.goto(`/app/leads?reference=${enquiryId}`);
-      const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
-      await expect(detail.getByRole("heading", { name: "Taylor Brooks", exact: true })).toBeVisible();
-      await expect(detail.getByRole("link", { name: "Email", exact: true })).toHaveAttribute("href", `mailto:${leadEmail}`);
-      await expect(detail.getByRole("link", { name: "Call", exact: true })).toHaveAttribute("href", "tel:+15550192834");
     },
   );
 
@@ -321,6 +393,9 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
 
       // Cross-tenant Owner B cannot list, patch, or export Workspace A enquiries (404)
       expect((await ownerB.api.getEnquiries(workspace.id)).status()).toBe(404);
+      const foreignFollowUp = await ownerB.api.getEnquiryFollowUp(workspace.id, firstEnquiryId);
+      expect(foreignFollowUp.status()).toBe(404);
+      expect(await foreignFollowUp.text()).not.toContain("Member follow-up permitted");
       expect(
         (
           await ownerB.api.patchEnquiryFollowUp(workspace.id, firstEnquiryId, {
@@ -331,6 +406,11 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         ).status(),
       ).toBe(404);
       expect((await ownerB.api.exportData(workspace.id, "enquiries")).status()).toBe(404);
+      const preserved = await owner.api.getEnquiryFollowUp(workspace.id, firstEnquiryId);
+      expect(preserved.status()).toBe(200);
+      expect(await preserved.json()).toMatchObject({
+        followUp: { version: 2, status: "contacted", notes: "Member follow-up permitted" },
+      });
 
       // Owner & Manager CSV export succeeds with private no-store headers and formula-prefixed quoting
       for (const actor of [owner, manager]) {
