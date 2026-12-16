@@ -673,9 +673,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           "Growth GBP workspace queues & delivers Mailpit emails without duplicates across worker restart; stale form version triggers price reconfirmation; booking unavailable/confirm paths work; expired/revoked links deny access; cross-tenant/member requests fail 403/404.",
       });
 
-      const { workspace, owner, member } = await provisionRoleMatrix({ currency: "GBP" });
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "GBP" });
       harness.setWorkspacePlan(workspace.id, "growth");
-      const { ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const { workspaceB, ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
 
       const preferences = await owner.api.putTransactionalEmail(workspace.id, {
         email: owner.user.email,
@@ -832,6 +832,88 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByRole("heading", { name: "Let’s find another date" })).toBeVisible();
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
         await harness.mailpit.waitForTransactionalEmail(custEmail, "unavailable");
+
+        const captureBusinessHistory = () => harness.queryJsonRows(`
+          select
+            (select to_jsonb(e) from public.workspace_quote_enquiries e
+              where workspace_id = '${workspace.id}' and id = '${receipt.reference}') as enquiry,
+            (select jsonb_agg(to_jsonb(q) order by revision) from public.workspace_quotation_versions q
+              where workspace_id = '${workspace.id}' and id = '${quotationId}') as quotations,
+            (select to_jsonb(b) from public.workspace_booking_requests b
+              where workspace_id = '${workspace.id}' and id = '${bookingId}') as booking,
+            (select to_jsonb(v) from public.workspace_quote_forms v
+              where workspace_id = '${workspace.id}' and id = '${form.id}') as generator
+        `);
+        const baseline = captureBusinessHistory();
+        expect(baseline).toMatchObject([{
+          enquiry: { id: receipt.reference, total_cents: 25_000, currency: "GBP" },
+          quotations: [{ id: quotationId, enquiry_id: receipt.reference, total_cents: 25_000 }],
+          booking: { id: bookingId, quotation_id: quotationId, status: "unavailable" },
+          generator: { id: form.id, published_version: 2 },
+        }]);
+        const deniedBooking = { booking: bookingId, version: 2, status: "cancelled" };
+        const pause = { action: "pause", form: form.id, lastVersion: 2, publishedVersion: 2 };
+
+        const foreignRequests = [
+          () => ownerB.api.getEnquiries(workspace.id),
+          () => ownerB.api.getEnquiryFollowUp(workspace.id, receipt.reference),
+          () => ownerB.api.getQuotationRecord(workspace.id, quotationId),
+          () => ownerB.api.getIssuedQuotationPdf(workspace.id, quotationId, 1),
+          () => ownerB.api.getBookings(workspace.id, { booking: bookingId }),
+          () => ownerB.api.patchBooking(workspace.id, deniedBooking),
+          () => ownerB.api.exportData(workspace.id, "enquiries"),
+          () => ownerB.api.getBookings(workspaceB.id, { booking: bookingId }),
+        ];
+        for (const request of foreignRequests) {
+          const denial = await request();
+          expect(denial.status()).toBe(404);
+          const body = await denial.text();
+          expect(body).not.toContain(custEmail);
+          expect(body).not.toContain(receipt.reference);
+        }
+        expect((await ownerB.api.getBookings(workspaceB.id)).status()).toBe(200);
+
+        const memberInbox = new LeadsAndQuotationsPage(member.page);
+        await memberInbox.gotoLeads();
+        await expect(memberInbox.leadsHeading).toBeVisible();
+        await expect(memberInbox.leadList.getByRole("button", { name: "Open enquiry from Taylor Paid GBP" })).toBeVisible();
+        const activeFollowUp = await member.api.getEnquiryFollowUp(workspace.id, receipt.reference);
+        expect(activeFollowUp.status()).toBe(200);
+        const restrictedRequests = [
+          () => member.api.getTeam(workspace.id),
+          () => member.api.issueManualQuotation(workspace.id, quotationId, 1),
+          () => member.api.getIssuedQuotationPdf(workspace.id, quotationId, 1),
+          () => member.api.postFormAction(workspace.id, pause),
+          () => member.api.patchBooking(workspace.id, deniedBooking),
+          () => member.api.exportData(workspace.id, "enquiries"),
+        ];
+        for (const request of restrictedRequests) {
+          const denial = await request();
+          expect(denial.status()).toBe(403);
+          expect(await denial.text()).not.toContain(custEmail);
+        }
+        expect(captureBusinessHistory()).toEqual(baseline);
+
+        const authorizedTeam = await owner.page.context().newPage();
+        try {
+          await authorizedTeam.goto("/app/team");
+          const remove = authorizedTeam.getByRole("button", { name: `Remove ${member.user.email}`, exact: true });
+          await expect(remove).toBeVisible();
+          authorizedTeam.once("dialog", (dialog) => dialog.accept());
+          await remove.click();
+          await expect(authorizedTeam.getByText("Member removed.", { exact: true })).toBeVisible();
+          await expect(remove).toHaveCount(0);
+        } finally {
+          await authorizedTeam.close();
+        }
+        // The session still exists. Its current workspace membership no longer grants access.
+        expect((await member.api.getEnquiryFollowUp(workspace.id, receipt.reference)).status()).toBe(404);
+        expect((await member.api.postFormAction(workspace.id, pause)).status()).toBe(404);
+        await member.page.reload();
+        await expect(member.page.getByRole("button", { name: "Open enquiry from Taylor Paid GBP" })).toHaveCount(0);
+        expect((await manager.api.getEnquiryFollowUp(workspace.id, receipt.reference)).status()).toBe(200);
+        expect((await manager.api.getIssuedQuotationPdf(workspace.id, quotationId, 1)).status()).toBe(200);
+        expect(captureBusinessHistory()).toEqual(baseline);
 
         await businessBooking.bookingDetails.getByRole("link", { name: quotationId, exact: true }).click();
         const issued = owner.page.getByRole("region", { name: "Issued quotation" });
