@@ -10,22 +10,24 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
+import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20)", () => {
   test(
     "IQ-P4-13-TC001: Paid vs Free enquiry notification queueing, branded customer/business Mailpit HTML & plain text, and Free essential auth isolation @phase4 @email @e2e",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "G",
         module: "4.13 Transactional Email Notifications",
-        requirementId: "EN01,EN02,EN03,EN09,EN10,EN11,EN19",
-        scenarioId: "E2E-02 Paid Enquiry Emails + Free Isolation",
-        testCaseId: "IQ-P4-13-TC001",
+        requirementId: "EN01,EN02,EN03,EN09,EN10,EN11,EN19,EN20",
+        scenarioId: "Paid enquiry email and Free account recovery and manual sharing",
+        testCaseId: "IQ-P4-13-TC001,IQ-P4-13-TC007,IQ-P4-E2E-TC018",
         tags: ["@phase4", "@email", "@e2e"],
         expectedResult:
-          "Growth workspace queues enquiry-customer and enquiry-business with Reply-To and delivers branded HTML + plain-text Mailpit messages; Free workspace saves enquiry with zero outbox rows and API 403 while retaining Free auth email.",
+          "Growth delivers customer and business receipts through local Mailpit. Free saves enquiries without automated mail, retains the manual email handoff and receives a working account recovery link.",
       });
 
       const { workspace: growthWs, owner: growthOwner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
@@ -56,7 +58,12 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const growthDraft = await readDraft(growthOwner.api, growthWs.id, growthForm.id);
       const savedGrowthDraft = await saveDraftPatch(growthOwner.api, growthWs.id, growthForm.id, growthDraft.revision, {
         ...growthDraft.configuration,
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        title: "Wedding photography enquiry",
+        currencyOverride: "USD",
+        fields: [], conditions: undefined,
+        pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, deposit: 0, tip: null, taxes: [], rules: [] },
+        experience: { layout: "single", summary: "breakdown", contactMethod: "either", askNotes: true },
       });
       const growthPub = await publishForm(growthOwner.api, growthWs.id, growthForm, savedGrowthDraft.revision);
       expect(growthPub.status).toBe(200);
@@ -74,7 +81,15 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           answers: {},
         });
         expect(submitGrowth.status()).toBe(201);
-        const growthEnq = (await submitGrowth.json()) as { receipt: { reference: string } };
+        const growthEnq = (await submitGrowth.json()) as { receipt: { reference: string; currency: string; totalCents: number } };
+        expect(growthEnq.receipt).toMatchObject({ totalCents: 12_500, currency: "USD" });
+        const enquiryJobs = (reference = growthEnq.receipt.reference) => harness.queryJsonRows(`
+          select kind, state from public.workspace_transactional_email_outbox
+          where workspace_id = '${growthWs.id}' and record_id = '${reference}' order by kind
+        `);
+        expect(enquiryJobs()).toEqual([
+          { kind: "enquiry-business", state: "queued" }, { kind: "enquiry-customer", state: "queued" },
+        ]);
 
         // Worker processes outbox into local Mailpit
         const workerRun = harness.runNotificationWorkerOnce();
@@ -85,9 +100,8 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         expect(custMail.Text).toContain("Powered by InstantQuote");
         expect(custMail.HTML).toContain("<!doctype html>");
         expect(custMail.HTML).toContain("Thank you for considering us");
-        if (custMail.ReplyTo?.length) {
-          expect(custMail.ReplyTo.map((r) => r.Address.toLowerCase())).toContain(growthOwner.user.email.toLowerCase());
-        }
+        expect(custMail.Text).toContain("Estimated amount: $125.00");
+        expect(custMail.ReplyTo?.map((recipient) => recipient.Address.toLowerCase())).toEqual([growthOwner.user.email.toLowerCase()]);
 
         const bizMail = await harness.mailpit.waitForTransactionalEmail(
           growthOwner.user.email,
@@ -95,6 +109,36 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         );
         expect(bizMail.Text).toContain(`/app/leads?reference=${growthEnq.receipt.reference}`);
         expect(bizMail.HTML).toContain("Review the customer");
+        expect(enquiryJobs()).toEqual([
+          { kind: "enquiry-business", state: "captured" }, { kind: "enquiry-customer", state: "captured" },
+        ]);
+        const activePrefs = await growthOwner.api.getTransactionalEmail(growthWs.id);
+        expect(activePrefs.status()).toBe(200);
+        const { version } = await activePrefs.json() as { version: number };
+        const disableBusiness = await growthOwner.api.putTransactionalEmail(growthWs.id, {
+          email: growthOwner.user.email, enquiries: false, acceptances: true, bookings: true, version,
+        });
+        expect(disableBusiness.status()).toBe(200);
+        const contactCases = [
+          { name: "Phone contact only", phone: "+15550101501", email: undefined, jobs: [] },
+          {
+            name: "Customer email only", email: syntheticEmail("paid-preference"), phone: undefined,
+            jobs: [{ kind: "enquiry-customer", state: "queued" }],
+          },
+        ] as const;
+        for (const { jobs, ...contact } of contactCases) {
+          const res = await anon.api.submitPublicEnquiry(growthForm.slug, {
+            ...contact, version: growthPub.updatedForm.publishedVersion, submissionKey: randomUUID(), consent: true, answers: {},
+          });
+          expect(res.status()).toBe(201);
+          const { receipt } = await res.json() as { receipt: { reference: string; totalCents: number } };
+          expect(receipt.totalCents).toBe(12_500);
+          expect(harness.queryJsonRows(`
+            select total_cents, customer_email, customer_phone from public.workspace_quote_enquiries
+            where workspace_id = '${growthWs.id}' and id = '${receipt.reference}'
+          `)).toEqual([{ total_cents: 12_500, customer_email: contact.email ?? null, customer_phone: contact.phone ?? null }]);
+          expect(enquiryJobs(receipt.reference)).toEqual(jobs);
+        }
 
         // Free workspace: transactional API returns 403 and public enquiry creates 0 outbox jobs
         const freePrefsRes = await freeOwner.api.getTransactionalEmail(freeWs.id);
@@ -104,6 +148,10 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         const freeDraft = await readDraft(freeOwner.api, freeWs.id, freeForm.id);
         const savedFreeDraft = await saveDraftPatch(freeOwner.api, freeWs.id, freeForm.id, freeDraft.revision, {
           ...freeDraft.configuration,
+          title: "Cleaning estimate",
+          currencyOverride: "USD",
+          fields: [], conditions: undefined, pricingModel: undefined,
+          pricing: { base: 7500, minimum: 0, surcharge: 0, discount: 0 },
           experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         });
         const freePub = await publishForm(freeOwner.api, freeWs.id, freeForm, savedFreeDraft.revision);
@@ -120,7 +168,13 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           answers: {},
         });
         expect(submitFree.status()).toBe(201);
-        harness.runNotificationWorkerOnce();
+        const { receipt: freeReceipt } = await submitFree.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+        expect(freeReceipt).toMatchObject({ totalCents: 7500, currency: "USD" });
+        expect(harness.queryJsonRows(`
+          select total_cents, currency from public.workspace_quote_enquiries
+          where workspace_id = '${freeWs.id}' and form_id = '${freeForm.id}' and id = '${freeReceipt.reference}'
+        `)).toEqual([{ total_cents: 7500, currency: "USD" }]);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
 
         const freeOutboxCount = Number(
           harness.queryScalar(
@@ -128,8 +182,35 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           ),
         );
         expect(freeOutboxCount).toBe(0);
-        const freeSent = await harness.mailpit.findMessagesFor(freeCustomerEmail);
-        expect(freeSent).toHaveLength(0);
+        expect(await harness.mailpit.findMessagesFor(freeCustomerEmail)).toHaveLength(0);
+
+        const sharePage = new WebsiteIntegrationPage(freeOwner.page);
+        await sharePage.goto({ form: freeForm.id, share: true });
+        const emailLink = sharePage.shareSection.getByRole("link", { name: "Email", exact: true });
+        const shareHref = await emailLink.getAttribute("href");
+        expect(shareHref).toMatch(/^mailto:/u);
+        const mail = new URL(shareHref!);
+        expect(mail.searchParams.get("subject")).toBe("Cleaning estimate");
+        const sharedUrl = new URL(`/quote/${freeForm.slug}?via=shared`, qaEnv.baseURL);
+        expect(mail.searchParams.get("body")?.split("\r\n").at(-1)).toBe(sharedUrl.href);
+        await emailLink.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault(), { once: true }));
+        await emailLink.click();
+        await expect(sharePage.shareSection.getByText("If your email app didn’t open, copy your message and link.")).toBeVisible();
+
+        await anon.page.goto("/forgot-password");
+        await anon.page.getByLabel("Email address").fill(freeOwner.user.email);
+        await anon.page.getByRole("button", { name: "Send reset link", exact: true }).click();
+        const recovery = await harness.mailpit.waitForLink(freeOwner.user.email, "recovery");
+        expect(recovery.origin).toBe(new URL(qaEnv.baseURL).origin);
+        expect(recovery.pathname).toBe("/auth/confirm");
+        expect(recovery.searchParams.get("type")).toBe("recovery");
+        await anon.page.goto(recovery.href);
+        await expect(anon.page).toHaveURL(/\/reset-password$/u);
+        await expect(anon.page.getByRole("button", { name: "Update password", exact: true })).toBeVisible();
+        expect(await harness.mailpit.findMessagesFor(freeCustomerEmail)).toHaveLength(0);
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_transactional_email_outbox where workspace_id = '${freeWs.id}'
+        `)).toEqual([]);
       } finally {
         await anon.context.close();
       }
