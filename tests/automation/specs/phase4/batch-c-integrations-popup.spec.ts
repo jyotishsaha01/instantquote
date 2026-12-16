@@ -48,12 +48,13 @@ function buildHostHtml(appOrigin: string, widgets: Array<{ installationId: strin
 test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widget (IE01–IE70, PW01–PW22)", () => {
   test(
     "IQ-P4-03-TC001 IQ-P4-03-TC007: Two-choice website integration flow, interruption recovery & mobile responsiveness @phase4 @integration",
-    async ({ provisionWorkspaceWithPlan }, testInfo) => {
+    async ({ provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(75_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "C",
         module: "4.3 Website Integration",
-        requirementId: "IE01,IE02,IE09,IE10,IE14,IE15,IE23,IE24,IE29,IE33,IE36,IE43,IE44,IE45,IE49,IE50,IE51,IE52,IE58,IE59,IE60,IE61,IE62,IE70",
+        requirementId: "IE01,IE02,IE09,IE10,IE14,IE15,IE23,IE24,IE29,IE33,IE36,IE37,IE43,IE44,IE45,IE49,IE50,IE51,IE52,IE58,IE59,IE60,IE61,IE62,IE64,IE65,IE66,IE67,IE70",
         scenarioId: "Post-Publication Two-Choice Wizard & Interrupted Recovery",
         testCaseId: "IQ-P4-03-TC001,IQ-P4-03-TC007",
         tags: ["@phase4", "@integration"],
@@ -67,45 +68,111 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
       expect(pub.status).toBe(200);
 
-      // Save an interrupted wizard state (platform step), reload page & verify durability
-      const siteUrl = `https://studio-${uniqueNonce("site")}.example.com`;
-      const saveRes = await owner.api.postWebsiteIntegration(
-        workspace.id,
-        buildWebsiteIntegrationPayload(form.id, {
-          action: "save",
-          method: "inline",
-          platform: "wix",
-          step: "platform",
-          website: siteUrl,
-        }),
-      );
-      expect(saveRes.status()).toBe(201);
-      const saved = (await saveRes.json()) as { id: string; step: string; platform: string; website: string };
-      expect(saved.step).toBe("platform");
-
       const integrationPage = new WebsiteIntegrationPage(owner.page);
-      for (const width of [1440, 390, 320]) {
+      const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+      const recognizedSite = "https://detected-wizard.example.com/";
+      const unknownSite = "https://unknown-wizard.example.com/";
+      const detections: string[] = [];
+      await owner.page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: { writeText: async (value: string) => { document.documentElement.dataset.qaClipboard = value; } },
+        });
+      });
+      const endpoint = `**/api/workspaces/${workspace.id}/website-integrations`;
+      await owner.page.route(endpoint, async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        const input = route.request().postDataJSON();
+        if (input.action !== "detect") return route.fallback();
+        detections.push(input.website);
+        const recognized = input.website === recognizedSite;
+        await route.fulfill({ json: {
+          platform: recognized ? "wordpress" : "unknown", reachable: recognized,
+          ...(recognized ? { website: recognizedSite } : {}),
+        } });
+      });
+      await owner.page.setViewportSize({ width: 320, height: 840 });
+      const startWebsiteSetup = async () => {
+        await integrationPage.goto({ form: form.id });
+        await expect(integrationPage.heading).toHaveText("Your quotation is live!");
+        await expect(stage.getByRole("button", { name: /Share my quotation directly/u })).toBeVisible();
+        await stage.getByRole("button", { name: /Connect my website/u }).click();
+        await expect(stage.getByRole("radio")).toHaveCount(2);
+        await expect(stage.getByRole("radio", { name: /Add a quotation button/u })).toBeChecked();
+        await stage.getByRole("radio", { name: /Display inside my website/u }).check();
+        await stage.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(integrationPage.heading).toHaveText("What's your website address?");
+        await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      };
+
+      await startWebsiteSetup();
+      const address = stage.getByLabel("Website address");
+      await address.fill("not a valid website");
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(stage.getByRole("alert")).toContainText("Enter a public website address");
+      expect(detections).toEqual([]);
+      await address.fill(recognizedSite);
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("WordPress identified");
+      await expect(stage.getByText("Your website appears to use this platform.")).toBeVisible();
+      await stage.getByRole("button", { name: "That’s not correct", exact: true }).click();
+      await stage.getByLabel("Website platform").selectOption("wix");
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Display your quotation on Wix");
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByRole("button", { name: "Preview my quotation", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Where should your quotation appear?");
+      await expect(stage.getByText("This shows your published quotation. Check its position and size in your website editor before publishing.")).toBeVisible();
+      const preview = stage.locator('iframe[title="Published quotation placement preview"]');
+      await expect(preview).toHaveAttribute("src", `/embed/${form.slug}?placement=preview`);
+      await expect(preview.contentFrame().getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(stage.getByText("You're all set!", { exact: true })).toHaveCount(0);
+      await stage.getByRole("button", { name: "Save and finish later" }).click();
+      await expect(integrationPage.heading).toHaveText("Website setup saved");
+
+      for (const width of [320, 390, 1440]) {
         await owner.page.setViewportSize({ width, height: 840 });
         await integrationPage.goto({ form: form.id });
-        await expect(integrationPage.installationsSection).toBeVisible();
+        const saved = integrationPage.installationsSection.getByRole("listitem").filter({ hasText: new URL(recognizedSite).hostname });
+        await saved.getByRole("button", { name: "Resume", exact: true }).click();
+        await expect(integrationPage.heading).toHaveText("Display your quotation on Wix");
         await assertNoHorizontalOverflow(owner.page);
       }
+      const persisted = await owner.api.getWebsiteIntegrations(workspace.id, form.id);
+      expect(persisted.status()).toBe(200);
+      expect(await persisted.json()).toMatchObject([{ website: recognizedSite, platform: "wix", step: "install", method: "inline" }]);
 
-      // Advance step to install -> verify persisted across reload
-      const advanceRes = await owner.api.postWebsiteIntegration(
-        workspace.id,
-        buildWebsiteIntegrationPayload(form.id, {
-          id: saved.id,
-          action: "save",
-          method: "inline",
-          platform: "wix",
-          step: "install",
-          website: siteUrl,
-        }),
-      );
-      expect(advanceRes.status()).toBe(200);
-      await integrationPage.goto({ form: form.id });
-      await expect(owner.page.locator("body")).toContainText(/Wix/u);
+      await startWebsiteSetup();
+      await address.fill(unknownSite);
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("We couldn't identify your website platform");
+      const platform = stage.getByLabel("Website platform");
+      await expect(platform).toHaveValue("unknown");
+      await expect(platform.getByRole("option", { name: "I'm not sure", exact: true })).toHaveAttribute("value", "unknown");
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Let's get you started");
+      const iframeCode = stage.getByLabel("Iframe example");
+      await expect(iframeCode).toBeHidden();
+      await expect(stage.getByRole("button", { name: "Add a website button instead" })).toBeVisible();
+      await expect(stage.getByRole("button", { name: "Share my quotation directly" })).toBeVisible();
+      await stage.getByText("Advanced HTML embed", { exact: true }).click();
+      await expect(iframeCode).toHaveValue(new RegExp(`<iframe src="[^"]+/embed/${form.slug}"`, "u"));
+      await stage.getByRole("button", { name: "Copy embed code" }).click();
+      await expect(owner.page.locator("html")).toHaveAttribute("data-qa-clipboard", await iframeCode.inputValue());
+      await stage.getByText("Advanced HTML embed", { exact: true }).click();
+      await expect(iframeCode).toBeHidden();
+      await stage.getByRole("button", { name: "Add a website button instead" }).click();
+      await expect(integrationPage.heading).toHaveText("Add your quotation button");
+      await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+      await stage.getByRole("button", { name: "Copy link", exact: true }).click();
+      const buttonUrl = new URL(`/quote/${form.slug}?via=button`, qaEnv.baseURL).href;
+      await expect(owner.page.locator("html")).toHaveAttribute("data-qa-clipboard", buttonUrl);
+      await expect(stage.getByRole("status").filter({ hasText: "Public link copied." })).toBeVisible();
+      await expect(stage.getByRole("button", { name: "Verify installation" })).toBeVisible();
+      const hosted = await owner.context.request.get(buttonUrl);
+      expect(hosted.status()).toBe(200);
+      expect(await hosted.text()).toContain('data-published-version="1"');
+      expect(detections).toEqual([recognizedSite, unknownSite]);
     },
   );
 
@@ -129,6 +196,19 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
       expect(pub.status).toBe(200);
+
+      const detectorModule = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+      const { platformFromPage } = await import(detectorModule.href);
+      const evidence = [
+        { html: '<meta name="generator" content="WordPress 6.8">', expected: "wordpress" },
+        { html: '<link href="/wp-content/plugins/elementor/style.css">', expected: "elementor" },
+        { html: '<img src="https://static.wixstatic.com/logo.png">', expected: "wix" },
+        { html: '<link href="https://cdn.shopify.com/theme.css">', expected: "shopify" },
+        { html: '<div data-squarespace="site"></div>', expected: "squarespace" },
+        { html: '<html data-wf-site="studio"></html>', expected: "webflow" },
+        { html: '<title>WordPress, Wix and other site builders compared</title>', expected: "unknown" },
+      ];
+      for (const { html, expected } of evidence) expect(platformFromPage({ headers: {}, html })).toBe(expected);
 
       for (const platform of ["wix", "shopify", "squarespace", "webflow", "unknown"] as const) {
         const method = platform === "wix" ? "inline" : "button";
