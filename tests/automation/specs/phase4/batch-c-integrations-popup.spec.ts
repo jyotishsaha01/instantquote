@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import { calculateConfiguredQuoteOracle } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
   openAnonymousSession,
@@ -10,7 +11,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
-import { buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
+import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -211,19 +212,87 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       ];
       for (const { html, expected } of evidence) expect(platformFromPage({ headers: {}, html })).toBe(expected);
 
-      for (const platform of ["wix", "shopify", "squarespace", "webflow", "unknown"] as const) {
-        const method = platform === "wix" ? "inline" : "button";
+      const platformFixtures: Array<{
+        platform: "elementor" | "wix" | "shopify" | "squarespace" | "webflow" | "unknown";
+        method: "inline" | "button";
+        host: string;
+        expectedHeading: string;
+        expectedText: RegExp;
+      }> = [
+        {
+          platform: "elementor",
+          method: "inline",
+          host: `elementor-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Install InstantQuote",
+          expectedText: /One plugin for the WordPress block editor and Elementor/iu,
+        },
+        {
+          platform: "wix",
+          method: "inline",
+          host: `wix-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Display your quotation on Wix",
+          expectedText: /Add Elements.*Embed a site/isu,
+        },
+        {
+          platform: "shopify",
+          method: "button",
+          host: `shopify-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Add your quotation button",
+          expectedText: /Get a Quote/iu,
+        },
+        {
+          platform: "squarespace",
+          method: "button",
+          host: `squarespace-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Add your quotation button",
+          expectedText: /Open your website editor/iu,
+        },
+        {
+          platform: "webflow",
+          method: "button",
+          host: `webflow-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Add your quotation button",
+          expectedText: /Attach your quotation link and publish the page/iu,
+        },
+        {
+          platform: "unknown",
+          method: "button",
+          host: `unknown-${uniqueNonce("site")}.example.com`,
+          expectedHeading: "Add your quotation button",
+          expectedText: /Your quotation link/iu,
+        },
+      ];
+
+      for (const pf of platformFixtures) {
         const res = await owner.api.postWebsiteIntegration(
           workspace.id,
           buildWebsiteIntegrationPayload(form.id, {
             action: "save",
-            method,
-            platform,
+            method: pf.method,
+            platform: pf.platform,
             step: "install",
-            website: `https://${platform}-${uniqueNonce("site")}.example.com`,
+            website: `https://${pf.host}`,
           }),
         );
         expect([200, 201]).toContain(res.status());
+      }
+
+      // IE03: Verify plain-language tailored UI instructions (and zero exposed code) across Elementor, Wix, Shopify, Squarespace, Webflow & Unknown
+      const integrationPage = new WebsiteIntegrationPage(owner.page);
+      const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+      for (const pf of platformFixtures) {
+        await integrationPage.goto({ form: form.id });
+        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: pf.host }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText(pf.expectedHeading);
+        await expect(stage).toContainText(pf.expectedText);
+        await expect(stage.locator("textarea, pre, code")).toHaveCount(0);
+        if (pf.platform === "elementor") {
+          await expect(stage).toContainText("Use a desktop editor if your mobile editor can’t place or publish the widget.");
+        } else if (pf.platform === "wix") {
+          await expect(stage).toContainText("Adjust the element height in your desktop and mobile layouts.");
+        } else {
+          await expect(stage.locator("ol.integration-steps li")).toHaveCount(4);
+        }
       }
 
       // Invalid/unsupported/reserved URLs fail validation cleanly (400)
@@ -795,6 +864,538 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     await expect(first).toHaveCSS("height", "2400px");
     await expect(second).toHaveCSS("height", "760px");
   });
+
+  test(
+    "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY: Iframe isolation, real ManagedEmbedSize resize, brand/pricing parity, multi-popup isolation, republish, loading/fallback recovery & cookie-free access @phase4 @integration @security",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.3 Website Integration (P04 Deep Verification)",
+        requirementId: "IE04,IE05,IE07,IE08,IE10,IE11,IE12,IE13,IE14,IE15,IE16",
+        scenarioId: "Responsive Iframe Isolation, Live Resize Bridge, Multi-Popup & Failure Recovery",
+        testCaseId: "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Hostile parent styles cannot break responsive iframe (1440/768/320); real ManagedEmbedSize->resize.js auto-expands within 240-2400px while ignoring spoofed origin/instance/out-of-bounds postMessages; two popup widgets isolate state; republish updates hosted/button/inline/popup/raw embed without reinstall; popup loading/blocked/unavailable recovers with hosted fallback; zero cookie/auth dependency.",
+      });
+
+      const brandColor = "#1d4ed8";
+      const customCta = "Request Tailored Quote";
+      const { workspace, owner } = await provisionWorkspaceWithPlan({
+        plan: "starter",
+        currency: "USD",
+        market: "US",
+        industry: "Home cleaning",
+      });
+      await owner.api.patchWorkspace(
+        workspace.id,
+        buildBusinessProfile({
+          name: "P04 Isolation Cleaning",
+          color: brandColor,
+          currency: "USD",
+          locale: "en-US",
+          countryCode: "US",
+          contactEmail: owner.user.email,
+        }),
+      );
+
+      // Form 1: shared branding + conditional expansion field (for resize & brand/pricing parity)
+      const form1 = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft1 = await readDraft(owner.api, workspace.id, form1.id);
+      const saved1 = await saveDraftPatch(owner.api, workspace.id, form1.id, draft1.revision, {
+        ...draft1.configuration,
+        title: "P04 Primary Brand Quote",
+        currencyOverride: "USD",
+        appearance: { primary: brandColor, font: "serif", button: "pill", cta: customCta },
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 5000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "tier",
+            label: "Service tier",
+            kind: "select",
+            required: true,
+            options: [
+              { id: "basic", label: "Basic", price: 0 },
+              { id: "pro", label: "Pro", price: 7500 },
+            ],
+          },
+          { id: "rush", label: "Rush turnaround", kind: "checkbox", price: 4000, options: [] },
+        ],
+        conditions: {
+          rules: [{ id: "r1", when: { fieldId: "tier", equals: "pro" }, showFieldIds: ["rush"] }],
+        },
+        pricingModel: undefined,
+      });
+      const pub1 = await publishForm(owner.api, workspace.id, form1, saved1.revision);
+      expect(pub1.status).toBe(200);
+
+      // Form 2 & Form 3: two independent popup widgets + republish verification
+      const form2 = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft2 = await readDraft(owner.api, workspace.id, form2.id);
+      const saved2 = await saveDraftPatch(owner.api, workspace.id, form2.id, draft2.revision, {
+        ...draft2.configuration,
+        title: "Alpha Popup Quote v1",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "units", label: "Rooms", kind: "quantity", required: true, rate: 3000, options: [] }],
+      });
+      const pub2 = await publishForm(owner.api, workspace.id, form2, saved2.revision);
+      expect(pub2.status).toBe(200);
+
+      const form3 = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft3 = await readDraft(owner.api, workspace.id, form3.id);
+      const saved3 = await saveDraftPatch(owner.api, workspace.id, form3.id, draft3.revision, {
+        ...draft3.configuration,
+        title: "Beta Popup Quote v1",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "units", label: "Hours", kind: "quantity", required: true, rate: 4500, options: [] }],
+      });
+      const pub3 = await publishForm(owner.api, workspace.id, form3, saved3.revision);
+      expect(pub3.status).toBe(200);
+
+      const hostOrigin = "https://p04-studio.example.com";
+      const resizeProxyOrigin = "https://p04-resize-app.example.com";
+      const resizePlugin = await readFile(new URL("../../../../integrations/wordpress/instantquote/assets/resize.js", import.meta.url), "utf8");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+
+      // IE16: Enforce zero cookie transmission & disabled JS document.cookie across host, embeds & public APIs
+      await anon.page.addInitScript(() => {
+        try {
+          Object.defineProperty(document, "cookie", {
+            configurable: true,
+            get: () => "",
+            set: () => {},
+          });
+        } catch {
+          // Ignore non-configurable frame contexts
+        }
+      });
+
+      const cookieRequestsObserved: string[] = [];
+      const setCookieObserved: string[] = [];
+      await anon.context.route("**/*", async (route) => {
+        const reqUrl = new URL(route.request().url());
+        if (reqUrl.origin === qaEnv.baseURL) {
+          const hdrs = { ...route.request().headers() };
+          if (hdrs.cookie) cookieRequestsObserved.push(`${reqUrl.pathname}:${hdrs.cookie}`);
+          delete hdrs.cookie;
+          if (
+            reqUrl.pathname.startsWith("/quote/") ||
+            reqUrl.pathname.startsWith("/embed/") ||
+            reqUrl.pathname.startsWith("/api/website-integrations/widget/") ||
+            reqUrl.pathname.startsWith("/api/public-quotes/")
+          ) {
+            const resp = await route.fetch({ headers: hdrs });
+            if (resp.headers()["set-cookie"]) setCookieObserved.push(reqUrl.pathname);
+            await route.fulfill({ response: resp });
+            return;
+          }
+          await route.continue({ headers: hdrs });
+          return;
+        }
+        await route.continue();
+      });
+
+      const connectChannel = async (formId: string, mode: "inline" | "popup", label = "Get a Quote") => {
+        const createRes = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(formId, {
+            action: "save",
+            method: "inline",
+            platform: "wordpress",
+            step: "install",
+            website: hostOrigin,
+          }),
+        );
+        expect(createRes.status()).toBe(201);
+        const { id } = (await createRes.json()) as { id: string };
+        const verifier = randomBytes(32).toString("hex");
+        const challenge = createHash("sha256").update(verifier).digest("hex");
+        expect(
+          (
+            await owner.api.postWebsiteIntegration(workspace.id, {
+              form: formId,
+              id,
+              action: "authorize",
+              website: `${hostOrigin}/`,
+              challenge,
+            })
+          ).status(),
+        ).toBe(200);
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
+        if (mode === "popup") {
+          expect(
+            (
+              await owner.api.postWebsiteIntegration(workspace.id, {
+                form: formId,
+                id,
+                action: "widget",
+                mode: "popup",
+                settings: { label, color: "#1d4ed8", position: "right", style: "both", floating: false },
+              })
+            ).status(),
+          ).toBe(200);
+        }
+        return id;
+      };
+
+      try {
+        const instInline1 = await connectChannel(form1.id, "inline");
+        const instPopup2 = await connectChannel(form2.id, "popup", "Quote Alpha");
+        const instPopup3 = await connectChannel(form3.id, "popup", "Quote Beta");
+        const instBrokenManifest = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+        // Button installation saved separately for multi-channel IE10 republish + IE11 multi-form on same domain
+        const btnSaveRes = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(form2.id, {
+            action: "save",
+            method: "button",
+            platform: "shopify",
+            step: "verify",
+            website: `${hostOrigin}/services`,
+          }),
+        );
+        expect([200, 201]).toContain(btnSaveRes.status());
+
+        // Proxy HTTPS resize frame origin -> local Next.js app so real ManagedEmbedSize communicates over HTTPS with resize.js
+        await anon.page.route(`${resizeProxyOrigin}/**`, async (route) => {
+          const u = new URL(route.request().url());
+          const hdrs = { ...route.request().headers() };
+          delete hdrs.cookie;
+          if (route.request().method() === "POST") {
+            hdrs.origin = qaEnv.baseURL;
+            hdrs.referer = `${qaEnv.baseURL}/`;
+          }
+          const resp = await route.fetch({ url: `${qaEnv.baseURL}${u.pathname}${u.search}`, headers: hdrs });
+          await route.fulfill({ response: resp });
+        });
+
+        // Serve host fixture with hostile CSS, global-leak detector, resize.js + quotation.js, 3 active widgets + 1 failed-manifest fallback widget
+        await anon.page.route(`${hostOrigin}/**`, async (route) => {
+          const u = new URL(route.request().url());
+          if (u.pathname === "/resize.js") {
+            await route.fulfill({ contentType: "text/javascript", body: resizePlugin });
+            return;
+          }
+          if (u.pathname === "/about") {
+            await route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><h1>About Host</h1>" });
+            return;
+          }
+          if (u.pathname === "/") {
+            await route.fulfill({
+              status: 200,
+              contentType: "text/html",
+              body: `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+                <title>P04 Host Isolation</title>
+                <link rel="stylesheet" href="${qaEnv.baseURL}/widgets/quotation.css">
+                <style>
+                  body { font-family: "Courier New", monospace; margin: 0; padding: 16px; color: rgb(31, 41, 55); }
+                  h1#host-banner { color: rgb(20, 83, 45); font-size: 26px; margin: 8px 0; }
+                  /* Hostile parent overrides that MUST NOT bleed into child iframe DOM */
+                  form { display: none !important; }
+                  input, select, button { font-size: 48px !important; background: rgb(255, 0, 0) !important; }
+                </style>
+                <script>
+                  window.__foreignMessages = 0;
+                  window.addEventListener("message", function (e) { if (e.data && e.data.type === "host:ping") window.__foreignMessages += 1; });
+                  window.__beforeWidgetGlobals = Object.keys(window).slice();
+                </script>
+              </head><body>
+                <h1 id="host-banner">Host Isolation Page</h1>
+                <a id="host-nav-link" href="${hostOrigin}/about">Host About Link</a>
+                <div class="iq-test-host-btn-wrap"><span id="host-click-count">0</span>
+                  <span id="host-native-action" role="button" tabindex="0" onclick="document.getElementById('host-click-count').textContent='1'">Native Span Action</span>
+                </div>
+                <div id="slot-resize-e2e">
+                  <iframe data-instantquote-frame title="Primary Brand Resize Frame" height="760" width="100%" style="border:0;width:100%"
+                    src="${resizeProxyOrigin}/embed/${form1.slug}?installation=${instInline1}"></iframe>
+                </div>
+                <div id="slot-popup-alpha" class="instantquote-embed" data-instantquote-widget="${instPopup2}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instPopup2}">
+                  <a href="${qaEnv.baseURL}/quote/${form2.slug}">Open Alpha Quote</a>
+                </div>
+                <div id="slot-popup-beta" class="instantquote-embed" data-instantquote-widget="${instPopup3}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instPopup3}">
+                  <a href="${qaEnv.baseURL}/quote/${form3.slug}">Open Beta Quote</a>
+                </div>
+                <div id="slot-inline-fallback" class="instantquote-embed" data-instantquote-widget="${instBrokenManifest}"
+                  data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instBrokenManifest}">
+                  <a id="manifest-fallback-link" href="${qaEnv.baseURL}/quote/${form1.slug}">Fallback Hosted Quotation</a>
+                </div>
+                <script defer src="/resize.js"></script>
+                <script defer src="${qaEnv.baseURL}/widgets/quotation.js"></script>
+              </body></html>`,
+            });
+            return;
+          }
+          await route.abort();
+        });
+
+        await anon.page.setViewportSize({ width: 1440, height: 900 });
+        await anon.page.goto(`${hostOrigin}/`);
+
+        // IE13: Zero global window pollution, untouched host styling, unrelated postMessage safe, native click works, unrelated <a> un-hijacked
+        const isolationSnapshot = await anon.page.evaluate(() => {
+          const banner = document.getElementById("host-banner")!;
+          const before = new Set<string>((window as unknown as { __beforeWidgetGlobals: string[] }).__beforeWidgetGlobals);
+          const addedGlobals = Object.keys(window).filter((k) => !before.has(k));
+          window.postMessage({ type: "host:ping", height: 9999 }, "*");
+          document.getElementById("host-native-action")!.click();
+          return {
+            addedGlobals,
+            bannerColor: getComputedStyle(banner).color,
+            bannerSize: getComputedStyle(banner).fontSize,
+            clickCount: document.getElementById("host-click-count")!.textContent,
+          };
+        });
+        expect(isolationSnapshot.addedGlobals).toEqual([]);
+        expect(isolationSnapshot.bannerColor).toBe("rgb(20, 83, 45)");
+        expect(isolationSnapshot.bannerSize).toBe("26px");
+        expect(isolationSnapshot.clickCount).toBe("1");
+
+        // IE04 + IE05: Real ManagedEmbedSize -> resize.js adapts iframe height on conditional expansion, rejects spoofed origin/instance/bounds, and stays responsive across 1440/768/320
+        const primaryFrameLoc = anon.page.locator('iframe[title="Primary Brand Resize Frame"]');
+        await expect(primaryFrameLoc).toHaveAttribute("src", /instance=.*parent=/u);
+        const primaryFrame = primaryFrameLoc.contentFrame();
+        await expect(primaryFrame.locator("form.customer-form")).toBeVisible();
+
+        // Hostile parent CSS (`form { display: none !important }`, `button { background: red; font-size: 48px }`) must NOT apply inside iframe
+        const childBtnStyle = await primaryFrame.locator("form.customer-form button[type='submit']").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { bg: s.backgroundColor, size: s.fontSize };
+        });
+        expect(childBtnStyle.bg).not.toBe("rgb(255, 0, 0)");
+        expect(childBtnStyle.size).not.toBe("48px");
+
+        for (const width of [1440, 768, 320]) {
+          await anon.page.setViewportSize({ width, height: 900 });
+          await assertNoHorizontalOverflow(anon.page);
+          const innerOverflow = await primaryFrame.locator("body").evaluate(() => ({
+            scroll: document.documentElement.scrollWidth,
+            inner: window.innerWidth,
+          }));
+          expect(innerOverflow.scroll).toBeLessThanOrEqual(innerOverflow.inner + 1);
+        }
+        await anon.page.setViewportSize({ width: 1280, height: 900 });
+
+        // IE07 + IE08: Brand color, CTA, conditional oracle pricing ($50 + $75 + $40 = $165.00) & real ManagedEmbedSize auto-resize growth
+        const beforeExpandHeight = await primaryFrameLoc.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+        expect(beforeExpandHeight).toBeGreaterThanOrEqual(240);
+        expect(beforeExpandHeight).toBeLessThanOrEqual(2400);
+
+        const embedTokenColor = await primaryFrame.locator("section.customer-card").evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
+        );
+        expect(embedTokenColor).toBe(brandColor);
+        await expect(primaryFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+
+        await primaryFrame.getByLabel("Service tier").selectOption("pro");
+        await expect(primaryFrame.getByLabel("Rush turnaround")).toBeVisible();
+        await primaryFrame.getByLabel("Rush turnaround").check();
+        const parityOracle = calculateConfiguredQuoteOracle({
+          baseCents: 5000,
+          lineItems: [{ cents: 7500 }, { cents: 4000 }],
+        });
+        expect(parityOracle.totalCents).toBe(16_500);
+        await expect(primaryFrame.locator('[role="status"]').first()).toContainText("$165.00");
+
+        await expect.poll(async () => primaryFrameLoc.evaluate((el) => parseInt(el.style.height || "0", 10))).toBeGreaterThan(beforeExpandHeight);
+        const expandedHeight = await primaryFrameLoc.evaluate((el) => el.style.height);
+        expect(parseInt(expandedHeight, 10)).toBeLessThanOrEqual(2400);
+
+        // Negative IE05 resize attacks: wrong origin/source from host window, wrong instance, out-of-range (239, 2401), non-integer (950.5)
+        await anon.page.evaluate(() => {
+          window.postMessage({ type: "instantquote:resize:v1", instance: "00000000-0000-4000-8000-000000000000", height: 1800 }, "*");
+        });
+        await primaryFrame.locator("main").evaluate(() => {
+          const params = new URLSearchParams(window.location.search);
+          const instance = params.get("instance");
+          const parent = params.get("parent")!;
+          window.parent.postMessage({ type: "instantquote:resize:v1", instance: "wrong-instance", height: 1999 }, parent);
+          window.parent.postMessage({ type: "instantquote:resize:v1", instance, height: 239 }, parent);
+          window.parent.postMessage({ type: "instantquote:resize:v1", instance, height: 2401 }, parent);
+          window.parent.postMessage({ type: "instantquote:resize:v1", instance, height: 950.5 }, parent);
+        });
+        await anon.page.evaluate(() => new Promise((r) => setTimeout(r, 80)));
+        const afterSpoofHeight = await primaryFrameLoc.evaluate((el) => el.style.height);
+        expect(afterSpoofHeight).toBe(expandedHeight);
+
+        // IE15 inline manifest failure fallback keeps original hosted link usable without throwing
+        await expect(anon.page.locator("#manifest-fallback-link")).toBeVisible();
+        await expect(anon.page.locator("#manifest-fallback-link")).toHaveAttribute("href", `${qaEnv.baseURL}/quote/${form1.slug}`);
+
+        // IE12: Two independently opening Popup instances on one page — zero ID collision or cross-talk
+        const dialogs = anon.page.locator("dialog.iq-quotation-dialog");
+        await expect(dialogs).toHaveCount(2);
+        const labelId0 = await dialogs.nth(0).getAttribute("aria-labelledby");
+        const labelId1 = await dialogs.nth(1).getAttribute("aria-labelledby");
+        expect(labelId0).toBeTruthy();
+        expect(labelId1).toBeTruthy();
+        expect(labelId0).not.toBe(labelId1);
+
+        const launcherAlpha = anon.page.locator("#slot-popup-alpha a");
+        const launcherBeta = anon.page.locator("#slot-popup-beta a");
+        await launcherAlpha.click();
+        await expect(dialogs.nth(0)).toBeVisible();
+        const alphaFrame = dialogs.nth(0).frameLocator("iframe.iq-popup-frame");
+        await expect(alphaFrame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v1");
+        await alphaFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(alphaFrame.locator('[role="status"]').first()).toContainText("$60.00");
+        await anon.page.keyboard.press("Escape");
+        await expect(dialogs.nth(0)).not.toBeVisible();
+
+        await launcherBeta.click();
+        await expect(dialogs.nth(1)).toBeVisible();
+        const betaFrame = dialogs.nth(1).frameLocator("iframe.iq-popup-frame");
+        await expect(betaFrame.getByRole("heading", { level: 1 })).toHaveText("Beta Popup Quote v1");
+        await betaFrame.getByRole("spinbutton", { name: /Hours/u }).fill("3");
+        await expect(betaFrame.locator('[role="status"]').first()).toContainText("$135.00");
+        await dialogs.nth(1).getByRole("button", { name: "Close quotation" }).click();
+        await expect(dialogs.nth(1)).not.toBeVisible();
+
+        // Re-open Alpha: selections & title preserved independently of Beta
+        await launcherAlpha.click();
+        await expect(alphaFrame.getByRole("spinbutton", { name: /Rooms/u })).toHaveValue("2");
+        await expect(alphaFrame.locator('[role="status"]').first()).toContainText("$60.00");
+        await dialogs.nth(0).getByRole("button", { name: "Close quotation" }).click();
+
+        // IE11: Removing primary inline form installation leaves Alpha/Beta popup installations working intact
+        expect((await owner.api.postWebsiteIntegration(workspace.id, { form: form1.id, id: instInline1, action: "remove" })).status()).toBe(200);
+        await launcherBeta.click();
+        await expect(betaFrame.locator('[role="status"]').first()).toContainText("$135.00");
+        await dialogs.nth(1).getByRole("button", { name: "Close quotation" }).click();
+
+        // IE10: Republish Form 2 v1 -> v2 (new title & $42/room) updates Hosted, Button, Raw Embed, Popup & Inline reloads without reinstall
+        const draft2Next = await readDraft(owner.api, workspace.id, form2.id);
+        const saved2Next = await saveDraftPatch(owner.api, workspace.id, form2.id, draft2Next.revision, {
+          ...draft2Next.configuration,
+          title: "Alpha Popup Quote v2",
+          fields: [{ id: "units", label: "Rooms", kind: "quantity", required: true, rate: 4200, options: [] }],
+        });
+        const pub2V2 = await publishForm(owner.api, workspace.id, pub2.updatedForm, saved2Next.revision);
+        expect(pub2V2.status).toBe(200);
+
+        // Reload host fixture -> Popup (same instPopup2, no reinstall) reflects v2 ($84.00 for 2 rooms) + submit real cookie-free enquiry (IE16)
+        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.locator("#slot-popup-alpha a").click();
+        const alphaV2Frame = anon.page.locator("dialog.iq-quotation-dialog").nth(0).frameLocator("iframe.iq-popup-frame");
+        await expect(alphaV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
+        await expect(alphaV2Frame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
+        await alphaV2Frame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(alphaV2Frame.locator('[role="status"]').first()).toContainText("$84.00");
+        await alphaV2Frame.getByRole("button", { name: "Continue", exact: true }).click();
+        const cookieFreeEmail = syntheticEmail("ie16-nocookie");
+        await alphaV2Frame.getByLabel("Your name").fill("Cookie Free Visitor");
+        await alphaV2Frame.getByLabel("Email address").fill(cookieFreeEmail);
+        await alphaV2Frame.getByLabel("I agree to share my details for this enquiry").check();
+        await alphaV2Frame.locator("form.customer-form button[type='submit']").click();
+        await expect(alphaV2Frame.locator(".enquiry-reference")).toBeVisible();
+        expect(
+          Number(
+            harness.queryScalar(
+              `select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${cookieFreeEmail}'`,
+            ),
+          ),
+        ).toBe(8400);
+
+        // Hosted, Button & Raw Embed also reflect v2 immediately without reinstall
+        for (const chUrl of [`/quote/${form2.slug}`, `/quote/${form2.slug}?via=button`, `/embed/${form2.slug}`]) {
+          await anon.page.goto(chUrl);
+          await expect(anon.page.locator("main")).toHaveAttribute("data-published-version", "2");
+          await expect(anon.page.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
+          await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+          await expect(anon.page.locator('[role="status"]').first()).toContainText("$84.00");
+        }
+
+        // IE14 + IE15: Loading state ("Loading quotation…") -> real paused publication causes real ManagedPopupFrame popup-unavailable:v1 fallback -> resume recovers cleanly
+        await anon.page.goto(`${hostOrigin}/`);
+        let pausedForm2 = await runPublicationLifecycleAction(owner.api, workspace.id, pub2V2.updatedForm, "pause");
+        expect(pausedForm2.status).toBe(200);
+
+        let releaseGate!: () => void;
+        const gate = new Promise<void>((r) => {
+          releaseGate = r;
+        });
+        const embedPattern = `${qaEnv.baseURL}/embed/${form2.slug}*`;
+        await anon.page.route(embedPattern, async (route) => {
+          await gate;
+          await route.continue();
+        });
+
+        await anon.page.locator("#slot-popup-alpha a").click();
+        const alphaDialog = anon.page.locator("dialog.iq-quotation-dialog").nth(0);
+        const dialogStatus = alphaDialog.locator(".iq-dialog-status");
+        await expect(alphaDialog).toBeVisible();
+        await expect(dialogStatus).toContainText("Loading quotation…");
+        await expect(alphaDialog.locator("iframe.iq-popup-frame")).toBeHidden();
+        await expect(alphaDialog.getByRole("link", { name: "Open hosted quotation" })).toHaveAttribute("href", `${qaEnv.baseURL}/quote/${form2.slug}`);
+
+        // Release real /embed request against paused form -> real ManagedPopupFrame sends instantquote:popup-unavailable:v1
+        releaseGate();
+        await expect(dialogStatus).toBeVisible();
+        await expect(dialogStatus).toContainText("The quotation couldn’t open here. You can open the hosted quotation below.");
+        await anon.page.unroute(embedPattern);
+        await expect(alphaDialog.locator("iframe.iq-popup-frame")).toBeHidden();
+        await expect(alphaDialog.getByRole("link", { name: "Open hosted quotation" })).toBeVisible();
+
+        // Recover: resume form, close dialog, re-open launcher -> fresh iframe mounts and sends popup-ready:v1 cleanly
+        const resumedForm2 = await runPublicationLifecycleAction(owner.api, workspace.id, pausedForm2.updatedForm, "resume");
+        expect(resumedForm2.status).toBe(200);
+        await alphaDialog.getByRole("button", { name: "Close quotation" }).click();
+        await anon.page.locator("#slot-popup-alpha a").click();
+        await expect(alphaDialog.locator("iframe.iq-popup-frame")).toBeVisible();
+        await expect(dialogStatus).toBeHidden();
+        await expect(alphaDialog.frameLocator("iframe.iq-popup-frame").getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
+
+        // Switch instPopup2 cleanly to inline without reinstalling -> reload host fixture confirms inline v2 also serves without reinstall (IE10)
+        await alphaDialog.getByRole("button", { name: "Close quotation" }).click();
+        expect(
+          (
+            await owner.api.postWebsiteIntegration(workspace.id, {
+              form: form2.id,
+              id: instPopup2,
+              action: "widget",
+              mode: "inline",
+              settings: { label: "Quote Alpha", color: "#1d4ed8", position: "right", style: "both", floating: false },
+            })
+          ).status(),
+        ).toBe(200);
+        await anon.page.goto(`${hostOrigin}/`);
+        const inlineV2Frame = anon.page.locator("#slot-popup-alpha iframe.iq-inline-quotation").contentFrame();
+        await expect(inlineV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
+        await expect(inlineV2Frame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
+
+        // Unrelated host navigation link still works (not hijacked by quotation.js click listener)
+        await anon.page.locator("#host-nav-link").click();
+        await expect(anon.page).toHaveURL(`${hostOrigin}/about`);
+
+        // Confirm IE16: zero Cookie headers sent & zero Set-Cookie emitted on public/embed/widget/enquiry requests
+        expect(cookieRequestsObserved).toEqual([]);
+        expect(setCookieObserved).toEqual([]);
+
+        // Reload IE07 + IE08 hosted branding parity for Form 1 cleanly against oracle
+        await anon.page.goto(`/quote/${form1.slug}`);
+        const hostedTokenColor = await anon.page.locator("section.customer-card").evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
+        );
+        expect(hostedTokenColor).toBe(brandColor);
+        await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
 
   test.skip(
     "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES: Track external WordPress directory & Wix editor real-device gates separately @phase4 @integration",
