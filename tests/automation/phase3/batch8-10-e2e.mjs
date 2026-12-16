@@ -1,11 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID, createHmac } from "node:crypto";
-import { Phase3LiveHarness, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, CookieSession, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { searchOfficialTemplates } from "../../../src/domain/template-search.ts";
-import { chromium } from "playwright";
 
 const COMMIT = resolveAppCommit();
 const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
@@ -62,7 +61,7 @@ async function run() {
   const results = new Map();
   const baseURL = harness.env.baseURL;
 
-  const browser = await chromium.launch();
+  const browser = await launchPhase3Browser();
   try {
     const owner = await harness.createSyntheticActor("e2e-owner", "agency", true);
     const owner2 = await harness.createSyntheticActor("e2e-owner2", "agency", true);

@@ -18,16 +18,21 @@ const BATCHES = [
 function parseArgs() {
   const args = process.argv.slice(2);
   let batch = process.env.QA_PHASE3_BATCH || "all";
-  let smoke = args.includes("--smoke");
+  const smoke = args.includes("--smoke");
+  const headed = args.includes("--headed") || process.env.QA_HEADED === "1";
+  let slowMo = process.env.QA_SLOW_MO || "";
+  let browser = process.env.QA_BROWSER || "";
   for (const a of args) {
     if (a.startsWith("--batch=")) batch = a.slice("--batch=".length);
+    else if (a.startsWith("--slow-mo=")) slowMo = a.slice("--slow-mo=".length);
+    else if (a.startsWith("--browser=")) browser = a.slice("--browser=".length);
   }
   if (smoke && batch === "all") batch = "pricing,security,release";
-  return { batch, smoke };
+  return { batch, smoke, headed, slowMo, browser };
 }
 
 function main() {
-  const { batch } = parseArgs();
+  const { batch, headed, slowMo, browser } = parseArgs();
   const wanted = batch === "all" ? BATCHES.map((b) => b.key) : batch.split(",").map((s) => s.trim());
   const selected = BATCHES.filter((b) => wanted.includes(b.key));
   if (selected.length === 0) {
@@ -39,13 +44,19 @@ function main() {
   const defects = [];
   const batchSummaries = [];
   let executionError = false;
+  const childEnv = {
+    ...process.env,
+    ...(headed ? { QA_HEADED: "1" } : {}),
+    ...(slowMo ? { QA_SLOW_MO: slowMo } : {}),
+    ...(browser ? { QA_BROWSER: browser } : {}),
+  };
 
   for (const item of selected) {
     console.log(`\n=== Phase 3 Batch: ${item.key} (${item.script}) ===`);
     const res = spawnSync(
       process.execPath,
       ["--disable-warning=ExperimentalWarning", "--experimental-strip-types", "--conditions=react-server", item.script],
-      { cwd: repoRoot, env: process.env, stdio: "inherit" },
+      { cwd: repoRoot, env: childEnv, stdio: "inherit" },
     );
     if (res.status !== 0) {
       executionError = true;

@@ -9,6 +9,8 @@ const reportsDir = resolve(qaEnv.repoRoot, "reports");
 
 const hasFirefox = Boolean(process.env.CI) || existsSync(firefox.executablePath());
 const hasWebKit = Boolean(process.env.CI) || existsSync(webkit.executablePath());
+const isHeaded = process.env.QA_HEADED === "1" || process.argv.includes("--headed");
+const slowMoMs = Number.parseInt(process.env.QA_SLOW_MO || "0", 10) || 0;
 
 export default defineConfig({
   testDir: resolve(automationDir, "specs"),
@@ -30,6 +32,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: qaEnv.baseURL,
+    headless: !isHeaded,
+    ...(slowMoMs > 0 ? { launchOptions: { slowMo: slowMoMs } } : {}),
     screenshot: "only-on-failure",
     video: "off",
     trace: process.env.QA_TRACE_MODE === "off" ? "off" : "retain-on-failure",
@@ -45,7 +49,7 @@ export default defineConfig({
       ? [
           {
             name: "firefox",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefgh]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Firefox"] },
           },
         ]
@@ -54,7 +58,7 @@ export default defineConfig({
       ? [
           {
             name: "webkit",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefgh]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
+            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Safari"] },
           },
         ]

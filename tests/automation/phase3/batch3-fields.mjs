@@ -1,9 +1,8 @@
 import { writeFileSync } from "node:fs";
-import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
-import { chromium } from "playwright";
 
 const COMMIT = resolveAppCommit();
 const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
@@ -454,7 +453,7 @@ async function run() {
     ]);
     await harness.saveDraft(owner, uiForm, uiCfg);
     await harness.publishForm(owner, uiForm);
-    const browser = await chromium.launch();
+    const browser = await launchPhase3Browser();
     try {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await page.goto(`${harness.env.baseURL}/quote/${uiForm.slug}`, { waitUntil: "networkidle" });

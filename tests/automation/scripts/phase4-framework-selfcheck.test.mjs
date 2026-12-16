@@ -149,6 +149,12 @@ test("phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Sectio
   assert.equal(batchI.requirementCount, 24);
   assert.equal(batchI.plannedAdditionalCount, 7);
 
+  const batchJ = manifest.batches.find((b) => b.batch === "J");
+  assert.ok(batchJ);
+  assert.equal(batchJ.manualCaseCount, 41);
+  assert.equal(batchJ.requirementCount, 18);
+  assert.equal(batchJ.plannedAdditionalCount, 3);
+
   assert.ok(Array.isArray(manifest.unresolvedValidationItems));
   assert.ok(manifest.unresolvedValidationItems.some((u) => u.id === "UNRESOLVED-TSC-NEXT-TYPES"));
 

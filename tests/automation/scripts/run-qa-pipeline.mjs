@@ -114,10 +114,32 @@ export function resolvePlaywrightGrep(scope, rawGrep) {
   return "";
 }
 
-function verifyPlaywrightSelection(pwGrep) {
+function parsePipelineOptions() {
+  const args = process.argv.slice(2);
+  const env = { ...process.env };
+  const readVal = (flag) => {
+    const match = args.find((a) => a.startsWith(`${flag}=`));
+    return match ? match.slice(flag.length + 1) : undefined;
+  };
+  return {
+    validateOnly: args.includes("--validate-selection"),
+    scope: (readVal("--scope") || env.QA_SCOPE || "phase2").toLowerCase(),
+    rawGrep: readVal("--grep") ?? env.QA_PW_GREP,
+    phase3Batch: readVal("--phase3-batch") || env.QA_PHASE3_BATCH || "all",
+    phase4Batch: readVal("--phase4-batch") || env.QA_PHASE4_BATCH || "all",
+    headed: args.includes("--headed") || env.QA_HEADED === "1",
+    slowMo: readVal("--slow-mo") || env.QA_SLOW_MO || "",
+    browser: (readVal("--browser") || env.QA_BROWSER || "").toLowerCase(),
+    workload: readVal("--workload") || env.QA_WORKLOAD_PROFILE || "",
+    qaSource: (env.QA_SOURCE || "overlay").toLowerCase(),
+  };
+}
+
+function verifyPlaywrightSelection(pwGrep, browserProject = "") {
   const pwBin = resolve(repoRoot, "node_modules/.bin/playwright");
   const args = ["test", "--config", "tests/automation/playwright.config.ts", "--list"];
   if (pwGrep) args.push("--grep", pwGrep);
+  if (browserProject) args.push("--project", browserProject);
   const res = spawnSync(pwBin, args, {
     cwd: repoRoot,
     encoding: "utf8",
@@ -128,34 +150,38 @@ function verifyPlaywrightSelection(pwGrep) {
   const discoveredCount = totalMatch ? Number.parseInt(totalMatch[1], 10) : 0;
   if (res.status !== 0 || discoveredCount <= 0) {
     throw new Error(
-      `Playwright discovery failed or selected 0 tests (grep="${pwGrep || "@all"}", exit=${res.status}):\n${output.trim()}`,
+      `Playwright discovery failed or selected 0 tests (grep="${pwGrep || "@all"}", project="${browserProject || "all"}", exit=${res.status}):\n${output.trim()}`,
     );
   }
   return discoveredCount;
 }
 
 async function main() {
-  const validateOnly = process.argv.includes("--validate-selection");
-  const scope = (process.env.QA_SCOPE || "phase2").toLowerCase();
+  const opts = parsePipelineOptions();
+  const validateOnly = opts.validateOnly;
+  const scope = opts.scope;
   if (!SUPPORTED_SCOPES.has(scope)) {
     throw new Error(`Unsupported QA_SCOPE "${scope}". Expected one of: ${[...SUPPORTED_SCOPES].join(", ")}.`);
   }
 
-  const qaSource = (process.env.QA_SOURCE || "overlay").toLowerCase();
-  const pwGrep = resolvePlaywrightGrep(scope, process.env.QA_PW_GREP);
+  const qaSource = opts.qaSource;
+  const pwGrep = resolvePlaywrightGrep(scope, opts.rawGrep);
   const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "phase4" || scope === "all";
   const runPhase3 = scope === "phase3" || scope === "all";
   const runPhase4 = scope === "phase4" || scope === "all";
-  const phase4Batches = runPhase4 ? validatePhase4BatchInput(process.env.QA_PHASE4_BATCH || "all") : [];
+  const phase4Batches = runPhase4 ? validatePhase4BatchInput(opts.phase4Batch) : [];
+  if (opts.browser && !["chromium", "firefox", "webkit"].includes(opts.browser)) {
+    throw new Error(`Unsupported QA_BROWSER "${opts.browser}". Expected chromium | firefox | webkit.`);
+  }
 
   if (runPlaywright) {
-    const discovered = verifyPlaywrightSelection(pwGrep);
-    console.log(`Discovery preflight passed: ${discovered} Playwright test(s) selected for grep="${pwGrep || "@all"}".`);
+    const discovered = verifyPlaywrightSelection(pwGrep, opts.browser);
+    console.log(`Discovery preflight passed: ${discovered} Playwright test(s) selected for grep="${pwGrep || "@all"}" (project="${opts.browser || "default"}").`);
   }
 
   if (validateOnly) {
     console.log(
-      `Selection validation passed cleanly (scope=${scope}, grep=${pwGrep || "@all"}, phase4Batches=${phase4Batches.join(",") || "none"}). No application tests were executed.`,
+      `Selection validation passed cleanly (scope=${scope}, grep=${pwGrep || "@all"}, phase4Batches=${phase4Batches.join(",") || "none"}, headed=${opts.headed}, browser=${opts.browser || "all"}). No application tests were executed.`,
     );
     return;
   }
@@ -268,6 +294,8 @@ async function main() {
       console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
       const pwArgs = ["test", "--config", "tests/automation/playwright.config.ts"];
       if (pwGrep) pwArgs.push("--grep", pwGrep);
+      if (opts.browser) pwArgs.push("--project", opts.browser);
+      if (opts.headed) pwArgs.push("--headed", "--workers=1");
       suites.playwright = runCommand(
         resolve(repoRoot, "node_modules/.bin/playwright"),
         pwArgs,
@@ -276,6 +304,10 @@ async function main() {
           PW_BASE_URL: playwrightBaseUrl,
           PW_REUSE_SERVER: playwrightReuse,
           QA_PHASE4_BATCH: phase4Batches.join(",") || "none",
+          ...(opts.headed ? { QA_HEADED: "1" } : {}),
+          ...(opts.slowMo ? { QA_SLOW_MO: opts.slowMo } : {}),
+          ...(opts.browser ? { QA_BROWSER: opts.browser } : {}),
+          ...(opts.workload ? { QA_WORKLOAD_PROFILE: opts.workload } : {}),
         },
       );
       if (runPhase4) {
@@ -290,13 +322,17 @@ async function main() {
       console.log("\n=== [4/4] Running Phase 3 Comprehensive Suite ===");
       suites.phase3 = runCommand(
         process.execPath,
-        [resolve(repoRoot, "tests/automation/phase3/run-phase3.mjs")],
+        [resolve(repoRoot, "tests/automation/phase3/run-phase3.mjs"), `--batch=${opts.phase3Batch}`],
         {
           PW_BASE_URL: playwrightBaseUrl,
           PLAYWRIGHT_BASE_URL: playwrightBaseUrl,
           INSTANTQUOTE_APP_ORIGIN: playwrightBaseUrl,
+          QA_PHASE3_BATCH: opts.phase3Batch,
           QA_TYPECHECK_PASSED: typecheckPassed ? "1" : "0",
           QA_BUILD_PASSED: buildPassed ? "1" : "0",
+          ...(opts.headed ? { QA_HEADED: "1" } : {}),
+          ...(opts.slowMo ? { QA_SLOW_MO: opts.slowMo } : {}),
+          ...(opts.browser ? { QA_BROWSER: opts.browser } : {}),
         },
       );
     }
@@ -320,7 +356,7 @@ async function main() {
       qaSource,
       appRef: process.env.QA_APP_REF || null,
       pwGrep: pwGrep || "@all",
-      phase3Batch: runPhase3 ? (process.env.QA_PHASE3_BATCH || "all") : "none",
+      phase3Batch: runPhase3 ? opts.phase3Batch : "none",
       phase4Batch: runPhase4 ? (phase4Batches.join(",") || "all") : "none",
       startedAt,
       finishedAt: new Date().toISOString(),

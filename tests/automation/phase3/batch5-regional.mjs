@@ -1,13 +1,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { launchCountry, marketTimeZone, regionalSettings } from "../../../src/domain/markets.ts";
 import { searchOfficialTemplates } from "../../../src/domain/template-search.ts";
 import { activeOptions } from "../../../src/domain/field-library.ts";
 import { resolveQuoteConditions } from "../../../src/domain/quote-conditions.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
-import { chromium } from "playwright";
 
 const COMMIT = resolveAppCommit();
 const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014", "Chromium");
@@ -108,7 +107,7 @@ async function run() {
     }
     searchChecks.push({ caseId: srchCaseId, query: s.query, kind: s.kind, ok, matches: res.matches.length, related: res.related.length, top: res.matches[0]?.id ?? res.related[0]?.id ?? null });
   }
-  const browser = await chromium.launch();
+  const browser = await launchPhase3Browser();
   let uiSearchOk = false;
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });

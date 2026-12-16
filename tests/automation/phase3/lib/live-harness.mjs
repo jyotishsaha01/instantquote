@@ -3,6 +3,16 @@ import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { chromium, firefox, webkit } from "playwright";
+
+export async function launchPhase3Browser(engineOverride) {
+  const headed = process.env.QA_HEADED === "1" || process.argv.includes("--headed");
+  const slowMoArg = process.argv.find((a) => a.startsWith("--slow-mo="));
+  const slowMo = Number.parseInt(slowMoArg ? slowMoArg.slice("--slow-mo=".length) : (process.env.QA_SLOW_MO || "0"), 10) || 0;
+  const target = (engineOverride || process.env.QA_BROWSER || "chromium").toLowerCase();
+  const launcher = target === "firefox" ? firefox : target === "webkit" ? webkit : chromium;
+  return launcher.launch({ headless: !headed, ...(slowMo > 0 ? { slowMo } : {}) });
+}
 
 export function resolveAppCommit(repoRoot = resolve(import.meta.dirname, "../../../..")) {
   if (process.env.QA_APP_COMMIT) return process.env.QA_APP_COMMIT;

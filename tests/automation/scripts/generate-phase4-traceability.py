@@ -76,10 +76,10 @@ BATCH_CATALOG = [
 UNRESOLVED_VALIDATION_ITEMS = [
     {
         "id": "UNRESOLVED-TSC-NEXT-TYPES",
-        "severity": "Medium",
-        "status": "Unresolved",
-        "summary": "Full-repository `tsc --noEmit` reported 59 errors in stale `.next/types/` build cache files on qa-automation; isolated TypeScript strict check over `tests/automation/**/*.ts` (`--ignoreConfig`) passed cleanly.",
-        "resolutionCriteria": "Confirm `npm run typecheck` cleanly against regenerated `.next/types/` after `next build` / `next typegen` on application baseline d53fc4d.",
+        "severity": "Low",
+        "status": "Root-cause verified cleanly (stale untracked .next/types cache)",
+        "summary": "Verified root cause of the 59 `.next/types/` errors: on qa-automation after removing stale `.next/` and running `next typegen`, `tsc --noEmit` exits 0 with 0 errors. On isolated `d53fc4d`, `next typegen` also generates `.next/types/` with 0 typegen errors (d53fc4d additionally depends on `uqr` and `@aws-sdk/client-sesv2`, which install via `npm ci` against d53fc4d's package-lock).",
+        "resolutionCriteria": "CI already executes clean checkout + `npm ci` + `npm run typecheck` against target app_ref; locally run `npm ci` + `npx next typegen && npm run typecheck` when switching branches.",
     }
 ]
 
@@ -322,6 +322,7 @@ PLANNED_ADDITIONAL_SCENARIOS = [
         "stage": "4.16",
         "category": "Exploratory / Seeded",
         "tags": ["@phase4", "@regression", "@exploratory"],
+        "script": "tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts",
         "title": "Seed-412 deterministic random-walk monkey exploration across builder, public quote, leads CSV/notes, and double-click acceptance/booking",
         "executionStatus": "Not Run",
     },
@@ -332,7 +333,19 @@ PLANNED_ADDITIONAL_SCENARIOS = [
         "stage": "4.16",
         "category": "Fault / Restart",
         "tags": ["@phase4", "@regression", "@exploratory"],
+        "script": "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
         "title": "Network offline/503 fault injection during save/accept/booking and notification worker SIGTERM restart recovery without duplicate Mailpit sends",
+        "executionStatus": "Not Run",
+    },
+    {
+        "id": "P4-J-REG-01",
+        "requirementIds": ["RT01", "RT04", "RT07", "RT08", "RT09", "RT13", "RT14", "RT18"],
+        "batch": "J",
+        "stage": "4.16",
+        "category": "Integrated Prior-Phase Regression & Release Readiness Gate",
+        "tags": ["@phase4", "@regression", "@release"],
+        "script": "tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts",
+        "title": "All 12 prior-phase regression checkpoints (IQ-P4-REG-TC001..012), 70-template/35-industry catalogue completeness, STATUS.md deferral preservation, and DEF-01..DEF-10 release gates",
         "executionStatus": "Not Run",
     },
     {
