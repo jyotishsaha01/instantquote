@@ -544,7 +544,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         phase: "4",
         batch: "J",
         module: "4.16 Integrated Distribution & Compatibility E2E",
-        requirementId: "RT03,RT08,RT09,RT10,IE03,IE11,IE25,IE30,IE44,PW01,PW13,SQ09,SQ12,HC06,CE09,ES30,QA16,BR17",
+        requirementId: "RT03,RT08,RT09,RT10,IE03,IE11,IE25,IE26,IE30,IE44,IE48,PW01,PW13,SQ09,SQ12,HC06,CE09,ES30,QA16,BR17",
         scenarioId: "Platform Integration Matrix, Popup Switch, QR Persistence & Mobile Gate",
         testCaseId: "IQ-P4-E2E-TC004,IQ-P4-E2E-TC005,IQ-P4-E2E-TC006,IQ-P4-E2E-TC007,IQ-P4-E2E-TC008,IQ-P4-E2E-TC009,IQ-P4-E2E-TC020,IQ-P4-E2E-TC024",
         tags: ["@phase4", "@e2e", "@regression"],
@@ -558,8 +558,41 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
       expect(pub.status).toBe(200);
 
-      // Seed installation records, then exercise the actual platform-specific resume screens.
       const sharing = new WebsiteIntegrationPage(owner.page);
+      const alternative = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const alternativeDraft = await readDraft(owner.api, workspace.id, alternative.id);
+      const alternativeTitle = "Second distribution journey quotation";
+      const named = await saveDraftPatch(owner.api, workspace.id, alternative.id, alternativeDraft.revision, {
+        ...alternativeDraft.configuration, title: alternativeTitle,
+      });
+      const publishedAlternative = await publishForm(owner.api, workspace.id, alternative, named.revision);
+      expect(publishedAlternative.status).toBe(200);
+      const neverPublished = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+
+      await owner.page.setViewportSize({ width: 320, height: 840 });
+      await sharing.goto({ form: form.id, share: true });
+      const selector = owner.page.getByLabel("Published quotation");
+      await expect(selector).toHaveValue(form.id);
+      await expect(selector.getByRole("option")).toHaveCount(2);
+      await expect(selector.locator(`option[value="${neverPublished.id}"]`)).toHaveCount(0);
+      await selector.selectOption(alternative.id);
+      await expect(owner.page).toHaveURL(new RegExp(`form=${alternative.id}(?:&|$)`, "u"));
+      await expect(selector).toHaveValue(alternative.id);
+      await expect(owner.page.getByText(alternativeTitle + " · Published form", { exact: true })).toBeVisible();
+      const sharedQuotation = owner.page.getByRole("tabpanel", { name: "Share link" });
+      await expect(sharedQuotation.getByRole("link", { name: "Open quotation", exact: true }))
+        .toHaveAttribute("href", new URL(`/quote/${alternative.slug}?via=shared`, qaEnv.baseURL).href);
+      await assertNoHorizontalOverflow(owner.page);
+
+      expect((await runPublicationLifecycleAction(owner.api, workspace.id, publishedAlternative.updatedForm, "pause")).status).toBe(200);
+      await sharing.goto({ form: form.id });
+      await expect(selector.locator(`option[value="${alternative.id}"]`)).toContainText("Unavailable");
+      await selector.selectOption(alternative.id);
+      await expect(sharing.heading).toHaveText("Quotation unavailable");
+      await expect(owner.page.getByRole("button", { name: "Connect my website" })).toHaveCount(0);
+      await owner.page.setViewportSize({ width: 1440, height: 900 });
+
+      // Seed installation records, then exercise the actual platform-specific resume screens.
       const platforms = [
         { platform: "wordpress", heading: "Install InstantQuote", instruction: "Open WordPress admin" },
         { platform: "elementor", heading: "Install InstantQuote", instruction: "Open WordPress admin" },
@@ -582,9 +615,15 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         if (platform === "wordpress" || platform === "elementor") {
           await expect(owner.page.getByRole("link", { name: instruction })).toHaveAttribute("href", `${website}/wp-admin/`);
           await expect(owner.page.getByText("One plugin for the WordPress block editor and Elementor.")).toBeVisible();
+          await expect(owner.page.getByText(/Open WordPress with an administrator account\. Directory availability is unverified\./u)).toBeVisible();
+          await expect(owner.page.getByText("Use a desktop editor if your mobile editor can’t place or publish the widget.")).toBeVisible();
         } else if (platform === "wix") {
           await expect(owner.page.getByRole("heading", { name: instruction })).toBeVisible();
           await expect(owner.page.getByText("Open the Wix editor.", { exact: true })).toBeVisible();
+          await expect(owner.page.getByText("Paste the quotation address. Adjust the element height in your desktop and mobile layouts.")).toBeVisible();
+          if (new URL(qaEnv.baseURL).protocol === "http:") {
+            await expect(owner.page.getByText("Wix requires a publicly reachable HTTPS address. This local address is for preview.")).toBeVisible();
+          }
         } else {
           await expect(owner.page.getByLabel("Iframe example")).not.toBeVisible();
           await owner.page.getByRole("button", { name: instruction }).click();

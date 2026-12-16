@@ -232,12 +232,21 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(healthyRes.status()).toBe(200);
       const healthy = (await healthyRes.json()) as {
         checked_at: string;
-        checks: { hosted: string; qr: string; verifiedVersion: number; lastSuccessful?: string };
+        checks: { hosted: string; qr: string; mobile: string; verifiedVersion: number; lastSuccessful?: string };
       };
       expect(healthy.checks.hosted).toBe("pass");
       expect(healthy.checks.qr).toBe("pass");
       expect(healthy.checks.verifiedVersion).toBe(1);
       expect(healthy.checks.lastSuccessful).toBe(healthy.checked_at);
+      expect(healthy.checks.mobile).toBe("pass");
+
+      const integrationPage = new WebsiteIntegrationPage(owner.page);
+      await owner.page.setViewportSize({ width: 320, height: 840 });
+      await integrationPage.goto({ form: form.id, health: true });
+      const mobile = owner.page.locator(".integration-health-checks li").filter({ hasText: "Mobile layout" });
+      await expect(mobile).toHaveAttribute("data-state", "pass");
+      await expect(mobile).toContainText("The hosted form includes its mobile viewport and responsive layout.");
+      await assertNoHorizontalOverflow(owner.page);
 
       // Pause form -> hosted health degrades honestly while preserving original lastSuccessful timestamp
       const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "pause");
@@ -249,7 +258,6 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(degraded.checks.lastSuccessful).toBe(healthy.checked_at);
 
       // UI displays troubleshooting disclosure when degraded
-      const integrationPage = new WebsiteIntegrationPage(owner.page);
       await integrationPage.goto({ form: form.id, health: true });
       const result = owner.page.getByRole("status").filter({ has: owner.page.getByRole("heading", { name: "Your integration needs attention" }) });
       await expect(result).toHaveAttribute("data-state", "failed");
@@ -380,18 +388,30 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
   );
 
   test(
-    "Website diagnostics end inconclusively on a stalled lookup or bounded redirect chain @phase4 @integration",
+    "Website diagnostics identify mode-specific placement and bound inconclusive checks @phase4 @integration",
     async ({}, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4", batch: "C", module: "4.6 Integration Health Checker",
-        requirementId: "HC24,HC25", scenarioId: "Scanner deadline, redirect budget and HTTPS integrity",
+        requirementId: "HC08,HC09,HC13,HC24,HC25", scenarioId: "Placement evidence, scanner deadline, redirect budget and HTTPS integrity",
         testCaseId: "IQ-P4-06-TC002",
       });
 
       // Resolve from the application checkout and use injected, network-free adapters.
       const moduleUrl = new URL("../../../../src/server/website-scan.ts", import.meta.url);
-      const { inspectWebsite } = await import(moduleUrl.href);
+      const { inspectWebsite, quotationPlacement } = await import(moduleUrl.href);
       const website = new URL("https://business.example.org/");
+      const application = new URL("https://quotes.example.org/");
+      const installation = "c009a044-e7dd-4250-93dc-c6c72a4a092a";
+      const embed = new URL("/embed/q-0123456789abcdef0123456789abcdef", application);
+      embed.searchParams.set("installation", installation);
+      const iframe = `<iframe title="Service quotation" src="${embed.href}"></iframe>`;
+      const widget = `<div data-instantquote-widget="${installation}"
+        data-instantquote-manifest="${application.href}api/website-integrations/widget/${installation}"></div>`;
+
+      expect(quotationPlacement(iframe, website, embed, "inline", installation)).toBe("expected");
+      expect(quotationPlacement(iframe, website, embed, "inline", installation, true)).toBe("other");
+      expect(quotationPlacement(widget, website, embed, "inline", installation, true)).toBe("expected");
+      expect(quotationPlacement(`<!-- ${widget} -->`, website, embed, "inline", installation, true)).toBe("absent");
       const started = performance.now();
       let transportCalls = 0;
       const stalled = await inspectWebsite(website, () => new Promise(() => {}), () => {
