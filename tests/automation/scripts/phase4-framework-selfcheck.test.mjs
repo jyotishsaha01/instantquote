@@ -78,11 +78,24 @@ test("financial oracle & analytics calculations match independent golden expecta
     baseCents: 3000,
     minimumCents: 8000,
     outcome: "range",
-    rangeAllowanceBps: 1500,
+    rangeAllowanceCents: 15_000,
   });
   assert.equal(flooredRange.minimumAdjustmentCents, 5000);
   assert.equal(flooredRange.totalCents, 8000);
-  assert.equal(flooredRange.upperCents, 9200);
+  assert.equal(flooredRange.upperCents, 23_000);
+
+  // $110 gross includes $10 tax. A second 10% tax is assessed on the $100 net.
+  const mixedTaxRange = calculateConfiguredQuoteOracle({
+    baseCents: 11_000, outcome: "range", rangeAllowanceCents: 1100,
+    taxes: [
+      { id: "included", name: "Included tax", mode: "inclusive", value: 1000 },
+      { id: "added", name: "Added tax", mode: "exclusive", value: 1000 },
+    ],
+  });
+  assert.equal(mixedTaxRange.taxIncludedCents, 1000);
+  assert.equal(mixedTaxRange.taxAddedCents, 1000);
+  assert.equal(mixedTaxRange.totalCents, 12_000);
+  assert.equal(mixedTaxRange.upperCents, 13_200);
 
   const manual = calculateConfiguredQuoteOracle({ baseCents: 5000, outcome: "manual" });
   assert.equal(manual.totalCents, null);

@@ -178,7 +178,7 @@ export function calculateConfiguredQuoteOracle(input: {
   minimumCents?: number;
   surchargeBps?: number;
   outcome?: "exact" | "range" | "manual";
-  rangeAllowanceBps?: number;
+  rangeAllowanceCents?: number;
   lineItems?: readonly { cents: number; taxable?: boolean }[];
   rules?: readonly OraclePricingRule[];
   taxes?: readonly OracleTaxRule[];
@@ -232,7 +232,6 @@ export function calculateConfiguredQuoteOracle(input: {
     if (r.taxable !== false) taxable += c;
   }
 
-  const beforeDiscountGross = gross;
   let discountTotal = 0n;
   const applyDiscount = (raw: bigint) => {
     const bounded = raw > gross ? gross : raw;
@@ -246,7 +245,9 @@ export function calculateConfiguredQuoteOracle(input: {
     if (r.direction === "discount" && r.mode === "fixed") applyDiscount(BigInt(r.value));
   }
   for (const r of activeRules) {
-    if (r.direction === "discount" && r.mode === "percent") applyDiscount(roundBigHalfUp(beforeDiscountGross * BigInt(r.value), BPS));
+    if (r.direction !== "discount" || r.mode !== "percent") continue;
+    const retainedPrice = roundBigHalfUp(gross * (BPS - BigInt(r.value)), BPS);
+    applyDiscount(gross - retainedPrice);
   }
 
   let minimumAdjustment = 0n;
@@ -257,23 +258,19 @@ export function calculateConfiguredQuoteOracle(input: {
   }
 
   const activeTaxes = (input.taxes ?? []).filter((t) => t.active !== false);
-  let taxIncluded = 0n;
-  let taxAdded = 0n;
-  for (const tax of activeTaxes) {
-    if (tax.mode === "inclusive") {
-      taxIncluded += taxable - roundBigHalfUp(taxable * BPS, BPS + BigInt(tax.value));
-    } else if (tax.mode === "exclusive") {
-      taxAdded += roundBigHalfUp(taxable * BigInt(tax.value), BPS);
-    } else {
-      taxAdded += taxable > 0n ? BigInt(tax.value) : 0n;
-    }
-  }
-
+  const includedRate = activeTaxes.filter((tax) => tax.mode === "inclusive")
+    .reduce((sum, tax) => sum + BigInt(tax.value), 0n);
+  const netOfIncludedTax = (amount: bigint) => roundBigHalfUp(amount * BPS, BPS + includedRate);
+  const addedTaxes = (amount: bigint) => activeTaxes.reduce((sum, tax) => {
+    if (tax.mode === "inclusive") return sum;
+    if (tax.mode === "exclusive") return sum + roundBigHalfUp(netOfIncludedTax(amount) * BigInt(tax.value), BPS);
+    return sum + (amount > 0n ? BigInt(tax.value) : 0n);
+  }, 0n);
+  const taxIncluded = taxable - netOfIncludedTax(taxable);
+  const taxAdded = addedTaxes(taxable);
   const total = gross + taxAdded;
-  const upper =
-    outcome === "range"
-      ? total + roundBigHalfUp(total * BigInt(input.rangeAllowanceBps ?? 0), BPS)
-      : null;
+  const allowance = BigInt(input.rangeAllowanceCents ?? 0);
+  const upper = outcome === "range" ? gross + allowance + addedTaxes(taxable + allowance) : null;
 
   return {
     outcome,

@@ -305,126 +305,146 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
   );
 
   test(
-    "IQ-P4-02-TC004 IQ-P4-E2E-TC023: Exact, estimated range, manual review, taxes/discounts/minimums & JPY rounding @phase4 @pricing",
-    async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+    "IQ-P4-02-TC004 IQ-P4-E2E-TC023: Published pricing decision table reconciles browser, receipt and database @phase4 @pricing",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
       attachTraceability(testInfo, {
-        phase: "4",
-        batch: "B",
-        module: "4.2 Customer Quotation Experience",
-        requirementId: "CE05,CE10,CE11,RT04",
-        scenarioId: "Pricing Outcomes, Taxes, Discounts & Zero-Decimal Currency",
+        phase: "4", batch: "B", module: "4.2 Customer Quotation Experience",
+        requirementId: "CE05,CE10,CE11,SP03,RT04",
+        scenarioId: "Currency precision, half-up rounding, taxes and pricing outcomes",
         testCaseId: "IQ-P4-02-TC004,IQ-P4-E2E-TC023",
         tags: ["@phase4", "@pricing"],
-        expectedResult:
-          "Server and browser agree with independent oracle across exact/range/manual modes, inclusive/exclusive/fixed taxes, discounts, minimum floors, and 0-decimal JPY.",
+        expectedResult: "Independently calculated exact, range and manual prices survive public rendering, real submission and persisted state across six currencies.",
       });
-
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
-      const d = await readDraft(owner.api, workspace.id, form.id);
-
-      // Case 1: Exact with discount 10% (1000 bps) + exclusive tax 8% (800 bps) + minimum floor $60 (6,000 cents)
-      const exactOracle = calculateConfiguredQuoteOracle({
-        baseCents: 234_900,
-        rules: [{ id: "disc10", name: "Bundle 10%", direction: "discount", mode: "percent", value: 1000 }],
-        taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 800 }],
-      });
-      // $2,349 - 10% ($234.90) = $2,114.10 -> +8% tax ($169.13 rounded half-up: 211410*800/10000 = 16912.8 -> 16913) = 228,323 ($2,283.23)
-      expect(exactOracle.totalCents).toBe(228_323);
-
-      const savedExact = await saveDraftPatch(owner.api, workspace.id, form.id, d.revision, {
-        ...d.configuration,
-        pricing: { base: 234_900, minimum: 6000, surcharge: 0, discount: 0 },
-        fields: [{ id: "notes", label: "Notes", kind: "text", required: false, rate: 0, options: [] }],
-        pricingModel: {
-          version: 2,
-          outcome: "exact",
-          rangeAllowance: 0,
-          rules: [{ id: "disc10", name: "Bundle 10%", direction: "discount", mode: "percent", value: 1000 }],
+      const scenarios = [
+        {
+          name: "USD percentage discount and added tax", currency: "USD", base: 234_900, minimum: 6000, outcome: "exact",
+          rules: [{ id: "discount", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 }],
           taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 800 }],
-          deposit: 0,
-          tip: null,
+          expected: 228_323, upper: null, range: 0, publicLabel: "$2,283.23",
         },
-      });
-      const pubExact = await publishForm(owner.api, workspace.id, form, savedExact.revision);
-      expect(pubExact.status).toBe(200);
-
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
-      try {
-        await anon.page.goto(`/quote/${form.slug}`);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$2,283.23");
-
-        // Authoritative server enquiry recalculation matches oracle even when client submits no price
-        const subExact = await anon.api.submitPublicEnquiry(form.slug, {
-          version: pubExact.updatedForm.publishedVersion,
-          submissionKey: randomUUID(),
-          name: "Oracle Exact",
-          email: syntheticEmail("exact"),
-          consent: true,
-          answers: { notes: "Verify tax+discount" },
-        });
-        expect(subExact.status()).toBe(201);
-        const exactJson = (await subExact.json()) as { receipt: { totalCents: number } };
-        expect(exactJson.receipt.totalCents).toBe(exactOracle.totalCents);
-
-        // Case 2: Range mode (+15% = 1500 bps) + inclusive tax (10% = 1000 bps)
-        const rangeOracle = calculateConfiguredQuoteOracle({
-          baseCents: 100_000,
-          outcome: "range",
-          rangeAllowanceBps: 1500,
+        {
+          name: "GBP half-penny discount", currency: "GBP", base: 105, minimum: 0, outcome: "exact",
+          rules: [{ id: "discount", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 }],
+          taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 5000 }],
+          expected: 143, upper: null, range: 0, publicLabel: "£1.43",
+        },
+        {
+          name: "EUR range with included VAT", currency: "EUR", base: 100_000, minimum: 0, outcome: "range", rules: [],
           taxes: [{ id: "vat", name: "VAT", mode: "inclusive", value: 1000 }],
-        });
-        expect(rangeOracle.totalCents).toBe(100_000);
-        expect(rangeOracle.upperCents).toBe(115_000);
+          expected: 100_000, upper: 115_000, range: 15000, publicLabel: "€1,000.00 – €1,150.00",
+        },
+        {
+          name: "JPY half-yen tax", currency: "JPY", base: 101, minimum: 0, outcome: "exact", rules: [],
+          taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 5000 }],
+          expected: 152, upper: null, range: 0, publicLabel: "¥152",
+        },
+        {
+          name: "AUD minimum floor and fixed tax", currency: "AUD", base: 1000, minimum: 1200, outcome: "exact",
+          rules: [{ id: "discount", name: "Fixed discount", direction: "discount", mode: "fixed", value: 200 }],
+          taxes: [{ id: "delivery", name: "Fixed tax", mode: "fixed", value: 125 }],
+          expected: 1325, upper: null, range: 0, publicLabel: "A$13.25",
+        },
+        {
+          name: "USD published range uses configured minor units", currency: "USD", base: 340_000, minimum: 0,
+          outcome: "range", rules: [], taxes: [],
+          expected: 340_000, upper: 400_000, range: 60_000, publicLabel: "$3,400.00 – $4,000.00",
+        },
+        {
+          name: "USD added ten-dollar tax", currency: "USD", base: 10_000, minimum: 0, outcome: "exact", rules: [],
+          taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 1000 }],
+          expected: 11_000, upper: null, range: 0, publicLabel: "$110.00",
+        },
+        {
+          name: "USD ten-dollar tax already included", currency: "USD", base: 11_000, minimum: 0, outcome: "exact", rules: [],
+          taxes: [{ id: "sales", name: "Sales Tax", mode: "inclusive", value: 1000 }],
+          expected: 11_000, upper: null, range: 0, publicLabel: "$110.00",
+        },
+        {
+          name: "USD two decimal places", currency: "USD", base: 234, minimum: 0, outcome: "exact", rules: [],
+          taxes: [], expected: 234, upper: null, range: 0, publicLabel: "$2.34",
+        },
+        {
+          name: "JPY zero decimal places", currency: "JPY", base: 235, minimum: 0, outcome: "exact", rules: [],
+          taxes: [], expected: 235, upper: null, range: 0, publicLabel: "¥235",
+        },
+        {
+          name: "KWD three decimal places", currency: "KWD", base: 2345, minimum: 0, outcome: "exact", rules: [],
+          taxes: [], expected: 2345, upper: null, range: 0, publicLabel: "KWD 2.345",
+        },
+        {
+          name: "Manual review without fabricated total", currency: "USD", base: 5000, minimum: 0, outcome: "manual",
+          rules: [], taxes: [], expected: null, upper: null, range: 0, publicLabel: "Manual review",
+        },
+      ] as const;
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const customer = new PublicQuotePage(anon.page);
+      let versionedForm = form;
+      try {
+        for (const scenario of scenarios) {
+          await test.step(scenario.name, async () => {
+            const oracle = calculateConfiguredQuoteOracle({
+              baseCents: scenario.base, minimumCents: scenario.minimum, outcome: scenario.outcome,
+              rules: scenario.rules, taxes: scenario.taxes, rangeAllowanceCents: scenario.range,
+            });
+            expect({ total: oracle.totalCents, upper: oracle.upperCents }).toEqual({ total: scenario.expected, upper: scenario.upper });
+            const draft = await readDraft(owner.api, workspace.id, form.id);
+            const configured = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+              ...draft.configuration, title: scenario.name, currencyOverride: scenario.currency, fields: [],
+              experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: false },
+              pricing: { base: scenario.base, minimum: scenario.minimum, surcharge: 0, discount: 0 },
+              pricingModel: {
+                version: 2, outcome: scenario.outcome, rangeAllowance: scenario.range,
+                rules: scenario.rules, taxes: scenario.taxes, deposit: 0, tip: null,
+              },
+            });
+            const published = await publishForm(owner.api, workspace.id, versionedForm, configured.revision);
+            expect(published.status).toBe(200);
+            versionedForm = published.updatedForm;
 
-        const savedRange = await saveDraftPatch(owner.api, workspace.id, form.id, savedExact.revision, {
-          ...savedExact.configuration,
-          pricing: { base: 100_000, minimum: 0, surcharge: 0, discount: 0 },
-          pricingModel: {
-            version: 2,
-            outcome: "range",
-            rangeAllowance: 1500,
-            rules: [],
-            taxes: [{ id: "vat", name: "VAT", mode: "inclusive", value: 1000 }],
-            deposit: 0,
-            tip: null,
-          },
-        });
-        const pubRange = await publishForm(owner.api, workspace.id, pubExact.updatedForm, savedRange.revision);
-        expect(pubRange.status).toBe(200);
-        await anon.page.goto(`/quote/${form.slug}`);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText(/Estimated range/iu);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$1,000");
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$1,150");
+            await customer.gotoHosted(form.slug);
+            await expect(anon.page.getByRole("heading", { name: scenario.name, exact: true })).toBeVisible();
+            const estimate = anon.page.locator(".estimate").first();
+            await expect(estimate.getByRole("status").locator("strong")).toHaveText(scenario.publicLabel);
+            if (scenario.outcome === "range") {
+              await estimate.getByText("View range breakdown", { exact: true }).click();
+              await expect(estimate.locator(".estimate-line").filter({ hasText: "Upper estimate" }).locator("dd")).toHaveText(scenario.publicLabel.split(" – ")[1]);
+            }
+            if (scenario.outcome === "manual") {
+              await expect(estimate.getByText("View breakdown", { exact: true })).toHaveCount(0);
+            }
+            if (scenario.publicLabel === "$110.00") {
+              await estimate.getByText("View breakdown", { exact: true }).click();
+              const tax = estimate.locator(".estimate-line").filter({ has: anon.page.getByText(/^Sales Tax(?: \(included\))?$/u) });
+              await expect(tax.locator("dd")).toHaveText("$10.00");
+            }
 
-        // Case 3: Manual review -> totalCents null, zero fabricated dollar total
-        const savedManual = await saveDraftPatch(owner.api, workspace.id, form.id, savedRange.revision, {
-          ...savedRange.configuration,
-          pricingModel: {
-            version: 2,
-            outcome: "manual",
-            rangeAllowance: 0,
-            rules: [],
-            taxes: [],
-            deposit: 0,
-            tip: null,
-          },
-        });
-        const pubManual = await publishForm(owner.api, workspace.id, pubRange.updatedForm, savedManual.revision);
-        expect(pubManual.status).toBe(200);
-        await anon.page.goto(`/quote/${form.slug}`);
-        await expect(anon.page.locator("body")).toContainText(/confirm the price after reviewing/iu);
-        const subManual = await anon.api.submitPublicEnquiry(form.slug, {
-          version: pubManual.updatedForm.publishedVersion,
-          submissionKey: randomUUID(),
-          name: "Manual Customer",
-          email: syntheticEmail("manual"),
-          consent: true,
-          answers: { notes: "Custom project" },
-        });
-        expect(subManual.status()).toBe(201);
-        const manualJson = (await subManual.json()) as { receipt: { totalCents: number | null } };
-        expect(manualJson.receipt.totalCents).toBeNull();
+            const responseReady = anon.page.waitForResponse((response) =>
+              new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
+              && response.request().method() === "POST");
+            await customer.submitEnquiry("Matrix Customer", syntheticEmail("price-matrix"));
+            const response = await responseReady;
+            expect(response.status()).toBe(201);
+            const { receipt } = await response.json() as {
+              receipt: { reference: string; totalCents: number | null; currency: string; estimate: { outcome: string; upperCents?: number } };
+            };
+            expect(receipt).toMatchObject({ totalCents: scenario.expected, currency: scenario.currency, estimate: { outcome: scenario.outcome } });
+            expect(receipt.estimate.upperCents ?? null).toBe(scenario.upper);
+            await expect(customer.referenceText).toHaveText(receipt.reference);
+            await expect(anon.page.locator(".enquiry-success")).toContainText(scenario.publicLabel);
+            expect(harness.queryJsonRows(`
+              select total_cents, currency, quote_version, estimate_details->>'outcome' as outcome,
+                (estimate_details->>'upperCents')::bigint as upper_cents
+              from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'
+                and form_id = '${form.id}' and id = '${receipt.reference}'
+            `)).toEqual([{
+              total_cents: scenario.expected, currency: scenario.currency,
+              quote_version: versionedForm.publishedVersion, outcome: scenario.outcome, upper_cents: scenario.upper,
+            }]);
+          });
+        }
       } finally {
         await anon.context.close();
       }

@@ -9,7 +9,6 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildManualQuotationPayload, syntheticEmail } from "../../factories/test-data.ts";
-import { QuotationsPage } from "../../pages/quotations.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM20)", () => {
@@ -204,7 +203,8 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
 
   test(
     "IQ-P4-09-TC003 IQ-P4-09-TC004 IQ-P4-09-TC005: Search, filters, draft resume/delete, role gating & financial/validity bounds @phase4 @quotation @security",
-    async ({ provisionRoleMatrix, provisionTenantPair }, testInfo) => {
+    async ({ harness, provisionRoleMatrix, provisionTenantPair }, testInfo) => {
+      test.setTimeout(90_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "E",
@@ -219,88 +219,133 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
       const { ownerB } = await provisionTenantPair({ planA: "starter", planB: "starter" });
-
       const quotationId = randomUUID();
-      const draftPayload = buildManualQuotationPayload("USD");
+      const draft = { ...buildManualQuotationPayload("USD"), title: "Matrix service original" };
+      const item = { label: "Boundary service", quantity: 1, unitCents: 100 };
+      const getDraft = async () => {
+        const response = await owner.api.getQuotationRecord(workspace.id, quotationId);
+        expect(response.status()).toBe(200);
+        return response.json();
+      };
+      const revisionRows = () => harness.queryJsonRows(`
+        select revision, total_cents, currency, terms, valid_until::text as valid_until from public.workspace_quotation_versions
+        where workspace_id = '${workspace.id}' and id = '${quotationId}' order by revision
+      `);
+      const save = (draftValue: Record<string, unknown>, version = 1) =>
+        owner.api.saveManualQuotation(workspace.id, quotationId, { version, draft: draftValue });
 
-      // Member prepares draft (201) & reads preview digest (200), but CANNOT issue (403)
-      const memberSave = await member.api.saveManualQuotation(workspace.id, quotationId, {
-        version: 0,
-        draft: draftPayload,
-      });
-      expect(memberSave.status()).toBe(201);
-      const memberPreview = await member.api.getQuotationDraftPreview(workspace.id, quotationId);
-      expect(memberPreview.status()).toBe(200);
-      const { review: memberReview } = (await memberPreview.json()) as { review: string };
+      expect((await member.api.saveManualQuotation(workspace.id, quotationId, { version: 0, draft })).status()).toBe(201);
+      const preview = await member.api.getQuotationDraftPreview(workspace.id, quotationId);
+      expect(preview.status()).toBe(200);
+      const { review } = await preview.json() as { review: string };
+      const before = await getDraft();
+      expect(before).toMatchObject({ draft, version: 1 });
 
-      const memberIssue = await member.api.issueManualQuotation(workspace.id, quotationId, 1, memberReview);
-      expect(memberIssue.status()).toBe(403);
-
-      // Member & Manager CANNOT delete draft (`deleteQuotationDraft` is Owner-only)
-      expect((await member.api.deleteQuotationDraft(workspace.id, quotationId, 1)).status()).toBe(403);
+      for (const actor of [member.api, ownerB.api]) {
+        const denial = actor === member.api ? 403 : 404;
+        expect((await actor.issueManualQuotation(workspace.id, quotationId, 1, review)).status()).toBe(denial);
+        expect((await actor.deleteQuotationDraft(workspace.id, quotationId, 1)).status()).toBe(denial);
+      }
       expect((await manager.api.deleteQuotationDraft(workspace.id, quotationId, 1)).status()).toBe(403);
-
-      // Cross-tenant Owner B cannot read, save, preview, issue, or delete (404)
       expect((await ownerB.api.getQuotationRecord(workspace.id, quotationId)).status()).toBe(404);
       expect((await ownerB.api.getQuotationDraftPreview(workspace.id, quotationId)).status()).toBe(404);
-      expect((await ownerB.api.issueManualQuotation(workspace.id, quotationId, 1, memberReview)).status()).toBe(404);
+      expect((await ownerB.api.saveManualQuotation(workspace.id, quotationId, { version: 1, draft })).status()).toBe(404);
+      expect(await getDraft()).toEqual(before);
+      expect(revisionRows()).toEqual([]);
 
-      // Financial & validity boundary rejections (31 items, past date, negative discount, stale review digest)
-      const thirtyOneItems = Array.from({ length: 31 }, (_, i) => ({
-        label: `Line ${i + 1}`,
-        quantity: 1,
-        unitCents: 100,
-      }));
-      expect(
-        (
-          await owner.api.saveManualQuotation(workspace.id, quotationId, {
-            version: 1,
-            draft: { ...draftPayload, items: thirtyOneItems },
-          })
-        ).status(),
-      ).toBe(400);
-
-      expect(
-        (
-          await owner.api.saveManualQuotation(workspace.id, quotationId, {
-            version: 1,
-            draft: { ...draftPayload, discountCents: -10 },
-          })
-        ).status(),
-      ).toBe(400);
-
-      const pastDraftRes = await owner.api.saveManualQuotation(workspace.id, quotationId, {
-        version: 1,
-        draft: { ...draftPayload, validUntil: "2000-01-01" },
-      });
-      // Either rejected on save or blocked on issue (422) — check both safely
-      if (pastDraftRes.status() === 200) {
-        const prev = await owner.api.getQuotationDraftPreview(workspace.id, quotationId);
-        expect([409, 422]).toContain(prev.status());
-      } else {
-        expect([400, 422]).toContain(pastDraftRes.status());
+      const rejects = [
+        { label: "31 items", change: { items: Array.from({ length: 31 }, () => item) } },
+        { label: "zero quantity", change: { items: [{ ...item, quantity: 0 }] } },
+        { label: "quantity limit exceeded", change: { items: [{ ...item, quantity: 10_000 }] } },
+        { label: "fractional quantity", change: { items: [{ ...item, quantity: 1.5 }] } },
+        { label: "fractional minor unit", change: { items: [{ ...item, unitCents: 1.5 }] } },
+        { label: "negative unit price", change: { items: [{ ...item, unitCents: -1 }] } },
+        { label: "unit limit exceeded", change: { items: [{ ...item, unitCents: 100_000_001 }] } },
+        { label: "negative discount", change: { discountCents: -1 } },
+        { label: "negative tax", change: { taxCents: -1 } },
+        { label: "unsupported currency", change: { currency: "XXX" } },
+        { label: "impossible date", change: { validUntil: "2099-02-30" } },
+        { label: "client-calculated total", change: { totalCents: 1 } },
+      ];
+      for (const { label, change } of rejects) {
+        const response = await save({ ...draft, ...change });
+        expect(response.status(), label).toBe(400);
+        expect(await response.json(), label).toEqual({ error: "Check the quotation details and amounts." });
       }
+      expect(await getDraft()).toEqual(before);
+      expect(revisionRows()).toEqual([]);
 
-      // Wrong review digest -> 409 conflict on issuance
-      const wrongReview = "0".repeat(64);
-      expect((await owner.api.issueManualQuotation(workspace.id, quotationId, 1, wrongReview)).status()).toBe(409);
+      // Incomplete drafts remain editable but cannot become an issued document.
+      const incompleteId = randomUUID();
+      const incomplete = { ...draft, title: "Matrix service held draft", validUntil: "2000-01-01" };
+      expect((await owner.api.saveManualQuotation(workspace.id, incompleteId, { version: 0, draft: incomplete })).status()).toBe(201);
+      const past = await owner.api.getQuotationDraftPreview(workspace.id, incompleteId);
+      expect(past.status()).toBe(422);
+      expect(await past.json()).toEqual({ error: "Check the amounts, customer and validity date before reviewing." });
+      const excessive = await owner.api.saveManualQuotation(workspace.id, incompleteId, {
+        version: 1, draft: { ...incomplete, validUntil: "2099-12-31", items: [item], discountCents: 101, taxCents: 0 },
+      });
+      expect(excessive.status()).toBe(200);
+      expect((await owner.api.getQuotationDraftPreview(workspace.id, incompleteId)).status()).toBe(422);
 
-      // Search & UI quotations list loads & filters cleanly
-      const searchRes = await owner.api.getQuotationsWithQuery(workspace.id, { q: draftPayload.title.slice(0, 12), page: "1" });
-      expect(searchRes.status()).toBe(200);
-      expect(((await searchRes.json()) as { quotations: Array<{ id: string }> }).quotations.some((q) => q.id === quotationId)).toBe(true);
+      const items = [{ ...item, quantity: 3, unitCents: 3333 }];
+      const expected = calculateItemizedQuotation({ items, discountCents: 500, taxCents: 76 });
+      expect(expected.totalCents).toBe(9575);
+      const updated = { ...draft, items, discountCents: 500, taxCents: 76, terms: "Independent pricing boundary." };
+      const saved = await save(updated);
+      expect(saved.status()).toBe(200);
+      expect(await saved.json()).toMatchObject({ version: 2, draft: updated });
 
-      const invalidPageRes = await owner.api.getQuotationsWithQuery(workspace.id, { page: "abc" });
-      expect(invalidPageRes.status()).toBe(400);
+      const stale = await manager.api.issueManualQuotation(workspace.id, quotationId, 1, review);
+      expect(stale.status()).toBe(409);
+      expect(await stale.json()).toEqual({ error: "The draft or branding changed. Review the latest version before issuing." });
+      expect(revisionRows()).toEqual([]);
+      const currentReview = await manager.api.getQuotationDraftPreview(workspace.id, quotationId);
+      expect(currentReview.status()).toBe(200);
+      const approval = await currentReview.json() as { review: string; quotation: { totalCents: number } };
+      expect(approval.quotation.totalCents).toBe(9575);
+      const currentIssues = await Promise.all([
+        owner.api.issueManualQuotation(workspace.id, quotationId, 2, approval.review),
+        manager.api.issueManualQuotation(workspace.id, quotationId, 2, approval.review),
+      ]);
+      expect(currentIssues.map((response) => response.status()).sort()).toEqual([200, 201]);
+      for (const issued of currentIssues) {
+        expect(await issued.json()).toMatchObject({
+          quotation: { id: quotationId, revision: 1, totalCents: 9575, currency: "USD", validUntil: updated.validUntil },
+        });
+      }
+      const expectedHistory = [{
+        revision: 1, total_cents: 9575, currency: "USD", terms: updated.terms, valid_until: updated.validUntil,
+      }];
+      expect(revisionRows()).toEqual(expectedHistory);
+      const issuedDeletion = await owner.api.deleteQuotationDraft(workspace.id, quotationId, 2);
+      expect(issuedDeletion.status()).toBe(409);
+      expect(await issuedDeletion.json()).toEqual({ error: "Issued quotations are retained in your history." });
+      expect(revisionRows()).toEqual(expectedHistory);
 
-      const qPage = new QuotationsPage(owner.page);
-      await qPage.goto();
-      await expect(qPage.heading).toBeVisible();
-
-      // Owner can delete unissued draft cleanly (200), and cannot delete issued record (tested below)
-      const secondId = randomUUID();
-      expect((await owner.api.saveManualQuotation(workspace.id, secondId, { version: 0, draft: buildManualQuotationPayload("USD") })).status()).toBe(201);
-      expect((await owner.api.deleteQuotationDraft(workspace.id, secondId, 1)).status()).toBe(200);
+      await owner.page.goto("/app");
+      await owner.page.getByRole("link", { name: "Quotations", exact: true }).click();
+      await expect(owner.page.getByRole("heading", { name: "Quotation management", exact: true })).toBeVisible();
+      const list = owner.page.getByRole("region", { name: "Quotations", exact: true });
+      const search = list.getByLabel("Search quotations");
+      const statuses = list.getByLabel("Filter quotations by status");
+      await search.fill("Matrix service");
+      await list.getByRole("button", { name: "Search", exact: true }).click();
+      await expect(list.getByRole("listitem")).toHaveCount(2);
+      await statuses.selectOption("draft");
+      await expect(list.getByRole("listitem")).toHaveCount(1);
+      await expect(list.getByRole("listitem").first()).toContainText("Matrix service held draft");
+      await statuses.selectOption("issued");
+      await expect(list.getByRole("listitem")).toHaveCount(1);
+      const match = list.getByRole("listitem").filter({ hasText: draft.title });
+      await expect(match).toContainText("Issued · Version 1");
+      await expect(match).toContainText("$95.75");
+      await search.fill("Unavailable customer reference");
+      await list.getByRole("button", { name: "Search", exact: true }).click();
+      await expect(list.getByText("No quotations match those filters.")).toBeVisible();
+      expect((await owner.api.getQuotationsWithQuery(workspace.id, { page: "abc" })).status()).toBe(400);
+      expect((await owner.api.deleteQuotationDraft(workspace.id, incompleteId, 2)).status()).toBe(200);
+      expect((await owner.api.getQuotationRecord(workspace.id, incompleteId)).status()).toBe(404);
     },
   );
 });
