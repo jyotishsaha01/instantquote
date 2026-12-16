@@ -10,7 +10,7 @@ import {
   runPublicationLifecycleAction,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -1744,6 +1744,267 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect((await anon.api.getPublicQuotePage(freeForm.slug)).status()).toBe(200);
       } finally {
         await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE: Merged entry, direct/button/widget paths, zero API keys, scoped auth bounds, failed setup fallback, responsive 320/390/1440 wizard & UI disconnect preserving form+leads @phase4 @integration @security",
+    async ({ browser, harness, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.3 Website Integration (P06 Lifecycle, Responsive & Disconnect)",
+        requirementId: "IE31,IE35,IE36,IE38,IE40,IE45,IE46,IE48,IE49,IE50,IE51,IE52",
+        scenarioId: "Two-Choice Entry, Responsive Wizard, All Modes, Failed Fallback & UI Disconnection",
+        testCaseId: "IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "Entry has exactly 2 choices with no redundant skip; zero website/plugin needed for direct sharing+enquiry; all 3 modes (direct share, button, widget) work from one UI without manual API keys; WP shows exact wp-admin link + admin/desktop guidance while Wix shows zero WP link + HTTP/mobile guidance; 320/390/1440px screens never clip or overflow; failed detect/verify preserves immediate hosted fallback; cross-form/tenant auth fails 403/404; cancelling UI Remove preserves row while accepting Remove revokes widget (404) without deleting generator, enquiries or sibling installations.",
+      });
+
+      const { workspaceA, ownerA, ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
+      const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
+      const savedA = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draftA.revision, {
+        ...draftA.configuration,
+        title: "P06 Lifecycle Form A",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 6500, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "visits", label: "Visits", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      const pubA = await publishForm(ownerA.api, workspaceA.id, formA, savedA.revision);
+      expect(pubA.status).toBe(200);
+
+      // Second published form on Workspace A for cross-form IE40 authorization tamper check
+      const formB = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
+      const draftB = await readDraft(ownerA.api, workspaceA.id, formB.id);
+      expect((await publishForm(ownerA.api, workspaceA.id, formB, draftB.revision)).status).toBe(200);
+
+      const integrationPage = new WebsiteIntegrationPage(ownerA.page);
+      const stage = ownerA.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+
+      // IE52 + IE49 + IE46: Merged entry offers ONLY 2 choices (no redundant skip) & works with zero website/plugin setup
+      await ownerA.page.setViewportSize({ width: 320, height: 844 });
+      await integrationPage.goto({ form: formA.id });
+      await expect(integrationPage.heading).toHaveText("Your quotation is live!");
+      const entryChoices = stage.locator(".integration-choices button.integration-choice");
+      await expect(entryChoices).toHaveCount(2);
+      await expect(entryChoices.nth(0)).toContainText("Connect my website");
+      await expect(entryChoices.nth(1)).toContainText("Share my quotation directly");
+      await expect(stage.getByRole("button", { name: /^Skip\b/iu })).toHaveCount(0);
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+      expect(
+        Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where workspace_id = '${workspaceA.id}'`)),
+      ).toBe(0);
+
+      // Direct share without website or plugin -> anonymous quote calculation & durable DB enquiry
+      await entryChoices.nth(1).click();
+      await expect(integrationPage.heading).toHaveText("Share your quotation");
+      const directAnon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const p06LeadEmail = syntheticEmail("p06-direct");
+      try {
+        await directAnon.page.goto(`/quote/${formA.slug}?via=shared`);
+        await directAnon.page.getByRole("spinbutton", { name: /Visits/u }).fill("2");
+        await expect(directAnon.page.locator('[role="status"]').first()).toContainText("$115.00");
+        await directAnon.page.getByLabel("Your name").fill("No Plugin Lead");
+        await directAnon.page.getByLabel("Email address").fill(p06LeadEmail);
+        await directAnon.page.getByLabel("I agree to share my details for this enquiry").check();
+        await directAnon.page.locator("form.customer-form button[type='submit']").click();
+        await expect(directAnon.page.locator(".enquiry-reference")).toBeVisible();
+      } finally {
+        await directAnon.context.close();
+      }
+      expect(
+        Number(
+          harness.queryScalar(
+            `select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspaceA.id}' and lower(customer_email) = '${p06LeadEmail}'`,
+          ),
+        ),
+      ).toBe(11_500);
+
+      // IE45 + IE36 + IE50 + IE51: Failure recovery fallback + 320/390/1440 responsive traversal across method -> address -> platform -> install -> placement -> verify
+      const assertNoApiKeyInputs = async () => {
+        await expect(stage.getByLabel(/api.?key|secret|access.?token|password|credential/iu)).toHaveCount(0);
+      };
+
+      const wpSite = "https://p06-wp.example.com/blog/";
+      const routePattern = `**/api/workspaces/${workspaceA.id}/website-integrations`;
+      let detectFailOnce = true;
+      await ownerA.page.route(routePattern, async (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.action === "detect") {
+          const w = String(route.request().postDataJSON()?.website ?? "");
+          if (detectFailOnce) {
+            detectFailOnce = false;
+            await route.fulfill({ status: 503, json: { error: "Website check timed out." } });
+            return;
+          }
+          await route.fulfill({ json: { platform: "wordpress", reachable: true, website: w } });
+          return;
+        }
+        await route.fallback();
+      });
+
+      await integrationPage.goto({ form: formA.id });
+      await stage.getByRole("button", { name: /Connect my website/iu }).click();
+      await expect(integrationPage.heading).toHaveText("Connect your website");
+      await assertNoApiKeyInputs();
+      // IE51: Recommended `button` is checked by default alongside accessible `inline` radio
+      await expect(stage.getByRole("radio", { name: /Add a quotation button/iu })).toBeChecked();
+      await expect(stage.getByRole("radio", { name: /Display inside my website/iu })).toBeEnabled();
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+
+      // Select `inline`, test 503 failed detect preserves immediate hosted fallback link + share option (IE45)
+      await stage.getByRole("radio", { name: /Display inside my website/iu }).check();
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("What's your website address?");
+      await assertNoApiKeyInputs();
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+
+      await stage.getByLabel("Website address").fill(wpSite);
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(stage.getByRole("alert")).toContainText("Website check timed out.");
+      await expect(ownerA.page.locator(`footer.integration-fallback a[href="/quote/${formA.slug}"]`)).toBeVisible();
+      await expect(ownerA.page.locator("footer.integration-fallback").getByRole("button", { name: "Share my quotation directly" })).toBeVisible();
+
+      // Retry detect -> WordPress identified -> continue to Install InstantQuote (IE38 exact wp-admin href + IE48 explanations + IE51 unforced switch)
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("WordPress identified");
+      await assertNoApiKeyInputs();
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+
+      await stage.getByRole("button", { name: "Continue with WordPress", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Install InstantQuote");
+      await assertNoApiKeyInputs();
+      await expect(stage).toContainText("Open WordPress with an administrator account. Directory availability is unverified.");
+      await expect(stage).toContainText("Use a desktop editor if your mobile editor can’t place or publish the widget.");
+      const adminLink = stage.getByRole("link", { name: /Open WordPress admin/iu });
+      await expect(adminLink).toHaveAttribute("href", "https://p06-wp.example.com/blog/wp-admin/");
+      await expect(stage.getByRole("button", { name: "Add a website button instead" })).toBeVisible();
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+
+      // Placement preview screen at 320px, then switch to 1440px and Verify screen
+      await stage.getByRole("button", { name: "Preview my quotation", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Where should your quotation appear?");
+      await expect(stage.locator('iframe[title="Published quotation placement preview"]')).toBeVisible();
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 320);
+
+      await ownerA.page.setViewportSize({ width: 1440, height: 900 });
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 1440);
+      await stage.getByRole("button", { name: "Verify installation", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Verify your installation");
+      await assertNoApiKeyInputs();
+      await expect(ownerA.page.locator(`footer.integration-fallback a[href="/quote/${formA.slug}"]`)).toBeVisible();
+
+      // Switch responsive viewport to 390px and complete Wix vs Button comparison without invented marketplace links (IE36 + IE38 + IE48)
+      await ownerA.page.setViewportSize({ width: 390, height: 844 });
+      await ownerA.page.unroute(routePattern);
+      const wixSaveRes = await ownerA.api.postWebsiteIntegration(
+        workspaceA.id,
+        buildWebsiteIntegrationPayload(formA.id, {
+          action: "save",
+          method: "inline",
+          platform: "wix",
+          step: "install",
+          website: "https://p06-wix.example.com",
+        }),
+      );
+      expect(wixSaveRes.status()).toBe(201);
+      await integrationPage.goto({ form: formA.id });
+      await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p06-wix.example.com" }).getByRole("button", { name: "Resume" }).click();
+      await expect(integrationPage.heading).toHaveText("Display your quotation on Wix");
+      await expect(stage.getByRole("link", { name: /Open WordPress admin/iu })).toHaveCount(0);
+      await expect(stage).toContainText("Adjust the element height in your desktop and mobile layouts.");
+      await assertNoHorizontalOverflow(ownerA.page);
+      await assertInteractiveGeometryAndNoOverlap(stage, 390);
+
+      // Sibling button installation from UI (`Add a website button instead`) + hosted verification (IE50: direct + button + widget all available)
+      await integrationPage.goto({ form: formA.id });
+      await stage.getByRole("button", { name: /Connect my website/iu }).click();
+      await stage.getByRole("radio", { name: /Add a quotation button/iu }).check();
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await stage.getByLabel("Website address").fill("https://p06-btn.example.com");
+      await ownerA.page.route(routePattern, async (route) => {
+        if (route.request().method() === "POST" && route.request().postDataJSON()?.action === "detect") {
+          await route.fulfill({ json: { platform: "squarespace", reachable: true, website: "https://p06-btn.example.com/" } });
+          return;
+        }
+        await route.fallback();
+      });
+      await stage.getByRole("button", { name: "Continue", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Squarespace identified");
+      await stage.getByRole("button", { name: "Continue with Squarespace", exact: true }).click();
+      await expect(integrationPage.heading).toHaveText("Add your quotation button");
+      await assertNoApiKeyInputs();
+      await expect(stage.locator('a[href^="http"]')).toHaveCount(0);
+      await ownerA.page.unroute(routePattern);
+
+      // IE40 Scoped authorization without manual credentials + cross-form / cross-workspace blocks
+      const wpListRes = await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id);
+      const wpRecord = (await wpListRes.json() as Array<{ id: string; website: string }>).find((r) => r.website.includes("p06-wp.example.com"))!;
+      expect(wpRecord).toBeTruthy();
+      const verifier = randomBytes(32).toString("hex");
+      const challenge = createHash("sha256").update(verifier).digest("hex");
+
+      // Negative IE40: wrong form ID on authorize returns 404; different workspace owner B returns 403/404
+      expect(
+        (await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formB.id, id: wpRecord.id, action: "authorize", website: wpRecord.website, challenge })).status(),
+      ).toBe(404);
+      expect(
+        [403, 404].includes(
+          (await ownerB.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: wpRecord.id, action: "authorize", website: wpRecord.website, challenge })).status(),
+        ),
+      ).toBe(true);
+
+      // Legitimate approve & handshake
+      expect(
+        (await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: wpRecord.id, action: "authorize", website: wpRecord.website, challenge })).status(),
+      ).toBe(200);
+      const anonCheck = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const handRes = await anonCheck.api.verifyWordPressConnection({ website: wpRecord.website, verifier });
+        expect(handRes.status()).toBe(200);
+        const handBody = (await handRes.json()) as Record<string, unknown>;
+        expect(handBody).toMatchObject({ installation: wpRecord.id, slug: formA.slug });
+        expect(Object.keys(handBody)).not.toContain("verifier");
+
+        expect((await anonCheck.api.getPublicWidget(wpRecord.id, undefined, { Origin: "https://p06-wp.example.com" })).status()).toBe(200);
+
+        // IE31: Code-free UI disconnection — dismiss preserves record; accept revokes widget (404) while preserving generator, enquiry lead & sibling installations
+        await integrationPage.goto({ form: formA.id });
+        const wpListItem = integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p06-wp.example.com" });
+        await expect(wpListItem).toContainText("Connected to WordPress");
+
+        ownerA.page.once("dialog", (d) => d.dismiss());
+        await wpListItem.getByRole("button", { name: "Remove" }).click();
+        await expect(wpListItem).toBeVisible();
+
+        ownerA.page.once("dialog", (d) => d.accept());
+        await wpListItem.getByRole("button", { name: "Remove" }).click();
+        await expect(integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p06-wp.example.com" })).toHaveCount(0);
+
+        // Revoked widget returns 404 publicly, while sibling installations, published form & leads remain completely intact
+        expect((await anonCheck.api.getPublicWidget(wpRecord.id, undefined, { Origin: "https://p06-wp.example.com" })).status()).toBe(404);
+        expect((await anonCheck.api.getPublicQuotePage(formA.slug)).status()).toBe(200);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceA.id}' and lower(customer_email) = '${p06LeadEmail}'`)),
+        ).toBe(1);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where workspace_id = '${workspaceA.id}' and form_id = '${formA.id}'`)),
+        ).toBe(2);
+      } finally {
+        await anonCheck.context.close();
       }
     },
   );

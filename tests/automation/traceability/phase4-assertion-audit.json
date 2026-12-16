@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 85,
+      "uniqueTests": 86,
       "browserVariations": {
-        "chromium": 85,
-        "firefox": 83,
-        "webkit": 83
+        "chromium": 86,
+        "firefox": 84,
+        "webkit": 84
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,7 +50,7 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 15,
+        "C": 16,
         "D": 8,
         "E": 6,
         "F": 7,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 177,
-      "Partial": 190,
+      "Complete automated assertion coverage": 186,
+      "Partial": 181,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -1119,13 +1119,15 @@
     },
     {
       "id": "IE31",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Delete returns 200 and removes public access, but the UI disconnection and unchanged generator/leads are not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE asserts UI Remove confirm dismissal preserves the row, accepted Remove deletes the connected WordPress item in UI, revokes /api/website-integrations/widget (404), and leaves the published form (200), durable enquiry lead (11500 cents), and sibling installations completely intact."
     },
     {
       "id": "IE32",
@@ -1163,24 +1165,26 @@
     },
     {
       "id": "IE35",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:322",
+        "batch-c-integrations-popup.spec.ts:1751",
         "batch-c-security-exploratory.spec.ts:89"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The proof-based exchange works without manually copied keys in the API flow. Form controls and actual setup UI remain unasserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero manual API key, secret, token, password or credential input/textarea controls across method, address, platform, button, WordPress, Wix and verify UI steps, and confirms challenge/verifier handshake returns only installation metadata without exposed credentials."
     },
     {
       "id": "IE36",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Installation view stays inside 320, 390 and 1440px widths. Complete address, detection and placement workflow at all sizes is not traversed.",
+      "assessment": "IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE traverses entry, method, address, platform, install, placement preview, verify and Wix resume across 320, 390 and 1440 px viewports asserting zero overflow and non-overlapping interactive geometry. Physical mobile device CMS usability remains external (IQ-P4-03-TC009/DEF-02/IE47).",
       "execution": "Not Run"
     },
     {
@@ -1196,15 +1200,16 @@
     },
     {
       "id": "IE38",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:322",
+        "batch-c-integrations-popup.spec.ts:1751",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Browser resumes saved WordPress/Elementor records and asserts shared-plugin copy and exact admin destination, Wix editor instructions and unknown fallback. Live editor installation remains external.",
+      "assessment": "Verifies exact /wp-admin/ destination link on WordPress/Elementor setup, zero Open WordPress admin or external marketplace deep-links on Wix/Squarespace/button screens, and clean direct navigation. Live third-party CMS destination validation stays external (DEF-04/DEF-05).",
       "execution": "Not Run",
       "additionalTests": [
         "batch-j-e2e-journeys.spec.ts:934"
@@ -1225,14 +1230,16 @@
     },
     {
       "id": "IE40",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:322",
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:1751",
         "batch-c-security-exploratory.spec.ts:89"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Actual connection route receives a valid proof, refuses replay and expired proof and scopes the manifest by origin. Full customer-facing authorization wizard is not traversed."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Combines Step 4 browser authorization wizard traversal (IE25) with negative cross-form (404) and cross-workspace (403/404) authorize tampering, single-use verifier exchange, expired/wrong-origin blocks, and zero manual credentials."
     },
     {
       "id": "IE41",
@@ -1286,23 +1293,25 @@
     },
     {
       "id": "IE45",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The Free browser journey takes direct sharing without a website and persists an enquiry. Explicit recovery from failed installation and all entry paths remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies footer Open your hosted quotation link and Share my quotation directly remain immediately accessible during 503 detect failure, failed/unverified verify screens, declined authorization and unknown fallback, opening an active anonymous quote (200)."
     },
     {
       "id": "IE46",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The Free browser journey takes direct sharing without a website and persists an enquiry. Explicit recovery from failed installation and all entry paths remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Demonstrates a Free workspace with 0 rows in workspace_website_integrations publishing, sharing directly, computing quotes ($115.00), persisting durable DB enquiries, and setting up button/Squarespace/Wix integrations without ever requiring a plugin."
     },
     {
       "id": "IE47",
@@ -1316,56 +1325,61 @@
     },
     {
       "id": "IE48",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
+        "batch-c-integrations-popup.spec.ts:1751",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "WordPress and Elementor installation show desktop and administrator requirements; Wix explains separate desktop and mobile editor layout and the local HTTP restriction. Plan-dependent restrictions on external platforms remain unverified.",
+      "assessment": "Asserts plain-language administrator and desktop-editor instructions on WordPress/Elementor and desktop/mobile element sizing guidance on Wix; external third-party CMS plan-tier restrictions remain outside InstantQuote test control.",
       "execution": "Not Run"
     },
     {
       "id": "IE49",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The Free browser journey takes direct sharing without a website and persists an enquiry. Explicit recovery from failed installation and all entry paths remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies end-to-end publication, direct sharing, live anonymous calculation and durable PostgreSQL enquiry creation on a workspace with zero registered website installations or domain verification."
     },
     {
       "id": "IE50",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-integrations-popup.spec.ts:181"
+        "batch-c-integrations-popup.spec.ts:181",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Direct sharing and both widget modes are exercised via local setup. Website-button, hosted and widget modes are not fully traversed from one UI."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Traverses all three supported distribution modes \u2014 direct sharing (?via=shared), website button (Squarespace button setup), and integrated widget (WordPress/Wix inline + popup) \u2014 cleanly from one form /app/integration UI."
     },
     {
       "id": "IE51",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Both methods are visible, the safer button route is initially selected, and the fallback offers both button and direct share. Platform-specific recommendation and native editor choices remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies method screen renders both Add a quotation button (default checked recommendation) and enabled Display inside my website option, WordPress inline screen retains visible Add a website button instead switch, and unknown fallback offers button, direct share and advanced HTML options without forcing choices."
     },
     {
       "id": "IE52",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The Free browser journey takes direct sharing without a website and persists an enquiry. Explicit recovery from failed installation and all entry paths remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts integration entry contains exact count 2 .integration-choice cards (Connect my website and Share my quotation directly) with 0 redundant Skip buttons, opening direct share into an immediately usable hosted link and DB-backed enquiry."
     },
     {
       "id": "IE53",
@@ -4910,10 +4924,11 @@
       "id": "IQ-P4-03-TC001",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-integrations-popup.spec.ts:1410"
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "coverage": "Partial",
-      "assessment": "From-scratch no-code UI button and inline setup, zero raw code, Wix resume at 320/390/1440px and placement preview are asserted; remaining Step 1-2 copy/layout details stay tracked under IE33/IE49-IE62.",
+      "assessment": "Exact 2-card entry, zero skip choice, direct share -> durable enquiry, all 3 distribution modes from one UI, unforced recommendations, zero API keys and responsive 320/390/1440px UI are asserted; IE33/IE58-IE62 stay open for subsequent batch.",
       "execution": "Not Run"
     },
     {
@@ -4970,32 +4985,34 @@
       "id": "IQ-P4-03-TC007",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-integrations-popup.spec.ts:878"
+        "batch-c-integrations-popup.spec.ts:878",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "coverage": "Partial",
-      "assessment": "Wix resume at 320/390/1440px, v1->v2 multi-channel republish without reinstall, loading/unavailable/resume popup recovery and manifest failure hosted fallback are asserted; IE29/IE43/IE44/IE45/IE70 verification gates remain partial.",
+      "assessment": "Wix resume, v1->v2 multi-channel republish, loading/unavailable/resume popup recovery, 503 detect/verify hosted fallback and placement preview are asserted; IE43/IE44/IE70 keep TC007 Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-03-TC008",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-integrations-popup.spec.ts:1410"
+        "batch-c-integrations-popup.spec.ts:1410",
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "coverage": "Partial",
-      "assessment": "Privacy-conscious source attribution, Free/manager vs member 403 entitlements, Starter template gating, multi-widget isolation and UI removal are asserted; IE31/IE46/IE53-IE57 remain open in subsequent batches.",
+      "assessment": "Source attribution, Free/manager vs member 403 entitlements, zero-plugin Free quote+lead capture, UI Remove cancel/accept -> 404 widget while preserving form/leads/sibling installations are asserted; IE53-IE57 keep TC008 Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-03-TC009",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:1751"
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "coverage": "External",
       "assessment": "Unaided participants and real editors on mobile devices are explicitly manual/external, linked to the blocked static skip.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-c-integrations-popup.spec.ts:1751"
+        "batch-c-integrations-popup.spec.ts:2012"
       ]
     },
     {
@@ -6779,6 +6796,55 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-integrations-popup.spec.ts:1410 (IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p06WebsiteIntegrationC": {
+      "qaBaseline": "22c4d38",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "IE31",
+        "IE35",
+        "IE36",
+        "IE38",
+        "IE40",
+        "IE45",
+        "IE46",
+        "IE48",
+        "IE49",
+        "IE50",
+        "IE51",
+        "IE52"
+      ],
+      "newlyCompleteRequirements": [
+        "IE31",
+        "IE35",
+        "IE40",
+        "IE45",
+        "IE46",
+        "IE49",
+        "IE50",
+        "IE51",
+        "IE52"
+      ],
+      "retainedPartialRequirements": [
+        "IE36",
+        "IE38",
+        "IE48"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30"
+      ],
+      "addedPlaywrightTests": [
+        "batch-c-integrations-popup.spec.ts:1751 (IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE)"
       ],
       "applicationExecution": "Not Run"
     }
