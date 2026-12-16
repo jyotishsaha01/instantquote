@@ -33,8 +33,18 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
-      const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
+      const shareTitle = "Studio cleaning estimate";
+      const shareDescription = "Choose the cleaning services you need to see your estimate.";
+      const publishedDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration, title: shareTitle, description: shareDescription,
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, publishedDraft.revision);
       expect(pub.status).toBe(200);
+      const privateMarker = "Private unpublished draft marker";
+      const afterPublish = await readDraft(owner.api, workspace.id, form.id);
+      await saveDraftPatch(owner.api, workspace.id, form.id, afterPublish.revision, {
+        ...afterPublish.configuration, title: privateMarker, description: privateMarker,
+      });
 
       const integrationPage = new WebsiteIntegrationPage(owner.page);
 
@@ -97,7 +107,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(mailHref).toBeTruthy();
       const email = new URL(mailHref!);
       expect(email.protocol).toBe("mailto:");
-      expect(email.searchParams.get("subject")).toBe(draft.configuration.title);
+      expect(email.searchParams.get("subject")).toBe(shareTitle);
       expect(email.searchParams.get("body")).toBe(`${unicodeMsg}\r\n\r\n${url}`);
       const facebook = await owner.page.getByRole("link", { name: "Facebook" }).getAttribute("href");
       expect(new URL(facebook!).searchParams.get("u")).toBe(url);
@@ -108,7 +118,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await html.evaluate((node) => node.removeAttribute("data-qa-share-payload"));
       await owner.page.getByRole("button", { name: /More apps/iu }).click();
       await expect.poll(async () => JSON.parse((await html.getAttribute("data-qa-share-payload")) ?? "null")).toEqual({
-        title: draft.configuration.title, text: unicodeMsg, url,
+        title: shareTitle, text: unicodeMsg, url,
       });
       await expect(owner.page.getByRole("button", { name: /Copy message and link/iu })).toBeVisible();
       await owner.page.setViewportSize({ width: 320, height: 840 });
@@ -126,6 +136,17 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       try {
         await anon.page.goto(`/quote/${form.slug}?via=shared`);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "1");
+        const canonical = new URL(`/quote/${form.slug}`, qaEnv.baseURL).href;
+        await expect(anon.page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+        await expect(anon.page.locator('meta[property="og:url"]')).toHaveAttribute("content", canonical);
+        await expect(anon.page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+        await expect(anon.page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", workspace.name);
+        await expect(anon.page.locator('meta[property="og:title"]')).toHaveAttribute("content", shareTitle + " · " + workspace.name);
+        await expect(anon.page.locator('meta[property="og:description"]')).toHaveAttribute("content", shareDescription);
+        const publicHead = await anon.page.locator("head").innerHTML();
+        expect(publicHead).not.toContain(privateMarker);
+        expect(publicHead).not.toContain(owner.user.email);
+        expect(publicHead).not.toContain(workspace.id);
       } finally {
         await anon.context.close();
       }
@@ -157,6 +178,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const pubV1 = await publishForm(owner.api, workspace.id, form, savedV1.revision);
       expect(pubV1.status).toBe(200);
 
+      const externalRequests: string[] = [];
+      const origin = new URL(qaEnv.baseURL).origin;
+      await owner.page.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin || url.protocol === "blob:" || url.protocol === "data:") return route.fallback();
+        externalRequests.push(url.origin);
+        return route.abort();
+      });
       const integrationPage = new WebsiteIntegrationPage(owner.page);
       await integrationPage.goto({ form: form.id, share: true });
       await owner.page.getByRole("tab", { name: "QR code" }).click();
@@ -180,6 +209,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(decodedPng.quietZoneModules).toBeGreaterThanOrEqual(3.5);
       expect(decodedSvg.quietZoneModules).toBeGreaterThanOrEqual(4);
       expect(decodedPng.contrastRatio).toBeGreaterThanOrEqual(15);
+      expect(externalRequests).toEqual([]);
 
       // Republish v2 & verify identical decoded QR destination serves v2 cleanly
       const savedV2 = await saveDraftPatch(owner.api, workspace.id, form.id, savedV1.revision, {
@@ -243,6 +273,21 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const integrationPage = new WebsiteIntegrationPage(owner.page);
       await owner.page.setViewportSize({ width: 320, height: 840 });
       await integrationPage.goto({ form: form.id, health: true });
+      const appOrigin = new URL(owner.page.url()).origin;
+      const outward: string[] = [];
+      await owner.page.route("**/*", (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === appOrigin) return route.fallback();
+        outward.push(url.origin);
+        return route.abort();
+      });
+      const checkResult = owner.page.waitForResponse((response) =>
+        new URL(response.url()).pathname.endsWith("/website-integrations") && response.request().method() === "POST");
+      await integrationPage.checkHealthButton.click();
+      const check = await checkResult;
+      expect(check.status()).toBe(200);
+      expect((await check.json()).checks).toMatchObject({ mobile: "pass", qr: "pass", hosted: "pass" });
+      expect(outward).toEqual([]);
       const mobile = owner.page.locator(".integration-health-checks li").filter({ hasText: "Mobile layout" });
       await expect(mobile).toHaveAttribute("data-state", "pass");
       await expect(mobile).toContainText("The hosted form includes its mobile viewport and responsive layout.");
@@ -255,14 +300,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(degradedRes.status()).toBe(200);
       const degraded = (await degradedRes.json()) as typeof healthy;
       expect(degraded.checks.hosted).toBe("failed");
-      expect(degraded.checks.lastSuccessful).toBe(healthy.checked_at);
+      expect(degraded.checks.lastSuccessful).toBe((await check.json()).checked_at);
 
       // UI displays troubleshooting disclosure when degraded
       await integrationPage.goto({ form: form.id, health: true });
       const result = owner.page.getByRole("status").filter({ has: owner.page.getByRole("heading", { name: "Your integration needs attention" }) });
       await expect(result).toHaveAttribute("data-state", "failed");
       await expect(result.locator("time").first()).toHaveAttribute("datetime", degraded.checked_at);
-      await expect(result.locator("time").last()).toHaveAttribute("datetime", healthy.checked_at);
+      await expect(result.locator("time").last()).toHaveAttribute("datetime", (await check.json()).checked_at);
       const troubleshooting = owner.page.getByText("Help me fix this", { exact: true });
       await troubleshooting.click();
       await expect(owner.page.getByRole("link", { name: "Open quote builder" })).toHaveAttribute("href", `/app/builder?form=${form.id}`);
@@ -412,6 +457,18 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(quotationPlacement(iframe, website, embed, "inline", installation, true)).toBe("other");
       expect(quotationPlacement(widget, website, embed, "inline", installation, true)).toBe("expected");
       expect(quotationPlacement(`<!-- ${widget} -->`, website, embed, "inline", installation, true)).toBe("absent");
+
+      const hosted = new URL("/quote/q-0123456789abcdef0123456789abcdef?via=button", application);
+      const respond = (status: number, html: string) => inspectWebsite(website,
+        async () => [{ address: "8.8.8.8", family: 4 }],
+        async () => ({ status, headers: { "content-type": "text/html" }, html }));
+      const observed = await respond(200, `<a href="${hosted.href}">Get a Quote</a>`);
+      expect(observed.kind).toBe("page");
+      if (observed.kind !== "page") throw new Error("The published fixture did not produce a page result");
+      expect(quotationPlacement(observed.page.html, observed.page.url, hosted, "button")).toBe("expected");
+      expect(quotationPlacement('<a href="https://other.example.com/booking">Other service</a>', website, hosted, "button")).toBe("absent");
+      expect(await respond(404, "Not found")).toEqual({ kind: "missing" });
+      expect(await respond(503, "Temporarily unavailable")).toEqual({ kind: "unverified" });
       const started = performance.now();
       let transportCalls = 0;
       const stalled = await inspectWebsite(website, () => new Promise(() => {}), () => {

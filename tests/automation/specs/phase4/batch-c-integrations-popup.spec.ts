@@ -312,6 +312,18 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       try {
         const connectRes = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
         expect(connectRes.status()).toBe(200);
+        expect(await connectRes.json()).toMatchObject({ installation: inst.id, slug: form.slug });
+        await expect.poll(async () => {
+          const response = await owner.api.getWebsiteIntegrations(workspace.id, form.id);
+          expect(response.status()).toBe(200);
+          const record = (await response.json()).find((entry: { id: string }) => entry.id === inst.id);
+          return record?.checked_at && {
+            step: record.step,
+            version: record.checks?.verifiedVersion,
+            website: record.checks?.website,
+            placement: record.checks?.placement,
+          };
+        }, { timeout: 15_000 }).toEqual({ step: "verify", version: 1, website: "unverified", placement: "unverified" });
 
         // Replay with same verifier must fail cleanly (single-use proof consumed on connect)
         const replayRes = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
