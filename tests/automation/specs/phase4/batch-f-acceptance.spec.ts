@@ -65,16 +65,29 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
 
         // Negative UI guard: accept requires explicit terms confirmation step
         await customerPage.acceptButton.click();
-        const ackBox = anon.page.getByRole("checkbox").first();
-        if (await ackBox.isVisible()) await ackBox.check();
-        const confirmBtn = anon.page.getByRole("button", { name: /Confirm acceptance|Accept/iu }).last();
+        const ackBox = anon.page.getByLabel("I have reviewed the quotation and its terms");
+        const confirmBtn = anon.page.getByRole("button", { name: "Confirm acceptance", exact: true });
+        await expect(confirmBtn).toBeDisabled();
+        await ackBox.check();
+        const notified = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/public-quotations/access"
+          && response.request().method() === "POST" && response.request().postDataJSON()?.action === "accept");
         await confirmBtn.click();
-        await expect(anon.page.getByRole("heading", { name: /Thank you/iu })).toBeVisible();
+        const acceptance = await notified;
+        expect(acceptance.status()).toBe(200);
+        const { acceptedAt } = await acceptance.json() as { acceptedAt: string };
+        await expect(customerPage.titleHeading).toHaveText("Thank you, Alex!");
 
-        // Dashboard outcome synchronizes to "accepted" while billing remains out-of-scope (no false payment)
+        const history = await owner.api.getQuotationRevisions(workspace.id, issued.quotationId);
+        expect(history.status()).toBe(200);
+        const [revision] = (await history.json()).revisions;
+        expect(revision).toMatchObject({ revision: 1, status: "accepted", totalCents: 234_900, currency: "USD" });
+        expect(Date.parse(revision.acceptedAt)).toBe(Date.parse(acceptedAt));
+
+        // Customer acceptance is separate from a business-recorded commercial outcome.
         const outcomeRes = await owner.api.getQuotationOutcome(workspace.id, issued.quotationId);
         expect(outcomeRes.status()).toBe(200);
-        expect(((await outcomeRes.json()) as { status: string }).status).toBe("accepted");
+        expect(await outcomeRes.json()).toEqual({ status: "open", version: 0, history: [] });
 
         // Paid workspace saves notification intent for acceptance
         const outboxCount = Number(

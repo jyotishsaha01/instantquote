@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { Page, Route } from "@playwright/test";
+import type { APIResponse, Page, Route } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConfiguredQuoteOracle, calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
@@ -34,6 +34,31 @@ async function reviewAndIssueInBrowser(page: Page, workspaceId: string, expected
   expect(issued.status()).toBe(201);
   await expect(review).not.toBeVisible();
   return (await issued.json()) as { quotation: { id: string; revision: number; totalCents: number; currency: string } };
+}
+
+async function loseFirstPostResponse(page: Page, endpoint: string, matches = (_body: Record<string, unknown>) => true) {
+  let committed: APIResponse | undefined;
+  let submitted: Record<string, unknown> | undefined;
+  const handler = async (route: Route) => {
+    if (committed || route.request().method() !== "POST") {
+      await route.continue();
+      return;
+    }
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    if (!matches(body)) {
+      await route.continue();
+      return;
+    }
+    submitted = body;
+    committed = await route.fetch({ timeout: 8_000 });
+    await route.abort();
+  };
+  await page.route(endpoint, handler);
+  return {
+    committed: () => committed,
+    submitted: () => submitted,
+    stop: () => page.unroute(endpoint, handler),
+  };
 }
 
 test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25)", () => {
@@ -115,20 +140,38 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByRole("heading", { name: "Free E2E Cleaning Service" })).toBeVisible();
         await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
         await expect(anon.page.locator(".estimate strong").first()).toHaveText("$100.00");
-        const receiptResponse = anon.page.waitForResponse((response) =>
-          response.url().endsWith(`/api/public-quotes/${form.slug}/enquiries`) && response.request().method() === "POST");
+        const enquiryEndpoint = `/api/public-quotes/${form.slug}/enquiries`;
+        const lostEnquiry = await loseFirstPostResponse(anon.page, "**" + enquiryEndpoint);
         await publicQuote.submitEnquiry("Jordan Free Journey", custEmail);
-        const enqRes = await receiptResponse;
-        expect(enqRes.status()).toBe(201);
-        const { receipt } = (await enqRes.json()) as { receipt: { reference: string; totalCents: number; currency: string } };
-        expect(receipt).toMatchObject({ totalCents: oracleEnq.totalCents, currency: "USD" });
-        await expect(publicQuote.receiptHeading).toHaveText("Thank you, Jordan Free Journey!");
-        await expect(publicQuote.referenceText).toHaveText(receipt.reference);
-        expect(harness.queryJsonRows(`
-          select total_cents, currency, quote_version
+        await expect(anon.page.getByRole("alert")).toContainText("We couldn’t confirm this enquiry.");
+        await expect(publicQuote.nameInput).toHaveValue("Jordan Free Journey");
+        await expect(publicQuote.emailInput).toHaveValue(custEmail);
+        await expect(publicQuote.receiptHeading).toHaveCount(0);
+        expect(lostEnquiry.committed()?.status()).toBe(201);
+        const committedReceipt = (await lostEnquiry.committed()!.json()) as {
+          receipt: { reference: string; totalCents: number; currency: string };
+        };
+        const enquiries = () => harness.queryJsonRows(`
+          select id, total_cents, currency, quote_version
           from public.workspace_quote_enquiries
-          where workspace_id = '${workspace.id}' and form_id = '${form.id}' and id = '${receipt.reference}'
-        `)).toEqual([{ total_cents: 10_000, currency: "USD", quote_version: 3 }]);
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+        `);
+        expect(enquiries()).toEqual([{
+          id: committedReceipt.receipt.reference, total_cents: 10_000, currency: "USD", quote_version: 3,
+        }]);
+        await lostEnquiry.stop();
+        const replayEnquiry = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === enquiryEndpoint && response.request().method() === "POST");
+        await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
+        const enqRes = await replayEnquiry;
+        expect(enqRes.status()).toBe(200);
+        expect(enqRes.request().postDataJSON()).toEqual(lostEnquiry.submitted());
+        const { receipt } = (await enqRes.json()) as typeof committedReceipt;
+        expect(receipt).toEqual(committedReceipt.receipt);
+        expect(receipt).toMatchObject({ totalCents: oracleEnq.totalCents, currency: "USD" });
+        await expect(publicQuote.receiptHeading).toHaveText("Thank you, Jordan!");
+        await expect(publicQuote.referenceText).toHaveText(receipt.reference);
+        expect(enquiries()).toHaveLength(1);
 
         // Open the persisted enquiry on the business side before editing the formal quotation.
         const inbox = new LeadsAndQuotationsPage(owner.page);
@@ -267,20 +310,40 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const confirm = anon.page.getByRole("button", { name: "Confirm acceptance" });
         await expect(confirm).toBeDisabled();
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
+        const shareAccessPath = "/api/public-quotations/access";
+        const lostAcceptance = await loseFirstPostResponse(anon.page, "**" + shareAccessPath, (body) => body.action === "accept");
         await confirm.click();
-        await expect(customerQuote.titleHeading).toHaveText("Thank you, Jordan!");
-        const acceptanceRows = harness.queryJsonRows<{
+        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(customerQuote.titleHeading).toHaveText("Confirm your acceptance");
+        await expect(anon.page.getByLabel("I have reviewed the quotation and its terms")).toBeChecked();
+        expect(lostAcceptance.committed()?.status()).toBe(200);
+        const acceptance = (await lostAcceptance.committed()!.json()) as { acceptedAt: string };
+        const acceptances = () => harness.queryJsonRows<{
           revision: number; total_cents: number; currency: string; accepted_at: string; terms_acknowledged: boolean;
         }>(`
           select revision, total_cents, currency, accepted_at, terms_acknowledged from public.workspace_quotation_acceptances
           where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
         `);
-        expect(acceptanceRows).toMatchObject([{ revision: 2, total_cents: 211_410, currency: "USD", terms_acknowledged: true }]);
-        const repeat = await anon.api.postPublicQuotationAccess({
-          token: shareJson.token, action: "accept", revision: 2, totalCents: 211_410, currency: "USD", acknowledged: true,
-        });
-        expect(repeat.status()).toBe(200);
-        expect(Date.parse((await repeat.json()).acceptedAt)).toBe(Date.parse(acceptanceRows[0].accepted_at));
+        const acceptedRows = acceptances();
+        expect(acceptedRows).toMatchObject([{ revision: 2, total_cents: 211_410, currency: "USD", terms_acknowledged: true }]);
+        expect(Date.parse(acceptance.acceptedAt)).toBe(Date.parse(acceptedRows[0].accepted_at));
+
+        await lostAcceptance.stop();
+        const replayAcceptance = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === shareAccessPath && response.request().method() === "POST"
+          && response.request().postDataJSON()?.action === "accept");
+        const [, simultaneousRetry] = await Promise.all([
+          confirm.click(),
+          anon.api.postPublicQuotationAccess(lostAcceptance.submitted()),
+        ]);
+        const browserAcceptance = await replayAcceptance;
+        expect(browserAcceptance.status()).toBe(200);
+        expect(browserAcceptance.request().postDataJSON()).toEqual(lostAcceptance.submitted());
+        expect(await browserAcceptance.json()).toEqual(acceptance);
+        expect(simultaneousRetry.status()).toBe(200);
+        expect(await simultaneousRetry.json()).toEqual(acceptance);
+        expect(acceptances()).toEqual(acceptedRows);
+        await expect(customerQuote.titleHeading).toHaveText("Thank you, Jordan!");
         await anon.page.reload();
         await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
         await expect(customerQuote.acceptButton).toHaveCount(0);
@@ -289,10 +352,10 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           where workspace_id = '${workspace.id}' and id = '${receipt.reference}'
         `)).toBe("new");
         expect(await (await owner.api.getQuotationOutcome(workspace.id, quotationId)).json())
-          .toMatchObject({ status: "accepted" });
-        await owner.page.goto(`/app/quotations?quote=${quotationId}`);
+          .toMatchObject({ status: "open" });
+        await owner.page.bringToFront();
         const acceptedSummary = owner.page.getByRole("region", { name: "Customer acceptance" });
-        await expect(acceptedSummary.getByRole("heading", { name: "Quotation accepted" })).toBeVisible();
+        await expect(acceptedSummary.getByRole("heading", { name: "Quotation accepted" })).toBeVisible({ timeout: 18_000 });
         await expect(acceptedSummary).toContainText("Version 2 · $2,114.10 USD");
         await expect(owner.page.getByRole("region", { name: "Original enquiry" })).toContainText("Lead status · New");
 
@@ -302,22 +365,11 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByText(/Version 2.*2,114.10/u)).toBeVisible();
         const submitBooking = anon.page.getByRole("button", { name: "Submit booking request" });
         const endpoint = "**/api/public-quotations/booking";
-        let lostStatus: number | undefined;
-        const dropCommittedResponse = async (route: Route) => {
-          const request = route.request().postDataJSON() as { details?: unknown };
-          if (lostStatus !== undefined || !request.details) {
-            await route.continue();
-            return;
-          }
-          const committed = await route.fetch({ timeout: 8_000 });
-          lostStatus = committed.status();
-          await route.abort();
-        };
-        await anon.page.route(endpoint, dropCommittedResponse);
+        const lostBooking = await loseFirstPostResponse(anon.page, endpoint, (body) => Boolean(body.details));
         await submitBooking.click();
         await expect(anon.page.getByRole("alert")).toHaveText("The request couldn’t be saved. Try again.");
-        expect(lostStatus).toBe(201);
-        await anon.page.unroute(endpoint, dropCommittedResponse);
+        expect(lostBooking.committed()?.status()).toBe(201);
+        await lostBooking.stop();
         const bookings = () => harness.queryJsonRows<{ id: string }>(`
           select id, revision, preferred_date, status from public.workspace_booking_requests
           where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
@@ -329,6 +381,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await submitBooking.click();
         const bookingResponse = await replayBooking;
         expect(bookingResponse.status()).toBe(200);
+        expect(bookingResponse.request().postDataJSON()).toEqual(lostBooking.submitted());
         expect(await bookingResponse.json()).toMatchObject({ request: { id: committedBooking[0].id } });
         await expect(anon.page.getByRole("heading", { name: "Request received!" })).toBeVisible();
         expect(bookings()).toEqual(committedBooking);
