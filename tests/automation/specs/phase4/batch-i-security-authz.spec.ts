@@ -16,11 +16,12 @@ import {
   syntheticEmail,
   syntheticPngBuffer,
 } from "../../factories/test-data.ts";
+import { OwnerShellComponent } from "../../pages/owner-shell.component.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & SSRF (SP01–SP14, SP22)", () => {
   test(
-    "IQ-P4-15-TC001 P4-AUTO-SEC-02: Session revocation, direct DB RLS enforcement across Phase 4 tables, private asset/PDF isolation & log/header redaction @phase4 @security @email",
+    "IQ-P4-15-TC001 P4-AUTO-SEC-02: Browser sign-out, direct DB RLS enforcement across Phase 4 tables, private asset/PDF isolation & log/header redaction @phase4 @security @email",
     async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4",
@@ -31,10 +32,10 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
         testCaseId: "IQ-P4-15-TC001,P4-AUTO-SEC-02",
         tags: ["@phase4", "@security", "@email"],
         expectedResult:
-          "Authenticated Supabase RLS blocks Tenant B from reading Tenant A enquiries, quotations, acceptances, bookings, analytics, and email preferences; revoked sessions fail cleanly; private quotation headers enforce no-referrer/no-store/X-Robots-Tag; Free entitlement bypasses reject 403.",
+          "Authenticated Supabase RLS blocks Tenant B from reading Tenant A enquiries, quotations, acceptances, bookings, analytics, and email preferences; the signed-out session is denied; private quotation headers enforce no-referrer/no-store/X-Robots-Tag; Free entitlement bypasses reject 403.",
       });
 
-      const { workspace, owner, member } = await provisionRoleMatrix({ currency: "USD" });
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
       const { ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
       const logoBuf = await syntheticPngBuffer("#1e3a5f");
       expect((await owner.api.uploadLogo(workspace.id, "tenant-logo.png", "image/png", logoBuf)).status()).toBe(200);
@@ -47,53 +48,112 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
         items: [{ label: "Private Consultation", quantity: 1, unitCents: 185_000 }],
       });
 
-      // 1. Cross-tenant & Role Authorization (SP01, SP04, SP12, SP13)
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const updated = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 185_000, minimum: 185_000, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", rate: 0, required: true, options: [] }],
+      });
+      expect((await publishForm(owner.api, workspace.id, form, updated.revision)).status).toBe(200);
+      expect((await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
+        generation: issued.generation,
+        booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
+      })).status()).toBe(200);
+      const anonymous = await openAnonymousSession(browser, qaEnv.baseURL);
+      let enquiryId: string;
+      try {
+        const enquiry = await anonymous.api.submitPublicEnquiry(form.slug, {
+          version: 1, submissionKey: randomUUID(), name: "Private Enquiry",
+          email: syntheticEmail("private-enquiry"), consent: true, answers: { rooms: "2" },
+        });
+        expect(enquiry.status()).toBe(201);
+        enquiryId = (await enquiry.json()).receipt.reference;
+        expect((await anonymous.api.postPublicQuotationAccess({
+          token: issued.token, action: "accept", revision: issued.revision,
+          totalCents: 185_000, currency: "USD", acknowledged: true,
+        })).status()).toBe(200);
+        expect((await anonymous.api.postPublicQuotationBooking(buildBookingRequestInput({
+          token: issued.token, time: null, location: null, notes: null,
+        }))).status()).toBe(201);
+      } finally {
+        await anonymous.context.close();
+      }
+
       expect((await ownerB.api.getQuotationRecord(workspace.id, issued.quotationId)).status()).toBe(404);
       expect((await ownerB.api.getIssuedQuotationPdf(workspace.id, issued.quotationId)).status()).toBe(404);
       expect((await ownerB.api.getEnquiries(workspace.id)).status()).toBe(404);
+      expect((await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId)).status()).toBe(200);
       expect((await member.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
-      expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(403); // Free workspace cannot access paid email
+      expect((await manager.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
+      expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
 
-      // 2. Direct Supabase RLS verification as Tenant B (authenticated JWT) & anon client (SP01, SP02)
-      const tenantBClient = createClient(qaEnv.supabaseUrl, qaEnv.supabasePublishableKey, {
+      const newClient = () => createClient(qaEnv.supabaseUrl, qaEnv.supabasePublishableKey, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
-      const signInB = await tenantBClient.auth.signInWithPassword({
-        email: ownerB.user.email,
-        password: ownerB.user.password,
-      });
-      expect(signInB.error).toBeNull();
+      const signIn = async (actor: typeof owner) => {
+        const client = newClient();
+        const { error } = await client.auth.signInWithPassword({
+          email: actor.user.email, password: actor.user.password,
+        });
+        expect(error).toBeNull();
+        return client;
+      };
+      const [ownerClient, tenantBClient] = await Promise.all([signIn(owner), signIn(ownerB)]);
+      const anonClient = newClient();
 
+      // Prove that each selected record exists and that its column is readable to the correct tenant.
+      const records = [
+        { table: "workspaces", id: workspace.id, scoped: false },
+        { table: "workspace_quote_forms", id: form.id, scoped: true },
+        { table: "workspace_quote_enquiries", id: enquiryId, scoped: true },
+        { table: "workspace_quotation_versions", id: issued.quotationId, scoped: true },
+      ];
+      for (const { table, id, scoped } of records) {
+        const read = (client: typeof ownerClient) => {
+          const query = client.from(table).select("id").eq("id", id);
+          return scoped ? query.eq("workspace_id", workspace.id) : query;
+        };
+        const own = await read(ownerClient);
+        expect(own.error, table).toBeNull();
+        expect(own.data, table).toEqual([{ id }]);
+        const crossTenant = await read(tenantBClient);
+        expect(crossTenant.error, table).toBeNull();
+        expect(crossTenant.data, table).toEqual([]);
+      }
+
+      // These tables are service-only. An empty result is insufficient to establish the grant boundary.
       for (const table of [
-        "workspaces",
-        "workspace_quote_forms",
-        "workspace_quote_enquiries",
-        "workspace_quotation_versions",
         "workspace_quotation_acceptances",
         "workspace_booking_requests",
         "workspace_quote_form_visits",
-      ]) {
-        const res = await tenantBClient.from(table).select("*").eq(table === "workspaces" ? "id" : "workspace_id", workspace.id);
-        expect(res.data ?? [], `RLS leaked rows in ${table} to Tenant B`).toHaveLength(0);
-      }
-
-      // Email outbox & suppression tables must be completely inaccessible to authenticated users
-      for (const restrictedTable of [
         "workspace_email_preferences",
         "workspace_transactional_email_outbox",
         "transactional_email_suppressions",
       ]) {
-        const res = await tenantBClient.from(restrictedTable).select("*");
-        expect(res.error ?? (res.data?.length === 0 ? "empty" : null)).toBeTruthy();
-        expect(res.data ?? []).toHaveLength(0);
+        for (const client of [ownerClient, tenantBClient, anonClient]) {
+          const result = await client.from(table).select("*").limit(1);
+          expect(result.data, table).toBeNull();
+          expect(result.error?.code, table).toBe("42501");
+        }
       }
+      const unavailableWrite = await tenantBClient.from("workspace_quote_enquiries")
+        .update({ follow_up_notes: "Other workspace" }).eq("id", enquiryId);
+      expect(unavailableWrite.error?.code).toBe("42501");
+      expect(harness.queryScalar(`select follow_up_notes from public.workspace_quote_enquiries
+        where workspace_id = '${workspace.id}' and id = '${enquiryId}'`)).toBe("");
 
-      // Direct storage download without auth / cross-tenant must fail cleanly (SP02, SP13)
-      const anonClient = createClient(qaEnv.supabaseUrl, qaEnv.supabasePublishableKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const storageAttempt = await anonClient.storage.from("quotation-pdfs").download(`${workspace.id}/${issued.quotationId}.pdf`);
-      expect(storageAttempt.error).toBeTruthy();
+      const logoPath = harness.queryScalar(`select logo_path from public.workspaces where id = '${workspace.id}'`);
+      expect(logoPath).toMatch(new RegExp(`^${workspace.id}/[a-f0-9-]+[.]webp$`, "u"));
+      const ownLogo = await ownerClient.storage.from("workspace-logos").download(logoPath);
+      expect(ownLogo.error).toBeNull();
+      expect(ownLogo.data?.size).toBeGreaterThan(0);
+      for (const client of [tenantBClient, anonClient]) {
+        const denied = await client.storage.from("workspace-logos").download(logoPath);
+        expect(denied.error).not.toBeNull();
+        expect(denied.data).toBeNull();
+      }
 
       // 3. Private quotation headers & Secret leakage checks (SP02, SP04, SP14, SP22)
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -115,12 +175,12 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
         await anon.context.close();
       }
 
-      // 4. Global session revocation invalidates active owner cookies on API requests (SP01)
-      await harness.admin.auth.admin.signOut(owner.user.id, "global").catch(() => {});
-      await owner.page.goto("/login");
-      await owner.context.clearCookies();
-      const postLogoutApi = await owner.api.getEnquiries(workspace.id);
-      expect([401, 403]).toContain(postLogoutApi.status());
+      await owner.page.goto("/app");
+      expect((await owner.api.getEnquiries(workspace.id)).status()).toBe(200);
+      await new OwnerShellComponent(owner.page).signOut();
+      expect((await owner.api.getEnquiries(workspace.id)).status()).toBe(401);
+      await owner.page.goto("/app");
+      await expect(owner.page).toHaveURL(/\/login(?:\?|$)/u);
 
       testInfo.annotations.push({
         type: "partial",
