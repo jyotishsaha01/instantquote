@@ -308,8 +308,9 @@ export class WorkspaceApiClient {
     });
   }
 
-  postQuotationShare(workspaceId: string, quotationId: string, body: unknown): Promise<APIResponse> {
-    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/share`, {
+  postQuotationShare(workspaceId: string, quotationId: string, body: unknown, revision?: number): Promise<APIResponse> {
+    const query = revision === undefined ? "" : `?revision=${revision}`;
+    return this.request.post(`/api/workspaces/${workspaceId}/quotations/${quotationId}/share${query}`, {
       headers: this.headers({ "Content-Type": "application/json" }),
       data: body,
     });

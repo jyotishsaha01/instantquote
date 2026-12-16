@@ -1,22 +1,24 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
 import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
-import { syntheticEmail } from "../../factories/test-data.ts";
+import { syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communication (QA01–QA20)", () => {
   test(
-    "IQ-P4-11-TC001: Private branded quotation, exact amount/terms/PDF inspection & acceptance synchronization @phase4 @conversion",
+    "IQ-P4-11-TC001: Private branded quotation, acceptance and historical PDF after a newer revision @phase4 @conversion",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "F",
         module: "4.11 Quotation Acceptance",
-        requirementId: "QA02,QA03,QA04,QA05,QA06,QA07,QA12,QA13,QA16,QA18,QA19,QA20",
+        requirementId: "QA02,QA03,QA04,QA05,QA06,QA07,QA11,QA12,QA13,QA16,QA18,QA19,QA20,QM15,PDF13",
         scenarioId: "Private Branded View, PDF Download & Explicit Acceptance",
-        testCaseId: "IQ-P4-11-TC001",
+        testCaseId: "IQ-P4-11-TC001,IQ-P4-E2E-TC012,IQ-P4-E2E-TC015",
         tags: ["@phase4", "@conversion"],
         expectedResult:
           "Customer views private quotation without owner cookies, downloads issued $2,349.00 PDF, confirms exact version+amount with terms acknowledgement, and synchronizes dashboard outcome cleanly.",
@@ -24,7 +26,12 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
 
       // Verify paid Growth workspace queues business acceptance intent while preserving strict privacy headers
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const terms = "Original terms: retain the agreed coverage and album.";
+      const originalLogo = await syntheticPngBuffer("#8c6741", 64, 64);
+      expect((await owner.api.uploadLogo(workspace.id, "original.png", "image/png", originalLogo)).status()).toBe(200);
       const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+        validUntil: "2099-12-31",
+        terms,
         currency: "USD",
         title: "Eleanor Private Acceptance Proposal",
         customerName: "Alex Morgan",
@@ -55,13 +62,24 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         // Private PDF download matches issued $2,349.00 document independently
         const pdfRes = await anon.api.postPublicQuotationAccess({ token: issued.token, action: "pdf" });
         expect(pdfRes.status()).toBe(200);
-        const parsedPdf = inspectPdfBuffer(Buffer.from(await pdfRes.body()));
+        const originalPdfBytes = await pdfRes.body();
+        const parsedPdf = inspectPdfBuffer(originalPdfBytes);
+        expect(parsedPdf.imageCount).toBeGreaterThan(0);
+        expect(parsedPdf.fullText).toContain(terms);
+        const logoRes = await anon.api.postPublicQuotationAccess({ token: issued.token, action: "logo" });
+        expect(logoRes.status()).toBe(200);
+        const originalLogoBytes = await logoRes.body();
         expect(parsedPdf.fullText).toContain("$2,349.00");
 
         // Customer UI view + explicit terms acknowledgement acceptance
         await customerPage.gotoQuotation(issued.token);
         await expect(customerPage.titleHeading).toContainText("Eleanor Private Acceptance Proposal");
-        await expect(customerPage.itemizedPricingRegion).toContainText("$2,349");
+        await expect(customerPage.itemizedPricingRegion.locator(".private-quote-items dd")).toHaveText([
+          "$1,499.00", "$650.00", "$200.00",
+        ]);
+        await expect(customerPage.itemizedPricingRegion.locator(".private-quote-total strong")).toHaveText("$2,349.00 USD");
+        await expect(anon.page.locator(".private-quote-facts time")).toHaveAttribute("datetime", "2099-12-31");
+        await expect(anon.page.getByText(terms, { exact: true })).toBeVisible();
 
         // Negative UI guard: accept requires explicit terms confirmation step
         await customerPage.acceptButton.click();
@@ -94,6 +112,71 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'`),
         );
         expect(outboxCount).toBeGreaterThanOrEqual(1);
+
+        const receipts = () => harness.queryJsonRows(`
+          select revision, accepted_at, total_cents, currency, terms_acknowledged
+          from public.workspace_quotation_acceptances
+          where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}' order by revision
+        `);
+        const originalReceipts = receipts();
+        expect(originalReceipts).toMatchObject([{ revision: 1, total_cents: 234_900, currency: "USD", terms_acknowledged: true }]);
+
+        const updatedLogo = await syntheticPngBuffer("#315e82", 64, 64);
+        expect((await owner.api.uploadLogo(workspace.id, "updated.png", "image/png", updatedLogo)).status()).toBe(200);
+        const items = [
+          { label: "Signature package", quantity: 1, unitCents: 149_900 },
+          { label: "Cinematic film", quantity: 1, unitCents: 65_000 },
+          { label: "Heirloom album", quantity: 1, unitCents: 20_000 },
+        ];
+        const revised = calculateItemizedQuotation({ items, discountPercent: 10 });
+        expect(revised.totalCents).toBe(211_410);
+        const changed = await owner.api.postQuotationRevision(workspace.id, issued.quotationId, {
+          revision: 1, requestId: randomUUID(), validUntil: "2099-12-31", terms: "Terms for version two.",
+          pricing: { items, discountCents: revised.discountCents, taxCents: 0 },
+        });
+        expect(changed.status()).toBe(201);
+        const newHistory = await owner.api.getQuotationRevisions(workspace.id, issued.quotationId);
+        expect(newHistory.status()).toBe(200);
+        expect((await newHistory.json()).revisions).toMatchObject([
+          { revision: 2, status: "issued", totalCents: 211_410, acceptedAt: null },
+          { revision: 1, status: "accepted", totalCents: 234_900, acceptedAt },
+        ]);
+
+        await anon.page.reload();
+        await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
+        await expect(anon.page.locator(".private-quote-facts dd").nth(1)).toHaveText("1");
+        await expect(anon.page.getByText(terms, { exact: true })).toBeVisible();
+        await expect(customerPage.acceptButton).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: /reject|decline|request (?:a )?(?:change|revision)/iu })).toHaveCount(0);
+
+        const downloadReady = anon.page.waitForEvent("download");
+        await customerPage.downloadPdfButton.click();
+        const historicalDownload = await downloadReady;
+        expect(historicalDownload.suggestedFilename()).toBe(`quotation-${issued.quotationId}-r1.pdf`);
+        const historicalPdf = await anon.api.postPublicQuotationAccess({ token: issued.token, action: "pdf" });
+        expect(historicalPdf.status()).toBe(200);
+        const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+        expect(digest(await historicalPdf.body())).toBe(digest(originalPdfBytes));
+        const historicalLogo = await anon.api.postPublicQuotationAccess({ token: issued.token, action: "logo" });
+        expect(historicalLogo.status()).toBe(200);
+        expect((await historicalLogo.body()).equals(originalLogoBytes)).toBe(true);
+
+        // Advance only the disposable link's deadlines. The issued snapshot and receipt are untouched.
+        harness.queryScalar(`update public.workspace_quotation_share_links
+          set expires_at = now() - interval '1 hour', view_until = now() - interval '1 hour'
+          where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}' and revision = 1`);
+        await anon.page.reload();
+        await expect(anon.page.getByText("This quotation link is unavailable. Ask the business for a new link.", { exact: true })).toBeVisible();
+        await expect(customerPage.downloadPdfButton).toHaveCount(0);
+        for (const action of ["view", "pdf", "logo"] as const) {
+          const denied = await anon.api.postPublicQuotationAccess({ token: issued.token, action });
+          expect(denied.status()).toBe(404);
+          expect(await denied.json()).toEqual({ error: "This quotation link is unavailable. Ask the business for a new link." });
+        }
+        expect(receipts()).toEqual(originalReceipts);
+        const ownerPdf = await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId, 1);
+        expect(ownerPdf.status()).toBe(200);
+        expect(digest(await ownerPdf.body())).toBe(digest(originalPdfBytes));
       } finally {
         await anon.context.close();
       }
@@ -161,18 +244,27 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           acknowledged: true,
         });
         expect(staleAccept.status()).toBe(409);
+        expect(await staleAccept.json()).toMatchObject({ code: "superseded" });
+        const stale = new CustomerConversionPage(anon.page);
+        await stale.gotoQuotation(q1.token);
+        await expect(anon.page.getByText("A newer quotation is available", { exact: true })).toBeVisible();
+        await expect(stale.acceptButton).toHaveCount(0);
 
         // Revoke active link -> token fails immediately with 404
         expect(
-          (await ownerA.api.postQuotationShare(workspaceA.id, q1.quotationId, { action: "revoke", generation: q1.generation })).status(),
+          (await ownerA.api.postQuotationShare(workspaceA.id, q1.quotationId, { action: "revoke", generation: q1.generation }, 1)).status(),
         ).toBe(200);
         expect((await anon.api.postPublicQuotationAccess({ token: q1.token, action: "view" })).status()).toBe(404);
 
-        // Simulated expired DB deadline rejects acceptance
         const q2 = await createIssuedPrivateQuotation(ownerA.api, workspaceA.id, { currency: "USD" });
-        harness.queryScalar(
-          `update public.workspace_quotation_share_links set expires_at = now() - interval '2 hours' where quotation_id = '${q2.quotationId}';`,
-        );
+        // Simulate elapsed quotation validity while preserving an authorized read-only window.
+        harness.queryScalar(`update public.workspace_quotation_versions set valid_until = '2000-01-01'
+          where workspace_id = '${workspaceA.id}' and id = '${q2.quotationId}' and revision = 1`);
+        harness.queryScalar(`update public.workspace_quotation_share_links set expires_at = now() - interval '2 hours'
+          where workspace_id = '${workspaceA.id}' and quotation_id = '${q2.quotationId}' and revision = 1`);
+        await stale.gotoQuotation(q2.token);
+        await expect(anon.page.getByText("This quotation has expired", { exact: true })).toBeVisible();
+        await expect(stale.acceptButton).toHaveCount(0);
         const expiredAccept = await anon.api.postPublicQuotationAccess({
           token: q2.token,
           action: "accept",
@@ -181,7 +273,10 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           currency: q2.currency,
           acknowledged: true,
         });
-        expect([404, 409]).toContain(expiredAccept.status());
+        expect(expiredAccept.status()).toBe(409);
+        expect(await expiredAccept.json()).toMatchObject({ code: "expired" });
+        expect(harness.queryScalar(`select count(*) from public.workspace_quotation_acceptances
+          where workspace_id = '${workspaceA.id}'`)).toBe("0");
       } finally {
         await anon.context.close();
       }

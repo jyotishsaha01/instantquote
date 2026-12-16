@@ -143,6 +143,8 @@ export async function createIssuedPrivateQuotation(
     customerName: string;
     customerEmail: string;
     validUntil: string;
+    terms: string;
+    acceptanceEnabled: boolean;
     items: Array<{ label: string; quantity: number; unitCents: number }>;
     discountCents: number;
     taxCents: number;
@@ -156,6 +158,7 @@ export async function createIssuedPrivateQuotation(
     ...(options?.customerName ? { customerName: options.customerName } : {}),
     ...(options?.customerEmail ? { customerEmail: options.customerEmail } : {}),
     ...(options?.validUntil ? { validUntil: options.validUntil } : {}),
+    ...(options?.terms !== undefined ? { terms: options.terms } : {}),
     ...(options?.items ? { items: options.items } : {}),
     ...(options?.discountCents !== undefined ? { discountCents: options.discountCents } : {}),
     ...(options?.taxCents !== undefined ? { taxCents: options.taxCents } : {}),
@@ -173,6 +176,17 @@ export async function createIssuedPrivateQuotation(
   const shareRes = await api.postQuotationShare(workspaceId, quotationId, { action: "create", generation: null });
   expect(shareRes.status()).toBe(200);
   const shareJson = (await shareRes.json()) as { token: string; generation: string; expiresAt: string };
+  // Published links are view-only until the workspace explicitly enables acceptance.
+  let generation = shareJson.generation;
+  if (options?.acceptanceEnabled !== false) {
+    const configured = await api.patchQuotationShare(workspaceId, quotationId, {
+      generation, acceptanceEnabled: true, email: null, phone: null, whatsapp: null,
+    });
+    expect(configured.status()).toBe(200);
+    const saved = (await configured.json()) as { generation: string; options: { acceptanceEnabled: boolean } };
+    expect(saved.options.acceptanceEnabled).toBe(true);
+    generation = saved.generation;
+  }
 
   return {
     quotationId,
@@ -180,7 +194,7 @@ export async function createIssuedPrivateQuotation(
     totalCents: issued.quotation.totalCents,
     currency: issued.quotation.currency,
     token: shareJson.token,
-    generation: shareJson.generation,
+    generation,
     expiresAt: shareJson.expiresAt,
   };
 }
