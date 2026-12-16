@@ -14,11 +14,13 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import {
+  assertAccessibilityBaseline,
+  assertInteractiveGeometryAndNoOverlap,
   assertNoHorizontalOverflow,
   executeSeededActions,
   injectTransientNetworkFailure,
 } from "../../helpers/resilience.ts";
-import { syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
+import { buildBusinessProfile, syntheticEmail, syntheticPngBuffer, uniqueNonce } from "../../factories/test-data.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -532,8 +534,26 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const savedV1 = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
-        experience: { layout: "steps", summary: "breakdown" },
+        currencyOverride: "USD",
+        experience: { layout: "steps", summary: "breakdown", contactMethod: "email", askNotes: true },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "pkg",
+            label: "Package",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "basic", label: "Basic", cents: 0 },
+              { id: "pro", label: "Pro", cents: 5000 },
+            ],
+          },
+          { id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] },
+          { id: "extra", label: "Sanitize", kind: "checkbox", required: false, rate: 1500, options: [] },
+          { id: "notes_fld", label: "Access note", kind: "text", required: false, rate: 0, options: [], settings: { preset: "shortText" } },
+          { id: "removed_fld", label: "Legacy add-on", kind: "text", required: false, rate: 0, options: [], settings: { preset: "shortText" } },
+        ],
       });
       const pubV1 = await publishForm(owner.api, workspace.id, form, savedV1.revision);
       expect(pubV1.status).toBe(200);
@@ -541,26 +561,52 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       const publicQuote = new PublicQuotePage(anon.page);
       try {
-        await anon.page.setViewportSize({ width: 320, height: 760 });
         await publicQuote.gotoHosted(form.slug);
-        await assertNoHorizontalOverflow(anon.page);
-
-        // Step 1 -> proceed to contact step, then Edit back preserving selections
-        const continueBtn = anon.page.getByRole("button", { name: /Continue|Next/iu }).first();
-        if (await continueBtn.isVisible()) {
-          await continueBtn.click();
-          await expect(anon.page.getByRole("button", { name: "Edit my selections" })).toBeVisible();
-          await anon.page.getByRole("button", { name: "Edit my selections" }).click();
-          await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-enquiry-step", "0");
-          await continueBtn.click();
+        for (const width of [1440, 768, 390, 320]) {
+          await anon.page.setViewportSize({ width, height: 760 });
+          await assertNoHorizontalOverflow(anon.page);
+          await assertInteractiveGeometryAndNoOverlap(anon.page.locator("form.customer-form"), width);
         }
+        await assertAccessibilityBaseline(anon.page, anon.page.locator("form.customer-form"));
 
-        // Negative validation: malformed email + Unicode/emoji name preserved cleanly without losing inputs
+        // Step 1: Populate all field kinds -> forward -> Edit back -> verify full restoration & editability
+        await anon.page.getByLabel("Package").selectOption("pro");
+        await anon.page.getByLabel("Rooms").fill("2");
+        await anon.page.getByLabel("Sanitize").check();
+        await anon.page.getByLabel("Access note").fill("Gate 12B");
+        await anon.page.getByLabel("Legacy add-on").fill("Will be removed in v2");
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$165.00");
+
+        const continueBtn = anon.page.getByRole("button", { name: /Continue|Next/iu }).first();
+        await continueBtn.click();
+        await expect(anon.page.getByRole("button", { name: "Edit my selections" })).toBeVisible();
+        await anon.page.getByRole("button", { name: "Edit my selections" }).click();
+        await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-enquiry-step", "0");
+
+        // All Step 1 inputs must be restored identically across forward/back navigation
+        await expect(anon.page.getByLabel("Package")).toHaveValue("pro");
+        await expect(anon.page.getByLabel("Rooms")).toHaveValue("2");
+        await expect(anon.page.getByLabel("Sanitize")).toBeChecked();
+        await expect(anon.page.getByLabel("Access note")).toHaveValue("Gate 12B");
+        await anon.page.getByLabel("Rooms").fill("3"); // Edit value on restored step -> $190.00
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$190.00");
+
+        await continueBtn.click();
+        await assertInteractiveGeometryAndNoOverlap(anon.page.locator("form.customer-form"), 320, publicQuote.submitButton);
+        await assertAccessibilityBaseline(anon.page, anon.page.locator("form.customer-form"));
+
+        // Negative validation: malformed email + phone/notes + Unicode/emoji name preserved cleanly with aria-invalid/role=alert
         const unicodeName = "O’Connor 日本語 ✨";
         await publicQuote.nameInput.fill(unicodeName);
         await publicQuote.emailInput.fill("invalid-email@");
+        const phoneInput = anon.page.getByLabel(/Phone/iu);
+        if (await phoneInput.isVisible()) await phoneInput.fill("+447700900123");
+        const notesInput = anon.page.getByLabel(/Notes|Anything else/iu);
+        if (await notesInput.isVisible()) await notesInput.fill("Keep key under mat");
         await publicQuote.consentCheckbox.check();
         await publicQuote.submitButton.click();
+        await expect(anon.page.locator("[role='alert']").first()).toBeVisible();
+        await expect(publicQuote.emailInput).toHaveAttribute("aria-invalid", "true");
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
 
         // Fix email, inject 1 transient 503 failure, verify recoverable error + retry success after version change
@@ -575,20 +621,28 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
         await fault.restore();
 
-        // Owner materially increases base price while anonymous customer is on stale v1
+        // Owner increases base price and removes `removed_fld` while retaining compatible fields
         const savedV2 = await saveDraftPatch(owner.api, workspace.id, form.id, savedV1.revision, {
           ...savedV1.configuration,
           pricing: { base: 18_000, minimum: 18_000, surcharge: 0, discount: 0 },
+          fields: (savedV1.configuration.fields as Array<{ id: string }>).filter((f) => f.id !== "removed_fld"),
         });
         const pubV2 = await publishForm(owner.api, workspace.id, pubV1.updatedForm, savedV2.revision);
         expect(pubV2.status).toBe(200);
 
-        // Retry submit on stale v1 must show updated estimate reconfirmation banner before final receipt
+        // Retry submit on stale v1 must show updated estimate reconfirmation, preserve compatible selections (pro/3/true), and accept cleanly
         await publicQuote.submitButton.click();
         await expect(anon.page.locator(".enquiry-change-notice")).toBeVisible();
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$320.00");
         await anon.page.getByRole("button", { name: "Confirm updated estimate" }).click();
+        await continueBtn.click();
+        await expect(publicQuote.nameInput).toHaveValue(unicodeName);
+        if (await publicQuote.consentCheckbox.isVisible()) {
+          await publicQuote.consentCheckbox.check();
+        }
         await publicQuote.submitButton.click();
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
+        await expect(anon.page.locator(".enquiry-success")).toContainText("$320.00");
       } finally {
         await anon.context.close();
       }
@@ -759,6 +813,473 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
           const res = await anon.api.getPublicQuotePage(slugHref.replace("/templates/", ""));
           expect(res.status()).toBeLessThan(500);
         }
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-02-CE02-INDUSTRY: Parameterized Free vs Paid industry templates, CTA wording, theme tokens, optional logo & republish isolation @phase4 @pricing",
+    async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "B",
+        module: "4.2 Customer Quotation Experience",
+        requirementId: "CE02,CE10",
+        scenarioId: "Industry Matrix, CTA Wording, Branding Tokens & Absence of Cross-Industry Leakage",
+        testCaseId: "IQ-P4-02-TC001",
+        tags: ["@phase4", "@pricing"],
+        expectedResult:
+          "Free and paid industry templates render domain-authentic fields, CTA text, font/button tokens, missing/present logos, Unicode content, and post-republish updates with zero unrelated industry copy.",
+      });
+
+      const industries = [
+        {
+          plan: "free" as const,
+          template: "cleaning",
+          industry: "Home cleaning",
+          title: "Evergreen Home Care — Clean Estimate ✨",
+          cta: "Request cleaning quote",
+          font: "sans" as const,
+          fontCss: "Geist",
+          button: "rounded" as const,
+          color: "#15803d",
+          uploadLogo: false,
+          expectedFieldText: /Bedroom|Room|Service/iu,
+          forbiddenCrossIndustry: /Wedding ceremony|Cubic feet|Excavation/iu,
+        },
+        {
+          plan: "starter" as const,
+          template: "detailing",
+          industry: "Car detailing",
+          title: "Juniper Detailing — Ceramic & Gloss",
+          cta: "Book detailing estimate",
+          font: "mono" as const,
+          fontCss: "Courier",
+          button: "square" as const,
+          color: "#0f766e",
+          uploadLogo: true,
+          expectedFieldText: /Vehicle/iu,
+          forbiddenCrossIndustry: /Wedding ceremony|Oven cleaning/iu,
+        },
+        {
+          plan: "growth" as const,
+          template: "washing",
+          industry: "Pressure washing",
+          title: "Clearstone Exterior — Façade & Patio",
+          cta: "Get exterior estimate",
+          font: "serif" as const,
+          fontCss: "Georgia",
+          button: "pill" as const,
+          color: "#1d4ed8",
+          uploadLogo: false,
+          expectedFieldText: /Surface/iu,
+          forbiddenCrossIndustry: /Bridal|Wedding photography/iu,
+        },
+      ];
+
+      for (const spec of industries) {
+        await test.step(`${spec.plan} / ${spec.template}`, async () => {
+          const { workspace, owner } = await provisionWorkspaceWithPlan({
+            plan: spec.plan,
+            currency: "USD",
+            industry: spec.industry,
+          });
+          if (spec.uploadLogo) {
+            const logo = await syntheticPngBuffer(spec.color, 64, 64);
+            expect((await owner.api.uploadLogo(workspace.id, "brand.png", "image/png", logo)).status()).toBe(200);
+          }
+
+          const form = await createFormFromTemplate(owner.api, workspace.id, spec.template);
+          const draft = await readDraft(owner.api, workspace.id, form.id);
+          const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+            ...draft.configuration,
+            title: spec.title,
+            appearance: { primary: spec.color, font: spec.font, button: spec.button, cta: spec.cta },
+          });
+          const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+          expect(pub.status).toBe(200);
+
+          const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+          try {
+            await anon.page.goto(`/quote/${form.slug}`);
+            await expect(anon.page.getByRole("heading", { level: 1 })).toContainText(spec.title);
+            const bodyText = await anon.page.locator("section.customer-card").innerText();
+            expect(bodyText).toMatch(spec.expectedFieldText);
+            expect(bodyText).not.toMatch(spec.forbiddenCrossIndustry);
+            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(spec.cta);
+
+            const tokens = await anon.page.locator("section.customer-card").evaluate((el) => {
+              const s = getComputedStyle(el);
+              return {
+                color: s.getPropertyValue("--brand-color").trim().toLowerCase(),
+                font: s.getPropertyValue("--brand-font").trim(),
+              };
+            });
+            expect(tokens.color).toBe(spec.color);
+            expect(tokens.font).toContain(spec.fontCss);
+
+            if (spec.uploadLogo) {
+              expect(
+                await anon.page.locator(".brand-icon img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+              ).toBe(true);
+            } else {
+              await expect(anon.page.locator(".brand-icon img")).toHaveCount(0);
+            }
+
+            // Republish updated CTA & verify live reflection
+            const nextCta = `${spec.cta} v2`;
+            const savedV2 = await saveDraftPatch(owner.api, workspace.id, form.id, saved.revision, {
+              ...saved.configuration,
+              appearance: { primary: spec.color, font: spec.font, button: spec.button, cta: nextCta },
+            });
+            expect((await publishForm(owner.api, workspace.id, pub.updatedForm, savedV2.revision)).status).toBe(200);
+            await anon.page.reload();
+            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(nextCta);
+          } finally {
+            await anon.context.close();
+          }
+        });
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-02-CE06-DEFAULTS: Eligible defaults, conditional defaults, removed/invalid default rejection & alternate locale parity @phase4 @pricing",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "B",
+        module: "4.2 Customer Quotation Experience",
+        requirementId: "CE06,CE10",
+        scenarioId: "Default Selection Resolution, Stale Default Safety & Alternate Locales",
+        testCaseId: "IQ-P4-02-TC002",
+        tags: ["@phase4", "@pricing"],
+        expectedResult:
+          "Configured select/quantity/checkbox defaults produce exact independent initial estimate; invalid default option does not produce NaN and cannot bypass backend validation; de-DE/EUR alternate locale formats decimal/thousands cleanly with indicative deposit parity.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "EUR" });
+      await owner.api.patchWorkspace(
+        workspace.id,
+        buildBusinessProfile({
+          contactEmail: owner.user.email,
+          currency: "EUR",
+          locale: "de-DE",
+          countryCode: "DE",
+        }),
+      );
+
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+
+      // Base 10000 + pro(6000) + 3 * 2000(6000) + checkbox default(2500) = 24500 (€245,00) + conditional rush default(0)
+      const oracleInitial = calculateConfiguredQuoteOracle({
+        baseCents: 10_000,
+        lineItems: [{ cents: 6000 }, { cents: 6000 }, { cents: 2500 }],
+      });
+      expect(oracleInitial.totalCents).toBe(24_500);
+
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        currencyOverride: "EUR",
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 10_000, minimum: 10_000, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "tier",
+            label: "Package tier",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "std", label: "Standard", cents: 0 },
+              { id: "pro", label: "Pro", cents: 6000 },
+              { id: "retired", label: "Retired", cents: 9900, disabled: true },
+            ],
+            settings: { preset: "dropdown", defaultValue: "pro" },
+          },
+          {
+            id: "rooms",
+            label: "Rooms",
+            kind: "quantity",
+            required: true,
+            rate: 2000,
+            options: [],
+            settings: { preset: "quantity", defaultValue: "3" },
+          },
+          {
+            id: "eco",
+            label: "Eco products",
+            kind: "checkbox",
+            required: false,
+            rate: 2500,
+            options: [],
+            settings: { preset: "checkbox", defaultValue: true },
+          },
+          {
+            id: "broken_default",
+            label: "Mandatory choice",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "valid-a", label: "Valid A", cents: 0 },
+              { id: "valid-b", label: "Valid B", cents: 1500 },
+            ],
+            // Stale removed option ID as default must NOT crash UI, render invalid price, or bypass server submit validation
+            settings: { preset: "dropdown", defaultValue: "deleted-option-id" },
+          },
+          {
+            id: "opt_note",
+            label: "Optional note",
+            kind: "text",
+            required: false,
+            rate: 0,
+            options: [],
+            settings: { preset: "shortText" },
+          },
+        ],
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 2500, depositEnabled: true, tip: null },
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        await anon.page.goto(`/quote/${form.slug}`);
+        // Disabled option `retired` hidden; `pro`, `3`, `eco=checked` applied; stale `deleted-option-id` safely cleared to ""
+        await expect(anon.page.getByLabel("Package tier")).toHaveValue("pro");
+        await expect(anon.page.getByLabel("Package tier").locator("option[value='retired']")).toHaveCount(0);
+        await expect(anon.page.getByLabel("Rooms")).toHaveValue("3");
+        await expect(anon.page.getByLabel("Eco products")).toBeChecked();
+        await expect(anon.page.getByLabel("Mandatory choice")).toHaveValue("");
+        await expect(anon.page.getByLabel("Optional note")).toHaveValue("");
+
+        // Alternate de-DE locale formats 24500 cents with comma/EUR symbol without NaN
+        const statusText = await anon.page.locator('[role="status"]').first().innerText();
+        expect(statusText).not.toContain("NaN");
+        expect(statusText).toMatch(/245[,.]00/);
+
+        // Stale/invalid default cannot bypass server validation via direct API submit
+        const bypassAttempt = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Default Bypass Probe",
+          email: syntheticEmail("ce06-bypass"),
+          consent: true,
+          answers: { tier: "pro", rooms: "3", eco: true, broken_default: "deleted-option-id" },
+        });
+        expect([400, 422]).toContain(bypassAttempt.status());
+
+        // Select valid option, change qty -> reload resets back to configured defaults -> submit valid enquiry
+        await anon.page.getByLabel("Rooms").fill("4");
+        await anon.page.reload();
+        await expect(anon.page.getByLabel("Rooms")).toHaveValue("3");
+
+        await anon.page.getByLabel("Mandatory choice").selectOption("valid-b");
+        const finalOracle = calculateConfiguredQuoteOracle({
+          baseCents: 10_000,
+          lineItems: [{ cents: 6000 }, { cents: 6000 }, { cents: 2500 }, { cents: 1500 }],
+        });
+        expect(finalOracle.totalCents).toBe(26_000);
+
+        const custEmail = syntheticEmail("ce06-ok");
+        const publicPage = new PublicQuotePage(anon.page);
+        await publicPage.submitEnquiry("Defaults Validated", custEmail);
+        await expect(publicPage.receiptHeading).toBeVisible();
+        await expect(anon.page.locator(".enquiry-success")).toContainText(/260[,.]00/);
+
+        const dbRow = harness.queryJsonRows<{ total_cents: number; currency: string }>(
+          `select total_cents, currency from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${custEmail}'`,
+        )[0];
+        expect(Number(dbRow.total_cents)).toBe(26_000);
+        expect(dbRow.currency).toBe("EUR");
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-02-CE07-VALIDATION: All approved field kinds boundary matrix, malformed API payload rejection & zero orphan DB rows @phase4 @pricing @security",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "B",
+        module: "4.2 Customer Quotation Experience",
+        requirementId: "CE07,CE10",
+        scenarioId: "Complete Field-Kind Validation Boundaries & Zero Unauthorized DB Persistence",
+        testCaseId: "IQ-P4-02-TC003",
+        tags: ["@phase4", "@pricing", "@security"],
+        expectedResult:
+          "All field kinds enforce min/max/textLimit/choiceCount/calendar date/contact rules at UI and direct API layers; invalid submissions create 0 DB rows, while valid boundary inputs persist cleanly.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        currencyOverride: "USD",
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: true },
+        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "qty_b",
+            label: "Units",
+            kind: "quantity",
+            required: true,
+            rate: 1000,
+            options: [],
+            settings: { preset: "quantity", minimum: 2000, maximum: 5000, defaultValue: "2" },
+          },
+          {
+            id: "pkg_b",
+            label: "Package",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "a", label: "Alpha", cents: 0 },
+              { id: "b", label: "Beta", cents: 2000 },
+            ],
+            settings: { preset: "dropdown" },
+          },
+          {
+            id: "addons",
+            label: "Add-ons",
+            kind: "multi",
+            required: true,
+            rate: 0,
+            options: [
+              { id: "m1", label: "M1", cents: 500 },
+              { id: "m2", label: "M2", cents: 500 },
+              { id: "m3", label: "M3", cents: 500 },
+            ],
+            settings: { preset: "multiple", minimumChoices: 1, maximumChoices: 2 },
+          },
+          {
+            id: "short_txt",
+            label: "Project code",
+            kind: "text",
+            required: true,
+            rate: 0,
+            options: [],
+            settings: { preset: "shortText", textLimit: 12 },
+          },
+          {
+            id: "visit_date",
+            label: "Preferred date",
+            kind: "date",
+            required: true,
+            rate: 0,
+            options: [],
+            settings: { preset: "date", minimumDate: "2099-01-01", maximumDate: "2099-12-31" },
+          },
+          {
+            id: "confirm_req",
+            label: "Confirm access",
+            kind: "checkbox",
+            required: true,
+            rate: 0,
+            options: [],
+            settings: { preset: "checkbox" },
+          },
+        ],
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const baseAnswers = {
+          qty_b: "2",
+          pkg_b: "a",
+          addons: JSON.stringify(["m1"]),
+          short_txt: "PRJ-101",
+          visit_date: "2099-06-15",
+          confirm_req: true,
+        };
+
+        // Parameterized invalid API boundary cases — every single one must fail 400/422 with 0 DB rows persisted
+        const invalidPayloads = [
+          { name: "below qty min", answers: { ...baseAnswers, qty_b: "1" } },
+          { name: "above qty max", answers: { ...baseAnswers, qty_b: "6" } },
+          { name: "negative qty", answers: { ...baseAnswers, qty_b: "-1" } },
+          { name: "decimal integer-step qty", answers: { ...baseAnswers, qty_b: "2.5" } },
+          { name: "stale select option", answers: { ...baseAnswers, pkg_b: "unknown-option" } },
+          { name: "multi exceeding maxChoices 2", answers: { ...baseAnswers, addons: JSON.stringify(["m1", "m2", "m3"]) } },
+          { name: "multi below minChoices 1", answers: { ...baseAnswers, addons: JSON.stringify([]) } },
+          { name: "whitespace-only required text", answers: { ...baseAnswers, short_txt: "   " } },
+          { name: "text exceeding textLimit 12", answers: { ...baseAnswers, short_txt: "1234567890123" } },
+          { name: "invalid calendar date Feb 31", answers: { ...baseAnswers, visit_date: "2099-02-31" } },
+          { name: "date below minimumDate", answers: { ...baseAnswers, visit_date: "2098-12-31" } },
+          { name: "unchecked required checkbox", answers: { ...baseAnswers, confirm_req: false } },
+        ];
+
+        for (const bad of invalidPayloads) {
+          const res = await anon.api.submitPublicEnquiry(form.slug, {
+            version: pub.updatedForm.publishedVersion,
+            submissionKey: randomUUID(),
+            name: "Boundary Checker",
+            email: syntheticEmail("ce07-bad"),
+            consent: true,
+            answers: bad.answers,
+          });
+          expect([400, 422], `Expected rejection for ${bad.name}`).toContain(res.status());
+        }
+
+        // Contact boundary rejections (invalid phone / >500 notes / missing consent)
+        for (const badContact of [
+          { email: "valid@example.test", phone: "not-a-phone", notes: "ok", consent: true },
+          { email: "valid@example.test", phone: "+15550101234", notes: "N".repeat(501), consent: true },
+          { email: "valid@example.test", phone: "+15550101234", notes: "ok", consent: false },
+        ]) {
+          const res = await anon.api.submitPublicEnquiry(form.slug, {
+            version: pub.updatedForm.publishedVersion,
+            submissionKey: randomUUID(),
+            name: "Contact Bounds",
+            ...badContact,
+            answers: baseAnswers,
+          });
+          expect([400, 422]).toContain(res.status());
+        }
+
+        // Zero DB rows persisted after 15 invalid submissions
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
+        ).toBe(0);
+
+        // Browser flow corrects to upper valid boundaries (qty=5, 2 addons m1+m2, exact 12-char code) -> persists 1 row
+        await anon.page.goto(`/quote/${form.slug}`);
+        await anon.page.getByLabel(/Units/iu).fill("5"); // 5*1000 = 5000
+        await anon.page.getByLabel("Package").selectOption("b"); // +2000
+        await anon.page.getByRole("checkbox", { name: /M1/u }).check(); // +500
+        await anon.page.getByRole("checkbox", { name: /M2/u }).check(); // +500
+        await anon.page.getByLabel(/Project code/iu).fill("BOUNDARY-123"); // exactly 12 chars
+        await anon.page.getByLabel(/Preferred date/iu).fill("2099-06-15");
+        await anon.page.getByLabel(/Confirm access/iu).check();
+
+        // Expected total: base 5000 + qty 5000 + beta 2000 + m1 500 + m2 500 = 13000 ($130.00)
+        const expected = calculateConfiguredQuoteOracle({
+          baseCents: 5000,
+          lineItems: [{ cents: 5000 }, { cents: 2000 }, { cents: 500 }, { cents: 500 }],
+        });
+        expect(expected.totalCents).toBe(13_000);
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$130.00");
+
+        const okEmail = syntheticEmail("ce07-ok");
+        const publicPage = new PublicQuotePage(anon.page);
+        await publicPage.submitEnquiry("Boundary Passed", okEmail);
+        await expect(publicPage.receiptHeading).toBeVisible();
+
+        expect(
+          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${okEmail}'`)),
+        ).toBe(13_000);
       } finally {
         await anon.context.close();
       }

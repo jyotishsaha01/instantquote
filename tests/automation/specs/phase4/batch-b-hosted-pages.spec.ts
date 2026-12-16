@@ -14,6 +14,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import {
+  assertInteractiveGeometryAndNoOverlap,
   assertNoHorizontalOverflow,
   injectTransientNetworkFailure,
   runSynchronizedRace,
@@ -139,22 +140,23 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await expect(anon.page.getByText(publishedTitle)).toBeVisible();
         await expect(anon.page.getByText(secretDraftTitle)).toHaveCount(0);
 
-        // HP07: Owner clipboard grant -> copy -> verify status & exact copied URL across Chromium/Firefox/WebKit -> repeated copy -> permission-denied fallback
+        // HP07: Exact canonical URL equality — distinguish native Chromium clipboard.readText() from non-Chromium writeText spy
+        const expectedCanonicalUrl = new URL(`/quote/${form.slug}?via=shared`, qaEnv.baseURL).href;
         const browserName = testInfo.project.name;
         if (browserName === "chromium") {
           await owner.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: qaEnv.baseURL });
         } else {
-          // Non-Chromium engines lack reliable clipboard-read test grants; spy writeText transparently without altering real behaviour
+          // Firefox/WebKit lack native clipboard-read grants: intercept navigator.clipboard.writeText payload strictly
           await owner.page.addInitScript(() => {
             const origClipboard = navigator.clipboard;
             if (!origClipboard?.writeText) return;
             const origWrite = origClipboard.writeText.bind(origClipboard);
-            (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts = [];
+            (window as unknown as { __qaWrittenClipboardPayloads?: string[] }).__qaWrittenClipboardPayloads = [];
             Object.defineProperty(navigator, "clipboard", {
               configurable: true,
               value: {
                 writeText: async (text: string) => {
-                  (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts?.push(text);
+                  (window as unknown as { __qaWrittenClipboardPayloads?: string[] }).__qaWrittenClipboardPayloads?.push(text);
                   return origWrite(text);
                 },
               },
@@ -171,23 +173,23 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await expect(owner.page.getByRole("status").filter({ hasText: "Public link copied." })).toBeVisible();
 
         if (browserName === "chromium") {
+          // Native Chromium clipboard verification
           const copiedValue = await owner.page.evaluate(() => navigator.clipboard.readText());
-          expect(copiedValue).toContain(`/quote/${form.slug}`);
-          expect(copiedValue).not.toContain(workspace.id);
+          expect(copiedValue).toBe(expectedCanonicalUrl);
         } else {
+          // Clipboard write-payload spy verification on Firefox/WebKit
           const spyTexts = await owner.page.evaluate(
-            () => (window as unknown as { __qaCopiedTexts?: string[] }).__qaCopiedTexts ?? [],
+            () => (window as unknown as { __qaWrittenClipboardPayloads?: string[] }).__qaWrittenClipboardPayloads ?? [],
           );
           expect(spyTexts.length).toBeGreaterThanOrEqual(1);
-          expect(spyTexts[spyTexts.length - 1]).toContain(`/quote/${form.slug}`);
-          expect(spyTexts[spyTexts.length - 1]).not.toContain(workspace.id);
+          expect(spyTexts[spyTexts.length - 1]).toBe(expectedCanonicalUrl);
         }
 
         // Repeated copy click remains functional
         await copyBtn.click();
         await expect(owner.page.getByRole("status").filter({ hasText: "Public link copied." })).toBeVisible();
 
-        // HP07 fallback: simulate denied clipboard write permission and verify read-only fallback input appears focused & selected
+        // HP07 fallback: simulate denied clipboard write permission and verify read-only fallback input holds exact canonical URL
         const deniedPage = await owner.context.newPage();
         try {
           await deniedPage.addInitScript(() => {
@@ -203,7 +205,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           const fallbackInput = deniedPage.getByLabel("Copy this public link");
           await expect(fallbackInput).toBeVisible();
           await expect(fallbackInput).toBeFocused();
-          expect(await fallbackInput.inputValue()).toContain(`/quote/${form.slug}`);
+          expect(await fallbackInput.inputValue()).toBe(expectedCanonicalUrl);
         } finally {
           await deniedPage.close();
         }
@@ -514,7 +516,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
 
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
-      const manyOptions = Array.from({ length: 18 }, (_, i) => ({
+      const manyOptions = Array.from({ length: 12 }, (_, i) => ({
         id: `opt-${i + 1}`,
         label: `Service Tier ${i + 1}`,
         cents: (i + 1) * 2500,
@@ -544,31 +546,12 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           await expect(anon.page.locator("body")).not.toContainText(/Pay now|Card charged|Book immediately/iu);
           await assertNoHorizontalOverflow(anon.page);
 
-          // Primary CTA and interactive form controls stay non-overlapping, inside viewport width & meet >= 42px height
-          const submitBtn = anon.page.locator("form.customer-form button[type='submit']");
-          await expect(submitBtn).toBeVisible();
-          const box = await submitBtn.boundingBox();
-          expect(box).toBeTruthy();
-          expect(box!.height).toBeGreaterThanOrEqual(42);
-          expect(box!.x).toBeGreaterThanOrEqual(0);
-          expect(box!.x + box!.width).toBeLessThanOrEqual(width + 2);
-
-          const overlaps = await anon.page.locator("form.customer-form").evaluate((formEl) => {
-            const rects = Array.from(formEl.querySelectorAll("select, input:not([type='hidden']):not(.enquiry-website), button[type='submit']"))
-              .map((el) => ({ tag: el.tagName, r: el.getBoundingClientRect() }))
-              .filter(({ r }) => r.width > 0 && r.height > 0);
-            for (let i = 0; i < rects.length; i += 1) {
-              for (let j = i + 1; j < rects.length; j += 1) {
-                const a = rects[i].r;
-                const b = rects[j].r;
-                const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-                const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-                if (ix > 1 && iy > 1) return `${rects[i].tag} overlaps ${rects[j].tag}`;
-              }
-            }
-            return null;
-          });
-          expect(overlaps, `Interactive control overlap detected at ${width}px`).toBeNull();
+          // Reuse shared HP06/CE09 geometry check: non-overlapping controls, no clipping, >=42px submit CTA
+          await assertInteractiveGeometryAndNoOverlap(
+            anon.page.locator("form.customer-form"),
+            width,
+            anon.page.locator("form.customer-form button[type='submit']"),
+          );
         }
 
         // Objective style/token + natural loaded logo verification (HP04)

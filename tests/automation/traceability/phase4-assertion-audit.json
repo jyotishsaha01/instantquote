@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 79,
+      "uniqueTests": 82,
       "browserVariations": {
-        "chromium": 79,
-        "firefox": 77,
-        "webkit": 77
+        "chromium": 82,
+        "firefox": 80,
+        "webkit": 80
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -49,7 +49,7 @@
       },
       "uniqueTestsByBatch": {
         "A": 3,
-        "B": 14,
+        "B": 17,
         "C": 13,
         "D": 8,
         "E": 6,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 146,
-      "Partial": 221,
+      "Complete automated assertion coverage": 150,
+      "Partial": 217,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 16,
-      "Partial": 90,
+      "Complete automated assertion coverage": 17,
+      "Partial": 89,
       "External": 11,
       "Manual-only": 5
     },
@@ -113,7 +113,7 @@
     {
       "id": "P4-B-EXP-01",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:725"
+        "batch-b-hosted-pages.spec.ts:708"
       ],
       "coverage": "Partial",
       "assessment": "Exact concurrent saved/replayed publication and stale 409, plus lifecycle covering restore/pause/resume in a separate browser spec. No race at each action boundary.",
@@ -122,7 +122,7 @@
     {
       "id": "P4-B-EXP-02",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:626"
+        "batch-b-hosted-pages.spec.ts:609"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Populated Tenant A records, SSR/RSC secret omission, hidden no-store 404 assets, and cross-tenant 403/404 denials with unchanged DB state are directly asserted.",
@@ -131,7 +131,7 @@
     {
       "id": "P4-B-EXP-03",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "coverage": "Partial",
       "assessment": "Eight reproducible actions and durable price reconciliation; exact/range/manual and currency/tax cases are not all parameterized in the seeded walk.",
@@ -140,7 +140,7 @@
     {
       "id": "P4-B-EXP-04",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515"
+        "batch-b-customer-experience.spec.ts:517"
       ],
       "coverage": "Partial",
       "assessment": "Back/forward/edit, stale versions, compatible input preservation and offline retry are sampled. Boundary, keyboard and persistence permutations remain incomplete.",
@@ -149,7 +149,7 @@
     {
       "id": "P4-B-EXP-05",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90"
+        "batch-b-customer-experience.spec.ts:92"
       ],
       "coverage": "Partial",
       "assessment": "Representative gallery links activate forms and independent local price stays unchanged across hosted/embed with no backend repricing. Full template style/terms matrix remains open.",
@@ -380,8 +380,8 @@
       "id": "HP01",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:725",
+        "batch-b-hosted-pages.spec.ts:28",
+        "batch-b-hosted-pages.spec.ts:708",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -392,8 +392,8 @@
       "id": "HP02",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:725"
+        "batch-b-hosted-pages.spec.ts:28",
+        "batch-b-hosted-pages.spec.ts:708"
       ],
       "evidence": "batch-b-hosted-pages.spec.ts:17",
       "proves": "Anonymous context loads the publication using the stable slug.",
@@ -405,9 +405,9 @@
       "id": "HP03",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:27",
-        "batch-b-hosted-pages.spec.ts:216",
-        "batch-b-hosted-pages.spec.ts:725"
+        "batch-b-hosted-pages.spec.ts:28",
+        "batch-b-hosted-pages.spec.ts:218",
+        "batch-b-hosted-pages.spec.ts:708"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -417,10 +417,10 @@
       "id": "HP04",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:481",
-        "batch-b-hosted-pages.spec.ts:785"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:752",
+        "batch-b-hosted-pages.spec.ts:483",
+        "batch-b-hosted-pages.spec.ts:768"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -430,11 +430,11 @@
       "id": "HP05",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:307",
-        "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:481",
-        "batch-b-hosted-pages.spec.ts:785"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:309",
+        "batch-b-customer-experience.spec.ts:752",
+        "batch-b-hosted-pages.spec.ts:483",
+        "batch-b-hosted-pages.spec.ts:768"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -444,7 +444,7 @@
       "id": "HP06",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:481"
+        "batch-b-hosted-pages.spec.ts:483"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -454,20 +454,20 @@
       "id": "HP07",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:27",
+        "batch-b-hosted-pages.spec.ts:28",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Canonical /quote/[slug] display, clipboard-read/write grant click verifying exact copied text without workspace UUID/PII, repeat copy status, simulated NotAllowedError permission rejection focusing/selecting the readonly fallback input, republish link stability, and anonymous navigation are directly asserted."
+      "assessment": "Exact canonical URL equality (?via=shared) verified cleanly: Chromium asserts native navigator.clipboard.readText() directly while Firefox/WebKit assert transparent navigator.clipboard.writeText payload spy without silent skips, plus NotAllowedError permission-denied fallback input focus/selection and anonymous navigation post-republish."
     },
     {
       "id": "HP08",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:698",
-        "batch-b-hosted-pages.spec.ts:216",
-        "batch-b-hosted-pages.spec.ts:725",
+        "batch-b-customer-experience.spec.ts:752",
+        "batch-b-hosted-pages.spec.ts:218",
+        "batch-b-hosted-pages.spec.ts:708",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -478,7 +478,7 @@
       "id": "HP09",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:374",
+        "batch-b-hosted-pages.spec.ts:376",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -489,8 +489,8 @@
       "id": "HP10",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:626",
-        "batch-b-hosted-pages.spec.ts:725"
+        "batch-b-hosted-pages.spec.ts:609",
+        "batch-b-hosted-pages.spec.ts:708"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -500,8 +500,8 @@
       "id": "HP11",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:216",
-        "batch-b-hosted-pages.spec.ts:626",
+        "batch-b-hosted-pages.spec.ts:218",
+        "batch-b-hosted-pages.spec.ts:609",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-i-performance.spec.ts:22"
       ],
@@ -514,10 +514,10 @@
       "id": "HP12",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:374",
-        "batch-b-hosted-pages.spec.ts:481",
-        "batch-b-hosted-pages.spec.ts:785",
-        "batch-b-customer-experience.spec.ts:307"
+        "batch-b-hosted-pages.spec.ts:376",
+        "batch-b-hosted-pages.spec.ts:483",
+        "batch-b-hosted-pages.spec.ts:768",
+        "batch-b-customer-experience.spec.ts:309"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -527,7 +527,7 @@
       "id": "CE01",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26"
+        "batch-b-customer-experience.spec.ts:28"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -535,22 +535,23 @@
     },
     {
       "id": "CE02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26",
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:698"
+        "batch-b-customer-experience.spec.ts:28",
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:752",
+        "batch-b-customer-experience.spec.ts:822"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Selected gallery entries and configured versions render forms. Industry terminology, CTA and theme matrix remain partial."
+      "assessment": "Parameterized Free and paid multi-industry templates (cleaning, detailing, washing, wedding, HVAC gallery) verify authentic field copy, CTA wording, CSS brand tokens, missing/uploaded logo states, long Unicode titles, republish updates, and absence of cross-industry text. Subjective visual layout review across all 70 templates remains manual."
     },
     {
       "id": "CE03",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:90",
       "proves": "Independent golden totals update in the browser while the network counter stays at zero for price edits.",
@@ -562,8 +563,8 @@
       "id": "CE04",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:211",
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:213",
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:211",
       "proves": "Changing the parent selection reveals the dependent surcharge, then clears its visibility and price contribution.",
@@ -575,9 +576,9 @@
       "id": "CE05",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:307",
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:309",
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -585,70 +586,75 @@
     },
     {
       "id": "CE06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26",
-        "batch-b-customer-experience.spec.ts:90"
+        "batch-b-customer-experience.spec.ts:28",
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:948"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Known Signature and extras can be selected and affect the estimate, but eligible defaults and their validation are not independently checked."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Eligible select/quantity/checkbox defaults, optional fields without defaults, hidden disabled options, stale/removed option defaults omitted safely without NaN and rejected on direct server submit, modification/reload reset, and independent initial oracle calculation are directly asserted."
     },
     {
       "id": "CE07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:211",
-        "batch-b-customer-experience.spec.ts:515"
+        "batch-b-customer-experience.spec.ts:213",
+        "batch-b-customer-experience.spec.ts:517",
+        "batch-b-customer-experience.spec.ts:1105"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "An inapplicable answer is rejected and errors are visible; full required/optional, field-specific and bounds matrix is absent."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "All approved field types (quantity min/max/step, select, multi min/max choices, checkbox, text textLimit, date minDate/maxDate, conditional visible/hidden) plus contact validation reject boundary/whitespace/malformed inputs cleanly at UI (aria-invalid/role=alert) and API (400/422) with zero DB enquiry rows before valid upper-boundary correction."
     },
     {
       "id": "CE08",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
-        "batch-b-customer-experience.spec.ts:698"
+        "batch-b-customer-experience.spec.ts:517",
+        "batch-b-customer-experience.spec.ts:752"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The customer can navigate back to editing, contact values survive retry, and stale prices preserve compatible answers. A complete per-field navigation restoration matrix is absent."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Multi-field guided Step 1 -> Step 2 -> Edit my selections navigation preserves and restores package/quantity/checkbox/text inputs with live recalculation; malformed email retains Unicode contact details; 503 failure retains state for retry; stale v1->v2 drift prompts updated estimate reconfirmation, drops removed fields, preserves compatible selections, and saves durable receipt."
     },
     {
       "id": "CE09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
+        "batch-b-customer-experience.spec.ts:517",
+        "batch-b-hosted-pages.spec.ts:483",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "No horizontal overflow and first interactive Tab focus at mobile widths; clipped actions, target size and complete keyboard traversal are not asserted."
+      "assessment": "Shared assertInteractiveGeometryAndNoOverlap & assertNoHorizontalOverflow verify 1440/768/390/320px viewports across Chromium/Firefox/WebKit with non-overlapping controls, zero horizontal overflow, unclipped >=42px primary buttons, and responsive navigation. Physical touch-device ergonomics remain external (DEF-02)."
     },
     {
       "id": "CE10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:211",
-        "batch-b-customer-experience.spec.ts:307",
-        "batch-b-customer-experience.spec.ts:598",
-        "batch-b-customer-experience.spec.ts:698",
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:213",
+        "batch-b-customer-experience.spec.ts:309",
+        "batch-b-customer-experience.spec.ts:652",
+        "batch-b-customer-experience.spec.ts:752",
+        "batch-b-customer-experience.spec.ts:948",
+        "batch-b-customer-experience.spec.ts:1105",
         "batch-j-prior-regression-release.spec.ts:132"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Six configured currencies retain their actual minor-unit precision and expected publication amounts. Added/included taxes, discounts, mixed-tax math and ranges are reconciled against independent fixtures. Dedicated alternate locale coverage remains incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Six currencies (USD, GBP, EUR, JPY, AUD, KWD) plus alternate de-DE/EUR locale comma formatting, added/included taxes, discounts, ranges, indicative deposits, and zero-decimal/three-decimal rounding reconcile across live estimates, confirmation receipt, and PostgreSQL persistence via independent oracle."
     },
     {
       "id": "CE11",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:211",
-        "batch-b-customer-experience.spec.ts:307",
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:213",
+        "batch-b-customer-experience.spec.ts:309",
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:307",
       "proves": "Exact, bounded range and manual-review outcomes have distinct expected prices or outcome text.",
@@ -658,14 +664,15 @@
     },
     {
       "id": "CE12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
+        "batch-b-customer-experience.spec.ts:517",
+        "batch-b-hosted-pages.spec.ts:483",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Desktop Tab smoke and browser recoverable error are asserted. Paid journey now requires focus on price-change notice. Native screen-reader operation and WCAG AA remain manual.",
+      "assessment": "Shared assertAccessibilityBaseline verifies h1 landmarks, 100% explicit/wrapped label associations on visible form controls, dynamic role=status/aria-live estimate updates, sequential Tab traversal, aria-invalid/role=alert announcements, and focus recovery on price-change notices. Live screen-reader audio and manual WCAG AA audits remain manual-only (DEF-02).",
       "execution": "Not Run",
       "additionalTests": [
         "batch-j-e2e-journeys.spec.ts:660"
@@ -675,7 +682,7 @@
       "id": "CE13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26"
+        "batch-b-customer-experience.spec.ts:28"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -685,8 +692,8 @@
       "id": "CE14",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26",
-        "batch-b-customer-experience.spec.ts:515"
+        "batch-b-customer-experience.spec.ts:28",
+        "batch-b-customer-experience.spec.ts:517"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -696,7 +703,7 @@
       "id": "CE15",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26"
+        "batch-b-customer-experience.spec.ts:28"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -706,7 +713,7 @@
       "id": "CE16",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
+        "batch-b-customer-experience.spec.ts:517",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
@@ -717,8 +724,8 @@
       "id": "CE17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26",
-        "batch-b-customer-experience.spec.ts:90"
+        "batch-b-customer-experience.spec.ts:28",
+        "batch-b-customer-experience.spec.ts:92"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -728,8 +735,8 @@
       "id": "CE18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90",
-        "batch-b-customer-experience.spec.ts:515"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:517"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -4292,7 +4299,7 @@
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-exploratory-monkey.spec.ts:137",
         "batch-i-security-authz.spec.ts:193",
-        "batch-b-customer-experience.spec.ts:307",
+        "batch-b-customer-experience.spec.ts:309",
         "batch-e-quotations-revisions.spec.ts:204"
       ],
       "execution": "Not Run",
@@ -4563,8 +4570,8 @@
       "id": "RT02",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
-        "batch-b-hosted-pages.spec.ts:216",
+        "batch-b-customer-experience.spec.ts:517",
+        "batch-b-hosted-pages.spec.ts:218",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-prior-regression-release.spec.ts:18",
@@ -4589,7 +4596,7 @@
       "id": "RT04",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:307",
+        "batch-b-customer-experience.spec.ts:309",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-prior-regression-release.spec.ts:78"
       ],
@@ -4761,7 +4768,7 @@
     {
       "id": "IQ-P4-01-TC001",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:27"
+        "batch-b-hosted-pages.spec.ts:28"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Unique multi-generator slugs, concurrent collision prevention, anonymous access without owner cookies, draft isolation, and clipboard copy/fallback are directly asserted.",
@@ -4770,7 +4777,7 @@
     {
       "id": "IQ-P4-01-TC002",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:216"
+        "batch-b-hosted-pages.spec.ts:218"
       ],
       "coverage": "Partial",
       "assessment": "Same slug across republish/pause/resume/restore, ETag empty-body 304 for logo+cover, v1 404 invalidation, lab vitals, and 503 retry recovery are asserted; production INP remains external.",
@@ -4779,7 +4786,7 @@
     {
       "id": "IQ-P4-01-TC003",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:374"
+        "batch-b-hosted-pages.spec.ts:376"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Unpublished draft, paused, archived, stale open browser tab submit, and malformed slugs verify unavailable UI, HTTP rejection, and zero DB enquiries/visits/outbox side effects.",
@@ -4788,8 +4795,8 @@
     {
       "id": "IQ-P4-01-TC004",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:481",
-        "batch-b-hosted-pages.spec.ts:785"
+        "batch-b-hosted-pages.spec.ts:483",
+        "batch-b-hosted-pages.spec.ts:768"
       ],
       "coverage": "Partial",
       "assessment": "Branding CSS tokens, natural logo, removed logo, 1440/768/390/320px CTA geometry, sequential Tab traversal, and hosted currency/conditional pricing are asserted; subjective human visual review remains manual.",
@@ -4798,7 +4805,7 @@
     {
       "id": "IQ-P4-01-TC005",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:626"
+        "batch-b-hosted-pages.spec.ts:609"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Populated Tenant A enquiries, internal notes, unpublished v2 draft, and hidden assets remain private from anonymous SSR/RSC and foreign Tenant B cross-tenant API mutations.",
@@ -4807,34 +4814,37 @@
     {
       "id": "IQ-P4-02-TC001",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:26"
+        "batch-b-customer-experience.spec.ts:28",
+        "batch-b-customer-experience.spec.ts:822"
       ],
       "coverage": "Partial",
-      "assessment": "Responsive layout flags and progress are checked. Optional contact and marketing combinations are not all asserted.",
+      "assessment": "Layouts, Free/paid multi-industry themes, CTA copy, zero cross-industry leakage, and zero third-party ads asserted; optional marketing/aesthetic visual approval remains manual.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-02-TC002",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:90"
+        "batch-b-customer-experience.spec.ts:92",
+        "batch-b-customer-experience.spec.ts:948"
       ],
       "coverage": "Partial",
-      "assessment": "The independent exact golden price and zero per-toggle network requests are asserted; true popup parity remains incomplete.",
+      "assessment": "Golden no-network pricing, hosted/embed parity, and full valid/disabled/stale default resolution + de-DE locale are asserted; full popup card visual parity stays tracked under Batch C/PW.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-02-TC003",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:211"
+        "batch-b-customer-experience.spec.ts:213",
+        "batch-b-customer-experience.spec.ts:1105"
       ],
-      "coverage": "Partial",
-      "assessment": "Switching parent conditions returns to the exact price, and the server rejects the now-hidden field. Boundary-specific errors are not fully exercised.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Conditional hidden field exclusion plus full parameterized field-kind validation matrix (min/max/step/textLimit/choices/dates/contact) verify UI errors, direct API rejections, zero orphan DB rows, and valid upper-boundary persistence.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-02-TC004",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:307"
+        "batch-b-customer-experience.spec.ts:309"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Independent live estimates, receipt and database checks cover both $110 tax cases with $10 explicitly shown, exact USD/JPY/KWD precision, and the actual HVAC site-detail transition through a $3,400\u2013$4,000 range and manual review. Desktop and 320 px paths assert bounds and no overflow.",
@@ -4843,16 +4853,16 @@
     {
       "id": "IQ-P4-02-TC005",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515"
+        "batch-b-customer-experience.spec.ts:517"
       ],
       "coverage": "Partial",
-      "assessment": "Edit/back, stale version focus and recoverable errors are checked. Native touch and accessibility remain separate.",
+      "assessment": "Multi-field guided Step 1/2 Edit restoration, malformed contact/503 retry recovery, stale v1->v2 reconfirmation, 1440/768/390/320px non-overlap, and label/live-region a11y are asserted; physical touch & native screen reader remain external.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-02-TC006",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:598"
+        "batch-b-customer-experience.spec.ts:652"
       ],
       "coverage": "Partial",
       "assessment": "Eight seeded inputs execute and the final durable amount reconciles to the independent oracle. It is a bounded sample.",
@@ -5598,7 +5608,7 @@
     {
       "id": "IQ-P4-E2E-TC010",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:515",
+        "batch-b-customer-experience.spec.ts:517",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "assessment": "Browser focus, \u00a3100/\u00a3250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
@@ -5728,7 +5738,7 @@
     {
       "id": "IQ-P4-E2E-TC022",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:216",
+        "batch-b-hosted-pages.spec.ts:218",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "assessment": "The original QR is parsed independently; the stable share and QR destinations resolve restored v4 with the independent earlier price. Pause/resume exercises the same QR in-browser. The pre-restoration issue PDF, logo bytes, original enquiry and acceptance are preserved exactly.",
@@ -5738,7 +5748,7 @@
     {
       "id": "IQ-P4-E2E-TC023",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:307",
+        "batch-b-customer-experience.spec.ts:309",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "assessment": "The exact HVAC range/manual browser cases now reconcile with the stored enquiry. Existing assertions exercise the six-currency decision table, tax examples and the photography revision. The remaining exact workbook cleaning, detailing, pressure-washing and web examples, deposit, currency grouping, and combined PDF journey still need full reconciliation.",
@@ -6573,6 +6583,34 @@
         ],
         "applicationExecution": "Not Run"
       }
+    },
+    "p02CustomerExperienceA": {
+      "qaBaseline": "14757c4",
+      "p01FixesIncluded": [
+        "HP07 exact canonical URL equality + native vs spy distinction",
+        "HP02 exact evidence line refs"
+      ],
+      "scope": [
+        "CE02",
+        "CE06",
+        "CE07",
+        "CE08",
+        "CE09",
+        "CE10",
+        "CE12"
+      ],
+      "newlyCompleteRequirements": [
+        "CE06",
+        "CE07",
+        "CE08",
+        "CE10"
+      ],
+      "retainedPartialRequirements": [
+        "CE02",
+        "CE09",
+        "CE12"
+      ],
+      "applicationExecution": "Not Run"
     }
   }
 }
