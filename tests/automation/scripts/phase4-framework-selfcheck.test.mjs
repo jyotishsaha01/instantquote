@@ -184,6 +184,12 @@ test("independent PDF inspector validates PDF headers, rejects malformed bytes, 
   assert.equal(inspected.pageCount, 1);
   assert.equal(inspected.infoTitle, "Draft quotation");
   assert.ok(inspected.fullText.includes("$2,349.00"));
+
+  const withIndirectTitle = Buffer.from(
+    "%PDF-1.4\n1 0 obj\n<< /Title 2 0 R >>\nendobj\n2 0 obj\n(Draft quotation)\nendobj\ntrailer\n<< /Info 1 0 R >>\n%%EOF\n",
+    "latin1",
+  );
+  assert.equal(inspectPdfBuffer(withIndirectTitle).infoTitle, "Draft quotation");
 });
 
 test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests", () => {

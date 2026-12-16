@@ -120,20 +120,6 @@ export function inspectPdfBuffer(buf: Buffer): InspectedPdfResult {
   const fontCount = [...latin.matchAll(/\/Type\s*\/Font\b/gu)].length;
   const imageCount = [...latin.matchAll(/\/Subtype\s*\/Image\b/gu)].length;
 
-  let infoTitle: string | null = null;
-  const titleHex = latin.match(/\/Title\s*<([0-9a-fA-F]+)>/u);
-  const titleLit = latin.match(/\/Title\s*\(([^)]*)\)/u);
-  if (titleHex) {
-    const clean = titleHex[1].replace(/^feff/iu, "");
-    let s = "";
-    for (let i = 0; i + 3 < clean.length; i += 4) {
-      s += String.fromCharCode(Number.parseInt(clean.slice(i, i + 4), 16));
-    }
-    infoTitle = s;
-  } else if (titleLit) {
-    infoTitle = decodeLiteralToken(titleLit[1]);
-  }
-
   const objects = new Map<string, string>();
   const streams = new Map<string, string>();
   const pages: string[] = [];
@@ -147,6 +133,24 @@ export function inspectPdfBuffer(buf: Buffer): InspectedPdfResult {
     streams.set(id, /\/FlateDecode\b/u.test(dict)
       ? inflateSync(bytes, { maxOutputLength: 16 * 1024 * 1024 }).toString("latin1")
       : match[2]);
+  }
+
+  // PDFKit stores values from the document Info dictionary as indirect string objects.
+  const infoId = latin.match(/\/Info\s+(\d+) 0 R\b/u)?.[1];
+  const info = infoId ? objects.get(infoId) ?? "" : latin;
+  const titleId = info.match(/\/Title\s+(\d+) 0 R\b/u)?.[1];
+  const titleSource = titleId ? objects.get(titleId) ?? "" : info;
+  const title = titleId
+    ? /^\s*(\((?:\\.|[^\\)])*\)|<[0-9a-fA-F]+>)\s*$/u.exec(titleSource)?.[1]
+    : /\/Title\s*(\((?:\\.|[^\\)])*\)|<[0-9a-fA-F]+>)/u.exec(titleSource)?.[1];
+  let infoTitle: string | null = null;
+  if (title?.startsWith("(")) {
+    infoTitle = decodeLiteralToken(title.slice(1, -1));
+  } else if (title) {
+    const bytes = Buffer.from(title.slice(1, -1), "hex");
+    infoTitle = bytes[0] === 0xfe && bytes[1] === 0xff
+      ? bytes.subarray(2).swap16().toString("utf16le")
+      : bytes.toString("latin1");
   }
 
   const contentTexts = pages.map((page) => {

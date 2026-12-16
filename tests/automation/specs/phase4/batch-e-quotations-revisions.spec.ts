@@ -126,7 +126,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
       // QM17: Issuing quotation alone MUST NOT create a delivery email outbox row for customer delivery
       const customerOutbox = Number(
         harness.queryScalar(
-          `select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and lower(recipient_email) = '${customerEmail}'`,
+          `select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${quotationId}' and kind = 'quotation-issued'`,
         ),
       );
       expect(customerOutbox).toBe(0);

@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
+import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
 import { buildManualQuotationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -7,12 +9,13 @@ import { attachTraceability } from "../../traceability/test-metadata.ts";
 test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PDF01–PDF18)", () => {
   test(
     "IQ-P4-10-TC001 IQ-P4-10-TC003: Elegant & Modern PDFs, draft PNG preview, text extraction & historical revision immutability @phase4 @quotation",
-    async ({ provisionTenantPair }, testInfo) => {
+    async ({ browser, harness, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "E",
         module: "4.10 Professional PDF Generation",
-        requirementId: "PDF01,PDF02,PDF03,PDF04,PDF05,PDF06,PDF07,PDF08,PDF09,PDF10,PDF11,PDF13,PDF14,PDF15,PDF16,PDF17,PDF18",
+        requirementId: "QM11,PDF01,PDF02,PDF03,PDF04,PDF05,PDF06,PDF07,PDF08,PDF09,PDF10,PDF11,PDF13,PDF14,PDF15,PDF16,PDF17,PDF18",
         scenarioId: "Elegant/Modern PDF Content & Historical Integrity",
         testCaseId: "IQ-P4-10-TC001,IQ-P4-10-TC003",
         tags: ["@phase4", "@quotation"],
@@ -70,6 +73,19 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(draftPreviewPng.status()).toBe(200);
       expect(draftPreviewPng.headers()["content-type"]).toContain("image/png");
 
+      const draftDocument = await ownerA.api.getDraftPdfPreview(workspaceA.id, quotationId, {
+        review, settings: draftV1.pdf,
+      });
+      expect(draftDocument.status()).toBe(200);
+      expect(draftDocument.headers()["content-disposition"]).toBe(`attachment; filename="draft-quotation-${quotationId}-r1.pdf"`);
+      const parsedDraft = inspectPdfBuffer(await draftDocument.body());
+      expect(parsedDraft.infoTitle).toBe("Draft quotation");
+      expect(parsedDraft.fullText).toContain("DRAFT");
+      expect(parsedDraft.fullText).toContain("NOT ISSUED");
+      expect(parsedDraft.fullText).toContain(draftV1.terms);
+      expect(harness.queryScalar(`select count(*) from public.workspace_quotation_versions
+        where workspace_id = '${workspaceA.id}' and id = '${quotationId}'`)).toBe("0");
+
       // Issue rev 1 ($2,349.00) and download + inspect PDF bytes independently
       expect((await ownerA.api.issueManualQuotation(workspaceA.id, quotationId, 1, review)).status()).toBe(201);
 
@@ -94,6 +110,42 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const inlineRes = await ownerA.api.getIssuedQuotationPdf(workspaceA.id, quotationId, 1, { inline: true });
       expect(inlineRes.status()).toBe(200);
       expect(inlineRes.headers()["content-disposition"]).toContain("inline");
+
+      expect(inspectPdfBuffer(await inlineRes.body())).toEqual(parsed1);
+      expect(parsed1.infoTitle).toBe("Quotation");
+      expect(parsed1.fullText).not.toContain("NOT ISSUED");
+
+      const shared = await ownerA.api.postQuotationShare(workspaceA.id, quotationId, { action: "create", generation: null });
+      expect(shared.status()).toBe(200);
+      const customer = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const { token } = await shared.json() as { token: string };
+        const pdf = await customer.api.postPublicQuotationAccess({ token, action: "pdf" });
+        expect(pdf.status()).toBe(200);
+        expect(pdf.headers()["content-disposition"]).toBe(pdf1Res.headers()["content-disposition"]);
+        expect(inspectPdfBuffer(await pdf.body())).toEqual(parsed1);
+      } finally {
+        await customer.context.close();
+      }
+
+      const separateItems = [{ label: "One-time workshop", quantity: 3, unitCents: 3333 }];
+      const separateOracle = calculateItemizedQuotation({ items: separateItems, discountCents: 500, taxCents: 76 });
+      expect(separateOracle.totalCents).toBe(9575);
+      const independent = await createIssuedPrivateQuotation(ownerA.api, workspaceA.id, {
+        title: "Independent workshop", items: separateItems, discountCents: 500, taxCents: 76,
+      });
+      expect(independent.quotationId).not.toBe(quotationId);
+      expect(independent.totalCents).toBe(separateOracle.totalCents);
+      const independentPdf = await ownerA.api.getIssuedQuotationPdf(workspaceA.id, independent.quotationId, 1);
+      expect(independentPdf.status()).toBe(200);
+      expect(independentPdf.headers()["content-disposition"]).toContain(independent.quotationId);
+      expect(pdf1Res.headers()["content-disposition"]).toContain(quotationId);
+      expect(harness.queryJsonRows(`select id, revision, total_cents from public.workspace_quotation_versions
+        where workspace_id = '${workspaceA.id}' and id in ('${quotationId}', '${independent.quotationId}')
+        order by total_cents`)).toEqual([
+        { id: independent.quotationId, revision: 1, total_cents: 9575 },
+        { id: quotationId, revision: 1, total_cents: 234900 },
+      ]);
 
       // Revise quotation to $2,114.10 (10% discount = $234.90) -> verify rev=1 stays $2,349.00 and rev=2 shows $2,114.10
       const revRes = await ownerA.api.postQuotationRevision(workspaceA.id, quotationId, {

@@ -113,7 +113,7 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
   );
 
   test(
-    "IQ-P4-15-TC006: Package dependency & runtime privacy audit (zero tracking SDKs / prohibited copyleft deps) and DEF-01..DEF-10 residual risk register @phase4 @security @compatibility",
+    "IQ-P4-15-TC006: Runtime dependency provenance and tracker denylist and DEF-01..DEF-10 residual risk register @phase4 @security @compatibility",
     async ({ qaEnv }, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4",
@@ -148,11 +148,31 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
         expect(allDeps, `Unexpected telemetry/tracker dependency ${tracker} found`).not.toContain(tracker);
       }
 
-      // Check lockfile exists for reproducible builds (SP20)
-      const hasLockfile =
-        existsSync(resolve(qaEnv.repoRoot, "package-lock.json")) ||
-        existsSync(resolve(qaEnv.repoRoot, "pnpm-lock.yaml"));
-      expect(hasLockfile).toBe(true);
+      const lock = JSON.parse(readFileSync(resolve(qaEnv.repoRoot, "package-lock.json"), "utf8")) as {
+        packages: Record<string, { version?: string; license?: string; resolved?: string; integrity?: string }>;
+      };
+      const runtime = Object.keys(pkg.dependencies ?? {});
+      expect(runtime.length).toBeGreaterThan(0);
+      const inventory = runtime.map((name) => {
+        const packagePath = `node_modules/${name}`;
+        const pinned = lock.packages[packagePath];
+        expect(pinned?.license, `${name} requires declared runtime licence metadata`).toMatch(/\S/u);
+        expect(pinned?.resolved, `${name} requires a pinned HTTPS source`).toMatch(/^https:\/\//u);
+        expect(pinned?.integrity, `${name} requires integrity metadata`).toMatch(/^sha(?:256|384|512)-/u);
+        const installed = JSON.parse(readFileSync(resolve(qaEnv.repoRoot, packagePath, "package.json"), "utf8")) as {
+          version?: string; license?: string;
+        };
+        expect(installed.version, name).toBe(pinned.version);
+        expect(installed.license, name).toBe(pinned.license);
+        return { name, version: pinned.version, license: pinned.license };
+      });
+      await testInfo.attach("direct-runtime-dependency-inventory", {
+        contentType: "application/json", body: JSON.stringify(inventory),
+      });
+      testInfo.annotations.push({
+        type: "partial",
+        description: "SP20 needs a current vulnerability advisory report and a transitive licence review. Manifest comparisons do not establish either.",
+      });
 
       // Verify residual risk register preserves DEF-01..DEF-10 accurately (SP24)
       const traceability = JSON.parse(
