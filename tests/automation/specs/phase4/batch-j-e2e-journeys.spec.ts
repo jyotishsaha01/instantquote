@@ -336,7 +336,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const pdf1After = inspectPdfBuffer(revisitedBytes);
         const revisedPdf = await owner.api.getIssuedQuotationPdf(workspace.id, quotationId, 2);
         expect(revisedPdf.status()).toBe(200);
-        const pdf2 = inspectPdfBuffer(await revisedPdf.body());
+        const originalV2Bytes = await revisedPdf.body();
+        const pdf2 = inspectPdfBuffer(originalV2Bytes);
         expect(pdf1After.pagesText).toEqual(pdf1.pagesText);
         expect(pdf1After.imageCount).toBe(pdf1.imageCount);
         expect(pdf2.fullText).toContain("$2,114.10");
@@ -586,6 +587,67 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect((await historicalLogo.body()).equals(originalIssuedLogoBytes)).toBe(true);
         expect(enquiries()).toEqual(originalEnquiryRows);
         expect(acceptances()).toEqual(acceptedRows);
+
+        // Issue another revision after acceptance and booking. Historical status follows each issued version.
+        const issuedVersions = () => harness.queryJsonRows(`
+          select revision, enquiry_id, total_cents, currency, valid_until, terms, snapshot
+          from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${quotationId}' order by revision
+        `);
+        const frozenVersions = issuedVersions();
+        const cancelledBooking = bookings();
+        await inbox.gotoLeads();
+        await owner.page.getByRole("button", { name: "Open enquiry from Jordan Free Journey" }).click();
+        await owner.page.getByRole("region", { name: "Enquiry detail" }).getByRole("link", { name: "Manage quotation" }).click();
+        await expect(originalEnquiry).toContainText("$100.00");
+        const acceptedVersion = history.getByRole("listitem").filter({ has: owner.page.getByText("Version 2", { exact: true }) });
+        await expect(acceptedVersion.getByText(/^Accepted · /u)).toBeVisible();
+        await owner.page.getByRole("button", { name: "Create revised quotation", exact: true }).click();
+        await expect(editor.getByLabel("Discount amount")).toHaveValue("234.90");
+        const oracleV3 = calculateItemizedQuotation({
+          items: [{ label: "Comprehensive Scope", quantity: 2, unitCents: 117_450 }], discountCents: 15_000,
+        });
+        expect(oracleV3.totalCents).toBe(219_900);
+        const termsV3 = "Updated scope terms for version three.";
+        await editor.getByLabel("Discount amount").fill("150.00");
+        await editor.getByLabel("Terms (optional)").fill(termsV3);
+        const { quotation: thirdIssued } = await reviewAndIssueInBrowser(owner.page, workspace.id, "$2,199.00");
+        expect(thirdIssued).toMatchObject({ id: quotationId, revision: 3, totalCents: 219_900, currency: "USD" });
+        await expect(history.getByRole("listitem")).toHaveCount(3);
+        for (const { version, label, amount } of [
+          { version: 3, label: "Issued", amount: "$2,199.00" },
+          { version: 2, label: "Accepted", amount: "$2,114.10" },
+          { version: 1, label: "Superseded", amount: "$2,349.00" },
+        ]) {
+          const versionRow = history.getByRole("listitem").filter({ has: owner.page.getByText(`Version ${version}`, { exact: true }) });
+          await expect(versionRow.getByText(new RegExp(`^${label} · `, "u"))).toBeVisible();
+          await expect(versionRow.getByText(amount, { exact: true })).toBeVisible();
+          await expect(versionRow.getByText(/^Sent · /u)).toHaveCount(0);
+        }
+        await history.getByRole("button", { name: "View version 2" }).click();
+        const historicalVersion = history.getByRole("article", { name: "Quotation document" });
+        await expect(historicalVersion).toContainText("Revised 10% courtesy discount.");
+        await expect(historicalVersion).toContainText("$2,114.10");
+        await expect(historicalVersion.getByRole("textbox")).toHaveCount(0);
+        await expect(history.getByRole("link", { name: "Download version PDF" })).toHaveAttribute("href",
+          `/api/workspaces/${workspace.id}/quotations/${quotationId}/pdf?revision=2`);
+        const storedVersions = issuedVersions();
+        expect(storedVersions).toHaveLength(3);
+        expect(storedVersions.slice(0, 2)).toEqual(frozenVersions);
+        expect(storedVersions[2]).toMatchObject({ revision: 3, enquiry_id: receipt.reference, total_cents: 219_900, terms: termsV3 });
+
+        await customerQuote.gotoQuotation(customerToken);
+        await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
+        await expect(anon.page.locator(".private-quote-facts dd").nth(1)).toHaveText("2");
+        await expect(anon.page.getByText("Revised 10% courtesy discount.", { exact: true })).toBeVisible();
+        await expect(customerQuote.itemizedPricingRegion.locator(".private-quote-total strong")).toHaveText("$2,114.10 USD");
+        await expect(customerQuote.acceptButton).toHaveCount(0);
+        const acceptedPdf = await anon.api.postPublicQuotationAccess({ token: customerToken, action: "pdf" });
+        expect(acceptedPdf.status()).toBe(200);
+        expect((await acceptedPdf.body()).equals(originalV2Bytes)).toBe(true);
+        expect(acceptances()).toEqual(acceptedRows);
+        expect(bookings()).toEqual(cancelledBooking);
+        expect(enquiries()).toEqual(originalEnquiryRows);
 
         await owner.page.getByRole("link", { name: "Website", exact: true }).click();
         await expect(owner.page.getByRole("button", { name: /Connect my website/iu })).toBeVisible();
