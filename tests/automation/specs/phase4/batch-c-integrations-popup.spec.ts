@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import {
   createFormFromTemplate,
@@ -38,7 +39,7 @@ function buildHostHtml(appOrigin: string, widgets: Array<{ installationId: strin
   </head>
   <body>
     <h1 id="host-unrelated-banner">Host Photography Portfolio</h1>
-    <button id="host-unrelated-btn" type="button">Host Native Action</button>
+    <button id="host-unrelated-btn" type="button" onclick="this.textContent = 'Native action completed'">Host Native Action</button>
     ${widgetDivs}
     ${widgets.length ? `<script defer src="${appOrigin}/widgets/quotation.js"></script>` : ""}
   </body>
@@ -391,6 +392,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
   test(
     "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004: Inline/popup widget switching, customization, multi-widget host isolation & keyboard focus @phase4 @integration",
     async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(95_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "C",
@@ -404,7 +406,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({
-        plan: "free",
+        plan: "starter",
+        currency: "USD",
         industry: "Wedding photography",
       });
       const formA = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
@@ -412,6 +415,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const savedA = await saveDraftPatch(owner.api, workspace.id, formA.id, draftA.revision, {
         ...draftA.configuration,
         title: "Eleanor Popup Widget Quote",
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "coverage", label: "Coverage units", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
       const pubA = await publishForm(owner.api, workspace.id, formA, savedA.revision);
       expect(pubA.status).toBe(200);
@@ -465,15 +470,49 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
         expect(badPopup.status()).toBe(400);
 
-        // Valid switch inline -> popup on widgetPopupId
-        const switchToPopup = await owner.api.postWebsiteIntegration(workspace.id, {
-          form: formA.id,
-          id: widgetPopupId,
-          action: "widget",
-          mode: "popup",
-          settings: { label: "Check availability", color: "#14532d", position: "left", style: "both", floating: true },
+        const integrationPage = new WebsiteIntegrationPage(owner.page);
+        await integrationPage.goto({ form: formA.id });
+        await integrationPage.installationsSection.getByRole("listitem")
+          .filter({ hasText: new URL(hostOrigin).hostname }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Install InstantQuote");
+        const customizer = owner.page.locator(".integration-popup-settings");
+        await customizer.getByRole("radio", { name: "Popup", exact: true }).check();
+        await expect(customizer.getByLabel("Button text")).toBeHidden();
+        await customizer.getByText("Customize your quotation button", { exact: true }).click();
+        const brand = customizer.getByRole("radio", { name: "Brand", exact: true });
+        await expect(brand).toBeChecked();
+        const brandColour = await brand.locator("..").locator("span").evaluate((element) => getComputedStyle(element).backgroundColor);
+        const preview = customizer.locator('iframe[title="Live quotation popup preview"]');
+        await expect(preview).toHaveAttribute("data-device", "desktop");
+        const desktopWidth = (await preview.boundingBox())!.width;
+        const previewLauncher = preview.contentFrame().locator("[data-instantquote-widget] > .iq-widget-launch").first();
+        await expect(previewLauncher).toHaveAttribute("aria-label", "Get a Quote");
+        const previewColour = await previewLauncher.evaluate((element) => {
+          const swatch = document.createElement("span");
+          swatch.style.color = (element as HTMLElement).style.getPropertyValue("--iq-launch-bg");
+          document.body.append(swatch);
+          const colour = getComputedStyle(swatch).color;
+          swatch.remove();
+          return colour;
         });
-        expect(switchToPopup.status()).toBe(200);
+        expect(previewColour).toBe(brandColour);
+
+        await customizer.getByLabel("Button text").fill("Check availability");
+        await customizer.getByRole("radio", { name: "Teal", exact: true }).check();
+        await customizer.getByLabel("Show a floating quotation button").check();
+        await customizer.getByRole("radio", { name: "Bottom left", exact: true }).check();
+        await customizer.getByRole("button", { name: "Mobile" }).click();
+        await expect(preview).toHaveAttribute("data-device", "mobile");
+        await expect.poll(async () => (await preview.boundingBox())!.width).toBeLessThan(desktopWidth);
+        const floatingPreview = preview.contentFrame().locator(".iq-floating-launch");
+        await expect(floatingPreview).toHaveAccessibleName("Check availability");
+        await expect(floatingPreview).toHaveAttribute("data-position", "left");
+        await expect(floatingPreview).toHaveCSS("background-color", "rgb(13, 148, 136)");
+        await customizer.getByRole("button", { name: "Desktop" }).click();
+        await expect(preview).toHaveAttribute("data-device", "desktop");
+        await expect(floatingPreview).toHaveAccessibleName("Check availability");
+        await customizer.getByRole("button", { name: "Save display" }).click();
+        await expect(customizer.getByRole("status")).toHaveText("Display saved.");
 
         const expectedStartupAssets = ["/widgets/quotation.css", "/widgets/quotation.js"];
         const startupAssets: string[] = [];
@@ -536,6 +575,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(startupAssets.sort()).toEqual(expectedStartupAssets);
         const inlineFrame = anon.page.locator("#host-slot-1 iframe.iq-inline-quotation");
         await expect(inlineFrame).toHaveAttribute("loading", "lazy");
+        await expect(inlineFrame).toHaveAttribute("height", "760");
+        await expect(inlineFrame).toHaveCSS("width", await anon.page.locator("#host-slot-1 > div").evaluate((element) => getComputedStyle(element).width));
         await expect(inlineFrame).toHaveAttribute("src", new RegExp(`/embed/${formB.slug}\\?`, "u"));
 
         // Trigger popup via launcher button, inspect iframe content, close via Escape, verify focus restoration
@@ -566,15 +607,61 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(close).toBeFocused();
         await expect.poll(() => popupPageRequests).toBe(1);
         await expect(inlineFrame).toHaveCount(1);
+        const popup = dialog.frameLocator("iframe.iq-popup-frame");
+        const coverage = popup.getByRole("spinbutton", { name: /Coverage units/u });
+        await expect(coverage).toBeVisible();
+        const priceRequests: string[] = [];
+        anon.page.on("request", (request) => {
+          const path = new URL(request.url()).pathname;
+          if (path.startsWith("/api/") && !path.endsWith("/traffic")) priceRequests.push(path);
+        });
+        await coverage.fill("3");
+        await expect(popup.locator(".estimate strong").first()).toHaveText("$75.00");
+        await coverage.fill("5");
+        await expect(popup.locator(".estimate strong").first()).toHaveText("$125.00");
+        expect(priceRequests).toEqual([]);
+        for (const frame of [inlineFrame.contentFrame(), popup]) {
+          await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(frame.locator('[aria-label="Advertisement"], [data-ad-slot], iframe[src*="doubleclick"]')).toHaveCount(0);
+        }
 
         // Close popup via Escape key and verify focus returns cleanly (PW16)
+        await close.focus();
         await anon.page.keyboard.press("Escape");
         await expect(dialog).not.toBeVisible();
         await expect(launcher).toBeFocused();
         await launcher.click();
         await expect(dialog).toBeVisible();
+        await expect(coverage).toHaveValue("5");
+        await expect(popup.locator(".estimate strong").first()).toHaveText("$125.00");
         await dialog.getByRole("button", { name: "Close quotation" }).click();
         await expect(launcher).toBeFocused();
+        await anon.page.getByRole("button", { name: "Host Native Action" }).click();
+        await expect(anon.page.getByRole("button", { name: "Native action completed" })).toBeVisible();
+
+        const draftNext = await readDraft(owner.api, workspace.id, formA.id);
+        const updated = await saveDraftPatch(owner.api, workspace.id, formA.id, draftNext.revision, {
+          ...draftNext.configuration,
+          title: "Eleanor Popup Version Two",
+          fields: [{ id: "coverage", label: "Coverage units", kind: "quantity", required: true, rate: 3100, options: [] }],
+        });
+        const published = await publishForm(owner.api, workspace.id, pubA.updatedForm, updated.revision);
+        expect(published.status).toBe(200);
+        await launcher.click();
+        await expect(popup.locator("main.public-embed")).toHaveAttribute("data-published-version", "1");
+        await expect(coverage).toHaveValue("5");
+        await expect(popup.locator(".estimate strong").first()).toHaveText("$125.00");
+        await close.click();
+        await anon.page.reload();
+        await expect(launcher).toHaveAccessibleName("Check availability");
+        await launcher.click();
+        await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Eleanor Popup Version Two");
+        await expect(popup.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
+        await coverage.fill("5");
+        await expect(popup.locator(".estimate strong").first()).toHaveText("$155.00");
+        await expect(dialog.getByRole("link", { name: "Open hosted quotation" }))
+          .toHaveAttribute("href", new URL(`/quote/${formA.slug}`, qaEnv.baseURL).href);
+        await dialog.getByRole("button", { name: "Close quotation" }).click();
 
         // Switch popup widget cleanly back inline -> same connector preserved
         const switchToInline = await owner.api.postWebsiteIntegration(workspace.id, {
@@ -587,7 +674,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(switchToInline.status()).toBe(200);
 
         // Pausing live form disables widget public availability while retaining hosted fallback message (PW11/PW19)
-        const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pubA.updatedForm, "pause");
+        const paused = await runPublicationLifecycleAction(owner.api, workspace.id, published.updatedForm, "pause");
         expect(paused.status).toBe(200);
         const widgetAfterPause = await anon.api.getPublicWidget(widgetPopupId, undefined, { Origin: hostOrigin });
         expect(widgetAfterPause.status()).toBe(404);
@@ -596,6 +683,65 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       }
     },
   );
+
+  test("WordPress resize adapter applies bounded heights only to its matching inline iframe @phase4 @integration", async ({ page }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "C", module: "4.3 Website Integration", requirementId: "IE05,IE06,IE28",
+      scenarioId: "Supported HTTPS Inline Resize", testCaseId: "IQ-P4-03-TC006",
+    });
+    const plugin = await readFile(new URL("../../../../integrations/wordpress/instantquote/assets/resize.js", import.meta.url), "utf8");
+    const parent = "https://resize-studio.example.com";
+    const quote = "https://resize-quote.example.com";
+    await page.route(`${parent}/**`, async (route) => {
+      if (route.request().url().endsWith("/resize.js")) {
+        await route.fulfill({ contentType: "text/javascript", body: plugin });
+        return;
+      }
+      await route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><title>Local WordPress frame harness</title>
+          <iframe data-instantquote-frame title="First quote" height="760" src="${quote}/one"></iframe>
+          <iframe data-instantquote-frame title="Second quote" height="760" src="${quote}/two"></iframe>
+          <script src="/resize.js"></script>`,
+      });
+    });
+    await page.route(`${quote}/**`, (route) => route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>Quote height fixture</title>
+        <button type="button" data-height="240">Minimum supported height</button>
+        <button type="button" data-height="2400">Maximum supported height</button>
+        <button type="button" data-height="2401">Height above the supported range</button>
+        <output aria-label="Sent height"></output>
+        <script>
+          const settings = new URLSearchParams(location.search);
+          document.querySelectorAll('[data-height]').forEach(button => {
+            button.addEventListener('click', () => {
+              const height = Number(button.dataset.height);
+              parent.postMessage({type:'instantquote:resize:v1',instance:settings.get('instance'),height}, settings.get('parent'));
+              setTimeout(() => { document.querySelector('output').textContent = height; }, 0);
+            });
+          });
+        </script>`,
+    }));
+    await page.goto(parent);
+    const first = page.locator('iframe[title="First quote"]');
+    const second = page.locator('iframe[title="Second quote"]');
+    await expect(first).toHaveAttribute("src", /instance=/u);
+    await expect(second).toHaveAttribute("src", /instance=/u);
+    const firstUrl = new URL((await first.getAttribute("src"))!);
+    const secondUrl = new URL((await second.getAttribute("src"))!);
+    expect(firstUrl.searchParams.get("parent")).toBe(parent);
+    expect(firstUrl.searchParams.get("instance")).not.toBe(secondUrl.searchParams.get("instance"));
+    await expect(second).toHaveAttribute("height", "760");
+    await first.contentFrame().getByRole("button", { name: "Minimum supported height" }).click();
+    await expect(first).toHaveCSS("height", "240px");
+    await first.contentFrame().getByRole("button", { name: "Maximum supported height" }).click();
+    await expect(first).toHaveCSS("height", "2400px");
+    await first.contentFrame().getByRole("button", { name: "Height above the supported range" }).click();
+    await expect(first.contentFrame().getByLabel("Sent height")).toHaveText("2401");
+    await expect(first).toHaveCSS("height", "2400px");
+    await expect(second).toHaveCSS("height", "760px");
+  });
 
   test.skip(
     "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES: Track external WordPress directory & Wix editor real-device gates separately @phase4 @integration",
