@@ -76,9 +76,8 @@
     },
     "workbookCoverage": {
       "Complete automated assertion coverage": 10,
-      "Partial": 95,
+      "Partial": 96,
       "External": 11,
-      "Missing": 1,
       "Manual-only": 5
     },
     "mandatoryJourneyCoverage": {
@@ -538,7 +537,7 @@
     {"id": "IQ-P4-03-TC002", "candidateTests": ["batch-c-integrations-popup.spec.ts:180"], "coverage": "Partial", "assessment": "Actual hosted destination from the button URL loads in an anonymous session. Real external placement is outside local fixtures.", "execution": "Not Run"},
     {"id": "IQ-P4-03-TC003", "candidateTests": ["batch-c-integrations-popup.spec.ts:253"], "coverage": "External", "assessment": "Browser checks instructions and actual local connection proof behavior; a real Gutenberg placement run is still required.", "execution": "Not Run"},
     {"id": "IQ-P4-03-TC004", "candidateTests": ["batch-c-integrations-popup.spec.ts:180", "batch-c-integrations-popup.spec.ts:50"], "coverage": "Partial", "assessment": "Distinct platform markup, ambiguous names, manual correction, unknown fallback and independently verified live hosted destination are asserted. Actual external platform scanning is separate.", "execution": "Not Run"},
-    {"id": "IQ-P4-03-TC005", "candidateTests": ["batch-c-integrations-popup.spec.ts:180"], "coverage": "Missing", "assessment": "Case annotation exists on a save loop. The implementation does not verify detected, ambiguous and unreachable outcomes from public platform signals.", "execution": "Not Run"},
+    {"id": "IQ-P4-03-TC005", "candidateTests": ["batch-c-integrations-popup.spec.ts:50", "batch-c-integrations-popup.spec.ts:180", "batch-c-sharing-qr-health.spec.ts:435"], "coverage": "Partial", "assessment": "The browser submits a controlled known WordPress result and corrects it to Wix, then uses the explicit unknown fallback. Pure scanner fixtures distinguish public markup signals, ambiguity and unreachable transport. Complete server-to-DNS integration and deployed dependency evidence remain open.", "execution": "Not Run"},
     {"id": "IQ-P4-03-TC006", "candidateTests": ["batch-c-integrations-popup.spec.ts:404"], "coverage": "Partial", "assessment": "The local connector asserts lazy iframe, independent destinations and widget mounting. Allowed height-message behavior is missing.", "execution": "Not Run"},
     {"id": "IQ-P4-03-TC007", "candidateTests": ["batch-c-integrations-popup.spec.ts:50"], "coverage": "Partial", "assessment": "The browser saves and resumes the exact Wix state on 320, 390 and 1440 px viewports. The persisted settings agree with the browser. Other interruption points and device modes remain open.", "execution": "Not Run"},
     {"id": "IQ-P4-03-TC008", "candidateTests": ["batch-c-integrations-popup.spec.ts:404"], "coverage": "Partial", "assessment": "Two simultaneous widgets and persisted inline/popup mode switching are local coverage. Live CMS state and removal across independent methods remain open.", "execution": "Not Run"},
