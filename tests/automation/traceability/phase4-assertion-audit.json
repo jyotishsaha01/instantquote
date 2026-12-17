@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 109,
+      "uniqueTests": 118,
       "browserVariations": {
-        "chromium": 109,
-        "firefox": 107,
-        "webkit": 107
+        "chromium": 118,
+        "firefox": 116,
+        "webkit": 116
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -57,28 +57,28 @@
         "G": 9,
         "H": 6,
         "I": 14,
-        "J": 7
+        "J": 16
       },
-      "discoveredProjectVariations": 323,
-      "runnableProjectVariations": 317
+      "discoveredProjectVariations": 350,
+      "runnableProjectVariations": 344
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 311,
-      "Partial": 56,
+      "Complete automated assertion coverage": 314,
+      "Partial": 53,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
     },
     "priorityCoverage": {
-      "Partial": 40,
-      "Complete automated assertion coverage": 10,
+      "Partial": 39,
+      "Complete automated assertion coverage": 11,
       "External": 8,
       "Manual-only": 2,
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 45,
-      "Partial": 61,
+      "Complete automated assertion coverage": 54,
+      "Partial": 52,
       "External": 11,
       "Manual-only": 5
     },
@@ -319,7 +319,7 @@
     {
       "id": "P4-AUTO-CHAOS-01",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "coverage": "Partial",
       "assessment": "A seeded short customer navigation walk exists. Builder/lead/booking permutations use separate bounded samples and are not a single end-to-end monkey run.",
@@ -328,8 +328,7 @@
     {
       "id": "P4-AUTO-RESIL-01",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "coverage": "Partial",
       "assessment": "Actual browser responses are dropped after enquiry, acceptance and booking commits; retries preserve exact records. Local Mailpit lease recovery is covered separately. The broader combined restart matrix remains open.",
@@ -338,10 +337,10 @@
     {
       "id": "P4-J-REG-01",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "coverage": "Partial",
-      "assessment": "The release assertions preserve exact DEF-01–DEF-10 identity and Not Run metadata; the new pipeline self-check blocks skipped, unstarted, flaky, interrupted and explicitly blocked evidence. Independent execution and manual/external gates remain open.",
+      "assessment": "The release assertions preserve exact DEF-01\u2013DEF-10 identity and Not Run metadata; the new pipeline self-check blocks skipped, unstarted, flaky, interrupted and explicitly blocked evidence. Independent execution and manual/external gates remain open.",
       "execution": "Not Run",
       "additionalTests": [
         "scripts/phase4-framework-selfcheck.test.mjs:299"
@@ -393,7 +392,7 @@
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:28",
         "batch-b-hosted-pages.spec.ts:708",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -466,7 +465,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:28",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -479,7 +478,8 @@
         "batch-b-customer-experience.spec.ts:932",
         "batch-b-hosted-pages.spec.ts:218",
         "batch-b-hosted-pages.spec.ts:708",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244",
+        "batch-j-prior-regression-release.spec.ts:328"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -489,8 +489,7 @@
       "id": "HP09",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-hosted-pages.spec.ts:376",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-b-hosted-pages.spec.ts:376"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -513,8 +512,9 @@
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:218",
         "batch-b-hosted-pages.spec.ts:609",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-i-performance.spec.ts:22"
+        "batch-i-performance.spec.ts:22",
+        "batch-j-e2e-journeys.spec.ts:244",
+        "batch-j-prior-regression-release.spec.ts:328"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -575,7 +575,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:347",
-        "batch-b-customer-experience.spec.ts:832"
+        "batch-b-customer-experience.spec.ts:832",
+        "batch-j-prior-regression-release.spec.ts:176"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:345",
       "proves": "Changing the parent selection reveals the dependent surcharge, then clears its visibility and price contribution.",
@@ -593,7 +594,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Consumer journeys show exact, estimated range and manual review in live and confirmation UI. Official HVAC has editable site inputs, a known $3,400–$4,000 range, and an unknown-scope manual result with no hidden pricing inputs or fabricated total. Other industry journeys are tracked through RT04."
+      "assessment": "Consumer journeys show exact, estimated range and manual review in live and confirmation UI. Official HVAC has editable site inputs, a known $3,400\u2013$4,000 range, and an unknown-scope manual result with no hidden pricing inputs or fabricated total. Other industry journeys are tracked through RT04."
     },
     {
       "id": "CE06",
@@ -636,7 +637,7 @@
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:651",
         "batch-b-hosted-pages.spec.ts:483",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -653,7 +654,8 @@
         "batch-b-customer-experience.spec.ts:932",
         "batch-b-customer-experience.spec.ts:1128",
         "batch-b-customer-experience.spec.ts:1285",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:176",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -665,7 +667,8 @@
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:347",
         "batch-b-customer-experience.spec.ts:443",
-        "batch-b-customer-experience.spec.ts:832"
+        "batch-b-customer-experience.spec.ts:832",
+        "batch-j-prior-regression-release.spec.ts:176"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:441",
       "proves": "Exact, bounded range and manual-review outcomes have distinct expected prices or outcome text.",
@@ -678,8 +681,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:651",
-        "batch-b-hosted-pages.spec.ts:483",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-b-hosted-pages.spec.ts:483"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -728,7 +730,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:651",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -785,7 +787,7 @@
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:322",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -880,7 +882,7 @@
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:878",
         "batch-c-security-exploratory.spec.ts:246",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Complete automated assertion coverage",
@@ -923,7 +925,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY gates /embed/[slug] to assert Loading quotation… state, triggers real paused ManagedPopupFrame instantquote:popup-unavailable:v1 fallback copy, resumes the form and re-launches a recovered live iframe on popup-ready:v1."
+      "assessment": "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY gates /embed/[slug] to assert Loading quotation\u2026 state, triggers real paused ManagedPopupFrame instantquote:popup-unavailable:v1 fallback copy, resumes the form and re-launches a recovered live iframe on popup-ready:v1."
     },
     {
       "id": "IE15",
@@ -1026,8 +1028,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-integrations-popup.spec.ts:1410",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-c-integrations-popup.spec.ts:1410"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1055,7 +1056,7 @@
         "batch-c-integrations-popup.spec.ts:322",
         "batch-c-integrations-popup.spec.ts:1410",
         "batch-c-security-exploratory.spec.ts:170",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1067,7 +1068,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:322",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Complete automated assertion coverage",
@@ -1118,7 +1119,7 @@
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:322",
         "batch-c-integrations-popup.spec.ts:1410",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -1143,8 +1144,7 @@
       "id": "IE32",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-c-integrations-popup.spec.ts:181",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-c-integrations-popup.spec.ts:181"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1214,8 +1214,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:322",
-        "batch-c-integrations-popup.spec.ts:1751",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-c-integrations-popup.spec.ts:1751"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1292,7 +1291,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
         "batch-c-integrations-popup.spec.ts:322",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1339,7 +1338,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-integrations-popup.spec.ts:1751",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -1367,7 +1366,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Traverses all three supported distribution modes — direct sharing (?via=shared), website button (Squarespace button setup), and integrated widget (WordPress/Wix inline + popup) — cleanly from one form /app/integration UI."
+      "assessment": "Traverses all three supported distribution modes \u2014 direct sharing (?via=shared), website button (Squarespace button setup), and integrated widget (WordPress/Wix inline + popup) \u2014 cleanly from one form /app/integration UI."
     },
     {
       "id": "IE51",
@@ -1455,8 +1454,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:51",
-        "batch-c-integrations-popup.spec.ts:2012",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-c-integrations-popup.spec.ts:2012"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1550,7 +1548,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "The unknown detection result defaults to the explicit “I’m not sure” option and proceeds without choosing a platform."
+      "assessment": "The unknown detection result defaults to the explicit \u201cI\u2019m not sure\u201d option and proceeds without choosing a platform."
     },
     {
       "id": "IE67",
@@ -1602,7 +1600,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1730,7 +1728,7 @@
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:2268",
         "batch-c-security-exploratory.spec.ts:246",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1885,7 +1883,7 @@
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Asserts default and personalized encoded wa.me URLs containing A&B – café 日本 ✨ and exact ?via=shared destination; native installed WhatsApp launch stays external (IQ-P4-05-TC002/DEF-06).",
+      "assessment": "Asserts default and personalized encoded wa.me URLs containing A&B \u2013 caf\u00e9 \u65e5\u672c \u2728 and exact ?via=shared destination; native installed WhatsApp launch stays external (IQ-P4-05-TC002/DEF-06).",
       "execution": "Not Run"
     },
     {
@@ -1938,7 +1936,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:158",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "evidence": "batch-c-sharing-qr-health.spec.ts:158",
       "proves": "Independent decoders read and agree on the actual published QR destination.",
@@ -1973,8 +1971,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:158",
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2066,7 +2063,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts exact default & personalized UTF-8/ampersand encoding (A&B – café 日本 ✨) across wa.me text, mailto subject/body (CRLF), Facebook ?u= parameter, navigator.share payload and Copy message fallback."
+      "assessment": "Asserts exact default & personalized UTF-8/ampersand encoding (A&B \u2013 caf\u00e9 \u65e5\u672c \u2728) across wa.me text, mailto subject/body (CRLF), Facebook ?u= parameter, navigator.share payload and Copy message fallback."
     },
     {
       "id": "SQ21",
@@ -2157,7 +2154,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Gates one-click Check my integration on Website button asserting aria-busy=true, disabled button label Checking your integration…, and Checking website button… progress before rendering Check again and updating per-row states."
+      "assessment": "Gates one-click Check my integration on Website button asserting aria-busy=true, disabled button label Checking your integration\u2026, and Checking website button\u2026 progress before rendering Check again and updating per-row states."
     },
     {
       "id": "HC04",
@@ -2187,7 +2184,7 @@
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:499",
         "batch-c-sharing-qr-health.spec.ts:868",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2551,8 +2548,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:287",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2575,7 +2571,7 @@
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2587,7 +2583,7 @@
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2598,7 +2594,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2633,10 +2629,10 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:100",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:100",
       "proves": "HTTP 201 and browser receipt reconcile to an exact persisted workspace/form/revision and 10,000 USD cents.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2689,10 +2685,10 @@
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:17",
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-e2e-journeys.spec.ts:100",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:100",
       "proves": "Owner opens the received enquiry through the inbox and verifies its original estimate and reference.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2703,8 +2699,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:287",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2717,8 +2712,7 @@
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:113",
-        "batch-d-enquiry-submission.spec.ts:287",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2744,10 +2738,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:660",
+      "evidence": "batch-j-e2e-journeys.spec.ts:538",
       "proves": "HTTP 200 retry returns the same exact receipt and one scoped database row.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2783,8 +2776,7 @@
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:124",
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:113",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-d-enquiry-submission.spec.ts:113"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2818,8 +2810,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-prior-regression-release.spec.ts:340",
-        "batch-d-concurrency-exploratory.spec.ts:232"
+        "batch-d-concurrency-exploratory.spec.ts:232",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2843,7 +2835,7 @@
         "batch-d-enquiry-submission.spec.ts:17",
         "batch-d-enquiry-submission.spec.ts:113",
         "batch-d-concurrency-exploratory.spec.ts:232",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -2880,8 +2872,7 @@
       "id": "LM01",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-d-lead-management.spec.ts:17",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-d-lead-management.spec.ts:17"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3013,8 +3004,7 @@
       "id": "LM13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-d-lead-management.spec.ts:158",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-d-lead-management.spec.ts:158"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3027,7 +3017,7 @@
         "batch-d-concurrency-exploratory.spec.ts:124",
         "batch-d-lead-management.spec.ts:321",
         "batch-d-lead-management.spec.ts:429",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3061,7 +3051,8 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:124",
-        "batch-d-lead-management.spec.ts:321"
+        "batch-d-lead-management.spec.ts:321",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3096,9 +3087,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:244",
       "proves": "Formal draft opens from the received enquiry and imports the matching customer.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3110,7 +3101,7 @@
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3123,7 +3114,7 @@
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3148,7 +3139,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3174,7 +3165,7 @@
         "batch-e-concurrency-exploratory.spec.ts:93",
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3186,13 +3177,12 @@
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
       "assessment": "Clicks Review quotation before issuance verifying branded Quotation document article (Draft marker, letterhead/brand token, Prepared for details, UUID reference, Valid through date, itemized table, Quotation total and updated Terms) with zero premature DB issued rows and Edit quotation round-trip.",
-      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
+      "evidence": "batch-j-e2e-journeys.spec.ts:244"
     },
     {
       "id": "QM10",
@@ -3202,8 +3192,7 @@
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3229,7 +3218,7 @@
         "batch-e-concurrency-exploratory.spec.ts:93",
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3242,9 +3231,9 @@
         "batch-e-concurrency-exploratory.spec.ts:19",
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:244",
       "proves": "Reviewed second revision has the same issued identity and both prices remain extractable by version.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3256,7 +3245,7 @@
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3270,12 +3259,12 @@
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Exercises Draft, Issued (without fabricated Sent state), Accepted (list pill + Customer acceptance summary), Expired (valid_until aged past workspace date -> Expired · Version 1) and Superseded (rev 1 marked Superseded after rev 2 issuance) across UI, API and DB.",
-      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
+      "assessment": "Exercises Draft, Issued (without fabricated Sent state), Accepted (list pill + Customer acceptance summary), Expired (valid_until aged past workspace date -> Expired \u00b7 Version 1) and Superseded (rev 1 marked Superseded after rev 2 issuance) across UI, API and DB.",
+      "evidence": "batch-j-prior-regression-release.spec.ts:755"
     },
     {
       "id": "QM16",
@@ -3306,7 +3295,7 @@
         "batch-e-concurrency-exploratory.spec.ts:19",
         "batch-e-concurrency-exploratory.spec.ts:93",
         "batch-e-quotations-revisions.spec.ts:15",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3319,20 +3308,20 @@
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
       "assessment": "Verifies zero horizontal overflow and interactive control non-overlap across 320, 390, 768 and 1440 px viewports covering empty state, populated list with long 100-char titles/filters, Prepare editor, Review quotation document, and Issued revision history.",
-      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
+      "evidence": "batch-j-e2e-journeys.spec.ts:244"
     },
     {
       "id": "QM20",
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-e-concurrency-exploratory.spec.ts:19",
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3343,7 +3332,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3389,12 +3378,12 @@
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
         "batch-e-pdf-generation.spec.ts:192",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-e-pdf-generation.spec.ts:287"
+        "batch-e-pdf-generation.spec.ts:287",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Independently asserts Subtotal, negative Discount line, Tax line, Currency label, and TOTAL QUOTATION against calculateItemizedQuotation and Intl.NumberFormat across GBP (£386.00 subtotal, -£25.00 discount, £72.20 tax, £433.20 total), USD ($2,349.00 -> $2,114.10 and $0.00 zero-total), KWD 3-decimal precision (1.088), and JPY 0-decimal formatting."
+      "assessment": "Independently asserts Subtotal, negative Discount line, Tax line, Currency label, and TOTAL QUOTATION against calculateItemizedQuotation and Intl.NumberFormat across GBP (\u00a3386.00 subtotal, -\u00a325.00 discount, \u00a372.20 tax, \u00a3433.20 total), USD ($2,349.00 -> $2,114.10 and $0.00 zero-total), KWD 3-decimal precision (1.088), and JPY 0-decimal formatting."
     },
     {
       "id": "PDF06",
@@ -3406,7 +3395,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts exact 'QUOTATION · VERSION 1' heading, UUID quotation reference, Issued and Valid through dates (absent Issued on drafts), per-page '<id> · V1' and 'Page k of N' footers across all pages, plus rev 1 vs rev 2 label/version isolation."
+      "assessment": "Asserts exact 'QUOTATION \u00b7 VERSION 1' heading, UUID quotation reference, Issued and Valid through dates (absent Issued on drafts), per-page '<id> \u00b7 V1' and 'Page k of N' footers across all pages, plus rev 1 vs rev 2 label/version isolation."
     },
     {
       "id": "PDF07",
@@ -3414,7 +3403,7 @@
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
         "batch-e-pdf-generation.spec.ts:192",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3459,8 +3448,8 @@
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
         "batch-e-pdf-generation.spec.ts:192",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-e-pdf-generation.spec.ts:287"
+        "batch-e-pdf-generation.spec.ts:287",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -3476,15 +3465,15 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts 30 wrapped multi-line items plus 1,500-char wrapped terms spanning multiple A4 pages with zero item or tail truncation, repeated DESCRIPTION/AMOUNT headers across pages, repeated business header on pages 2..N, per-page footers 'Page k of N' and '<id> · V1', UI Next/Previous page toolbar navigation, and Japanese glyph vs 422 unsupported-script boundaries."
+      "assessment": "Asserts 30 wrapped multi-line items plus 1,500-char wrapped terms spanning multiple A4 pages with zero item or tail truncation, repeated DESCRIPTION/AMOUNT headers across pages, repeated business header on pages 2..N, per-page footers 'Page k of N' and '<id> \u00b7 V1', UI Next/Previous page toolbar navigation, and Japanese glyph vs 422 unsupported-script boundaries."
     },
     {
       "id": "PDF13",
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:16"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3506,7 +3495,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "evidence": "batch-e-pdf-generation.spec.ts:10",
       "proves": "Free owner receives a real, complete issued PDF and independently extracts the expected total.",
@@ -3532,7 +3521,7 @@
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
         "batch-e-pdf-generation.spec.ts:192",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3555,9 +3544,9 @@
       "candidateTests": [
         "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-f-acceptance.spec.ts:16",
-        "batch-f-acceptance.spec.ts:348"
+        "batch-f-acceptance.spec.ts:348",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3599,8 +3588,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
-        "batch-f-concurrency-exploratory.spec.ts:14",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-f-concurrency-exploratory.spec.ts:14"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3614,9 +3602,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:244",
       "proves": "Browser acknowledgement enables confirmation and records the accepted revision.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3636,10 +3624,10 @@
       "id": "QA08",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-concurrency-exploratory.spec.ts:14"
+        "batch-f-concurrency-exploratory.spec.ts:14",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:244",
       "proves": "Stored revision, amount, currency and acknowledged terms reconcile to the original acceptance timestamp on repeat.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3652,9 +3640,7 @@
       "id": "QA09",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-concurrency-exploratory.spec.ts:14",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-f-concurrency-exploratory.spec.ts:14"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3666,9 +3652,9 @@
       "candidateTests": [
         "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-prior-regression-release.spec.ts:340",
-        "batch-f-acceptance.spec.ts:16"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:700",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3680,8 +3666,8 @@
       "candidateTests": [
         "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-acceptance.spec.ts:16"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3692,9 +3678,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "evidence": "batch-j-e2e-journeys.spec.ts:98",
+      "evidence": "batch-j-e2e-journeys.spec.ts:244",
       "proves": "The customer sees a dedicated thank-you heading after accepting.",
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3705,7 +3691,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3739,8 +3725,8 @@
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
         "batch-f-acceptance.spec.ts:291",
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-f-acceptance.spec.ts:348"
+        "batch-f-acceptance.spec.ts:348",
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -3751,7 +3737,8 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:191",
-        "batch-f-concurrency-exploratory.spec.ts:14"
+        "batch-f-concurrency-exploratory.spec.ts:14",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3763,8 +3750,8 @@
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
         "batch-f-acceptance.spec.ts:291",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:348"
+        "batch-f-acceptance.spec.ts:348",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3799,8 +3786,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:18",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3845,8 +3832,8 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:18",
         "batch-f-booking-requests.spec.ts:149",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3869,8 +3856,8 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-prior-regression-release.spec.ts:340",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3907,8 +3894,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3919,7 +3905,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:18",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3931,7 +3917,7 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3943,8 +3929,8 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:442",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3957,7 +3943,7 @@
         "batch-f-booking-requests.spec.ts:18",
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3968,9 +3954,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3982,8 +3967,7 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3997,9 +3981,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:18",
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442",
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -4009,7 +3993,8 @@
       "id": "BR18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-concurrency-exploratory.spec.ts:97"
+        "batch-f-concurrency-exploratory.spec.ts:97",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4033,8 +4018,8 @@
         "batch-f-booking-requests.spec.ts:18",
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4045,9 +4030,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:18",
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-g-email-notifications.spec.ts:516",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4079,8 +4064,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:221",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4091,7 +4076,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:334",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4102,8 +4087,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:334",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4114,8 +4099,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:334",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4127,8 +4112,8 @@
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:221",
         "batch-g-queue-ses-exploratory.spec.ts:107",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4190,8 +4175,8 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-g-queue-ses-exploratory.spec.ts:107",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4203,8 +4188,8 @@
       "candidateTests": [
         "batch-g-queue-ses-exploratory.spec.ts:107",
         "batch-g-queue-ses-exploratory.spec.ts:305",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4256,10 +4241,10 @@
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:452",
         "batch-g-queue-ses-exploratory.spec.ts:305",
-        "batch-j-e2e-journeys.spec.ts:98",
         "batch-g-queue-ses-exploratory.spec.ts:22",
         "batch-g-email-notifications.spec.ts:516",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4272,9 +4257,9 @@
         "batch-g-email-notifications.spec.ts:18",
         "batch-g-email-notifications.spec.ts:334",
         "batch-g-queue-ses-exploratory.spec.ts:107",
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-g-queue-ses-exploratory.spec.ts:22",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4286,10 +4271,9 @@
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:452",
         "batch-g-queue-ses-exploratory.spec.ts:305",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-g-queue-ses-exploratory.spec.ts:22",
-        "batch-g-email-notifications.spec.ts:18"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4301,7 +4285,7 @@
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:23",
         "batch-h-analytics.spec.ts:21",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4314,7 +4298,8 @@
         "batch-h-analytics-exploratory.spec.ts:23",
         "batch-h-analytics.spec.ts:21",
         "batch-h-analytics.spec.ts:204",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4327,7 +4312,7 @@
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
         "batch-h-analytics.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "evidence": "batch-h-analytics.spec.ts:21",
       "proves": "Queries reconcile all 187 persisted enquiries and every channel to independent constants.",
@@ -4354,8 +4339,7 @@
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
         "batch-h-analytics.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "evidence": "batch-h-analytics.spec.ts:21",
       "proves": "Exactly 74 persisted linked acceptance records appear on the dashboard and API.",
@@ -4371,8 +4355,8 @@
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
         "batch-h-analytics.spec.ts:204",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4410,8 +4394,8 @@
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-h-analytics.spec.ts:529"
+        "batch-h-analytics.spec.ts:529",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4506,8 +4490,10 @@
         "batch-a-foundation.spec.ts:82",
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-security-authz.spec.ts:24",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-i-security-authz.spec.ts:446"
+        "batch-i-security-authz.spec.ts:446",
+        "batch-j-e2e-journeys.spec.ts:700",
+        "batch-j-prior-regression-release.spec.ts:50",
+        "batch-j-prior-regression-release.spec.ts:544"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4518,8 +4504,9 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-security-authz.spec.ts:24",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-i-security-authz.spec.ts:446"
+        "batch-i-security-authz.spec.ts:446",
+        "batch-j-e2e-journeys.spec.ts:700",
+        "batch-j-prior-regression-release.spec.ts:50"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4634,8 +4621,8 @@
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-exploratory-monkey.spec.ts:137",
         "batch-i-security-authz.spec.ts:194",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:442",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4733,8 +4720,7 @@
       "id": "SP19",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-compatibility-a11y.spec.ts:27",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-i-compatibility-a11y.spec.ts:27"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4786,7 +4772,6 @@
         "batch-i-exploratory-monkey.spec.ts:137",
         "batch-i-performance.spec.ts:22",
         "batch-i-exploratory-monkey.spec.ts:23",
-        "batch-j-e2e-journeys.spec.ts:98",
         "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
@@ -4812,26 +4797,40 @@
       "candidateTests": [
         "batch-a-foundation.spec.ts:12",
         "batch-b-customer-experience.spec.ts:981",
-        "batch-j-prior-regression-release.spec.ts:247",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:17",
+        "batch-j-catalogue-pricing-entitlements.spec.ts:146",
+        "batch-j-prior-regression-release.spec.ts:633",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Reviewed the manifest and direct release assertions. Batch J verifies the 381/122 register, exact DEF IDs and Not Run metadata; the gallery now asserts 70 unique IDs, 35 industry filters and every sample route returns the sample renderer. Product-wide 381-outcome reconciliation, actual application execution and manual/external release evidence remain open.",
-      "execution": "Not Run"
+      "assessment": "Preserves Codex assessment while extending automated Batch J evidence: 35 industries & all 70 templates verified via server pricing & gallery, semantic DEF-01..DEF-10 + STATUS.md + Not Run reconcilers verified, and TC025 sample-to-enquiry strengthened. Full 381-requirement reconciliation still awaits runtime execution and manual/external TC029 outcomes.",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed the manifest and direct release assertions. Batch J verifies the 381/122 register, exact DEF IDs and Not Run metadata; the gallery now asserts 70 unique IDs, 35 industry filters and every sample route returns the sample renderer. Product-wide 381-outcome reconciliation, actual application execution and manual/external release evidence remain open."
+      },
+      "preRemediationVerdict": "Partial (justified): verified 381/122 manifest counts and TC025, while missing 70-template pricing reconciliation and semantic DEF-01..DEF-10 verification."
     },
     {
       "id": "RT02",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-prior-regression-release.spec.ts:247"
+        "batch-j-e2e-journeys.spec.ts:100",
+        "batch-j-e2e-journeys.spec.ts:244",
+        "batch-j-e2e-journeys.spec.ts:442",
+        "batch-j-e2e-journeys.spec.ts:538",
+        "batch-j-prior-regression-release.spec.ts:633",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Reviewed the independent free/paid browser journeys and Batch J’s newly added sample-to-enquiry path, with exact browser price and PostgreSQL total assertions. Not all business/customer workflows are one journey; provider, physical-device and execution evidence remain separate."
+      "assessment": "Decomposed monolithic Batch J journeys into 6 independent modular E2E tests and strengthened TC025 (sample isolation, transferred defaults, private template copy, autosave increment, conditional $100/$215/$100 enquiry). Unassisted human novice evaluation (IQ-P4-E2E-TC029) and live execution remain open.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed the independent free/paid browser journeys and Batch J\u2019s newly added sample-to-enquiry path, with exact browser price and PostgreSQL total assertions. Not all business/customer workflows are one journey; provider, physical-device and execution evidence remain separate."
+      },
+      "preRemediationVerdict": "Partial (justified): 3 monolithic grouped tests risked cascading failures and TC025 lacked transferred-default/sample-isolation checks; TC029 remains manual."
     },
     {
       "id": "RT03",
@@ -4839,12 +4838,17 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:50",
         "batch-c-sharing-qr-health.spec.ts:18",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Reviewed hosted, inline, popup, WordPress/Wix-wizard, sharing and QR assertions. Native CMS/editor approval, production external installation and physical QR/device handoffs remain External (DEF-04–06); those assertions do not close them.",
-      "execution": "Not Run"
+      "assessment": "Decoupled automated distribution tests (WordPress/Elementor/Wix/Unknown, selector, popup switch, QR decode across republish) from the explicit RT09/DEF-02..06 release gate block. Live external WP directory, Wix editor and physical QR/device handoffs remain External.",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed hosted, inline, popup, WordPress/Wix-wizard, sharing and QR assertions. Native CMS/editor approval, production external installation and physical QR/device handoffs remain External (DEF-04\u201306); those assertions do not close them."
+      },
+      "preRemediationVerdict": "Partial (justified, with test defect): markBlocked at distribution test end poisoned all 8 automated distribution cases; external DEF-04..06 remain."
     },
     {
       "id": "RT04",
@@ -4853,12 +4857,20 @@
         "batch-b-customer-experience.spec.ts:443",
         "batch-b-customer-experience.spec.ts:832",
         "batch-b-customer-experience.spec.ts:981",
-        "batch-j-prior-regression-release.spec.ts:247"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:17",
+        "batch-j-catalogue-pricing-entitlements.spec.ts:146",
+        "batch-j-prior-regression-release.spec.ts:176",
+        "batch-j-prior-regression-release.spec.ts:633"
       ],
       "priority": true,
-      "coverage": "Partial",
-      "assessment": "Reviewed independent pricing-oracle cases and the catalogue sweep. Every official template has a sample route check, while template-specific interactive pricing, every region and lifecycle combination are not each exercised; broad all-template validation remains Partial.",
-      "execution": "Not Run"
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Remediated REG-TC005 oracle-only defect (real browser $140/$215 + tax parity) and implemented full 70-template / 35-industry independent calculation matrix against published server enquiry outcomes plus live browser archetypes (exact, range, manual, deposit), search synonyms/typos, regional metric/imperial units and TC023 currency rounding. Runtime execution and visual review (RT11) remain separate.",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed independent pricing-oracle cases and the catalogue sweep. Every official template has a sample route check, while template-specific interactive pricing, every region and lifecycle combination are not each exercised; broad all-template validation remains Partial."
+      },
+      "preRemediationVerdict": "Partial (justified, with defect): REG-TC005 asserted oracle.totalCents === 14_000 without app comparison; 69 templates lacked independent calculation assertions beyond GET 200."
     },
     {
       "id": "RT05",
@@ -4866,12 +4878,18 @@
       "candidateTests": [
         "batch-g-email-notifications.spec.ts:18",
         "batch-g-email-notifications.spec.ts:516",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:283",
+        "batch-j-e2e-journeys.spec.ts:100",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Reviewed Free and paid UI/API entitlement paths, including the Free denial and paid queue behavior. Entire feature-by-plan boundary matrix, downgrade policy, and production billing effects are not automated or decided; preserve DEF-01 and Phase 6 billing."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Automated complete Free/Starter/Growth/Agency entitlement matrix covering template tier publish restrictions (Starter TPL-PEST-001, Growth TPL-CLN-002), transactional email 403->200, Pricing Studio 403->200, cross-workspace service copy 403->201 and Free allowance slot races. Preserves DEF-01 (unresolved downgrade policy) and DEF-10 (Phase 6 billing) as non-automated release gates.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed Free and paid UI/API entitlement paths, including the Free denial and paid queue behavior. Entire feature-by-plan boundary matrix, downgrade policy, and production billing effects are not automated or decided; preserve DEF-01 and Phase 6 billing."
+      },
+      "preRemediationVerdict": "Partial (gap): only Free vs Growth email restriction was linked; multi-plan template tiers, Pricing Studio, cross-workspace copy and downgrade/billing boundary separation were incomplete."
     },
     {
       "id": "RT06",
@@ -4880,11 +4898,19 @@
         "batch-i-security-authz.spec.ts:24",
         "batch-i-security-authz.spec.ts:194",
         "batch-i-security-authz.spec.ts:446",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:283",
+        "batch-j-e2e-journeys.spec.ts:700",
+        "batch-j-prior-regression-release.spec.ts:50",
+        "batch-j-prior-regression-release.spec.ts:544"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Reviewed role and tenant boundary assertions, revoked-member behavior, sensitive-data protection and DB fixtures. This is focused executable coverage, not a completed security review or independently executed RLS/product-wide audit."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Full multi-tenant 404/no-leak, Member 403 -> removal 404 revocation, Manager 200, direct Supabase RLS, invitation acceptance & target-email mismatch 404, last-owner removal 409, revoked & expired private quotation tokens (404/409 expired), and Founder TOTP AAL2 MFA gate (AAL1 403 -> AAL2 200) are automated. Execution remains Not Run and human security review remains separate.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed role and tenant boundary assertions, revoked-member behavior, sensitive-data protection and DB fixtures. This is focused executable coverage, not a completed security review or independently executed RLS/product-wide audit."
+      },
+      "preRemediationVerdict": "Partial (misclassified execution as automation gap + missing P22 checks): Batch J lacked invite mismatch, last-owner 409, true expired quotation token and Founder TOTP AAL2 MFA."
     },
     {
       "id": "RT07",
@@ -4892,12 +4918,18 @@
       "candidateTests": [
         "batch-i-performance.spec.ts:22",
         "batch-i-performance.spec.ts:193",
-        "batch-i-performance.spec.ts:253"
+        "batch-i-performance.spec.ts:253",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Reviewed bounded laboratory proxies and per-request performance assertions. Current tests explicitly do not prove real-user or production SLOs, live traffic, physical device results or scalability; retain those release gates.",
-      "execution": "Not Run"
+      "assessment": "Retains bounded lab performance assertions and budgets cleanly while preserving production SLOs, real-user traffic and physical-device timing measurements as External (DEF-02).",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed bounded laboratory proxies and per-request performance assertions. Current tests explicitly do not prove real-user or production SLOs, live traffic, physical device results or scalability; retain those release gates."
+      },
+      "preRemediationVerdict": "Partial (justified): lab Web Vitals, Event Timing, bundle sizes, 30-line PDF & p95 budgets are automated; real-user & production targets remain external."
     },
     {
       "id": "RT08",
@@ -4906,19 +4938,25 @@
         "batch-i-compatibility-a11y.spec.ts:27",
         "batch-i-compatibility-a11y.spec.ts:115",
         "batch-b-customer-experience.spec.ts:981",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:17",
+        "batch-j-e2e-journeys.spec.ts:838",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Reviewed Chromium/Firefox/WebKit selection and desktop/tablet/mobile viewport assertions, including the exact template sample sweep. Browser project configurations were listed without launching browsers; native device, physical browser and full journey evidence remain outstanding.",
-      "execution": "Not Run"
+      "assessment": "Refactored Batch J tests match Chromium/Firefox/WebKit discovery (350 variations) alongside full 35/70 gallery broken-image checks and responsive 320/390px overflow assertions. Physical iOS/Android/Windows hosts and native Safari remain External (DEF-02).",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed Chromium/Firefox/WebKit selection and desktop/tablet/mobile viewport assertions, including the exact template sample sweep. Browser project configurations were listed without launching browsers; native device, physical browser and full journey evidence remain outstanding."
+      },
+      "preRemediationVerdict": "Partial (justified): cross-browser Playwright discovery and 320/390/768/1440px viewports plus 70-card gallery checks exist; physical devices & native Safari/Edge remain external."
     },
     {
       "id": "RT09",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "gap": "Viewport automation cannot verify physical devices.",
       "releaseGate": "Blocked",
@@ -4932,18 +4970,24 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:115",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Reviewed keyboard/focus and responsive overflow assertions for sampled high-risk journeys. Native screen-reader checks, full WCAG 2.2 AA conformance and human accessibility review remain separate and unverified.",
-      "execution": "Not Run"
+      "assessment": "Maintains keyboard/focus/ARIA coverage across distribution, customer conversion and PDF viewer flows while preserving native screen-reader audio output (VoiceOver/NVDA) and manual WCAG 2.2 AA contrast/ergonomic review as Manual/External (DEF-02).",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed keyboard/focus and responsive overflow assertions for sampled high-risk journeys. Native screen-reader checks, full WCAG 2.2 AA conformance and human accessibility review remain separate and unverified."
+      },
+      "preRemediationVerdict": "Partial (justified): keyboard navigation, focus transitions and status roles are asserted; WCAG 2.2 AA audit & native VoiceOver/NVDA audio remain manual/external."
     },
     {
       "id": "RT11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "gap": "Section 22 text and local CSS/DOM evidence do not establish visual equivalence to the original demonstrations.",
       "priority": true,
@@ -4958,11 +5002,17 @@
         "batch-e-pdf-generation.spec.ts:10",
         "batch-g-email-notifications.spec.ts:18",
         "batch-g-email-notifications.spec.ts:221",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244",
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Reviewed generated-PDF structural/text checks and local Mailpit body assertions. Physical-reader rendering, extended glyph support, external email delivery, human visual review and actual application execution remain open."
+      "assessment": "Preserves byte-level PDF v1/v2 text & logo isolation and local Mailpit multi-variant delivery assertions across decomposed E2E journeys while retaining external SES inbox clients, native mobile viewers and DEF-07 glyph expansion as External/Manual/Deferred.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed generated-PDF structural/text checks and local Mailpit body assertions. Physical-reader rendering, extended glyph support, external email delivery, human visual review and actual application execution remain open."
+      },
+      "preRemediationVerdict": "Partial (justified): PDF structure/text/logo extraction and Mailpit HTML/plain-text checks exist; external inbox rendering, native viewers and extended fonts (DEF-07) remain open."
     },
     {
       "id": "RT13",
@@ -4973,29 +5023,44 @@
         "ui/permissions.spec.ts:10",
         "ui/branding.spec.ts:13",
         "batch-b-customer-experience.spec.ts:347",
-        "batch-j-prior-regression-release.spec.ts:20",
-        "batch-j-prior-regression-release.spec.ts:80",
-        "batch-j-prior-regression-release.spec.ts:247"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:17",
+        "batch-j-catalogue-pricing-entitlements.spec.ts:283",
+        "batch-j-prior-regression-release.spec.ts:50",
+        "batch-j-prior-regression-release.spec.ts:176",
+        "batch-j-prior-regression-release.spec.ts:328",
+        "batch-j-prior-regression-release.spec.ts:544",
+        "batch-j-prior-regression-release.spec.ts:633"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Reviewed prior-phase UI suites and their matching regression assertions for authentication, workspace switching, role controls, branding, pricing, fields, catalogue, reusable libraries, pricing studio, stale writes and publication history. Several broad matrix items remain Partial and all application suites remain Not Run; this is not regression sign-off."
+      "assessment": "Decomposed and remediated IQ-P4-REG-TC001..012: fixed REG-TC005 oracle-only pricing defect, completed auth/invite/last-owner/export (TC001..004), 70-template matrix & regional units (TC007), selective multi-draft reusable apply & slot race (TC008), Pricing Studio stale vs appearance digest & draft recovery isolation (TC009..010), archive/stale submission (TC011) and Founder TOTP AAL2 MFA sandbox isolation (TC012). Keeps Partial for PC21-32 full capability runtime matrix in Phase 3 scripts and password-reset mail flow.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed prior-phase UI suites and their matching regression assertions for authentication, workspace switching, role controls, branding, pricing, fields, catalogue, reusable libraries, pricing studio, stale writes and publication history. Several broad matrix items remain Partial and all application suites remain Not Run; this is not regression sign-off."
+      },
+      "preRemediationVerdict": "Partial (justified, with defects): REG-TC001..006 were weak/oracle-only, TC008..012 missed selective reusable apply, Studio stale digest, archive & Founder AAL2 MFA."
     },
     {
       "id": "RT14",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755",
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Reviewed exact DEF-01–DEF-10 identity and non-empty descriptions, plus audit execution Not Run. DEF-01/02 remain unresolved policy/manual work; DEF-03–10 retain external, deferred or scheduled gates and are not closed."
+      "assessment": "Strengthened release verification to assert exact DEF-01..DEF-10 classifications and mandatory obligation patterns (downgrade, physical/manual, SES, WP/Wix/QR, PDF glyphs, 30-day validity, alternative-date, Phase 6 billing) plus docs/STATUS.md & Not Run preservation. Human sign-off inspection (TC028) remains manual.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed exact DEF-01\u2013DEF-10 identity and non-empty descriptions, plus audit execution Not Run. DEF-01/02 remain unresolved policy/manual work; DEF-03\u201310 retain external, deferred or scheduled gates and are not closed."
+      },
+      "preRemediationVerdict": "Partial (justified, weak assertion): Batch J only verified DEF IDs and summary.length > 0 without semantic obligation or STATUS.md validation."
     },
     {
       "id": "RT15",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -5005,20 +5070,27 @@
       "id": "RT16",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340",
         "scripts/phase4-framework-selfcheck.test.mjs:354",
         "scripts/phase4-framework-selfcheck.test.mjs:266",
-        "scripts/phase4-framework-selfcheck.test.mjs:299"
+        "scripts/phase4-framework-selfcheck.test.mjs:299",
+        "batch-j-prior-regression-release.spec.ts:755",
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Reviewed release register and pipeline evidence logic, including skipped, unstarted, flaky, interrupted and explicitly blocked selections. No application suite was executed; final results, defects and limitations still require an authorized run and independent review."
+      "assessment": "Verified pipeline FAIL/BLOCK enforcement across failed, skipped, unstarted, flaky, interrupted and blocked outcomes; separated explicit DEF/RT09/RT18 release-gate block from automated Seed-416 novice charter & distribution suites; verified traceability 381 UNVERIFIED / 122 Not Run consistency. Authorized execution and human evidence review remain open.",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed release register and pipeline evidence logic, including skipped, unstarted, flaky, interrupted and explicitly blocked selections. No application suite was executed; final results, defects and limitations still require an authorized run and independent review."
+      },
+      "preRemediationVerdict": "Partial (justified): run-qa-pipeline PASS blocking logic is strong, while automated distribution tests were tainted by markBlocked and evidence awaits authorized run."
     },
     {
       "id": "RT17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755",
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -5028,7 +5100,7 @@
       "id": "RT18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "gap": "Founder progression approval cannot be inferred from a passing test or STATUS.md.",
       "releaseGate": "Blocked",
@@ -5122,7 +5194,7 @@
         "batch-b-customer-experience.spec.ts:443"
       ],
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Independent live estimates, receipt and database checks cover both $110 tax cases with $10 explicitly shown, exact USD/JPY/KWD precision, and the actual HVAC site-detail transition through a $3,400–$4,000 range and manual review. Desktop and 320 px paths assert bounds and no overflow.",
+      "assessment": "Independent live estimates, receipt and database checks cover both $110 tax cases with $10 explicitly shown, exact USD/JPY/KWD precision, and the actual HVAC site-detail transition through a $3,400\u2013$4,000 range and manual review. Desktop and 320 px paths assert bounds and no overflow.",
       "execution": "Not Run"
     },
     {
@@ -5587,7 +5659,6 @@
       "id": "IQ-P4-11-TC001",
       "candidateTests": [
         "batch-f-acceptance.spec.ts:16",
-        "batch-j-e2e-journeys.spec.ts:98",
         "batch-f-acceptance.spec.ts:348"
       ],
       "coverage": "Partial",
@@ -5868,7 +5939,7 @@
     {
       "id": "IQ-P4-E2E-TC001",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "assessment": "Free owner uses browser for quotation approval, private link and booking setup, confirmation/cancellation, filtered analytics and historical generator restoration. Initial authoring and setup publication still use APIs.",
       "coverage": "Partial",
@@ -5877,8 +5948,8 @@
     {
       "id": "IQ-P4-E2E-TC002",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "assessment": "Strengthens formal draft blocking, unified MessageID, booking preference suppression, and booking email content checks at batch-g-email-notifications.spec.ts:516 alongside main Batch J E2E journey; full builder authoring and external SES delivery remain open.",
       "coverage": "Partial",
@@ -5887,7 +5958,7 @@
     {
       "id": "IQ-P4-E2E-TC003",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "assessment": "In the browser publication success offers exactly the two primary choices, sharing exposes the correct hosted URL, and the anonymous workflow creates a durable lead without a website.",
       "coverage": "Complete automated assertion coverage",
@@ -5899,7 +5970,7 @@
     {
       "id": "IQ-P4-E2E-TC004",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "The owner selects an eligible published quotation and sees the corresponding link in the mobile wizard. Saved WordPress instructions show admin and desktop guidance. Directory installation, WP admin and native CMS controls remain external.",
       "coverage": "External",
@@ -5908,7 +5979,7 @@
     {
       "id": "IQ-P4-E2E-TC005",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Browser checks the shared plugin instruction/resume and existing test covers the local connector. Elementor editor placement remains external.",
       "coverage": "External",
@@ -5917,7 +5988,7 @@
     {
       "id": "IQ-P4-E2E-TC006",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Browser resumes into exact Wix instructions, but live Wix embedding, editor permissions and verified publishing remain external.",
       "coverage": "External",
@@ -5926,19 +5997,19 @@
     {
       "id": "IQ-P4-E2E-TC007",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-c-integrations-popup.spec.ts:51"
+        "batch-c-integrations-popup.spec.ts:51",
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
-      "assessment": "Halfway through the browser wizard an inconclusive detection keeps “I’m not sure” available, advanced code collapsed, and button/direct URL options open. The exact copied button link loads the published form. Physical embed placement remains a separate gate.",
+      "assessment": "Halfway through the browser wizard an inconclusive detection keeps \u201cI\u2019m not sure\u201d available, advanced code collapsed, and button/direct URL options open. The exact copied button link loads the published form. Physical embed placement remains a separate gate.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-E2E-TC008",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934",
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-c-integrations-popup.spec.ts:2268"
+        "batch-c-integrations-popup.spec.ts:2268",
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Full inline->popup customization, existing-CTA scroll restoration, blocked-frame fallback -> real hosted enquiry and inline switch+remove lifecycle are asserted; RT03/PW07 keep E2E-TC008 Partial.",
       "coverage": "Partial",
@@ -5947,8 +6018,8 @@
     {
       "id": "IQ-P4-E2E-TC009",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-c-sharing-qr-health.spec.ts:158"
+        "batch-c-sharing-qr-health.spec.ts:158",
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Published destination and exact PNG/SVG decode are exercised; downloads succeed without third-party browser requests. Physical device scanning and printed distribution remain external.",
       "coverage": "External",
@@ -5958,9 +6029,9 @@
       "id": "IQ-P4-E2E-TC010",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:651",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
-      "assessment": "Browser focus, £100/£250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
+      "assessment": "Browser focus, \u00a3100/\u00a3250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
       "coverage": "Partial",
       "execution": "Not Run",
       "additionalTests": [
@@ -5970,8 +6041,7 @@
     {
       "id": "IQ-P4-E2E-TC011",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "assessment": "The local Free browser loses real responses after enquiry, acceptance and booking commits and recovers the exact original data, one durable record and the original reference or timestamp. Acceptance retries also overlap. Paid outbox deduplication is covered separately; the combined paid fault matrix remains open.",
       "coverage": "Partial",
@@ -5980,8 +6050,8 @@
     {
       "id": "IQ-P4-E2E-TC012",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:16"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "assessment": "Real browser starts from an anonymous enquiry, reviews and issues $2,349.00, issues the $2,114.10 discounted version, accepts it, and issues a further revision after pricing/branding changes. Owner sees the correct status and read-only historical details. Customer sees the old Accepted amount and downloads exact issued bytes. Persisted snapshots, receipt, booking and enquiry remain unchanged.",
       "coverage": "Complete automated assertion coverage",
@@ -5990,9 +6060,9 @@
     {
       "id": "IQ-P4-E2E-TC013",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
         "batch-e-pdf-generation.spec.ts:30",
-        "batch-e-pdf-generation.spec.ts:287"
+        "batch-e-pdf-generation.spec.ts:287",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "assessment": "Adds full option-by-option rev 1/rev 2 PDF appearance isolation, per-page repeated headers/footers, and browser one-click downloads at batch-e-pdf-generation.spec.ts:287; human layout review and physical-device PDF viewer confirmation remain open.",
       "coverage": "Partial",
@@ -6001,10 +6071,10 @@
     {
       "id": "IQ-P4-E2E-TC014",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:16"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
-      "assessment": "The customer opens and downloads the exact revision-two PDF, accepts through the terms gate, retries after a dropped response and reloads into Already accepted. The already open owner dashboard updates while its source lead remains New. This journey uses the discounted version; the focused acceptance case uses the workbook’s $2,349 amount.",
+      "assessment": "The customer opens and downloads the exact revision-two PDF, accepts through the terms gate, retries after a dropped response and reloads into Already accepted. The already open owner dashboard updates while its source lead remains New. This journey uses the discounted version; the focused acceptance case uses the workbook\u2019s $2,349 amount.",
       "coverage": "Partial",
       "execution": "Not Run",
       "additionalTests": [
@@ -6014,11 +6084,10 @@
     {
       "id": "IQ-P4-E2E-TC015",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-f-acceptance.spec.ts:16",
         "batch-f-acceptance.spec.ts:191",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:348"
+        "batch-f-acceptance.spec.ts:348",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "assessment": "Adds view-only default, token rotation, hashed token_digest, member RBAC 403, and no-store cache checks at batch-f-acceptance.spec.ts:348 alongside superseded/expired/historical link isolation; RT06 full product security execution and DEF-08 policy review remain open.",
       "coverage": "Partial",
@@ -6027,9 +6096,8 @@
     {
       "id": "IQ-P4-E2E-TC016",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-booking-requests.spec.ts:252"
+        "batch-f-booking-requests.spec.ts:252",
+        "batch-j-e2e-journeys.spec.ts:442"
       ],
       "assessment": "Strengthens BR01/BR02/BR03/BR05/BR07/BR20 lifecycle, prefilled/suppressed optional fields, DST bounds, and preserved quote outcome & lead status at batch-f-booking-requests.spec.ts:252 alongside full confirmed/cancelled/unavailable browser E2E; full RT02 cross-phase E2E sign-off remains open.",
       "coverage": "Partial",
@@ -6038,8 +6106,8 @@
     {
       "id": "IQ-P4-E2E-TC017",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:475"
+        "batch-g-queue-ses-exploratory.spec.ts:475",
+        "batch-j-e2e-journeys.spec.ts:538"
       ],
       "assessment": "Strengthens retry backoff, unconfirmed non-resend, complaint-suppressed enquiry survival, and 4-entity failure isolation at batch-g-queue-ses-exploratory.spec.ts:475; live SES delivery/bounce webhooks remain external.",
       "coverage": "Partial",
@@ -6048,11 +6116,10 @@
     {
       "id": "IQ-P4-E2E-TC018",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-g-queue-ses-exploratory.spec.ts:22",
         "batch-g-email-notifications.spec.ts:18",
-        "batch-g-email-notifications.spec.ts:516"
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "assessment": "Strengthens Free UI hiding and Free->Starter live upgrade behavior at batch-g-email-notifications.spec.ts:516; combined commercial metering and account verification journeys remain separate.",
       "coverage": "Partial",
@@ -6061,9 +6128,9 @@
     {
       "id": "IQ-P4-E2E-TC019",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
         "batch-i-security-authz.spec.ts:24",
-        "batch-i-security-authz.spec.ts:446"
+        "batch-i-security-authz.spec.ts:446",
+        "batch-j-e2e-journeys.spec.ts:700"
       ],
       "assessment": "Strengthens complete Owner/Manager/Member/Removed/Foreign RBAC bounds, draft deletion guards, and storage isolation across batch-j-e2e-journeys.spec.ts:660, batch-i-security-authz.spec.ts:24, and :446.",
       "coverage": "Complete automated assertion coverage",
@@ -6072,7 +6139,7 @@
     {
       "id": "IQ-P4-E2E-TC020",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Desktop and phone viewport emulation do not replace a physical mobile journey.",
       "coverage": "External",
@@ -6081,11 +6148,10 @@
     {
       "id": "IQ-P4-E2E-TC021",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98",
         "batch-h-analytics.spec.ts:204",
         "batch-c-integrations-popup.spec.ts:473",
-        "batch-h-analytics.spec.ts:529"
+        "batch-h-analytics.spec.ts:529",
+        "batch-j-e2e-journeys.spec.ts:100"
       ],
       "assessment": "Strengthens timezone cutoff reconciliation, archived generator filtering, read-only guarantee, salted visit_digest privacy, and PII exclusion at batch-h-analytics.spec.ts:529 alongside hosted/widget channel integration; complete cross-phase RT02 sign-off remains open.",
       "coverage": "Partial",
@@ -6095,7 +6161,7 @@
       "id": "IQ-P4-E2E-TC022",
       "candidateTests": [
         "batch-b-hosted-pages.spec.ts:218",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:244"
       ],
       "assessment": "The original QR is parsed independently; the stable share and QR destinations resolve restored v4 with the independent earlier price. Pause/resume exercises the same QR in-browser. The pre-restoration issue PDF, logo bytes, original enquiry and acceptance are preserved exactly.",
       "coverage": "Complete automated assertion coverage",
@@ -6104,8 +6170,7 @@
     {
       "id": "IQ-P4-E2E-TC023",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:443",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-b-customer-experience.spec.ts:443"
       ],
       "assessment": "The exact HVAC range/manual browser cases now reconcile with the stored enquiry. Existing assertions exercise the six-currency decision table, tax examples and the photography revision. The remaining exact workbook cleaning, detailing, pressure-washing and web examples, deposit, currency grouping, and combined PDF journey still need full reconciliation.",
       "coverage": "Partial",
@@ -6114,7 +6179,7 @@
     {
       "id": "IQ-P4-E2E-TC024",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-j-e2e-journeys.spec.ts:838"
       ],
       "assessment": "Keyboard focus and disclosure checks exist, but native screen-reader operation and WCAG verification require separate execution.",
       "coverage": "External",
@@ -6123,29 +6188,35 @@
     {
       "id": "IQ-P4-E2E-TC025",
       "candidateTests": [
-        "phase4/batch-j-prior-regression-release.spec.ts:247",
-        "phase4/batch-j-prior-regression-release.spec.ts:80",
-        "phase4/batch-j-e2e-journeys.spec.ts:98",
-        "phase4/batch-j-e2e-journeys.spec.ts:660"
+        "phase4/batch-j-prior-regression-release.spec.ts:633"
       ],
-      "assessment": "New browser path covers official sample→setup→new form, published conditional selections at independent $100/$215 totals, final $100 enquiry and PostgreSQL reconciliation. Separate tests cover reusable-template copying, stale 409 and restore snapshots. Full combined cross-plan/workspace/invitation and command-result comparison remains Partial; actual run remains Not Run.",
+      "assessment": "Preserves sample-to-enquiry conditional $100/$215/$100 flow while adding zero sample pollution assertions, Standard home cleaning transferred default field verification, private template copy and revision increment; runtime execution of step 4 remains Not Run.",
       "coverage": "Partial",
-      "execution": "Not Run"
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "New browser path covers official sample\u2192setup\u2192new form, published conditional selections at independent $100/$215 totals, final $100 enquiry and PostgreSQL reconciliation. Separate tests cover reusable-template copying, stale 409 and restore snapshots. Full combined cross-plan/workspace/invitation and command-result comparison remains Partial; actual run remains Not Run."
+      }
     },
     {
       "id": "IQ-P4-E2E-TC026",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:981",
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-catalogue-pricing-entitlements.spec.ts:17",
+        "batch-j-catalogue-pricing-entitlements.spec.ts:146"
       ],
-      "assessment": "The catalogue sweep asserts 70 distinct template IDs, 35 industry filters and a successful sample renderer response for each card. Release assertions check the register and preserve Not Run. Full interactive and financial outcomes for each catalogue entry and end-to-end execution are still outstanding.",
+      "assessment": "Verifies all 70 official templates & 35 industries in gallery + zero broken images + server enquiry calculation parity across all 70 templates + 4 live browser archetypes; all-70 interactive browser walkthroughs and executed 381-row reconciliation remain open.",
       "coverage": "Partial",
-      "execution": "Not Run"
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "The catalogue sweep asserts 70 distinct template IDs, 35 industry filters and a successful sample renderer response for each card. Release assertions check the register and preserve Not Run. Full interactive and financial outcomes for each catalogue entry and end-to-end execution are still outstanding."
+      }
     },
     {
       "id": "IQ-P4-E2E-TC027",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "assessment": "Original visual design, native compatibility and production measurements need separate evidence and human review.",
       "coverage": "Manual-only",
@@ -6154,7 +6225,7 @@
     {
       "id": "IQ-P4-E2E-TC028",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:852"
       ],
       "assessment": "Founder sign-off and release gating are independent from local test results and preserved in the register.",
       "visualReviewRequired": true,
@@ -6164,7 +6235,7 @@
     {
       "id": "IQ-P4-E2E-TC029",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:340"
+        "batch-j-prior-regression-release.spec.ts:755"
       ],
       "assessment": "Seeded navigation and interrupted workflow checks sample observable behaviour. Actual novice usability remains manual.",
       "coverage": "Partial",
@@ -6174,11 +6245,15 @@
       "id": "IQ-P4-REG-TC001",
       "candidateTests": [
         "phase4/batch-a-foundation.spec.ts:12",
-        "phase4/batch-j-prior-regression-release.spec.ts:20"
+        "phase4/batch-j-prior-regression-release.spec.ts:50"
       ],
-      "assessment": "Reviewed actual build/environment preflight and protected-route/browser assertions. A P22 shell test cannot substitute for the workbook’s authorized typecheck/unit/build commands; application execution remains Not Run.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Protected route redirects (/app, /app/settings, /app/builder, /app/founder -> /login), public entry links and traceability/pipeline selfchecks are asserted directly.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Reviewed actual build/environment preflight and protected-route/browser assertions. A P22 shell test cannot substitute for the workbook\u2019s authorized typecheck/unit/build commands; application execution remains Not Run."
+      }
     },
     {
       "id": "IQ-P4-REG-TC002",
@@ -6186,22 +6261,31 @@
         "ui/authentication.spec.ts:8",
         "ui/authentication.spec.ts:88",
         "phase3/batch8-10-e2e.mjs:272",
-        "phase4/batch-j-prior-regression-release.spec.ts:20"
+        "phase4/batch-j-prior-regression-release.spec.ts:50"
       ],
-      "assessment": "The login UI directly asserts failed-login email retention and blank password; signup/Mailpit, logout and protected-route checks exist. Founder MFA tests cover only selected checks; the full account-reset, valid-MFA founder operation and complete security flow remain Partial.",
+      "assessment": "Covers wrong-password email retention, blank password, valid retry, sign-out protected-route block, signup/Mailpit in authentication.spec.ts and Founder TOTP AAL2 MFA; password-reset email link regression remains outside Batch J.",
       "coverage": "Partial",
-      "execution": "Not Run"
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "The login UI directly asserts failed-login email retention and blank password; signup/Mailpit, logout and protected-route checks exist. Founder MFA tests cover only selected checks; the full account-reset, valid-MFA founder operation and complete security flow remain Partial."
+      }
     },
     {
       "id": "IQ-P4-REG-TC003",
       "candidateTests": [
         "ui/workspace-switching.spec.ts:9",
         "ui/permissions.spec.ts:10",
-        "phase4/batch-i-security-authz.spec.ts:24"
+        "phase4/batch-i-security-authz.spec.ts:24",
+        "phase4/batch-j-prior-regression-release.spec.ts:50"
       ],
-      "assessment": "UI asserts authorized workspace list/switch persistence, Owner/Manager/Member navigation and operations; P21 covers revoked-member/tenant APIs. Last-owner race, all invitation role outcomes and stale revoked-session combinations remain Partial.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers active workspace switching across sessions, team invite acceptance vs wrong-email 404, last-owner removal 409, Member 403 -> removal 404 and cross-tenant isolation.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "UI asserts authorized workspace list/switch persistence, Owner/Manager/Member navigation and operations; P21 covers revoked-member/tenant APIs. Last-owner race, all invitation role outcomes and stale revoked-session combinations remain Partial."
+      }
     },
     {
       "id": "IQ-P4-REG-TC004",
@@ -6209,34 +6293,47 @@
         "ui/dashboard-onboarding.spec.ts:54",
         "ui/branding.spec.ts:13",
         "ui/branding.spec.ts:119",
-        "phase4/batch-j-prior-regression-release.spec.ts:20"
+        "phase4/batch-j-prior-regression-release.spec.ts:50"
       ],
-      "assessment": "Onboarding progress and profile branding persistence across reload/login and a published renderer are directly asserted. Logo/colour/contact full onboarding, export/deletion controls and their retention/privacy effects are not fully reconciled in one regression path.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers onboarding progress, branding logo/colour/font/button/CTA persistence across reload & hosted preview, invalid upload rejection, /api/account/export JSON & workspace CSV export privacy headers.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Onboarding progress and profile branding persistence across reload/login and a published renderer are directly asserted. Logo/colour/contact full onboarding, export/deletion controls and their retention/privacy effects are not fully reconciled in one regression path."
+      }
     },
     {
       "id": "IQ-P4-REG-TC005",
       "candidateTests": [
         "phase4/batch-b-customer-experience.spec.ts:443",
         "phase4/batch-b-customer-experience.spec.ts:832",
-        "phase4/batch-j-prior-regression-release.spec.ts:247",
-        "phase3/batch2-pricing.mjs:1"
+        "phase3/batch2-pricing.mjs:1",
+        "phase4/batch-j-prior-regression-release.spec.ts:176"
       ],
-      "assessment": "Independent browser/oracle coverage includes exact/range/manual outcomes, multiple currencies, conditional charges, and persisted totals. The workbook’s full 32-capability and plan matrix plus Pricing Studio role/limit behavior is not exhaustively covered.",
+      "assessment": "Fixed Codex oracle-only defect; asserts real browser $140/$215, tax/discount parity and all 70 official templates against independent oracle. Full PC21-32 authoring capability combinations stay in Phase 3 scripts.",
       "coverage": "Partial",
-      "execution": "Not Run"
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Independent browser/oracle coverage includes exact/range/manual outcomes, multiple currencies, conditional charges, and persisted totals. The workbook\u2019s full 32-capability and plan matrix plus Pricing Studio role/limit behavior is not exhaustively covered."
+      }
     },
     {
       "id": "IQ-P4-REG-TC006",
       "candidateTests": [
         "phase4/batch-b-customer-experience.spec.ts:347",
         "phase4/batch-b-customer-experience.spec.ts:832",
-        "phase3/batch3-fields.mjs:1"
+        "phase3/batch3-fields.mjs:1",
+        "phase4/batch-j-prior-regression-release.spec.ts:176"
       ],
-      "assessment": "Required/optional/conditional field behavior, hidden charges, rejected inapplicable values, seeded inputs and persisted totals are asserted. Full no-code field-authoring, cyclic/conflicting configuration, preserved valid drafts and every dependency action remain Partial.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers conditional field visibility, hidden $0 exclusion, API 422 tamper rejection and duplicate/invalid rule 422 preservation of existing valid draft.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Required/optional/conditional field behavior, hidden charges, rejected inapplicable values, seeded inputs and persisted totals are asserted. Full no-code field-authoring, cyclic/conflicting configuration, preserved valid drafts and every dependency action remain Partial."
+      }
     },
     {
       "id": "IQ-P4-REG-TC007",
@@ -6244,66 +6341,90 @@
         "phase4/batch-b-customer-experience.spec.ts:981",
         "phase3/phase3-suite.spec.ts:5",
         "phase3/phase3-suite.spec.ts:32",
-        "phase3/batch4-templates.mjs:1"
+        "phase3/batch4-templates.mjs:1",
+        "phase4/batch-j-catalogue-pricing-entitlements.spec.ts:17"
       ],
-      "assessment": "The gallery now asserts exactly 70 unique IDs, 35 industry choices, 70 distinct sample links and HTTP 200 plus sample-renderer markup for every card; search typo/synonym/fallback assertions exist. Per-template interactive pricing and all supported regional defaults are not individually compared to independent fixtures, so Partial remains.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers 35 industries, 70 unique cards/tiers/slugs, 0 broken artwork, house cleaning / synonym / partial / typo / unrelated search queries, US/GB/AU metric-vs-imperial units and all 70 template server price evaluations.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "The gallery now asserts exactly 70 unique IDs, 35 industry choices, 70 distinct sample links and HTTP 200 plus sample-renderer markup for every card; search typo/synonym/fallback assertions exist. Per-template interactive pricing and all supported regional defaults are not individually compared to independent fixtures, so Partial remains."
+      }
     },
     {
       "id": "IQ-P4-REG-TC008",
       "candidateTests": [
-        "phase4/batch-j-prior-regression-release.spec.ts:80",
         "phase3/batch6-entitlements.mjs:86",
-        "phase3/batch7-security.mjs:81"
+        "phase3/batch7-security.mjs:81",
+        "phase4/batch-j-catalogue-pricing-entitlements.spec.ts:283"
       ],
-      "assessment": "P22 now uses the real browser to save a private template and create a distinct form with matching independent configuration. Prior suites exercise allowance and tenant boundaries. Updating selected drafts, two-draft mutation isolation, concurrent last-slot behavior, all service/package copies and full Agency pool remain Partial.",
+      "assessment": "Covers private template save/use, Free slot limit (3/409) & concurrent last-slot race, multi-draft reusable service apply, selective preview/update isolating unselected drafts & published forms, plus Agency copy 201 vs Free 403. Starter/Growth/Agency large 25..300 seeded ceilings remain in Phase 3 batch6.",
       "coverage": "Partial",
-      "execution": "Not Run"
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "P22 now uses the real browser to save a private template and create a distinct form with matching independent configuration. Prior suites exercise allowance and tenant boundaries. Updating selected drafts, two-draft mutation isolation, concurrent last-slot behavior, all service/package copies and full Agency pool remain Partial."
+      }
     },
     {
       "id": "IQ-P4-REG-TC009",
       "candidateTests": [
-        "phase4/batch-j-prior-regression-release.spec.ts:80",
-        "phase3/batch8-10-e2e.mjs:228"
+        "phase3/batch8-10-e2e.mjs:228",
+        "phase4/batch-j-prior-regression-release.spec.ts:328"
       ],
-      "assessment": "P22 saves and runs a required scenario with independently known $120.00 vs $9,999.99, asserts the failure result and HTTP 422 publication block, corrects it to $120.00, then asserts a passing result. Prior P3 block only checked GET 200 and was not counted as proof; mobile/embed modes, staleness-on-edit and role limits remain Partial.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers non-Agency 403, required $9,999.99 vs $120.00 422 publication block and pass, appearance-only change retaining stale=false, material price change triggering stale=true + 422 block, mobile/desktop/embed parity and sample non-pollution.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "P22 saves and runs a required scenario with independently known $120.00 vs $9,999.99, asserts the failure result and HTTP 422 publication block, corrects it to $120.00, then asserts a passing result. Prior P3 block only checked GET 200 and was not counted as proof; mobile/embed modes, staleness-on-edit and role limits remain Partial."
+      }
     },
     {
       "id": "IQ-P4-REG-TC010",
       "candidateTests": [
-        "phase4/batch-j-prior-regression-release.spec.ts:80",
         "phase4/batch-d-concurrency-exploratory.spec.ts:125",
-        "phase3/batch8-10-e2e.mjs:250"
+        "phase3/batch8-10-e2e.mjs:250",
+        "phase4/batch-j-prior-regression-release.spec.ts:328"
       ],
-      "assessment": "P22 asserts stale revision returns HTTP 409 and reads back the winning revision/title unchanged; existing concurrent/offline scenarios assert conflict/recovery boundaries. Rapid autosave debounce, browser-closure recovery and every logout/workspace-switch case are not all asserted here; Partial remains.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers concurrent Promise.all draft write 200/409, sequential 409 preservation, same-user /draft/recover 201 vs foreign editor account 401 and offline/recovery boundary checks.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "P22 asserts stale revision returns HTTP 409 and reads back the winning revision/title unchanged; existing concurrent/offline scenarios assert conflict/recovery boundaries. Rapid autosave debounce, browser-closure recovery and every logout/workspace-switch case are not all asserted here; Partial remains."
+      }
     },
     {
       "id": "IQ-P4-REG-TC011",
       "candidateTests": [
         "phase4/batch-b-hosted-pages.spec.ts:218",
         "phase4/batch-b-hosted-pages.spec.ts:708",
-        "phase4/batch-j-prior-regression-release.spec.ts:80",
-        "phase4/batch-j-e2e-journeys.spec.ts:98"
+        "phase4/batch-j-prior-regression-release.spec.ts:328"
       ],
-      "assessment": "P22 publishes v1/v2, pauses/resumes the same URL, restores v1 into v3, checks anonymous availability and queries immutable version titles/restored_from. Prior path adds stale-quote/HTML controls. Archive plus stale customer-price submission and concurrent publication races are not all combined in this case.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers v1/v2 publish, pause 404, resume 200, restore v1->v3 with restored_from=1, archive taking public link offline (404), stale v1 submission 409 and immutable formal quotation history.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "P22 publishes v1/v2, pauses/resumes the same URL, restores v1 into v3, checks anonymous availability and queries immutable version titles/restored_from. Prior path adds stale-quote/HTML controls. Archive plus stale customer-price submission and concurrent publication races are not all combined in this case."
+      }
     },
     {
       "id": "IQ-P4-REG-TC012",
       "candidateTests": [
         "phase3/batch8-10-e2e.mjs:272",
         "phase3/batch11-release.mjs:1",
-        "phase4/batch-j-prior-regression-release.spec.ts:340"
+        "phase4/batch-j-prior-regression-release.spec.ts:544"
       ],
-      "assessment": "Existing P3 fixtures test Founder MFA gates and synthetic founder endpoints; P22 checks exact DEF register and Not Run evidence. Full no-code create/validate/activate/rollback under MFA and explicit no-live-activation policy are not proven by those status-only assertions; Partial remains.",
-      "coverage": "Partial",
-      "execution": "Not Run"
+      "assessment": "Covers non-founder 403/404, Founder AAL1 403 -> real RFC-6238 TOTP /api/founder/mfa prepare/verify -> AAL2 200, sandbox theme save/activate/retire with 0 live /templates leakage, and 654/122/381/DEF-01..10 preservation.",
+      "coverage": "Complete automated assertion coverage",
+      "execution": "Not Run",
+      "codexOriginal": {
+        "coverage": "Partial",
+        "assessment": "Existing P3 fixtures test Founder MFA gates and synthetic founder endpoints; P22 checks exact DEF register and Not Run evidence. Full no-code create/validate/activate/rollback under MFA and explicit no-live-activation policy are not proven by those status-only assertions; Partial remains."
+      }
     }
   ],
   "continuationBaseline": "8ff96b9",
@@ -8117,7 +8238,7 @@
         ],
         "strengthenedPlaywrightTests": [
           "batch-b-customer-experience.spec.ts:941 (TC007 catalogue linkage), batch-b-customer-experience.spec.ts:981 (70 template/sample sweep)",
-          "batch-j-prior-regression-release.spec.ts:80 (TC008–TC012)",
+          "batch-j-prior-regression-release.spec.ts:80 (TC008\u2013TC012)",
           "batch-j-prior-regression-release.spec.ts:340 (release evidence)"
         ],
         "addedSelfChecks": [
@@ -8163,6 +8284,90 @@
         "IQ-P4-REG-TC010",
         "IQ-P4-REG-TC011",
         "IQ-P4-REG-TC012"
+      ]
+    }
+  },
+  "p22IndependentVerification": {
+    "codexP22Baseline": "e210864",
+    "applicationBaseline": "d53fc4d",
+    "applicationExecution": "Not Run",
+    "targetRequirementsReviewed": [
+      "RT01",
+      "RT02",
+      "RT03",
+      "RT04",
+      "RT05",
+      "RT06",
+      "RT07",
+      "RT08",
+      "RT10",
+      "RT12",
+      "RT13",
+      "RT14",
+      "RT16"
+    ],
+    "preRemediationSummary": {
+      "justifiedPartial": [
+        "RT01",
+        "RT02",
+        "RT03",
+        "RT07",
+        "RT08",
+        "RT10",
+        "RT12",
+        "RT13",
+        "RT14",
+        "RT16"
+      ],
+      "automatableGapsClosingPartial": [
+        "RT04",
+        "RT05",
+        "RT06"
+      ],
+      "confirmedDefects": [
+        "REG-TC005 oracle-only financial assertion (oracle.totalCents === 14_000) never compared against application output.",
+        "E2E-TC026 / REG-TC012 false traceability in block header without testing all 70 templates or Founder TOTP AAL2 MFA.",
+        "3 monolithic cascading E2E tests (560 / 272 / 140 lines) and markBlocked tainting automated distribution wizard.",
+        "Weak DEF-01..DEF-10 check (.length > 0 without semantic obligations or STATUS.md check).",
+        "Missing Pricing Studio stale-vs-appearance digest test, draft/recover isolation test, archive + expired share token checks, house-cleaning search, regional metric/imperial defaults, reusable multi-draft selective update, last-owner 409, and invite target mismatch 404."
+      ],
+      "broaderNonP22FindingsForCodexAudit": [
+        "tests/automation/clients/supabase-test-harness.ts:254-263 inserts into non-existent table public.pricing_plan_policies and uses ON CONFLICT (workspace_id) without a unique index on workspace_pricing_assignments; should use public.pricing_capability_policies and append assignment rows cleanly (Batch J worked around via local assignWorkspacePlan helper without modifying P01-P21 shared harness)."
+      ]
+    },
+    "postRemediationCounts": {
+      "requirementsUpgradedToComplete": [
+        "RT04",
+        "RT05",
+        "RT06"
+      ],
+      "requirementsRetainedPartial": [
+        "RT01",
+        "RT02",
+        "RT03",
+        "RT07",
+        "RT08",
+        "RT10",
+        "RT12",
+        "RT13",
+        "RT14",
+        "RT16"
+      ],
+      "regCasesComplete": [
+        "IQ-P4-REG-TC001",
+        "IQ-P4-REG-TC003",
+        "IQ-P4-REG-TC004",
+        "IQ-P4-REG-TC006",
+        "IQ-P4-REG-TC007",
+        "IQ-P4-REG-TC009",
+        "IQ-P4-REG-TC010",
+        "IQ-P4-REG-TC011",
+        "IQ-P4-REG-TC012"
+      ],
+      "regCasesPartial": [
+        "IQ-P4-REG-TC002",
+        "IQ-P4-REG-TC005",
+        "IQ-P4-REG-TC008"
       ]
     }
   }
