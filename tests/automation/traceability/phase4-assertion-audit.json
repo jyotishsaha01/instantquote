@@ -8933,6 +8933,457 @@
         ],
         "applicationExecution": "Not Run",
         "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:75,103,111,117",
+          "batch-j-e2e-journeys.spec.ts:132,396"
+        ],
+        "missingOrIncorrectAssertions": "Three forms across workspaces are required to get distinct slugs and public titles. Republish keeps the slug in the lifecycle case. Main generator uniqueness test invokes invalid Starter plan SQL before assertions, and the no-plan E2E does not test two forms plus cross-workspace uniqueness.",
+        "recommendedRemediation": "Use no-plan fixture for ordinary public identifiers and check the same canonical path after version 2 and restoration.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP04",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:500,542,566,571",
+          "batch-b-customer-experience.spec.ts:1013,1098,1111",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:257"
+        ],
+        "missingOrIncorrectAssertions": "Title/CTA, color/font/radius and logo checks are substantive. The brand sweeps reach invalid plan setup. Remediated sample sweep checks loaded-image errors only for completed images in four previews and does not compare actual artwork/layout by industry.",
+        "recommendedRemediation": "Repair setup, assert the sample image has the expected source and decoded pixels, then record human mobile/desktop comparison.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Founder visual design judgment and original comparisons.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:455,528,546,569,573,616",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:167,191"
+        ],
+        "missingOrIncorrectAssertions": "Independent exact/tax/precision/range totals and DB reconciliation are well defined in the customer matrix but its Agency fixture aborts on the pinned schema. The separate broad matrix covers receipt totals only under synthetic Agency policy and does not reconcile per-template display with saved prices.",
+        "recommendedRemediation": "Fix the fixture and keep independent expected values tied to customer display, server outcome and durable snapshot; test relevant authored vs preset policies.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP06",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:500,540,573,585,591",
+          "batch-i-compatibility-a11y.spec.ts:65"
+        ],
+        "missingOrIncorrectAssertions": "Overflow, trial keyboard traversal and an invalid-state check are present. Any SELECT or INPUT in tab order can satisfy the keyboard check without reaching all required actions. Fixture aborts before path. Native keyboard/touch semantics unproven.",
+        "recommendedRemediation": "Assert ordered traversal, actions at 320 px and return focus through the actual customer flow.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native assistive technology and physical-device review.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:160,173,178,184,198",
+          "batch-j-e2e-journeys.spec.ts:132,140"
+        ],
+        "missingOrIncorrectAssertions": "Exact canonical clipboard or focused fallback field with status is asserted in hosted UI; fallback allows a spy only for supported browser context. That case uses invalid plan setup. Free E2E follows sharing through a link, which is narrower than success/dashboard exact-copy coverage.",
+        "recommendedRemediation": "Restore a runnable no-plan test that clicks Copy and Open from both entry points and asserts post-copy status plus canonical URL.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native clipboard permission behavior where browser cannot emulate it.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP09",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:391,408,422,431,447,464",
+          "batch-j-prior-regression-release.spec.ts:490,536"
+        ],
+        "missingOrIncorrectAssertions": "Paused/archive and draft-only use real lifecycle requests with no-side-effect intent. Malformed URLs accept any status below 500 without an unavailable heading or equivalent exact response. The side-effect check expects zero visits after a deliberate live visit instead of a fresh before/after baseline; the growth setup prevents reaching it.",
+        "recommendedRemediation": "Assert precise unavailable UI/API after each transition, and compare scoped before/after enquiries/outbox/conversion separately from legitimate views.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:624,643,665,678,699",
+          "batch-i-security-authz.spec.ts:85,120,149"
+        ],
+        "missingOrIncorrectAssertions": "Real customer/notes/draft sentinels and cross-tenant denial are useful; the privacy case uses broken paid setup and omits deliberate private cost/margin/pricing and issued metadata sentinels claimed by header. One remaining row cannot detect altered content.",
+        "recommendedRemediation": "Seed specific private rule/cost fields and snapshot important rows; compare anonymous HTML, bootstrap and public JSON plus direct cross-tenant read and write controls.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP11",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:234,259,273,301,339",
+          "batch-i-performance.spec.ts:52,94",
+          "batch-j-e2e-journeys.spec.ts:417"
+        ],
+        "missingOrIncorrectAssertions": "Strong conditional headers, retained old assets before publication, 404/no-store afterward and changed bytes. Primary tests hit broken paid fixtures. Cached issued snapshots are tested separately, and DOM-interactive is labelled as an LCP proxy rather than a direct paint.",
+        "recommendedRemediation": "Repair setup and compare conditional request/headers after pause and republish for assets and hosted HTML, keeping protected PDF/customer tokens no-store and lab metrics labelled.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production CDN and field performance.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HP12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-hosted-pages.spec.ts:542,545,909,911,917",
+          "batch-b-customer-experience.spec.ts:82,140,546,636"
+        ],
+        "missingOrIncorrectAssertions": "Currency, disclaimers, indicative deposit, absence of payment/booking wording and outcomes are asserted in multiple fixtures. Relevant tests use explicit plans and fail in setup. Hosted money tests do not contrast submitted status with a separately executed formal issuance.",
+        "recommendedRemediation": "Use working fixture, validate expected estimate/terms across outcomes and assert no formal issue/payment/booking in estimate-only state.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE02",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:1013,1030,1098,1111,1128",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:259"
+        ],
+        "missingOrIncorrectAssertions": "Three configurations check exact CTA/css and exclude wrong-industry copy, but first explicit plan calls invalid SQL. Sample sweep checks a shell and only completed broken images, not rendered source/layout identity.",
+        "recommendedRemediation": "Parameterize released Free and premium examples with expected fields, image identity and layout; keep passing control and manual comparisons.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Industry visual fidelity and layout quality need human review.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:242,291,311,1154,1244,1265,1277,1288"
+        ],
+        "missingOrIncorrectAssertions": "Configured defaults, removed option, unset required choice and final calculations are asserted in a rich EUR case. Broken paid setup prevents it; rejection accepts generic response and no independent isolation control for payment/eligible preset boundaries.",
+        "recommendedRemediation": "Repair setup and assert field-specific invalid value versus eligible default, then reconcile UI/API/DB for packages and extras.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:742,1311,1399,1424,1444,1448"
+        ],
+        "missingOrIncorrectAssertions": "The API matrix changes one input at a time and tests one positive max boundary, but status-family-only negatives can pass for malformed shared input. Most actionable message, focus and required/optional assertions are limited to email, with no field-specific accessible errors for the price boundaries.",
+        "recommendedRemediation": "Assert actual field/code/error, first submit the exact common valid control and check UI association/focus for each field-type boundary.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native announcement quality.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE08",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:666,716,721,742,797",
+          "batch-j-e2e-journeys.spec.ts:608,614"
+        ],
+        "missingOrIncorrectAssertions": "The Back/Edit test checks preserved choices and valid repricing, but explicit Free SQL fails. The paid GBP E2E independently checks contact after stale-price review, not Back/Next buyer selections.",
+        "recommendedRemediation": "Run ordinary Back/Next under default Free policy and assert previously saved data and repriced total in both directions.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE09",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:651,696,810",
+          "batch-b-hosted-pages.spec.ts:540,580",
+          "batch-j-e2e-journeys.spec.ts:838"
+        ],
+        "missingOrIncorrectAssertions": "Checking viewport widths and no horizontal overflow covers clipping only to a point. The selected device journeys do not independently prove touch hit targets or that lower sticky actions remain reachable on each width and state.",
+        "recommendedRemediation": "Assert geometry/hit testing of real controls in all relevant steps at 320 px and keep touch-device review separate.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical responsive and touch verification DEF-02.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:455,528,546,557,569,573",
+          "batch-j-prior-regression-release.spec.ts:305,320"
+        ],
+        "missingOrIncorrectAssertions": "Positive UTC/locale independent precision and inclusion/exclusion tax totals have meaningful UI/receipt/snapshot checks in a blocked Agency fixture. Relative chronology not needed; no independent supported multi-currency assertion demonstrates no FX and discounts tax base order across relevant profiles.",
+        "recommendedRemediation": "Restore runnable isolated currency fixtures and link approved rounding/discount order to independent DOM/server/DB assertions including currency integrity.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE12",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:742,799",
+          "batch-b-hosted-pages.spec.ts:573,585,591",
+          "batch-i-compatibility-a11y.spec.ts:65"
+        ],
+        "missingOrIncorrectAssertions": "Error role/focus checks are sampled. Programmatic focus and matching any form control do not establish keyboard-only journey or meaningful announcements in critical flows.",
+        "recommendedRemediation": "Assert ordered navigation and focus recovery using only keyboard events; verify accessible names/error relationships separately from human screen-reader review.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native screen-reader and WCAG 2.2 AA review.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE13",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:82,140",
+          "batch-b-hosted-pages.spec.ts:909,911",
+          "batch-j-e2e-journeys.spec.ts:200"
+        ],
+        "missingOrIncorrectAssertions": "Terminology, scope disclaimer and no-payment/no-booked checks are explicit but dependent on invalid paid/Free setup. Querying only a few rendered text strings would miss an actual payment/booking CTA with different copy.",
+        "recommendedRemediation": "Use runnable fixture and check expected estimate record plus absence of interactive payment/booking controls across both configured layouts and outcome states.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE14",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:44,71,102,157,160",
+          "batch-i-compatibility-a11y.spec.ts:59"
+        ],
+        "missingOrIncorrectAssertions": "Both layouts and progress semantics are asserted. Explicit Free setup fails before assertions; summary visibility is checked before scroll but does not establish practical access on each step at narrow width.",
+        "recommendedRemediation": "Use default Free and assert current/complete steps and persisted summary accessibility during each supported layout transition.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:44,102,108,115,133,147,172,199"
+        ],
+        "missingOrIncorrectAssertions": "Email-only omission, late contact position, disallowed phone payload, phone-only DB and configured either inputs are meaningful but live in the failed Free fixture. Browser checks should require successful paths for each enabled contact configuration rather than just field presence.",
+        "recommendedRemediation": "Restore a runnable default-Free specimen, collect appropriate data only and verify no excess contact fields are stored for each configured mode.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:753,764,794,797,803",
+          "batch-j-e2e-journeys.spec.ts:591,608,623"
+        ],
+        "missingOrIncorrectAssertions": "Live no-mock stale pricing/explicit confirm retains contact in the paid E2E. Separate fault recovery uses positive injected abort/503 interaction counts but is blocked by Free setup, and surviving name on one fault does not prove all supported fields/selection continuity.",
+        "recommendedRemediation": "Restore independently runnable 503/offline paths; compare customer selections/contact and DB count before and after each recovered submit.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE17",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:82,92,97,119,139,164",
+          "batch-b-customer-experience.spec.ts:1630"
+        ],
+        "missingOrIncorrectAssertions": "Marketing opt-in unchecked and missing when disabled, clean successful unselected consent and zero external script/frame tags are meaningful. Invalid fixtures prevent both paths. Network/DOM assertions can miss first-party ads or fetch-driven advertising.",
+        "recommendedRemediation": "Use runnable guest paths and combine network assertions with actual absence of commercial surfaces and successful submission without marketing.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Visual verification across representative relevant pages.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "CE18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-b-customer-experience.spec.ts:1495,1553,1601,1612,1639,1656",
+          "batch-b-customer-experience.spec.ts:307"
+        ],
+        "missingOrIncorrectAssertions": "Context tests compare CSS brand, CTA and live totals plus one popup persistence row. They invoke invalid paid plan setup. Reset selects Standard before unchecking the now-hidden Intensive treatment, making the non-popup flow stop before the later context. Hosted and inline submitted monetary data are not reconciled.",
+        "recommendedRemediation": "Make independent entries per channel, assert reset removes hidden surcharge, compare authoritative receipt/snapshot from matching input and distinguish managed popup widget from a direct iframe variant.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "Real editor and platform behavior remain separate.",
+        "flags": [
+          "weak",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
       }
     ],
     "supplementalCaseReviews": [
@@ -9067,30 +9518,8 @@
         "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "RT (P22 independent review)",
+    "lastCompletedBatch": "HP and CE",
     "pendingIds": [
-      "HP01",
-      "HP04",
-      "HP05",
-      "HP06",
-      "HP07",
-      "HP09",
-      "HP10",
-      "HP11",
-      "HP12",
-      "CE02",
-      "CE06",
-      "CE07",
-      "CE08",
-      "CE09",
-      "CE10",
-      "CE12",
-      "CE13",
-      "CE14",
-      "CE15",
-      "CE16",
-      "CE17",
-      "CE18",
       "IE03",
       "IE04",
       "IE05",
@@ -9286,16 +9715,16 @@
     ],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 13,
-      "pending": 214,
+      "reviewed": 35,
+      "pending": 192,
       "correctlyComplete": 0,
-      "incorrectlyComplete": 3,
-      "correctlyPartial": 10,
+      "incorrectlyComplete": 19,
+      "correctlyPartial": 16,
       "incorrectlyPartial": 0,
-      "weakOrMissingAssertions": 12,
-      "falsePositiveRisks": 8,
-      "refactoringCandidates": 4,
-      "testRewriteCandidates": 3
+      "weakOrMissingAssertions": 34,
+      "falsePositiveRisks": 14,
+      "refactoringCandidates": 5,
+      "testRewriteCandidates": 5
     }
   }
 }
