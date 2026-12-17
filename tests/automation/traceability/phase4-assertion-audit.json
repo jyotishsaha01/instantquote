@@ -8608,7 +8608,8 @@
     "referenceRoots": {
       "default": "tests/automation/specs/phase4/",
       "fixtureClientAndScriptReferences": "Relative to tests/automation/",
-      "app": "Application baseline d53fc4d"
+      "app": "Application baseline d53fc4d",
+      "approvedRequirements": "Application baseline d53fc4d resources/product/InstantQuote_Phase_4_Implementation_Addendum.md, with workbook IDs resolved in phase4-traceability.json."
     },
     "requirements": [
       {
@@ -8631,7 +8632,15 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 860,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC025",
+            "IQ-P4-E2E-TC026",
+            "IQ-P4-E2E-TC029"
+          ]
+        }
       },
       {
         "id": "RT02",
@@ -8656,7 +8665,25 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 861,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC001",
+            "IQ-P4-E2E-TC002",
+            "IQ-P4-E2E-TC003",
+            "IQ-P4-E2E-TC010",
+            "IQ-P4-E2E-TC011",
+            "IQ-P4-E2E-TC012",
+            "IQ-P4-E2E-TC014",
+            "IQ-P4-E2E-TC016",
+            "IQ-P4-E2E-TC017",
+            "IQ-P4-E2E-TC021",
+            "IQ-P4-E2E-TC022",
+            "IQ-P4-E2E-TC025",
+            "IQ-P4-E2E-TC029"
+          ]
+        }
       },
       {
         "id": "RT03",
@@ -8681,7 +8708,18 @@
           "refactor"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 862,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC004",
+            "IQ-P4-E2E-TC005",
+            "IQ-P4-E2E-TC006",
+            "IQ-P4-E2E-TC007",
+            "IQ-P4-E2E-TC008",
+            "IQ-P4-E2E-TC009"
+          ]
+        }
       },
       {
         "id": "RT04",
@@ -8710,7 +8748,14 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 863,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC023",
+            "IQ-P4-E2E-TC026"
+          ]
+        }
       },
       {
         "id": "RT05",
@@ -8726,7 +8771,8 @@
           "batch-g-email-notifications.spec.ts:34",
           "fixtures/qa-fixtures.ts:138",
           "clients/supabase-test-harness.ts:254",
-          "app:supabase/migrations/20261129150131_template_publication_tiers.sql:2"
+          "app:supabase/migrations/20261129150131_template_publication_tiers.sql:2",
+          "app:app/api/workspaces/[id]/service-library/route.ts:66"
         ],
         "missingOrIncorrectAssertions": "The new helper mutates a shared industry/plan/version policy and grants PC01–PC32 before paid checks. Tier and separate plan gates still discriminate, but this cannot prove approved per-capability restrictions. The copy actor owns only the source, so the Agency success has invalid target ownership. Existing worker and Free delivery assertions depend on a setup that names a nonexistent relation.",
         "recommendedRemediation": "Use approved policy rows or explicitly isolated test policy with denied advanced capability controls, one owner over both workspaces, and check API/worker eligibility plus actual persistence on every applicable plan.",
@@ -8739,7 +8785,15 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 864,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC001",
+            "IQ-P4-E2E-TC002",
+            "IQ-P4-E2E-TC018"
+          ]
+        }
       },
       {
         "id": "RT06",
@@ -8766,7 +8820,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 865,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC015",
+            "IQ-P4-E2E-TC019"
+          ]
+        }
       },
       {
         "id": "RT07",
@@ -8790,7 +8851,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 866,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC027"
+          ]
+        }
       },
       {
         "id": "RT08",
@@ -8813,7 +8880,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 867,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC020",
+            "IQ-P4-E2E-TC027"
+          ]
+        }
       },
       {
         "id": "RT10",
@@ -8836,7 +8910,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 869,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC024"
+          ]
+        }
       },
       {
         "id": "RT12",
@@ -8860,7 +8940,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 871,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC013",
+            "IQ-P4-E2E-TC027"
+          ]
+        }
       },
       {
         "id": "RT13",
@@ -8887,7 +8974,25 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 872,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC025",
+            "IQ-P4-REG-TC001",
+            "IQ-P4-REG-TC002",
+            "IQ-P4-REG-TC003",
+            "IQ-P4-REG-TC004",
+            "IQ-P4-REG-TC005",
+            "IQ-P4-REG-TC006",
+            "IQ-P4-REG-TC007",
+            "IQ-P4-REG-TC008",
+            "IQ-P4-REG-TC009",
+            "IQ-P4-REG-TC010",
+            "IQ-P4-REG-TC011",
+            "IQ-P4-REG-TC012"
+          ]
+        }
       },
       {
         "id": "RT14",
@@ -8907,7 +9012,13 @@
         "genuineManualExternalLimitations": "DEF-01 decision and DEF-02 outstanding manual verification.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 873,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC028"
+          ]
+        }
       },
       {
         "id": "RT16",
@@ -8932,7 +9043,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 875,
+          "workbookCaseIds": [
+            "IQ-P4-E2E-TC028",
+            "IQ-P4-E2E-TC029"
+          ]
+        }
       },
       {
         "id": "HP01",
@@ -8952,7 +9070,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 78,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC001",
+            "IQ-P4-E2E-TC001"
+          ]
+        }
       },
       {
         "id": "HP04",
@@ -8974,7 +9099,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 81,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC004"
+          ]
+        }
       },
       {
         "id": "HP05",
@@ -8994,7 +9125,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 82,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC004"
+          ]
+        }
       },
       {
         "id": "HP06",
@@ -9015,7 +9152,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 83,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC004"
+          ]
+        }
       },
       {
         "id": "HP07",
@@ -9035,7 +9178,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 84,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC001",
+            "IQ-P4-E2E-TC003"
+          ]
+        }
       },
       {
         "id": "HP09",
@@ -9057,7 +9207,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 86,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC003"
+          ]
+        }
       },
       {
         "id": "HP10",
@@ -9078,7 +9234,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 87,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC005"
+          ]
+        }
       },
       {
         "id": "HP11",
@@ -9099,7 +9261,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 88,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC002",
+            "IQ-P4-01-TC005",
+            "IQ-P4-E2E-TC022"
+          ]
+        }
       },
       {
         "id": "HP12",
@@ -9119,7 +9289,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 89,
+          "workbookCaseIds": [
+            "IQ-P4-01-TC003",
+            "IQ-P4-01-TC004"
+          ]
+        }
       },
       {
         "id": "CE02",
@@ -9139,7 +9316,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 108,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001"
+          ]
+        }
       },
       {
         "id": "CE06",
@@ -9158,7 +9341,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 112,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001",
+            "IQ-P4-02-TC002"
+          ]
+        }
       },
       {
         "id": "CE07",
@@ -9178,7 +9368,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 113,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC003",
+            "IQ-P4-02-TC005"
+          ]
+        }
       },
       {
         "id": "CE08",
@@ -9198,7 +9395,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 114,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC005"
+          ]
+        }
       },
       {
         "id": "CE09",
@@ -9219,7 +9422,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 115,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC005",
+            "IQ-P4-E2E-TC020"
+          ]
+        }
       },
       {
         "id": "CE10",
@@ -9231,7 +9441,7 @@
           "batch-b-customer-experience.spec.ts:455,528,546,557,569,573",
           "batch-j-prior-regression-release.spec.ts:305,320"
         ],
-        "missingOrIncorrectAssertions": "Positive UTC/locale independent precision and inclusion/exclusion tax totals have meaningful UI/receipt/snapshot checks in a blocked Agency fixture. Relative chronology not needed; no independent supported multi-currency assertion demonstrates no FX and discounts tax base order across relevant profiles.",
+        "missingOrIncorrectAssertions": "Currency/locale independent precision and inclusion/exclusion tax totals have meaningful UI/receipt/snapshot checks in a blocked Agency fixture. No independent supported multi-currency assertion demonstrates no FX and discounts tax base order across relevant profiles.",
         "recommendedRemediation": "Restore runnable isolated currency fixtures and link approved rounding/discount order to independent DOM/server/DB assertions including currency integrity.",
         "testRefactoring": "targeted",
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
@@ -9239,7 +9449,17 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 116,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC002",
+            "IQ-P4-02-TC003",
+            "IQ-P4-02-TC004",
+            "IQ-P4-02-TC006",
+            "IQ-P4-E2E-TC023"
+          ]
+        }
       },
       {
         "id": "CE12",
@@ -9260,7 +9480,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 118,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC005",
+            "IQ-P4-E2E-TC024"
+          ]
+        }
       },
       {
         "id": "CE13",
@@ -9281,7 +9508,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 119,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001"
+          ]
+        }
       },
       {
         "id": "CE14",
@@ -9301,7 +9534,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 120,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001",
+            "IQ-P4-02-TC005"
+          ]
+        }
       },
       {
         "id": "CE15",
@@ -9320,7 +9560,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 121,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001"
+          ]
+        }
       },
       {
         "id": "CE16",
@@ -9340,7 +9586,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 122,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC005",
+            "IQ-P4-E2E-TC010"
+          ]
+        }
       },
       {
         "id": "CE17",
@@ -9361,7 +9614,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 123,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC001"
+          ]
+        }
       },
       {
         "id": "CE18",
@@ -9383,7 +9642,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 124,
+          "workbookCaseIds": [
+            "IQ-P4-02-TC002"
+          ]
+        }
       },
       {
         "id": "IE03",
@@ -9400,7 +9665,16 @@
         "genuineManualExternalLimitations": "Native installation approval is separate.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 178,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC002",
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC004",
+            "IQ-P4-E2E-TC006"
+          ]
+        }
       },
       {
         "id": "IE04",
@@ -9419,7 +9693,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 179,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE05",
@@ -9438,7 +9718,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 180,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE07",
@@ -9457,7 +9743,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 182,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE08",
@@ -9477,7 +9769,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 183,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE10",
@@ -9497,7 +9795,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 185,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007",
+            "IQ-P4-E2E-TC004"
+          ]
+        }
       },
       {
         "id": "IE11",
@@ -9517,7 +9822,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 186,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006",
+            "IQ-P4-E2E-TC005"
+          ]
+        }
       },
       {
         "id": "IE12",
@@ -9536,7 +9848,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 187,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006",
+            "IQ-P4-E2E-TC005"
+          ]
+        }
       },
       {
         "id": "IE13",
@@ -9555,7 +9874,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 188,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006",
+            "IQ-P4-E2E-TC005"
+          ]
+        }
       },
       {
         "id": "IE14",
@@ -9575,7 +9901,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 189,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007"
+          ]
+        }
       },
       {
         "id": "IE15",
@@ -9594,7 +9926,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 190,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007"
+          ]
+        }
       },
       {
         "id": "IE16",
@@ -9614,7 +9952,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 191,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE17",
@@ -9624,7 +9968,7 @@
         "riskSeverity": "high",
         "executableEvidence": [
           "batch-c-integrations-popup.spec.ts:1242,1592,1597,1604",
-          "batch-c-security-exploratory.spec.ts:403"
+          "batch-c-integrations-popup.spec.ts:403"
         ],
         "missingOrIncorrectAssertions": "The parent origin/source spy and manifest CSP/CORS positives/negatives are meaningful. Starter setup and the invalid Free gating sentinel preclude much coverage. Security/visibility no-form assertions alone are not precise rejection results.",
         "recommendedRemediation": "Use eligible baseline manifest/iframe loads and demonstrate origin rejection with scoped successful controls and measured parent state preservation.",
@@ -9634,7 +9978,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 192,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE18",
@@ -9654,7 +10004,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 193,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC009"
+          ]
+        }
       },
       {
         "id": "IE19",
@@ -9673,7 +10029,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 194,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE20",
@@ -9692,7 +10054,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 195,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE21",
@@ -9715,7 +10083,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 196,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE22",
@@ -9735,7 +10109,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 197,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE23",
@@ -9755,7 +10135,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 198,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE24",
@@ -9775,7 +10161,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 199,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE25",
@@ -9795,7 +10187,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 200,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC011",
+            "IQ-P4-E2E-TC004"
+          ]
+        }
       },
       {
         "id": "IE28",
@@ -9814,7 +10214,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 203,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC006"
+          ]
+        }
       },
       {
         "id": "IE29",
@@ -9835,7 +10241,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 204,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007"
+          ]
+        }
       },
       {
         "id": "IE30",
@@ -9855,7 +10267,16 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 205,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC002",
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC004",
+            "IQ-P4-E2E-TC006"
+          ]
+        }
       },
       {
         "id": "IE31",
@@ -9874,7 +10295,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 206,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008",
+            "IQ-P4-E2E-TC005"
+          ]
+        }
       },
       {
         "id": "IE35",
@@ -9894,7 +10322,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 210,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC011"
+          ]
+        }
       },
       {
         "id": "IE36",
@@ -9914,7 +10349,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 211,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC009"
+          ]
+        }
       },
       {
         "id": "IE38",
@@ -9934,7 +10375,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 213,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC002",
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC004"
+          ]
+        }
       },
       {
         "id": "IE40",
@@ -9954,7 +10403,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 215,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC003",
+            "IQ-P4-03-TC011",
+            "IQ-P4-E2E-TC004"
+          ]
+        }
       },
       {
         "id": "IE45",
@@ -9974,7 +10431,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 220,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007",
+            "IQ-P4-E2E-TC007"
+          ]
+        }
       },
       {
         "id": "IE46",
@@ -9994,7 +10458,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 221,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008",
+            "IQ-P4-E2E-TC003"
+          ]
+        }
       },
       {
         "id": "IE48",
@@ -10011,7 +10482,15 @@
         "genuineManualExternalLimitations": "Human external-editor validation is separate.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 223,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC004",
+            "IQ-P4-03-TC009",
+            "IQ-P4-E2E-TC006"
+          ]
+        }
       },
       {
         "id": "IE49",
@@ -10028,7 +10507,14 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 224,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001",
+            "IQ-P4-E2E-TC003"
+          ]
+        }
       },
       {
         "id": "IE50",
@@ -10048,7 +10534,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 225,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001",
+            "IQ-P4-03-TC002"
+          ]
+        }
       },
       {
         "id": "IE51",
@@ -10068,7 +10561,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 226,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE52",
@@ -10088,7 +10587,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 227,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001",
+            "IQ-P4-E2E-TC003"
+          ]
+        }
       },
       {
         "id": "IE53",
@@ -10108,7 +10614,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 228,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE54",
@@ -10128,7 +10640,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 229,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC002",
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE55",
@@ -10148,7 +10667,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 230,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008",
+            "IQ-P4-E2E-TC006"
+          ]
+        }
       },
       {
         "id": "IE56",
@@ -10169,7 +10695,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 231,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE57",
@@ -10190,7 +10722,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 232,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC008"
+          ]
+        }
       },
       {
         "id": "IE58",
@@ -10207,7 +10745,14 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 233,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001",
+            "IQ-P4-E2E-TC003"
+          ]
+        }
       },
       {
         "id": "IE59",
@@ -10227,7 +10772,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 234,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE60",
@@ -10247,7 +10798,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 235,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE62",
@@ -10264,7 +10821,13 @@
         "genuineManualExternalLimitations": "Real novice usability.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 237,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC001"
+          ]
+        }
       },
       {
         "id": "IE63",
@@ -10285,7 +10848,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 238,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC005"
+          ]
+        }
       },
       {
         "id": "IE68",
@@ -10306,7 +10875,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 243,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC010"
+          ]
+        }
       },
       {
         "id": "IE69",
@@ -10327,7 +10902,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 244,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC005"
+          ]
+        }
       },
       {
         "id": "IE70",
@@ -10347,7 +10928,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 245,
+          "workbookCaseIds": [
+            "IQ-P4-03-TC007",
+            "IQ-P4-E2E-TC007"
+          ]
+        }
       },
       {
         "id": "PW03",
@@ -10369,7 +10957,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 269,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC001"
+          ]
+        }
       },
       {
         "id": "PW04",
@@ -10390,7 +10984,14 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 270,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC002",
+            "IQ-P4-E2E-TC008"
+          ]
+        }
       },
       {
         "id": "PW07",
@@ -10409,7 +11010,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 273,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC001",
+            "IQ-P4-E2E-TC008"
+          ]
+        }
       },
       {
         "id": "PW11",
@@ -10428,7 +11036,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 277,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-04-TC004"
+          ]
+        }
       },
       {
         "id": "PW13",
@@ -10448,7 +11063,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 279,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-E2E-TC005",
+            "IQ-P4-E2E-TC008"
+          ]
+        }
       },
       {
         "id": "PW14",
@@ -10468,7 +11091,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 280,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003"
+          ]
+        }
       },
       {
         "id": "PW15",
@@ -10487,7 +11116,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 281,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC001"
+          ]
+        }
       },
       {
         "id": "PW17",
@@ -10507,7 +11142,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 283,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003"
+          ]
+        }
       },
       {
         "id": "PW18",
@@ -10528,7 +11169,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 284,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003"
+          ]
+        }
       },
       {
         "id": "PW19",
@@ -10547,7 +11194,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 285,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-E2E-TC008"
+          ]
+        }
       },
       {
         "id": "PW20",
@@ -10568,7 +11222,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 286,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-04-TC004"
+          ]
+        }
       },
       {
         "id": "PW21",
@@ -10587,7 +11248,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 287,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-E2E-TC008"
+          ]
+        }
       },
       {
         "id": "PW22",
@@ -10608,7 +11276,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 288,
+          "workbookCaseIds": [
+            "IQ-P4-04-TC003",
+            "IQ-P4-04-TC004"
+          ]
+        }
       },
       {
         "id": "SQ01",
@@ -10628,7 +11303,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 323,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC001"
+          ]
+        }
       },
       {
         "id": "SQ03",
@@ -10647,7 +11328,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 325,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ04",
@@ -10666,7 +11353,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 326,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ05",
@@ -10685,7 +11378,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 327,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ06",
@@ -10705,7 +11404,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 328,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ07",
@@ -10724,7 +11429,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 329,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC001"
+          ]
+        }
       },
       {
         "id": "SQ11",
@@ -10744,7 +11455,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 333,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC003",
+            "IQ-P4-E2E-TC009"
+          ]
+        }
       },
       {
         "id": "SQ14",
@@ -10764,7 +11482,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 336,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC001"
+          ]
+        }
       },
       {
         "id": "SQ15",
@@ -10784,7 +11508,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 337,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC003",
+            "IQ-P4-E2E-TC009"
+          ]
+        }
       },
       {
         "id": "SQ17",
@@ -10804,7 +11535,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 339,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC003"
+          ]
+        }
       },
       {
         "id": "SQ19",
@@ -10824,7 +11561,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 341,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ20",
@@ -10843,7 +11586,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 342,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ21",
@@ -10862,7 +11611,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 343,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ22",
@@ -10881,7 +11636,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 344,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ23",
@@ -10901,7 +11662,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 345,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "SQ25",
@@ -10921,7 +11688,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 347,
+          "workbookCaseIds": [
+            "IQ-P4-05-TC002"
+          ]
+        }
       },
       {
         "id": "HC01",
@@ -10940,7 +11713,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 414,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC001"
+          ]
+        }
       },
       {
         "id": "HC02",
@@ -10960,7 +11739,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 415,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC001",
+            "IQ-P4-06-TC003"
+          ]
+        }
       },
       {
         "id": "HC03",
@@ -10979,7 +11765,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 416,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC001"
+          ]
+        }
       },
       {
         "id": "HC05",
@@ -10998,7 +11790,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 418,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC06",
@@ -11018,7 +11816,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 419,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002",
+            "IQ-P4-E2E-TC004"
+          ]
+        }
       },
       {
         "id": "HC07",
@@ -11037,7 +11842,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 420,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC08",
@@ -11057,7 +11868,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 421,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002",
+            "IQ-P4-E2E-TC006"
+          ]
+        }
       },
       {
         "id": "HC09",
@@ -11077,7 +11895,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 422,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC11",
@@ -11097,7 +11921,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 424,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC12",
@@ -11116,7 +11946,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 425,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC13",
@@ -11136,7 +11972,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 426,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC17",
@@ -11159,7 +12001,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 430,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC003"
+          ]
+        }
       },
       {
         "id": "HC19",
@@ -11179,7 +12027,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 432,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002",
+            "IQ-P4-E2E-TC007"
+          ]
+        }
       },
       {
         "id": "HC21",
@@ -11198,7 +12053,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 434,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC001",
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC22",
@@ -11218,7 +12080,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 435,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC002"
+          ]
+        }
       },
       {
         "id": "HC24",
@@ -11238,7 +12106,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 437,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC003"
+          ]
+        }
       },
       {
         "id": "HC25",
@@ -11258,7 +12132,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 438,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC003"
+          ]
+        }
       },
       {
         "id": "HC27",
@@ -11279,7 +12159,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 440,
+          "workbookCaseIds": [
+            "IQ-P4-06-TC003"
+          ]
+        }
       },
       {
         "id": "ES03",
@@ -11299,7 +12185,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 462,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC002"
+          ]
+        }
       },
       {
         "id": "ES04",
@@ -11320,7 +12213,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 463,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC002"
+          ]
+        }
       },
       {
         "id": "ES05",
@@ -11341,7 +12241,15 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 464,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC002",
+            "IQ-P4-07-TC007"
+          ]
+        }
       },
       {
         "id": "ES06",
@@ -11360,7 +12268,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 465,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC002"
+          ]
+        }
       },
       {
         "id": "ES07",
@@ -11380,7 +12295,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 466,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001"
+          ]
+        }
       },
       {
         "id": "ES12",
@@ -11400,7 +12321,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 471,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC003",
+            "IQ-P4-07-TC007",
+            "IQ-P4-E2E-TC010"
+          ]
+        }
       },
       {
         "id": "ES15",
@@ -11420,7 +12349,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 474,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC003",
+            "IQ-P4-07-TC004"
+          ]
+        }
       },
       {
         "id": "ES19",
@@ -11440,7 +12377,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 478,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001"
+          ]
+        }
       },
       {
         "id": "ES20",
@@ -11458,7 +12401,14 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 479,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC002",
+            "IQ-P4-07-TC004"
+          ]
+        }
       },
       {
         "id": "ES21",
@@ -11478,7 +12428,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 480,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC002",
+            "IQ-P4-07-TC004",
+            "IQ-P4-E2E-TC010"
+          ]
+        }
       },
       {
         "id": "ES23",
@@ -11497,7 +12455,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 482,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC006"
+          ]
+        }
       },
       {
         "id": "ES24",
@@ -11519,7 +12483,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 483,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC005"
+          ]
+        }
       },
       {
         "id": "ES26",
@@ -11531,7 +12501,7 @@
           "batch-d-concurrency-exploratory.spec.ts:367,373,390,392,454",
           "batch-j-e2e-journeys.spec.ts:762,764,765,781"
         ],
-        "missingOrIncorrectAssertions": "Foreign responses exclude known email/reference in runnable security journey. Primary raw PII/RLS tests are blocked and body substring checks do not detect encoded tokens or leaked data through alternate read surfaces. Wrong relation can satisfy truthy error.",
+        "missingOrIncorrectAssertions": "Foreign responses exclude known email/reference in runnable security journey. Primary raw PII/RLS tests are blocked and body substring checks do not detect encoded tokens or leaked data through alternate read surfaces. A truthy error does not identify permission denial rather than an unrelated failure.",
         "recommendedRemediation": "Assert positive scoped record/access and precise role denial while comparing public response whitelist against populated PII sentinels.",
         "testRefactoring": "targeted",
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
@@ -11540,7 +12510,15 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 485,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC002",
+            "IQ-P4-07-TC005",
+            "IQ-P4-07-TC007"
+          ]
+        }
       },
       {
         "id": "ES28",
@@ -11562,7 +12540,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 487,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC005"
+          ]
+        }
       },
       {
         "id": "ES30",
@@ -11582,7 +12566,16 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 489,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001",
+            "IQ-P4-07-TC002",
+            "IQ-P4-E2E-TC020",
+            "IQ-P4-E2E-TC024"
+          ]
+        }
       },
       {
         "id": "ES31",
@@ -11603,7 +12596,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 490,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC001"
+          ]
+        }
       },
       {
         "id": "ES32",
@@ -11625,7 +12624,13 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 491,
+          "workbookCaseIds": [
+            "IQ-P4-07-TC005"
+          ]
+        }
       },
       {
         "id": "LM06",
@@ -11645,7 +12650,14 @@
           "refactor"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 515,
+          "workbookCaseIds": [
+            "IQ-P4-08-TC001",
+            "IQ-P4-08-TC002"
+          ]
+        }
       },
       {
         "id": "LM14",
@@ -11665,7 +12677,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 523,
+          "workbookCaseIds": [
+            "IQ-P4-08-TC003"
+          ]
+        }
       },
       {
         "id": "LM16",
@@ -11685,7 +12703,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 525,
+          "workbookCaseIds": [
+            "IQ-P4-08-TC001"
+          ]
+        }
       },
       {
         "id": "LM18",
@@ -11706,7 +12730,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 527,
+          "workbookCaseIds": [
+            "IQ-P4-08-TC003"
+          ]
+        }
       },
       {
         "id": "QM03",
@@ -11723,7 +12753,14 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 548,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC001",
+            "IQ-P4-E2E-TC012"
+          ]
+        }
       },
       {
         "id": "QM05",
@@ -11743,7 +12780,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 550,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC002",
+            "IQ-P4-09-TC005",
+            "IQ-P4-E2E-TC023"
+          ]
+        }
       },
       {
         "id": "QM09",
@@ -11763,7 +12808,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 554,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC001"
+          ]
+        }
       },
       {
         "id": "QM10",
@@ -11780,7 +12831,14 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 555,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC001",
+            "IQ-P4-09-TC004"
+          ]
+        }
       },
       {
         "id": "QM15",
@@ -11798,7 +12856,15 @@
         "genuineManualExternalLimitations": "None identified for these executable gaps.",
         "flags": [],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 560,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC002",
+            "IQ-P4-09-TC003",
+            "IQ-P4-E2E-TC012"
+          ]
+        }
       },
       {
         "id": "QM16",
@@ -11817,7 +12883,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 561,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC003"
+          ]
+        }
       },
       {
         "id": "QM19",
@@ -11838,7 +12910,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 564,
+          "workbookCaseIds": [
+            "IQ-P4-09-TC001",
+            "IQ-P4-09-TC003"
+          ]
+        }
       },
       {
         "id": "PDF02",
@@ -11858,7 +12937,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 585,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001"
+          ]
+        }
       },
       {
         "id": "PDF03",
@@ -11878,7 +12963,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 586,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001"
+          ]
+        }
       },
       {
         "id": "PDF04",
@@ -11898,7 +12989,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 587,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001",
+            "IQ-P4-10-TC002"
+          ]
+        }
       },
       {
         "id": "PDF05",
@@ -11919,7 +13017,16 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 588,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001",
+            "IQ-P4-10-TC002",
+            "IQ-P4-E2E-TC013",
+            "IQ-P4-E2E-TC023"
+          ]
+        }
       },
       {
         "id": "PDF06",
@@ -11939,7 +13046,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 589,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001",
+            "IQ-P4-10-TC002"
+          ]
+        }
       },
       {
         "id": "PDF09",
@@ -11958,7 +13072,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 592,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001"
+          ]
+        }
       },
       {
         "id": "PDF10",
@@ -11978,7 +13098,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 593,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001"
+          ]
+        }
       },
       {
         "id": "PDF11",
@@ -11998,7 +13124,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 594,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC001",
+            "IQ-P4-10-TC004"
+          ]
+        }
       },
       {
         "id": "PDF12",
@@ -12017,7 +13150,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 595,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC002",
+            "IQ-P4-10-TC004",
+            "IQ-P4-E2E-TC013"
+          ]
+        }
       },
       {
         "id": "PDF16",
@@ -12037,7 +13178,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 599,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC003"
+          ]
+        }
       },
       {
         "id": "PDF18",
@@ -12058,7 +13205,13 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 601,
+          "workbookCaseIds": [
+            "IQ-P4-10-TC003"
+          ]
+        }
       },
       {
         "id": "QA01",
@@ -12078,7 +13231,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 620,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC002",
+            "IQ-P4-11-TC005",
+            "IQ-P4-E2E-TC015"
+          ]
+        }
       },
       {
         "id": "QA03",
@@ -12098,7 +13259,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 622,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC001"
+          ]
+        }
       },
       {
         "id": "QA15",
@@ -12117,7 +13284,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 634,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC004"
+          ]
+        }
       },
       {
         "id": "QA16",
@@ -12138,7 +13311,16 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 635,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC001",
+            "IQ-P4-11-TC004",
+            "IQ-P4-E2E-TC020",
+            "IQ-P4-E2E-TC024"
+          ]
+        }
       },
       {
         "id": "QA18",
@@ -12159,7 +13341,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 637,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC001",
+            "IQ-P4-11-TC004"
+          ]
+        }
       },
       {
         "id": "QA19",
@@ -12179,7 +13368,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 638,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC001",
+            "IQ-P4-11-TC004"
+          ]
+        }
       },
       {
         "id": "QA20",
@@ -12199,7 +13395,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 639,
+          "workbookCaseIds": [
+            "IQ-P4-11-TC001",
+            "IQ-P4-11-TC004"
+          ]
+        }
       },
       {
         "id": "BR01",
@@ -12219,7 +13422,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 658,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "BR02",
@@ -12239,7 +13449,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 659,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "BR03",
@@ -12259,7 +13476,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 660,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-12-TC002",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "BR05",
@@ -12279,7 +13504,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 662,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-12-TC002",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "BR07",
@@ -12299,7 +13532,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 664,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC002",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "BR15",
@@ -12319,7 +13559,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 672,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC004",
+            "IQ-P4-E2E-TC002"
+          ]
+        }
       },
       {
         "id": "BR17",
@@ -12339,7 +13586,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 674,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-E2E-TC020"
+          ]
+        }
       },
       {
         "id": "BR19",
@@ -12359,7 +13613,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 676,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001"
+          ]
+        }
       },
       {
         "id": "BR20",
@@ -12379,7 +13639,16 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 677,
+          "workbookCaseIds": [
+            "IQ-P4-12-TC001",
+            "IQ-P4-12-TC003",
+            "IQ-P4-12-TC005",
+            "IQ-P4-E2E-TC016"
+          ]
+        }
       },
       {
         "id": "EN01",
@@ -12400,7 +13669,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 719,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC001",
+            "IQ-P4-E2E-TC002"
+          ]
+        }
       },
       {
         "id": "EN04",
@@ -12420,7 +13696,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 722,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC002",
+            "IQ-P4-E2E-TC002"
+          ]
+        }
       },
       {
         "id": "EN06",
@@ -12440,7 +13723,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 724,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC003",
+            "IQ-P4-E2E-TC002"
+          ]
+        }
       },
       {
         "id": "EN07",
@@ -12460,7 +13750,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 725,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC003",
+            "IQ-P4-E2E-TC002"
+          ]
+        }
       },
       {
         "id": "EN08",
@@ -12480,7 +13777,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 726,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC002",
+            "IQ-P4-13-TC004"
+          ]
+        }
       },
       {
         "id": "EN09",
@@ -12499,7 +13803,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 727,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC004"
+          ]
+        }
       },
       {
         "id": "EN10",
@@ -12518,7 +13828,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 728,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC004",
+            "IQ-P4-13-TC008"
+          ]
+        }
       },
       {
         "id": "EN12",
@@ -12541,7 +13858,14 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 730,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC005",
+            "IQ-P4-E2E-TC017"
+          ]
+        }
       },
       {
         "id": "EN13",
@@ -12561,7 +13885,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 731,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC005",
+            "IQ-P4-E2E-TC017"
+          ]
+        }
       },
       {
         "id": "EN14",
@@ -12583,7 +13914,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 732,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC005",
+            "IQ-P4-E2E-TC017"
+          ]
+        }
       },
       {
         "id": "EN15",
@@ -12605,7 +13943,15 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 733,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC002",
+            "IQ-P4-13-TC006",
+            "IQ-P4-13-TC008"
+          ]
+        }
       },
       {
         "id": "EN17",
@@ -12625,7 +13971,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 735,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC006",
+            "IQ-P4-E2E-TC017"
+          ]
+        }
       },
       {
         "id": "EN18",
@@ -12646,7 +13999,15 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 736,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC007",
+            "IQ-P4-13-TC008",
+            "IQ-P4-E2E-TC018"
+          ]
+        }
       },
       {
         "id": "EN19",
@@ -12666,7 +14027,17 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 737,
+          "workbookCaseIds": [
+            "IQ-P4-13-TC001",
+            "IQ-P4-13-TC003",
+            "IQ-P4-13-TC005",
+            "IQ-P4-E2E-TC002",
+            "IQ-P4-E2E-TC017"
+          ]
+        }
       },
       {
         "id": "BA07",
@@ -12689,7 +14060,15 @@
           "rewrite"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 779,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC001",
+            "IQ-P4-14-TC002",
+            "IQ-P4-E2E-TC021"
+          ]
+        }
       },
       {
         "id": "BA09",
@@ -12709,7 +14088,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 781,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC001"
+          ]
+        }
       },
       {
         "id": "BA10",
@@ -12730,7 +14115,14 @@
           "false-positive"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 782,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC003",
+            "IQ-P4-E2E-TC021"
+          ]
+        }
       },
       {
         "id": "BA12",
@@ -12750,7 +14142,14 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 784,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC003",
+            "IQ-P4-E2E-TC021"
+          ]
+        }
       },
       {
         "id": "BA15",
@@ -12770,7 +14169,13 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 787,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC003"
+          ]
+        }
       },
       {
         "id": "BA16",
@@ -12790,10 +14195,613 @@
           "weak"
         ],
         "applicationExecution": "Not Run",
-        "requirementVerification": "Unverified"
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 788,
+          "workbookCaseIds": [
+            "IQ-P4-14-TC001"
+          ]
+        }
+      },
+      {
+        "id": "SP01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:39,107,120,124,139,144,462,480,601",
+          "batch-j-e2e-journeys.spec.ts:751,768,784,791,794",
+          "app:src/server/workspace-team.ts:19"
+        ],
+        "missingOrIncorrectAssertions": "The independent J control tests foreign authorization, allowed Member reads, denied mutations and real revocation. Direct RLS readability/42501 and broader role matrix rely on invalid Free pair, and count-only final DB reconciliation can miss mutation. P21 removal sends target although the app team parser requires id.",
+        "recommendedRemediation": "Confirm real RLS roles with exact actor and record controls and snapshot all affected states after denied changes.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 806,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001",
+            "IQ-P4-E2E-TC019"
+          ]
+        }
+      },
+      {
+        "id": "SP02",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:40,149,163,165,168,174,463,514",
+          "batch-j-e2e-journeys.spec.ts:762,764,765,434"
+        ],
+        "missingOrIncorrectAssertions": "Existing J protects some private scoped entities/receipt PDFs and retains exact history. Firm cache/header/secret-leak assertions live behind invalid setup. Search for only email doesn't test token/cost/margin and full browser/RSC serialization.",
+        "recommendedRemediation": "Reconcile exact private cache headers and authorized versus anonymous/cross-tenant views including populated forbidden-field sentinels and private asset refs.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 807,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001",
+            "IQ-P4-E2E-TC019"
+          ]
+        }
+      },
+      {
+        "id": "SP03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:209,263,277,279,623,722,739,751",
+          "batch-b-customer-experience.spec.ts:455,569,573",
+          "batch-j-e2e-journeys.spec.ts:178,204,607,623"
+        ],
+        "missingOrIncorrectAssertions": "J has genuine observed protected price and stale reconfirmation. Some blocked negative tests permit multiple status outcomes for attempts and don't consistently assert which security gate denied; all exact live price matrix cases depend on invalid Agency/Growth setup.",
+        "recommendedRemediation": "Use same admissible customer request as control and negative only corresponding amount/input field, compare independent amount, typed response and durable immutable snapshot.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 808,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC002"
+          ]
+        }
+      },
+      {
+        "id": "SP04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:163,165,173,623,641,726",
+          "batch-f-acceptance.spec.ts:472",
+          "batch-j-e2e-journeys.spec.ts:796,804,813,823,827"
+        ],
+        "missingOrIncorrectAssertions": "J expired/revoked private token outcomes are real checks. Token rotation/digest storage and privacy semantics run behind failed fixtures; generic access errors are not secrecy proof when data sentinels are absent.",
+        "recommendedRemediation": "Require authorized issued link positive control, expiry/rotation/foreign denial and no public cache/index/referrer/PII leakage on actual response paths.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Validity/continued booking access policy DEF-08.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 809,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001"
+          ]
+        }
+      },
+      {
+        "id": "SP05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:463,565,576,586,589,593,594,595",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "The WP one-time proof, scope/replay and revocation checks intentionally test genuine provider route, but multiple invalid plan calls occur before the WP block. J active manifest alone doesn't establish removed credential denial.",
+        "recommendedRemediation": "Split plugin connection and revocation from unrelated role/CSV/paid tests, assert actual valid scope, revoked asset and unaffected other connections.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public WordPress deployment and directory DEF-04.",
+        "flags": [
+          "weak",
+          "refactor"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 810,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001"
+          ]
+        }
+      },
+      {
+        "id": "SP06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:374,380,389,623,754,759,769,771",
+          "batch-c-integrations-popup.spec.ts:819,865,874,1242"
+        ],
+        "missingOrIncorrectAssertions": "Actual adapter case proves positive scoped height bounds and same-origin/source-like instance controls. The app emitter case is same origin and records event origin without asserting it. Negative authorizer or forged source conditions are behind broken setup.",
+        "recommendedRemediation": "Test accepted actual scoped parent and rejected mismatched source/origin with unchanged iframe height plus authenticated CSRF positive/negative controls.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 811,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC003"
+          ]
+        }
+      },
+      {
+        "id": "SP07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:374,389,394,623,637,641,646",
+          "batch-c-integrations-popup.spec.ts:1592,1597"
+        ],
+        "missingOrIncorrectAssertions": "Tests assert private DENY/CSP and approved public embed policy headers, but all mapped app pair tests fail early and header substring alone doesn't exercise absence of a contradictory directive or browser frame outcome.",
+        "recommendedRemediation": "Use confirmed legitimate public embed and protected private frame positive/negative controls; parse actual policies and verify iframe outcome.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public HTTPS browser/environment verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 812,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC003"
+          ]
+        }
+      },
+      {
+        "id": "SP08",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:374,410,623,666",
+          "batch-c-security-exploratory.spec.ts:70,83,112",
+          "batch-c-sharing-qr-health.spec.ts:749,760"
+        ],
+        "missingOrIncorrectAssertions": "Scanner helper blocks disallowed addresses and redirect branches in deterministic fixture; live API assertions fail setup and generic 400/422 don't prove validation reason, outbound suppression or preserved tenant budget.",
+        "recommendedRemediation": "Validate exact route boundaries and zero network attempt/side effects in a controlled fixture while preserving allowed path and no unbounded workloads.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 813,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC003"
+          ]
+        }
+      },
+      {
+        "id": "SP09",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:428,433,623,739,749,751",
+          "batch-i-performance.spec.ts:208,269,319,342,345",
+          "batch-i-stress-endurance.spec.ts:45,110,136"
+        ],
+        "missingOrIncorrectAssertions": "Expects five allowed and sixth 429 with five records. Shared plan fixture prevents most app scenarios; generic no-5xx checks alone can pass when every allowed path is rejected, and approved bounded workload set requires independent evidence.",
+        "recommendedRemediation": "Use explicit concurrent positive/boundary/over-limit and typed rate evidence plus no side effects and recorded limits. Keep load suites opt-in with valid plan.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 814,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC003",
+            "IQ-P4-15-TC007"
+          ]
+        }
+      },
+      {
+        "id": "SP10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:222,236,463,527,542,557,561,623,666,707",
+          "batch-j-e2e-journeys.spec.ts:178"
+        ],
+        "missingOrIncorrectAssertions": "Blocked suites include upload/type, CSV prefix and tamper cases. A matched substring in unparsed CSV doesn't prove delimiter escaping preserves safe cells; J provides a validated reject for extra input but not broader negative classes.",
+        "recommendedRemediation": "Use valid counterpart for each rejection kind plus exact errors and complete CSV parser/DB-output assertions that preserve safe text, no unwanted mutations.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 815,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC002"
+          ]
+        }
+      },
+      {
+        "id": "SP12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:89,91,463,552,564,565,566,567",
+          "batch-g-queue-ses-exploratory.spec.ts:33,91,95,96,98",
+          "batch-j-e2e-journeys.spec.ts:118,216"
+        ],
+        "missingOrIncorrectAssertions": "Default Free gates in J avoid business transactional intent; across supported plans and worker recheck blocked by invalid shared SQL or weakened by blanket Batch J policy. A metadata authorization read does not prove delivery and allowance gate.",
+        "recommendedRemediation": "Use real policy and server-side worker outcome with eligible positive context and opted-out/Free/downgraded authorization controls.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Unresolved downgrade and commercial billing policy.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 817,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001",
+            "IQ-P4-E2E-TC018"
+          ]
+        }
+      },
+      {
+        "id": "SP13",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:85,86,88,463,551,552,568",
+          "batch-j-e2e-journeys.spec.ts:374,435,756,794"
+        ],
+        "missingOrIncorrectAssertions": "J denies foreign PDF and proves authorized Manager plus historical customer access. Email secure alias/access and PDF draft authorization under all roles depend on failed fixtures. No complete minimal disclosure analysis.",
+        "recommendedRemediation": "Compare authorized original document and email destinations/attachments with denied foreign/Member/draft/revoked controls across runnable fixtures.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production notification provider validation.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 818,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001"
+          ]
+        }
+      },
+      {
+        "id": "SP14",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:163,173,174,623,726,785,786",
+          "batch-g-queue-ses-exploratory.spec.ts:584,586,587,588"
+        ],
+        "missingOrIncorrectAssertions": "Explicit technical message and selected token/email strings are checked, but only behind failed policy setup. Local logs after single worker path don't cover client bundles/request logs and referrer leakage across all surfaces.",
+        "recommendedRemediation": "Use synthetic key/token/PII sentinels and test sanitized public payloads, client route/referrer and applicable app/worker log surfaces without logging live credentials.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 819,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC001"
+          ]
+        }
+      },
+      {
+        "id": "SP15",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-performance.spec.ts:39,94,97,102,269,285,288,301,313",
+          "batch-c-integrations-popup.spec.ts:2477,2480"
+        ],
+        "missingOrIncorrectAssertions": "Presence of startup assets/size and initial traffic bound are useful, but tests stop on invalid fixtures. Manifest explicitly permits 404 as success-control with Vary only; zero-byte CSS can meet upper limit.",
+        "recommendedRemediation": "Require usable loaded manifest and assets, compare control vs widget in valid scenario including offscreen mount and no duplicate startup.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 820,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC004",
+            "IQ-P4-15-TC007"
+          ]
+        }
+      },
+      {
+        "id": "SP16",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-performance.spec.ts:169,183,269,351,360,365",
+          "batch-h-analytics.spec.ts:519"
+        ],
+        "missingOrIncorrectAssertions": "Relevant index names and EXPLAIN parsing are a start. Any non-empty EXPLAIN contains Plan, so no proof of correct workspace index/actual bounded work or benefit. Primary policy fixture fails before SQL.",
+        "recommendedRemediation": "Inspect executed query shape with representative data, compare actual scanned rows/latency and justify index selection without forcing planner choices.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 821,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC004",
+            "IQ-P4-15-TC007"
+          ]
+        }
+      },
+      {
+        "id": "SP18",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-performance.spec.ts:39,96,97,98,112,169,269,343",
+          "batch-i-stress-endurance.spec.ts:45,73,156"
+        ],
+        "missingOrIncorrectAssertions": "Local proxies distinguished from field metrics in code; missing performance entries can skip thresholds, explicit plan fails before telemetry, and exact agreed local calculation/no-fetch need dedicated samples. Stress loops measure local API timing and selected heap only.",
+        "recommendedRemediation": "Assert supported measurements are collected with captured workloads and no-request repricing test; keep field p75 evidence separate.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production LCP INP CLS and real device evidence.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 823,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC004",
+            "IQ-P4-15-TC007"
+          ]
+        }
+      },
+      {
+        "id": "SP19",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-compatibility-a11y.spec.ts:42,59,65,69,75,95,107",
+          "batch-j-e2e-journeys.spec.ts:511,952"
+        ],
+        "missingOrIncorrectAssertions": "J booking and hosted responsive assertions exercise actual views; other mobile UI breadth is blocked. Chromium/Firefox/WebKit declarations/lists do not establish native Chrome, Edge, Safari coverage and physical devices.",
+        "recommendedRemediation": "Verify actionable access and exact responsive behavior on mounted sample routes, retain separate native and physical checklist.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native Chrome, Edge, Safari and mobile physical checks DEF-02.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 824,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC005"
+          ]
+        }
+      },
+      {
+        "id": "SP20",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-compatibility-a11y.spec.ts:151,155,159,166,169,172"
+        ],
+        "missingOrIncorrectAssertions": "Checks direct lockfile/license/version integrity and attaches inventory. No transitive or vulnerable package advisory investigation, assets/notice compatibility or explicit dated CVE evidence. Mere license metadata presence is not legal verification.",
+        "recommendedRemediation": "Reconcile pinned transitive advisory evidence and asset/notice license inventory in separately authorized audit; keep existing direct lock checks.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Current vulnerability data and licensing review are separate from runtime test execution.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 825,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC006"
+          ]
+        }
+      },
+      {
+        "id": "SP21",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:463,511,514,515,516",
+          "batch-i-compatibility-a11y.spec.ts:139,148",
+          "batch-h-analytics.spec.ts:494,727,793,801"
+        ],
+        "missingOrIncorrectAssertions": "Static dependency naming and some live no-third-party/cookie checks are applicable. Main live paths fail before requests, and SDK denylist doesn't prove server telemetry absence or privacy-safe stored visitors/source/PII.",
+        "recommendedRemediation": "Use working route with actual visits and verify exact aggregate field whitelist, cookie/network counters and isolated scoped opaque IDs.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 826,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC006"
+          ]
+        }
+      },
+      {
+        "id": "SP22",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-security-authz.spec.ts:174,463,623,785,786",
+          "batch-i-exploratory-monkey.spec.ts:173,194,196",
+          "batch-j-e2e-journeys.spec.ts:186,189,200"
+        ],
+        "missingOrIncorrectAssertions": "J demonstrates friendly error and successful recovery after commit loss. Broader copy/privacy errors and negative statuses are mostly behind invalid setup. A regex excluding a few technology names can miss actual leaked input/headers.",
+        "recommendedRemediation": "Require UI and server error schema and relevant guidance on each affected route, paired with a recovery/success control and explicit private sentinels.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 827,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC005",
+            "IQ-P4-15-TC006"
+          ]
+        }
+      },
+      {
+        "id": "SP23",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-i-compatibility-a11y.spec.ts:59,65,78",
+          "batch-i-performance.spec.ts:94,102,106,301,313",
+          "batch-i-exploratory-monkey.spec.ts:79,83,119",
+          "batch-j-e2e-journeys.spec.ts:232,233"
+        ],
+        "missingOrIncorrectAssertions": "Useful state/focus/local estimates/brand checks are sampled. No executable approved design baseline comparison across optimized paths, and high-value widget/performance cases aren't reachable in current fixtures.",
+        "recommendedRemediation": "Test approved interactions and meaningful observable UX before/after optimized assets/loading at narrow and desktop sizes; preserve human visual comparison.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Founder design approval and actual user performance.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified",
+        "acceptanceReference": {
+          "addendumLine": 828,
+          "workbookCaseIds": [
+            "IQ-P4-15-TC004",
+            "IQ-P4-15-TC005"
+          ]
+        }
       }
     ],
     "supplementalCaseReviews": [
+      {
+        "id": "IQ-P4-E2E-TC025",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "evidence": [
+          "batch-j-prior-regression-release.spec.ts:650",
+          "batch-j-prior-regression-release.spec.ts:680",
+          "batch-j-prior-regression-release.spec.ts:721"
+        ],
+        "assessment": "Sample transfer records fields and verifies final live price and DB row. Private template is only saved; combined use in builder, non-live pricing journey/readiness, autosave restore and prior release regression comparison remain.",
+        "applicationExecution": "Not Run"
+      },
+      {
+        "id": "IQ-P4-E2E-TC026",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "evidence": [
+          "batch-j-catalogue-pricing-entitlements.spec.ts:46",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:167",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:257"
+        ],
+        "assessment": "Catalogue assertion fails IDs vs names, per-template API fixture omits full pricing outcome/DB parity and only four live previews are visited. Static counts do not match executed evidence to 381 rows.",
+        "applicationExecution": "Not Run"
+      },
       {
         "id": "IQ-P4-REG-TC001",
         "existingClassification": "Complete automated assertion coverage",
@@ -12803,6 +14811,18 @@
           "batch-a-foundation.spec.ts:12"
         ],
         "assessment": "Browser checks visible landing link and auth redirects; workbook requires executable capture for typecheck, unit and production smoke on this candidate, and actual landing/sign-in navigation. A matching prior static result does not close the automation gap.",
+        "applicationExecution": "Not Run"
+      },
+      {
+        "id": "IQ-P4-REG-TC002",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "evidence": [
+          "batch-j-prior-regression-release.spec.ts:86",
+          "batch-j-prior-regression-release.spec.ts:579",
+          "batch-g-email-notifications.spec.ts:205"
+        ],
+        "assessment": "Wrong login retains email and clears password, valid login/logout and Founder TOTP assertions are present. Registration and reset do not have a complete runnable local account journey here.",
         "applicationExecution": "Not Run"
       },
       {
@@ -12829,6 +14849,19 @@
         "applicationExecution": "Not Run"
       },
       {
+        "id": "IQ-P4-REG-TC005",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "evidence": [
+          "batch-j-prior-regression-release.spec.ts:250",
+          "batch-j-prior-regression-release.spec.ts:264",
+          "batch-j-prior-regression-release.spec.ts:287",
+          "batch-j-prior-regression-release.spec.ts:321"
+        ],
+        "assessment": "The previous isolated oracle assertion now compares live and persisted $140.00 and actual tax receipt. Full approved capability, precision and plan authoring/preset restrictions remain partial.",
+        "applicationExecution": "Not Run"
+      },
+      {
         "id": "IQ-P4-REG-TC006",
         "existingClassification": "Complete automated assertion coverage",
         "independentCoverage": "Partial",
@@ -12850,6 +14883,19 @@
           "batch-j-prior-regression-release.spec.ts:650"
         ],
         "assessment": "ID-to-label mismatch stops before search; first candidate required even for expect-any, no related label/purposeful fallback assertion, and clean-workspace zero records follow a preview in a different context. Gallery artwork check allows images not loaded or absent.",
+        "applicationExecution": "Not Run"
+      },
+      {
+        "id": "IQ-P4-REG-TC008",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "evidence": [
+          "batch-j-catalogue-pricing-entitlements.spec.ts:299",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:349",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:460",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:478"
+        ],
+        "assessment": "Agency copy actor lacks destination membership, so expected success cannot reach later apply/quota assertions. Durable issued/public history, package and approved cross-workspace allowance matrices remain incomplete.",
         "applicationExecution": "Not Run"
       },
       {
@@ -12899,68 +14945,139 @@
         ],
         "assessment": "Real local MFA challenge and sandbox theme save/activate/retire are present. Restore never executes despite metadata, no immutable release history check, no synthetic industry/template no-code flow, no 654-ID evidence reconciliation.",
         "applicationExecution": "Not Run"
-      },
-      {
-        "id": "IQ-P4-E2E-TC025",
-        "existingClassification": "Partial",
-        "independentCoverage": "Partial",
-        "evidence": [
-          "batch-j-prior-regression-release.spec.ts:650",
-          "batch-j-prior-regression-release.spec.ts:680",
-          "batch-j-prior-regression-release.spec.ts:721"
-        ],
-        "assessment": "Sample transfer records fields and verifies final live price and DB row. Private template is only saved; combined use in builder, non-live pricing journey/readiness, autosave restore and prior release regression comparison remain.",
-        "applicationExecution": "Not Run"
-      },
-      {
-        "id": "IQ-P4-E2E-TC026",
-        "existingClassification": "Partial",
-        "independentCoverage": "Partial",
-        "evidence": [
-          "batch-j-catalogue-pricing-entitlements.spec.ts:46",
-          "batch-j-catalogue-pricing-entitlements.spec.ts:167",
-          "batch-j-catalogue-pricing-entitlements.spec.ts:257"
-        ],
-        "assessment": "Catalogue assertion fails IDs vs names, per-template API fixture omits full pricing outcome/DB parity and only four live previews are visited. Static counts do not match executed evidence to 381 rows.",
-        "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "QA, BR, EN and BA",
-    "pendingIds": [
-      "SP01",
-      "SP02",
-      "SP03",
-      "SP04",
-      "SP05",
-      "SP06",
-      "SP07",
-      "SP08",
-      "SP09",
-      "SP10",
-      "SP12",
-      "SP13",
-      "SP14",
-      "SP15",
-      "SP16",
-      "SP18",
-      "SP19",
-      "SP20",
-      "SP21",
-      "SP22",
-      "SP23"
-    ],
+    "lastCompletedBatch": "SP security and performance",
+    "pendingIds": [],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 206,
-      "pending": 21,
+      "reviewed": 227,
+      "pending": 0,
       "correctlyComplete": 8,
-      "incorrectlyComplete": 152,
-      "correctlyPartial": 44,
+      "incorrectlyComplete": 166,
+      "correctlyPartial": 51,
       "incorrectlyPartial": 2,
-      "weakOrMissingAssertions": 195,
-      "falsePositiveRisks": 48,
-      "refactoringCandidates": 13,
+      "weakOrMissingAssertions": 216,
+      "falsePositiveRisks": 56,
+      "refactoringCandidates": 14,
       "testRewriteCandidates": 12
+    },
+    "consolidatedFindings": [
+      {
+        "priority": "First",
+        "rootCause": "Invalid plan setup across application scenarios",
+        "evidence": [
+          "fixtures/qa-fixtures.ts:138",
+          "fixtures/qa-fixtures.ts:164",
+          "clients/supabase-test-harness.ts:254",
+          "clients/supabase-test-harness.ts:344",
+          "app:supabase/migrations/20261129073531_pricing_library_entitlements.sql:3",
+          "app:supabase/migrations/20261129073531_pricing_library_entitlements.sql:17"
+        ],
+        "impact": "Explicit plan setup through the older harness submits SQL against an absent relation on d53fc4d. The workspace_id conflict target is also unsupported by the actual assignment schema. SQL errors throw before downstream assertions. Default plan and Batch J fixtures must be evaluated separately.",
+        "recommendation": "Repair the shared fixture using approved versioned policies and default Free where appropriate. Validate fixture setup independently before affected application runs are authorized."
+      },
+      {
+        "priority": "First",
+        "rootCause": "Entitlement evidence uses altered policy and invalid ownership",
+        "evidence": [
+          "batch-j-template-matrix.data.ts:32",
+          "batch-j-template-matrix.data.ts:36",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:299",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:349",
+          "app:app/api/workspaces/[id]/service-library/route.ts:66"
+        ],
+        "impact": "Batch J grants PC01–PC32 in a shared industry/plan policy and updates that policy in place. A labelled capability-enabled fixture can serve functional scenarios but cannot verify approved per-tier restrictions. The Agency copy actor lacks destination membership.",
+        "recommendation": "Use approved policies for eligibility controls and authorize one actor for both source and destination before comparing Free and Agency-copy outcomes."
+      },
+      {
+        "priority": "First",
+        "rootCause": "Fixture data fails approved input and identity contracts",
+        "evidence": [
+          "batch-j-catalogue-pricing-entitlements.spec.ts:46",
+          "app:src/features/template-gallery.tsx:48",
+          "app:src/domain/industry-configs/catalogue.ts:323",
+          "batch-c-integrations-popup.spec.ts:1443",
+          "app:src/domain/industry-configs/catalogue.ts:172",
+          "batch-c-integrations-popup.spec.ts:2312",
+          "app:src/domain/quote-draft.ts:46",
+          "app:src/domain/quote.ts:14"
+        ],
+        "impact": "Catalogue names are compared to option IDs, Free TPL-EVT-001 is treated as Starter-only, and the popup draft supplies price instead of cents and omits mandatory field keys. These failures mask later browser assertions.",
+        "recommendation": "Correct schema and fixture identities with independent positive controls. Split high-value assertions when one setup mistake can mask multiple modules."
+      },
+      {
+        "priority": "High",
+        "rootCause": "Per-template totals have incomplete provenance and output checks",
+        "evidence": [
+          "batch-j-template-matrix.data.ts:48",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:191",
+          "batch-j-catalogue-pricing-entitlements.spec.ts:257",
+          "app:src/domain/template-pricing-fixtures.ts:3",
+          "app:src/domain/template-pricing-fixtures.ts:17"
+        ],
+        "impact": "The 70 literal fixture rows include 40 exact, 28 range, two manual and one non-null deposit. No calculator import derives expected totals at test runtime. A sample hand calculation confirms standard cleaning 5,000 + 2×2,500 + 2,000 = 12,000 cents and deep weekly 19,000×0.85 = 16,150 cents. Provenance for the other rows is not documented. Receipt comparison doesn't cover exact outcome or unexpected range/deposit absence. Only four new showcase previews load in a browser and no per-template database state is checked.",
+        "recommendation": "Document each approved input and independent amount derivation, assert whole money outcomes and saved snapshots, verify loaded renderer/artwork per template, and parameterize failure isolation."
+      },
+      {
+        "priority": "High",
+        "rootCause": "Decomposed E2E lost durable and version-specific assertions",
+        "evidence": [
+          "batch-j-e2e-journeys.spec.ts:378",
+          "batch-j-e2e-journeys.spec.ts:423",
+          "batch-j-e2e-journeys.spec.ts:501",
+          "batch-j-e2e-journeys.spec.ts:627",
+          "batch-j-e2e-journeys.spec.ts:829"
+        ],
+        "impact": "Compared with e210864, separate fixtures limit cascades and retain some durable booking/revision checks. Removed invariants include accepted amount/version/terms/timestamp readback, paid replay receipt and saved version, unchanged historic enquiry/acceptance/booking after revision, and accepted analytics reconciliation.",
+        "recommendation": "Keep smaller journeys and restore exact before/after snapshots for the records each scenario changes. Require same-payload and same-receipt assertions where retries are covered."
+      },
+      {
+        "priority": "High",
+        "rootCause": "Some evidence can pass without proving the required outcome",
+        "evidence": [
+          "scripts/run-qa-pipeline.mjs:171",
+          "scripts/run-qa-pipeline.mjs:389",
+          "batch-h-analytics.spec.ts:752",
+          "batch-i-performance.spec.ts:301",
+          "batch-i-performance.spec.ts:360",
+          "batch-c-sharing-qr-health.spec.ts:1192"
+        ],
+        "impact": "A passing subset is not reconciled to discovered test identities. Repeated 100% UI assertions can pass even with a stale response. A 404 manifest or EXPLAIN containing Plan is weak proof of success or efficiency. Seeded health states establish presentation, not diagnosis.",
+        "recommendation": "Match executed test/project identities and commit/run provenance, require distinct positive controls, and assess diagnostic simulation separately from actual route work."
+      },
+      {
+        "priority": "Release review",
+        "rootCause": "Manual, external and application evidence remain separate",
+        "evidence": [
+          "batch-j-prior-regression-release.spec.ts:777",
+          "batch-j-prior-regression-release.spec.ts:871",
+          "batch-i-compatibility-a11y.spec.ts:172"
+        ],
+        "impact": "Physical browser/device, screen reader and visual comparison, native sharing/printed QR, external CMS and actual SES verification require separate evidence. No application tests ran in this audit.",
+        "recommendation": "Keep DEF-01–DEF-10 and ownership. Reconcile independent execution with approved requirements after repairs and release authorization."
+      }
+    ],
+    "status": "Complete independent static assertion review of the original 227 Partial requirements",
+    "applicationExecution": "Not Run",
+    "originalCoverageLabelSummary": {
+      "overall": {
+        "Complete automated assertion coverage": 314,
+        "Partial": 53,
+        "External": 8,
+        "Manual-only": 5,
+        "Deferred": 1
+      },
+      "scopeComplete": 174,
+      "scopePartial": 53
+    },
+    "validation": {
+      "reviewMethod": "Read pinned requirement and workbook acceptance, test bodies and supporting fixtures and source contracts. Compared P22 E2E with e210864. Ran only static reconciliation and reference checks.",
+      "applicationTestsRun": 0,
+      "existingClassificationsPreserved": true,
+      "releaseGatesPreserved": true,
+      "evidenceReferencesChecked": 553,
+      "countsReconciled": true
     }
   }
 }
