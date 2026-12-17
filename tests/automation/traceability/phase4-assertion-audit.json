@@ -11280,6 +11280,785 @@
         ],
         "applicationExecution": "Not Run",
         "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:303,402,580",
+          "batch-b-customer-experience.spec.ts:108,147"
+        ],
+        "missingOrIncorrectAssertions": "Configurable contact labels, notes-off and email-only are asserted, but each main path requires the fixture that fails explicit plans. Need distinct one-of, default minimal and conditional cases with lawful persistence.",
+        "recommendedRemediation": "Split configured modes with valid default plan and observe actual contact fields, required state and row contents.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:128,162,176,588,604",
+          "batch-b-customer-experience.spec.ts:195,199"
+        ],
+        "missingOrIncorrectAssertions": "Email/phone positives and neither-contact rejection have concrete statuses and stored values but current plan setup blocks the authored tests. Generic 400 can conflate invalid input with incorrect payload schema.",
+        "recommendedRemediation": "Use valid single-method and either-mode controls; assert field-specific invalid/missing response and durable acceptance exactly at permitted boundary.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:139,162,422,423,604",
+          "batch-b-customer-experience.spec.ts:1400,1424"
+        ],
+        "missingOrIncorrectAssertions": "Invalid email UI message and server boundary tests are useful. Generic 400/422 checks can pass on unrelated field validation. The affected tests do not reach the assertions with working policy setup.",
+        "recommendedRemediation": "Submit the all-valid baseline and assert field/code per edited invalid case with no added enquiry; retain required/optional field affordance checks.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:303,390,395,427,478,484"
+        ],
+        "missingOrIncorrectAssertions": "Venue/date fields and conditional additional information flow into stored answer snapshot in the intended case, but it uses invalid Growth/Free seeding. A single industry pattern limits evidence for configured conditional extras.",
+        "recommendedRemediation": "Use an operational permitted fixture with conditional relevance, independent pricing and exact snapshot assertions for representative industry options.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:399,410,414,431,434",
+          "batch-j-e2e-journeys.spec.ts:186,204"
+        ],
+        "missingOrIncorrectAssertions": "Intended review contains actual discount/tax/selected extras and refreshed amount, but primary case blocked. No-plan E2E validates live $100 and summary after save, not editable pre-submit itemized review.",
+        "recommendedRemediation": "Exercise browser review and Back/Edit, compare independent line items and confirm the displayed projection matches the submitted selection.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:239,254,529,550,559",
+          "batch-j-e2e-journeys.spec.ts:178,600,607,623"
+        ],
+        "missingOrIncorrectAssertions": "J rejects extra payload and refreshes stale price with explicit reconfirmation. Older tests target crafted price and cross-origin invalid cases but invalid setup blocks them. No-plan J guard lacks exact unchanged DB and monetary manipulation checks across affected paths.",
+        "recommendedRemediation": "Verify sanctioned defensive rejection/authoritative recomputation with same underlying valid requests and exact durable row expectations.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:478,484,502,509",
+          "batch-j-e2e-journeys.spec.ts:202,204,213,214"
+        ],
+        "missingOrIncorrectAssertions": "J matches committed/retried reference, price and inbox. The decomposition no longer checks literal answer, pricing/version and original record equality after republication in that fixture. Comprehensive DE snapshot path fails provisioning.",
+        "recommendedRemediation": "Compare full selected answers, version, cost breakdown and receipt against immutable persisted enquiry before/after republish/retry.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:447,451,454,456,457",
+          "batch-j-e2e-journeys.spec.ts:186,189,190,204,205,206"
+        ],
+        "missingOrIncorrectAssertions": "J commits before confirmation, verifies exact reference/name and ensures no receipt after loss. It doesn't independently assert confirmation amount/status against receipt; comprehensive success UI asserts those only behind broken fixture.",
+        "recommendedRemediation": "Assert exact response amount and awaiting-business wording in the valid lost-response success UI plus durable reference.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:178,186,187,188,189,190,196,200,201,203,205",
+          "batch-j-e2e-journeys.spec.ts:600,607,613"
+        ],
+        "missingOrIncorrectAssertions": "Actual backend commit is observed while client receives a fault, accessible error/inputs and no false confirmation are asserted, then real same-payload retry succeeds with the same reference. Separate stale recovery reauthorizes consent.",
+        "recommendedRemediation": "Keep the independent response-loss failure path and retry control.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES21",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:250,344,345,347,351,353",
+          "batch-j-e2e-journeys.spec.ts:187,201,608,614"
+        ],
+        "missingOrIncorrectAssertions": "J preserves submission and eligible contact on retry/reconfirmation. Removal of incompatible fields with compatible selections intact is explicitly asserted in P13 but its Free pair setup fails. Contact retention alone doesn't establish persisted answer filtering.",
+        "recommendedRemediation": "Use valid fixture for changed/removed choices and compare surviving answer data in UI, POST and saved row.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES23",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:36,87,107,117,401,415,417,433"
+        ],
+        "missingOrIncorrectAssertions": "Exact contact limits, honeypot and retry are meaningful written tests; both explicit Free set-ups fail. Counting that some burst result is 429 isn't enough alone to pin threshold/race/record count and recovery.",
+        "recommendedRemediation": "Use default Free and assert below/at/over exact status and rows for eligible contact buckets, exclude bot/honeypot and require successful retry.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES24",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:206,274,280",
+          "batch-d-concurrency-exploratory.spec.ts:443,452,456,459",
+          "batch-j-e2e-journeys.spec.ts:751,762,769,792"
+        ],
+        "missingOrIncorrectAssertions": "Independent J has foreign 404, member control and post-revocation denial. Direct table RLS and protected outbox path depend on broken Free pair. An expected outbox error is nonspecific unless correct relation and permission asserted.",
+        "recommendedRemediation": "Use real authenticated actor controls and actual authoritative tables to reconcile allowed reads, denied writes and unchanged data.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES26",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:367,373,390,392,454",
+          "batch-j-e2e-journeys.spec.ts:762,764,765,781"
+        ],
+        "missingOrIncorrectAssertions": "Foreign responses exclude known email/reference in runnable security journey. Primary raw PII/RLS tests are blocked and body substring checks do not detect encoded tokens or leaked data through alternate read surfaces. Wrong relation can satisfy truthy error.",
+        "recommendedRemediation": "Assert positive scoped record/access and precise role denial while comparing public response whitelist against populated PII sentinels.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES28",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:465,476,482,488,494",
+          "batch-d-enquiry-submission.spec.ts:274",
+          "batch-j-e2e-journeys.spec.ts:216"
+        ],
+        "missingOrIncorrectAssertions": "J shows default Free can save without an outbox row. Free/paid transitions and quota matrices invoke invalid setup and mostly count notification intents, which are distinct from enquiry usage allowance and no-orphan behavior.",
+        "recommendedRemediation": "Use approved policy across each eligible allowance and verify quota/counters and durable record exactly at and over boundary, independently of email.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Commercial billing and downgrade policy.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES30",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:277,301,305,311,315,373",
+          "batch-j-e2e-journeys.spec.ts:950,952"
+        ],
+        "missingOrIncorrectAssertions": "P13 asserts focus, labelled error and summary at narrow widths but setup blocked. J's distribution check only checks no horizontal overflow on public view; unable to establish mobile submission keyboard/readability.",
+        "recommendedRemediation": "Run entire enquiry with keyboard at narrow/desktop, proving focus, readable controls, error association and successful confirmation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native screen-reader and physical-device checks.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES31",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-enquiry-submission.spec.ts:451,457,458",
+          "batch-d-concurrency-exploratory.spec.ts:287,288,374,375",
+          "batch-j-e2e-journeys.spec.ts:205,206"
+        ],
+        "missingOrIncorrectAssertions": "Blocklisted formal/booking/charge wording is tested in blocked fixtures. Surviving J confirmation name/reference alone would pass if UI falsely promised payment or booking.",
+        "recommendedRemediation": "Assert estimate only and awaiting response and absence of issuance/booking/payment facts/actions on the actual successfully persisted path.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "ES32",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-concurrency-exploratory.spec.ts:498,502,507,514,518,522,526"
+        ],
+        "missingOrIncorrectAssertions": "Bot/owner excluded analytics deliberately persist real enquiries (expects HTTP 201), so these checks cannot prove diagnostics create no lead/outbox. The query's every() can pass on no rows, and setup blocks it.",
+        "recommendedRemediation": "Actuate actual sample/diagnostic endpoints and assert zero enquiry, outbox and conversion deltas. Test bot attribution separately with explicit expected rows.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "LM06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-lead-management.spec.ts:445,509,529,530,533",
+          "batch-d-lead-management.spec.ts:224,227,231"
+        ],
+        "missingOrIncorrectAssertions": "The role-matrix path checks differently sourced leads and compares displayed local timestamps to controlled expected timezone across actual UI records before entering the invalid plan loop. The later failing setup is a cascading release risk, independent of these preceding assertions.",
+        "recommendedRemediation": "Split source/date checks into a dedicated scenario so later entitlement failures do not hide working results.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "refactor"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "LM14",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-lead-management.spec.ts:337,392,408,418,423,559,562,572",
+          "batch-j-e2e-journeys.spec.ts:758"
+        ],
+        "missingOrIncorrectAssertions": "CSV contents and escaping plus role denials are tested in design. Positive entitlement controls and CSV parsing depend on invalid plan helpers. Foreign-export 404 in J alone is insufficient to prove all valid authorized rows and formula handling.",
+        "recommendedRemediation": "Assert entitled role, parse CSV per exact neutralized column, check no foreign data and rejected export state for ineligible actor/plan.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "LM16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-d-lead-management.spec.ts:125,142,149,581,593,641",
+          "batch-i-compatibility-a11y.spec.ts:91,95"
+        ],
+        "missingOrIncorrectAssertions": "Filter/focus/list and overflow evidence exists, but late main case does not reach responsive checks after failing plan loop. Some viewport checks only require heading presence, not action accessibility or list/detail responsive behavior.",
+        "recommendedRemediation": "Isolate real card/list/detail navigation (with filter retention) at 320 px/desktop and verify action geometry/focus.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical layout review.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "LM18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-d-lead-management.spec.ts:555,559,560",
+          "batch-j-e2e-journeys.spec.ts:208,211"
+        ],
+        "missingOrIncorrectAssertions": "Default Free lead inbox opened and correct row found. Four-plan breadth stops at invalid synthetic plan changes and only checks API status with no exact scoped summary per tier.",
+        "recommendedRemediation": "Use independent workspaces backed by approved plan states and exercise same core lead read/update outcomes per role/tier.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:430,432,439,443,448,450,451,452,453"
+        ],
+        "missingOrIncorrectAssertions": "Default role-matrix path prepopulates buyer name/email and three selected line descriptions including signature rate. Original enquiry reference/amount/place/notes appear separately so the workbook import is not inferred from URL.",
+        "recommendedRemediation": "Keep this genuine import flow separate from list/large boundary work.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:465,470,471,472,473,528,573,577,585",
+          "batch-j-e2e-journeys.spec.ts:336,341,346"
+        ],
+        "missingOrIncorrectAssertions": "Independent USD item/subtotal/discount/tax compares editor and stored issued total. JPY/KWD amount samples and v2 discount are covered, but exact inclusive USD $110 tax configuration and representation/rounding basis are not demonstrated in a runnable formal-quote path.",
+        "recommendedRemediation": "Verify both approved tax sequences and actual currency display/issued snapshot with independent item arithmetic; maintain rejection controls.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM09",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:486,487,490,492,493,524",
+          "batch-j-e2e-journeys.spec.ts:29,33"
+        ],
+        "missingOrIncorrectAssertions": "The actual draft preview has label, person, amount and ref. No initial full validity/terms and full line values compared to saved draft, and visual consistency can't follow from seeing Draft heading alone.",
+        "recommendedRemediation": "Compare exact preview input values and no sent state; maintain founder fidelity review and desktop/mobile control evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Professional visual fidelity requires approved comparison.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:487,494,495,505,506,512,518,519,524,526,528"
+        ],
+        "missingOrIncorrectAssertions": "Real UI draft/review has zero versions and outbox; Member cannot issue, competing edit invalidates prior approval, alert points to new review, then explicit acceptance produces persisted exact amount. Earlier API concurrency variant is independently fragile but unnecessary for the explicit approval condition.",
+        "recommendedRemediation": "Keep explicit stale-versus-fresh review control on valid fixture.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:487,526,603,605,609,611,613",
+          "batch-j-e2e-journeys.spec.ts:392,394"
+        ],
+        "missingOrIncorrectAssertions": "Runnable role-matrix checks Draft/Issued and real accepted, expired and superseded history. Customer acceptance does not retroactively mutate issued price. These are real status assertions, not case labels.",
+        "recommendedRemediation": "Keep distinct status and historical record checks.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:221,334,336,339,341,346,596,598"
+        ],
+        "missingOrIncorrectAssertions": "Search/status match and paging made concrete, but the main search scenario seeds invalid Starter pair. The other app test samples status labels/paging without independently proving combined text/status/request boundaries.",
+        "recommendedRemediation": "Separate search/filter from role tests using valid workspace and exact scoped result counts/item identities, plus empty/search recovery.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QM19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-quotations-revisions.spec.ts:487,596,598",
+          "batch-j-e2e-journeys.spec.ts:244,288,316",
+          "batch-i-compatibility-a11y.spec.ts:91"
+        ],
+        "missingOrIncorrectAssertions": "There is real UI review/history, but required mobile button fit/clickability and no-overflow evidence doesn't cover all list/editor/history states; J concentrates on monetary/history outcomes.",
+        "recommendedRemediation": "Test editor, panel and history at 320 px with view transitions and action hit areas.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical-device and visual approval.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF02",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:47,51,123,339,477,480,482",
+          "batch-j-e2e-journeys.spec.ts:331,420"
+        ],
+        "missingOrIncorrectAssertions": "PDF bytes include a logo/font in blocked cases. J compares historic logo bytes through asset endpoint, not proof that issued PDF inherited expected current source. Font name/image count can pass with wrong logo or colors.",
+        "recommendedRemediation": "Valid Free PDF plus compare chosen logo asset/XObject, fonts/tokens and exact frozen pre/post branding behavior.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Rendered branding approval.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:124,125,339,486,492,494",
+          "batch-j-e2e-journeys.spec.ts:324,333"
+        ],
+        "missingOrIncorrectAssertions": "Specific name/address/contact/customer fields are asserted in PDF code, but key P16 uses invalid paid setup. J historical PDF path samples amounts/terms, not complete business/customer metadata.",
+        "recommendedRemediation": "Use default-Free artifact and assert business/customer/optional values and exact approved omissions of private data.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:126,238,243,339,497,500,505,513",
+          "batch-j-e2e-journeys.spec.ts:352,353"
+        ],
+        "missingOrIncorrectAssertions": "Single price or count does not prove correct quantities and independently calculated breakdown. Detailed P16 line-item assertions are unreachable with shared plan fixture.",
+        "recommendedRemediation": "Make a runnable Free issued PDF and match quantities, unit rates, subtotals and labelled breakdown for each line, including wrapped line identity.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:339,353,505,509,512,513,559",
+          "batch-j-e2e-journeys.spec.ts:336,346,352"
+        ],
+        "missingOrIncorrectAssertions": "J proves actual PDF revision total plus independent discount. P16 full GBP/KWD/zero/subtotal/tax specifics blocked; text contains in whole document can mis-assign a correct value to wrong label.",
+        "recommendedRemediation": "Associate parsed pricing labels to exact values and PDF totals for tested currencies, verify against independent oracle and issuance snapshot.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:100,114,339,516,517,655",
+          "batch-j-e2e-journeys.spec.ts:348,435"
+        ],
+        "missingOrIncorrectAssertions": "Download filename and preserved bytes exist but complete reference/version/validity/page labels depend on blocked P16. Filename is not proof rendered date/version are correct.",
+        "recommendedRemediation": "Read issued/draft text and compare exact ref/version/validity from fixture with per-page history labels.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF09",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:85,93,339,408,425,445,450"
+        ],
+        "missingOrIncorrectAssertions": "Color/intro/signoff and optional logo/font customization checked in intended flow. A nonempty preview PNG and library font tokens do not show immediate rendered change, and setup fails before UI.",
+        "recommendedRemediation": "Use first-party preview and compare before/after rendered controls and decoded output for approved optional settings on default plan.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Founder visual approval.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:339,437,470,472",
+          "batch-j-e2e-journeys.spec.ts:368,370,371"
+        ],
+        "missingOrIncorrectAssertions": "Customer clicks and downloads actual matching PDF text in J. Business direct one-click download in both approved styles is asserted behind invalid setup. Customer file text comparison does not prove owner download entry point.",
+        "recommendedRemediation": "Keep customer test and isolate owner draft/issued download with browser download events and correct content/filename.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF11",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:339,416,640,711",
+          "batch-j-e2e-journeys.spec.ts:363,371"
+        ],
+        "missingOrIncorrectAssertions": "Viewport checks on preview controls are behind failing plan setup. J opens/closes and downloads actual PDF, but not at representative widths and not through mobile PDF reader.",
+        "recommendedRemediation": "Check normal workflow across 320 px and desktop and record physical browser/reader rendering separately.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native viewers and extended font coverage.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:207,240,241,242,243,339,650,655"
+        ],
+        "missingOrIncorrectAssertions": "Multiple pages, repeated headers/footer and total assertions are good static design, but both cases seed invalid plans. Text search alone cannot detect visual overlap, clipped spacing or item duplication unless counted per item/column.",
+        "recommendedRemediation": "Inspect every item exactly once and pagination/editability on valid fixture with controlled layout bounds, plus render artifacts for visual review.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Human review of wrapping, fonts and overlaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:139,144,146,339,685,711,720,730",
+          "batch-j-e2e-journeys.spec.ts:433,435"
+        ],
+        "missingOrIncorrectAssertions": "J does compare original v2 PDF bytes on private share after revision. Paid email link parity, revocation and role negatives use failing setup. Actual acceptance scope includes valid email and sharing delivery behind security boundaries.",
+        "recommendedRemediation": "Compare original owner/shared/email link-authorized PDF responses by revision/bytes in local sandbox and assert revoked/foreign access.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "SES production verification DEF-03.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PDF18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-e-pdf-generation.spec.ts:134,146,339,685,730",
+          "batch-j-e2e-journeys.spec.ts:369,435"
+        ],
+        "missingOrIncorrectAssertions": "Same document behavior and exact accepted bytes support shared semantics, but output equality cannot prove source implementation sharing or resource bounds. Export-only benchmarks/policy fixtures don't establish desktop/mobile resource behavior.",
+        "recommendedRemediation": "Inspect single engine call paths at pinned source, verify equivalent representative outputs from those entry points and benchmark bounded long-document generation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production performance remains separate.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
       }
     ],
     "supplementalCaseReviews": [
@@ -11414,47 +12193,8 @@
         "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "SQ and HC",
+    "lastCompletedBatch": "ES, LM, QM and PDF",
     "pendingIds": [
-      "ES03",
-      "ES04",
-      "ES05",
-      "ES06",
-      "ES07",
-      "ES12",
-      "ES15",
-      "ES19",
-      "ES20",
-      "ES21",
-      "ES23",
-      "ES24",
-      "ES26",
-      "ES28",
-      "ES30",
-      "ES31",
-      "ES32",
-      "LM06",
-      "LM14",
-      "LM16",
-      "LM18",
-      "QM03",
-      "QM05",
-      "QM09",
-      "QM10",
-      "QM15",
-      "QM16",
-      "QM19",
-      "PDF02",
-      "PDF03",
-      "PDF04",
-      "PDF05",
-      "PDF06",
-      "PDF09",
-      "PDF10",
-      "PDF11",
-      "PDF12",
-      "PDF16",
-      "PDF18",
       "QA01",
       "QA03",
       "QA15",
@@ -11515,16 +12255,16 @@
     ],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 131,
-      "pending": 96,
-      "correctlyComplete": 3,
-      "incorrectlyComplete": 91,
-      "correctlyPartial": 35,
+      "reviewed": 170,
+      "pending": 57,
+      "correctlyComplete": 8,
+      "incorrectlyComplete": 123,
+      "correctlyPartial": 37,
       "incorrectlyPartial": 2,
-      "weakOrMissingAssertions": 125,
-      "falsePositiveRisks": 32,
-      "refactoringCandidates": 9,
-      "testRewriteCandidates": 9
+      "weakOrMissingAssertions": 159,
+      "falsePositiveRisks": 41,
+      "refactoringCandidates": 11,
+      "testRewriteCandidates": 10
     }
   }
 }
