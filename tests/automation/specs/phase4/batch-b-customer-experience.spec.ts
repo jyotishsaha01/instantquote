@@ -938,10 +938,10 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         module: "4.2 Customer Quotation Experience",
         requirementId: "CE02,CE08,CE10,HP04,HP05,HP08",
         scenarioId: "Zero-Decimal Rounding, Multi-Tab & Released Catalogue Sweep",
-        testCaseId: "P4-B-EXP-04-MULTITAB",
+        testCaseId: "P4-B-EXP-04-MULTITAB,IQ-P4-REG-TC007",
         tags: ["@phase4", "@pricing", "@exploratory"],
         expectedResult:
-          "JPY zero-decimal currency formats without fractional cents, multi-tab sessions remain isolated across refresh/Back/Forward, and released gallery templates render cleanly.",
+          "JPY zero-decimal currency formats without fractional cents, multi-tab sessions remain isolated across refresh/Back/Forward, and released catalogue count and sample routes reconcile.",
       });
 
       // Zero-decimal currency check (JPY: Â¥15,000 minor units without .00)
@@ -978,20 +978,31 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await tab2.goto(`/quote/${form.slug}`);
         await expect(tab2.locator("main.public-page")).toHaveAttribute("data-published-version", "1");
 
-        // Full paginated /templates sweep across all visible released template cards
+        // The public catalogue contains all 70 template cards across all 35 industries.
         await tab1.goto("/templates");
-        for (let pageClicks = 0; pageClicks < 12; pageClicks += 1) {
+        await tab1.getByLabel("Search templates").fill("");
+        await tab1.getByLabel("Industry").selectOption({ label: "All industries" });
+        await tab1.getByLabel("Minimum publishing tier").selectOption({ label: "All tiers" });
+        for (let pageClicks = 0; pageClicks < 12 && await tab1.locator('article[data-template-id]').count() < 70; pageClicks += 1) {
           const showMore = tab1.getByRole("button", { name: /Show more|Load more/iu });
           if ((await showMore.count()) === 0 || !(await showMore.isVisible())) break;
           await showMore.click();
         }
-        const allSlugs = await tab1.evaluate(() =>
-          Array.from(new Set(Array.from(document.querySelectorAll('a[href^="/templates/"]')).map((el) => el.getAttribute("href") ?? "").filter(Boolean))),
-        );
-        expect(allSlugs.length).toBeGreaterThanOrEqual(6);
-        for (const slugHref of allSlugs) {
-          const res = await anon.api.getPublicQuotePage(slugHref.replace("/templates/", ""));
-          expect(res.status()).toBeLessThan(500);
+        const gallery = await tab1.locator('article[data-template-id]').evaluateAll((cards) => cards.map((card) => ({
+          id: card.getAttribute("data-template-id"),
+          sample: card.querySelector('a[href^="/templates/"]')?.getAttribute("href") ?? "",
+        })));
+        const templateIds = [...new Set(gallery.map((card) => card.id).filter((id): id is string => Boolean(id)))];
+        const industryOptions = await tab1.getByLabel("Industry").locator("option").evaluateAll((options) => options
+          .map((option) => (option as HTMLOptionElement).value).filter(Boolean));
+        expect(new Set(industryOptions).size, "official industry filters").toBe(35);
+        expect(templateIds, "official template IDs").toHaveLength(70);
+        const samplePaths = [...new Set(gallery.map((card) => card.sample).filter(Boolean))];
+        expect(samplePaths, "each official card links to a sample").toHaveLength(70);
+        for (const samplePath of samplePaths) {
+          const res = await tab1.request.get(samplePath);
+          expect(res.status(), `public sample ${samplePath}`).toBe(200);
+          expect(await res.text(), `sample renderer ${samplePath}`).toContain("sample-shell");
         }
       } finally {
         await anon.context.close();

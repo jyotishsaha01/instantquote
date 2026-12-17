@@ -263,16 +263,68 @@ test("selection intersects batches, browser and tags and excludes opt-in workloa
   assert.ok(!grep.test("@phase4 @security"));
 });
 
-test("discovery variations cannot masquerade as executed tests or include static skips", () => {
+test("Phase 4 evidence is blocked when selected checks are skipped, unstarted, flaky, or interrupted", () => {
   const outcome = summarizePlaywrightSelection({ suites: [{ specs: [
     { file: "phase4/batch-c-sharing.spec.ts", tests: [
-      { expectedStatus: "skipped", results: [{ status: "skipped" }] },
-      { expectedStatus: "passed", results: [] },
-      { expectedStatus: "passed", results: [{ status: "interrupted" }] },
+      { expectedStatus: "skipped", status: "skipped", results: [{ status: "skipped" }] },
+      { expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] },
+      { expectedStatus: "passed", status: "expected", results: [] },
+      { expectedStatus: "passed", status: "interrupted", results: [{ status: "interrupted" }] },
+      { expectedStatus: "passed", status: "flaky", results: [{ status: "failed" }, { status: "passed" }] },
     ] },
-    { file: "ui/other.spec.ts", tests: [{ expectedStatus: "passed", results: [{ status: "passed" }] }] },
+    { file: "ui/other.spec.ts", tests: [{ expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] }] },
   ] }] });
-  assert.deepEqual(outcome, { variations: 3, phase4Variations: 2, executed: 1, phase4Executed: 0, phase4Status: "interrupted" });
+  assert.deepEqual(outcome, {
+    variations: 5,
+    skippedVariations: 1,
+    unstartedVariations: 1,
+    flakyVariations: 1,
+    blockedVariations: 0,
+    failedVariations: 0,
+    interruptedVariations: 1,
+    executed: 3,
+    status: "interrupted",
+    phase4Variations: 4,
+    phase4SkippedVariations: 1,
+    phase4UnstartedVariations: 1,
+    phase4FlakyVariations: 1,
+    phase4BlockedVariations: 0,
+    phase4FailedVariations: 0,
+    phase4InterruptedVariations: 1,
+    phase4Executed: 2,
+    phase4Status: "interrupted",
+  });
+});
+
+test("only a complete clean execution of every selected variation can be reported as passed", () => {
+  const report = (tests) => summarizePlaywrightSelection({ suites: [{ specs: [
+    { file: "phase4/batch-j-release.spec.ts", tests },
+  ] }] });
+  const pass = report([
+    { expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] },
+    { expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] },
+  ]);
+  assert.equal(pass.status, "passed");
+  assert.equal(pass.phase4Status, "passed");
+  const empty = report([]);
+  assert.equal(empty.status, "blocked");
+  assert.equal(empty.phase4Status, "blocked");
+
+  for (const incomplete of [
+    [{ expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] }, { expectedStatus: "skipped", status: "skipped", results: [{ status: "skipped" }] }],
+    [{ expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] }, { expectedStatus: "passed", status: "expected", results: [] }],
+    [{ expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] }, { expectedStatus: "passed", status: "skipped", results: [{ status: "skipped" }] }],
+    [{ expectedStatus: "passed", status: "flaky", results: [{ status: "failed" }, { status: "passed" }] }],
+    [{ expectedStatus: "passed", status: "expected", annotations: [{ type: "blocked", description: "Founder review pending." }], results: [{ status: "passed" }] }],
+  ]) {
+    const result = report(incomplete);
+    assert.notEqual(result.status, "passed");
+    assert.notEqual(result.phase4Status, "passed");
+  }
+
+  const failure = report([{ expectedStatus: "passed", status: "unexpected", results: [{ status: "failed" }] }]);
+  assert.equal(failure.status, "failed");
+  assert.equal(failure.phase4Status, "failed");
 });
 
 test("PDF inspection resolves per-page font maps with colliding glyph IDs", () => {

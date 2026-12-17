@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 234,
-      "Mapped only": 142,
+      "Reviewed direct assertion": 247,
+      "Mapped only": 129,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 104,
+      "uniqueTests": 109,
       "browserVariations": {
-        "chromium": 104,
-        "firefox": 102,
-        "webkit": 102
+        "chromium": 109,
+        "firefox": 107,
+        "webkit": 107
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,15 +50,17 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 21,
+        "C": 24,
         "D": 11,
         "E": 8,
         "F": 9,
-        "G": 8,
+        "G": 9,
         "H": 6,
         "I": 14,
-        "J": 6
-      }
+        "J": 7
+      },
+      "discoveredProjectVariations": 323,
+      "runnableProjectVariations": 317
     },
     "continuationCoverage": {
       "Complete automated assertion coverage": 311,
@@ -317,7 +319,7 @@
     {
       "id": "P4-AUTO-CHAOS-01",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "coverage": "Partial",
       "assessment": "A seeded short customer navigation walk exists. Builder/lead/booking permutations use separate bounded samples and are not a single end-to-end monkey run.",
@@ -336,13 +338,13 @@
     {
       "id": "P4-J-REG-01",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "coverage": "Partial",
-      "assessment": "Batch J has assertion samples plus DEF preservation. No blanket completion of the 12 prior-phase cases follows without independent execution.",
+      "assessment": "The release assertions preserve exact DEF-01–DEF-10 identity and Not Run metadata; the new pipeline self-check blocks skipped, unstarted, flaky, interrupted and explicitly blocked evidence. Independent execution and manual/external gates remain open.",
       "execution": "Not Run",
       "additionalTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "scripts/phase4-framework-selfcheck.test.mjs:299"
       ]
     },
     {
@@ -651,7 +653,7 @@
         "batch-b-customer-experience.spec.ts:932",
         "batch-b-customer-experience.spec.ts:1128",
         "batch-b-customer-experience.spec.ts:1285",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -2688,7 +2690,7 @@
         "batch-d-enquiry-submission.spec.ts:17",
         "batch-d-enquiry-submission.spec.ts:190",
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "evidence": "batch-j-e2e-journeys.spec.ts:98",
       "proves": "Owner opens the received enquiry through the inbox and verifies its original estimate and reference.",
@@ -2816,7 +2818,7 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-j-prior-regression-release.spec.ts:340",
         "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
@@ -3025,7 +3027,7 @@
         "batch-d-concurrency-exploratory.spec.ts:124",
         "batch-d-lead-management.spec.ts:321",
         "batch-d-lead-management.spec.ts:429",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3665,7 +3667,7 @@
         "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-j-prior-regression-release.spec.ts:340",
         "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
@@ -3867,7 +3869,7 @@
       "candidateTests": [
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-j-prior-regression-release.spec.ts:340",
         "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
@@ -4806,101 +4808,109 @@
     },
     {
       "id": "RT01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-a-foundation.spec.ts:12",
-        "batch-j-prior-regression-release.spec.ts:18",
-        "batch-j-prior-regression-release.spec.ts:78",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-b-customer-experience.spec.ts:981",
+        "batch-j-prior-regression-release.spec.ts:247",
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Manifest counts and selected prior-phase workflows have assertions. No aggregate test proves all 381 product outcomes.",
+      "assessment": "Reviewed the manifest and direct release assertions. Batch J verifies the 381/122 register, exact DEF IDs and Not Run metadata; the gallery now asserts 70 unique IDs, 35 industry filters and every sample route returns the sample renderer. Product-wide 381-outcome reconciliation, actual application execution and manual/external release evidence remain open.",
       "execution": "Not Run"
     },
     {
       "id": "RT02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:651",
-        "batch-b-hosted-pages.spec.ts:218",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-prior-regression-release.spec.ts:18",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-e2e-journeys.spec.ts:934",
+        "batch-j-prior-regression-release.spec.ts:247"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Free and paid browsers now exercise meaningful customer paths and database outcomes, with several business issuance, distribution and provider operations still API-led. The full native integration matrix is open."
+      "assessment": "Reviewed the independent free/paid browser journeys and Batch J’s newly added sample-to-enquiry path, with exact browser price and PostgreSQL total assertions. Not all business/customer workflows are one journey; provider, physical-device and execution evidence remain separate."
     },
     {
       "id": "RT03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-c-integrations-popup.spec.ts:50",
+        "batch-c-sharing-qr-health.spec.ts:18",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Distribution fixture saves CMS configurations, local widget and browser QR behavior are addressed elsewhere. Native CMS integrations and device evidence remain external.",
+      "assessment": "Reviewed hosted, inline, popup, WordPress/Wix-wizard, sharing and QR assertions. Native CMS/editor approval, production external installation and physical QR/device handoffs remain External (DEF-04–06); those assertions do not close them.",
       "execution": "Not Run"
     },
     {
       "id": "RT04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:443",
-        "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-prior-regression-release.spec.ts:78"
+        "batch-b-customer-experience.spec.ts:832",
+        "batch-b-customer-experience.spec.ts:981",
+        "batch-j-prior-regression-release.spec.ts:247"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Independent monetary fixtures and selected catalogue validation exist. All released templates are not exercised across full lifecycle and industry combinations.",
+      "assessment": "Reviewed independent pricing-oracle cases and the catalogue sweep. Every official template has a sample route check, while template-specific interactive pricing, every region and lifecycle combination are not each exercised; broad all-template validation remains Partial.",
       "execution": "Not Run"
     },
     {
       "id": "RT05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:516",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Free restrictions and local eligible paid behavior are asserted. Not every commercial entitlements path is tested."
+      "assessment": "Reviewed Free and paid UI/API entitlement paths, including the Free denial and paid queue behavior. Entire feature-by-plan boundary matrix, downgrade policy, and production billing effects are not automated or decided; preserve DEF-01 and Phase 6 billing."
     },
     {
       "id": "RT06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:446",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Role, tenant and privacy checks cover critical server boundaries. A complete security review and product-wide verification have not been executed."
+      "assessment": "Reviewed role and tenant boundary assertions, revoked-member behavior, sensitive-data protection and DB fixtures. This is focused executable coverage, not a completed security review or independently executed RLS/product-wide audit."
     },
     {
       "id": "RT07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132",
         "batch-i-performance.spec.ts:22",
-        "batch-i-performance.spec.ts:193"
+        "batch-i-performance.spec.ts:193",
+        "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Lab budgets and supported Event Timing, separated endpoint timings, maximum supported document size and exact bounded workload persistence are asserted. Real-user and staged performance remain open.",
+      "assessment": "Reviewed bounded laboratory proxies and per-request performance assertions. Current tests explicitly do not prove real-user or production SLOs, live traffic, physical device results or scalability; retain those release gates.",
       "execution": "Not Run"
     },
     {
       "id": "RT08",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-i-compatibility-a11y.spec.ts:27",
+        "batch-i-compatibility-a11y.spec.ts:115",
+        "batch-b-customer-experience.spec.ts:981",
+        "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Discovery spans three engines and the compatibility test asserts no overflow across four viewport widths. Native browser/device evidence and actual execution remain open.",
+      "assessment": "Reviewed Chromium/Firefox/WebKit selection and desktop/tablet/mobile viewport assertions, including the exact template sample sweep. Browser project configurations were listed without launching browsers; native device, physical browser and full journey evidence remain outstanding.",
       "execution": "Not Run"
     },
     {
@@ -4908,7 +4918,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "gap": "Viewport automation cannot verify physical devices.",
       "releaseGate": "Blocked",
@@ -4919,20 +4929,21 @@
     },
     {
       "id": "RT10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-i-compatibility-a11y.spec.ts:115",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Responsive overflow and keyboard focus smoke cover samples of high-risk screens. Native accessibility and full journey matrix remain open.",
+      "assessment": "Reviewed keyboard/focus and responsive overflow assertions for sampled high-risk journeys. Native screen-reader checks, full WCAG 2.2 AA conformance and human accessibility review remain separate and unverified.",
       "execution": "Not Run"
     },
     {
       "id": "RT11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "gap": "Section 22 text and local CSS/DOM evidence do not establish visual equivalence to the original demonstrations.",
       "priority": true,
@@ -4942,41 +4953,49 @@
     },
     {
       "id": "RT12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
+        "batch-e-pdf-generation.spec.ts:10",
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:221",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Historical PDF text/pages and Mailpit HTML/plain text are independently inspected; native rendering/visual approvals and actual application execution remain open."
+      "assessment": "Reviewed generated-PDF structural/text checks and local Mailpit body assertions. Physical-reader rendering, extended glyph support, external email delivery, human visual review and actual application execution remain open."
     },
     {
       "id": "RT13",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18",
-        "batch-j-prior-regression-release.spec.ts:78"
+        "ui/authentication.spec.ts:8",
+        "ui/workspace-switching.spec.ts:9",
+        "ui/permissions.spec.ts:10",
+        "ui/branding.spec.ts:13",
+        "batch-b-customer-experience.spec.ts:347",
+        "batch-j-prior-regression-release.spec.ts:20",
+        "batch-j-prior-regression-release.spec.ts:80",
+        "batch-j-prior-regression-release.spec.ts:247"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Grouped prior-phase sanity cases assert a subset and existing previous-phase evidence is preserved. Full authorized regression execution is separate."
+      "assessment": "Reviewed prior-phase UI suites and their matching regression assertions for authentication, workspace switching, role controls, branding, pricing, fields, catalogue, reusable libraries, pricing studio, stale writes and publication history. Several broad matrix items remain Partial and all application suites remain Not Run; this is not regression sign-off."
     },
     {
       "id": "RT14",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "DEF preservation is checked and prior status remains present; founder review of the two policy/manual items is not inferred."
+      "assessment": "Reviewed exact DEF-01–DEF-10 identity and non-empty descriptions, plus audit execution Not Run. DEF-01/02 remain unresolved policy/manual work; DEF-03–10 retain external, deferred or scheduled gates and are not closed."
     },
     {
       "id": "RT15",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -4984,19 +5003,22 @@
     },
     {
       "id": "RT16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340",
+        "scripts/phase4-framework-selfcheck.test.mjs:354",
+        "scripts/phase4-framework-selfcheck.test.mjs:266",
+        "scripts/phase4-framework-selfcheck.test.mjs:299"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Framework checks preserve the release register and differentiate Not Run/partial/missing. An actual application execution register and independent evidence are still required."
+      "assessment": "Reviewed release register and pipeline evidence logic, including skipped, unstarted, flaky, interrupted and explicitly blocked selections. No application suite was executed; final results, defects and limitations still require an authorized run and independent review."
     },
     {
       "id": "RT17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -5006,7 +5028,7 @@
       "id": "RT18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "gap": "Founder progression approval cannot be inferred from a passing test or STATUS.md.",
       "releaseGate": "Blocked",
@@ -6101,25 +6123,29 @@
     {
       "id": "IQ-P4-E2E-TC025",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-j-prior-regression-release.spec.ts:247",
+        "phase4/batch-j-prior-regression-release.spec.ts:80",
+        "phase4/batch-j-e2e-journeys.spec.ts:98",
+        "phase4/batch-j-e2e-journeys.spec.ts:660"
       ],
-      "assessment": "Selected prior-phase regression assertions remain wired. Actual integrated execution needs explicit approval.",
+      "assessment": "New browser path covers official sample→setup→new form, published conditional selections at independent $100/$215 totals, final $100 enquiry and PostgreSQL reconciliation. Separate tests cover reusable-template copying, stale 409 and restore snapshots. Full combined cross-plan/workspace/invitation and command-result comparison remains Partial; actual run remains Not Run.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-E2E-TC026",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "batch-b-customer-experience.spec.ts:981",
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
-      "assessment": "Catalogue signals and requirement register exist; implementation outcomes for every released template are not asserted or run.",
+      "assessment": "The catalogue sweep asserts 70 distinct template IDs, 35 industry filters and a successful sample renderer response for each card. Release assertions check the register and preserve Not Run. Full interactive and financial outcomes for each catalogue entry and end-to-end execution are still outstanding.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-E2E-TC027",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "assessment": "Original visual design, native compatibility and production measurements need separate evidence and human review.",
       "coverage": "Manual-only",
@@ -6128,7 +6154,7 @@
     {
       "id": "IQ-P4-E2E-TC028",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "assessment": "Founder sign-off and release gating are independent from local test results and preserved in the register.",
       "visualReviewRequired": true,
@@ -6138,7 +6164,7 @@
     {
       "id": "IQ-P4-E2E-TC029",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:340"
       ],
       "assessment": "Seeded navigation and interrupted workflow checks sample observable behaviour. Actual novice usability remains manual.",
       "coverage": "Partial",
@@ -6147,108 +6173,135 @@
     {
       "id": "IQ-P4-REG-TC001",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "phase4/batch-a-foundation.spec.ts:12",
+        "phase4/batch-j-prior-regression-release.spec.ts:20"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "Reviewed actual build/environment preflight and protected-route/browser assertions. A P22 shell test cannot substitute for the workbook’s authorized typecheck/unit/build commands; application execution remains Not Run.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC002",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "ui/authentication.spec.ts:8",
+        "ui/authentication.spec.ts:88",
+        "phase3/batch8-10-e2e.mjs:272",
+        "phase4/batch-j-prior-regression-release.spec.ts:20"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "The login UI directly asserts failed-login email retention and blank password; signup/Mailpit, logout and protected-route checks exist. Founder MFA tests cover only selected checks; the full account-reset, valid-MFA founder operation and complete security flow remain Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC003",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "ui/workspace-switching.spec.ts:9",
+        "ui/permissions.spec.ts:10",
+        "phase4/batch-i-security-authz.spec.ts:24"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "UI asserts authorized workspace list/switch persistence, Owner/Manager/Member navigation and operations; P21 covers revoked-member/tenant APIs. Last-owner race, all invitation role outcomes and stale revoked-session combinations remain Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC004",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "ui/dashboard-onboarding.spec.ts:54",
+        "ui/branding.spec.ts:13",
+        "ui/branding.spec.ts:119",
+        "phase4/batch-j-prior-regression-release.spec.ts:20"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "Onboarding progress and profile branding persistence across reload/login and a published renderer are directly asserted. Logo/colour/contact full onboarding, export/deletion controls and their retention/privacy effects are not fully reconciled in one regression path.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC005",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "phase4/batch-b-customer-experience.spec.ts:443",
+        "phase4/batch-b-customer-experience.spec.ts:832",
+        "phase4/batch-j-prior-regression-release.spec.ts:247",
+        "phase3/batch2-pricing.mjs:1"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "Independent browser/oracle coverage includes exact/range/manual outcomes, multiple currencies, conditional charges, and persisted totals. The workbook’s full 32-capability and plan matrix plus Pricing Studio role/limit behavior is not exhaustively covered.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC006",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:18"
+        "phase4/batch-b-customer-experience.spec.ts:347",
+        "phase4/batch-b-customer-experience.spec.ts:832",
+        "phase3/batch3-fields.mjs:1"
       ],
-      "assessment": "Batch J spots authentication error, scoped Member denied create/allowed lookup, durable publication and an independent oracle. Preserve prior-phase suites; distinct workbook expectations are wider than this group.",
+      "assessment": "Required/optional/conditional field behavior, hidden charges, rejected inapplicable values, seeded inputs and persisted totals are asserted. Full no-code field-authoring, cyclic/conflicting configuration, preserved valid drafts and every dependency action remain Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC007",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-b-customer-experience.spec.ts:981",
+        "phase3/phase3-suite.spec.ts:5",
+        "phase3/phase3-suite.spec.ts:32",
+        "phase3/batch4-templates.mjs:1"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "The gallery now asserts exactly 70 unique IDs, 35 industry choices, 70 distinct sample links and HTTP 200 plus sample-renderer markup for every card; search typo/synonym/fallback assertions exist. Per-template interactive pricing and all supported regional defaults are not individually compared to independent fixtures, so Partial remains.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC008",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-j-prior-regression-release.spec.ts:80",
+        "phase3/batch6-entitlements.mjs:86",
+        "phase3/batch7-security.mjs:81"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "P22 now uses the real browser to save a private template and create a distinct form with matching independent configuration. Prior suites exercise allowance and tenant boundaries. Updating selected drafts, two-draft mutation isolation, concurrent last-slot behavior, all service/package copies and full Agency pool remain Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC009",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-j-prior-regression-release.spec.ts:80",
+        "phase3/batch8-10-e2e.mjs:228"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "P22 saves and runs a required scenario with independently known $120.00 vs $9,999.99, asserts the failure result and HTTP 422 publication block, corrects it to $120.00, then asserts a passing result. Prior P3 block only checked GET 200 and was not counted as proof; mobile/embed modes, staleness-on-edit and role limits remain Partial.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC010",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-j-prior-regression-release.spec.ts:80",
+        "phase4/batch-d-concurrency-exploratory.spec.ts:125",
+        "phase3/batch8-10-e2e.mjs:250"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "P22 asserts stale revision returns HTTP 409 and reads back the winning revision/title unchanged; existing concurrent/offline scenarios assert conflict/recovery boundaries. Rapid autosave debounce, browser-closure recovery and every logout/workspace-switch case are not all asserted here; Partial remains.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC011",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase4/batch-b-hosted-pages.spec.ts:218",
+        "phase4/batch-b-hosted-pages.spec.ts:708",
+        "phase4/batch-j-prior-regression-release.spec.ts:80",
+        "phase4/batch-j-e2e-journeys.spec.ts:98"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "P22 publishes v1/v2, pauses/resumes the same URL, restores v1 into v3, checks anonymous availability and queries immutable version titles/restored_from. Prior path adds stale-quote/HTML controls. Archive plus stale customer-price submission and concurrent publication races are not all combined in this case.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-REG-TC012",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:78"
+        "phase3/batch8-10-e2e.mjs:272",
+        "phase3/batch11-release.mjs:1",
+        "phase4/batch-j-prior-regression-release.spec.ts:340"
       ],
-      "assessment": "Batch J checks basic catalogue shape, stale revision so it cannot overwrite, pause/resume and status presence. Full limits, offline recovery, all templates and founder/local release controls require prior-phase execution and individual evidence.",
+      "assessment": "Existing P3 fixtures test Founder MFA gates and synthetic founder endpoints; P22 checks exact DEF register and Not Run evidence. Full no-code create/validate/activate/rollback under MFA and explicit no-live-activation policy are not proven by those status-only assertions; Partial remains.",
       "coverage": "Partial",
       "execution": "Not Run"
     }
@@ -6258,30 +6311,68 @@
   "continuationValidation": {
     "applicationExecution": "Not Run",
     "applicationBaseline": "d53fc4d",
-    "typecheck": "Affected QA overlay compiled with TypeScript incremental no-emit settings in the isolated application checkout.",
+    "typecheck": {
+      "status": "Passed",
+      "command": "TypeScript --noEmit on the isolated application checkout with only the two changed specs and their QA resilience helper temporarily overlaid; all three pre-existing untracked overlay files were restored exactly.",
+      "applicationCodeModified": false
+    },
     "frameworkSelfChecks": {
-      "passed": 19,
-      "failed": 0
+      "passed": 13,
+      "failed": 0,
+      "status": "Passed",
+      "command": "node --test tests/automation/scripts/phase4-framework-selfcheck.test.mjs"
+    },
+    "traceabilityVerification": {
+      "status": "Passed",
+      "requirements": 381,
+      "workbookCases": 122,
+      "execution": "Not Run",
+      "priorityRequirements": 61,
+      "releaseGates": 10
     },
     "affectedPlaywrightDiscovery": {
       "batches": [
-        "C",
-        "F",
-        "G",
+        "B",
         "J"
       ],
-      "distinctTestInstances": 34,
-      "runnableProjectVariations": 96,
-      "runnableByProject": {
-        "chromium": 32,
-        "firefox": 32,
-        "webkit": 32
+      "distinctTestInstances": 15,
+      "projectVariations": 45,
+      "variationsByProject": {
+        "chromium": 15,
+        "firefox": 15,
+        "webkit": 15
       },
-      "staticSkipsByProject": {
+      "staticSkipAnnotations": 0,
+      "status": "List-only discovery passed; no application test bodies executed."
+    },
+    "fullPhase4Discovery": {
+      "distinctTestInstancesPerProject": {
+        "chromium": 109,
+        "firefox": 107,
+        "webkit": 107
+      },
+      "discoveredProjectVariations": 323,
+      "runnableProjectVariations": 317,
+      "staticSkipAnnotationsByProject": {
         "chromium": 2,
         "firefox": 2,
         "webkit": 2
-      }
+      },
+      "status": "CI=1 Playwright --list only; no application test bodies executed."
+    },
+    "selectionPreflight": {
+      "status": "Passed",
+      "scope": "phase4",
+      "batches": [
+        "B",
+        "J"
+      ],
+      "runnableVariations": 25,
+      "applicationExecution": "Not Run"
+    },
+    "qaBranchTypecheck": {
+      "status": "Passed",
+      "command": "./node_modules/.bin/tsc --noEmit --incremental --tsBuildInfoFile /tmp/instantquote-p22-qa.tsbuildinfo"
     }
   },
   "followUpValidation": {
@@ -7968,6 +8059,111 @@
         "batch-i-performance.spec.ts:253 (IQ-P4-15-P21-WIDGET-CACHE-INDEX-OVERLOAD)"
       ],
       "applicationExecution": "Not Run"
+    },
+    "p22RegressionRelease": {
+      "qaBaseline": "9f1c5b2",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "RT01",
+        "RT02",
+        "RT03",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT07",
+        "RT08",
+        "RT10",
+        "RT12",
+        "RT13",
+        "RT14",
+        "RT16",
+        "IQ-P4-REG-TC001..012",
+        "IQ-P4-E2E-TC025"
+      ],
+      "reviewedDirectRequirements": [
+        "RT01",
+        "RT02",
+        "RT03",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT07",
+        "RT08",
+        "RT10",
+        "RT12",
+        "RT13",
+        "RT14",
+        "RT16"
+      ],
+      "retainedPartialRequirements": [
+        "RT01",
+        "RT02",
+        "RT03",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT07",
+        "RT08",
+        "RT10",
+        "RT12",
+        "RT13",
+        "RT14",
+        "RT16"
+      ],
+      "strengthenedMandatoryJourney": "IQ-P4-E2E-TC025",
+      "automatedChanges": {
+        "addedPlaywrightTests": [
+          "batch-j-prior-regression-release.spec.ts:247 (sample transfer, conditional pricing, persisted enquiry)"
+        ],
+        "strengthenedPlaywrightTests": [
+          "batch-b-customer-experience.spec.ts:941 (TC007 catalogue linkage), batch-b-customer-experience.spec.ts:981 (70 template/sample sweep)",
+          "batch-j-prior-regression-release.spec.ts:80 (TC008–TC012)",
+          "batch-j-prior-regression-release.spec.ts:340 (release evidence)"
+        ],
+        "addedSelfChecks": [
+          "phase4-framework-selfcheck.test.mjs:299 (complete clean selection required for PASS)"
+        ],
+        "changedNoApplicationTestsExecuted": true,
+        "strengthenedSelfChecks": [
+          "phase4-framework-selfcheck.test.mjs:266 (incomplete or interrupted evidence accounting)"
+        ]
+      },
+      "evidenceIntegrityCorrection": "Playwright PASS now requires every selected runnable variation to finish cleanly. Skips, unstarted, flaky, interrupted, explicitly blocked, empty selections and failing outcomes cannot become a passing release result.",
+      "applicationExecution": "Not Run",
+      "remaining": "Full Phase 4 execution remains prohibited in this P22 handover; approved comprehensive run, manual/native/external evidence and release review remain outstanding.",
+      "discovery": {
+        "uniqueTestInstancesPerProject": {
+          "chromium": 109,
+          "firefox": 107,
+          "webkit": 107
+        },
+        "projectVariations": 323,
+        "runnableProjectVariations": 317,
+        "staticSkipAnnotationsByProject": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "affectedSpecFiles": {
+          "distinctTestInstances": 15,
+          "projectVariations": 45,
+          "staticSkipAnnotations": 0
+        }
+      },
+      "reviewedWorkbookCases": [
+        "IQ-P4-REG-TC001",
+        "IQ-P4-REG-TC002",
+        "IQ-P4-REG-TC003",
+        "IQ-P4-REG-TC004",
+        "IQ-P4-REG-TC005",
+        "IQ-P4-REG-TC006",
+        "IQ-P4-REG-TC007",
+        "IQ-P4-REG-TC008",
+        "IQ-P4-REG-TC009",
+        "IQ-P4-REG-TC010",
+        "IQ-P4-REG-TC011",
+        "IQ-P4-REG-TC012"
+      ]
     }
   }
 }

@@ -177,19 +177,44 @@ export function summarizePlaywrightSelection(report) {
   for (const suite of report?.suites ?? []) visit(suite);
   const phase4 = specs.filter((spec) => /(?:^|\/)phase4\//.test(spec.file));
   const entries = (items) => items.flatMap((spec) => spec.tests ?? []);
-  const discovered = (tests) => tests.filter((test) => test.expectedStatus !== "skipped").length;
-  const completed = (tests) => tests.filter((test) => test.results?.some((result) =>
-    ["passed", "failed", "timedOut"].includes(result.status))).length;
+  const outcomes = (tests) => {
+    const runnable = tests.filter((test) => test.expectedStatus !== "skipped");
+    const skipped = tests.filter((test) => test.expectedStatus === "skipped" || test.results?.at(-1)?.status === "skipped");
+    const unstarted = runnable.filter((test) => !test.results?.length);
+    const flaky = runnable.filter((test) => test.status === "flaky");
+    const interrupted = runnable.filter((test) => test.status === "interrupted" || test.results?.at(-1)?.status === "interrupted");
+    const explicitlyBlocked = runnable.filter((test) => test.annotations?.some((annotation) => annotation.type === "blocked"));
+    const failed = runnable.filter((test) => test.status === "unexpected" || ["failed", "timedOut"].includes(test.results?.at(-1)?.status));
+    const executed = runnable.filter((test) => ["passed", "failed", "timedOut"].includes(test.results?.at(-1)?.status));
+    const status = failed.length ? "failed"
+      : interrupted.length ? "interrupted"
+        : explicitlyBlocked.length || skipped.length || unstarted.length || flaky.length || !runnable.length || executed.length !== runnable.length ? "blocked"
+          : "passed";
+    return { runnable: runnable.length, skipped: skipped.length, unstarted: unstarted.length, flaky: flaky.length, explicitlyBlocked: explicitlyBlocked.length, failed: failed.length, interrupted: interrupted.length, executed: executed.length, status };
+  };
+  const allTests = entries(specs);
   const phase4Tests = entries(phase4);
-  const phase4Executed = completed(phase4Tests);
-  const phase4Failed = phase4Tests.some((test) => test.status === "unexpected");
-  const phase4Interrupted = phase4Tests.some((test) => test.results?.at(-1)?.status === "interrupted");
+  const all = outcomes(allTests);
+  const phase4Result = outcomes(phase4Tests);
   return {
-    variations: discovered(entries(specs)),
-    phase4Variations: discovered(phase4Tests),
-    phase4Executed,
-    executed: completed(entries(specs)),
-    phase4Status: phase4Failed ? "failed" : phase4Interrupted ? "interrupted" : phase4Executed ? "passed" : "blocked",
+    variations: all.runnable,
+    skippedVariations: all.skipped,
+    unstartedVariations: all.unstarted,
+    flakyVariations: all.flaky,
+    blockedVariations: all.explicitlyBlocked,
+    failedVariations: all.failed,
+    interruptedVariations: all.interrupted,
+    executed: all.executed,
+    status: all.status,
+    phase4Variations: phase4Result.runnable,
+    phase4SkippedVariations: phase4Result.skipped,
+    phase4UnstartedVariations: phase4Result.unstarted,
+    phase4FlakyVariations: phase4Result.flaky,
+    phase4BlockedVariations: phase4Result.explicitlyBlocked,
+    phase4FailedVariations: phase4Result.failed,
+    phase4InterruptedVariations: phase4Result.interrupted,
+    phase4Executed: phase4Result.executed,
+    phase4Status: phase4Result.status,
   };
 }
 
@@ -364,8 +389,12 @@ async function main() {
       const resultPath = resolve(reportsDir, "results.json");
       const report = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, "utf8")) : null;
       const counts = summarizePlaywrightSelection(report);
-      if (suites.playwright.status === "passed" && !counts.executed) {
-        Object.assign(suites.playwright, { status: "blocked", exitCode: 1, reason: "No Playwright variation executed." });
+      if (suites.playwright.status === "passed" && counts.status !== "passed") {
+        Object.assign(suites.playwright, {
+          status: counts.status,
+          exitCode: 1,
+          reason: `Playwright evidence is incomplete: ${counts.failedVariations} failed, ${counts.skippedVariations} skipped, ${counts.unstartedVariations} unstarted, ${counts.flakyVariations} flaky, ${counts.interruptedVariations} interrupted, ${counts.blockedVariations} explicitly blocked; a clean pass requires every selected runnable variation to finish passed without a blocking annotation.`,
+        });
       }
       if (discovered.phase4Variations) {
         const status = counts.phase4Status;
