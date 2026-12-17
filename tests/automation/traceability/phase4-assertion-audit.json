@@ -15079,5 +15079,360 @@
       "evidenceReferencesChecked": 553,
       "countsReconciled": true
     }
+  },
+  "r01FoundationalRemediation": {
+    "checkpoint": "R01 complete. Application execution remains Not Run. Awaiting founder authorization for R02.",
+    "preservedAuditCommit": "e4a82b171d03b00ff87e31df579c79d6cbadacac",
+    "applicationBaseline": "d53fc4d1977f6784b56220fba58ed1a24326f717",
+    "qaCodeCommit": "33b51900c57ade6454ad41d94b7eb3d50c78ca59",
+    "filesChanged": {
+      "testCode": [
+        "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+        "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+        "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+        "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts",
+        "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+        "tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts",
+        "tests/automation/specs/phase4/batch-j-template-matrix.data.ts"
+      ],
+      "framework": [
+        "tests/automation/clients/supabase-test-harness.ts",
+        "tests/automation/fixtures/qa-fixtures.ts",
+        "tests/automation/helpers/workspace-plan-fixture.ts",
+        "tests/automation/scripts/dashboard-aggregation.test.mjs",
+        "tests/automation/scripts/generate-dashboard.mjs",
+        "tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
+        "tests/automation/scripts/playwright-evidence.mjs",
+        "tests/automation/scripts/run-qa-pipeline.mjs",
+        "tests/automation/scripts/workspace-plan-fixture-contract.test.mjs"
+      ],
+      "audit": [
+        "tests/automation/traceability/phase4-assertion-audit.json"
+      ]
+    },
+    "coverage": {
+      "directChangedScenarioRequirementIds": ["CE04","CE06","CE07","CE10","CE11","CE13","CE17","CE18","IE04","IE05","IE07","IE08","IE10","IE11","IE12","IE13","IE14","IE15","IE16","IE17","IE18","IE19","IE20","IE21","IE22","IE23","IE24","IE25","IE28","IE29","IE30","PW03","PW04","PW07","PW11","PW13","PW14","PW15","PW17","PW18","PW19","PW20","PW21","PW22","RT01","RT04","RT05","RT06","RT08","RT13","RT16","SP01","SP02","SP04","SP05","SP10","SP12","SP13","SP21","SP22"],
+      "directlyChangedScenarioRequirementCount": 60,
+      "fixtureDependentRequirementIds": ["BA01","BA02","BA03","BA04","BA05","BA06","BA07","BA08","BA09","BA10","BA11","BA12","BA13","BA14","BA15","BA16","BR01","BR02","BR03","BR04","BR05","BR06","BR07","BR08","BR09","BR10","BR11","BR12","BR13","BR14","BR15","BR16","BR17","BR18","BR19","BR20","CE01","CE02","CE03","CE04","CE05","CE06","CE07","CE08","CE09","CE10","CE11","CE12","CE13","CE14","CE15","CE16","CE17","CE18","EN01","EN02","EN03","EN04","EN05","EN06","EN07","EN08","EN09","EN10","EN11","EN12","EN13","EN14","EN15","EN16","EN17","EN18","EN19","EN20","ES01","ES02","ES03","ES04","ES05","ES06","ES07","ES08","ES09","ES10","ES11","ES12","ES13","ES14","ES15","ES16","ES17","ES18","ES19","ES20","ES21","ES22","ES23","ES24","ES25","ES26","ES27","ES28","ES29","ES30","ES31","ES32","HC01","HC02","HC03","HC04","HC05","HC06","HC07","HC08","HC09","HC10","HC11","HC12","HC13","HC14","HC15","HC16","HC17","HC18","HC19","HC20","HC21","HC22","HC23","HC24","HC25","HC26","HC27","HC28","HP01","HP02","HP03","HP04","HP05","HP06","HP07","HP08","HP09","HP10","HP11","HP12","IE01","IE02","IE03","IE04","IE05","IE06","IE07","IE08","IE09","IE10","IE11","IE12","IE13","IE14","IE15","IE16","IE17","IE18","IE19","IE20","IE21","IE22","IE23","IE24","IE25","IE26","IE27","IE28","IE29","IE30","IE31","IE32","IE33","IE35","IE36","IE37","IE38","IE39","IE40","IE41","IE42","IE43","IE44","IE45","IE46","IE48","IE49","IE50","IE51","IE52","IE53","IE54","IE55","IE56","IE57","IE58","IE59","IE60","IE61","IE62","IE63","IE64","IE65","IE66","IE67","IE68","IE69","IE70","LM01","LM02","LM03","LM04","LM05","LM06","LM07","LM08","LM09","LM10","LM11","LM12","LM13","LM14","LM15","LM16","LM17","LM18","PDF01","PDF02","PDF03","PDF04","PDF05","PDF06","PDF07","PDF08","PDF09","PDF10","PDF11","PDF12","PDF13","PDF14","PDF15","PDF16","PDF17","PDF18","PW01","PW02","PW03","PW04","PW05","PW06","PW07","PW08","PW09","PW10","PW11","PW12","PW13","PW14","PW15","PW16","PW17","PW18","PW19","PW20","PW21","PW22","QA01","QA02","QA03","QA04","QA05","QA06","QA07","QA08","QA09","QA10","QA11","QA12","QA13","QA14","QA15","QA16","QA17","QA18","QA19","QA20","QM01","QM02","QM03","QM04","QM05","QM06","QM07","QM08","QM09","QM10","QM11","QM12","QM13","QM14","QM15","QM16","QM17","QM18","QM19","QM20","RT01","RT02","RT03","RT04","RT05","RT06","RT08","RT10","RT13","SP01","SP02","SP03","SP04","SP05","SP06","SP07","SP08","SP09","SP10","SP11","SP12","SP13","SP14","SP15","SP16","SP17","SP18","SP19","SP21","SP22","SP23","SP24","SQ01","SQ02","SQ03","SQ04","SQ05","SQ06","SQ07","SQ08","SQ09","SQ10","SQ11","SQ12","SQ13","SQ14","SQ15","SQ16","SQ17","SQ18","SQ19","SQ20","SQ21","SQ22","SQ23","SQ25"],
+      "fixtureDependentRequirementCount": 368,
+      "combinedMappedRequirementCount": 369,
+      "consumingScenarioCount": 99,
+      "planConsumingScenarioCount": 96,
+      "independentlyReviewedAffectedCount": 223,
+      "originalAffectedIndependentVerdicts": {
+        "Complete": 10,
+        "Partial": 213
+      },
+      "outsideIndependentScopeIds": ["BA01","BA02","BA03","BA04","BA05","BA06","BA08","BA11","BA13","BA14","BR04","BR06","BR08","BR09","BR10","BR11","BR12","BR13","BR14","BR16","BR18","CE01","CE03","CE04","CE05","CE11","EN02","EN03","EN05","EN11","EN16","EN20","ES01","ES02","ES08","ES09","ES10","ES11","ES13","ES14","ES16","ES17","ES18","ES22","ES25","ES27","ES29","HC04","HC10","HC14","HC15","HC16","HC18","HC20","HC23","HC26","HC28","HP02","HP03","HP08","IE01","IE02","IE06","IE09","IE26","IE27","IE32","IE33","IE37","IE39","IE41","IE42","IE43","IE44","IE61","IE64","IE65","IE66","IE67","LM01","LM02","LM03","LM04","LM05","LM07","LM08","LM09","LM10","LM11","LM12","LM13","LM15","LM17","PDF01","PDF07","PDF08","PDF13","PDF14","PDF15","PDF17","PW01","PW02","PW05","PW06","PW08","PW09","PW10","PW12","PW16","QA02","QA04","QA05","QA06","QA07","QA08","QA09","QA10","QA11","QA12","QA13","QA14","QA17","QM01","QM02","QM04","QM06","QM07","QM08","QM11","QM12","QM13","QM14","QM17","QM18","QM20","SP11","SP17","SP24","SQ02","SQ08","SQ09","SQ10","SQ12","SQ13","SQ16","SQ18"],
+      "meaning": "Scenario IDs enumerate affected executable setup or evidence mappings. An unblocked prerequisite does not repair an unrelated assertion or establish application behavior.",
+      "coveragePromotions": [],
+      "applicationExecution": "Not Run"
+    },
+    "findings": [
+      {
+        "key": "sharedPlanFixture",
+        "status": "Corrected and verified against pinned SQL in disposable PostgreSQL",
+        "references": [
+          "clients/supabase-test-harness.ts:243",
+          "fixtures/qa-fixtures.ts:128",
+          "helpers/workspace-plan-fixture.ts:7",
+          "scripts/workspace-plan-fixture-contract.test.mjs:23"
+        ],
+        "result": "Correct versioned policy table and actual unique key; immutable isolated v1 reuse, append-only assignment, atomically resolved latest assignment, fixture-owned cleanup and no shared industry policy mutation.",
+        "outstanding": "Application consumers are discovered and type-checked. Their actual interactions require an authorized application run."
+      },
+      {
+        "key": "functionalVersusEntitlement",
+        "status": "Separated and verified against existing access contracts",
+        "references": [
+          "helpers/workspace-plan-fixture.ts:16",
+          "specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:163"
+        ],
+        "result": "Normal entitlement fixtures retain pinned legacy PC01–PC20 and actual tier/Agency gates. Only the isolated paid functional catalogue fixture enables PC01–PC32 and compositions. The former Batch J shared upsert is removed.",
+        "outstanding": "No per-plan allocation of policy-only capabilities inferred. Commercial policy and boundary coverage remain open."
+      },
+      {
+        "key": "customerFixtureContracts",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:347",
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1142",
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1494"
+        ],
+        "requirementIds": [
+          "CE04",
+          "CE06",
+          "CE07",
+          "CE10",
+          "CE11",
+          "CE13",
+          "CE17",
+          "CE18"
+        ],
+        "result": "Agency prerequisites, valid exact pricing model and condition, stale default rejected before correction, and hidden selection removed through normal navigation.",
+        "outstanding": "Negative field-specific access errors and hosted/inline durable submitted prices remain partial."
+      },
+      {
+        "key": "integrationConditionalFixture",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:878"
+        ],
+        "requirementIds": [
+          "IE04",
+          "IE05",
+          "IE07",
+          "IE08",
+          "IE10",
+          "IE11",
+          "IE12",
+          "IE13",
+          "IE14",
+          "IE15",
+          "IE16"
+        ],
+        "result": "Valid option cents, complete field keys and Agency-authorized condition in the exact calculation configuration.",
+        "outstanding": "Actual embed resize, cross-context styling, recovery and external platform checks remain unexecuted."
+      },
+      {
+        "key": "templateTierFixture",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:1412"
+        ],
+        "requirementIds": [
+          "IE17",
+          "IE18",
+          "IE19",
+          "IE20",
+          "IE21",
+          "IE22",
+          "IE23",
+          "IE24",
+          "IE25",
+          "IE28",
+          "IE29",
+          "IE30"
+        ],
+        "result": "Real Starter-only TPL-PEST-001 compared with a successful Free control, and exact 403 pricing-policy denial before the unpublished-integration assertion.",
+        "outstanding": "Complete allowance boundary and excluded/manual platform UX scenarios remain open."
+      },
+      {
+        "key": "popupDraftFixture",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2274"
+        ],
+        "requirementIds": [
+          "PW03",
+          "PW04",
+          "PW07",
+          "PW11",
+          "PW13",
+          "PW14",
+          "PW15",
+          "PW17",
+          "PW18",
+          "PW19",
+          "PW20",
+          "PW21",
+          "PW22"
+        ],
+        "result": "Select option cents, field rates and long-form Free popup fixture match the pinned draft and publication contracts.",
+        "outstanding": "Bounded embed-only failure with hosted fallback, actual mobile behavior and native accessibility remain partial or external."
+      },
+      {
+        "key": "teamMutationIdentity",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-i-security-authz.spec.ts:446"
+        ],
+        "requirementIds": [
+          "SP01",
+          "SP02",
+          "SP04",
+          "SP05",
+          "SP10",
+          "SP12",
+          "SP13",
+          "SP21",
+          "SP22"
+        ],
+        "result": "Member-removal control uses the required id key and retains existing revocation assertions.",
+        "outstanding": "Broader before/after snapshots and scoped credential/authorization coverage remain open."
+      },
+      {
+        "key": "catalogueIdentities",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:17",
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:146"
+        ],
+        "requirementIds": [
+          "RT01",
+          "RT04",
+          "RT08",
+          "RT13"
+        ],
+        "result": "35 stable option IDs and labels, exact card tiers, genuine marriage recommendations, and isolated functional pricing access.",
+        "outstanding": "Complete loaded artwork/renderer checks, independent provenance and durable monetary assertions per template remain partial."
+      },
+      {
+        "key": "agencyCopyAndEntitlements",
+        "status": "Foundational test setup corrected. Runtime assertions Not Run.",
+        "references": [
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:283"
+        ],
+        "requirementIds": [
+          "RT05",
+          "RT06",
+          "RT13"
+        ],
+        "result": "Common actor owns both workspaces. Free denial and Agency copy use the same actor and destination. Copy checks its distinct ID in the destination. Tier denials use the exact pricing-policy contract.",
+        "outstanding": "Complete plan/capability policies, reusable packages, allowance boundaries, downgrade policy and durable issued snapshots remain open."
+      },
+      {
+        "key": "releaseEvidenceIntegrity",
+        "status": "RT16 exact evidence subcontrol verified with synthetic self-checks. Requirement remains Partial.",
+        "references": [
+          "scripts/playwright-evidence.mjs:34",
+          "scripts/run-qa-pipeline.mjs:391",
+          "scripts/generate-dashboard.mjs:1066",
+          "scripts/phase4-framework-selfcheck.test.mjs:313",
+          "scripts/dashboard-aggregation.test.mjs:339"
+        ],
+        "requirementIds": [
+          "RT16"
+        ],
+        "result": "Discovery and execution inventory must reconcile exact spec ID, browser project, file and title. Missing, unexpected, duplicate, unstarted, skipped, blocked, failed, interrupted, flaky, malformed, reporting errors and run or commit mismatches cannot yield a complete pass.",
+        "outstanding": "Real execution evidence, defect reconciliation and independent release review remain pending."
+      }
+    ],
+    "validation": {
+      "pinnedOverlayTypeScript": "Passed with tsc --noEmit against d53fc4d plus QA overlay.",
+      "frameworkSelfChecks": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "includesDisposablePostgres": 2
+      },
+      "postgres": "PostgreSQL 17.11, two unmodified pinned migrations, minimal prerequisite schema, isolated Unix socket. Verified all four effective plans, repeat assignments, independent workspace/purpose keys, concurrent isolated and same-workspace writes, higher-version protection, atomic foreign-key failure and unrelated sentinel preservation.",
+      "pinnedSourceContractChecks": "Matched 70 card IDs, titles for industry options, tiers and slugs, 35 primary IDs, 3 publication tier sentinels, 8 search expectations and 5 authored draft contracts including the stale default negative and corrected positive.",
+      "playwrightDiscovery": {
+        "phase4AllThreeBrowserProjects": 342,
+        "headedChromiumBatchesBCIJ": 68,
+        "combinedPipeline": 385,
+        "applicationTestBodiesExecuted": 0
+      },
+      "traceability": "381 requirements, 122 workbook cases Not Run, 61 priority IDs, DEF-01 through DEF-10 unchanged.",
+      "whitespace": "git diff --check passed."
+    },
+    "remainingCandidates": [
+      "Independent expected-price provenance, exact outcome and durable reconciliation for all 70 templates.",
+      "Complete E2E snapshots and version-specific counterproofs, no-code, package, entitlement and Founder paths.",
+      "Assertion specificity for source/privacy, conditional/recovery, failure-state, performance and accessibility cases recorded in the independent audit.",
+      "Manual/external checks and DEF-01–DEF-10 retained. No release sign-off or commercial policy changes."
+    ],
+    "consumers": [
+      {"file":"batch-b-customer-experience.spec.ts","line":28,"fixtureLines":[43],"caseIds":["IQ-P4-02-TC001"],"requirementIds":["CE01","CE02","CE06","CE13","CE14","CE15","CE17"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":226,"fixtureLines":[241],"caseIds":["IQ-P4-02-TC002","P4-B-EXP-05"],"requirementIds":["CE02","CE03","CE05","CE06","CE10","CE17","CE18","HP04","HP05"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":347,"fixtureLines":[362],"caseIds":["IQ-P4-02-TC003"],"requirementIds":["CE04","CE07","CE10","CE11"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":446,"fixtureLines":[458],"caseIds":["IQ-P4-02-TC004","IQ-P4-E2E-TC023"],"requirementIds":["CE05","CE10","CE11","RT04","SP03"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":654,"fixtureLines":[669],"caseIds":["IQ-P4-02-TC005","IQ-P4-E2E-TC010","P4-B-EXP-04"],"requirementIds":["CE07","CE08","CE09","CE12","CE14","CE16","CE18","RT02"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":835,"fixtureLines":[851],"caseIds":["IQ-P4-02-TC006","P4-B-EXP-03"],"requirementIds":["CE03","CE04","CE05","CE10","CE11"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":935,"fixtureLines":[951],"caseIds":["P4-B-EXP-04-MULTITAB","IQ-P4-REG-TC007"],"requirementIds":["CE02","CE08","CE10","HP04","HP05","HP08"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":1016,"fixtureLines":[1078],"caseIds":["IQ-P4-02-TC001"],"requirementIds":["CE02","CE10"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":1142,"fixtureLines":[1157],"caseIds":["IQ-P4-02-TC002"],"requirementIds":["CE06","CE10"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":1310,"fixtureLines":[1325],"caseIds":["IQ-P4-02-TC003"],"requirementIds":["CE07","CE10"]},
+      {"file":"batch-b-customer-experience.spec.ts","line":1494,"fixtureLines":[1509],"caseIds":["IQ-P4-02-TC002"],"requirementIds":["CE13","CE17","CE18"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":28,"fixtureLines":[43,48],"caseIds":["IQ-P4-01-TC001"],"requirementIds":["HP01","HP02","HP03","HP07"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":218,"fixtureLines":[234],"caseIds":["IQ-P4-01-TC002","IQ-P4-E2E-TC022"],"requirementIds":["HP03","HP08","HP11","RT02"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":376,"fixtureLines":[391],"caseIds":["IQ-P4-01-TC003"],"requirementIds":["HP09","HP12"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":483,"fixtureLines":[499],"caseIds":["IQ-P4-01-TC004"],"requirementIds":["HP04","HP05","HP06","HP12"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":609,"fixtureLines":[624],"caseIds":["IQ-P4-01-TC005","P4-B-EXP-02"],"requirementIds":["HP10","HP11"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":708,"fixtureLines":[723],"caseIds":["P4-B-EXP-01"],"requirementIds":["HP01","HP02","HP03","HP08","HP10"]},
+      {"file":"batch-b-hosted-pages.spec.ts","line":768,"fixtureLines":[814],"caseIds":["IQ-P4-01-TC004"],"requirementIds":["HP04","HP05","HP12"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":51,"fixtureLines":[67],"caseIds":["IQ-P4-03-TC001","IQ-P4-03-TC007"],"requirementIds":["IE01","IE02","IE09","IE10","IE14","IE15","IE23","IE24","IE29","IE33","IE36","IE37","IE43","IE44","IE45","IE49","IE50","IE51","IE52","IE58","IE59","IE60","IE61","IE62","IE64","IE65","IE66","IE67","IE70"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":181,"fixtureLines":[196],"caseIds":["IQ-P4-03-TC002","IQ-P4-03-TC004","IQ-P4-03-TC005"],"requirementIds":["IE03","IE26","IE30","IE32","IE37","IE38","IE48","IE50","IE54","IE63","IE64","IE65","IE66","IE67","IE69"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":322,"fixtureLines":[337],"caseIds":["IQ-P4-03-TC003","IQ-P4-03-TC011"],"requirementIds":["IE03","IE25","IE26","IE27","IE30","IE35","IE38","IE39","IE40","IE41","IE42","IE43","IE44"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":473,"fixtureLines":[489],"caseIds":["IQ-P4-03-TC006","IQ-P4-03-TC008","IQ-P4-04-TC001","IQ-P4-04-TC002","IQ-P4-04-TC003","IQ-P4-04-TC004"],"requirementIds":["BA06","ES02","ES17","IE04","IE05","IE06","IE07","IE08","IE11","IE12","IE13","IE16","IE17","IE18","IE19","IE20","IE21","IE22","IE28","IE31","IE46","IE53","IE54","IE55","IE56","IE57","PW01","PW02","PW03","PW04","PW05","PW06","PW07","PW08","PW09","PW10","PW11","PW12","PW13","PW14","PW15","PW16","PW17","PW18","PW19","PW20","PW21","PW22"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":878,"fixtureLines":[896],"caseIds":["IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY"],"requirementIds":["IE04","IE05","IE07","IE08","IE10","IE11","IE12","IE13","IE14","IE15","IE16"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":1412,"caseIds":["IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY"],"requirementIds":["IE17","IE18","IE19","IE20","IE21","IE22","IE23","IE24","IE25","IE28","IE29","IE30"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":1757,"fixtureLines":[1773],"caseIds":["IQ-P4-03-P06-LIFECYCLE-FALLBACK-RESPONSIVE"],"requirementIds":["IE31","IE35","IE36","IE38","IE40","IE45","IE46","IE48","IE49","IE50","IE51","IE52"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":2018,"fixtureLines":[2034],"caseIds":["IQ-P4-03-P07-COEXISTENCE-DETECTION-UX"],"requirementIds":["IE53","IE54","IE55","IE56","IE57","IE58","IE59","IE60","IE62","IE63","IE69","IE70"]},
+      {"file":"batch-c-integrations-popup.spec.ts","line":2274,"caseIds":["IQ-P4-04-P08-POPUP-FULL-MATRIX"],"requirementIds":["PW03","PW04","PW07","PW11","PW13","PW14","PW15","PW17","PW18","PW19","PW20","PW21","PW22"]},
+      {"file":"batch-c-security-exploratory.spec.ts","line":18,"fixtureLines":[33],"caseIds":["IQ-P4-03-TC010"],"requirementIds":["HC27","IE65","IE68"]},
+      {"file":"batch-c-security-exploratory.spec.ts","line":170,"fixtureLines":[185],"caseIds":["P4-C-EXP-01"],"requirementIds":["IE25","IE35","IE40","PW14","PW19"]},
+      {"file":"batch-c-security-exploratory.spec.ts","line":246,"fixtureLines":[262],"caseIds":["P4-C-EXP-02"],"requirementIds":["HC17","IE09","IE11","IE12","PW13","PW15"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":20,"fixtureLines":[35],"caseIds":["IQ-P4-05-TC001","IQ-P4-05-TC002","IQ-P4-05-TC004"],"requirementIds":["SQ01","SQ02","SQ03","SQ04","SQ05","SQ06","SQ07","SQ08","SQ13","SQ14","SQ18","SQ19","SQ20","SQ21","SQ22","SQ23","SQ25"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":158,"fixtureLines":[173],"caseIds":["IQ-P4-05-TC003"],"requirementIds":["SQ09","SQ10","SQ11","SQ12","SQ15","SQ16","SQ17"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":241,"fixtureLines":[257],"caseIds":["IQ-P4-05-P09-SHARING-QR-BOUNDARIES"],"requirementIds":["SQ01","SQ03","SQ04","SQ05","SQ06","SQ07","SQ11","SQ14","SQ15","SQ17","SQ19","SQ20","SQ21","SQ22","SQ23","SQ25"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":499,"fixtureLines":[514],"caseIds":["IQ-P4-06-TC001","IQ-P4-06-TC002"],"requirementIds":["HC01","HC02","HC03","HC04","HC05","HC06","HC07","HC08","HC09","HC10","HC11","HC12","HC13","HC14","HC15","HC16","HC18","HC19","HC20","HC21","HC22"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":601,"fixtureLines":[623,633],"caseIds":["IQ-P4-06-TC001","IQ-P4-06-TC002"],"requirementIds":["HC23","HC24","HC25","HC26"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":765,"fixtureLines":[780],"caseIds":["IQ-P4-06-TC003","P4-AUTO-HC17-01"],"requirementIds":["HC17","HC28"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":868,"fixtureLines":[884],"caseIds":["IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS"],"requirementIds":["HC01","HC02","HC03","HC05","HC06","HC07","HC08","HC09","HC11"]},
+      {"file":"batch-c-sharing-qr-health.spec.ts","line":1036,"fixtureLines":[1052],"caseIds":["IQ-P4-06-TC001","IQ-P4-06-TC002","IQ-P4-06-TC003"],"requirementIds":["HC12","HC13","HC17","HC19","HC21","HC22","HC24","HC25","HC27"]},
+      {"file":"batch-d-concurrency-exploratory.spec.ts","line":21,"fixtureLines":[36],"caseIds":["IQ-P4-07-TC004","IQ-P4-07-TC006","P4-D-EXP-01"],"requirementIds":["ES09","ES10","ES13","ES14","ES15","ES16","ES18","ES20","ES21","ES22","ES23","ES27"]},
+      {"file":"batch-d-concurrency-exploratory.spec.ts","line":232,"fixtureLines":[249,250,484,490],"caseIds":["IQ-P4-07-TC001","IQ-P4-07-TC002","IQ-P4-07-TC004","IQ-P4-07-TC005","IQ-P4-07-TC006","IQ-P4-07-TC007"],"requirementIds":["ES21","ES23","ES24","ES26","ES28","ES30","ES31","ES32"]},
+      {"file":"batch-d-enquiry-submission.spec.ts","line":17,"fixtureLines":[32],"caseIds":["IQ-P4-07-TC001"],"requirementIds":["ES01","ES02","ES03","ES04","ES05","ES06","ES07","ES08","ES13","ES15","ES16","ES17","ES18","ES19","ES25","ES29","ES30","ES31"]},
+      {"file":"batch-d-enquiry-submission.spec.ts","line":113,"fixtureLines":[128],"caseIds":["IQ-P4-07-TC002","IQ-P4-07-TC007"],"requirementIds":["ES03","ES04","ES05","ES06","ES12","ES20","ES21","ES25","ES26","ES30"]},
+      {"file":"batch-d-enquiry-submission.spec.ts","line":190,"fixtureLines":[205],"caseIds":["IQ-P4-07-TC003","IQ-P4-07-TC005"],"requirementIds":["ES02","ES09","ES10","ES11","ES12","ES15","ES16","ES17","ES18","ES24","ES26","ES28","ES32"]},
+      {"file":"batch-d-enquiry-submission.spec.ts","line":287,"fixtureLines":[303],"caseIds":["IQ-P4-07-TC001","IQ-P4-07-TC002","IQ-P4-07-TC003","IQ-P4-07-TC004","IQ-P4-07-TC007"],"requirementIds":["ES03","ES04","ES05","ES06","ES07","ES12","ES15","ES19","ES20"]},
+      {"file":"batch-d-lead-management.spec.ts","line":17,"fixtureLines":[32],"caseIds":["IQ-P4-08-TC001"],"requirementIds":["LM01","LM02","LM03","LM04","LM05","LM06","LM08","LM09","LM10","LM15","LM16"]},
+      {"file":"batch-d-lead-management.spec.ts","line":158,"fixtureLines":[173],"caseIds":["IQ-P4-08-TC002"],"requirementIds":["LM03","LM04","LM05","LM06","LM07","LM11","LM12","LM13"]},
+      {"file":"batch-d-lead-management.spec.ts","line":321,"fixtureLines":[337],"caseIds":["IQ-P4-08-TC003"],"requirementIds":["LM14","LM17","LM18"]},
+      {"file":"batch-d-lead-management.spec.ts","line":429,"fixtureLines":[559],"caseIds":["IQ-P4-08-TC001","IQ-P4-08-TC002","IQ-P4-08-TC003","IQ-P4-08-TC004"],"requirementIds":["LM06","LM14","LM16","LM18"]},
+      {"file":"batch-e-concurrency-exploratory.spec.ts","line":19,"fixtureLines":[73],"caseIds":["P4-E-EXP-01"],"requirementIds":["QM08","QM10","QM12","QM13","QM18","QM20"]},
+      {"file":"batch-e-concurrency-exploratory.spec.ts","line":93,"fixtureLines":[109],"caseIds":["P4-E-EXP-01-SEED412"],"requirementIds":["QM05","QM08","QM12","QM15","QM18"]},
+      {"file":"batch-e-pdf-generation.spec.ts","line":30,"fixtureLines":[46],"caseIds":["IQ-P4-10-TC001","IQ-P4-10-TC003"],"requirementIds":["PDF01","PDF02","PDF03","PDF04","PDF05","PDF06","PDF07","PDF08","PDF09","PDF10","PDF11","PDF13","PDF14","PDF15","PDF16","PDF17","PDF18","QM11"]},
+      {"file":"batch-e-pdf-generation.spec.ts","line":192,"fixtureLines":[207],"caseIds":["IQ-P4-10-TC002","IQ-P4-10-TC004","P4-E-EXP-02"],"requirementIds":["PDF04","PDF05","PDF06","PDF07","PDF09","PDF11","PDF12","PDF14","PDF16","PDF17"]},
+      {"file":"batch-e-pdf-generation.spec.ts","line":287,"fixtureLines":[339,761],"caseIds":["IQ-P4-10-TC001","IQ-P4-10-TC002","IQ-P4-10-TC003","IQ-P4-E2E-TC013"],"requirementIds":["PDF02","PDF03","PDF04","PDF05","PDF06","PDF09","PDF10","PDF11","PDF12","PDF16","PDF18"]},
+      {"file":"batch-e-quotations-revisions.spec.ts","line":15,"fixtureLines":[30],"caseIds":["IQ-P4-09-TC001","IQ-P4-09-TC002"],"requirementIds":["QM01","QM02","QM03","QM04","QM05","QM06","QM07","QM08","QM09","QM10","QM11","QM12","QM13","QM14","QM15","QM17","QM18","QM19"]},
+      {"file":"batch-e-quotations-revisions.spec.ts","line":204,"fixtureLines":[221],"caseIds":["IQ-P4-09-TC003","IQ-P4-09-TC004","IQ-P4-09-TC005"],"requirementIds":["QM01","QM04","QM05","QM07","QM08","QM10","QM12","QM13","QM14","QM15","QM16","QM19","QM20"]},
+      {"file":"batch-f-acceptance.spec.ts","line":16,"fixtureLines":[33],"caseIds":["IQ-P4-11-TC001","IQ-P4-E2E-TC012","IQ-P4-E2E-TC015"],"requirementIds":["PDF13","QA02","QA03","QA04","QA05","QA06","QA07","QA11","QA12","QA13","QA16","QA18","QA19","QA20","QM15"]},
+      {"file":"batch-f-acceptance.spec.ts","line":191,"fixtureLines":[206],"caseIds":["IQ-P4-11-TC002","IQ-P4-11-TC005"],"requirementIds":["QA01","QA10","QA11","QA17"]},
+      {"file":"batch-f-acceptance.spec.ts","line":291,"fixtureLines":[308],"caseIds":["IQ-P4-11-TC004"],"requirementIds":["QA15","QA16","QA18","QA19","QA20"]},
+      {"file":"batch-f-acceptance.spec.ts","line":348,"fixtureLines":[394,651],"caseIds":["IQ-P4-11-TC001","IQ-P4-11-TC002","IQ-P4-11-TC004","IQ-P4-E2E-TC015"],"requirementIds":["QA01","QA03","QA15","QA16","QA18","QA19","QA20"]},
+      {"file":"batch-f-booking-requests.spec.ts","line":18,"fixtureLines":[33],"caseIds":["IQ-P4-12-TC001"],"requirementIds":["BR01","BR02","BR03","BR04","BR05","BR06","BR11","BR14","BR17","BR19","BR20"]},
+      {"file":"batch-f-booking-requests.spec.ts","line":149,"fixtureLines":[165],"caseIds":["IQ-P4-12-TC002","IQ-P4-12-TC003","IQ-P4-12-TC005"],"requirementIds":["BR03","BR05","BR06","BR07","BR12","BR13","BR14","BR16","BR20"]},
+      {"file":"batch-f-booking-requests.spec.ts","line":252,"fixtureLines":[268,621],"caseIds":["IQ-P4-12-TC001","IQ-P4-12-TC002","IQ-P4-12-TC003","IQ-P4-12-TC004","IQ-P4-E2E-TC016"],"requirementIds":["BR01","BR02","BR03","BR05","BR07","BR15","BR17","BR19","BR20"]},
+      {"file":"batch-f-concurrency-exploratory.spec.ts","line":14,"fixtureLines":[29],"caseIds":["IQ-P4-11-TC003","P4-F-EXP-01"],"requirementIds":["QA01","QA05","QA08","QA09","QA10","QA11","QA14","QA17"]},
+      {"file":"batch-f-concurrency-exploratory.spec.ts","line":97,"fixtureLines":[113],"caseIds":["IQ-P4-12-TC004","P4-F-EXP-02"],"requirementIds":["BR07","BR08","BR09","BR10","BR12","BR13","BR14","BR15","BR16","BR18","BR20"]},
+      {"file":"batch-g-email-notifications.spec.ts","line":18,"fixtureLines":[34,35],"caseIds":["IQ-P4-13-TC001","IQ-P4-13-TC007","IQ-P4-E2E-TC018"],"requirementIds":["EN01","EN02","EN03","EN09","EN10","EN11","EN19","EN20"]},
+      {"file":"batch-g-email-notifications.spec.ts","line":221,"fixtureLines":[236],"caseIds":["IQ-P4-13-TC002","IQ-P4-13-TC004"],"requirementIds":["EN04","EN08","EN09","EN10","EN11","EN15"]},
+      {"file":"batch-g-email-notifications.spec.ts","line":334,"fixtureLines":[349],"caseIds":["IQ-P4-13-TC003"],"requirementIds":["EN05","EN06","EN07","EN09","EN19"]},
+      {"file":"batch-g-email-notifications.spec.ts","line":452,"fixtureLines":[467,468],"caseIds":["IQ-P4-13-TC007","IQ-P4-13-TC008"],"requirementIds":["EN10","EN11","EN16","EN18","EN20"]},
+      {"file":"batch-g-email-notifications.spec.ts","line":516,"fixtureLines":[533,540,553,573],"caseIds":["IQ-P4-13-TC002","IQ-P4-13-TC003","IQ-P4-13-TC004","IQ-P4-13-TC007","IQ-P4-13-TC008","IQ-P4-E2E-TC002","IQ-P4-E2E-TC018"],"requirementIds":["EN01","EN04","EN06","EN07","EN08","EN09","EN10","EN15","EN18"]},
+      {"file":"batch-g-queue-ses-exploratory.spec.ts","line":22,"fixtureLines":[33,34,55,91],"caseIds":["IQ-P4-13-TC005","IQ-P4-E2E-TC018"],"requirementIds":["EN03","EN13","EN18","EN19","EN20","SP12"]},
+      {"file":"batch-g-queue-ses-exploratory.spec.ts","line":107,"fixtureLines":[123,156,177],"caseIds":["IQ-P4-13-TC005","P4-G-EXP-01"],"requirementIds":["EN03","EN08","EN10","EN12","EN13","EN14","EN19"]},
+      {"file":"batch-g-queue-ses-exploratory.spec.ts","line":305,"fixtureLines":[320],"caseIds":["IQ-P4-13-TC006","P4-G-EXP-02"],"requirementIds":["EN14","EN15","EN16","EN17","EN18","EN20"]},
+      {"file":"batch-g-queue-ses-exploratory.spec.ts","line":475,"fixtureLines":[491],"caseIds":["IQ-P4-13-TC005","IQ-P4-13-TC006","IQ-P4-E2E-TC017"],"requirementIds":["EN01","EN12","EN13","EN14","EN15","EN17","EN18","EN19"]},
+      {"file":"batch-h-analytics-exploratory.spec.ts","line":23,"fixtureLines":[38],"caseIds":["P4-H-EXP-01"],"requirementIds":["BA01","BA02","BA04","BA06","BA07","BA08","BA10","BA11","BA13"]},
+      {"file":"batch-h-analytics-exploratory.spec.ts","line":157,"fixtureLines":[172],"caseIds":["P4-H-EXP-02"],"requirementIds":["BA03","BA05","BA06","BA07","BA09","BA12","BA15","BA16"]},
+      {"file":"batch-h-analytics.spec.ts","line":21,"fixtureLines":[37],"caseIds":["IQ-P4-14-TC001"],"requirementIds":["BA01","BA02","BA03","BA04","BA05","BA06","BA07","BA08","BA09","BA14","BA16"]},
+      {"file":"batch-h-analytics.spec.ts","line":204,"fixtureLines":[220],"caseIds":["IQ-P4-14-TC002"],"requirementIds":["BA02","BA03","BA04","BA05","BA06","BA07","BA08"]},
+      {"file":"batch-h-analytics.spec.ts","line":412,"fixtureLines":[428],"caseIds":["IQ-P4-14-TC003"],"requirementIds":["BA10","BA11","BA12","BA13","BA15"]},
+      {"file":"batch-h-analytics.spec.ts","line":529,"fixtureLines":[552,608,809],"caseIds":["IQ-P4-14-TC001","IQ-P4-14-TC002","IQ-P4-14-TC003","IQ-P4-E2E-TC021","P4-H-EXP-01"],"requirementIds":["BA07","BA09","BA10","BA12","BA15","BA16"]},
+      {"file":"batch-i-compatibility-a11y.spec.ts","line":27,"fixtureLines":[42],"caseIds":["IQ-P4-15-TC005"],"requirementIds":["SP19","SP22","SP23"]},
+      {"file":"batch-i-exploratory-monkey.spec.ts","line":23,"fixtureLines":[39],"caseIds":["P4-I-EXP-01"],"requirementIds":["SP01","SP03","SP10","SP11","SP22"]},
+      {"file":"batch-i-exploratory-monkey.spec.ts","line":137,"fixtureLines":[152],"caseIds":["P4-I-EXP-02"],"requirementIds":["SP03","SP11","SP13","SP22","SP23"]},
+      {"file":"batch-i-performance.spec.ts","line":22,"fixtureLines":[39],"caseIds":["IQ-P4-15-TC004","P4-AUTO-PERF-01"],"requirementIds":["SP15","SP16","SP17","SP18","SP23","SP24"]},
+      {"file":"batch-i-performance.spec.ts","line":193,"fixtureLines":[208],"caseIds":["IQ-P4-15-TC007"],"requirementIds":["SP09","SP15","SP16","SP17","SP18","SP24"]},
+      {"file":"batch-i-performance.spec.ts","line":253,"fixtureLines":[269],"caseIds":["IQ-P4-15-TC004","IQ-P4-15-TC007","P4-AUTO-PERF-01"],"requirementIds":["SP09","SP15","SP16","SP18","SP23"]},
+      {"file":"batch-i-security-authz.spec.ts","line":24,"fixtureLines":[40],"caseIds":["IQ-P4-15-TC001","P4-AUTO-SEC-02"],"requirementIds":["SP01","SP02","SP04","SP05","SP12","SP13","SP14","SP22"]},
+      {"file":"batch-i-security-authz.spec.ts","line":194,"fixtureLines":[209,210],"caseIds":["IQ-P4-15-TC002","P4-AUTO-SEC-03"],"requirementIds":["SP03","SP06","SP09","SP10","SP11"]},
+      {"file":"batch-i-security-authz.spec.ts","line":359,"fixtureLines":[374],"caseIds":["IQ-P4-15-TC003","P4-AUTO-SEC-01"],"requirementIds":["IE56","IE57","IE65","SP06","SP07","SP08","SP09"]},
+      {"file":"batch-i-security-authz.spec.ts","line":446,"fixtureLines":[463,565],"caseIds":["IQ-P4-15-TC001","IQ-P4-15-TC002","IQ-P4-15-TC006","IQ-P4-E2E-TC019"],"requirementIds":["SP01","SP02","SP04","SP05","SP10","SP12","SP13","SP21","SP22"]},
+      {"file":"batch-i-security-authz.spec.ts","line":607,"fixtureLines":[623],"caseIds":["IQ-P4-15-TC002","IQ-P4-15-TC003","IQ-P4-15-TC005","P4-AUTO-SEC-01","P4-AUTO-SEC-03"],"requirementIds":["SP03","SP04","SP06","SP07","SP08","SP09","SP10","SP22"]},
+      {"file":"batch-i-stress-endurance.spec.ts","line":27,"fixtureLines":[45],"caseIds":["P4-I-EXP-03"],"requirementIds":["SP09","SP15","SP18"]},
+      {"file":"batch-j-catalogue-pricing-entitlements.spec.ts","line":17,"caseIds":["IQ-P4-REG-TC007","IQ-P4-E2E-TC026"],"requirementIds":["RT01","RT04","RT08","RT13"]},
+      {"file":"batch-j-catalogue-pricing-entitlements.spec.ts","line":146,"fixtureLines":[163],"caseIds":["IQ-P4-E2E-TC026","P4-J-TPL-70"],"requirementIds":["RT01","RT04"]},
+      {"file":"batch-j-catalogue-pricing-entitlements.spec.ts","line":283,"fixtureLines":[333,340,371,372],"caseIds":["IQ-P4-REG-TC008","P4-J-ENT-01"],"requirementIds":["RT05","RT06","RT13"]},
+      {"file":"batch-j-e2e-journeys.spec.ts","line":537,"fixtureLines":[554],"caseIds":["IQ-P4-E2E-TC002","IQ-P4-E2E-TC010","IQ-P4-E2E-TC017","P4-AUTO-RESIL-01"],"requirementIds":["BR13","CE16","EN01","EN04","EN05","EN06","EN07","EN08","EN13","EN14","EN19","ES09","ES10","ES11","ES14","ES22","RT02","RT05","SP11"]},
+      {"file":"batch-j-e2e-journeys.spec.ts","line":699,"fixtureLines":[716],"caseIds":["IQ-P4-E2E-TC015","IQ-P4-E2E-TC019"],"requirementIds":["BR18","LM17","QA01","QA10","QA11","QA17","QM20","RT06","SP01","SP02"]},
+      {"file":"batch-j-e2e-journeys.spec.ts","line":837,"fixtureLines":[854],"caseIds":["IQ-P4-E2E-TC004","IQ-P4-E2E-TC005","IQ-P4-E2E-TC006","IQ-P4-E2E-TC007","IQ-P4-E2E-TC008","IQ-P4-E2E-TC009","IQ-P4-E2E-TC020","IQ-P4-E2E-TC024"],"requirementIds":["BR17","CE09","ES30","HC06","IE03","IE11","IE25","IE26","IE30","IE44","IE48","PW01","PW13","QA16","RT03","RT08","RT10","SQ09","SQ12"]},
+      {"file":"batch-j-prior-regression-release.spec.ts","line":175,"fixtureLines":[192],"caseIds":["IQ-P4-REG-TC005","IQ-P4-REG-TC006"],"requirementIds":["CE04","CE10","CE11","RT04","RT13"]},
+      {"file":"batch-j-prior-regression-release.spec.ts","line":327,"fixtureLines":[350],"caseIds":["IQ-P4-REG-TC009","IQ-P4-REG-TC010","IQ-P4-REG-TC011"],"requirementIds":["HP08","HP11","RT13"]}
+    ]
   }
 }
