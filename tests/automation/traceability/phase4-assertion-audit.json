@@ -10609,6 +10609,677 @@
         ],
         "applicationExecution": "Not Run",
         "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:78,142,257,277,423,430",
+          "batch-j-e2e-journeys.spec.ts:140,959,972"
+        ],
+        "missingOrIncorrectAssertions": "Stable QR URL across republish has real browser evidence, but the direct share/canonical and multiple-ID assertions use failed explicit Free setup. The QR attribution variant alone is insufficient for copy/share URL and canonical metadata.",
+        "recommendedRemediation": "Assert shared and canonical generator IDs before and after republish on valid Free fixture.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ03",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:59,120,257,353"
+        ],
+        "missingOrIncorrectAssertions": "Browser share stub and cancellation/copy fallback checks need valid Free setup. A stub cannot establish the native OS chooser shown or actual app availability.",
+        "recommendedRemediation": "Assert invocation only on user gesture, payload and honest abort/no-share state using controlled APIs. Separate OS/device runs.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native mobile sheet and installed targets DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ04",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:103,104,105,324,347"
+        ],
+        "missingOrIncorrectAssertions": "wa.me URL decoding proves prefill text in markup after working setup, but current setup aborts. Inspecting href alone omits actual supported web handoff and unsupported-app recovery.",
+        "recommendedRemediation": "Observe initiated supported URL/prefill with controlled navigation and preserve native handoff evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "WhatsApp app/web availability and native handoff DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ05",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:115,119,257,360,361"
+        ],
+        "missingOrIncorrectAssertions": "Exact Facebook URL and Instagram open/copy honest fallback are asserted in blocked Free tests. No controlled click destination assertion for Facebook; native OS or app launch remains external.",
+        "recommendedRemediation": "Verify real gesture opens supported external destination and fallback does not claim a successful send.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native Instagram/Facebook handoffs DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ06",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:109,111,113,349,350,366",
+          "batch-g-email-notifications.spec.ts:192"
+        ],
+        "missingOrIncorrectAssertions": "Exact mailto subject/body/link and fallback are meaningful, but primary explicit Free fixture and secondary paid fixture cannot run their app assertions. Composer launch not demonstrated by inspecting an attribute.",
+        "recommendedRemediation": "Require current composed URL on real click and a selectable payload on browser recovery in default Free.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual mail client DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:332,333,335,340,343"
+        ],
+        "missingOrIncorrectAssertions": "Default/reset/max length and literal display of markup attack sentinel with no image insertion is direct coverage behind the invalid Free fixture. Empty input/back-to-default and serialized platform URL can be detached from preview.",
+        "recommendedRemediation": "Keep the signed-in owner path runnable and verify empty/edit/reset plus actual outgoing plain text.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ11",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:201,209,211,212,213,398",
+          "batch-j-e2e-journeys.spec.ts:954,972"
+        ],
+        "missingOrIncorrectAssertions": "Independent decoders and size/quiet zone/contrast checks exist in blocked Free cases. PNG acceptance permits 3.5 modules when standard four-module quiet zone is expected by SVG and print margin. J decodes SVG only and doesn't inspect print artifact.",
+        "recommendedRemediation": "Specify approved quiet-zone geometry and validate PNG/SVG produced by runnable owner UI; retain print scan as separate evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical screen/print scan DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ14",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:83,91,377,381",
+          "batch-j-e2e-journeys.spec.ts:950,952"
+        ],
+        "missingOrIncorrectAssertions": "Keyboard tabs and focused copy fallback are intentional but fail setup. J viewport check is on the public quotation, not sharing tabs or copy fallback.",
+        "recommendedRemediation": "Exercise both share/QR tabs and retry/copy at exact 320 px and desktop with readable focus and no clipped controls.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual app fallback behavior on supported physical devices.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:234,436,447,448,478,491,492",
+          "batch-j-e2e-journeys.spec.ts:889"
+        ],
+        "missingOrIncorrectAssertions": "Precise pause/archive 404 and unchanged enquiry counts are present behind broken Free setup. J pauses a form but doesn't attempt anonymous submit through the shared URL.",
+        "recommendedRemediation": "Use a viable Free share fixture and assert explicit inactive page and zero new enquiries/outbox on pause/archive.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ17",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:185,209,214,406,407,408",
+          "batch-j-e2e-journeys.spec.ts:956,972"
+        ],
+        "missingOrIncorrectAssertions": "J obtains an actual locally encoded SVG data URI. Full browser egress/download/format assertions depend on explicit Free SQL, and an import/string match alone does not prove no remote QR dependency.",
+        "recommendedRemediation": "Use default plan and inspect actual generation with external requests blocked; confirm both downloads and local package provenance.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ19",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:103,115,119,125,356,360"
+        ],
+        "missingOrIncorrectAssertions": "Correct hrefs plus truthful Instagram/copy fallback are designed, but all tests block in fixture. Merely valid href/visible status misses accidental click handler preventing supported application launch.",
+        "recommendedRemediation": "Intercept navigation after real click and assert the chosen supported action; record native launch separately.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Installed app and system share evidence DEF-06.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:103,104,113,347,350,370"
+        ],
+        "missingOrIncorrectAssertions": "Unicode/ampersand and CRLF assertions are sound comparisons for actual link DOM, but explicit Free provisioning is invalid. Some custom checks use contains so duplication of link/text can escape.",
+        "recommendedRemediation": "Use viable guest fixture and compare decoded exact prepared payload for applicable providers including copy/native API.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ21",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:83,119,125,356,360,366,370"
+        ],
+        "missingOrIncorrectAssertions": "Focus and exact fallback text are asserted with native failure simulations, but expected states rely on invalid Free SQL. Browser absence/emulated cancellation is a different condition than a device missing an installed app.",
+        "recommendedRemediation": "Retain controlled native API rejection and clipboard failures; explicitly test missing native support and confirm no delivery claim.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual device fallback DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ22",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:59,120,125,353"
+        ],
+        "missingOrIncorrectAssertions": "Stubbed navigator.share captures the directly triggered path, but cannot establish actual sheet. Current Free fixture aborts before the stub is installed.",
+        "recommendedRemediation": "Verify no invocation until the real More apps gesture and compare exact payload/cancel outcome in a valid app path.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual native sheet DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ23",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:319,347,361,366",
+          "batch-j-e2e-journeys.spec.ts:137,140"
+        ],
+        "missingOrIncorrectAssertions": "One regex excludes some connect/sign-in words in failing Free fixture, but presence of outgoing links without live user gesture would not detect a later mandatory account requirement. Direct sharing E2E doesn't select social targets.",
+        "recommendedRemediation": "Complete supported UI actions with no connected social identity while allowing provider-side sign-in where applicable.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Third-party app/provider UX.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "SQ25",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:125,133,411,412,413"
+        ],
+        "missingOrIncorrectAssertions": "No enquiries/visits/outbox counts after gestures are useful. They fail setup and wouldn't detect an unauthorized outgoing publish/send request not using those tables.",
+        "recommendedRemediation": "Track actual outgoing requests and local counters across preview, click and cancellation, control navigation and avoid dispatch to real recipients.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "OS-owned confirmation mechanics.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:514,552,568,884,983,1024"
+        ],
+        "missingOrIncorrectAssertions": "Centralized UI, per-installation results and two entry points are meaningful but all mapped app paths require invalid Free pricing setup. Count-only assertion would not prove correct scope.",
+        "recommendedRemediation": "Open actual health checker from installation and scoped dashboard under working Free set-up with separate status rows.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC02",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:780,792,819,884,938,941,960,1179"
+        ],
+        "missingOrIncorrectAssertions": "Connection and automated post-mode/republish checks poll current records, including scan-budget non-growth. All app setup paths fail before these assertions. Timestamp greater-or-equal alone can allow a no-op when other expected fields stayed the same.",
+        "recommendedRemediation": "Assert a new persisted check and tally after real install or relevant changes and verify no unrelated rescan; require exact new evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:514,548,884,993,1001,1007"
+        ],
+        "missingOrIncorrectAssertions": "Manual click, busy and named response rows are well defined but route and plan fixtures block execution. The gate should measure one app check request per gesture and result identity or timestamp.",
+        "recommendedRemediation": "Use default Free, count one genuine check and bind UI rows/time to that returned persisted status.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:726,730,731,884,1007,1009"
+        ],
+        "missingOrIncorrectAssertions": "Actual scanner helper separates 200/404/503 through injected transport. Health UI verifies inconclusive site only behind bad fixtures and doesn't establish diagnostic positive/negative result across verified connections.",
+        "recommendedRemediation": "Connect controlled site outcomes to persisted named website check and user recovery states.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Caveat on external network data.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:936,938,948,976,1016,1020",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Tests distinguish unverified connected plugin from failed disconnected plugin on intended data. App path aborts on explicit Free setup and J API manifest isn't health diagnosis. There is no evidenced healthy supported scan in these cases.",
+        "recommendedRemediation": "Validate actual scoped plugin check with configured installation evidence and wrong/unconfirmed control after valid setup.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Genuine remote WordPress approval DEF-04.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:728,729,884,1007,1009"
+        ],
+        "missingOrIncorrectAssertions": "Controlled parser distinguishes exact vs unrelated button links. App row after manual check proves public rendering unrelated to what external button actually points at. Explicit Free path fails before UI.",
+        "recommendedRemediation": "Route controlled successful/incorrect destinations through diagnostic result persistence and compare specific destination row.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC08",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:716,717,718,884,958,1017",
+          "batch-c-integrations-popup.spec.ts:666"
+        ],
+        "missingOrIncorrectAssertions": "Parser handles correct inline and malformed/missing marker. Lifecycle case checks unverified inline/popup under blocked fixture setup. Real iframe rendering assertion is separate and does not prove health classification.",
+        "recommendedRemediation": "Show appropriate positive and unsupported inline evidence through real check/persist/UI on a working fixture.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public Wix/WP native installation.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC09",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:951,958,1016,1017",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Switched mode persists popup, unverified checked status and failed plugin control concept; fixture blocked. Manifest mode does not prove diagnostic sees a correct installed popup. Static checks should not greenlight an untested launcher.",
+        "recommendedRemediation": "Test verified hosted popup with controlled placement proof and diagnosis that honestly remains unverified without actual launcher evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical external interaction.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC11",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:884,895,914,919,923,925"
+        ],
+        "missingOrIncorrectAssertions": "Expected $150.00 is independently compared to browser and a rendering pass status, with unknown default kept unverified. Explicit Free setup fails, and health status lacks persisted amount/fixture explained by server result. Positive case declares Rooms required without a default in data.",
+        "recommendedRemediation": "Use a valid configured/default case and a missing default control, compare actual rendered independent amount and appropriate health evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC12",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:549,553,1052,1158,1159,1208"
+        ],
+        "missingOrIncorrectAssertions": "Asserts hosted viewport marker and external unverified copy, which is the right evidence distinction. Default-invalid seeded plan blocks all live health cases. Marker alone can't establish physical usability.",
+        "recommendedRemediation": "Use valid fixture and assert exact hosted check condition and honest external unknown; measure narrow layout separately.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical website and device verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC13",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:749,760,1052,1192,1215,1219,1244,1271"
+        ],
+        "missingOrIncorrectAssertions": "HTTP downgrade and private frame headers have controlled evidence. The displayed HTTPS and blocked-frame results are inserted directly into DB, so they verify presentation only, not diagnosis/mapping; app checks are blocked by fixture.",
+        "recommendedRemediation": "Separate pure display test from scanner use of actual header/HTTPS fixture, compare persisted outcome before rendering.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Live external HTTPS/CSP proof.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC17",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:780,850,854,1052,1185,1319,1329,1339",
+          "batch-c-security-exploratory.spec.ts:318"
+        ],
+        "missingOrIncorrectAssertions": "503 injection shows user retry, and optimistic race plus restoration checks test coarse recovery. These fail setup. Both race responses may be 409, pass and recover no operation; no required winner or durable conflict outcome is asserted.",
+        "recommendedRemediation": "Require a known winning change plus exact persisted mode/version and successful safe retry without duplicate leads or scan calls.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:1052,1152,1161,1168,1264",
+          "batch-j-e2e-journeys.spec.ts:931"
+        ],
+        "missingOrIncorrectAssertions": "Correct living hosted fallback and actual price after click, with link hidden when inactive, are asserted behind failed fixture. Distribution view shows share link but not failed diagnosis→working hosted progression.",
+        "recommendedRemediation": "Keep fallback tied to active form record and assert actual hosted response after a genuine failed check.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC21",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:1001,1009,1024,1052,1128,1147,1157,1207"
+        ],
+        "missingOrIncorrectAssertions": "Five UI states are distinguished using controlled pending and errored responses and persisted result data, but schema-blocking setup prevents assertion. Some pass/fail UI is projected from injected rows rather than genuine classification.",
+        "recommendedRemediation": "Use injected UI state explicitly and at least one app-driven case per result family with real persisted evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC22",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:1052,1093,1100,1112,1113,1114",
+          "batch-c-integrations-popup.spec.ts:2061"
+        ],
+        "missingOrIncorrectAssertions": "Three named installation timestamps and independently scoped results make strong state checks, but fixture blocks setup. Current checks compare stored IDs once after manual actions, without a scan case proving sibling state unchanged after one failed verification.",
+        "recommendedRemediation": "Reconcile whole independent result snapshots before and after unique successful and failing checks with valid setup.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC24",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:621,623,674,738,749,1362,1420",
+          "batch-c-security-exploratory.spec.ts:83"
+        ],
+        "missingOrIncorrectAssertions": "Pure timeout and redirect-bound controls are relevant. Live rate checks fail before requests because the plan helper is invalid. Source constants for body/header size are not behavior at the boundary.",
+        "recommendedRemediation": "Run authorized synthetic boundary requests on valid fixtures, asserting exact 429/budget isolation and body/header timing/size behavior with controlled transport.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC25",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:633,654,749,760,1052,1403",
+          "batch-c-security-exploratory.spec.ts:70,112"
+        ],
+        "missingOrIncorrectAssertions": "DNS/redirect helper checks avoid a prohibited second fetch in controlled inputs. Tenant route rejection and app isolation paths stop at invalid setup. Inspection alone cannot establish destination pinning for real transport or that invalid requests leave state/budget intact.",
+        "recommendedRemediation": "Keep unit-like checks and add safe route validation, matching before/after scoped records with a passing positive control.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "HC27",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-sharing-qr-health.spec.ts:538,550,1052,1061,1417",
+          "batch-c-security-exploratory.spec.ts:166"
+        ],
+        "missingOrIncorrectAssertions": "Browser outbound blocking and selected dependency-name regex are useful but blocked by fixture and miss server traffic/called dependencies. No reliance on a paid monitor is supported by actual basic diagnostic path under isolated outbound controls.",
+        "recommendedRemediation": "Demonstrate named local check success with server controlled transport/dependency inspection, avoiding paid or production services.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
       }
     ],
     "supplementalCaseReviews": [
@@ -10743,42 +11414,8 @@
         "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "IE and PW",
+    "lastCompletedBatch": "SQ and HC",
     "pendingIds": [
-      "SQ01",
-      "SQ03",
-      "SQ04",
-      "SQ05",
-      "SQ06",
-      "SQ07",
-      "SQ11",
-      "SQ14",
-      "SQ15",
-      "SQ17",
-      "SQ19",
-      "SQ20",
-      "SQ21",
-      "SQ22",
-      "SQ23",
-      "SQ25",
-      "HC01",
-      "HC02",
-      "HC03",
-      "HC05",
-      "HC06",
-      "HC07",
-      "HC08",
-      "HC09",
-      "HC11",
-      "HC12",
-      "HC13",
-      "HC17",
-      "HC19",
-      "HC21",
-      "HC22",
-      "HC24",
-      "HC25",
-      "HC27",
       "ES03",
       "ES04",
       "ES05",
@@ -10878,16 +11515,16 @@
     ],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 97,
-      "pending": 130,
+      "reviewed": 131,
+      "pending": 96,
       "correctlyComplete": 3,
-      "incorrectlyComplete": 69,
-      "correctlyPartial": 23,
+      "incorrectlyComplete": 91,
+      "correctlyPartial": 35,
       "incorrectlyPartial": 2,
-      "weakOrMissingAssertions": 91,
-      "falsePositiveRisks": 25,
-      "refactoringCandidates": 8,
-      "testRewriteCandidates": 8
+      "weakOrMissingAssertions": 125,
+      "falsePositiveRisks": 32,
+      "refactoringCandidates": 9,
+      "testRewriteCandidates": 9
     }
   }
 }
