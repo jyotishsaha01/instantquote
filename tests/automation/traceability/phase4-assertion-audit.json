@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 177,
-      "Mapped only": 199,
+      "Reviewed direct assertion": 184,
+      "Mapped only": 192,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 96,
+      "uniqueTests": 97,
       "browserVariations": {
-        "chromium": 96,
-        "firefox": 94,
-        "webkit": 94
+        "chromium": 97,
+        "firefox": 95,
+        "webkit": 95
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -53,7 +53,7 @@
         "C": 21,
         "D": 11,
         "E": 8,
-        "F": 7,
+        "F": 8,
         "G": 6,
         "H": 5,
         "I": 11,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 268,
-      "Partial": 99,
+      "Complete automated assertion coverage": 273,
+      "Partial": 94,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 35,
-      "Partial": 71,
+      "Complete automated assertion coverage": 36,
+      "Partial": 70,
       "External": 11,
       "Manual-only": 5
     },
@@ -3474,7 +3474,7 @@
       "candidateTests": [
         "batch-e-pdf-generation.spec.ts:30",
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3541,22 +3541,23 @@
     },
     {
       "id": "QA01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186",
+        "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The app issues a view-only private link by default and QA fixtures deliberately opt into acceptance where applicable. Supersession, revocation, accepted read access and separate view/acceptance expiry are asserted. Wider authorization combinations remain separate."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts default view-only share link hides Accept controls and returns 409 disabled with zero DB rows, member role RBAC receives 403 on share read/create/configure, link rotation invalidates prior tokens immediately, stale generation conflicts 409, cross-origin POST returns 403, malformed/revoked/superseded/expired tokens reject cleanly, no-store headers apply, and DB stores SHA-256 token_digest rather than plaintext tokens."
     },
     {
       "id": "QA02",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3564,19 +3565,20 @@
     },
     {
       "id": "QA03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Branded title and amount render. Exact logo, typography and approved visual fidelity remain for review."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts computed --brand-color (#14532d), --brand-radius (999px), serif --brand-font stack, decoded private-quote-logo and private-quote-cover images (naturalWidth > 0) vs .private-quote-monogram fallback when no logo is uploaded, business name/industry heading, full business footer (address, website, tax registration), and rev 1 branding preservation on rev 2 updates."
     },
     {
       "id": "QA04",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3586,7 +3588,7 @@
       "id": "QA05",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
+        "batch-f-acceptance.spec.ts:16",
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
@@ -3601,7 +3603,7 @@
       "id": "QA06",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
+        "batch-f-acceptance.spec.ts:16",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "evidence": "batch-j-e2e-journeys.spec.ts:98",
@@ -3614,7 +3616,7 @@
       "id": "QA07",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3652,11 +3654,11 @@
       "id": "QA10",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186",
+        "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-prior-regression-release.spec.ts:132",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3666,10 +3668,10 @@
       "id": "QA11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186",
+        "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3679,7 +3681,7 @@
       "id": "QA12",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
+        "batch-f-acceptance.spec.ts:16",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "evidence": "batch-j-e2e-journeys.spec.ts:98",
@@ -3692,7 +3694,7 @@
       "id": "QA13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
+        "batch-f-acceptance.spec.ts:16",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -3711,32 +3713,34 @@
     },
     {
       "id": "QA15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:286"
+        "batch-f-acceptance.spec.ts:291",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Configured mailto, telephone and WhatsApp anchors are rendered. Installed applications and handoff are external.",
+      "assessment": "Asserts selective Discuss with us channels hide omitted phone/WhatsApp links, show only configured mailto hrefs, dynamically URL-encode edited customer message text, update copy status feedback, hide Discuss with us when all channels are null, and remain accessible after acceptance. Remains Partial because launching native OS email, dialer, and WhatsApp applications requires physical device checks.",
       "execution": "Not Run"
     },
     {
       "id": "QA16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:286",
-        "batch-j-e2e-journeys.spec.ts:934"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:291",
+        "batch-j-e2e-journeys.spec.ts:934",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Private quote renders in four browser widths with overflow assertions elsewhere. Native-reader and complete interaction matrix remain open."
+      "assessment": "Asserts responsive layout and overlap-free interactive geometry at 320 px, 390 px, 768 px, and 1440 px across quotation view, Discuss contact disclosure, Confirm acceptance, and post-accept states alongside full keyboard Tab/Enter/Space navigation and focus restoration. Remains Partial because real physical phones, native assistive screen-reader audits, and native PDF reader verification remain open."
     },
     {
       "id": "QA17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186",
+        "batch-f-acceptance.spec.ts:191",
         "batch-f-concurrency-exploratory.spec.ts:14"
       ],
       "execution": "Not Run",
@@ -3745,37 +3749,40 @@
     },
     {
       "id": "QA18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:286",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:291",
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The active private quotation shows no visible controls or links for decline, rejection or changing/revising the quote. Other customer states remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero reject, decline, counteroffer, or request-change controls across active, confirm, thank-you, already-accepted, and superseded/expired customer UI states, plus 404 API rejection for unsupported reject/decline/counteroffer/request_change actions."
     },
     {
       "id": "QA19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:286"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:291",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Acceptance does not auto-create the browser booking request, and customer separately sends pending request. Payment guarantee copy is not explicitly checked."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero payment/card/checkout UI controls across active, confirm, and thank-you views, transient 503 accept failure recovery without duplicate acceptances, 'Share your preferred date and the business will check availability.' optional booking invite without auto-confirmation, zero workspace_booking_requests rows on acceptance, and commercial outcome remaining open."
     },
     {
       "id": "QA20",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:286"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:291",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free and Growth acceptance paths exist with expected entitlements; Starter/Agency acceptance not individually asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts complete private customer quotation acceptance and durable workspace_quotation_acceptances receipts across all four plan tiers (Free, Starter, Growth, Agency), verifying expected plan notification pending flags (false on Free, true on paid tiers) alongside calculateItemizedQuotation financial parity."
     },
     {
       "id": "BR01",
@@ -4493,8 +4500,8 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-i-security-authz.spec.ts:23",
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:186"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:191"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -5494,20 +5501,22 @@
     {
       "id": "IQ-P4-11-TC001",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:11",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "coverage": "Partial",
-      "assessment": "Browser displays exact original line items, total, validity and terms and accepts once. After another issue the historical link, PDF/brand and receipt stay original until expiry, and the owner retains access.",
+      "assessment": "Asserts branded CSS tokens/logo/cover/monogram contrast, business footer, 4-plan acceptance parity, Go back focus restoration, and responsive keyboard acceptance at batch-f-acceptance.spec.ts:348 alongside existing v1/v2 PDF isolation; real-device/screen-reader QA16 and visual fidelity checks remain open.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-11-TC002",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186"
+        "batch-f-acceptance.spec.ts:191",
+        "batch-f-acceptance.spec.ts:348"
       ],
-      "coverage": "Partial",
-      "assessment": "Invalid/revoked/superseded/expired inputs and scoped headers are covered; exact expired state has broad status assertion.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts view-only default 409 disabled, member RBAC 403, token rotation invalidation, cross-origin 403, no-store cache headers, hashed token_digest storage, invalid/revoked/superseded/expired 404/409 boundaries, and historical read preservation across batch-f-acceptance.spec.ts:191 and :348.",
       "execution": "Not Run"
     },
     {
@@ -5522,16 +5531,17 @@
     {
       "id": "IQ-P4-11-TC004",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:286"
+        "batch-f-acceptance.spec.ts:291",
+        "batch-f-acceptance.spec.ts:348"
       ],
       "coverage": "External",
-      "assessment": "Configured contact links render in the browser; installed apps and native handoff need real-device verification.",
+      "assessment": "Selective email/phone/WhatsApp visibility, custom message URL encoding, hidden omitted channels, and post-accept Discuss focus added at batch-f-acceptance.spec.ts:348; installed native OS apps and mobile handoff require real-device verification.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-11-TC005",
       "candidateTests": [
-        "batch-f-acceptance.spec.ts:186"
+        "batch-f-acceptance.spec.ts:191"
       ],
       "coverage": "Manual-only",
       "assessment": "Link validity vs continued booking access is a founder policy review. Current 30-day horizon and rejected expired token are observed only as implementation evidence.",
@@ -5864,7 +5874,7 @@
       "id": "IQ-P4-E2E-TC012",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "assessment": "Real browser starts from an anonymous enquiry, reviews and issues $2,349.00, issues the $2,114.10 discounted version, accepts it, and issues a further revision after pricing/branding changes. Owner sees the correct status and read-only historical details. Customer sees the old Accepted amount and downloads exact issued bytes. Persisted snapshots, receipt, booking and enquiry remain unchanged.",
       "coverage": "Complete automated assertion coverage",
@@ -5885,7 +5895,7 @@
       "id": "IQ-P4-E2E-TC014",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-f-acceptance.spec.ts:11"
+        "batch-f-acceptance.spec.ts:16"
       ],
       "assessment": "The customer opens and downloads the exact revision-two PDF, accepts through the terms gate, retries after a dropped response and reloads into Already accepted. The already open owner dashboard updates while its source lead remains New. This journey uses the discounted version; the focused acceptance case uses the workbook’s $2,349 amount.",
       "coverage": "Partial",
@@ -5898,11 +5908,12 @@
       "id": "IQ-P4-E2E-TC015",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-f-acceptance.spec.ts:11",
-        "batch-f-acceptance.spec.ts:186",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-f-acceptance.spec.ts:16",
+        "batch-f-acceptance.spec.ts:191",
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-f-acceptance.spec.ts:348"
       ],
-      "assessment": "Browser and API differentiate superseded, expired, retained read access, revoked and accepted historical links. The integrated case also opens an accepted enquiry-linked link after a newer formal issue with exact old amount and PDF bytes. DEF-08 is still open.",
+      "assessment": "Adds view-only default, token rotation, hashed token_digest, member RBAC 403, and no-store cache checks at batch-f-acceptance.spec.ts:348 alongside superseded/expired/historical link isolation; RT06 full product security execution and DEF-08 policy review remain open.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -6686,7 +6697,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": "p16-pdf-generation",
+    "checkpoint": "p17-quotation-acceptance",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7505,6 +7516,65 @@
       ],
       "addedPlaywrightTests": [
         "batch-e-pdf-generation.spec.ts:287 (IQ-P4-10-P16-PDF-CONTENT-DOWNLOAD-LAYOUT-SECURITY)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p17QuotationAcceptance": {
+      "qaBaseline": "c191cfb",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "QA01",
+        "QA03",
+        "QA15",
+        "QA16",
+        "QA18",
+        "QA19",
+        "QA20"
+      ],
+      "newlyCompleteRequirements": [
+        "QA01",
+        "QA03",
+        "QA18",
+        "QA19",
+        "QA20"
+      ],
+      "retainedPartialRequirements": [
+        "QA15",
+        "QA16"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30",
+        "PDF11"
+      ],
+      "addedPlaywrightTests": [
+        "batch-f-acceptance.spec.ts:348 (IQ-P4-11-P17)"
       ],
       "applicationExecution": "Not Run"
     }

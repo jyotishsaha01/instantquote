@@ -3,7 +3,12 @@ import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
 import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
-import { syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
+import {
+  assertInteractiveGeometryAndNoOverlap,
+  assertNoHorizontalOverflow,
+  injectTransientNetworkFailure,
+} from "../../helpers/resilience.ts";
+import { buildBusinessProfile, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
@@ -337,6 +342,381 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         testInfo,
         "Browser link markup verified; actual Android/iOS mail composer, dialer, and WhatsApp app handoff requires physical phone testing (DEF-06 / QA15).",
       );
+    },
+  );
+
+  test(
+    "IQ-P4-11-P17: Secure view-only links, RBAC/origin guards, branded CSS tokens/logo/monogram, selective Discuss channels, zero reject/payment workflows across all states, responsive keyboard flow & 4-plan acceptance parity @phase4 @conversion @security @exploratory",
+    async ({ browser, harness, provisionRoleMatrix, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "F",
+        module: "4.11 Quotation Acceptance — P17 Coverage",
+        requirementId: "QA01,QA03,QA15,QA16,QA18,QA19,QA20",
+        scenarioId: "Share Link Security, Branded Presentation, Contact Toggles, Rejection/Payment Absence & Multi-Plan Parity",
+        testCaseId: "IQ-P4-11-TC001,IQ-P4-11-TC002,IQ-P4-11-TC004,IQ-P4-E2E-TC015",
+        tags: ["@phase4", "@conversion", "@security", "@exploratory"],
+        expectedResult:
+          "Default share links stay view-only (409 disabled); member/wrong-origin requests fail; branded CSS tokens/logo/cover/monogram render cleanly; selective contact methods update URLs without rejecting or collecting payment across all customer states; responsive/keyboard checks succeed; Starter and Agency acceptances persist accurately.",
+      });
+
+      const unsupportedControlPattern = /(?:reject|decline|counteroffer|request (?:a )?(?:change|revision))/iu;
+      const paymentControlPattern = /(?:pay now|credit card|card number|checkout|payment method|stripe)/iu;
+
+      // 1) Role matrix (Growth GBP) for RBAC, branding tokens, view-only default, contact toggles, 5-state negative controls & 503 recovery
+      const { workspace, owner, member } = await provisionRoleMatrix({
+        currency: "GBP",
+        workspaceName: "Atelier Home Studio",
+      });
+      await owner.api.patchWorkspace(workspace.id, {
+        ...buildBusinessProfile({
+          name: "Atelier Home Studio",
+          industry: "Home cleaning",
+          countryCode: "GB",
+          website: "https://atelier-qa.example.test",
+          contactEmail: owner.user.email,
+          locale: "en-GB",
+          timeZone: "Europe/London",
+          currency: "GBP",
+          color: "#14532d",
+        }),
+        branding: { font: "serif", button: "pill" },
+        info: {
+          phone: "+442079460999",
+          address: "742 Evergreen Terrace, Suite 4B",
+          description: "Bespoke residential care.",
+          taxRegistration: "GB554433221",
+          validityDays: 14,
+          terms: "Payment due within 14 days of acceptance.",
+        },
+      });
+      harness.setWorkspacePlan(workspace.id, "growth");
+
+      const logoBuf = await syntheticPngBuffer("#14532d", 64, 64);
+      const coverBuf = await syntheticPngBuffer("#d9f99d", 320, 180);
+      expect((await owner.api.uploadLogo(workspace.id, "atelier-logo.png", "image/png", logoBuf)).status()).toBe(200);
+      expect((await owner.api.uploadCover(workspace.id, "atelier-cover.png", "image/png", coverBuf)).status()).toBe(200);
+
+      const items = [
+        { label: "Deep Oven Clean", quantity: 2, unitCents: 6_500 },
+        { label: "Conservatory Polish", quantity: 1, unitCents: 9_500 },
+      ];
+      const oracle = calculateItemizedQuotation({ items, discountCents: 1_500, taxCents: 4_200 });
+      expect(oracle.totalCents).toBe(25_200);
+
+      // Issue quotation directly via API so initial share link creation defaults to view-only (acceptanceEnabled = false)
+      const qId = randomUUID();
+      const draftPayload = {
+        title: "Atelier Branded Acceptance Quote",
+        customerName: "Jane Eyre",
+        customerEmail: syntheticEmail("jane-qa17"),
+        currency: "GBP" as const,
+        validUntil: "2099-12-31",
+        terms: "Payment due upon completion of agreed service.",
+        discountCents: oracle.discountCents,
+        taxCents: oracle.taxCents,
+        items,
+      };
+      expect((await owner.api.saveManualQuotation(workspace.id, qId, { version: 0, draft: draftPayload })).status()).toBe(201);
+      const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, qId)).json()) as { review: string };
+      expect((await owner.api.issueManualQuotation(workspace.id, qId, 1, review)).status()).toBe(201);
+
+      const firstShareRes = await owner.api.postQuotationShare(workspace.id, qId, { action: "create", generation: null });
+      expect(firstShareRes.status()).toBe(200);
+      const firstShare = (await firstShareRes.json()) as { token: string; generation: string };
+
+      // QA01: Member RBAC (403), hashed DB token_digest & share link rotation invalidating first token
+      expect((await member.api.getQuotationShare(workspace.id, qId)).status()).toBe(403);
+      expect(
+        (await member.api.postQuotationShare(workspace.id, qId, { action: "revoke", generation: firstShare.generation })).status(),
+      ).toBe(403);
+      expect(
+        (
+          await member.api.patchQuotationShare(workspace.id, qId, {
+            generation: firstShare.generation,
+            acceptanceEnabled: true,
+            email: null,
+            phone: null,
+            whatsapp: null,
+          })
+        ).status(),
+      ).toBe(403);
+
+      // Rotating share link invalidates prior token immediately; stale generation conflicts (409)
+      const rotatedShareRes = await owner.api.postQuotationShare(workspace.id, qId, {
+        action: "create",
+        generation: firstShare.generation,
+      });
+      expect(rotatedShareRes.status()).toBe(200);
+      const { token: activeToken, generation: activeGen } = (await rotatedShareRes.json()) as {
+        token: string;
+        generation: string;
+      };
+      expect(activeToken).not.toBe(firstShare.token);
+      expect(
+        (
+          await owner.api.patchQuotationShare(workspace.id, qId, {
+            generation: firstShare.generation,
+            acceptanceEnabled: true,
+            email: null,
+            phone: null,
+            whatsapp: null,
+          })
+        ).status(),
+      ).toBe(409);
+
+      const dbDigest = harness.queryScalar(
+        `select token_digest from public.workspace_quotation_share_links where workspace_id = '${workspace.id}' and quotation_id = '${qId}'`,
+      );
+      expect(dbDigest).toBe(createHash("sha256").update(activeToken).digest("hex"));
+      expect(dbDigest).not.toBe(activeToken);
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        // Prior rotated token is immediately 404
+        expect((await anon.api.postPublicQuotationAccess({ token: firstShare.token, action: "view" })).status()).toBe(404);
+
+        // Wrong-origin request fails 403; disallowed extra fields & unsupported reject/change actions fail 404
+        const badOriginRes = await fetch(`${qaEnv.baseURL}/api/public-quotations/access`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Origin: "https://evil.example.test" },
+          body: JSON.stringify({ token: activeToken, action: "view" }),
+        });
+        expect(badOriginRes.status).toBe(403);
+        expect(
+          (await anon.api.postPublicQuotationAccess({ token: activeToken, action: "view", extra: true })).status(),
+        ).toBe(404);
+        for (const unsupportedAction of ["reject", "decline", "counteroffer", "request_change"]) {
+          expect(
+            (await anon.api.postPublicQuotationAccess({ token: activeToken, action: unsupportedAction })).status(),
+          ).toBe(404);
+        }
+
+        // View response includes no-store cache headers & default acceptanceEnabled = false
+        const viewRes = await anon.api.postPublicQuotationAccess({ token: activeToken, action: "view" });
+        expect(viewRes.status()).toBe(200);
+        expect(viewRes.headers()["cache-control"]).toContain("no-store");
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: activeToken,
+              action: "accept",
+              revision: 1,
+              totalCents: oracle.totalCents,
+              currency: "GBP",
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(409);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where quotation_id = '${qId}'`),
+        ).toBe("0");
+
+        // Customer views default view-only link: branded theme, logo, cover, footer & hidden Accept / Discuss buttons
+        const customerPage = new CustomerConversionPage(anon.page);
+        await customerPage.gotoQuotation(activeToken);
+        await expect(customerPage.titleHeading).toContainText("Atelier Branded Acceptance Quote");
+        await expect(customerPage.acceptButton).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: "Discuss with us" })).toHaveCount(0);
+
+        const brandStyles = await anon.page.locator("main.private-quotation-shell").evaluate((el) => {
+          const style = getComputedStyle(el);
+          return {
+            brandColor: style.getPropertyValue("--brand-color").trim().toLowerCase(),
+            brandRadius: style.getPropertyValue("--brand-radius").trim(),
+            brandFont: style.getPropertyValue("--brand-font").trim().toLowerCase(),
+          };
+        });
+        expect(brandStyles.brandColor).toBe("#14532d");
+        expect(brandStyles.brandRadius).toBe("999px");
+        expect(brandStyles.brandFont).toContain("serif");
+        await expect(anon.page.locator("img.private-quote-logo")).toBeVisible();
+        await expect.poll(() => anon.page.locator("img.private-quote-logo").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+        await expect(anon.page.locator("img.private-quote-cover")).toBeVisible();
+        await expect.poll(() => anon.page.locator("img.private-quote-cover").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+        await expect(anon.page.locator(".private-quote-monogram")).toHaveCount(0);
+        await expect(anon.page.locator(".private-quote-brand")).toContainText("Atelier Home Studio");
+        await expect(anon.page.locator(".private-quote-brand")).toContainText("Home cleaning");
+        await expect(anon.page.locator(".private-quote-business")).toContainText("742 Evergreen Terrace, Suite 4B");
+        await expect(anon.page.locator(".private-quote-business")).toContainText("https://atelier-qa.example.test");
+        await expect(anon.page.locator(".private-quote-business")).toContainText("Tax registration GB554433221");
+
+        // Enable acceptance, booking invite & email-only Discuss channel
+        const cfgRes = await owner.api.patchQuotationShare(workspace.id, qId, {
+          generation: activeGen,
+          acceptanceEnabled: true,
+          email: "desk@atelier.example.test",
+          phone: null,
+          whatsapp: null,
+        });
+        expect(cfgRes.status()).toBe(200);
+        const { generation: cfgGen } = (await cfgRes.json()) as { generation: string };
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, qId, {
+              generation: cfgGen,
+              booking: { enabled: true, kind: "cleaning", time: true, location: true, notes: true },
+            })
+          ).status(),
+        ).toBe(200);
+
+        await anon.page.reload();
+        await expect(customerPage.acceptButton).toBeVisible();
+
+        // QA15: Email-only Discuss hides tel:/wa.me links, updates mailto URL with custom message & supports copy status
+        const discussBtn = anon.page.getByRole("button", { name: "Discuss with us" });
+        await discussBtn.click();
+        await expect(customerPage.contactHeading).toBeFocused();
+        const mailtoLink = anon.page.locator('a[href^="mailto:desk@atelier.example.test"]');
+        await expect(mailtoLink).toBeVisible();
+        await expect(anon.page.locator('a[href^="tel:"]')).toHaveCount(0);
+        await expect(anon.page.locator('a[href*="wa.me/"]')).toHaveCount(0);
+        await anon.page.getByLabel("Your message").fill("Question on kitchen scope");
+        await expect(mailtoLink).toHaveAttribute("href", /Question%20on%20kitchen%20scope/u);
+        await anon.page.getByRole("button", { name: "Copy message" }).click();
+        await expect(anon.page.locator(".private-quote-contact p[role='status']")).toBeVisible();
+
+        // QA16: Responsive viewports (320, 390, 768, 1440) + keyboard-only flow + QA18/QA19 state checks
+        const docShell = anon.page.locator("main.private-quotation-shell");
+        for (const width of [320, 390, 768, 1440]) {
+          await anon.page.setViewportSize({ width, height: 850 });
+          await assertNoHorizontalOverflow(anon.page);
+          await assertInteractiveGeometryAndNoOverlap(docShell, width);
+        }
+        await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("link", { name: unsupportedControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
+
+        // Keyboard activate Accept -> Verify focus on confirm heading -> Go back restores focus to Accept button
+        await customerPage.acceptButton.focus();
+        await anon.page.keyboard.press("Enter");
+        await expect(customerPage.titleHeading).toHaveText("Confirm your acceptance");
+        await expect(customerPage.titleHeading).toBeFocused();
+        await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
+
+        await anon.page.getByRole("button", { name: "Go back" }).click();
+        await expect(customerPage.acceptButton).toBeFocused();
+
+        // Re-enter Confirm, test transient 503 failure recovery without creating DB rows, then confirm cleanly
+        await customerPage.acceptButton.click();
+        await anon.page.getByLabel("I have reviewed the quotation and its terms").focus();
+        await anon.page.keyboard.press("Space");
+        const acceptFault = await injectTransientNetworkFailure(anon.page, "**/api/public-quotations/access", {
+          failCount: 1,
+          status: 503,
+        });
+        await anon.page.getByRole("button", { name: "Confirm acceptance", exact: true }).click();
+        await expect(anon.page.getByRole("alert")).toBeVisible();
+        expect(acceptFault.interceptedCount()).toBe(1);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where quotation_id = '${qId}'`),
+        ).toBe("0");
+
+        await acceptFault.restore();
+        await anon.page.getByRole("button", { name: "Confirm acceptance", exact: true }).click();
+        await expect(customerPage.titleHeading).toHaveText("Thank you, Jane!");
+        await expect(customerPage.titleHeading).toBeFocused();
+        await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
+
+        // QA19: Acceptance offers optional booking request invite (no auto-booking, no automatic payment collection)
+        const bookingInvite = anon.page.getByRole("region", { name: "Request a booking" });
+        await expect(bookingInvite).toBeVisible();
+        await expect(bookingInvite).toContainText("Share your preferred date and the business will check availability.");
+        await expect(anon.page.getByText(/Your booking is confirmed/iu)).toHaveCount(0);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_booking_requests where quotation_id = '${qId}'`),
+        ).toBe("0");
+        expect(
+          harness.queryJsonRows(`
+            select revision, total_cents, currency, terms_acknowledged
+            from public.workspace_quotation_acceptances where quotation_id = '${qId}'
+          `),
+        ).toEqual([{ revision: 1, total_cents: oracle.totalCents, currency: "GBP", terms_acknowledged: true }]);
+
+        // Check reloaded accepted state also has zero unsupported reject/payment actions & working responsive Discuss button
+        await anon.page.reload();
+        await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
+        await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: "Discuss with us" })).toBeVisible();
+      } finally {
+        await anon.context.close();
+      }
+
+      // 2) QA20 + QA03 contrast: Free, Starter & Agency plans support full private customer acceptance (with Free notification_pending=false vs Starter/Agency true) & monogram fallback
+      for (const plan of ["free", "starter", "agency"] as const) {
+        const { workspace: planWs, owner: planOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD" });
+        const planItems = [{ label: `${plan} package`, quantity: 2, unitCents: 15_000 }];
+        const planOracle = calculateItemizedQuotation({ items: planItems, discountCents: 2_500, taxCents: 2_750 });
+        expect(planOracle.totalCents).toBe(30_250);
+        const issued = await createIssuedPrivateQuotation(planOwner.api, planWs.id, {
+          currency: "USD",
+          title: `${plan} Tier Acceptance Quote`,
+          customerName: `${plan} Buyer`,
+          items: planItems,
+          discountCents: planOracle.discountCents,
+          taxCents: planOracle.taxCents,
+        });
+
+        const customer = await openAnonymousSession(browser, qaEnv.baseURL);
+        try {
+          const customerView = new CustomerConversionPage(customer.page);
+          await customerView.gotoQuotation(issued.token);
+          await expect(customerView.titleHeading).toContainText(`${plan} Tier Acceptance Quote`);
+          // Contrast check for QA03: workspace without uploaded logo renders monogram initials instead of logo <img>
+          await expect(customer.page.locator("img.private-quote-logo")).toHaveCount(0);
+          await expect(customer.page.locator(".private-quote-monogram")).toBeVisible();
+
+          await customerView.acceptButton.click();
+          await customer.page.getByLabel("I have reviewed the quotation and its terms").check();
+          await customer.page.getByRole("button", { name: "Confirm acceptance", exact: true }).click();
+          await expect(customerView.titleHeading).toHaveText(`Thank you, ${plan}!`);
+          expect(
+            harness.queryJsonRows(`
+              select revision, total_cents, currency, terms_acknowledged, business_notification_pending
+              from public.workspace_quotation_acceptances
+              where workspace_id = '${planWs.id}' and quotation_id = '${issued.quotationId}'
+            `),
+          ).toEqual([
+            {
+              revision: 1,
+              total_cents: planOracle.totalCents,
+              currency: "USD",
+              terms_acknowledged: true,
+              business_notification_pending: plan !== "free",
+            },
+          ]);
+
+          // Also confirm Agency superseded state hides Accept and renders zero reject/payment controls (QA18)
+          if (plan === "agency") {
+            const supQuote = await createIssuedPrivateQuotation(planOwner.api, planWs.id, {
+              currency: "USD",
+              items: [{ label: "Original Superseded", quantity: 1, unitCents: 10_000 }],
+            });
+            expect(
+              (
+                await planOwner.api.postQuotationRevision(planWs.id, supQuote.quotationId, {
+                  revision: 1,
+                  requestId: randomUUID(),
+                  validUntil: "2099-12-31",
+                  terms: "Revised terms",
+                  pricing: { items: [{ label: "Updated Superseded", quantity: 1, unitCents: 12_000 }], discountCents: 0, taxCents: 0 },
+                })
+              ).status(),
+            ).toBe(201);
+            await customerView.gotoQuotation(supQuote.token);
+            await expect(customer.page.getByText("A newer quotation is available", { exact: true })).toBeVisible();
+            await expect(customerView.acceptButton).toHaveCount(0);
+            await expect(customer.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
+            await expect(customer.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
+          }
+        } finally {
+          await customer.context.close();
+        }
+      }
     },
   );
 });
