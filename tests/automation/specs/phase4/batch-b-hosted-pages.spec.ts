@@ -653,7 +653,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           email: secretCustEmail,
           consent: true,
           notes: secretNote,
-          answers: {},
+          answers: { bedrooms: "2", bathrooms: "1", cleaning_type: "standard", frequency: "one_time" },
         });
         expect(subRes.status()).toBe(201);
 

@@ -87,14 +87,14 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       try {
         await authCtx.page.goto("/login");
         await authCtx.page.getByLabel("Email address").fill(ownerUser.email);
-        await authCtx.page.getByLabel("Password").fill("wrong-password-123");
+        await authCtx.page.getByLabel("Password", { exact: true }).fill("wrong-password-123");
         await authCtx.page.getByRole("button", { name: /Sign in/iu }).click();
         await expect(authCtx.page.getByRole("alert")).toBeVisible();
         await expect(authCtx.page).not.toHaveURL(/wrong-password/u);
         await expect(authCtx.page.getByLabel("Email address")).toHaveValue(ownerUser.email);
-        await expect(authCtx.page.getByLabel("Password")).toHaveValue("");
+        await expect(authCtx.page.getByLabel("Password", { exact: true })).toHaveValue("");
 
-        await authCtx.page.getByLabel("Password").fill(ownerUser.password);
+        await authCtx.page.getByLabel("Password", { exact: true }).fill(ownerUser.password);
         await authCtx.page.getByRole("button", { name: /Sign in/iu }).click();
         await expect(authCtx.page).toHaveURL(/\/app$/u);
 

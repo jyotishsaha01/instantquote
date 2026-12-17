@@ -25,6 +25,16 @@ export interface SyntheticBusinessInput {
   color: string;
 }
 
+// Default location pairs follow the pinned application's workspace launch-market
+// contract. Callers can still supply a specific locale, currency or time zone.
+const fixtureMarketDefaults: Record<string, { locale: string; timeZone: string }> = {
+  US: { locale: "en-US", timeZone: "America/New_York" },
+  GB: { locale: "en-GB", timeZone: "Europe/London" },
+  AU: { locale: "en-AU", timeZone: "Australia/Sydney" },
+  IN: { locale: "en-IN", timeZone: "Asia/Kolkata" },
+  AE: { locale: "en-AE", timeZone: "Asia/Dubai" },
+};
+
 export function buildBusinessProfile(
   overrides: Partial<SyntheticBusinessInput> & { contactEmail: string },
 ): SyntheticBusinessInput {
@@ -33,13 +43,15 @@ export function buildBusinessProfile(
     Object.entries(overrides).filter(([, value]) => value !== undefined),
   ) as Partial<SyntheticBusinessInput> & { contactEmail: string };
 
+  const countryCode = cleanOverrides.countryCode ?? "GB";
+  const location = fixtureMarketDefaults[countryCode] ?? fixtureMarketDefaults.GB;
+
   return {
     name: `QA Studio ${nonce}`,
     industry: "Home cleaning",
-    countryCode: "GB",
+    countryCode,
     website: "https://qa-studio.example.test",
-    locale: "en-GB",
-    timeZone: "Europe/London",
+    ...location,
     currency: "GBP",
     color: "#214e75",
     ...cleanOverrides,
