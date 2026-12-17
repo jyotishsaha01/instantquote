@@ -21,6 +21,7 @@ import {
   injectTransientNetworkFailure,
 } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer, uniqueNonce } from "../../factories/test-data.ts";
+import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -1492,192 +1493,183 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
     },
   );
 
-  test(
-    "IQ-P4-02-CE18-PARITY: Identical renderer, CSS brand tokens, conditional pricing oracle & submission across hosted, inline & popup @phase4 @pricing",
-    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      attachTraceability(testInfo, {
-        phase: "4",
-        batch: "B",
-        module: "4.2 Customer Quotation Experience",
-        requirementId: "CE13,CE17,CE18",
-        scenarioId: "Hosted vs Inline vs Popup Complete Renderer Parity",
-        testCaseId: "IQ-P4-02-TC002",
-        tags: ["@phase4", "@pricing"],
-        expectedResult:
-          "Hosted, inline embed, and popup renderers apply identical --brand-color/--brand-font tokens, CTA text, disclaimers, zero ads, and identical interactive conditional arithmetic ($100 -> $215 -> $100) with real DB persistence.",
-      });
-
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
-      const draft = await readDraft(owner.api, workspace.id, form.id);
-
-      const brandColor = "#0f766e";
-      const customCta = "Confirm parity estimate";
-      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
-        ...draft.configuration,
-        title: "Cross-Context Parity Clean",
-        currencyOverride: "USD",
-        appearance: { primary: brandColor, font: "serif", button: "pill", cta: customCta },
-        experience: {
-          layout: "single",
-          summary: "breakdown",
-          contactMethod: "email-only",
-          disclaimer: "Consistent across hosted, inline, and popup contexts.",
-        },
-        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
-        fields: [
-          {
-            id: "scope",
-            label: "Cleaning level",
-            kind: "select",
-            required: true,
-            rate: 0,
-            options: [
-              { id: "standard", label: "Standard", cents: 0 },
-              { id: "deep", label: "Deep", cents: 4000 },
-            ],
-            settings: { preset: "dropdown", defaultValue: "standard" },
-          },
-          {
-            id: "rush_clean",
-            label: "Intensive treatment",
-            kind: "checkbox",
-            required: false,
-            rate: 7500,
-            options: [],
-            when: { field: "scope", equals: "deep" },
-          },
-          {
-            id: "rooms",
-            label: "Rooms",
-            kind: "quantity",
-            required: true,
-            rate: 2500,
-            options: [],
-            settings: { preset: "quantity", defaultValue: "2" },
-          },
-        ],
-        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
-      });
-      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
-
-      // Register real inline & popup installations on allowed HTTPS parent host
-      const hostOrigin = "https://ce18-parity.example.com";
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
-      try {
-        const registerChannel = async (method: "inline" | "button") => {
-          const saveRes = await owner.api.postWebsiteIntegration(
-            workspace.id,
-            buildWebsiteIntegrationPayload(form.id, {
-              action: "save",
-              method,
-              platform: "wordpress",
-              step: "install",
-              website: hostOrigin,
-            }),
-          );
-          expect([200, 201]).toContain(saveRes.status());
-          const { id } = (await saveRes.json()) as { id: string };
-          const verifier = randomBytes(32).toString("hex");
-          const challenge = createHash("sha256").update(verifier).digest("hex");
-          expect(
-            (
-              await owner.api.postWebsiteIntegration(workspace.id, {
-                form: form.id,
-                id,
-                action: "authorize",
-                website: `${hostOrigin}/`,
-                challenge,
-              })
-            ).status(),
-          ).toBe(200);
-          expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
-          return id;
-        };
-
-        const inlineId = await registerChannel("inline");
-        const popupId = await registerChannel("button");
-
-        const oracleStandard = calculateConfiguredQuoteOracle({ baseCents: 5000, lineItems: [{ cents: 5000 }] });
-        const oracleDeep = calculateConfiguredQuoteOracle({
-          baseCents: 5000,
-          lineItems: [{ cents: 4000 }, { cents: 7500 }, { cents: 5000 }],
+  for (const channel of ["hosted", "inline", "popup"] as const) {
+    test(
+      `IQ-P4-02-CE18-PARITY: ${channel} renderer, conditional pricing and durable receipt @phase4 @pricing`,
+      async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+        attachTraceability(testInfo, {
+          phase: "4",
+          batch: "B",
+          module: "4.2 Customer Quotation Experience",
+          requirementId: "CE13,CE17,CE18,IE08,IE55,PW11",
+          scenarioId: "Hosted vs Inline vs Popup Complete Renderer Parity",
+          testCaseId: "IQ-P4-02-TC002",
+          tags: ["@phase4", "@pricing"],
+          expectedResult:
+            "Hosted, inline embed, and popup renderers apply identical --brand-color/--brand-font tokens, CTA text, disclaimers, zero ads, and identical interactive conditional arithmetic ($100 -> $215 -> $100) with real DB persistence.",
         });
-        expect(oracleStandard.totalCents).toBe(10_000);
-        expect(oracleDeep.totalCents).toBe(21_500);
 
-        const contexts = [
-          { name: "hosted", url: `/quote/${form.slug}`, isPopup: false },
-          {
-            name: "inline",
-            url: `/embed/${form.slug}?installation=${inlineId}&parent=${encodeURIComponent(hostOrigin)}&instance=${randomUUID()}`,
-            isPopup: false,
+        const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
+        const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+        const draft = await readDraft(owner.api, workspace.id, form.id);
+
+        const brandColor = "#0f766e";
+        const customCta = "Confirm parity estimate";
+        const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+          ...draft.configuration,
+          title: "Cross-Context Parity Clean",
+          currencyOverride: "USD",
+          appearance: { primary: brandColor, font: "serif", button: "pill", cta: customCta },
+          experience: {
+            layout: "single",
+            summary: "breakdown",
+            contactMethod: "email-only",
+            disclaimer: "Consistent across hosted, inline, and popup contexts.",
           },
-          {
-            name: "popup",
-            url: `/embed/${form.slug}?display=popup&installation=${popupId}&parent=${encodeURIComponent(hostOrigin)}&instance=${randomUUID()}`,
-            isPopup: true,
-          },
-        ] as const;
+          pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+          fields: [
+            {
+              id: "scope",
+              label: "Cleaning level",
+              kind: "select",
+              required: true,
+              rate: 0,
+              options: [
+                { id: "standard", label: "Standard", cents: 0 },
+                { id: "deep", label: "Deep", cents: 4000 },
+              ],
+              settings: { preset: "dropdown", defaultValue: "standard" },
+            },
+            {
+              id: "rush_clean",
+              label: "Intensive treatment",
+              kind: "checkbox",
+              required: false,
+              rate: 7500,
+              options: [],
+              when: { field: "scope", equals: "deep" },
+            },
+            {
+              id: "rooms",
+              label: "Rooms",
+              kind: "quantity",
+              required: true,
+              rate: 2500,
+              options: [],
+              settings: { preset: "quantity", defaultValue: "2" },
+            },
+          ],
+          pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
+        });
+        const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+        expect(pub.status).toBe(200);
 
-        for (const ctx of contexts) {
-          await test.step(`Parity across ${ctx.name}`, async () => {
-            await anon.page.goto(ctx.url);
-            const card = anon.page.locator("section.customer-card");
-            await expect(card).toBeVisible();
-            const styleTokens = await card.evaluate((el) => {
-              const s = getComputedStyle(el);
-              return {
-                color: s.getPropertyValue("--brand-color").trim().toLowerCase(),
-                font: s.getPropertyValue("--brand-font").trim(),
-                radius: s.getPropertyValue("--brand-radius").trim(),
-              };
-            });
-            expect(styleTokens.color).toBe(brandColor);
-            expect(styleTokens.font).toContain("Georgia");
-            expect(styleTokens.radius).toBe("999px");
-
-            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(customCta);
-            await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Consistent across hosted, inline, and popup contexts.");
-            await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
-            const thirdPartyContextAssets = await anon.page.evaluate(() => ({
-              scripts: Array.from(document.querySelectorAll("script[src]"))
-                .map((s) => s.getAttribute("src") ?? "")
-                .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-              frames: Array.from(document.querySelectorAll("iframe[src]"))
-                .map((f) => f.getAttribute("src") ?? "")
-                .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
+        const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+        try {
+          let customerSurface: import("@playwright/test").Page | import("@playwright/test").Frame = anon.page;
+          if (channel === "hosted") {
+            await anon.page.goto(`/quote/${form.slug}`);
+          } else {
+            const host = "https://ce18-parity.example.test";
+            const save = await owner.api.postWebsiteIntegration(workspace.id, buildWebsiteIntegrationPayload(form.id, {
+              action: "save", method: channel === "inline" ? "inline" : "button",
+              platform: "wordpress", step: "install", website: host,
             }));
-            expect(thirdPartyContextAssets.scripts).toEqual([]);
-            expect(thirdPartyContextAssets.frames).toEqual([]);
-
-            await anon.page.getByLabel("Cleaning level").selectOption("deep");
-            await anon.page.getByLabel("Intensive treatment").check();
-            await expect(anon.page.locator('[role="status"]').first()).toContainText("$215.00");
-
-            if (ctx.isPopup) {
-              const popupCust = syntheticEmail("ce18-popup");
-              const publicPage = new PublicQuotePage(anon.page);
-              await publicPage.submitEnquiry("Popup Parity Guest", popupCust);
-              await expect(publicPage.receiptHeading).toBeVisible();
-              expect(
-                Number(
-                  harness.queryScalar(
-                    `select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${popupCust}'`,
-                  ),
-                ),
-              ).toBe(21_500);
-            } else {
-              await anon.page.getByLabel("Cleaning level").selectOption("standard");
-              await expect(anon.page.getByLabel("Intensive treatment")).toBeHidden();
-              await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+            expect(save.status()).toBe(201);
+            const { id } = await save.json() as { id: string };
+            const verifier = randomBytes(32).toString("hex");
+            const challenge = createHash("sha256").update(verifier).digest("hex");
+            const authorize = await owner.api.postWebsiteIntegration(workspace.id, {
+              form: form.id, id, action: "authorize", website: host + "/", challenge,
+            });
+            expect(authorize.status()).toBe(200);
+            const connected = await anon.api.verifyWordPressConnection({ website: host, verifier });
+            expect(connected.status()).toBe(200);
+            if (channel === "popup") {
+              const display = await owner.api.postWebsiteIntegration(workspace.id, {
+                form: form.id, id, action: "widget", mode: "popup",
+                settings: { label: "Open parity quotation", color: null, position: "right", style: "both", floating: false },
+              });
+              expect(display.status()).toBe(200);
             }
+            await anon.page.route(host + "/", (route) => route.fulfill({
+              contentType: "text/html", body: buildHostHtml(qaEnv.baseURL, [{ installationId: id, slug: form.slug }]),
+            }));
+            await anon.page.goto(host + "/");
+            if (channel === "popup") {
+              await anon.page.getByRole("link", { name: "Open parity quotation", exact: true }).click();
+            }
+            const iframe = anon.page.locator(channel === "popup" ? "dialog.iq-quotation-dialog iframe" : "iframe.iq-inline-quotation");
+            await expect(iframe).toBeVisible();
+            const frame = await (await iframe.elementHandle())?.contentFrame();
+            if (!frame) throw new Error(`The ${channel} quotation did not mount its iframe.`);
+            customerSurface = frame;
+          }
+
+          const card = customerSurface.locator("section.customer-card");
+          await expect(card).toBeVisible();
+          await expect(customerSurface.locator("main[data-published-version]")).toHaveAttribute("data-published-version", "1");
+          const style = await card.evaluate((element) => {
+            const styles = getComputedStyle(element);
+            return {
+              color: styles.getPropertyValue("--brand-color").trim().toLowerCase(),
+              font: styles.getPropertyValue("--brand-font").trim(),
+              radius: styles.getPropertyValue("--brand-radius").trim(),
+            };
           });
+          expect(style).toEqual({ color: brandColor, font: expect.stringContaining("Georgia"), radius: "999px" });
+          await expect(customerSurface.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+          await expect(customerSurface.locator("p.customer-disclaimer")).toContainText("Consistent across hosted, inline, and popup contexts.");
+          expect(await customerSurface.evaluate(() => {
+            return Array.from(document.querySelectorAll("script[src],iframe[src]"), (el) => el.getAttribute("src") ?? "")
+              .filter((url) => url && new URL(url, location.href).origin !== location.origin);
+          })).toEqual([]);
+
+          const standard = calculateConfiguredQuoteOracle({ baseCents: 5000, lineItems: [{ cents: 5000 }] });
+          const deep = calculateConfiguredQuoteOracle({
+            baseCents: 5000, lineItems: [{ cents: 4000 }, { cents: 7500 }, { cents: 5000 }],
+          });
+          expect(standard.totalCents).toBe(10_000);
+          expect(deep.totalCents).toBe(21_500);
+          const amount = customerSurface.locator(".estimate [role='status'] strong").first();
+          const level = customerSurface.getByLabel("Cleaning level");
+          const addOn = customerSurface.getByLabel("Intensive treatment");
+          await expect(amount).toHaveText("$100.00");
+          await level.selectOption("deep");
+          await addOn.check();
+          await expect(amount).toHaveText("$215.00");
+          await level.selectOption("standard");
+          await expect(addOn).toBeHidden();
+          await expect(amount).toHaveText("$100.00");
+          await level.selectOption("deep");
+          await addOn.check();
+          await expect(amount).toHaveText("$215.00");
+
+          const responseReady = anon.page.waitForResponse((res) =>
+            new URL(res.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && res.request().method() === "POST");
+          const customer = new PublicQuotePage(customerSurface);
+          await customer.submitEnquiry("Parity Customer", syntheticEmail(`ce18-${channel}`));
+          const response = await responseReady;
+          expect(response.status()).toBe(201);
+          const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+          expect(receipt).toMatchObject({ totalCents: 21_500, currency: "USD" });
+          expect(receipt.reference).toMatch(/^[a-f0-9-]{36}$/u);
+          await expect(customer.referenceText).toHaveText(receipt.reference);
+          expect(harness.queryJsonRows(`
+            select total_cents, currency, quote_version, source, answers
+            from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'
+              and form_id = '${form.id}' and id = '${receipt.reference}'
+          `)).toEqual([{
+            total_cents: 21_500, currency: "USD", quote_version: 1, source: channel,
+            answers: expect.arrayContaining([
+              expect.objectContaining({ fieldId: "scope", value: "deep" }),
+              expect.objectContaining({ fieldId: "rush_clean", value: true }),
+              expect.objectContaining({ fieldId: "rooms", value: "2" }),
+            ]),
+          }]);
+        } finally {
+          await anon.context.close();
         }
-      } finally {
-        await anon.context.close();
-      }
-    },
-  );
+      });
+  }
 });

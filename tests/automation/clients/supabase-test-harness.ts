@@ -280,6 +280,31 @@ export class SupabaseTestHarness {
     };
   }
 
+  async runWorkspaceNotificationBatch(workspaceId: string, mailpitUrl = this.env.mailpitUrl): Promise<void> {
+    if (!this.createdWorkspaceIds.has(workspaceId) || !/^http:\/\/127\.0\.0\.1:\d+$/u.test(mailpitUrl)) {
+      throw new Error("Scoped email batches require a tracked QA workspace and loopback delivery.");
+    }
+    const program = `
+      import { privilegedSupabase } from "./src/server/supabase-config.ts";
+      import { mailpitTransactionalTransport } from "./src/server/transactional-email-delivery.ts";
+      import { processTransactionalEmailBatch } from "./src/server/transactional-email-jobs.ts";
+      const [, workspace, inbox] = process.argv;
+      await processTransactionalEmailBatch(privilegedSupabase(), mailpitTransactionalTransport(inbox), workspace);
+    `;
+    await new Promise<void>((resolvePromise, reject) => {
+      const child = spawn(process.execPath, [
+        "--conditions=react-server", "--env-file=.env.local", "--input-type=module", "-e", program, workspaceId, mailpitUrl,
+      ], {
+        cwd: this.env.repoRoot, env: this.notificationWorkerEnv(), stdio: "ignore", timeout: 20_000,
+      });
+      child.once("error", reject);
+      child.once("exit", (code, signal) => {
+        if (code === 0) resolvePromise();
+        else reject(new Error(`Scoped email worker failed (${code ?? signal}).`));
+      });
+    });
+  }
+
   startNotificationWorker(): ChildProcess {
     const script = resolve(this.env.repoRoot, "scripts/enquiry-notification-worker.mjs");
     return spawn(

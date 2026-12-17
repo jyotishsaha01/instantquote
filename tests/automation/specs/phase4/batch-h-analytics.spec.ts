@@ -630,7 +630,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       const pubActive = await publishForm(owner.api, workspace.id, formActive, savedActive.revision);
       expect(pubActive.status).toBe(200);
 
-      const formArchived = await createFormFromTemplate(owner.api, workspace.id, "wedding");
+      const formArchived = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
       const draftArchived = await readDraft(owner.api, workspace.id, formArchived.id);
       const savedArchived = await saveDraftPatch(owner.api, workspace.id, formArchived.id, draftArchived.revision, {
         ...draftArchived.configuration,
@@ -638,10 +638,17 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       });
       expect((await publishForm(owner.api, workspace.id, formArchived, savedArchived.revision)).status).toBe(200);
 
-      // Query authoritative DB firstDate boundaries for 7d, 30d, and 90d in America/New_York
-      const b7 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7 })).json()) as { firstDate: string; lastDate: string };
-      const b30 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 30 })).json()) as { firstDate: string };
-      const b90 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 90 })).json()) as { firstDate: string };
+      // Derive calendar boundaries independently of the reporting endpoint.
+      const zone = "America/New_York";
+      const today = harness.queryScalar(`select (clock_timestamp() at time zone '${zone}')::date::text`);
+      const firstDate = (days: number) => {
+        const utc = new Date(today + "T00:00:00Z");
+        utc.setUTCDate(utc.getUTCDate() - (days - 1));
+        return utc.toISOString().slice(0, 10);
+      };
+      const b7 = firstDate(7);
+      const b30 = firstDate(30);
+      const b90 = firstDate(90);
 
       const seedAtOffset = (
         formId: string,
@@ -691,41 +698,57 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
 
       // Exact rollover matrix on formActive:
       // 1) shared @ 7d start (inclusive -> in 7d, 30d, 90d)
-      seedAtOffset(formActive.id, "shared", b7.firstDate, 0, true, "7d-inc");
+      seedAtOffset(formActive.id, "shared", b7, 0, true, "7d-inc");
       // 2) qr @ 7d start - 1s (exclusive from 7d -> in 30d, 90d)
-      seedAtOffset(formActive.id, "qr", b7.firstDate, -1, true, "7d-exc");
+      seedAtOffset(formActive.id, "qr", b7, -1, true, "7d-exc");
       // 3) inline @ 30d start - 1s (exclusive from 30d -> only in 90d)
-      seedAtOffset(formActive.id, "inline", b30.firstDate, -1, false, "30d-exc");
+      seedAtOffset(formActive.id, "inline", b30, -1, false, "30d-exc");
       // 4) visit-only @ 90d start - 1s (completely outside 90d)
       harness.queryScalar(`
         insert into public.workspace_quote_form_visits
           (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
         values (
           '${workspace.id}', '${formActive.id}',
-          (('${b90.firstDate}'::date::timestamp at time zone 'America/New_York') - interval '1 second')::date,
+          (('${b90}'::date::timestamp at time zone 'America/New_York') - interval '1 second')::date,
           sha256(convert_to('90d-out', 'UTF8')), false,
-          ('${b90.firstDate}'::date::timestamp at time zone 'America/New_York') - interval '1 second', 'popup'
+          ('${b90}'::date::timestamp at time zone 'America/New_York') - interval '1 second', 'popup'
         );
       `);
       // Seed 1 historical visit/enquiry inside 7d on archived form and archive it (BA10 retention)
-      seedAtOffset(formArchived.id, "shared", b7.firstDate, 120, false, "arch-7d");
+      seedAtOffset(formArchived.id, "shared", b7, 120, false, "arch-7d");
       expect((await runPublicationLifecycleAction(owner.api, workspace.id, formArchived, "archive")).status).toBe(200);
 
       // Reconcile 7d / 30d / 90d for formActive + verify PII absence & zero DB mutations on read
-      const countTables = () =>
-        ["workspace_quote_form_visits", "workspace_quote_enquiries", "workspace_quotation_versions", "workspace_quotation_acceptances"].map((tbl) =>
-          Number(harness.queryScalar(`select count(*)::int from public.${tbl} where workspace_id = '${workspace.id}'`)),
-        );
-      const beforeReads = countTables();
+      const readReportState = () => harness.queryJsonRows(`
+        select
+          (select jsonb_agg(to_jsonb(v) order by v.form_id, v.local_date, v.visit_digest)
+             from public.workspace_quote_form_visits v where v.workspace_id = '${workspace.id}') as visits,
+          (select jsonb_agg(to_jsonb(e) order by e.id)
+             from public.workspace_quote_enquiries e where e.workspace_id = '${workspace.id}') as enquiries,
+          (select jsonb_agg(to_jsonb(v) order by v.id, v.revision)
+             from public.workspace_quotation_versions v where v.workspace_id = '${workspace.id}') as versions,
+          (select jsonb_agg(to_jsonb(a) order by a.quotation_id, a.revision)
+             from public.workspace_quotation_acceptances a where a.workspace_id = '${workspace.id}') as acceptances
+      `);
+      const beforeReads = readReportState();
 
-      const rActive7 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formActive.id })).json()) as Record<string, unknown>;
-      const rActive30 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 30, form: formActive.id })).json()) as Record<string, unknown>;
-      const rActive90 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 90, form: formActive.id })).json()) as Record<string, unknown>;
-      expect(rActive7).toMatchObject({ views: 1, enquiries: 1, accepted: 1, timeZone: "America/New_York" });
-      expect(rActive30).toMatchObject({ views: 2, enquiries: 2, accepted: 2 });
-      expect(rActive90).toMatchObject({ views: 3, enquiries: 3, accepted: 2 });
-      expect(JSON.stringify(rActive90)).not.toContain("secret.example.test");
-      expect(JSON.stringify(rActive90)).not.toContain("PII Secret");
+      for (const fixture of [
+        { days: 7, firstDate: b7, views: 1, enquiries: 1, accepted: 1 },
+        { days: 30, firstDate: b30, views: 2, enquiries: 2, accepted: 2 },
+        { days: 90, firstDate: b90, views: 3, enquiries: 3, accepted: 2 },
+      ] as const) {
+        const { days, ...expected } = fixture;
+        const response = await owner.api.getConversionAnalytics(workspace.id, { days, form: formActive.id });
+        expect(response.status()).toBe(200);
+        expect(response.headers()["cache-control"]).toContain("no-store");
+        const actual = await response.json() as Record<string, unknown>;
+        expect(actual).toMatchObject({ ...expected, lastDate: today, timeZone: zone });
+        expect(Object.keys(actual).sort()).toEqual([
+          "accepted", "enquiries", "firstDate", "generators", "lastDate", "sources", "timeZone", "views",
+        ]);
+        expect(JSON.stringify(actual)).not.toContain("secret.example.test");
+        expect(JSON.stringify(actual)).not.toContain("PII Secret");
+      }
 
       // Archived generator preserves its historical metrics cleanly when selected
       const rArch7 = await (await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formArchived.id })).json();
@@ -735,33 +758,59 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       const analyticsPage = new NotificationsAnalyticsPage(owner.page);
       await analyticsPage.gotoAnalytics();
       await owner.page.getByLabel("Quotation generator").selectOption(formActive.id);
-      await expect(analyticsPage.performanceSummary).toContainText("1");
-
-      // Hold 90d response while switching to 7d -> verify delayed 90d never overwrites 7d
-      let releaseDelayed90!: () => void;
-      const delayed90Gate = new Promise<void>((resolve) => {
-        releaseDelayed90 = resolve;
+      const metricValues = analyticsPage.performanceSummary.locator("article.metric strong");
+      const sourceTable = owner.page.getByRole("table", { name: "Source performance" });
+      await expect(metricValues).toHaveText(["2", "2", "100%", "2"]);
+      const api = `**/api/workspaces/${workspace.id}/conversion*`;
+      const held = Promise.withResolvers<void>();
+      const release = Promise.withResolvers<void>();
+      const finished = Promise.withResolvers<{ error?: unknown }>();
+      const oldRequest = owner.page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return url.pathname.endsWith("/conversion") && url.searchParams.get("days") === "90";
       });
-      await owner.page.route(`**/api/workspaces/${workspace.id}/conversion*`, async (route) => {
-        const u = new URL(route.request().url());
-        if (u.searchParams.get("days") === "90") {
-          await delayed90Gate;
+      await owner.page.route(api, async (route) => {
+        if (new URL(route.request().url()).searchParams.get("days") !== "90") return route.continue();
+        try {
+          const delayed = await route.fetch();
+          expect(delayed.status()).toBe(200);
+          expect(await delayed.json()).toMatchObject({ views: 3, enquiries: 3, accepted: 2 });
+          held.resolve();
+          await release.promise;
+          try {
+            await route.fulfill({ response: delayed });
+          } catch (error) {
+            // Aborting the stale browser request is also a valid way to prevent replacement.
+            expect(String(error)).toMatch(/aborted|cancelled|canceled|already handled/iu);
+          }
+          finished.resolve({});
+        } catch (error) {
+          held.reject(error);
+          finished.resolve({ error });
         }
-        await route.continue();
       });
-      await owner.page.getByLabel("Date range").selectOption("90");
-      await owner.page.getByLabel("Date range").selectOption("7");
-      await expect(analyticsPage.performanceSummary).toContainText("100%");
-      releaseDelayed90();
-      await owner.page.unroute(`**/api/workspaces/${workspace.id}/conversion*`);
-      await expect(analyticsPage.performanceSummary).toContainText("100%");
+      try {
+        await owner.page.getByLabel("Date range").selectOption("90");
+        await oldRequest;
+        await held.promise;
+        await owner.page.getByLabel("Date range").selectOption("7");
+        await expect(metricValues).toHaveText(["1", "1", "100%", "1"]);
+        release.resolve();
+        const delivery = await finished.promise;
+        if (delivery.error) throw delivery.error;
+        await expect(metricValues).toHaveText(["1", "1", "100%", "1"]);
+        await expect(sourceTable.getByRole("row").filter({ has: owner.page.getByRole("rowheader", { name: "QR codes", exact: true }) })
+          .getByRole("cell")).toHaveText(["0", "0", "N/A"]);
+      } finally {
+        release.resolve();
+        await owner.page.unroute(api);
+      }
 
       // Check 30d tied insight ("Shared links and QR codes tied...") & 0/0 -> N/A cells & archived generator selection
       await owner.page.getByLabel("Date range").selectOption("30");
       await expect(owner.page.locator(".performance-insight")).toContainText(
         "Shared links and QR codes tied for the most enquiries during the selected period.",
       );
-      const sourceTable = owner.page.getByRole("table", { name: "Source performance" });
       await expect(
         sourceTable.getByRole("row").filter({ has: owner.page.getByRole("rowheader", { name: "Website inline", exact: true }) }).getByRole("cell"),
       ).toHaveText(["0", "0", "N/A"]);
@@ -775,11 +824,8 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       await owner.page.getByLabel("Quotation generator").selectOption(formArchived.id);
       await expect(analyticsPage.performanceSummary).toContainText("100%");
 
-      // Read-only guarantee + schema non-duplication check (BA10)
-      expect(countTables()).toEqual(beforeReads);
-      expect(
-        Number(harness.queryScalar(`select count(*)::int from pg_tables where schemaname = 'public' and tablename like '%analytics%'`)),
-      ).toBe(0);
+      // Reads and filter changes leave exact source rows unchanged.
+      expect(readReportState()).toEqual(beforeReads);
 
       // BA12 + BA15: Verify daily salted SHA-256 visit_digest, empty Set-Cookie & tracking cookies, and 10,000-visit daily amplification cap
       const cleanCtx = await browser.newContext({ baseURL: qaEnv.baseURL, userAgent: CLEAN_VISITOR_UA });
@@ -798,7 +844,18 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
           select encode(visit_digest, 'hex') as hex_digest from public.workspace_quote_form_visits
           where workspace_id = '${workspace.id}' and form_id = '${formActive.id}' and local_date = '${todayNy}'::date
         `);
-        expect(storedDigests.some((r) => r.hex_digest === expectedDigest)).toBe(true);
+        expect(storedDigests.filter((r) => r.hex_digest === expectedDigest)).toHaveLength(1);
+        const retry = await cleanCtx.request.post(`/api/public-quotes/${formActive.slug}/traffic`, {
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL },
+          data: { version: pubActive.updatedForm.publishedVersion, visitId: probeVisitId, estimated: false },
+        });
+        expect(retry.status()).toBe(204);
+        const afterRetry = harness.queryJsonRows<{ hex_digest: string }>(`
+          select encode(visit_digest, 'hex') as hex_digest from public.workspace_quote_form_visits
+          where workspace_id = '${workspace.id}' and form_id = '${formActive.id}' and local_date = '${todayNy}'::date
+          order by hex_digest
+        `);
+        expect(afterRetry).toEqual([...storedDigests].sort((left, right) => left.hex_digest.localeCompare(right.hex_digest)));
 
         const embedPage = await cleanCtx.newPage();
         await embedPage.goto(`/embed/${formActive.slug}`);

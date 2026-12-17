@@ -110,6 +110,9 @@ export async function runPublicationLifecycleAction(
   return { status: res.status(), body, updatedForm };
 }
 
+export const customerBrowserUserAgent =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 export async function openAnonymousSession(
   browser: Browser,
   baseURL: string,

@@ -458,7 +458,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(anon.page.locator(".enquiry-success")).not.toContainText(/Booking confirmed|Card charged/iu);
 
         // ES15: Full durable v1 DB snapshot reconciliation + immunity to v2 republish
-        const snapRow = harness.queryJsonRows<{
+        const enquirySnapshot = () => harness.queryJsonRows<{
           id: string;
           quote_version: number;
           total_cents: number;
@@ -473,11 +473,18 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
           estimate_details: { taxCents?: number; discountCents?: number; outcome?: string } | null;
         }>(
           `select id, quote_version, total_cents, currency, customer_name, customer_email, customer_phone, customer_notes, source, answers, line_items, estimate_details
-           from public.workspace_quote_enquiries where id = '${elenaReceipt.reference}'`,
-        )[0];
+           from public.workspace_quote_enquiries
+           where workspace_id = '${workspaceA.id}' and form_id = '${formA.id}' and id = '${elenaReceipt.reference}'`,
+        );
+        const originalSnapshot = enquirySnapshot();
+        expect(originalSnapshot).toHaveLength(1);
+        const [snapRow] = originalSnapshot;
+        expect(elenaReceipt.totalCents).toBe(40_150);
         expect(snapRow.quote_version).toBe(1);
         expect(snapRow.total_cents).toBe(40_150);
         expect(snapRow.currency).toBe("USD");
+        expect(snapRow.customer_name).toBe("Elena Vance");
+        expect(snapRow.customer_email).toBe(elenaEmail);
         expect(snapRow.customer_phone).toBe("+15552345678");
         expect(snapRow.customer_notes).toBe("Call after 5pm please.");
         expect(snapRow.source).toBe("hosted");
@@ -502,7 +509,10 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         expect(pubA2.status).toBe(200);
         liveFormA = pubA2.updatedForm;
 
-        const leadList = (await (await ownerA.api.getEnquiries(workspaceA.id)).json()) as {
+        expect(enquirySnapshot()).toEqual(originalSnapshot);
+        const leadResponse = await ownerA.api.getEnquiries(workspaceA.id);
+        expect(leadResponse.status()).toBe(200);
+        const leadList = (await leadResponse.json()) as {
           enquiries: Array<{ reference: string; quoteVersion: number; totalCents: number; answers: Array<{ label: string }> }>;
         };
         const persistedLead = leadList.enquiries.find((item) => item.reference === elenaReceipt.reference);
@@ -557,6 +567,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
           harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceA.id}'`),
         );
         expect(countAfterTamper).toBe(countBeforeTamper);
+        expect(enquirySnapshot()).toEqual(originalSnapshot);
 
         // ES03 + ES04: `phone` mode UI (email omitted cleanly, normalized phone), disabling notes & marketingOptIn
         const savedA3 = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, savedA2.revision, {
@@ -641,12 +652,12 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await anon.page.getByLabel(/Anything else we should know/u).fill("Retain across 503");
         await custPage.consentCheckbox.check();
 
-        let lostDelivered = false;
+        let committed: { status: number; body: unknown; request: unknown } | undefined;
         const postUrl = `**/api/public-quotes/${formB.slug}/enquiries`;
         await anon.page.route(postUrl, async (route) => {
-          if (!lostDelivered && route.request().method() === "POST") {
-            lostDelivered = true;
-            await route.fetch();
+          if (!committed && route.request().method() === "POST") {
+            const response = await route.fetch();
+            committed = { status: response.status(), body: await response.json(), request: route.request().postDataJSON() };
             await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Gateway timeout" }) });
             return;
           }
@@ -657,13 +668,30 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(anon.page.locator(".error-notice")).toContainText("couldn’t confirm this enquiry");
         await anon.page.unroute(postUrl);
 
-        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where lower(customer_email) = '${lostEmail}'`))).toBe(1);
+        expect(committed?.status).toBe(201);
+        await expect(anon.page.locator(".enquiry-confirmation")).toHaveCount(0);
+        const savedAfterResponseLoss = () => harness.queryJsonRows<{ id: string }>(`
+          select id, submission_key, quote_version, currency, total_cents, customer_notes, answers, line_items, estimate_details
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspaceB.id}' and form_id = '${formB.id}' and customer_email = '${lostEmail}'
+        `);
+        const committedRows = savedAfterResponseLoss();
+        expect(committedRows).toMatchObject([{
+          quote_version: 1, currency: "USD", total_cents: 15_000, customer_notes: "Retain across 503",
+        }]);
         const retryRespWait = anon.page.waitForResponse((res) => new URL(res.url()).pathname === `/api/public-quotes/${formB.slug}/enquiries` && res.request().method() === "POST");
         await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
         const retryResp = await retryRespWait;
         expect(retryResp.status()).toBe(200);
-        await expect(anon.page.locator(".enquiry-confirmation")).toContainText("Awaiting business response");
-        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where lower(customer_email) = '${lostEmail}'`))).toBe(1);
+        expect(retryResp.request().postDataJSON()).toEqual(committed?.request);
+        const { receipt } = (await retryResp.json()) as { receipt: unknown };
+        expect(receipt).toEqual((committed?.body as { receipt: unknown }).receipt);
+        expect(receipt).toMatchObject({ reference: committedRows[0].id, currency: "USD", totalCents: 15_000 });
+        const confirmation = anon.page.locator(".enquiry-confirmation");
+        await expect(confirmation).toContainText(committedRows[0].id);
+        await expect(confirmation).toContainText("$150.00");
+        await expect(confirmation).toContainText("Awaiting business response");
+        expect(savedAfterResponseLoss()).toEqual(committedRows);
 
         // 2) Pre-persistence network abort on /embed/ -> Inputs & notes retained -> Retry -> 201 saved cleanly
         const offlineEmail = syntheticEmail("p12-offline-embed");

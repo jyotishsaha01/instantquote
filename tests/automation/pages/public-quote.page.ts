@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Frame, Locator, Page } from "@playwright/test";
 
 export class PublicQuotePage {
   readonly continueButton: Locator;
@@ -9,7 +9,7 @@ export class PublicQuotePage {
   readonly receiptHeading: Locator;
   readonly referenceText: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(private readonly page: Page | Frame) {
     this.continueButton = page.getByRole("button", { name: "Continue", exact: true });
     this.nameInput = page.getByLabel("Your name");
     this.emailInput = page.getByLabel("Email address");

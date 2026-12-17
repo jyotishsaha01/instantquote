@@ -15,37 +15,7 @@ import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, u
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
-function buildHostHtml(appOrigin: string, widgets: Array<{ installationId: string; slug: string }>) {
-  const widgetDivs = widgets
-    .map(
-      (w, idx) =>
-        `<div id="host-slot-${idx}" style="margin:24px 0;">
-          <div class="instantquote-embed" data-instantquote-widget="${w.installationId}"
-            data-instantquote-manifest="${appOrigin}/api/website-integrations/widget/${w.installationId}">
-            <a href="${appOrigin}/quote/${w.slug}">Open quotation on InstantQuote</a>
-          </div></div>`,
-    )
-    .join("\n");
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>External Studio Host Fixture</title>
-    ${widgets.length ? `<link rel="stylesheet" href="${appOrigin}/widgets/quotation.css">` : ""}
-    <style>
-      body { font-family: Georgia, serif; margin: 0; padding: 16px; color: #111827; background: #f9fafb; }
-      #host-unrelated-banner { color: rgb(20, 83, 45); font-size: 18px; }
-    </style>
-  </head>
-  <body>
-    <h1 id="host-unrelated-banner">Host Photography Portfolio</h1>
-    <button id="host-unrelated-btn" type="button" onclick="this.textContent = 'Native action completed'">Host Native Action</button>
-    ${widgetDivs}
-    ${widgets.length ? `<script defer src="${appOrigin}/widgets/quotation.js"></script>` : ""}
-  </body>
-</html>`;
-}
+import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
 
 test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widget (IE01–IE70, PW01–PW22)", () => {
   test(
@@ -1409,23 +1379,78 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     },
   );
 
+  test("IE21 IE57: Free installation entitlement and scoped workspace roles @phase4 @integration", async ({
+    harness, provisionRoleMatrix,
+  }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "C", module: "4.3 Website Integration",
+      requirementId: "IE21,IE57", scenarioId: "Free publication and integration authorization",
+      testCaseId: "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY", tags: ["@phase4", "@integration"],
+      expectedResult: "A default Free workspace can install a published Free quotation. Paid-template publication and unpublished or Member installation fail without changing saved data.",
+    });
+    const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+    const free = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
+    const freeDraft = await readDraft(owner.api, workspace.id, free.id);
+    expect((await publishForm(owner.api, workspace.id, free, freeDraft.revision)).status).toBe(200);
+
+    const gated = await createFormFromTemplate(owner.api, workspace.id, "TPL-PEST-001");
+    const gatedDraft = await readDraft(owner.api, workspace.id, gated.id);
+    const readInstalls = () => harness.queryJsonRows(`
+      select id, form_id, website, platform, method, step from public.workspace_website_integrations
+      where workspace_id = '${workspace.id}' order by id
+    `);
+    const policy = () => harness.queryScalar(`
+      select coalesce(public.workspace_pricing_policy('${workspace.id}')->>'token', 'legacy')
+    `);
+    const before = readInstalls();
+    expect(before).toEqual([]);
+    expect(policy()).toBe("legacy");
+    const blocked = await publishForm(owner.api, workspace.id, gated, gatedDraft.revision);
+    expect(blocked.status).toBe(403);
+    expect(blocked.body).toMatchObject({ code: "pricing-policy", error: expect.stringContaining("requires Starter or higher to publish") });
+    expect(blocked.updatedForm.publishedVersion).toBeNull();
+    expect(await readDraft(owner.api, workspace.id, gated.id)).toEqual(gatedDraft);
+
+    const payload = (form: string) => buildWebsiteIntegrationPayload(form, {
+      action: "save", method: "button", platform: "squarespace", step: "install", website: "https://owner-installation.example.test/",
+    });
+    expect((await owner.api.postWebsiteIntegration(workspace.id, payload(gated.id))).status()).toBe(404);
+    expect((await member.api.getWebsiteIntegrations(workspace.id, free.id)).status()).toBe(403);
+    expect((await member.api.postWebsiteIntegration(workspace.id, payload(free.id))).status()).toBe(403);
+    expect(readInstalls()).toEqual(before);
+
+    await member.page.goto(`/app/integration?form=${free.id}`);
+    await expect(member.page.getByRole("button", { name: /Connect my website/iu })).toHaveCount(0);
+    await expect(member.page.locator('section[aria-label="Website installations"]')).toHaveCount(0);
+
+    const permitted = await manager.api.postWebsiteIntegration(workspace.id, payload(free.id));
+    expect(permitted.status()).toBe(201);
+    const { id } = await permitted.json() as { id: string };
+    expect((await owner.api.getWebsiteIntegrations(workspace.id, free.id)).status()).toBe(200);
+    expect(readInstalls()).toEqual([{
+      id, form_id: free.id, website: "https://owner-installation.example.test/", platform: "squarespace",
+      method: "button", step: "install",
+    }]);
+    expect(policy()).toBe("legacy");
+  });
+
   test(
-    "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY: Scoped CSP/CORS headers, popup postMessage spoof guard, full authorize wizard, no-code flows, Free+RBAC entitlements, privacy attribution & multi-method verify @phase4 @integration @security",
-    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+    "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY: Scoped CSP/CORS headers, popup postMessage spoof guard, full authorize wizard, no-code flows, privacy attribution & multi-method verify @phase4 @integration @security",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
       test.setTimeout(120_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "C",
-        module: "4.3 Website Integration (P05 Deep Security, Wizard, Entitlements & Attribution)",
-        requirementId: "IE17,IE18,IE19,IE20,IE21,IE22,IE23,IE24,IE25,IE28,IE29,IE30",
-        scenarioId: "Frame/Widget Security Headers, Auth Wizard, Entitlements, No-Code Flows & Attribution",
+        module: "4.3 Website Integration (P05 Security, Wizard & Attribution)",
+        requirementId: "IE17,IE18,IE19,IE20,IE22,IE23,IE24,IE25,IE28,IE29,IE30",
+        scenarioId: "Frame/Widget Security Headers, Auth Wizard, No-Code Flows & Attribution",
         testCaseId: "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY",
         tags: ["@phase4", "@integration", "@security"],
         expectedResult:
-          "Embed/manifest/private routes emit exact CSP & CORS headers; forged popup postMessages and http:// parents are rejected; authorize wizard enforces scoped permissions & Back decline without credential creation; Free owner/manager manage integrations while member is 403 & Starter templates stay blocked; shared/button/unknown attributions reconcile without PII; verify checks distinguish pass/unverified/failed honestly.",
+          "Embed/manifest/private routes emit exact CSP & CORS headers; forged popup postMessages and http:// parents are rejected; authorize wizard enforces scoped permissions & Back decline without credential creation; shared/button/unknown attributions reconcile without PII; verify checks distinguish pass/unverified/failed honestly.",
       });
 
-      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD" });
       const freeForm = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const freeDraft = await readDraft(owner.api, workspace.id, freeForm.id);
       const savedFree = await saveDraftPatch(owner.api, workspace.id, freeForm.id, freeDraft.revision, {
@@ -1440,59 +1465,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       });
       const pubFree = await publishForm(owner.api, workspace.id, freeForm, savedFree.revision);
       expect(pubFree.status).toBe(200);
-
-      // IE21 Entitlements: Starter-tier template remains blocked on Free plan, and unpublished form cannot attach integration (404)
-      const gatedStarterForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-PEST-001");
-      const starterDraft = await readDraft(owner.api, workspace.id, gatedStarterForm.id);
-      const blockedPublish = await publishForm(owner.api, workspace.id, gatedStarterForm, starterDraft.revision);
-      expect(blockedPublish.status).toBe(403);
-      expect(blockedPublish.body).toMatchObject({
-        code: "pricing-policy",
-        error: expect.stringContaining("requires Starter or higher to publish"),
-      });
-      const unpubIntegration = await owner.api.postWebsiteIntegration(
-        workspace.id,
-        buildWebsiteIntegrationPayload(gatedStarterForm.id, {
-          action: "save",
-          method: "button",
-          platform: "shopify",
-          step: "install",
-          website: "https://blocked-unpub.example.com",
-        }),
-      );
-      expect(unpubIntegration.status()).toBe(404);
-
-      // IE21 RBAC: `member` role is 403 denied on API and sees no website management controls in UI; `manager` IS authorized
-      expect((await member.api.getWebsiteIntegrations(workspace.id, freeForm.id)).status()).toBe(403);
-      expect(
-        (
-          await member.api.postWebsiteIntegration(
-            workspace.id,
-            buildWebsiteIntegrationPayload(freeForm.id, {
-              action: "save",
-              method: "button",
-              platform: "unknown",
-              step: "install",
-              website: "https://member-denied.example.com",
-            }),
-          )
-        ).status(),
-      ).toBe(403);
-      await member.page.goto(`/app/integration?form=${freeForm.id}`);
-      await expect(member.page.getByRole("button", { name: /Connect my website/iu })).toHaveCount(0);
-      await expect(member.page.locator('section[aria-label="Website installations"]')).toHaveCount(0);
-
-      const mgrIntegrationRes = await manager.api.postWebsiteIntegration(
-        workspace.id,
-        buildWebsiteIntegrationPayload(freeForm.id, {
-          action: "save",
-          method: "button",
-          platform: "squarespace",
-          step: "install",
-          website: "https://manager-ok.example.com",
-        }),
-      );
-      expect([200, 201]).toContain(mgrIntegrationRes.status());
 
       // IE23 + IE24 + IE28: Full no-code UI journey from scratch for Button setup (zero raw <textarea>/<pre>/<code> across standard screens)
       const noCodeIntegrationPage = new WebsiteIntegrationPage(owner.page);

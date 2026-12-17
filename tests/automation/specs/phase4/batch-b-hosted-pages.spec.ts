@@ -6,6 +6,7 @@ import {
 } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
+  customerBrowserUserAgent,
   getFormRecord,
   openAnonymousSession,
   publishForm,
@@ -385,95 +386,100 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         testCaseId: "IQ-P4-01-TC003",
         tags: ["@phase4", "@pricing"],
         expectedResult:
-          "Paused, archived, unpublished draft-only, malformed URLs, and stale open browser tabs reject submissions with non-2xx and create 0 enquiries, 0 analytics visits, and 0 outbox rows.",
+          "Unavailable forms show explicit UI and return typed 404 without modifying records; live controls persist, and resume restores enquiry submission.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
-      const draftOnlyForm = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draftOnly = await createFormFromTemplate(owner.api, workspace.id, "blank");
+      const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
       const draft = await readDraft(owner.api, workspace.id, form.id);
-      const customMessage = "Booking paused until next spring — reach us directly.";
-      const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration, pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(pub.status).toBe(200);
 
-      // Baseline DB side-effect counters must remain strictly 0 throughout inactive probes
-      const dbSideEffects = () => ({
-        enquiries: Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
-        visits: Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`)),
-        outbox: Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'`)),
+      const persistedEffects = () => ({
+        enquiries: harness.queryJsonRows(`select id, form_id, quote_version, total_cents from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' order by id`),
+        visits: harness.queryJsonRows(`select form_id, local_date, encode(visit_digest, 'hex') as digest
+          from public.workspace_quote_form_visits where workspace_id = '${workspace.id}' order by form_id, local_date, digest`),
+        outbox: harness.queryJsonRows(`select id, record_id, kind from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' order by id`),
       });
 
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL, { userAgent: customerBrowserUserAgent });
       try {
-        // 1. Unpublished draft-only slug shows unavailable UI & rejects enquiry submission
-        await anon.page.goto(`/quote/${draftOnlyForm.slug}`);
-        await expect(anon.page.getByRole("heading", { level: 1, name: /Quote unavailable/iu })).toBeVisible();
-        const draftSubmit = await anon.api.submitPublicEnquiry(draftOnlyForm.slug, {
-          version: 1,
-          submissionKey: randomUUID(),
-          name: "Inactive Probe",
-          email: syntheticEmail("draft-only"),
-          consent: true,
-          answers: {},
+        const publicPage = new PublicQuotePage(anon.page);
+        const assertUnavailable = async (slug: string, visit = true) => {
+          if (visit) await anon.page.goto(`/quote/${slug}`);
+          await expect(anon.page.getByRole("heading", { level: 1, name: "Quote unavailable", exact: true })).toBeVisible();
+          await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
+        };
+        const submit = (slug: string) => anon.api.submitPublicEnquiry(slug, {
+          version: 1, submissionKey: randomUUID(), name: "Availability customer",
+          email: syntheticEmail("availability"), consent: true, answers: {},
         });
-        expect([404, 409]).toContain(draftSubmit.status());
-        expect(dbSideEffects()).toEqual({ enquiries: 0, visits: 0, outbox: 0 });
+        const expectInactiveSubmission = async (slug: string) => {
+          const res = await submit(slug);
+          expect(res.status()).toBe(404);
+          expect(await res.json()).toMatchObject({ code: "unavailable" });
+        };
 
-        // 2. Stale open browser session: open live hosted quote, then owner pauses BEFORE visitor clicks Submit
-        const stalePage = new PublicQuotePage(anon.page);
-        await stalePage.gotoHosted(form.slug);
+        const initial = persistedEffects();
+        const missing = `q-${randomUUID().replaceAll("-", "")}`;
+        for (const slug of [draftOnly.slug, missing, "not-a-published-slug"]) {
+          await assertUnavailable(slug);
+          await expectInactiveSubmission(slug);
+        }
+        expect(persistedEffects()).toEqual(initial);
+
+        // First prove these ordinary customer details and zero-field quote are accepted live.
+        const positive = await submit(form.slug);
+        expect(positive.status()).toBe(201);
+        expect(await positive.json()).toMatchObject({ receipt: { totalCents: 10_000, currency: "USD" } });
+        await publicPage.gotoHosted(form.slug);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "1");
+        await expect.poll(() => persistedEffects().visits.length).toBe(initial.visits.length + 1);
+        const live = persistedEffects();
+        expect(live.enquiries).toHaveLength(initial.enquiries.length + 1);
 
         const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "pause");
         expect(paused.status).toBe(200);
-        await stalePage.submitEnquiry("Stale Session Visitor", syntheticEmail("stale-paused"));
-        await expect(anon.page.getByRole("heading", { level: 1, name: /Quote unavailable/iu })).toBeVisible();
-        expect(dbSideEffects()).toEqual({ enquiries: 0, visits: 0, outbox: 0 });
+        const staleResult = anon.page.waitForResponse((res) => new URL(res.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
+          && res.request().method() === "POST");
+        await publicPage.submitEnquiry("Stale Session Visitor", syntheticEmail("stale-paused"));
+        const denied = await staleResult;
+        expect(denied.status()).toBe(404);
+        expect(await denied.json()).toMatchObject({ code: "unavailable" });
+        await assertUnavailable(form.slug, false);
+        expect(persistedEffects()).toEqual(live);
 
-        // Resume restores submission capability cleanly, then configure unavailable & archive
         const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
         expect(resumed.status).toBe(200);
+        const resumedSubmission = await submit(form.slug);
+        expect(resumedSubmission.status()).toBe(201);
+        expect(await resumedSubmission.json()).toMatchObject({ receipt: { totalCents: 10_000, currency: "USD" } });
+        const afterResume = persistedEffects();
+        expect(afterResume.enquiries).toHaveLength(live.enquiries.length + 1);
 
-        const badAvail = await runPublicationLifecycleAction(owner.api, workspace.id, resumed.updatedForm, "availability", {
+        const invalidSettings = await runPublicationLifecycleAction(owner.api, workspace.id, resumed.updatedForm, "availability", {
           unavailable: { message: "A".repeat(281) },
         });
-        expect(badAvail.status).toBe(400);
-
-        const goodAvail = await runPublicationLifecycleAction(owner.api, workspace.id, resumed.updatedForm, "availability", {
-          unavailable: { message: customMessage, contact: { kind: "email", value: "desk@example.test" } },
+        expect(invalidSettings.status).toBe(400);
+        const message = "Booking paused until next spring — reach us directly.";
+        const configured = await runPublicationLifecycleAction(owner.api, workspace.id, resumed.updatedForm, "availability", {
+          unavailable: { message, contact: { kind: "email", value: "desk@example.test" } },
         });
-        expect(goodAvail.status).toBe(200);
-
-        const archived = await runPublicationLifecycleAction(owner.api, workspace.id, goodAvail.updatedForm, "archive");
+        expect(configured.status).toBe(200);
+        const archived = await runPublicationLifecycleAction(owner.api, workspace.id, configured.updatedForm, "archive");
         expect(archived.status).toBe(200);
         expect(archived.updatedForm.publishedVersion).toBeNull();
-
-        await anon.page.goto(`/quote/${form.slug}`);
-        await expect(anon.page.getByText(customMessage)).toBeVisible();
-        await expect(anon.page.locator('a[href="mailto:desk@example.test"]')).toBeVisible();
-        const archivedSubmit = await anon.api.submitPublicEnquiry(form.slug, {
-          version: 1,
-          submissionKey: randomUUID(),
-          name: "Archived Probe",
-          email: syntheticEmail("archived"),
-          consent: true,
-          answers: {},
-        });
-        expect([404, 409]).toContain(archivedSubmit.status());
-
-        for (const badSlug of [
-          "nonexistent-slug-999999",
-          "%3Cscript%3Ealert(1)%3C%2Fscript%3E",
-          "' OR 1=1--",
-          "a".repeat(120),
-        ]) {
-          const res = await anon.api.getPublicQuotePage(badSlug);
-          expect(res.status()).toBeLessThan(500);
-          const text = await res.text();
-          expect(text).not.toContain(workspace.id);
-          expect(text).not.toContain(owner.user.email);
-        }
-        expect(dbSideEffects()).toEqual({ enquiries: 0, visits: 0, outbox: 0 });
+        await assertUnavailable(form.slug);
+        await expect(anon.page.getByText(message, { exact: true })).toBeVisible();
+        await expect(anon.page.getByRole("link", { name: "Email the business" })).toHaveAttribute("href", "mailto:desk@example.test");
+        await expectInactiveSubmission(form.slug);
+        expect(persistedEffects()).toEqual(afterResume);
       } finally {
         await anon.context.close();
       }

@@ -769,7 +769,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         phase: "4",
         batch: "C",
         module: "4.6 Health Auto-Recovery (HC17 Priority)",
-        requirementId: "HC17,HC28",
+        requirementId: "HC02,HC17,HC22,HC28",
         scenarioId: "HC17 Automatic Recovery & Zero Side Effects",
         testCaseId: "IQ-P4-06-TC003,P4-AUTO-HC17-01",
         tags: ["@phase4", "@integration"],
@@ -787,6 +787,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const pubV1 = await publishForm(owner.api, workspace.id, form, savedV1.revision);
       expect(pubV1.status).toBe(200);
 
+      const readHealth = () => harness.queryJsonRows<{
+        published_version: number | null;
+        hosted_health: { checked_at: string; checks: Record<string, unknown> } | null;
+      }>(`
+        select published_version, hosted_health from public.workspace_quote_forms
+        where workspace_id = '${workspace.id}' and id = '${form.id}'
+      `)[0];
+
       // 1) Initial baseline health recorded for v1
       const initHealthRes = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, action: "health" });
       expect(initHealthRes.status()).toBe(200);
@@ -794,7 +802,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         checked_at: string;
         checks: { verifiedVersion: number; lastSuccessful?: string };
       };
-      expect(initHealth.checks.verifiedVersion).toBe(1);
+      expect(initHealth.checks).toMatchObject({ verifiedVersion: 1, publication: "pass", hosted: "pass" });
+      expect(readHealth()).toEqual({ published_version: 1, hosted_health: initHealth });
 
       // 2) Pause form + confirm transient failed UI retry with injected 503 does NOT fabricate healthy state
       const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pubV1.updatedForm, "pause");
@@ -807,6 +816,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       };
       expect(pauseCheck.checks.hosted).toBe("failed");
       expect(pauseCheck.checks.lastSuccessful).toBe(initHealth.checked_at);
+
+      expect(readHealth()).toEqual({ published_version: null, hosted_health: pauseCheck });
 
       // 3) Resume form, then edit & publish v2: `forms/route.ts` after() auto-revalidates hosted_health to v2
       const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
@@ -837,6 +848,12 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         )
         .toBe(true);
 
+      const automatic = readHealth();
+      expect(automatic).toMatchObject({
+        published_version: 2,
+        hosted_health: { checks: { verifiedVersion: 2, hosted: "pass", publication: "pass" } },
+      });
+
       // 4) Simulate interrupted manual UI check (first POST 503 -> must NOT falsely turn green -> second retry succeeds)
       const integrationPage = new WebsiteIntegrationPage(owner.page);
       await integrationPage.goto({ form: form.id, health: true });
@@ -845,13 +862,28 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         status: 503,
       });
       const checkBtn = integrationPage.checkHealthButton.first();
-      await checkBtn.click();
-      await expect.poll(fault.interceptedCount).toBe(1);
-      await expect(owner.page.getByRole("alert")).toContainText("Injected QA HTTP 503 fault");
-      await fault.restore();
+      try {
+        await checkBtn.click();
+        await expect.poll(fault.interceptedCount).toBe(1);
+        await expect(owner.page.getByRole("alert")).toContainText("Injected QA HTTP 503 fault");
+        expect(readHealth()).toEqual(automatic);
+      } finally {
+        await fault.restore();
+      }
 
+      const retryReady = owner.page.waitForResponse((response) =>
+        new URL(response.url()).pathname === `/api/workspaces/${workspace.id}/website-integrations`
+        && response.request().method() === "POST");
       await checkBtn.click();
-      await expect(owner.page.locator('.integration-health-result[data-state="healthy"]')).toBeVisible();
+      const retry = await retryReady;
+      expect(retry.status()).toBe(200);
+      const confirmed = await retry.json() as { checked_at: string; checks: Record<string, unknown> };
+      expect(confirmed.checks).toMatchObject({ publication: "pass", hosted: "pass", verifiedVersion: 2 });
+      expect(Date.parse(confirmed.checked_at)).toBeGreaterThan(Date.parse(automatic.hosted_health!.checked_at));
+      expect(readHealth()).toEqual({ published_version: 2, hosted_health: confirmed });
+      const healthy = owner.page.locator('.integration-health-result[data-state="healthy"]');
+      await expect(healthy).toBeVisible();
+      await expect(healthy.locator("time")).toHaveAttribute("datetime", confirmed.checked_at);
 
       // 5) HC28: Zero unintended enquiries, bookings, notification outbox emails, or traffic views created
       const counts = harness.queryJsonRows<{ enquiries: number; outbox: number; bookings: number; traffic: number }>(`

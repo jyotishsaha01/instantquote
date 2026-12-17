@@ -3,6 +3,7 @@ import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { createSeededPrng, DEFAULT_PHASE4_SEED, pickSeeded } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
+  customerBrowserUserAgent,
   openAnonymousSession,
   publishForm,
   readDraft,
@@ -228,6 +229,81 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       await expect(leadsPage.leadList).toContainText("Concurrent Target Lead");
     },
   );
+
+  test("ES32: Live control persists and sample, placement preview and hosted diagnostics create no records @phase4 @enquiry", async ({
+    browser, harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "D", module: "4.7 Diagnostic Isolation",
+      requirementId: "ES32,HC22", scenarioId: "Live customer and honest preview controls",
+      testCaseId: "IQ-P4-07-TC007,P4-AUTO-HC17-01", tags: ["@phase4", "@enquiry"],
+      expectedResult: "An ordinary Growth enquiry creates a durable record and email intent. Interacting with real sample and placement routes and running hosted diagnostics leaves enquiry, outbox and conversion records unchanged.",
+    });
+    const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+    const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
+    const draft = await readDraft(owner.api, workspace.id, form.id);
+    const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+      ...draft.configuration, title: "Visit or inspect quote",
+      pricing: { base: 5000, minimum: 0, surcharge: 0, discount: 0 },
+      fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+    });
+    expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+    const anon = await openAnonymousSession(browser, qaEnv.baseURL, { userAgent: customerBrowserUserAgent });
+    try {
+      const response = await anon.api.submitPublicEnquiry(form.slug, {
+        version: 1, submissionKey: randomUUID(), name: "Real fixture customer", email: syntheticEmail("es32-customer"),
+        consent: true, answers: { rooms: "2" },
+      });
+      expect(response.status()).toBe(201);
+      const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number } };
+      expect(receipt.totalCents).toBe(10_000);
+
+      const records = () => harness.queryJsonRows(`
+        select
+          (select jsonb_agg(to_jsonb(e) order by e.id) from public.workspace_quote_enquiries e where e.workspace_id = '${workspace.id}') as enquiries,
+          (select jsonb_agg(jsonb_build_object('kind',o.kind,'recordId',o.record_id) order by o.id)
+             from public.workspace_transactional_email_outbox o where o.workspace_id = '${workspace.id}') as emails,
+          (select jsonb_agg(to_jsonb(v) order by v.form_id, v.local_date, v.visit_digest)
+             from public.workspace_quote_form_visits v where v.workspace_id = '${workspace.id}') as visits
+      `);
+      const before = records();
+      expect(before).toEqual([expect.objectContaining({
+        enquiries: [expect.objectContaining({ id: receipt.reference, total_cents: 10_000, analytics_excluded: false })],
+        emails: expect.arrayContaining([{ kind: "enquiry-customer", recordId: receipt.reference }]),
+        visits: null,
+      })]);
+      const conversion = () => owner.api.getConversionAnalytics(workspace.id, { days: 7, form: form.id });
+      const beforeConversion = await conversion();
+      expect(beforeConversion.status()).toBe(200);
+      const originalReport = await beforeConversion.json();
+      expect(originalReport).toMatchObject({ views: 0, enquiries: 1 });
+
+      const customerPosts: string[] = [];
+      anon.page.on("request", (request) => {
+        const pathname = new URL(request.url()).pathname;
+        if (request.method() === "POST" && /\/(?:traffic|enquiries)$/u.test(pathname)) customerPosts.push(pathname);
+      });
+      await anon.page.goto("/templates/standard-home-cleaning-cln-001");
+      await expect(anon.page.locator("main.sample-shell")).toBeVisible();
+      await anon.page.getByLabel("Bedrooms", { exact: true }).fill("3");
+
+      await anon.page.goto(`/embed/${form.slug}?placement=preview`);
+      await expect(anon.page.locator("main.public-embed")).toHaveAttribute("data-published-version", "1");
+      await anon.page.getByLabel("Rooms", { exact: true }).fill("3");
+      await expect(anon.page.locator(".estimate [role='status'] strong").first()).toHaveText("$125.00");
+
+      const diagnostic = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, action: "health" });
+      expect(diagnostic.status()).toBe(200);
+      expect(await diagnostic.json()).toMatchObject({ checks: { publication: "pass", hosted: "pass", verifiedVersion: 1 } });
+      const afterConversion = await conversion();
+      expect(afterConversion.status()).toBe(200);
+      expect(await afterConversion.json()).toEqual(originalReport);
+      expect(customerPosts).toEqual([]);
+      expect(records()).toEqual(before);
+    } finally {
+      await anon.context.close();
+    }
+  });
 
   test(
     "IQ-P4-07-P13-SECURITY-QUOTA-A11Y-DIAGNOSTICS: Partial field-removal ES21 retry, ES23 phone/email rate limits, ES24/ES26 RLS & PII boundaries, ES28 plan outbox, ES30 keyboard/320px a11y, ES31 wording & ES32 diagnostic exclusion @phase4 @enquiry @security @a11y",

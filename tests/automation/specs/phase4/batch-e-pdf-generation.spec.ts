@@ -159,6 +159,10 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const independentPdf = await ownerA.api.getIssuedQuotationPdf(workspaceA.id, independent.quotationId, 1);
       expect(independentPdf.status()).toBe(200);
       expect(independentPdf.headers()["content-disposition"]).toContain(independent.quotationId);
+      const independentPdfText = inspectPdfBuffer(await independentPdf.body()).fullText.replace(/\s+/gu, " ");
+      expect(independentPdfText).toContain("One-time workshop Qty 3 × $33.33 $99.99");
+      expect(independentPdfText).toMatch(/Subtotal \$99\.99 Discount [-−]\$5\.00 Tax \$0\.76/u);
+      expect(independentPdfText).toContain("TOTAL QUOTATION Currency: USD $95.75");
       expect(pdf1Res.headers()["content-disposition"]).toContain(quotationId);
       expect(harness.queryJsonRows(`select id, revision, total_cents from public.workspace_quotation_versions
         where workspace_id = '${workspaceA.id}' and id in ('${quotationId}', '${independent.quotationId}')
@@ -209,7 +213,7 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       // 1) Long multi-page Modern PDF (30 detailed line items -> >= 2 pages)
       const longId = randomUUID();
       const thirtyItems = Array.from({ length: 30 }, (_, idx) => ({
-        label: `Service Item ${idx + 1} — Full venue lighting, audio rigging & extended coverage package`,
+        label: `Item [${String(idx + 1).padStart(2, "0")}] — Full venue lighting, audio rigging & extended coverage package`,
         quantity: 1,
         unitCents: 10_000,
       }));
@@ -238,9 +242,17 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(longPdfRes.status()).toBe(200);
       const parsedLong = inspectPdfBuffer(Buffer.from(await longPdfRes.body()));
       expect(parsedLong.pageCount).toBeGreaterThanOrEqual(2);
-      expect(parsedLong.fullText).toContain(`Page 1 of ${parsedLong.pageCount}`);
-      expect(parsedLong.fullText).toContain(`Page ${parsedLong.pageCount} of ${parsedLong.pageCount}`);
-      expect(parsedLong.fullText).toContain("$3,000.00");
+      for (const [index, page] of parsedLong.pagesText.entries()) {
+        expect(page).toContain(`Page ${index + 1} of ${parsedLong.pageCount}`);
+      }
+      const longText = parsedLong.fullText.replace(/\s+/gu, " ");
+      const rows = [...longText.matchAll(/Item \[(\d{2})\] (.*?)Qty 1 × \$100\.00 \$100\.00/gu)];
+      expect(rows.map((row) => row[1])).toEqual(thirtyItems.map((_, index) => String(index + 1).padStart(2, "0")));
+      for (const row of rows) {
+        expect(row[2]).toContain("Full venue lighting, audio rigging & extended coverage package");
+        expect(row[2]).not.toContain("Item [");
+      }
+      expect(longText).toContain("TOTAL QUOTATION Currency: USD $3,000.00");
 
       // Invalid page bounds fail 400
       expect((await owner.api.getIssuedQuotationPdf(workspace.id, longId, 1, { page: 0 })).status()).toBe(400);

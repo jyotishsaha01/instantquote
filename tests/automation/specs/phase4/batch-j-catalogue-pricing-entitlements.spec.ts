@@ -143,68 +143,83 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
     },
   );
 
-  test(
-    "IQ-P4-E2E-TC026 RT04: All 70 released templates calculate exact independent expected prices across server & live representative browser forms @phase4 @pricing @regression",
-    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
-      test.setTimeout(180_000);
-      attachTraceability(testInfo, {
-        phase: "4",
-        batch: "J",
-        module: "4.16 Complete 70-Template Financial & Rendering Verification",
-        requirementId: "RT04,RT01",
-        scenarioId: "All 70 Templates Independent Calculation & Representative Browser Reconciliation",
-        testCaseId: "IQ-P4-E2E-TC026,P4-J-TPL-70",
-        tags: ["@phase4", "@pricing", "@regression"],
-        expectedResult:
-          "Every one of the 70 official templates creates, publishes and submits an anonymous enquiry matching independent exact, range, manual and deposit expectations; representative live browser forms render clean UI estimates without broken images.",
-      });
+  for (const spec of OFFICIAL_TEMPLATE_MATRIX) {
+    test(`IQ-P4-E2E-TC026 RT04: ${spec.id} sample, publication and persisted financial outcome @phase4 @pricing @regression`,
+      async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+        test.setTimeout(90_000);
+        attachTraceability(testInfo, {
+          phase: "4", batch: "J", module: "4.16 Complete 70-Template Financial & Rendering Verification",
+          requirementId: "RT04", scenarioId: `Official catalogue fixture ${spec.id}`,
+          testCaseId: "IQ-P4-E2E-TC026,P4-J-TPL-70", tags: ["@phase4", "@pricing", "@regression"],
+          expectedResult: "The sample loads real artwork. Published enquiry and retained database snapshot match the fixture outcome, USD amount, range and deposit.",
+        });
+        // This suite exercises pricing behavior. The separate entitlement scenario uses normal plan policies.
+        const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
+        harness.setWorkspaceFunctionalPricingPlan(workspace.id, "agency");
+        const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+        try {
+          await anon.page.goto(`/templates/${spec.slug}`);
+          const sample = anon.page.locator("main.sample-shell");
+          await expect(sample).toBeVisible();
+          const artwork = sample.locator(".template-photo img").first();
+          await expect(artwork).toBeVisible();
+          await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
-      harness.setWorkspaceFunctionalPricingPlan(workspace.id, "agency");
-
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
-      try {
-        // Verify every single one of the 70 templates through real publication + server enquiry evaluation
-        for (const spec of OFFICIAL_TEMPLATE_MATRIX) {
           const form = await createFormFromTemplate(owner.api, workspace.id, spec.id);
           const draft = await readDraft(owner.api, workspace.id, form.id);
-          const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
-          expect(pub.status, `Publish ${spec.id}`).toBe(200);
-
-          const submitRes = await anon.api.submitPublicEnquiry(form.slug, {
-            version: pub.updatedForm.publishedVersion,
-            submissionKey: randomUUID(),
-            name: `Verify ${spec.id}`,
-            email: syntheticEmail(spec.id.toLowerCase()),
-            consent: true,
-            answers: spec.answers,
+          const publication = await publishForm(owner.api, workspace.id, form, draft.revision);
+          expect(publication.status, JSON.stringify(publication.body)).toBe(200);
+          expect(publication.updatedForm.publishedVersion).toBe(1);
+          const email = syntheticEmail(spec.id.toLowerCase());
+          const response = await anon.api.submitPublicEnquiry(form.slug, {
+            version: 1, submissionKey: randomUUID(), name: `Verify ${spec.id}`,
+            email, consent: true, answers: spec.answers,
           });
-          expect(submitRes.status(), `Enquiry submit for ${spec.id}`).toBe(201);
-          const payload = (await submitRes.json()) as {
-            receipt: {
-              reference: string;
-              totalCents: number | null;
-              currency: string;
-              estimate?: { outcome: string; upperCents?: number; depositCents?: number };
-            };
+          expect(response.status(), `Enquiry status for ${spec.id}`).toBe(201);
+          const { receipt } = await response.json() as {
+            receipt: { reference: string; totalCents: number | null; currency: string;
+              estimate: { outcome: string; upperCents?: number; depositCents?: number } };
           };
-          expect(payload.receipt.currency, `${spec.id} currency`).toBe("USD");
-          expect(payload.receipt.totalCents, `${spec.id} totalCents`).toBe(spec.expectedTotalCents);
-          if (spec.outcome === "range") {
-            expect(payload.receipt.estimate?.outcome, `${spec.id} outcome`).toBe("range");
-            expect(payload.receipt.estimate?.upperCents, `${spec.id} upperCents`).toBe(spec.expectedUpperCents);
-          } else if (spec.outcome === "manual") {
-            expect(payload.receipt.estimate?.outcome, `${spec.id} outcome`).toBe("manual");
-            expect(payload.receipt.totalCents, `${spec.id} manual must remain null`).toBeNull();
-          }
-          if (spec.expectedDepositCents !== null) {
-            expect(payload.receipt.estimate?.depositCents, `${spec.id} depositCents`).toBe(spec.expectedDepositCents);
-          }
+          expect(receipt).toMatchObject({ totalCents: spec.expectedTotalCents, currency: "USD", estimate: { outcome: spec.outcome } });
+          expect(receipt.estimate.upperCents).toBe(spec.expectedUpperCents ?? undefined);
+          expect(receipt.estimate.depositCents).toBe(spec.expectedDepositCents ?? undefined);
+          expect(receipt.reference).toMatch(/^[a-f0-9-]{36}$/u);
 
-          const archived = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "archive");
-          expect(archived.status, `Archive ${spec.id}`).toBe(200);
+          const readEnquiry = () => harness.queryJsonRows(`
+            select id, quote_version, currency, total_cents, estimate_details, answers, line_items
+            from public.workspace_quote_enquiries
+            where workspace_id = '${workspace.id}' and form_id = '${form.id}' and lower(customer_email) = '${email}'
+          `);
+          const captured = readEnquiry();
+          expect(captured).toEqual([{
+            id: receipt.reference, quote_version: 1, currency: "USD", total_cents: spec.expectedTotalCents,
+            estimate_details: receipt.estimate, answers: expect.any(Array), line_items: expect.any(Array),
+          }]);
+          const archived = await runPublicationLifecycleAction(owner.api, workspace.id, publication.updatedForm, "archive");
+          expect(archived.status).toBe(200);
+          expect(archived.updatedForm.publishedVersion).toBeNull();
+          expect(readEnquiry()).toEqual(captured);
+        } finally {
+          await anon.context.close();
         }
+      },
+    );
+  }
 
+  test(
+    "IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4", batch: "J", module: "4.16 Complete 70-Template Financial & Rendering Verification",
+        requirementId: "RT04,RT01", scenarioId: "Interactive hosted price and outcome controls",
+        testCaseId: "IQ-P4-E2E-TC026,P4-J-TPL-70", tags: ["@phase4", "@pricing", "@regression"],
+        expectedResult: "Hosted estimates display their expected amounts and update for the selected services and outcome.",
+      });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
+      harness.setWorkspaceFunctionalPricingPlan(workspace.id, "agency");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
         // Live browser verification across 4 representative industry/outcome archetypes + sample image integrity
         const liveShowcase = [
           {
@@ -281,19 +296,19 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
   );
 
   test(
-    "RT05 IQ-P4-REG-TC008: Free/Starter/Growth/Agency entitlement matrix, reusable services/packages multi-draft isolation & slot race @phase4 @regression @security",
-    async ({ harness, provisionWorkspaceWithPlan, signInActor }, testInfo) => {
+    "RT05 IQ-P4-REG-TC008: Free/Starter/Growth/Agency publication, notifications, Pricing Studio and authorized copying @phase4 @regression @security",
+    async ({ harness, signInActor }, testInfo) => {
       test.setTimeout(120_000);
       attachTraceability(testInfo, {
         phase: "4",
         batch: "J",
         module: "4.16 Subscription Entitlements & Reusable Libraries",
         requirementId: "RT05,RT06,RT13",
-        scenarioId: "4-Plan Capability/Template/Email Matrix + Reusable Library Draft Isolation & Allowance Races",
+        scenarioId: "Four-Plan Policy Matrix and Authorized Copy",
         testCaseId: "IQ-P4-REG-TC008,P4-J-ENT-01",
         tags: ["@phase4", "@regression", "@security"],
         expectedResult:
-          "Free/Starter/Growth/Agency enforce template tiers, transactional email, Pricing Studio and cross-workspace copy restrictions; reusable services/packages update only selected drafts while leaving unselected drafts and issued records unchanged; Free limits enforce 409 & atomic last-slot concurrency.",
+          "Paid-tier publication, email, Pricing Studio and cross-workspace copying obey the configured approved plan gates.",
       });
 
       const ownerUser = await harness.createConfirmedUser({ workspaceAllowance: 4 });
@@ -384,124 +399,175 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
         items: expect.arrayContaining([expect.objectContaining({ id: copiedId })]),
       });
 
-      // 2) Reusable Service & Package Library selective draft application & isolation (IQ-P4-REG-TC008)
-      const libServiceRes = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
-        headers: { Origin: origin, "Content-Type": "application/json" },
-        data: {
-          action: "create",
-          definition: {
-            kind: "service",
-            name: "Balcony Deep Scrub",
-            description: "High-pressure balcony wash",
-            category: "Cleaning",
-            currency: "USD",
-            rate: { method: "fixed", amount: 4500, taxable: true },
-          },
+      expect(workspace.currency).toBe("USD");
+    },
+  );
+
+  test("RT13 IQ-P4-REG-TC008: Updating a reusable service preserves other drafts and the published version @phase4 @regression", async ({
+    harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "J", module: "4.16 Reusable Libraries",
+      requirementId: "RT13", scenarioId: "Selected draft update and immutable publication",
+      testCaseId: "IQ-P4-REG-TC008,P4-J-ENT-01", tags: ["@phase4", "@regression"],
+      expectedResult: "Updating a reusable service changes only the draft deliberately updated by the owner.",
+    });
+    const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", plan: "agency" });
+    const origin = qaEnv.baseURL;
+    const libServiceRes = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      data: {
+        action: "create",
+        definition: {
+          kind: "service",
+          name: "Balcony Deep Scrub",
+          description: "High-pressure balcony wash",
+          category: "Cleaning",
+          currency: "USD",
+          rate: { method: "fixed", amount: 4500, taxable: true },
         },
-      });
-      expect(libServiceRes.status()).toBe(201);
-      const libServiceId = ((await libServiceRes.json()) as { id: string }).id;
+      },
+    });
+    expect(libServiceRes.status()).toBe(201);
+    const libServiceId = ((await libServiceRes.json()) as { id: string }).id;
 
-      const draftAForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
-      const draftBForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
-      const dA = await readDraft(owner.api, workspace.id, draftAForm.id);
-      const dB = await readDraft(owner.api, workspace.id, draftBForm.id);
+    const draftAForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
+    const draftBForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
+    const dA = await readDraft(owner.api, workspace.id, draftAForm.id);
+    const dB = await readDraft(owner.api, workspace.id, draftBForm.id);
 
-      const applyTo = async (formId: string, draftRevision: number, itemRev: number) =>
-        owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
-          headers: { Origin: origin, "Content-Type": "application/json" },
-          data: {
-            action: "apply",
-            id: libServiceId,
-            revision: itemRev,
-            form: formId,
-            draftRevision,
-            replaceOverrides: true,
-            confirmed: true,
-          },
-        });
-      expect((await applyTo(draftAForm.id, dA.revision, 1)).status()).toBe(200);
-      expect((await applyTo(draftBForm.id, dB.revision, 1)).status()).toBe(200);
-
-      // Publish Draft B at $45.00 before library update to verify published history isolation
-      const dBAfterApply = await readDraft(owner.api, workspace.id, draftBForm.id);
-      const pubB = await publishForm(owner.api, workspace.id, draftBForm, dBAfterApply.revision);
-      expect(pubB.status).toBe(200);
-
-      // Edit reusable service ($45 -> $65), preview diff and apply ONLY to Draft A
-      const editSvc = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
+    const applyTo = async (formId: string, draftRevision: number, itemRev: number) =>
+      owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
         headers: { Origin: origin, "Content-Type": "application/json" },
         data: {
-          action: "edit",
+          action: "apply",
           id: libServiceId,
-          revision: 1,
-          definition: {
-            kind: "service",
-            name: "Balcony Deep Scrub",
-            description: "Updated balcony rate",
-            category: "Cleaning",
-            currency: "USD",
-            rate: { method: "fixed", amount: 6500, taxable: true },
-          },
-        },
-      });
-      expect(editSvc.status()).toBe(200);
-
-      const dABeforeUpdate = await readDraft(owner.api, workspace.id, draftAForm.id);
-      const previewRes = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
-        headers: { Origin: origin, "Content-Type": "application/json" },
-        data: {
-          action: "preview",
-          id: libServiceId,
-          revision: 2,
-          form: draftAForm.id,
-          draftRevision: dABeforeUpdate.revision,
+          revision: itemRev,
+          form: formId,
+          draftRevision,
           replaceOverrides: true,
           confirmed: true,
         },
       });
-      expect(previewRes.status()).toBe(200);
-      const previewJson = (await previewRes.json()) as { changes: Array<unknown> };
-      expect(previewJson.changes.length).toBeGreaterThan(0);
+    expect((await applyTo(draftAForm.id, dA.revision, 1)).status()).toBe(200);
+    expect((await applyTo(draftBForm.id, dB.revision, 1)).status()).toBe(200);
 
-      expect((await applyTo(draftAForm.id, dABeforeUpdate.revision, 2)).status()).toBe(200);
-      const dAAfterUpdate = await readDraft(owner.api, workspace.id, draftAForm.id);
-      const dBUnchanged = await readDraft(owner.api, workspace.id, draftBForm.id);
-      const findLibRuleRate = (cfg: Record<string, unknown>) => {
-        const fields = (cfg.fields as Array<{ id: string; rate?: number }>) ?? [];
-        const matchField = fields.find((f) => f.id.includes(libServiceId));
-        if (matchField?.rate !== undefined) return matchField.rate;
-        const pricingRules = ((cfg.pricingModel as { rules?: Array<{ id: string; value?: number }> })?.rules) ?? [];
-        const libRules = ((cfg.pricingModel as { library?: { rules?: Array<{ id: string; amount?: number; value?: number }> } })?.library?.rules) ?? [];
-        const matchRule = [...pricingRules, ...libRules].find((r) => r.id.includes(libServiceId));
-        return (matchRule as { amount?: number; value?: number } | undefined)?.value
-          ?? (matchRule as { amount?: number; value?: number } | undefined)?.amount;
-      };
-      expect(findLibRuleRate(dAAfterUpdate.configuration)).toBe(6500);
-      expect(findLibRuleRate(dBUnchanged.configuration)).toBe(4500);
+    // Preserve the exact issued generator version while editing the reusable service.
+    const dBAfterApply = await readDraft(owner.api, workspace.id, draftBForm.id);
+    const pubB = await publishForm(owner.api, workspace.id, draftBForm, dBAfterApply.revision);
+    expect(pubB.status).toBe(200);
+    expect(pubB.updatedForm.publishedVersion).toBe(1);
+    const publishedVersion = () => harness.queryJsonRows(`
+      select version, configuration, currency, branding
+      from public.workspace_quote_versions where workspace_id = '${workspace.id}' and form_id = '${draftBForm.id}'
+      order by version
+    `);
+    const originalPublishedVersion = publishedVersion();
+    expect(originalPublishedVersion).toEqual([expect.objectContaining({ version: 1, currency: "USD" })]);
 
-      // 3) Free private-template limit (3 slots) & concurrent last-slot race
-      const { workspace: freeTplWs, owner: freeTplOwner } = await provisionWorkspaceWithPlan({ currency: "USD" });
-      const tplForm = await createFormFromTemplate(freeTplOwner.api, freeTplWs.id, "TPL-CLN-001");
-      const tplDraft = await readDraft(freeTplOwner.api, freeTplWs.id, tplForm.id);
-      const saveFreeTpl = (name: string) =>
-        freeTplOwner.page.request.post(`/api/workspaces/${freeTplWs.id}/templates`, {
-          headers: { Origin: origin, "Content-Type": "application/json" },
-          data: {
-            action: "save",
-            id: tplForm.id,
-            revision: tplDraft.revision,
-            details: { name, description: "Slot boundary check", category: "Home cleaning" },
-          },
-        });
-      expect((await saveFreeTpl("Slot 1")).status()).toBe(201);
-      expect((await saveFreeTpl("Slot 2")).status()).toBe(201);
-      const [raceA, raceB] = await Promise.all([saveFreeTpl("Slot 3 Race A"), saveFreeTpl("Slot 3 Race B")]);
-      const statuses = [raceA.status(), raceB.status()].sort((a, b) => a - b);
-      expect(statuses).toEqual([201, 409]);
-      expect((await saveFreeTpl("Slot 4 Over Limit")).status()).toBe(409);
+    // Edit reusable service ($45 -> $65), preview diff and apply ONLY to Draft A
+    const editSvc = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      data: {
+        action: "edit",
+        id: libServiceId,
+        revision: 1,
+        definition: {
+          kind: "service",
+          name: "Balcony Deep Scrub",
+          description: "Updated balcony rate",
+          category: "Cleaning",
+          currency: "USD",
+          rate: { method: "fixed", amount: 6500, taxable: true },
+        },
+      },
+    });
+    expect(editSvc.status()).toBe(200);
 
-      expect(workspace.currency).toBe("USD");
-    },
-  );
+    const dABeforeUpdate = await readDraft(owner.api, workspace.id, draftAForm.id);
+    const previewRes = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      data: {
+        action: "preview",
+        id: libServiceId,
+        revision: 2,
+        form: draftAForm.id,
+        draftRevision: dABeforeUpdate.revision,
+        replaceOverrides: true,
+        confirmed: true,
+      },
+    });
+    expect(previewRes.status()).toBe(200);
+    const previewJson = (await previewRes.json()) as { changes: Array<unknown> };
+    expect(previewJson.changes.length).toBeGreaterThan(0);
+
+    expect((await applyTo(draftAForm.id, dABeforeUpdate.revision, 2)).status()).toBe(200);
+    const dAAfterUpdate = await readDraft(owner.api, workspace.id, draftAForm.id);
+    const dBUnchanged = await readDraft(owner.api, workspace.id, draftBForm.id);
+    const findLibRuleRate = (cfg: Record<string, unknown>) => {
+      const fields = (cfg.fields as Array<{ id: string; rate?: number }>) ?? [];
+      const matchField = fields.find((f) => f.id.includes(libServiceId));
+      if (matchField?.rate !== undefined) return matchField.rate;
+      const pricingRules = ((cfg.pricingModel as { rules?: Array<{ id: string; value?: number }> })?.rules) ?? [];
+      const libRules = ((cfg.pricingModel as { library?: { rules?: Array<{ id: string; amount?: number; value?: number }> } })?.library?.rules) ?? [];
+      const matchRule = [...pricingRules, ...libRules].find((r) => r.id.includes(libServiceId));
+      return (matchRule as { amount?: number; value?: number } | undefined)?.value
+        ?? (matchRule as { amount?: number; value?: number } | undefined)?.amount;
+    };
+    expect(findLibRuleRate(dAAfterUpdate.configuration)).toBe(6500);
+    expect(findLibRuleRate(dBUnchanged.configuration)).toBe(4500);
+    expect(dBUnchanged).toEqual(dBAfterApply);
+    expect(publishedVersion()).toEqual(originalPublishedVersion);
+
+  });
+
+  test("RT05 IQ-P4-REG-TC008: Free private-template limit and atomic last slot @phase4 @regression", async ({
+    harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "J", module: "4.16 Subscription Entitlements",
+      requirementId: "RT05,RT13", scenarioId: "Durable Free quota boundary",
+      testCaseId: "IQ-P4-REG-TC008,P4-J-ENT-01", tags: ["@phase4", "@regression"],
+      expectedResult: "A Free workspace can save exactly three private templates. Concurrent requests for the last slot produce one durable winner.",
+    });
+    const origin = qaEnv.baseURL;
+    const { workspace: freeTplWs, owner: freeTplOwner } = await provisionWorkspaceWithPlan({ currency: "USD" });
+    const tplForm = await createFormFromTemplate(freeTplOwner.api, freeTplWs.id, "TPL-CLN-001");
+    const tplDraft = await readDraft(freeTplOwner.api, freeTplWs.id, tplForm.id);
+    const saveFreeTpl = (name: string) =>
+      freeTplOwner.page.request.post(`/api/workspaces/${freeTplWs.id}/templates`, {
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        data: {
+          action: "save",
+          id: tplForm.id,
+          revision: tplDraft.revision,
+          details: { name, description: "Slot boundary check", category: "Home cleaning" },
+        },
+      });
+    const rows = () => harness.queryJsonRows<{ id: string; name: string }>(`
+      select id, name from public.workspace_quote_templates where workspace_id = '${freeTplWs.id}' order by name
+    `);
+    expect(rows()).toEqual([]);
+    for (const name of ["Slot 1", "Slot 2"]) {
+      const response = await saveFreeTpl(name);
+      expect(response.status()).toBe(201);
+      const { id } = await response.json() as { id: string };
+      expect(rows()).toContainEqual({ id, name });
+    }
+    const [raceA, raceB] = await Promise.all([saveFreeTpl("Slot 3 Race A"), saveFreeTpl("Slot 3 Race B")]);
+    const statuses = [raceA.status(), raceB.status()].sort((a, b) => a - b);
+    expect(statuses).toEqual([201, 409]);
+    const losers = [raceA, raceB].filter((response) => response.status() === 409);
+    expect(await losers[0].json()).toMatchObject({ code: "limit" });
+    const winner = [raceA, raceB].find((response) => response.status() === 201)!;
+    const copyId = ((await winner.json()) as { id: string }).id;
+    const atLimit = rows();
+    expect(atLimit).toHaveLength(3);
+    expect(atLimit.map(({ id }) => id)).toContain(copyId);
+    const overLimit = await saveFreeTpl("Slot 4 Over Limit");
+    expect(overLimit.status()).toBe(409);
+    expect(await overLimit.json()).toMatchObject({ code: "limit" });
+    expect(rows()).toEqual(atLimit);
+
+  });
 });

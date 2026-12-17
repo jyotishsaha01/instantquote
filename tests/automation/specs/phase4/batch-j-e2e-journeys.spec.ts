@@ -446,7 +446,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         phase: "4",
         batch: "J",
         module: "4.16 Integrated E2E — Booking Lifecycle",
-        requirementId: "RT02,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11",
+        requirementId: "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11",
         scenarioId: "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State",
         testCaseId: "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011",
         tags: ["@phase4", "@e2e", "@regression"],
@@ -454,11 +454,31 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           "Customer accepts private quotation, submits booking with lost-response idempotent retry, views responsive Pending state across 320/768/1440px, and syncs through owner Confirm and Cancel transitions without mutating acceptance state.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
       const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
         currency: "USD",
         items: [{ label: "Recurring Maintenance", quantity: 1, unitCents: 211_410 }],
+        discountCents: 0,
+        taxCents: 0,
       });
+      expect(issued.totalCents).toBe(211_410);
+      const issuedVersions = () => harness.queryJsonRows(`
+        select revision, currency, total_cents, snapshot from public.workspace_quotation_versions
+        where workspace_id = '${workspace.id}' and id = '${issued.quotationId}' order by revision
+      `);
+      const originalVersion = issuedVersions();
+      expect(originalVersion).toMatchObject([{ revision: 1, currency: "USD", total_cents: 211_410 }]);
+      const acceptances = () => harness.queryJsonRows<{ accepted_at: string }>(`
+        select revision, currency, total_cents, terms_acknowledged, accepted_at
+        from public.workspace_quotation_acceptances
+        where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
+      `);
+      expect(acceptances()).toEqual([]);
+      const bookings = () => harness.queryJsonRows<{ id: string; revision: number; preferred_date: string; status: string; version: number }>(`
+        select id, revision, preferred_date, status, version from public.workspace_booking_requests
+        where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
+      `);
+      expect(bookings()).toEqual([]);
       expect(
         (
           await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
@@ -477,6 +497,10 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
         await anon.page.getByRole("button", { name: "Confirm acceptance" }).click();
         await expect(customerQuote.titleHeading).toContainText("Thank you");
+        const accepted = acceptances();
+        expect(accepted).toMatchObject([{ revision: 1, currency: "USD", total_cents: 211_410, terms_acknowledged: true }]);
+        expect(Number.isFinite(Date.parse(accepted[0].accepted_at))).toBe(true);
+        expect(bookings()).toEqual([]);
 
         await anon.page.setViewportSize({ width: 320, height: 850 });
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
@@ -492,12 +516,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(lostBooking.committed()?.status()).toBe(201);
         await lostBooking.stop();
 
-        const bookings = () => harness.queryJsonRows<{ id: string; revision: number; preferred_date: string; status: string }>(`
-          select id, revision, preferred_date, status from public.workspace_booking_requests
-          where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
-        `);
         const committedBooking = bookings();
-        expect(committedBooking).toMatchObject([{ revision: 1, preferred_date: "2099-11-20", status: "pending" }]);
+        expect(committedBooking).toMatchObject([{ revision: 1, preferred_date: "2099-11-20", status: "pending", version: 1 }]);
 
         const replayBooking = anon.page.waitForResponse((response) =>
           new URL(response.url()).pathname === "/api/public-quotations/booking" && response.request().method() === "POST");
@@ -527,7 +547,20 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           .toHaveText(["Awaiting confirmation", "Confirmed", "Cancelled"]);
         await anon.page.reload();
         await expect(anon.page.getByRole("heading", { name: "Booking cancelled" })).toBeVisible();
-        expect(bookings()).toMatchObject([{ ...committedBooking[0], status: "cancelled" }]);
+        expect(bookings()).toEqual([{ ...committedBooking[0], status: "cancelled", version: 3 }]);
+        expect(harness.queryJsonRows(`
+          select version, status from public.workspace_booking_events
+          where workspace_id = '${workspace.id}' and booking_id = '${committedBooking[0].id}' order by version
+        `)).toEqual([
+          { version: 1, status: "pending" },
+          { version: 2, status: "confirmed" },
+          { version: 3, status: "cancelled" },
+        ]);
+        expect(acceptances()).toEqual(accepted);
+        expect(issuedVersions()).toEqual(originalVersion);
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'
+        `)).toEqual([]);
       } finally {
         await anon.context.close();
       }
@@ -720,6 +753,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
         pricing: { base: 15_000, minimum: 15_000, surcharge: 0, discount: 0 },
+        conditions: undefined, pricingModel: undefined,
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", rate: 0, required: true, options: [] }],
       });
       expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
@@ -743,9 +777,23 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           customerName: "Private Scope Customer",
           customerEmail: custEmail,
         });
-        const baselineCount = harness.queryScalar(`
-          select count(*) from public.workspace_quotation_versions where workspace_id = '${workspace.id}' and id = '${issued.quotationId}'
+        const protectedState = () => harness.queryJsonRows(`
+          select
+            (select jsonb_agg(to_jsonb(e) order by e.id) from public.workspace_quote_enquiries e where e.workspace_id = '${workspace.id}') as enquiries,
+            (select jsonb_agg(to_jsonb(v) order by v.id, v.revision) from public.workspace_quotation_versions v where v.workspace_id = '${workspace.id}') as versions,
+            (select jsonb_agg(to_jsonb(a) order by a.quotation_id, a.revision) from public.workspace_quotation_acceptances a where a.workspace_id = '${workspace.id}') as acceptances,
+            (select jsonb_agg(to_jsonb(b) order by b.id) from public.workspace_booking_requests b where b.workspace_id = '${workspace.id}') as bookings,
+            (select jsonb_agg(to_jsonb(o) order by o.id) from public.workspace_transactional_email_outbox o where o.workspace_id = '${workspace.id}') as outbox,
+            (select published_version from public.workspace_quote_forms where workspace_id = '${workspace.id}' and id = '${form.id}') as live_version
         `);
+        const protectedBefore = protectedState();
+        expect(protectedBefore).toEqual([expect.objectContaining({
+          enquiries: [expect.objectContaining({ id: enquiryId, total_cents: 15_000 })],
+          versions: [expect.objectContaining({ id: issued.quotationId, revision: 1 })],
+          live_version: 1,
+        })]);
+        expect((await owner.api.getQuotationRecord(workspace.id, issued.quotationId)).status()).toBe(200);
+        expect((await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId, 1)).status()).toBe(200);
 
         // Foreign tenant 404 & no leak
         for (const req of [
@@ -791,6 +839,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect((await member.api.postFormAction(workspace.id, pausePayload)).status()).toBe(404);
         expect((await manager.api.getEnquiryFollowUp(workspace.id, enquiryId)).status()).toBe(200);
         expect((await manager.api.getIssuedQuotationPdf(workspace.id, issued.quotationId, 1)).status()).toBe(200);
+        expect(protectedState()).toEqual(protectedBefore);
 
         // True private link expiration denies view (404) & accept (409 expired)
         const expQuote = await createIssuedPrivateQuotation(owner.api, workspace.id, { currency: "GBP" });
@@ -812,6 +861,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(expiredAccept.status()).toBe(409);
         expect(await expiredAccept.json()).toMatchObject({ code: "expired" });
 
+        const issuedBeforeRevocation = protectedState();
+
         // Revoked private link via owner UI returns 404 & unavailable status in customer UI
         await owner.page.goto(`/app/quotations?quotation=${issued.quotationId}`);
         const issuedRegion = owner.page.getByRole("region", { name: "Issued quotation" });
@@ -825,9 +876,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByRole("status").filter({ hasText: "This quotation link is unavailable." })).toBeVisible();
         expect((await anon.api.postPublicQuotationAccess({ token: issued.token, action: "view" })).status()).toBe(404);
 
-        expect(harness.queryScalar(`
-          select count(*) from public.workspace_quotation_versions where workspace_id = '${workspace.id}' and id = '${issued.quotationId}'
-        `)).toBe(baselineCount);
+        expect(protectedState()).toEqual(issuedBeforeRevocation);
       } finally {
         await anon.context.close();
       }

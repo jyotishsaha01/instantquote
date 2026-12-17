@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { createServer } from "node:http";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { createSeededPrng, DEFAULT_PHASE4_SEED } from "../../helpers/financial-oracle.ts";
 import {
@@ -471,6 +473,120 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
       }
     },
   );
+
+  test("EN12: Provider failure schedules a retry, recovery delivers once and exhaustion stays terminal @phase4 @email", async ({
+    browser, harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    test.setTimeout(120_000);
+    attachTraceability(testInfo, {
+      phase: "4", batch: "G", module: "4.13 Transactional Email Notifications",
+      requirementId: "EN12,EN13,EN14,EN19", scenarioId: "Scoped email failure, retry and recovery",
+      testCaseId: "IQ-P4-13-TC005,IQ-P4-E2E-TC017", tags: ["@phase4", "@email"],
+      expectedResult: "A local delivery rejection schedules the actual job. A fresh worker recovers once, stops after five failed attempts, and leaves the saved enquiry immutable.",
+    });
+    const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+    const prefs = await owner.api.getTransactionalEmail(workspace.id);
+    expect(prefs.status()).toBe(200);
+    const { version } = await prefs.json() as { version: number };
+    expect((await owner.api.putTransactionalEmail(workspace.id, {
+      email: owner.user.email, enquiries: false, acceptances: false, bookings: false, version,
+    })).status()).toBe(200);
+    const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
+    const draft = await readDraft(owner.api, workspace.id, form.id);
+    const configured = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+      ...draft.configuration, pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
+    });
+    expect((await publishForm(owner.api, workspace.id, form, configured.revision)).status).toBe(200);
+
+    const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+    let attemptsAtProvider = 0;
+    const rejectedDelivery = createServer((request, response) => {
+      request.resume();
+      if (request.method === "GET" && request.url?.startsWith("/api/v1/search?")) {
+        response.writeHead(200, { "Content-Type": "application/json" }).end('{"messages":[]}');
+      } else if (request.method === "POST" && request.url === "/api/v1/send") {
+        attemptsAtProvider += 1;
+        response.writeHead(503).end();
+      } else {
+        response.writeHead(404).end();
+      }
+    });
+    rejectedDelivery.listen(0, "127.0.0.1");
+    await once(rejectedDelivery, "listening");
+    const address = rejectedDelivery.address();
+    if (!address || typeof address === "string") throw new Error("Mailpit failure fixture did not bind.");
+    const failedInbox = `http://127.0.0.1:${address.port}`;
+    try {
+      const submit = async (email: string) => {
+        const res = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1, submissionKey: randomUUID(), name: "Retry Customer", email, consent: true, answers: {},
+        });
+        expect(res.status()).toBe(201);
+        const { receipt } = await res.json() as { receipt: { reference: string; totalCents: number } };
+        expect(receipt.totalCents).toBe(12_500);
+        expect(receipt.reference).toMatch(/^[a-f0-9-]{36}$/u);
+        return receipt.reference;
+      };
+      const state = (reference: string) => harness.queryJsonRows<{
+        id: string; state: string; attempts: number; scheduled: boolean; cleared: boolean; seconds: number;
+      }>(`
+        select id, state, attempts, due_at > now() as scheduled, claim_token is null as cleared,
+          round(extract(epoch from (due_at - updated_at)))::int as seconds
+        from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' and record_id = '${reference}' and kind = 'enquiry-customer'
+      `);
+      const enquiry = (reference: string) => harness.queryJsonRows(`
+        select id, quote_version, answers, line_items, total_cents, currency, estimate_details
+        from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and id = '${reference}'
+      `);
+      const makeDue = (reference: string) => harness.queryScalar(`
+        update public.workspace_transactional_email_outbox set due_at = now() - interval '1 second'
+        where workspace_id = '${workspace.id}' and record_id = '${reference}' and kind = 'enquiry-customer' and state = 'retrying'
+      `);
+
+      const customer = syntheticEmail("retry-recover");
+      const reference = await submit(customer);
+      expect(state(reference)).toEqual([expect.objectContaining({ state: "queued", attempts: 0 })]);
+      const before = enquiry(reference);
+      expect(before).toEqual([expect.objectContaining({ id: reference, total_cents: 12_500 })]);
+      await harness.runWorkspaceNotificationBatch(workspace.id, failedInbox);
+      const retry = state(reference);
+      expect(retry).toEqual([expect.objectContaining({ state: "retrying", attempts: 1, scheduled: true, cleared: true, seconds: 30 })]);
+      expect(attemptsAtProvider).toBe(1);
+      await harness.runWorkspaceNotificationBatch(workspace.id, failedInbox);
+      expect(state(reference)).toEqual(retry);
+      expect(attemptsAtProvider).toBe(1);
+
+      makeDue(reference);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
+      const captured = await harness.mailpit.findMessagesFor(customer, "Thank you for your enquiry");
+      expect(captured).toHaveLength(1);
+      expect(captured[0].MessageID).toContain(`iq-${retry[0].id}@notifications.instantquote.local`);
+      expect(state(reference)).toEqual([expect.objectContaining({ id: retry[0].id, state: "captured", attempts: 2, cleared: true })]);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
+      expect(await harness.mailpit.findMessagesFor(customer, "Thank you for your enquiry")).toHaveLength(1);
+      expect(enquiry(reference)).toEqual(before);
+
+      const exhaustedCustomer = syntheticEmail("retry-exhaust");
+      const exhausted = await submit(exhaustedCustomer);
+      const durable = enquiry(exhausted);
+      for (const attempt of [1, 2, 3, 4, 5]) {
+        if (attempt > 1) makeDue(exhausted);
+        await harness.runWorkspaceNotificationBatch(workspace.id, failedInbox);
+        expect(state(exhausted)).toEqual([expect.objectContaining({
+          attempts: attempt, state: attempt === 5 ? "failed" : "retrying", cleared: true,
+        })]);
+      }
+      expect(attemptsAtProvider).toBe(6);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
+      expect(state(exhausted)).toEqual([expect.objectContaining({ state: "failed", attempts: 5 })]);
+      expect(await harness.mailpit.findMessagesFor(exhaustedCustomer)).toHaveLength(0);
+      expect(enquiry(exhausted)).toEqual(durable);
+    } finally {
+      await anon.context.close();
+      await new Promise<void>((resolveClose) => rejectedDelivery.close(() => resolveClose()));
+    }
+  });
 
   test(
     "IQ-P4-13-P19-QUEUE-RESILIENCE: Concurrent API idempotency, 24h stale skip, zero PII/token in DB & worker logs, retry backoff vs exhausted failures & 4-entity commit preservation @phase4 @email @security @exploratory",
