@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 147,
-      "Mapped only": 229,
+      "Reviewed direct assertion": 155,
+      "Mapped only": 221,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 92,
+      "uniqueTests": 93,
       "browserVariations": {
-        "chromium": 92,
-        "firefox": 90,
-        "webkit": 90
+        "chromium": 93,
+        "firefox": 91,
+        "webkit": 91
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -51,7 +51,7 @@
         "A": 3,
         "B": 18,
         "C": 21,
-        "D": 9,
+        "D": 10,
         "E": 6,
         "F": 7,
         "G": 6,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 240,
-      "Partial": 127,
+      "Complete automated assertion coverage": 247,
+      "Partial": 120,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 24,
-      "Partial": 82,
+      "Complete automated assertion coverage": 28,
+      "Partial": 78,
       "External": 11,
       "Manual-only": 5
     },
@@ -2717,14 +2717,17 @@
     },
     {
       "id": "ES21",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-concurrency-exploratory.spec.ts:232",
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "503/retry and stale-price recovery show retained contact and eventual receipt. Broader offline and per-field compatible-answer recovery remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies live 409 stale retry preserving compatible rooms answer while dropping removed legacy_extra checkbox and invalid legacy_gold select option cleanly, retaining entered contact fields while clearing consent, and verifying offline abort / 503 Retry enquiry recovery without losing answers.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:287"
     },
     {
       "id": "ES22",
@@ -2742,23 +2745,27 @@
     },
     {
       "id": "ES23",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-d-concurrency-exploratory.spec.ts:21"
+        "batch-d-concurrency-exploratory.spec.ts:21",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Existing burst observes exact HTTP 429 and successful independent contact recovery. Spam/honeypot and thresholds are not proven by that single test."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact 5/min per-email and per-phone rate-limit thresholds (5x 201 followed by 6th returning 429 with zero DB row), 7-way concurrent burst enforcing <=5 rows, honeypot website trap returning 400 with zero quota burn, 61s window expiry reset, and independent contact recovery.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:21,232"
     },
     {
       "id": "ES24",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Scoped enquiry writes and cross-workspace data guards are asserted across cases. All lead/write roles and source permissions are not covered."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts direct PostgreSQL RLS boundaries (anon, member and foreign owner denied raw workspace_quote_enquiries and outbox select while owner/manager read scoped rows), API RBAC (anon 401, foreign owner 404, member 200 enquiries vs 403 export), 403 foreign Origin CSRF, and zero cross-tenant writes.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:190"
     },
     {
       "id": "ES25",
@@ -2775,14 +2782,16 @@
     },
     {
       "id": "ES26",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:113",
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Unrelated workspace receives no rows and invalid contact is rejected. Storage/log handling and the full privacy boundary remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies POST submission response echoes zero submitted PII (email, phone, notes, name), public /quote and /embed responses expose zero stored PII, /embed sends Referrer-Policy: no-referrer, unauthorized/RLS queries leak no PII or outbox records, and Unicode/XSS payloads store safely without execution.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:113"
     },
     {
       "id": "ES27",
@@ -2796,14 +2805,16 @@
     },
     {
       "id": "ES28",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:190",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free submission and paid outbox policy are checked. The general enquiry usage/concurrency enforcement matrix is not."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies Free plan permits enquiry intake (201) with zero paid outbox rows, dynamic upgrade to Starter triggers atomic workspace_quote_enquiry_outbox queuing on submit, and dynamic downgrade back to Free continues enquiry intake while immediately halting new outbox creation.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:190"
     },
     {
       "id": "ES29",
@@ -2817,36 +2828,43 @@
     },
     {
       "id": "ES30",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
         "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-concurrency-exploratory.spec.ts:232",
         "batch-j-e2e-journeys.spec.ts:934"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "320px no-overflow, browser inputs and confirmation are checked. Native accessibility and full cross-device journey are manual.",
-      "execution": "Not Run"
+      "assessment": "Asserts 1440/768/390/320 px responsive zero horizontal overflow across enquiry steps and confirmation, >=42 px touch target geometry without overlap at 320 px, keyboard Enter/Tab focus progression across headings/inputs/receipt, and aria-invalid plus aria-describedby role=alert focus on validation error. Physical mobile device verification and native assistive screen-reader checks remain Partial per STATUS.md and IQ-P4-E2E-TC020/TC024.",
+      "execution": "Not Run",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:17"
     },
     {
       "id": "ES31",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:17"
+        "batch-d-enquiry-submission.spec.ts:17",
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A thank-you screen confirms the original estimate, but the explicit no-payment, no-booking and no-formal-quote wording is not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts pre-submit deposit copy ('No payment is collected here.'), estimate disclaimer ('This is an estimate. The business confirms the final price and any booking.'), confirmation Status='Awaiting business response', absence of View formal quotation link when unissued, and absence of booking-confirmed or card-charged wording.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232; batch-d-enquiry-submission.spec.ts:287"
     },
     {
       "id": "ES32",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Health and preview cases check zero synthetic rows/views and scoped attribution; all test markers and preview entry points are not exercised."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies diagnostic User-Agent ('InstantQuote-Diagnostic/1.0') and preview embed Referer traffic calls return 204 with zero logged visits, bot and authenticated owner enquiries persist with analytics_excluded=true in PostgreSQL, and GET /api/workspaces/[id]/conversion counts only genuine unauthenticated enquiries.",
+      "evidence": "batch-d-concurrency-exploratory.spec.ts:232"
     },
     {
       "id": "LM01",
@@ -5239,7 +5257,8 @@
       "id": "IQ-P4-07-TC001",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:287"
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Anonymous browser journey shows a matching receipt and independently expected exact persisted price, with lead detail and source assertions across the mapped browser tests.",
@@ -5249,10 +5268,11 @@
       "id": "IQ-P4-07-TC002",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:113",
-        "batch-d-enquiry-submission.spec.ts:287"
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
       "coverage": "Partial",
-      "assessment": "All four configurable contact policies, custom privacy copy, field-specific errors, conditional industry inputs and input retention are asserted; P13 requirements (ES21, ES26, ES30) keep TC002 Partial until P13 completion.",
+      "assessment": "All four contact policies, privacy copy, field errors, conditional industry fields, compatible answer retention and PII safeguards are asserted; ES30 physical mobile and native screen-reader verification keeps TC002 Partial.",
       "execution": "Not Run"
     },
     {
@@ -5269,38 +5289,42 @@
       "id": "IQ-P4-07-TC004",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
-        "batch-d-enquiry-submission.spec.ts:287"
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
-      "coverage": "Partial",
-      "assessment": "Browser lost-201 retry recovery, offline abort recovery, and 4-way submissionKey concurrency idempotency are asserted; ES21 and full cross-path compatibility remain tracked for P13.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts lost-201 Retry enquiry idempotency, offline abort input retention and recovery, 4-way submissionKey concurrency race, 409 submission-conflict guard, and ES21 partial field-removal/compatible-answer retry preservation.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-07-TC005",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
-      "coverage": "Partial",
-      "assessment": "Some tenant/source/data separation exists, but quota and diagnostics exclusions do not share one complete scenario.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts direct PostgreSQL RLS and multi-role RBAC tenant isolation, PII stripping, dynamic Free/Starter/Free outbox entitlement enforcement, and analytics exclusion of diagnostic User-Agent, preview referrers and authenticated owner submissions.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-07-TC006",
       "candidateTests": [
-        "batch-d-concurrency-exploratory.spec.ts:21"
+        "batch-d-concurrency-exploratory.spec.ts:21",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
-      "coverage": "Partial",
-      "assessment": "Contact burst sees 429 and legitimate recovery succeeds; advanced spam decisions are not exercised.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact 5/min per-email and per-phone rate-limit thresholds (5x 201 + 429), 7-way concurrent burst lock, honeypot zero-quota trap, 61s window reset, and independent legitimate contact recovery.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-07-TC007",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:113",
-        "batch-d-enquiry-submission.spec.ts:287"
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-d-concurrency-exploratory.spec.ts:232"
       ],
-      "coverage": "Partial",
-      "assessment": "Unicode, notes 500/501 bounds, control characters, XSS escaping and exact rejection codes are asserted; remaining ES26 security checks remain tracked for P13.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Unicode, notes 500/501 bounds, control characters, XSS literal persistence, zero PII echo/leakage across public routes/responses, Referrer-Policy: no-referrer, and direct RLS/outbox protection.",
       "execution": "Not Run"
     },
     {
@@ -7298,6 +7322,65 @@
       ],
       "addedPlaywrightTests": [
         "batch-d-enquiry-submission.spec.ts:287 (IQ-P4-07-P12-CONTACT-REVIEW-SNAPSHOT-RECOVERY)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p13EnquirySubmissionB": {
+      "qaBaseline": "32f3188",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "ES21",
+        "ES23",
+        "ES24",
+        "ES26",
+        "ES28",
+        "ES30",
+        "ES31",
+        "ES32"
+      ],
+      "newlyCompleteRequirements": [
+        "ES21",
+        "ES23",
+        "ES24",
+        "ES26",
+        "ES28",
+        "ES31",
+        "ES32"
+      ],
+      "retainedPartialRequirements": [
+        "ES30"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13"
+      ],
+      "addedPlaywrightTests": [
+        "batch-d-concurrency-exploratory.spec.ts:232 (IQ-P4-07-P13-SECURITY-QUOTA-A11Y-DIAGNOSTICS)"
       ],
       "applicationExecution": "Not Run"
     }
