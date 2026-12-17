@@ -502,6 +502,15 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
           taxes: [{ id: "sales", name: "Sales Tax", mode: "inclusive", value: 1000 }],
           expected: 11_000, upper: null, range: 0, publicLabel: "$110.00",
         },
+        ...(["USD", "EUR"] as const).map((currency) => ({
+          name: `Currency display preserves the authored amount in ${currency}`,
+          currency, base: 10_000, minimum: 0, outcome: "exact" as const,
+          rules: [{ id: "discount", name: "Bundle discount", direction: "discount" as const, mode: "percent" as const, value: 1000 }],
+          taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive" as const, value: 1000 }],
+          // Ten percent of 100.00 is 10.00. Tax is 9.00 on the discounted 90.00, in either currency.
+          expected: 9_900, upper: null, range: 0, publicLabel: currency === "USD" ? "$99.00" : "€99.00",
+          expectedBreakdown: { discount: -1_000, tax: 900, displayTax: currency === "USD" ? "$9.00" : "€9.00" },
+        })),
         {
           name: "USD two decimal places", currency: "USD", base: 234, minimum: 0, outcome: "exact", rules: [],
           taxes: [], expected: 234, upper: null, range: 0, publicLabel: "$2.34",
@@ -562,6 +571,13 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
               await expect(tax.locator("dd")).toHaveText("$10.00");
             }
 
+            if ("expectedBreakdown" in scenario) {
+              await estimate.getByText("View breakdown", { exact: true }).click();
+              const breakdownLine = (name: string) => estimate.locator(".estimate-line")
+                .filter({ has: anon.page.getByText(name, { exact: true }) }).locator("dd");
+              await expect(breakdownLine("Bundle discount")).toHaveText(/^[-−][$€]10\.00$/u);
+              await expect(breakdownLine("Sales Tax")).toHaveText(scenario.expectedBreakdown.displayTax);
+            }
             const responseReady = anon.page.waitForResponse((response) =>
               new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
               && response.request().method() === "POST");
@@ -584,6 +600,19 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
               total_cents: scenario.expected, currency: scenario.currency,
               quote_version: versionedForm.publishedVersion, outcome: scenario.outcome, upper_cents: scenario.upper,
             }]);
+            if ("expectedBreakdown" in scenario) {
+              const amountsByLabel = harness.queryJsonRows(`
+                select item->>'label' as label, (item->>'cents')::bigint as cents
+                from public.workspace_quote_enquiries e cross join lateral jsonb_array_elements(e.line_items) as item
+                where e.workspace_id = '${workspace.id}' and e.form_id = '${form.id}' and e.id = '${receipt.reference}'
+                  and item->>'label' in ('Bundle discount', 'Sales Tax')
+                order by label
+              `);
+              expect(amountsByLabel).toEqual([
+                { label: "Bundle discount", cents: scenario.expectedBreakdown.discount },
+                { label: "Sales Tax", cents: scenario.expectedBreakdown.tax },
+              ]);
+            }
           });
         }
 

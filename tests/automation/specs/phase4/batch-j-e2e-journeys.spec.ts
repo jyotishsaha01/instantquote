@@ -265,6 +265,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       const s1 = await saveDraftPatch(owner.api, workspace.id, form.id, d1.revision, {
         ...d1.configuration,
         title: "Free E2E Cleaning Service",
+        conditions: undefined,
+        pricingModel: undefined,
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
@@ -286,6 +288,13 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const { receipt } = (await enqRes.json()) as { receipt: { reference: string; totalCents: number } };
         expect(receipt.totalCents).toBe(10_000);
 
+        const getOriginalEnquiry = () => harness.queryJsonRows(`
+          select id, quote_version, answers, line_items, total_cents, currency, estimate_details
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and id = '${receipt.reference}'
+        `);
+        const enquiryBeforeIssuance = getOriginalEnquiry();
+        expect(enquiryBeforeIssuance).toMatchObject([{ quote_version: 1, total_cents: 10_000, currency: "USD" }]);
         const inbox = new LeadsAndQuotationsPage(owner.page);
         await inbox.gotoLeads();
         await owner.page.getByRole("button", { name: "Open enquiry from Jordan Revision Journey" }).click();
@@ -356,7 +365,12 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const customerQuote = new CustomerConversionPage(anon.page);
         await customerQuote.gotoQuotation(customerToken);
         await expect(customerQuote.itemizedPricingRegion.getByText("Comprehensive Scope")).toBeVisible();
-        await expect(anon.page.getByRole("button", { name: /(?:decline|reject|request (?:a )?(?:revision|change))/iu })).toHaveCount(0);
+        const expectNoRejectionOrChange = async () => {
+          const name = /(?:decline|reject|request (?:a )?(?:revision|change))/iu;
+          await expect(anon.page.getByRole("button", { name })).toHaveCount(0);
+          await expect(anon.page.getByRole("link", { name })).toHaveCount(0);
+        };
+        await expectNoRejectionOrChange();
 
         const viewPdf = anon.page.getByRole("button", { name: "View PDF", exact: true });
         await viewPdf.click();
@@ -372,6 +386,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await customerQuote.acceptButton.click();
         const confirm = anon.page.getByRole("button", { name: "Confirm acceptance" });
         await expect(confirm).toBeDisabled();
+        await expectNoRejectionOrChange();
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
 
         const shareAccessPath = "/api/public-quotations/access";
@@ -389,8 +404,27 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(simultaneousRetry.status()).toBe(200);
         expect(await simultaneousRetry.json()).toEqual(acceptance);
         await expect(customerQuote.titleHeading).toHaveText("Thank you, Jordan!");
+        await expectNoRejectionOrChange();
         await anon.page.reload();
         await expect(anon.page.getByText("Quotation already accepted", { exact: true })).toBeVisible();
+        await expectNoRejectionOrChange();
+        const archivedRevisions = () => harness.queryJsonRows(`
+          select revision, currency, total_cents, snapshot from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${quotationId}' and revision in (1, 2) order by revision
+        `);
+        const olderVersions = archivedRevisions();
+        expect(olderVersions).toMatchObject([
+          { revision: 1, currency: "USD", total_cents: 234_900 },
+          { revision: 2, currency: "USD", total_cents: 211_410 },
+        ]);
+        const acceptedRevision = () => harness.queryJsonRows<{ accepted_at: string }>(`
+          select revision, currency, total_cents, terms_acknowledged, accepted_at
+          from public.workspace_quotation_acceptances
+          where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
+        `);
+        const acceptedBeforeRevision = acceptedRevision();
+        expect(acceptedBeforeRevision).toMatchObject([{ revision: 2, currency: "USD", total_cents: 211_410, terms_acknowledged: true }]);
+        expect(Date.parse(acceptedBeforeRevision[0].accepted_at)).toBe(Date.parse(acceptance.acceptedAt));
 
         // Update logo and restore generator version safely without altering historical PDF/logo snapshots
         const newLogo = await syntheticPngBuffer("#2563eb", 64, 64);
@@ -428,6 +462,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await editor.getByLabel("Terms (optional)").fill("Updated scope terms for version three.");
         const { quotation: thirdIssued } = await reviewAndIssueInBrowser(owner.page, workspace.id, "$2,199.00");
         expect(thirdIssued).toMatchObject({ id: quotationId, revision: 3, totalCents: 219_900, currency: "USD" });
+        expect(archivedRevisions()).toEqual(olderVersions);
+        expect(acceptedRevision()).toEqual(acceptedBeforeRevision);
+        expect(getOriginalEnquiry()).toEqual(enquiryBeforeIssuance);
 
         const acceptedPdf = await anon.api.postPublicQuotationAccess({ token: customerToken, action: "pdf" });
         expect(acceptedPdf.status()).toBe(200);
@@ -731,6 +768,12 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(await linked.json()).toMatchObject({ quotation: {
           id: paidQuote.id, revision: 1, totalCents: 25_000, currency: "GBP", customerName: "Taylor Paid GBP",
         } });
+        const issuedPdf = await owner.api.getIssuedQuotationPdf(workspace.id, paidQuote.id, 1);
+        const emailPdf = await anon.api.postPublicQuotationAccess({ token: alias, action: "pdf" });
+        expect(issuedPdf.status()).toBe(200);
+        expect(emailPdf.status()).toBe(200);
+        expect(emailPdf.headers()["cache-control"]).toContain("no-store");
+        expect((await emailPdf.body()).equals(await issuedPdf.body())).toBe(true);
 
         const privateQuote = new CustomerConversionPage(anon.page);
         await privateQuote.gotoQuotation(customerToken);

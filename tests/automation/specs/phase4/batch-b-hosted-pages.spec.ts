@@ -241,12 +241,13 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       expect((await owner.api.uploadLogo(workspace.id, "logo-v1.png", "image/png", logoOne)).status()).toBe(200);
       expect((await owner.api.uploadCover(workspace.id, "cover-v1.png", "image/png", coverOne)).status()).toBe(200);
 
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
       const d1 = await readDraft(owner.api, workspace.id, form.id);
       const v1Title = `Version One ${uniqueNonce("v1")}`;
       const savedV1 = await saveDraftPatch(owner.api, workspace.id, form.id, d1.revision, {
         ...d1.configuration,
         title: v1Title,
+        pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", showLogo: true, showCover: true },
       });
       const pub1 = await publishForm(owner.api, workspace.id, form, savedV1.revision);
@@ -671,11 +672,12 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       expect((await ownerA.api.uploadLogo(workspaceA.id, "hidden-logo.png", "image/png", img)).status()).toBe(200);
       expect((await ownerA.api.uploadCover(workspaceA.id, "hidden-cover.png", "image/png", coverImg)).status()).toBe(200);
 
-      const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
+      const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "blank");
       const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
       const updated = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draftA.revision, {
         ...draftA.configuration,
         title: "Privacy Checked Quote",
+        pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
         experience: { showLogo: false, showCover: false, contactMethod: "email-only", askNotes: true },
       });
       const pubA = await publishForm(ownerA.api, workspaceA.id, formA, updated.revision);
@@ -699,7 +701,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           email: secretCustEmail,
           consent: true,
           notes: secretNote,
-          answers: { rooms: "2", service: "regular" },
+          answers: {},
         });
         expect(subRes.status()).toBe(201);
         const { receipt } = await subRes.json() as { receipt: { reference: string } };
