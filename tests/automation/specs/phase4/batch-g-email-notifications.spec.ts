@@ -55,7 +55,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       expect(savePrefsRes.status()).toBe(200);
 
       // Publish hosted form on Growth and submit anonymous enquiry
-      const growthForm = await createFormFromTemplate(growthOwner.api, growthWs.id, "wedding");
+      const growthForm = await createFormFromTemplate(growthOwner.api, growthWs.id, "TPL-EVT-002");
       const growthDraft = await readDraft(growthOwner.api, growthWs.id, growthForm.id);
       const savedGrowthDraft = await saveDraftPatch(growthOwner.api, growthWs.id, growthForm.id, growthDraft.revision, {
         ...growthDraft.configuration,

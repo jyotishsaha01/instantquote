@@ -9,7 +9,7 @@ import {
   runPublicationLifecycleAction,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
+import { syntheticEmail } from "../../factories/test-data.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 import { OFFICIAL_TEMPLATE_MATRIX } from "./batch-j-template-matrix.data.ts";
 
@@ -501,8 +501,7 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
       expect(statuses).toEqual([201, 409]);
       expect((await saveFreeTpl("Slot 4 Over Limit")).status()).toBe(409);
 
-      // Preserve DEF-01: downgrade policy & existing active records remain unresolved before billing activation
-      expect(buildBusinessProfile({ contactEmail: owner.user.email }).currency).toBe("USD");
+      expect(workspace.currency).toBe("USD");
     },
   );
 });

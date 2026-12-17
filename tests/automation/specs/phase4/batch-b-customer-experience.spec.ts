@@ -532,6 +532,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             const draft = await readDraft(owner.api, workspace.id, form.id);
             const configured = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
               ...draft.configuration, title: scenario.name, currencyOverride: scenario.currency, fields: [],
+              conditions: undefined,
               experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: false },
               pricing: { base: scenario.base, minimum: scenario.minimum, surcharge: 0, discount: 0 },
               pricingModel: {
