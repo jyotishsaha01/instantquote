@@ -1,5 +1,3 @@
-import type { SupabaseTestHarness, SyntheticPlanTier } from "../../clients/supabase-test-harness.ts";
-
 export interface OfficialTemplateFixtureSpec {
   readonly id: string;
   readonly industry: string;
@@ -10,39 +8,6 @@ export interface OfficialTemplateFixtureSpec {
   readonly expectedTotalCents: number | null;
   readonly expectedUpperCents: number | null;
   readonly expectedDepositCents: number | null;
-}
-
-/**
- * Seeds `pricing_capability_policies` and appends a `workspace_pricing_assignments` row
- * directly against the tables read by `public.workspace_pricing_policy()`.
- * Kept local to Batch J so P01–P21 shared harness files remain untouched.
- */
-export function assignWorkspacePlan(
-  harness: SupabaseTestHarness,
-  workspaceId: string,
-  planKey: SyntheticPlanTier,
-  industryKey = "home-cleaning",
-): void {
-  if (!/^[a-f0-9-]{36}$/iu.test(workspaceId)) {
-    throw new Error(`Invalid workspace UUID: ${workspaceId}`);
-  }
-  if (!/^[a-z0-9-]+$/u.test(industryKey)) {
-    throw new Error(`Invalid industry key: ${industryKey}`);
-  }
-  const caps = Array.from({ length: 32 }, (_, idx) => `'PC${String(idx + 1).padStart(2, "0")}'`).join(",");
-  const premium = planKey !== "free";
-  const allowCompositions = planKey === "agency";
-  harness.queryScalar(`
-    insert into public.pricing_capability_policies
-      (industry_key, plan_key, version, premium, allow_compositions, allowed_capabilities, decision_reference)
-    values ('${industryKey}', '${planKey}', 1, ${premium}, ${allowCompositions}, array[${caps}], 'QA Batch J policy')
-    on conflict (industry_key, plan_key, version) do update
-      set premium = excluded.premium,
-          allow_compositions = excluded.allow_compositions,
-          allowed_capabilities = excluded.allowed_capabilities;
-    insert into public.workspace_pricing_assignments (workspace_id, industry_key, plan_key, decision_reference)
-    values ('${workspaceId}', '${industryKey}', '${planKey}', 'QA Batch J assignment');
-  `);
 }
 
 export const OFFICIAL_TEMPLATE_MATRIX: readonly OfficialTemplateFixtureSpec[] = [

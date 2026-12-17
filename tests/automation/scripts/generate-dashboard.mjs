@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 import { analyzeIntegrationDatabaseCoverage } from "./analyze-integration-db.mjs";
+import { reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const CORE_TEST_CATEGORIES = new Set([
   "Positive",
@@ -848,7 +849,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
   };
 }
 
-function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, phase4ByCaseId }) {
+function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, phase4ByCaseId, browserInventoryMatches }) {
   const manifest = readJsonIfExists(resolve(repoRoot, "tests/automation/traceability/phase4-traceability.json"));
   if (!manifest) return null;
 
@@ -859,10 +860,10 @@ function summarizePhase4Results({ repoRoot, reportsDir, pipelineSummary, phase4B
   const scopeAllowsPhase4 = ["phase4", "all"].includes(pipelineSummary?.scope)
     && phase4SuiteRecord?.status !== "not-run";
   const validIdentity = scopeAllowsPhase4 && pipelineSummary.runId && pipelineSummary.commit && pipelineSummary.qaCommit;
-  const freshResult = validIdentity && phase4Results?.runId === pipelineSummary.runId
+  const freshResult = validIdentity && browserInventoryMatches && phase4Results?.runId === pipelineSummary.runId
     && phase4Results.appCommit === pipelineSummary.commit && phase4Results.qaCommit === pipelineSummary.qaCommit;
   const staleMismatchWarning = phase4Results && !freshResult
-    ? "Phase 4 result ignored because its run, application or framework identity does not match the current Phase 4 execution."
+    ? "Phase 4 result ignored because its selected browser inventory or run, application or framework identity does not match the current Phase 4 execution."
     : null;
   const effectiveResults = freshResult ? phase4Results : null;
   const resultCaseMap = new Map(
@@ -1057,13 +1058,26 @@ export function generateDashboard(options = {}) {
     throw new Error("Missing tests/automation/traceability/coverage-matrix.json.");
   }
 
-  const pipelineSummary = readJsonIfExists(resolve(reportsDir, "pipeline-summary.json"));
+  const recordedSummary = readJsonIfExists(resolve(reportsDir, "pipeline-summary.json"));
   const unitResults = readJsonIfExists(resolve(reportsDir, "unit-results.json"));
   const integrationResults = readJsonIfExists(resolve(reportsDir, "integration-results.json"));
   const candidatePlaywrightResults = readJsonIfExists(resolve(reportsDir, "results.json"));
   const browserMetadata = candidatePlaywrightResults?.config?.metadata;
+  const inventoryRecorded = Array.isArray(recordedSummary?.playwrightSelection);
+  const browserEvidence = inventoryRecorded && reconcilePlaywrightEvidence(candidatePlaywrightResults,
+    recordedSummary.playwrightSelection, { runId: recordedSummary.runId, appCommit: recordedSummary.commit, qaCommit: recordedSummary.qaCommit });
+  let pipelineSummary = recordedSummary;
+  if (inventoryRecorded && !browserEvidence.completePass) {
+    const suites = { ...recordedSummary.suites };
+    for (const key of ["playwright", "phase4"]) {
+      if (suites[key]?.status === "passed") suites[key] = { ...suites[key], status: "blocked" };
+    }
+    pipelineSummary = { ...recordedSummary, suites,
+      overallStatus: recordedSummary.overallStatus === "passed" ? "blocked" : recordedSummary.overallStatus };
+  }
   const currentPlaywright = pipelineSummary?.runId && browserMetadata?.qaRunId === pipelineSummary.runId
-    && browserMetadata.qaAppCommit === pipelineSummary.commit && browserMetadata.qaCommit === pipelineSummary.qaCommit;
+    && browserMetadata.qaAppCommit === pipelineSummary.commit && browserMetadata.qaCommit === pipelineSummary.qaCommit
+    && (!inventoryRecorded || (browserEvidence.inventoryMatches && !browserEvidence.identityMismatches.length));
   const playwrightResults = !pipelineSummary || currentPlaywright ? candidatePlaywrightResults : null;
   const playwrightFailures = readJsonIfExists(resolve(reportsDir, "failed-tests.json"));
   const phase3Report = readJsonIfExists(resolve(reportsDir, "phase3-results.json"));
@@ -1127,8 +1141,9 @@ export function generateDashboard(options = {}) {
     reportsDir,
     pipelineSummary,
     phase4ByCaseId,
+    browserInventoryMatches: !inventoryRecorded || currentPlaywright,
   });
-  if (options.writePhase4Evidence && phase4 && currentPlaywright
+  if (options.writePhase4Evidence && phase4 && inventoryRecorded && currentPlaywright
     && pipelineSummary.suites?.phase4?.status !== "not-run") {
     const report = {
       runId: pipelineSummary.runId,
@@ -1479,6 +1494,9 @@ export function generateDashboard(options = {}) {
   if (pipelineSummary?.browser) completenessReasons.push(`browser=${pipelineSummary.browser}`);
   if (phase4?.staleMismatchWarning) completenessReasons.push("stale phase4 evidence");
   if (pipelineSummary?.qaCommit && !currentPlaywright) completenessReasons.push("missing current browser evidence");
+  if ((inventoryRecorded && !browserEvidence.completePass) || (phase4 && pipelineSummary?.suites?.phase4?.status === "passed" && !inventoryRecorded)) {
+    completenessReasons.push("browser execution evidence does not establish a complete pass");
+  }
   const isCompleteRegression = Boolean(pipelineSummary) && completenessReasons.length === 0;
 
   const meta = {

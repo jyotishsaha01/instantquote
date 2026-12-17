@@ -5,6 +5,7 @@ import net from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { generateDashboard } from "./generate-dashboard.mjs";
+import { discoverPlaywrightInventory, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 const reportsDir = resolve(repoRoot, "reports");
@@ -165,18 +166,12 @@ function listPlaywrightSelection(args, env) {
     maxBuffer: 16 * 1024 * 1024,
   });
   if (res.status !== 0) throw new Error(`Playwright discovery failed: ${res.stderr || res.stdout || res.error}`);
-  return summarizePlaywrightSelection(JSON.parse(res.stdout));
+  const report = JSON.parse(res.stdout);
+  return { ...summarizePlaywrightSelection(report), inventory: discoverPlaywrightInventory(report) };
 }
 
 export function summarizePlaywrightSelection(report) {
-  const specs = [];
-  function visit(suite) {
-    specs.push(...(suite.specs ?? []));
-    for (const child of suite.suites ?? []) visit(child);
-  }
-  for (const suite of report?.suites ?? []) visit(suite);
-  const phase4 = specs.filter((spec) => /(?:^|\/)phase4\//.test(spec.file));
-  const entries = (items) => items.flatMap((spec) => spec.tests ?? []);
+  const variations = playwrightVariations(report);
   const outcomes = (tests) => {
     const runnable = tests.filter((test) => test.expectedStatus !== "skipped");
     const skipped = tests.filter((test) => test.expectedStatus === "skipped" || test.results?.at(-1)?.status === "skipped");
@@ -192,8 +187,8 @@ export function summarizePlaywrightSelection(report) {
           : "passed";
     return { runnable: runnable.length, skipped: skipped.length, unstarted: unstarted.length, flaky: flaky.length, explicitlyBlocked: explicitlyBlocked.length, failed: failed.length, interrupted: interrupted.length, executed: executed.length, status };
   };
-  const allTests = entries(specs);
-  const phase4Tests = entries(phase4);
+  const allTests = variations.map(({ test }) => test);
+  const phase4Tests = variations.filter(({ selection }) => /(?:^|\/)phase4\//.test(selection.file)).map(({ test }) => test);
   const all = outcomes(allTests);
   const phase4Result = outcomes(phase4Tests);
   return {
@@ -387,23 +382,37 @@ async function main() {
         PW_REUSE_SERVER: playwrightReuse,
       });
       const resultPath = resolve(reportsDir, "results.json");
-      const report = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, "utf8")) : null;
+      let report = null;
+      try {
+        if (existsSync(resultPath)) report = JSON.parse(readFileSync(resultPath, "utf8"));
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.error("Playwright results could not be parsed.");
+      }
       const counts = summarizePlaywrightSelection(report);
-      if (suites.playwright.status === "passed" && counts.status !== "passed") {
+      const evidence = reconcilePlaywrightEvidence(report, discovered.inventory, { runId, appCommit, qaCommit });
+      const runnerStatus = suites.playwright.status;
+      const canAttribute = evidence.inventoryMatches && !evidence.identityMismatches.length;
+      suites.playwright.evidence = evidence;
+      if (runnerStatus === "passed" && !evidence.completePass) {
         Object.assign(suites.playwright, {
-          status: counts.status,
+          status: canAttribute && counts.status !== "passed" ? counts.status : "blocked",
           exitCode: 1,
-          reason: `Playwright evidence is incomplete: ${counts.failedVariations} failed, ${counts.skippedVariations} skipped, ${counts.unstartedVariations} unstarted, ${counts.flakyVariations} flaky, ${counts.interruptedVariations} interrupted, ${counts.blockedVariations} explicitly blocked; a clean pass requires every selected runnable variation to finish passed without a blocking annotation.`,
         });
       }
+      if (!evidence.completePass) {
+        suites.playwright.reason = `Playwright evidence: ${evidence.missing.length} missing, ${evidence.unexpected.length} unexpected, ${evidence.duplicateActual.length} duplicate, ${evidence.mismatched.length} descriptor mismatches, ${evidence.malformedActual} malformed, ${evidence.identityMismatches.length} run or commit mismatches, ${evidence.reportErrors} runner errors, ${evidence.uncleanResults.length} unclean results.`;
+      }
       if (discovered.phase4Variations) {
-        const status = counts.phase4Status;
+        let status = canAttribute ? counts.phase4Status : "blocked";
+        if (runnerStatus === "interrupted") status = "interrupted";
+        else if (status === "passed" && (!evidence.completePass || runnerStatus !== "passed")) status = "blocked";
         suites.phase4 = {
           status,
           exitCode: status === "passed" ? 0 : 1,
           durationMs: 0,
           command: "Phase 4 subset of Playwright (counted once)",
-          executedVariations: counts.phase4Executed,
+          executedVariations: canAttribute ? counts.phase4Executed : 0,
         };
       }
     }
@@ -469,6 +478,7 @@ async function main() {
         isolatedBackend: existsSync(resolve(repoRoot, ".env.local")),
       },
       overallStatus,
+      ...(discovered && { playwrightSelection: discovered.inventory }),
       suites,
     };
 

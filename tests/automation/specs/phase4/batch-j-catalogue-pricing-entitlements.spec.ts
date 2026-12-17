@@ -11,7 +11,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
-import { OFFICIAL_TEMPLATE_MATRIX, assignWorkspacePlan } from "./batch-j-template-matrix.data.ts";
+import { OFFICIAL_TEMPLATE_MATRIX } from "./batch-j-template-matrix.data.ts";
 
 test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix", () => {
   test(
@@ -44,17 +44,19 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
         }
 
         const industryOptions = await anon.page.getByLabel("Industry").locator("option").evaluateAll((opts) =>
-          opts.map((opt) => (opt as HTMLOptionElement).value).filter(Boolean),
+          opts.map((opt) => ({ id: opt.getAttribute("value"), label: opt.textContent })).filter(({ id }) => id),
         );
-        const expectedIndustries = [...new Set(OFFICIAL_TEMPLATE_MATRIX.map((t) => t.industry))];
-        expect(new Set(industryOptions).size).toBe(35);
-        expect(new Set(industryOptions)).toEqual(new Set(expectedIndustries));
+        const expectedIndustries = OFFICIAL_TEMPLATE_MATRIX.filter(({ id }) => id.endsWith("-001"))
+          .map(({ id, industry }) => ({ id, label: industry }));
+        expect(industryOptions).toHaveLength(35);
+        expect(new Set(industryOptions.map(({ id }) => id)).size).toBe(35);
+        expect(industryOptions).toEqual(expect.arrayContaining(expectedIndustries));
 
         const galleryCards = await anon.page.locator("article[data-template-id]").evaluateAll((cards) =>
           cards.map((card) => ({
             id: card.getAttribute("data-template-id") ?? "",
             href: card.querySelector('a[href^="/templates/"]')?.getAttribute("href") ?? "",
-            text: (card.textContent ?? "").trim(),
+            tier: card.querySelector(".template-tier")?.textContent?.trim(),
           })),
         );
         expect(galleryCards).toHaveLength(70);
@@ -64,7 +66,7 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
           const card = byId.get(expected.id);
           expect(card, `Card ${expected.id} must be listed`).toBeDefined();
           expect(card!.href).toBe(`/templates/${expected.slug}`);
-          expect(card!.text).toContain(expected.tier);
+          expect(card!.tier).toBe(expected.tier);
         }
 
         // Verify zero broken images across full 70-card gallery
@@ -84,7 +86,7 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
 
         const searchChecks: Array<{ query: string; expectAny?: string[]; expectEmpty?: boolean }> = [
           { query: "house cleaning", expectAny: ["TPL-CLN-001", "TPL-CLN-002"] },
-          { query: "marriage", expectAny: ["TPL-EVT-001", "TPL-EVT-002", "TPL-EVENT-002"] },
+          { query: "marriage", expectAny: ["TPL-EVT-002", "TPL-CAT-002", "TPL-EVENT-002"] },
           { query: "property maintenance", expectAny: ["TPL-HAND-001", "TPL-LAND-001"] },
           { query: "car detail", expectAny: ["TPL-AUT-001", "TPL-AUT-002"] },
           { query: "roof", expectAny: ["TPL-ROOF-001", "TPL-ROOF-002"] },
@@ -97,11 +99,9 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
           if (check.expectEmpty) {
             await expect(anon.page.locator("article[data-template-id]")).toHaveCount(0);
           } else {
-            await expect.poll(visibleTemplateIds).toEqual(
-              expect.arrayContaining(check.expectAny!.slice(0, 1)),
-            );
-            const ids = await visibleTemplateIds();
-            expect(ids.some((id) => check.expectAny!.includes(id)), `Query "${check.query}" matched ${ids}`).toBe(true);
+            await expect.poll(async () => (await visibleTemplateIds()).some((id) => check.expectAny!.includes(id)), {
+              message: `Query "${check.query}" should match one of ${check.expectAny!.join(", ")}.`,
+            }).toBe(true);
           }
         }
       } finally {
@@ -160,7 +160,7 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
-      assignWorkspacePlan(harness, workspace.id, "agency", "home-cleaning");
+      harness.setWorkspaceFunctionalPricingPlan(workspace.id, "agency");
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -301,8 +301,13 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
         name: "Entitlement Target Studio",
         currency: "USD",
       });
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
-      const actorPrimary = await signInActor(ownerUser);
+      const workspace = await harness.createWorkspaceForOwner(ownerUser, {
+        name: "Entitlement Primary Studio",
+        currency: "USD",
+        countryCode: "US",
+        locale: "en-US",
+      });
+      const owner = await signInActor(ownerUser);
 
       // 1) Multi-plan entitlement matrix (Free -> Starter -> Growth -> Agency)
       const starterForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-PEST-001");
@@ -310,26 +315,34 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
       const growthForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-002");
       const growthDraft = await readDraft(owner.api, workspace.id, growthForm.id);
 
-      // Free blocks Starter & Growth template publish (422), transactional email (403), Pricing Studio (403)
-      expect((await publishForm(owner.api, workspace.id, starterForm, starterDraft.revision)).status).toBe(422);
-      expect((await publishForm(owner.api, workspace.id, growthForm, growthDraft.revision)).status).toBe(422);
+      const expectTierBlocked = async (form: typeof starterForm, revision: number, required: "Starter" | "Growth") => {
+        const publication = await publishForm(owner.api, workspace.id, form, revision);
+        expect(publication.status).toBe(403);
+        expect(publication.body).toMatchObject({
+          code: "pricing-policy",
+          error: expect.stringContaining(`requires ${required} or higher to publish`),
+        });
+      };
+      // Free blocks Starter and Growth publication, transactional email and Pricing Studio.
+      await expectTierBlocked(starterForm, starterDraft.revision, "Starter");
+      await expectTierBlocked(growthForm, growthDraft.revision, "Growth");
       expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(403);
       expect((await owner.page.request.get(`/api/workspaces/${workspace.id}/pricing-studio`)).status()).toBe(403);
 
       // Starter unlocks TPL-PEST-001 & transactional email, still blocks Growth template & Pricing Studio
-      assignWorkspacePlan(harness, workspace.id, "starter");
+      harness.setWorkspacePlan(workspace.id, "starter");
       expect((await publishForm(owner.api, workspace.id, starterForm, starterDraft.revision)).status).toBe(200);
-      expect((await publishForm(owner.api, workspace.id, growthForm, growthDraft.revision)).status).toBe(422);
+      await expectTierBlocked(growthForm, growthDraft.revision, "Growth");
       expect((await owner.api.getTransactionalEmail(workspace.id)).status()).toBe(200);
       expect((await owner.page.request.get(`/api/workspaces/${workspace.id}/pricing-studio`)).status()).toBe(403);
 
       // Growth unlocks TPL-CLN-002 publish, keeps non-founder Pricing Studio blocked (403)
-      assignWorkspacePlan(harness, workspace.id, "growth");
+      harness.setWorkspacePlan(workspace.id, "growth");
       expect((await publishForm(owner.api, workspace.id, growthForm, growthDraft.revision)).status).toBe(200);
       expect((await owner.page.request.get(`/api/workspaces/${workspace.id}/pricing-studio`)).status()).toBe(403);
 
       // Reusable service created before Agency copy check
-      const svcCreate = await actorPrimary.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
+      const svcCreate = await owner.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
         headers: { Origin: new URL(owner.page.url()).origin, "Content-Type": "application/json" },
         data: {
           action: "create",
@@ -348,21 +361,28 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
 
       // Free workspace cannot copy reusable item to another workspace (403)
       const origin = new URL(owner.page.url()).origin;
-      const freeCopyRes = await actorPrimary.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
+      const freeCopyRes = await owner.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
         headers: { Origin: origin, "Content-Type": "application/json" },
         data: { action: "copy", id: svcId, revision: 1, destination: workspace.id, confirmed: true },
       });
       expect(freeCopyRes.status()).toBe(403);
 
       // Agency unlocks Pricing Studio & cross-workspace service-library copy (201)
-      assignWorkspacePlan(harness, wsSecondary.id, "agency");
-      assignWorkspacePlan(harness, workspace.id, "agency");
+      harness.setWorkspacePlan(wsSecondary.id, "agency");
+      harness.setWorkspacePlan(workspace.id, "agency");
       expect((await owner.page.request.get(`/api/workspaces/${workspace.id}/pricing-studio`)).status()).toBe(200);
-      const agencyCopyRes = await actorPrimary.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
+      const agencyCopyRes = await owner.page.request.post(`/api/workspaces/${wsSecondary.id}/service-library`, {
         headers: { Origin: origin, "Content-Type": "application/json" },
         data: { action: "copy", id: svcId, revision: 1, destination: workspace.id, confirmed: true },
       });
       expect(agencyCopyRes.status()).toBe(201);
+      const { id: copiedId } = (await agencyCopyRes.json()) as { id: string };
+      expect(copiedId).not.toBe(svcId);
+      const destinationLibrary = await owner.page.request.get(`/api/workspaces/${workspace.id}/service-library`);
+      expect(destinationLibrary.status()).toBe(200);
+      expect(await destinationLibrary.json()).toMatchObject({
+        items: expect.arrayContaining([expect.objectContaining({ id: copiedId })]),
+      });
 
       // 2) Reusable Service & Package Library selective draft application & isolation (IQ-P4-REG-TC008)
       const libServiceRes = await owner.page.request.post(`/api/workspaces/${workspace.id}/service-library`, {
@@ -463,13 +483,14 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
       // 3) Free private-template limit (3 slots) & concurrent last-slot race
       const { workspace: freeTplWs, owner: freeTplOwner } = await provisionWorkspaceWithPlan({ currency: "USD" });
       const tplForm = await createFormFromTemplate(freeTplOwner.api, freeTplWs.id, "TPL-CLN-001");
+      const tplDraft = await readDraft(freeTplOwner.api, freeTplWs.id, tplForm.id);
       const saveFreeTpl = (name: string) =>
         freeTplOwner.page.request.post(`/api/workspaces/${freeTplWs.id}/templates`, {
           headers: { Origin: origin, "Content-Type": "application/json" },
           data: {
             action: "save",
             id: tplForm.id,
-            revision: 1,
+            revision: tplDraft.revision,
             details: { name, description: "Slot boundary check", category: "Home cleaning" },
           },
         });

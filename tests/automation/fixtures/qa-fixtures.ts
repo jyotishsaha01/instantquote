@@ -43,7 +43,6 @@ type QaFixtures = {
   provisionWorkspaceWithPlan: (options?: {
     plan?: SyntheticPlanTier;
     industry?: string;
-    industryKey?: string;
     market?: "US";
     currency?: "USD" | "GBP" | "EUR" | "AUD";
     workspaceName?: string;
@@ -136,7 +135,7 @@ export const test = base.extend<QaFixtures>({
         industry: options?.industry ?? "Wedding photography",
       });
       if (options?.plan) {
-        harness.setWorkspacePlan(workspace.id, options.plan, options.industryKey ?? "wedding-photography");
+        harness.setWorkspacePlan(workspace.id, options.plan);
       }
       const owner = await signInActor(ownerUser);
       return { workspace, owner };

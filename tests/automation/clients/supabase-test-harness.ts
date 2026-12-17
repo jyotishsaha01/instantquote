@@ -6,10 +6,12 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { QaEnvironment } from "../config/env.ts";
 import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../factories/test-data.ts";
 
+import { workspacePlanFixture, type SyntheticPlanTier, type WorkspacePlanFixtureKind } from "../helpers/workspace-plan-fixture.ts";
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 export type WorkspaceDbRole = "owner" | "admin" | "member";
-export type SyntheticPlanTier = "free" | "starter" | "growth" | "agency";
+export type { SyntheticPlanTier } from "../helpers/workspace-plan-fixture.ts";
 
 export interface ProvisionedUser {
   id: string;
@@ -130,6 +132,7 @@ export class SupabaseTestHarness {
   readonly mailpit: MailpitClient;
   private readonly createdUserIds = new Set<string>();
   private readonly createdWorkspaceIds = new Set<string>();
+  private readonly fixturePolicyKeys = new Set<string>();
 
   constructor(private readonly env: QaEnvironment) {
     this.admin = createClient(env.supabaseUrl, env.supabaseSecretKey, {
@@ -238,29 +241,19 @@ export class SupabaseTestHarness {
     );
   }
 
-  setWorkspacePlan(
-    workspaceId: string,
-    planKey: SyntheticPlanTier,
-    industryKey = "wedding-photography",
-  ): void {
-    if (!UUID_PATTERN.test(workspaceId)) {
-      throw new Error("Invalid workspace UUID for plan assignment.");
-    }
-    if (!/^[a-z0-9-]+$/u.test(industryKey)) {
-      throw new Error(`Invalid industry key: ${industryKey}`);
-    }
-    const premium = planKey !== "free";
-    const allowComp = planKey === "agency";
-    this.execSql(`
-      insert into public.pricing_plan_policies (industry_key, plan_key, version, premium, allow_compositions, decision_reference)
-      values ('${industryKey}', '${planKey}', 1, ${premium}, ${allowComp}, 'QA Phase 4 synthetic policy')
-      on conflict (industry_key, plan_key, version) do update
-        set premium = excluded.premium, allow_compositions = excluded.allow_compositions;
-      insert into public.workspace_pricing_assignments (workspace_id, industry_key, plan_key, decision_reference)
-      values ('${workspaceId}', '${industryKey}', '${planKey}', 'QA Phase 4 synthetic assignment')
-      on conflict (workspace_id) do update
-        set industry_key = excluded.industry_key, plan_key = excluded.plan_key, decision_reference = excluded.decision_reference;
-    `);
+  setWorkspacePlan(workspaceId: string, plan: SyntheticPlanTier): void {
+    this.assignFixturePlan(workspaceId, plan, "entitlement");
+  }
+
+  setWorkspaceFunctionalPricingPlan(workspaceId: string, plan: Exclude<SyntheticPlanTier, "free">): void {
+    this.assignFixturePlan(workspaceId, plan, "functional");
+  }
+
+  private assignFixturePlan(workspaceId: string, plan: SyntheticPlanTier, kind: WorkspacePlanFixtureKind): void {
+    if (!this.createdWorkspaceIds.has(workspaceId)) throw new Error("Plan fixtures require a tracked QA workspace.");
+    const fixture = workspacePlanFixture(workspaceId, plan, kind);
+    this.execSql(fixture.sql);
+    this.fixturePolicyKeys.add(fixture.industryKey);
   }
 
   queryScalar(sql: string): string {
@@ -334,6 +327,13 @@ export class SupabaseTestHarness {
       this.execSql(`delete from public.workspaces where id = '${workspaceId}';`);
     }
     this.createdWorkspaceIds.clear();
+    for (const industryKey of this.fixturePolicyKeys) {
+      this.execSql(`delete from public.pricing_capability_policies
+        where industry_key = '${industryKey}' and version = 1
+          and decision_reference in ('QA Phase 4 entitlement fixture', 'QA Phase 4 functional fixture')
+          and not exists (select 1 from public.workspace_pricing_assignments where industry_key = '${industryKey}');`);
+    }
+    this.fixturePolicyKeys.clear();
 
     for (const userId of this.createdUserIds) {
       await this.admin.auth.admin.deleteUser(userId);

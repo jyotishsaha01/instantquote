@@ -21,7 +21,6 @@ import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
-import { assignWorkspacePlan } from "./batch-j-template-matrix.data.ts";
 
 async function reviewAndIssueInBrowser(page: Page, workspaceId: string, expectedAmount: string) {
   const editor = page.getByRole("form", { name: "Prepare quotation" });
@@ -552,7 +551,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "GBP" });
-      assignWorkspacePlan(harness, workspace.id, "growth");
+      harness.setWorkspacePlan(workspace.id, "growth");
 
       expect(
         (
@@ -714,7 +713,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       });
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "GBP" });
-      assignWorkspacePlan(harness, workspace.id, "growth");
+      harness.setWorkspacePlan(workspace.id, "growth");
       const { workspaceB, ownerB } = await provisionTenantPair({});
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
@@ -852,7 +851,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD" });
-      assignWorkspacePlan(harness, workspace.id, "growth");
+      harness.setWorkspacePlan(workspace.id, "growth");
 
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);

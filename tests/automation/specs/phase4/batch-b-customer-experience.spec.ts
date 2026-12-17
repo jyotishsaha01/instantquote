@@ -359,13 +359,16 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           "Hidden conditional fields contribute $0 to local and server totals; submitting inapplicable hidden fields directly returns HTTP 422.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
 
       const conditionalConfig = {
         ...draft.configuration,
         title: "Conditional Access Test",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [
           {
@@ -1172,7 +1175,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       });
       expect(oracleInitial.totalCents).toBe(24_500);
 
-      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+      const invalidDefaultDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
         currencyOverride: "EUR",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
@@ -1219,7 +1222,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
               { id: "valid-a", label: "Valid A", cents: 0 },
               { id: "valid-b", label: "Valid B", cents: 1500 },
             ],
-            // Stale removed option ID as default must NOT crash UI, render invalid price, or bypass server submit validation
+            // A removed option ID may exist in a draft but must block publication.
             settings: { preset: "dropdown", defaultValue: "deleted-option-id" },
           },
           {
@@ -1234,13 +1237,24 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         ],
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 2500, depositEnabled: true, tip: null },
       });
+      const rejected = await publishForm(owner.api, workspace.id, form, invalidDefaultDraft.revision);
+      expect(rejected.status).toBe(422);
+      expect(rejected.body.error).toBe("Mandatory choice has an invalid default.");
+
+      const correctedFields = (invalidDefaultDraft.configuration.fields as Array<Record<string, unknown>>).map((field) =>
+        field.id === "broken_default" ? { ...field, settings: { preset: "dropdown" } } : field,
+      );
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, invalidDefaultDraft.revision, {
+        ...invalidDefaultDraft.configuration,
+        fields: correctedFields,
+      });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(pub.status).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
         await anon.page.goto(`/quote/${form.slug}`);
-        // Disabled option `retired` hidden; `pro`, `3`, `eco=checked` applied; stale `deleted-option-id` safely cleared to ""
+        // Enabled defaults apply. The repaired required choice starts unset.
         await expect(anon.page.getByLabel("Package tier")).toHaveValue("pro");
         await expect(anon.page.getByLabel("Package tier").locator("option[value='retired']")).toHaveCount(0);
         await expect(anon.page.getByLabel("Rooms")).toHaveValue("3");
@@ -1492,7 +1506,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           "Hosted, inline embed, and popup renderers apply identical --brand-color/--brand-font tokens, CTA text, disclaimers, zero ads, and identical interactive conditional arithmetic ($100 -> $215 -> $100) with real DB persistence.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
 
@@ -1530,6 +1544,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             required: false,
             rate: 7500,
             options: [],
+            when: { field: "scope", equals: "deep" },
           },
           {
             id: "rooms",
@@ -1654,7 +1669,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
               ).toBe(21_500);
             } else {
               await anon.page.getByLabel("Cleaning level").selectOption("standard");
-              await anon.page.getByLabel("Intensive treatment").uncheck();
+              await expect(anon.page.getByLabel("Intensive treatment")).toBeHidden();
               await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
             }
           });

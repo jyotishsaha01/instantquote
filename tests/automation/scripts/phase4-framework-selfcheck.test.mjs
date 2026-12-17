@@ -16,6 +16,7 @@ import {
 } from "../helpers/financial-oracle.ts";
 import { loadPhase4Traceability } from "../traceability/test-metadata.ts";
 import { buildPlaywrightSelection, summarizePlaywrightSelection, validatePhase4BatchInput } from "./run-qa-pipeline.mjs";
+import { discoverPlaywrightInventory, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { phase3BrowserOptions } from "../phase3/lib/live-harness.mjs";
 import { percentile95, resolveWorkloadProfile } from "../helpers/workload-profiles.ts";
 
@@ -294,6 +295,96 @@ test("Phase 4 evidence is blocked when selected checks are skipped, unstarted, f
     phase4Executed: 2,
     phase4Status: "interrupted",
   });
+});
+
+const evidenceIdentity = { runId: "r01-run", appCommit: "d53fc4d", qaCommit: "r01-qa" };
+const evidenceMetadata = {
+  qaRunId: evidenceIdentity.runId, qaAppCommit: evidenceIdentity.appCommit, qaCommit: evidenceIdentity.qaCommit,
+};
+const cleanBrowserTest = { expectedStatus: "passed", status: "expected", results: [{ status: "passed" }] };
+const browserSpec = (id, projectName, test = cleanBrowserTest) => ({
+  id, file: "phase4/batch-j-evidence.spec.ts", title: "Synthetic evidence case",
+  tests: [{ projectId: projectName, projectName, ...test }],
+});
+const browserReport = (specs, metadata = evidenceMetadata, errors = []) => ({
+  config: { metadata }, errors, suites: [{ suites: [{ specs }] }],
+});
+
+test("release evidence matches the exact selected spec and browser list independently of row order", () => {
+  const chromium = browserSpec("case-chromium", "chromium");
+  const firefox = browserSpec("case-firefox", "firefox");
+  const expected = discoverPlaywrightInventory(browserReport([chromium, firefox]));
+  const reconcile = (specs) => reconcilePlaywrightEvidence(browserReport(specs), expected, evidenceIdentity);
+  assert.equal(reconcile([firefox, chromium]).completePass, true);
+
+  const missing = reconcile([chromium]);
+  assert.equal(missing.completePass, false);
+  assert.deepEqual(missing.missing.map(({ projectName }) => projectName), ["firefox"]);
+
+  const substituted = reconcile([chromium, browserSpec("case-firefox", "webkit")]);
+  assert.equal(substituted.completePass, false);
+  assert.deepEqual(substituted.unexpected.map(({ projectName }) => projectName), ["webkit"]);
+  assert.deepEqual(substituted.missing.map(({ projectName }) => projectName), ["firefox"]);
+
+  const extra = reconcile([chromium, firefox, browserSpec("unselected", "webkit")]);
+  assert.equal(extra.completePass, false);
+  assert.equal(extra.unexpected.length, 1);
+
+  const duplicate = reconcile([chromium, firefox, firefox]);
+  assert.equal(duplicate.completePass, false);
+  assert.equal(duplicate.duplicateActual.length, 1);
+  assert.throws(() => discoverPlaywrightInventory(browserReport([chromium, chromium])), /duplicate/u);
+
+  const changedTitle = reconcile([chromium, { ...firefox, title: "Another test" }]);
+  assert.equal(changedTitle.completePass, false);
+  assert.equal(changedTitle.mismatched.length, 1);
+
+  const malformed = reconcile([chromium, { ...firefox, id: undefined }]);
+  assert.equal(malformed.completePass, false);
+  assert.equal(malformed.malformedActual, 1);
+  assert.throws(() => discoverPlaywrightInventory(browserReport([{ ...firefox, id: undefined }])), /malformed/u);
+});
+
+test("release evidence rejects missing or mismatched run identity, commits, and report-level errors", () => {
+  const specs = [browserSpec("case", "chromium")];
+  const expected = discoverPlaywrightInventory(browserReport(specs));
+  for (const [metadataKey, identityKey] of [["qaRunId", "runId"], ["qaAppCommit", "appCommit"], ["qaCommit", "qaCommit"]]) {
+    for (const value of [undefined, "stale"]) {
+      const result = reconcilePlaywrightEvidence(browserReport(specs, { ...evidenceMetadata, [metadataKey]: value }), expected, evidenceIdentity);
+      assert.equal(result.completePass, false);
+      assert.deepEqual(result.identityMismatches, [identityKey]);
+    }
+  }
+  const unavailable = reconcilePlaywrightEvidence(null, expected, evidenceIdentity);
+  assert.equal(unavailable.completePass, false);
+  assert.equal(unavailable.missing.length, 1);
+  const errors = reconcilePlaywrightEvidence(browserReport(specs, evidenceMetadata, [{ message: "setup failed" }]), expected, evidenceIdentity);
+  assert.equal(errors.completePass, false);
+  assert.equal(errors.reportErrors, 1);
+});
+
+test("release evidence rejects every nonclean outcome even if every selected identity is present", () => {
+  const passing = browserSpec("case", "chromium");
+  const expected = discoverPlaywrightInventory(browserReport([passing]));
+  const cases = [
+    { status: "skipped", expectedStatus: "skipped", results: [] },
+    { status: "skipped", results: [{ status: "skipped" }] },
+    { annotations: [{ type: "blocked" }] },
+    { status: "unexpected", results: [{ status: "failed" }] },
+    { status: "unexpected", results: [{ status: "timedOut" }] },
+    { status: "unexpected", results: [{ status: "interrupted" }] },
+    { status: "flaky", results: [{ status: "failed" }, { status: "passed" }] },
+    { status: "expected", results: [{ status: "interrupted" }, { status: "passed" }] },
+    { status: "expected", results: [] },
+    { expectedStatus: "failed", results: [{ status: "failed" }] },
+  ];
+  for (const result of cases) {
+    const spec = browserSpec("case", "chromium", { ...cleanBrowserTest, ...result });
+    const reconciliation = reconcilePlaywrightEvidence(browserReport([spec]), expected, evidenceIdentity);
+    assert.equal(reconciliation.inventoryMatches, true);
+    assert.equal(reconciliation.completePass, false, JSON.stringify(result));
+    assert.equal(reconciliation.uncleanResults.length, 1);
+  }
 });
 
 test("only a complete clean execution of every selected variation can be reported as passed", () => {

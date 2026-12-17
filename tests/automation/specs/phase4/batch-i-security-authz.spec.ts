@@ -598,7 +598,7 @@ test.describe("Batch I — P21 Security Matrices, Plugin Revocation, CSP/SSRF & 
       }
 
       // 4) SP01 + SP02: Removing active member revokes authenticated API/UI workspace access + paused logo returns 404
-      expect((await owner.api.postTeamAction(workspace.id, { action: "remove", target: member.user.id })).status()).toBe(200);
+      expect((await owner.api.postTeamAction(workspace.id, { action: "remove", id: member.user.id })).status()).toBe(200);
       expect((await member.api.getWorkspace(workspace.id)).status()).toBe(404);
       expect((await member.api.getEnquiries(workspace.id)).status()).toBe(404);
     },

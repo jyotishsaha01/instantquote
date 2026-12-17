@@ -16,7 +16,6 @@ import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { executeSeededActions } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
-import { assignWorkspacePlan } from "./batch-j-template-matrix.data.ts";
 
 function generateTotpCode(secretBase32: string): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -190,7 +189,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
-      assignWorkspacePlan(harness, workspace.id, "agency");
+      harness.setWorkspacePlan(workspace.id, "agency");
 
       // 1) Publish cleaning form ($80 base + rooms @ $30/room) with conditional surcharge ($55 when deep selected)
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
@@ -348,7 +347,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       // Non-Agency/non-founder cannot access Pricing Studio (403)
       const studioPath = `/api/workspaces/${workspace.id}/pricing-studio`;
       expect((await owner.page.request.get(`${studioPath}?kind=form&source=${form.id}`)).status()).toBe(403);
-      assignWorkspacePlan(harness, workspace.id, "agency");
+      harness.setWorkspacePlan(workspace.id, "agency");
 
       // TC010: Concurrent same-revision writes -> 1 wins (200), 1 conflicts (409) + same-user vs cross-user /draft/recover
       const [writeA, writeB] = await Promise.all([

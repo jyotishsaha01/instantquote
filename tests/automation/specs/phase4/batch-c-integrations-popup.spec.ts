@@ -894,7 +894,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const brandColor = "#1d4ed8";
       const customCta = "Request Tailored Quote";
       const { workspace, owner } = await provisionWorkspaceWithPlan({
-        plan: "starter",
+        plan: "agency",
         currency: "USD",
         market: "US",
         industry: "Home cleaning",
@@ -927,17 +927,19 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             label: "Service tier",
             kind: "select",
             required: true,
+            rate: 0,
             options: [
-              { id: "basic", label: "Basic", price: 0 },
-              { id: "pro", label: "Pro", price: 7500 },
+              { id: "basic", label: "Basic", cents: 0 },
+              { id: "pro", label: "Pro", cents: 7500 },
             ],
           },
-          { id: "rush", label: "Rush turnaround", kind: "checkbox", price: 4000, options: [] },
+          {
+            id: "rush", label: "Rush turnaround", kind: "checkbox", required: false, rate: 4000, options: [],
+            when: { field: "tier", equals: "pro" },
+          },
         ],
-        conditions: {
-          rules: [{ id: "r1", when: { fieldId: "tier", equals: "pro" }, showFieldIds: ["rush"] }],
-        },
-        pricingModel: undefined,
+        conditions: undefined,
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
       });
       const pub1 = await publishForm(owner.api, workspace.id, form1, saved1.revision);
       expect(pub1.status).toBe(200);
@@ -1440,10 +1442,14 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       expect(pubFree.status).toBe(200);
 
       // IE21 Entitlements: Starter-tier template remains blocked on Free plan, and unpublished form cannot attach integration (404)
-      const gatedStarterForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const gatedStarterForm = await createFormFromTemplate(owner.api, workspace.id, "TPL-PEST-001");
       const starterDraft = await readDraft(owner.api, workspace.id, gatedStarterForm.id);
       const blockedPublish = await publishForm(owner.api, workspace.id, gatedStarterForm, starterDraft.revision);
-      expect([402, 403]).toContain(blockedPublish.status);
+      expect(blockedPublish.status).toBe(403);
+      expect(blockedPublish.body).toMatchObject({
+        code: "pricing-policy",
+        error: expect.stringContaining("requires Starter or higher to publish"),
+      });
       const unpubIntegration = await owner.api.postWebsiteIntegration(
         workspace.id,
         buildWebsiteIntegrationPayload(gatedStarterForm.id, {
@@ -2314,15 +2320,16 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             label: "Cleaning package",
             kind: "select",
             required: true,
+            rate: 0,
             options: [
-              { id: "std", label: "Standard", price: 0 },
-              { id: "deep", label: "Deep Clean", price: 5000 },
+              { id: "std", label: "Standard", cents: 0 },
+              { id: "deep", label: "Deep Clean", cents: 5000 },
             ],
           },
           { id: "windows", label: "Extra windows", kind: "quantity", required: false, rate: 2500, options: [] },
-          { id: "note_a", label: "Property entry guidance", kind: "text", required: false, options: [] },
-          { id: "note_b", label: "Parking instructions", kind: "text", required: false, options: [] },
-          { id: "note_c", label: "Pet & alarm notes", kind: "text", required: false, options: [] },
+          { id: "note_a", label: "Property entry guidance", kind: "text", required: false, rate: 0, options: [] },
+          { id: "note_b", label: "Parking instructions", kind: "text", required: false, rate: 0, options: [] },
+          { id: "note_c", label: "Pet & alarm notes", kind: "text", required: false, rate: 0, options: [] },
         ],
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);

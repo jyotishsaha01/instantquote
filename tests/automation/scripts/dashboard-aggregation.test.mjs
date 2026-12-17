@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import test from "node:test";
@@ -331,6 +331,37 @@ test("Phase 4 linked runner results are counted once and cannot pass an entire w
     const stale = generateDashboard({ repoRoot: dir }).model;
     assert.equal(stale.runnerSummary.layers.find((layer) => layer.key === "ui").passed, 0);
     assert.equal(stale.phase4Summary.qaExecutionCounts.notRun, 122);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("dashboard refuses a matching-run passing subset as complete release evidence", () => {
+  const dir = createTempDashboardWorkspace({ copyPhase4: true });
+  try {
+    const runId = "current";
+    const commit = "application";
+    const qaCommit = "framework";
+    const selected = { id: "selection", file: "phase4/batch-b-hosted-pages.spec.ts", title: "Selected", projectId: "chromium", projectName: "chromium" };
+    const missing = { ...selected, id: "absent", projectId: "webkit", projectName: "webkit" };
+    writeFileSync(resolve(dir, "reports/pipeline-summary.json"), JSON.stringify({
+      runId, commit, qaCommit, scope: "all", phase4Batch: "all", overallStatus: "passed",
+      playwrightSelection: [selected, missing],
+      suites: { phase4: { status: "passed" }, playwright: { status: "passed" } },
+    }));
+    const { id, file, title, projectId, projectName } = selected;
+    writeFileSync(resolve(dir, "reports/results.json"), JSON.stringify({
+      config: { metadata: { qaRunId: runId, qaAppCommit: commit, qaCommit } },
+      suites: [{ specs: [{ id, file, title, tests: [{
+        projectId, projectName, status: "expected", expectedStatus: "passed", results: [{ status: "passed" }],
+      }] }] }],
+    }));
+    const { model } = generateDashboard({ repoRoot: dir, writePhase4Evidence: true });
+    assert.equal(model.meta.overallStatus, "blocked");
+    assert.equal(model.meta.isCompleteRegression, false);
+    assert.equal(model.runnerSummary.layers.find(({ key }) => key === "ui").passed, 0);
+    assert.ok(model.meta.completenessReasons.includes("browser execution evidence does not establish a complete pass"));
+    assert.equal(existsSync(resolve(dir, "reports/phase4-results.json")), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
