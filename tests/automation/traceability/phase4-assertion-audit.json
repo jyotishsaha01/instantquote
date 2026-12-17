@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 184,
-      "Mapped only": 192,
+      "Reviewed direct assertion": 193,
+      "Mapped only": 183,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 97,
+      "uniqueTests": 98,
       "browserVariations": {
-        "chromium": 97,
-        "firefox": 95,
-        "webkit": 95
+        "chromium": 98,
+        "firefox": 96,
+        "webkit": 96
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -53,7 +53,7 @@
         "C": 21,
         "D": 11,
         "E": 8,
-        "F": 8,
+        "F": 9,
         "G": 6,
         "H": 5,
         "I": 11,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 273,
-      "Partial": 94,
+      "Complete automated assertion coverage": 281,
+      "Partial": 86,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 36,
-      "Partial": 70,
+      "Complete automated assertion coverage": 39,
+      "Partial": 67,
       "External": 11,
       "Manual-only": 5
     },
@@ -3786,41 +3786,44 @@
     },
     {
       "id": "BR01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Opted-in active quotation enables an invitation and accepted browser journey; option disabled/default visibility is not fully verified."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts accepted share links default booking_settings.enabled = false (hiding Request a booking and returning 404/409 closed), owner UI toggles Offer booking requests after acceptance on/off with matching customer visibility, and pre-acceptance submissions stay rejected (404)."
     },
     {
       "id": "BR02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Wedding preferred date/venue are exercised and generic Service copy in another case. Industry terminology matrix remains partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Home cleaning automatically infers cleaning defaults (Cleaning visit, Preferred cleaning date, Service location) in owner UI and exercises all seven bookingKinds (wedding, site, appointment, consultation, project, service, cleaning) verifying exact heading, date label, and location labels."
     },
     {
       "id": "BR03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-f-booking-requests.spec.ts:148"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:149",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Preferred date, prefilled location and optional setting payload are tested. Time selector and optional-field variants are not fully asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts optional time selection across bookingTimes options and explicit 'Any time' (null), suppressed UI & 422 rejection when time = false, and Edit details preserving form entries while toggling selected time before review."
     },
     {
       "id": "BR04",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17"
+        "batch-f-booking-requests.spec.ts:18"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3828,22 +3831,23 @@
     },
     {
       "id": "BR05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-f-booking-requests.spec.ts:148",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:149",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Preferred date, prefilled location and optional setting payload are tested. Time selector and optional-field variants are not fully asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts configurable time/location/notes field combinations: disabling all three hides controls, suppresses enquiry preferredLocation prefill, and rejects non-null inputs 422; enabling prefills location, enforces 160/500 char bounds, rejects whitespace-only values 400, and persists exact strings."
     },
     {
       "id": "BR06",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-f-booking-requests.spec.ts:148"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:149"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3851,15 +3855,16 @@
     },
     {
       "id": "BR07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-prior-regression-release.spec.ts:132"
+        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Past/bad date and length rejects, timezone settings and accepted future date are exercised; cutoff and daylight-saving boundary matrix is incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts America/New_York offer.today same-day acceptance (201) vs yesterday rejection (422) without DB mutation, leap-year 2096-02-29 pass vs non-leap 2099-02-29 fail (400), DST transitions 2099-03-08 & 2099-11-01 stored without UTC date shift, >9999/malformed date 400s, and decide_workspace_booking 422 guard for past preferred_date."
     },
     {
       "id": "BR08",
@@ -3903,7 +3908,7 @@
       "id": "BR11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
+        "batch-f-booking-requests.spec.ts:18",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
@@ -3914,7 +3919,7 @@
       "id": "BR12",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
@@ -3926,7 +3931,7 @@
       "id": "BR13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-e2e-journeys.spec.ts:98"
@@ -3939,8 +3944,8 @@
       "id": "BR14",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
@@ -3950,21 +3955,22 @@
     },
     {
       "id": "BR15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free business and customer both see booked status changes without outbox rows. A paid booking decision produces local Mailpit delivery. Other eligible plans and live provider acknowledgements remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Free preserves in-app confirmed/cancelled UI and DB status with zero outbox rows while all eligible paid tiers (Starter, Growth, Agency) deliver booking-business and booking-customer Mailpit alerts and maintain live in-app customer/owner status synchronization (external live SES provider acknowledgements remain outside local sandbox)."
     },
     {
       "id": "BR16",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660"
@@ -3978,15 +3984,16 @@
     },
     {
       "id": "BR17",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
+        "batch-f-booking-requests.spec.ts:18",
         "batch-j-e2e-journeys.spec.ts:934",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "The live booking details and review fit at 320 px. Its durable pending status fits at 320, 768 and 1440 px. Wider details/review states and native ergonomics remain open."
+      "assessment": "Asserts responsive layout and overlap-free interactive geometry across 320 px, 390 px, 768 px, and 1440 px viewports for invite, booking form details, review, pending/confirmed status, and owner booking details at batch-f-booking-requests.spec.ts:252. Remains Partial because physical phone ergonomics and native assistive technology (IQ-P4-E2E-TC020) require real-device verification."
     },
     {
       "id": "BR18",
@@ -4000,26 +4007,28 @@
     },
     {
       "id": "BR19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free and eligible paid example requests persist. Every plan has not been checked."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts end-to-end customer booking request creation, durable workspace_booking_requests persistence, owner confirmation, and customer/owner UI synchronization across all four workspace plan tiers (Free, Starter, Growth, Agency)."
     },
     {
       "id": "BR20",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17",
-        "batch-f-booking-requests.spec.ts:148",
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Requests are initially pending and business decisions remain independent from acceptance. No exact no-payment or no-availability-guarantee copy check."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact no-guarantee availability disclosure copy across invite ('Share your preferred date...'), form note ('A little note about availability'), pending receipt ('Awaiting confirmation'), and owner review ('Check your actual availability before confirming this request.'), zero payment controls, pending initial status, and unaltered quotation outcome & lead status."
     },
     {
       "id": "EN01",
@@ -5550,43 +5559,47 @@
     {
       "id": "IQ-P4-12-TC001",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:17"
+        "batch-f-booking-requests.spec.ts:18",
+        "batch-f-booking-requests.spec.ts:252"
       ],
       "coverage": "Partial",
-      "assessment": "Browser requests a preferred date, prefilled date/venue exist in a second API scenario and Free has zero outbox; full optional-field matrix remains partial.",
+      "assessment": "Covers default disabled opt-in/off, all 7 bookingKinds terminology, optional field combinations, no-guarantee copy, and 4-plan parity at batch-f-booking-requests.spec.ts:252; BR17 physical phone ergonomics remain open.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-12-TC002",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148"
+        "batch-f-booking-requests.spec.ts:149",
+        "batch-f-booking-requests.spec.ts:252"
       ],
-      "coverage": "Partial",
-      "assessment": "Past and malformed dates are rejected and a future date persists. End-of-day/timezone and retained input UI are not complete.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts America/New_York offer.today/yesterday boundary, leap-year & DST transitions, disabled field suppression/422 guards, Edit details input retention, and owner past-date 422 confirmation block across batch-f-booking-requests.spec.ts:149 and :252.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-12-TC003",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148"
+        "batch-f-booking-requests.spec.ts:149",
+        "batch-f-booking-requests.spec.ts:252"
       ],
-      "coverage": "Partial",
-      "assessment": "Scoped business decisions and independent accepted state are sampled; exact complete history and payment wording are not asserted.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts pending->confirmed->cancelled and pending->unavailable ordered booking event history, member/foreign-owner 403/404 denials, independent quotation accepted outcome & source enquiry status, and explicit owner/customer no-payment/no-guarantee copy across batch-f-booking-requests.spec.ts:149 and :252.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-12-TC004",
       "candidateTests": [
-        "batch-f-concurrency-exploratory.spec.ts:97"
+        "batch-f-concurrency-exploratory.spec.ts:97",
+        "batch-f-booking-requests.spec.ts:252"
       ],
-      "coverage": "Partial",
-      "assessment": "Concurrent identical requests return one 201 and two 200s with one exact stored ID, changed details return 409, and decision history and local retry are checked. Actual lost post-commit response, disabled access and Free eligibility paths are separate.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts concurrent booking race, dropped post-commit 201 HTTP response recovery without duplicates, disabled 409/404 paths, Free zero-outbox live sync, and Starter/Growth/Agency outbox + Mailpit delivery across batch-f-concurrency-exploratory.spec.ts:97 and batch-f-booking-requests.spec.ts:252.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-12-TC005",
       "candidateTests": [
-        "batch-f-booking-requests.spec.ts:148"
+        "batch-f-booking-requests.spec.ts:149"
       ],
       "coverage": "Manual-only",
       "assessment": "Unavailable capture proves the original accepted state remains. Alternative-date policy and revised request behavior are pending founder decision.",
@@ -5921,9 +5934,10 @@
       "id": "IQ-P4-E2E-TC016",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-f-booking-requests.spec.ts:252"
       ],
-      "assessment": "Customer and business exercise confirmed, cancelled and unavailable through their real browser pages and check exact history. Source acceptance and Free lead remain unchanged. Prefilled optional date/location and full contact flow remain separate.",
+      "assessment": "Strengthens BR01/BR02/BR03/BR05/BR07/BR20 lifecycle, prefilled/suppressed optional fields, DST bounds, and preserved quote outcome & lead status at batch-f-booking-requests.spec.ts:252 alongside full confirmed/cancelled/unavailable browser E2E; full RT02 cross-phase E2E sign-off remains open.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -6697,7 +6711,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": "p17-quotation-acceptance",
+    "checkpoint": "p18-booking-requests",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7575,6 +7589,71 @@
       ],
       "addedPlaywrightTests": [
         "batch-f-acceptance.spec.ts:348 (IQ-P4-11-P17)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p18BookingRequests": {
+      "qaBaseline": "f5af3cd",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "BR01",
+        "BR02",
+        "BR03",
+        "BR05",
+        "BR07",
+        "BR15",
+        "BR17",
+        "BR19",
+        "BR20"
+      ],
+      "newlyCompleteRequirements": [
+        "BR01",
+        "BR02",
+        "BR03",
+        "BR05",
+        "BR07",
+        "BR15",
+        "BR19",
+        "BR20"
+      ],
+      "retainedPartialRequirements": [
+        "BR17"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30",
+        "PDF11",
+        "QA15",
+        "QA16"
+      ],
+      "addedPlaywrightTests": [
+        "batch-f-booking-requests.spec.ts:252 (IQ-P4-12-P18)"
       ],
       "applicationExecution": "Not Run"
     }

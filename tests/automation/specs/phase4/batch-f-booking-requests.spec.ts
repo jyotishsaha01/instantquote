@@ -9,6 +9,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBookingRequestInput, buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -242,6 +243,436 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
 
         const outcome = (await (await owner.api.getQuotationOutcome(workspace.id, issued.quotationId)).json()) as { status: string };
         expect(outcome.status).toBe("accepted");
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(180_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "F",
+        module: "4.12 Booking Requests — P18 Coverage",
+        requirementId: "BR01,BR02,BR03,BR05,BR07,BR15,BR17,BR19,BR20",
+        scenarioId: "Booking Lifecycle, Industry Matrix, Field Toggles, TZ/DST/Leap Boundaries & 4-Plan Parity",
+        testCaseId: "IQ-P4-12-TC001,IQ-P4-12-TC002,IQ-P4-12-TC003,IQ-P4-12-TC004,IQ-P4-E2E-TC016",
+        tags: ["@phase4", "@conversion", "@security", "@exploratory"],
+        expectedResult:
+          "Default disabled shares block booking (404/409); UI toggle infers cleaning defaults; all 7 bookingKinds render exact industry labels; optional field flags suppress or reject disabled inputs; America/New_York offer.today/yesterday/leap/DST bounds enforce TZ accuracy; dropped 201 recovers cleanly without duplicates; all 4 plans support in-app booking sync with paid Mailpit alerts; zero payment or auto-confirmation promises.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({
+        plan: "free",
+        currency: "USD",
+        industry: "Home cleaning",
+      });
+      expect(
+        (
+          await owner.api.patchWorkspace(
+            workspace.id,
+            buildBusinessProfile({
+              contactEmail: owner.user.email,
+              currency: "USD",
+              countryCode: "US",
+              locale: "en-US",
+              timeZone: "America/New_York",
+            }),
+          )
+        ).status(),
+      ).toBe(200);
+
+      // Publish enquiry form with service-location so field suppression test verifies prefill gating too
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const d = await readDraft(owner.api, workspace.id, form.id);
+      const s = await saveDraftPatch(owner.api, workspace.id, form.id, d.revision, {
+        ...d.configuration,
+        pricing: { base: 85_000, minimum: 85_000, surcharge: 0, discount: 0 },
+        fields: [
+          { id: "service-date", label: "Preferred date", kind: "date", required: false, rate: 0, options: [] },
+          { id: "service-location", label: "Service location", kind: "text", required: false, rate: 0, options: [] },
+        ],
+      });
+      expect((await publishForm(owner.api, workspace.id, form, s.revision)).status).toBe(200);
+
+      const guestEmail = syntheticEmail("p18-guest");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const sub = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1,
+          submissionKey: randomUUID(),
+          name: "Clara Oswald",
+          email: guestEmail,
+          consent: true,
+          answers: { "service-date": "2099-03-08", "service-location": "12 Grimmauld Place" },
+        });
+        expect(sub.status()).toBe(201);
+        const enquiryId = ((await sub.json()) as { receipt: { reference: string } }).receipt.reference;
+
+        const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: enquiryId });
+        expect(conv.status()).toBe(200);
+        const { id: q1Id } = (await conv.json()) as { id: string };
+        const qRec = (await (await owner.api.getQuotationRecord(workspace.id, q1Id)).json()) as { version: number };
+        const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, q1Id)).json()) as { review: string };
+        expect((await owner.api.issueManualQuotation(workspace.id, q1Id, qRec.version, review)).status()).toBe(201);
+
+        const shareJson = (await (
+          await owner.api.postQuotationShare(workspace.id, q1Id, { action: "create", generation: null })
+        ).json()) as { token: string; generation: string };
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, q1Id, {
+              generation: shareJson.generation,
+              acceptanceEnabled: true,
+              email: owner.user.email,
+              phone: null,
+              whatsapp: null,
+            })
+          ).status(),
+        ).toBe(200);
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: shareJson.token,
+              action: "accept",
+              revision: 1,
+              totalCents: 85_000,
+              currency: "USD",
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(200);
+
+        // BR01: Accepted quotation with default booking disabled hides Request a booking and blocks API submission (404/409)
+        const customerPage = new CustomerConversionPage(anon.page);
+        await customerPage.gotoQuotation(shareJson.token);
+        await expect(customerPage.titleHeading).toBeVisible();
+        await expect(anon.page.getByRole("region", { name: "Request a booking" })).toHaveCount(0);
+        expect((await anon.api.postPublicQuotationBooking({ token: shareJson.token })).status()).toBe(404);
+        const disabledSubmit = await anon.api.postPublicQuotationBooking(
+          buildBookingRequestInput({ token: shareJson.token, date: "2099-03-08" }),
+        );
+        expect(disabledSubmit.status()).toBe(409);
+
+        // BR01 + BR02: Owner UI infers 'cleaning' defaults -> enables in UI -> toggles off/on -> customer reflects changes
+        await owner.page.goto(`/app/quotations?quote=${q1Id}`);
+        const bookingDetailsPanel = owner.page.locator("details.booking-share-settings");
+        await bookingDetailsPanel.locator("summary").click();
+        const offerCheckbox = bookingDetailsPanel.getByLabel("Offer booking requests after acceptance");
+        await expect(offerCheckbox).not.toBeChecked();
+        await offerCheckbox.check();
+        await expect(bookingDetailsPanel.getByLabel("Booking type")).toHaveValue("cleaning");
+        await expect(bookingDetailsPanel.getByLabel("Show time preference")).toBeChecked();
+        await expect(bookingDetailsPanel.getByLabel("Show service location")).toBeChecked();
+        await expect(bookingDetailsPanel.getByLabel("Show additional information")).toBeChecked();
+        await bookingDetailsPanel.getByRole("button", { name: "Save booking options" }).click();
+        await expect(bookingDetailsPanel.locator("summary")).toContainText("Enabled");
+
+        await anon.page.reload();
+        const inviteRegion = anon.page.getByRole("region", { name: "Request a booking" });
+        await expect(inviteRegion).toBeVisible();
+        await expect(inviteRegion).toContainText("Share your preferred date and the business will check availability.");
+
+        // Fetch fresh share generation after UI save, test disabling hides again, then test fields:false + all 7 bookingKinds
+        let currentGen = ((await (await owner.api.getQuotationShare(workspace.id, q1Id)).json()) as { generation: string }).generation;
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, q1Id, {
+              generation: currentGen,
+              booking: { enabled: false, kind: "cleaning", time: true, location: true, notes: true },
+            })
+          ).status(),
+        ).toBe(200);
+        await anon.page.reload();
+        await expect(anon.page.getByRole("region", { name: "Request a booking" })).toHaveCount(0);
+
+        currentGen = ((await (await owner.api.getQuotationShare(workspace.id, q1Id)).json()) as { generation: string }).generation;
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, q1Id, {
+              generation: currentGen,
+              booking: { enabled: true, kind: "cleaning", time: false, location: false, notes: false },
+            })
+          ).status(),
+        ).toBe(200);
+
+        // BR03 + BR05: Disabled optional fields suppress prefill location, hide optional controls in UI & return 422 on non-null API fields
+        const suppressedOffer = (await (await anon.api.postPublicQuotationBooking({ token: shareJson.token })).json()) as {
+          today: string;
+          preferredDate?: string;
+          preferredLocation?: string;
+        };
+        expect(suppressedOffer.preferredDate).toBe("2099-03-08");
+        expect(suppressedOffer.preferredLocation).toBeUndefined();
+
+        for (const extra of [
+          { time: "morning", location: null, notes: null },
+          { time: null, location: "Somewhere", notes: null },
+          { time: null, location: null, notes: "Extra note" },
+        ]) {
+          expect(
+            (
+              await anon.api.postPublicQuotationBooking({
+                token: shareJson.token,
+                details: { date: "2099-03-08", ...extra },
+              })
+            ).status(),
+          ).toBe(422);
+        }
+
+        await anon.page.reload();
+        await anon.page.getByRole("button", { name: "Request a booking" }).click();
+        await expect(anon.page.getByLabel("Preferred cleaning date")).toBeVisible();
+        await expect(anon.page.getByLabel("Time preference (optional)")).toHaveCount(0);
+        await expect(anon.page.getByLabel("Service location (optional)")).toHaveCount(0);
+        await expect(anon.page.getByLabel("Additional information (optional)")).toHaveCount(0);
+
+        // BR02: All 7 bookingKinds render exact industry heading, date label & location label
+        const kindExpectations = [
+          ["wedding", "Wedding booking", "Preferred wedding date", "Venue or location"],
+          ["site", "Site visit", "Preferred visit date", "Site location"],
+          ["appointment", "Appointment", "Preferred appointment date", "Location"],
+          ["consultation", "Consultation", "Preferred consultation date", "Meeting location"],
+          ["project", "Project start", "Preferred project start date", "Project location"],
+          ["service", "Service booking", "Preferred service date", "Service location"],
+          ["cleaning", "Cleaning visit", "Preferred cleaning date", "Service location"],
+        ] as const;
+        for (const [kind, headingText, dateLabel, locationLabel] of kindExpectations) {
+          currentGen = ((await (await owner.api.getQuotationShare(workspace.id, q1Id)).json()) as { generation: string }).generation;
+          expect(
+            (
+              await owner.api.patchQuotationShare(workspace.id, q1Id, {
+                generation: currentGen,
+                booking: { enabled: true, kind, time: true, location: true, notes: true },
+              })
+            ).status(),
+          ).toBe(200);
+          await anon.page.reload();
+          await anon.page.getByRole("button", { name: "Request a booking" }).click();
+          await expect(anon.page.locator("#booking-request-title")).toHaveText(headingText);
+          await expect(anon.page.getByLabel(dateLabel)).toBeVisible();
+          await expect(anon.page.getByLabel(`${locationLabel} (optional)`)).toBeVisible();
+        }
+
+        // BR07: Timezone, yesterday/non-leap/whitespace boundaries & responsive + Edit details + lost-201 recovery (BR10/BR17/BR20)
+        const todayDate = suppressedOffer.today;
+        const yesterdayObj = new Date(`${todayDate}T00:00:00Z`);
+        yesterdayObj.setUTCDate(yesterdayObj.getUTCDate() - 1);
+        const yesterdayStr = yesterdayObj.toISOString().slice(0, 10);
+
+        for (const badApi of [
+          { date: "2099-02-29", time: null, location: null, notes: null }, // non-leap 2099 -> 400
+          { date: "10000-01-01", time: null, location: null, notes: null }, // >9999 -> 400
+          { date: "12-31-2099", time: null, location: null, notes: null }, // malformed -> 400
+          { date: "2099-03-08", time: null, location: "   ", notes: null }, // whitespace location -> 400
+          { date: "2099-03-08", time: null, location: null, notes: "  \n  " }, // whitespace notes -> 400
+        ]) {
+          expect(
+            (await anon.api.postPublicQuotationBooking({ token: shareJson.token, details: badApi })).status(),
+          ).toBe(400);
+        }
+        expect(
+          (
+            await anon.api.postPublicQuotationBooking({
+              token: shareJson.token,
+              details: { date: yesterdayStr, time: "morning", location: null, notes: null },
+            })
+          ).status(),
+        ).toBe(422);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_booking_requests where quotation_id = '${q1Id}'`),
+        ).toBe("0");
+
+        // Verify booking form prefills location ('12 Grimmauld Place'), no payment controls, responsive viewports & TZ note
+        await expect(anon.page.getByLabel("Service location (optional)")).toHaveValue("12 Grimmauld Place");
+        await expect(anon.page.locator("#booking-time-zone")).toHaveText("Service time zone · America/New York");
+        await expect(anon.page.getByText("The business will check your preferred date and confirm separately.")).toBeVisible();
+        await expect(anon.page.getByRole("button", { name: /pay now|checkout|card/iu })).toHaveCount(0);
+
+        const maxLocation = "A".repeat(160);
+        const maxNotes = "N".repeat(500);
+        await anon.page.getByLabel("Time preference (optional)").selectOption("evening");
+        await anon.page.getByLabel("Service location (optional)").fill(maxLocation);
+        await anon.page.getByLabel("Additional information (optional)").fill(maxNotes);
+
+        for (const width of [320, 390, 768, 1440]) {
+          await anon.page.setViewportSize({ width, height: 850 });
+          await assertNoHorizontalOverflow(anon.page);
+          await assertInteractiveGeometryAndNoOverlap(anon.page.locator("main.private-quotation-shell"), width);
+        }
+
+        // Edit details flow preserves location/notes while changing time back to optional 'Any time' (null) on DST '2099-03-08'
+        await anon.page.getByRole("button", { name: "Review booking request" }).click();
+        await expect(anon.page.locator("#booking-request-title")).toHaveText("Review your booking request");
+        await expect(anon.page.locator(".customer-booking-review")).toContainText("Evening · America/New York");
+        await anon.page.getByRole("button", { name: "Edit details" }).click();
+        await expect(anon.page.getByLabel("Service location (optional)")).toHaveValue(maxLocation);
+        await anon.page.getByLabel("Time preference (optional)").selectOption("");
+        await anon.page.getByRole("button", { name: "Review booking request" }).click();
+        await expect(anon.page.locator(".customer-booking-review")).toContainText("Any time · America/New York");
+
+        // Simulate dropped 201 HTTP response after server commit -> customer sees alert & retries to 200 duplicate without duplicate row
+        let dropOnce = true;
+        await anon.page.route("**/api/public-quotations/booking", async (route) => {
+          const postData = route.request().postDataJSON() as { details?: unknown } | null;
+          if (dropOnce && postData && Object.hasOwn(postData, "details")) {
+            dropOnce = false;
+            await route.fetch();
+            await route.abort("failed");
+            return;
+          }
+          await route.continue();
+        });
+        await anon.page.getByRole("button", { name: "Submit booking request" }).click();
+        await expect(anon.page.getByRole("alert")).toHaveText("The request couldn’t be saved. Try again.");
+        await anon.page.unroute("**/api/public-quotations/booking");
+        await anon.page.getByRole("button", { name: "Submit booking request" }).click();
+
+        const bookingStatusRegion = anon.page.getByRole("region", { name: "Booking status" });
+        await expect(bookingStatusRegion).toHaveAttribute("data-booking-status", "pending");
+        await expect(bookingStatusRegion).toContainText("Awaiting confirmation");
+        await expect(bookingStatusRegion).toContainText("The business will review your preferred date and follow up to confirm availability.");
+
+        const savedRows = harness.queryJsonRows<{ id: string; preferred_date: string; time_preference: string | null; location: string; notes: string }>(`
+          select id, preferred_date::text as preferred_date, time_preference, location, notes
+          from public.workspace_booking_requests where workspace_id = '${workspace.id}' and quotation_id = '${q1Id}'
+        `);
+        expect(savedRows).toHaveLength(1);
+        expect(savedRows[0].preferred_date).toBe("2099-03-08");
+        expect(savedRows[0].time_preference).toBeNull();
+        expect(savedRows[0].location).toBe(maxLocation);
+        expect(savedRows[0].notes).toBe(maxNotes);
+
+        // Free owner /app/bookings confirms & cancels in UI with zero outbox rows; BR20 no-guarantee banner checked
+        const notifPage = new NotificationsAnalyticsPage(owner.page);
+        await notifPage.gotoBookings();
+        await notifPage.bookingsList.getByRole("listitem").filter({ hasText: "Clara Oswald" }).getByRole("button", { name: "View request", exact: true }).click();
+        const ownerDetail = owner.page.getByRole("region", { name: "Booking details" });
+        await expect(ownerDetail).toContainText("Check your actual availability before confirming this request.");
+        for (const width of [320, 1440]) {
+          await owner.page.setViewportSize({ width, height: 850 });
+          await assertNoHorizontalOverflow(owner.page);
+        }
+        await ownerDetail.getByRole("button", { name: "Confirm booking" }).click();
+        await expect(ownerDetail.getByRole("status")).toHaveText("Confirmed");
+        await ownerDetail.getByRole("button", { name: "Cancel booking" }).click();
+        await ownerDetail.getByRole("button", { name: "Confirm cancellation" }).click();
+        await expect(ownerDetail.getByRole("status")).toHaveText("Cancelled");
+        expect(
+          harness.queryJsonRows(`
+            select version, status from public.workspace_booking_events
+            where workspace_id = '${workspace.id}' and booking_id = '${savedRows[0].id}' order by version
+          `),
+        ).toEqual([
+          { version: 1, status: "pending" },
+          { version: 2, status: "confirmed" },
+          { version: 3, status: "cancelled" },
+        ]);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'`)),
+        ).toBe(0);
+        const freeOutcome = (await (await owner.api.getQuotationOutcome(workspace.id, q1Id)).json()) as { status: string };
+        expect(freeOutcome.status).toBe("accepted");
+        expect(
+          harness.queryScalar(`select status from public.quote_enquiries where id = '${enquiryId}'`),
+        ).toBe("new");
+
+        // Check Free past-date confirmation 422 guard vs 200 unavailable on a separate Free quote
+        const qPast = await createIssuedPrivateQuotation(owner.api, workspace.id, { currency: "USD" });
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, qPast.quotationId, {
+              generation: qPast.generation,
+              booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
+            })
+          ).status(),
+        ).toBe(200);
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: qPast.token,
+              action: "accept",
+              revision: 1,
+              totalCents: qPast.totalCents,
+              currency: "USD",
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(200);
+        const pastBookingRes = await anon.api.postPublicQuotationBooking({
+          token: qPast.token,
+          details: { date: "2096-02-29", time: null, location: null, notes: null }, // leap-year date accepted cleanly
+        });
+        expect(pastBookingRes.status()).toBe(201);
+        const pastBookingId = ((await pastBookingRes.json()) as { request: { id: string } }).request.id;
+        harness.queryScalar(`update public.workspace_booking_requests set preferred_date = '2000-01-01' where id = '${pastBookingId}'`);
+        expect((await owner.api.patchBooking(workspace.id, { booking: pastBookingId, version: 1, status: "confirmed" })).status()).toBe(422);
+        expect((await owner.api.patchBooking(workspace.id, { booking: pastBookingId, version: 1, status: "unavailable" })).status()).toBe(200);
+
+        // BR15 + BR19: Verify Starter, Growth & Agency paid plans deliver booking-business & booking-customer Mailpit alerts and sync in-app status
+        for (const [plan, customerDate] of [
+          ["starter", todayDate], // same-day boundary in business TZ
+          ["growth", "2099-11-01"], // fall-back DST boundary
+          ["agency", "2096-02-29"], // leap-year boundary
+        ] as const) {
+          const { workspace: pWs, owner: pOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD", market: "US" });
+          expect(
+            (
+              await pOwner.api.putTransactionalEmail(pWs.id, {
+                version: 0,
+                email: pOwner.user.email,
+                enquiries: true,
+                acceptances: true,
+                bookings: true,
+              })
+            ).status(),
+          ).toBe(200);
+          const cEmail = syntheticEmail(`p18-${plan}`);
+          const pQuote = await createIssuedPrivateQuotation(pOwner.api, pWs.id, {
+            currency: "USD",
+            customerName: `${plan} Client`,
+            customerEmail: cEmail,
+          });
+          expect(
+            (
+              await pOwner.api.patchQuotationShare(pWs.id, pQuote.quotationId, {
+                generation: pQuote.generation,
+                booking: { enabled: true, kind: "consultation", time: true, location: true, notes: false },
+              })
+            ).status(),
+          ).toBe(200);
+          expect(
+            (
+              await anon.api.postPublicQuotationAccess({
+                token: pQuote.token,
+                action: "accept",
+                revision: 1,
+                totalCents: pQuote.totalCents,
+                currency: "USD",
+                acknowledged: true,
+              })
+            ).status(),
+          ).toBe(200);
+          await harness.mailpit.clearMessages();
+          const bRes = await anon.api.postPublicQuotationBooking({
+            token: pQuote.token,
+            details: { date: customerDate, time: "afternoon", location: `${plan} Office`, notes: null },
+          });
+          expect(bRes.status()).toBe(201);
+          const bId = ((await bRes.json()) as { request: { id: string } }).request.id;
+          expect(harness.runNotificationWorkerOnce().status).toBe(0);
+          await harness.mailpit.waitForTransactionalEmail(pOwner.user.email, "New booking request from");
+
+          expect((await pOwner.api.patchBooking(pWs.id, { booking: bId, version: 1, status: "confirmed" })).status()).toBe(200);
+          expect(harness.runNotificationWorkerOnce().status).toBe(0);
+          await harness.mailpit.waitForTransactionalEmail(cEmail, "Your booking is confirmed!");
+
+          await customerPage.gotoQuotation(pQuote.token);
+          await expect(anon.page.getByRole("region", { name: "Booking status" })).toHaveAttribute("data-booking-status", "confirmed");
+        }
       } finally {
         await anon.context.close();
       }
