@@ -12059,6 +12059,738 @@
         ],
         "applicationExecution": "Not Run",
         "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:206,218,227,251,281,394,472,499",
+          "batch-j-e2e-journeys.spec.ts:751,796,817"
+        ],
+        "missingOrIncorrectAssertions": "Live J verifies foreign denial and revoked/expired customer links. Rotation/token digest, no-store and index protections are well aimed in acceptance suite but depend on invalid plan setup. Its token-length check alone can't prove safe issuance; persisted digest and active customer control needed.",
+        "recommendedRemediation": "Run one legal token lifecycle with exact allowed view, denied wrong link/no-store/no-index and known digest checks.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Private-link validity and continued booking access DEF-08.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:394,519,531,534,536,539",
+          "batch-j-e2e-journeys.spec.ts:356,359"
+        ],
+        "missingOrIncorrectAssertions": "The acceptance UI has actual item breakdown, but logo/cover/theme tokens, optional monogram and business metadata are behind broken policy setup. CSS variables alone do not establish premium visual fidelity.",
+        "recommendedRemediation": "Use default Free fixture, compare captured loaded imagery, approved typography/colors and optional monogram against canonical branded snapshot.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Founder visual comparison.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA15",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:308,328,334,335,336,570,576,578"
+        ],
+        "missingOrIncorrectAssertions": "Email, tel and WhatsApp destination attributes/fallback and hidden unconfigured options are assertable but both fixture paths block. Attributes alone do not prove no automatic send or correct click behavior.",
+        "recommendedRemediation": "Use a valid Free quote, instrument supported click destinations and fallback, and inspect actual no-send behavior.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual mail/dialler/WhatsApp handoff DEF-06.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA16",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:565,570,594,619",
+          "batch-j-e2e-journeys.spec.ts:359,362,364,482",
+          "batch-i-compatibility-a11y.spec.ts:75,78"
+        ],
+        "missingOrIncorrectAssertions": "J asserts PDF-dialog focus and one booking viewport route. Main private quotation viewport/focus assertions rely on invoking broken plan seeding and skip actual full journey at 320px.",
+        "recommendedRemediation": "Compare exact actionable acceptance/contact/PDF controls at narrow/wide viewport with no clipping and keyboard navigation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native browser and physical-device accessibility.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:587,588,596,621,642",
+          "batch-j-e2e-journeys.spec.ts:356,360"
+        ],
+        "missingOrIncorrectAssertions": "J checks no forbidden buttons on initial quote, not links or subsequent confirmation/accepted views. The stronger link/button negative and state matrix is blocked by plan setup.",
+        "recommendedRemediation": "Check no reject/change portal across base/confirmation/accepted/expired states while approved Discuss action stays usable.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:589,597,627,628,629,632",
+          "batch-j-e2e-journeys.spec.ts:480,483,501,520"
+        ],
+        "missingOrIncorrectAssertions": "J explicitly initiates booking after acceptance and records Pending before confirmation. Covered code doesn't prove zero booking/payment state immediately after accepting, while exact prohibitions in FA fail setup.",
+        "recommendedRemediation": "Verify acceptance creates only acceptance and zero payment/booking rows or controls until an explicit booking request and business confirmation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "QA20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-acceptance.spec.ts:394,651,674,677",
+          "batch-j-e2e-journeys.spec.ts:373,389,392,671,674"
+        ],
+        "missingOrIncorrectAssertions": "J covers default Free acceptance and synthetic Growth acceptance. Intended four-tier independent assertion group hits broken plan seeding and misses approved-policy proof under Starter and Agency.",
+        "recommendedRemediation": "Use approved per-tier policies and independent matching receipt/snapshot plus entitlement-sensitive outbox result.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:34,90,108,129,269,353,358,377",
+          "batch-j-e2e-journeys.spec.ts:480,483,513"
+        ],
+        "missingOrIncorrectAssertions": "J completes optional request after acceptance, but lack of booking invitation when disabled and no regressions to acceptance are proven only in fixtures that fail setup.",
+        "recommendedRemediation": "In default Free create two quotes differing only in booking option and prove disabled UX and endpoint plus enabled in-app path.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR02",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:269,428,445,455,456,457",
+          "batch-j-e2e-journeys.spec.ts:483,484"
+        ],
+        "missingOrIncorrectAssertions": "P18 asserts exact variant labels/headings across booking kinds, but invalid explicit Free setup prevents those assertions. J uses generic preferred-date label.",
+        "recommendedRemediation": "Use valid bookings for each approved terminology mapping and assert shown fields/labels correspond to saved kind.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:110,491,510,515,544,545",
+          "batch-j-e2e-journeys.spec.ts:484,501"
+        ],
+        "missingOrIncorrectAssertions": "J persists selected date exactly. Optional time time-zone review and persisted null/selection controls are in an unreachable path, which only persists null after changing from Evening.",
+        "recommendedRemediation": "Save both optional time value and no-time in separate cases and compare date, time and zoning UI/API/DB.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:367,369,409,429,430,431,490,546,547",
+          "batch-j-e2e-journeys.spec.ts:483"
+        ],
+        "missingOrIncorrectAssertions": "Configured-off options and actual stored max-length optional inputs are meaningful, but explicit Free setup fails. J date-only flow doesn't establish configurability, stale optional values or actual type-dependent fields.",
+        "recommendedRemediation": "Turn fields on/off with valid fixture, assert omitted fields absent from both UI and stored request, and verify populated allowed values.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:165,217,224,491,544,609,612",
+          "batch-j-e2e-journeys.spec.ts:484,501"
+        ],
+        "missingOrIncorrectAssertions": "Future date persists; date/time-zone display and past rejection are intended in blocked tests. Aging a saved booking for confirm tests doesn't establish creation rejects past date at frozen local day boundary.",
+        "recommendedRemediation": "Use controlled workspace timezone and explicit same-day/past/next-day positive/negative cases near rollover; match date/time DB values.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:664,666,669,670,674",
+          "batch-j-e2e-journeys.spec.ts:517,523,526,684,693"
+        ],
+        "missingOrIncorrectAssertions": "J covers Free in-app confirmed/cancelled and paid unavailable mail. Worker delivery by request and confirmation across eligible preference states is present only behind invalid setup; no Free allow/deny cross-check in J booking fixture.",
+        "recommendedRemediation": "Assert no Free automated jobs plus actual paired paid request/confirmation/optional customer notifications and retained status in all tiers.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production email DEF-03.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR17",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:269,455,509,535",
+          "batch-j-e2e-journeys.spec.ts:482,511,513,514"
+        ],
+        "missingOrIncorrectAssertions": "J checks no overflow at 320/768/1440 and actual mobile request. Owner review/confirmation/history at narrow widths and all mobile action positions are absent from surviving case.",
+        "recommendedRemediation": "Run business action controls and customer edit/review/confirmation at 320px and verify scrolling/focus without clipping.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical mobile/visual verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:34,123,129,269,622,664",
+          "batch-j-e2e-journeys.spec.ts:483,493,684"
+        ],
+        "missingOrIncorrectAssertions": "Free default journey and synthetic Growth both create real bookings. Paid rest-of-tiers loop and exact permitted generation in entitled contexts depend on invalid fixture.",
+        "recommendedRemediation": "Use four independently valid policy tiers and assert in-app request status without automated email dependency.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BR20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-f-booking-requests.spec.ts:377,492,493,535,536,537",
+          "batch-j-e2e-journeys.spec.ts:501,513,520,523,531,689"
+        ],
+        "missingOrIncorrectAssertions": "J covers manual Pending→Confirmed→Cancelled and unavailable. Explicit no-payment controls and no inferred automated availability currently depend on stopped Free fixture. Automated status transitions/side effects should be explicitly negative before business action.",
+        "recommendedRemediation": "Compare empty payment/reservation/confirmation state before any owner confirmation and assert wording and correct UI in unavailable/pending cases.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Alternate booking-date workflow DEF-09.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN01",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:91,97,113",
+          "batch-g-queue-ses-exploratory.spec.ts:571,580,583",
+          "batch-j-e2e-journeys.spec.ts:630,641,648,664,692"
+        ],
+        "missingOrIncorrectAssertions": "Actual J worker and Mailpit exercise enquiries, formal and unavailable booking messages. No unified provenance/authoritative status persisted per event in J, and blocked queue/policy fixtures hide cross-type coverage. Source reuse not established solely by matching subjects.",
+        "recommendedRemediation": "Check shared worker/provider seam at pinned code plus per-kind durable job and intentional delivery status in working fixture.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "SES production delivery DEF-03.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:283,293,302,310,320,620,622",
+          "batch-j-e2e-journeys.spec.ts:655,660,664,665,666"
+        ],
+        "missingOrIncorrectAssertions": "J explicit owner click queues previously issued quotation, with real Mailpit match. J only checks broad quotation subject, not exact issued link/token revision and absence of draft job. Secure revision-bound alias/draft guards exist in fixture-blocked tests.",
+        "recommendedRemediation": "Prove draft denial and no job, then compare exact intended issued recipient/ref/amount/version and authorized alias that rejects later stale/revoked access.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production delivery verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN06",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:349,390,392,400,401,417,799,801",
+          "batch-j-e2e-journeys.spec.ts:676,684,687,693"
+        ],
+        "missingOrIncorrectAssertions": "J proves one paid unavailable message route. Request ack and business notice plus confirmed customer delivery depend on invalid Growth/Free fixture. Waiting only by subject can confuse multiple jobs.",
+        "recommendedRemediation": "Assert one eligible queue and actual recipient/amount/reference/status per request and confirmation, plus opted-out/no redundant business mail boundaries.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "External mail provider readiness DEF-03.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:405,406,441,443,444,805,808",
+          "batch-j-e2e-journeys.spec.ts:688,689,693"
+        ],
+        "missingOrIncorrectAssertions": "Paid J checks unavailable status and actual message, but cancelled paid delivery and exact durable message linkage remain in blocked cases. Subject fragment alone does not verify correct status/recipient/story.",
+        "recommendedRemediation": "Test independent paid cancel/unavailable and optional-notification control with exact Mailpit body/persisted job and no false reservation promise.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "External mail clients/provider.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN08",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:297,298,694,700,701,705,775,776",
+          "batch-j-e2e-journeys.spec.ts:666"
+        ],
+        "missingOrIncorrectAssertions": "HTML escaping, brand colors, sender and frozen template parity are intended. They depend on explicit plans; P22 surviving email only waits for broad subject. Color tokens in HTML do not prove appearance as rendered.",
+        "recommendedRemediation": "Use runnable paid fixture, compare current vs frozen branded body and color assumptions by document, and preserve visual comparison.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native email client visual approval.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN09",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:100,102,298,694,695,696,697,699,705"
+        ],
+        "missingOrIncorrectAssertions": "Actual HTML viewport/width/semantics and plain-text body checks are well scoped but unreachable with invalid paid provisioning. Static HTML does not verify contrast and reading measures in actual client.",
+        "recommendedRemediation": "Check rendered meaningful accessible CTA and matching plain text in working sandbox and inspect representative desktop/mobile clients.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native rendering and visual/accessibility checks.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-email-notifications.spec.ts:39,55,117,122,481,501,536,540,542,561"
+        ],
+        "missingOrIncorrectAssertions": "Free hidden controls, paid true eligibility and save/reload are specified. All targeted tests call invalid SQL before reaching UI or plan transition, and test role-specific API/visible absence separately.",
+        "recommendedRemediation": "Use true Free and paid policy and verify authorized toggles persist while Free UI/API and Member overrides deny access.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:156,157,207,223,606,610,621",
+          "batch-j-e2e-journeys.spec.ts:637,643,648,650,652"
+        ],
+        "missingOrIncorrectAssertions": "J models expired dispatching lease after captured Mailpit and shows no duplicate. Resetting a sent row cannot prove settings for maximum attempts, delay, transient failure progression or terminal handling. Direct DB completion in P19 isn't worker retry proof, and blocked setup.",
+        "recommendedRemediation": "Inject controlled provider failure at worker seam with due/attempt/next-state progression, restart and terminal assertions under valid plan.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN13",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:567,568,573,580,613,621,626,628",
+          "batch-j-e2e-journeys.spec.ts:628,637,652"
+        ],
+        "missingOrIncorrectAssertions": "J local capture and expired lease check shows one logical enquiry email. Duplicate formal/ambiguous provider results in GS are blocked and manufactured unconfirmed state only tests skip, not actual transition from ambiguous delivery.",
+        "recommendedRemediation": "Use controlled runtime outcomes and independent job/idempotency checks with same record/version, no accidental resend across restart.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "SES provider event behavior DEF-03.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN14",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:360,370,381,407,621",
+          "batch-j-e2e-journeys.spec.ts:637,641,650",
+          "batch-g-email-notifications.spec.ts:680,682"
+        ],
+        "missingOrIncorrectAssertions": "Local J proves captured versus sent assumption separately. P19 directly calls SQL on seeded SES job rather than authenticated ingress and uses invalid plan setup, leaving no verified provider-state UI sync or status distinction at actual boundary.",
+        "recommendedRemediation": "Compare durable queue/worker/admin states and authenticated callback outcomes in sandbox. Keep local captured distinct from external deliverable/delivered.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Verified provider evidence and SES production readiness.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:580,581,582,586,587,588",
+          "batch-g-email-notifications.spec.ts:302,310,710,712,718",
+          "batch-j-e2e-journeys.spec.ts:666"
+        ],
+        "missingOrIncorrectAssertions": "Hash/token and selected worker log redaction plus safe alias checks are meaningful but blocked by paid fixture. Optional alias skip makes absent alias escape log check. Broad subject doesn't prove correct recipient only or private link scope.",
+        "recommendedRemediation": "Require authorized issued link, exact recipient, minimal headers/body and no email/token/log/attachment spill across delivery and revoked alias states.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "External email deliverability separate.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN17",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:338,360,369,387,399,408,431,676,696,700"
+        ],
+        "missingOrIncorrectAssertions": "Unsigned request denied and direct DB bounce/complaint monotonicity/suppression tested only in blocked code. RPC receives trusted synthetic event directly, skipping signed SNS authentication and provider event matching. Production signing is a genuine gate, but feasible local signed/invalid fixture comparison remains absent.",
+        "recommendedRemediation": "Separate SQL monotonicity from local signature/callback rejection and approved authentic delivery in controlled sandbox. Verify suppressed recipient and other recipient positive.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Signed SNS configuration and live SES delivery DEF-03.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:33,55,91,95,96,98",
+          "batch-g-email-notifications.spec.ts:536,540,553",
+          "batch-j-e2e-journeys.spec.ts:118,216,648"
+        ],
+        "missingOrIncorrectAssertions": "Default Free denial and no outbox plus synthetic Growth send support key split. Four-tier checks and downgrade-before-worker are blocked and allowance evidence absent; queue statuses do not establish correct usage accounting.",
+        "recommendedRemediation": "Use authorized isolated entitlement fixtures, assert denied job/no budget debit and paid controls, then explicitly test eligibility changing between queue and dispatch.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Do not make unresolved downgrade/rate commercial decisions DEF-01/10.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "EN19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-g-queue-ses-exploratory.spec.ts:631,655,663,664,665,666",
+          "batch-j-e2e-journeys.spec.ts:606,621,641,652,674,684"
+        ],
+        "missingOrIncorrectAssertions": "J durable acceptance and booking proceed with email worker separately and lost lease model. GS entity counts after failed jobs blocked and synthetic failure states miss actual failed provider path and exact preserved record invariants.",
+        "recommendedRemediation": "Use controlled worker failure after durable creation of each relevant business event; compare persisted full data and user status with failed unsent mail.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:552,724,725,726,752,754,757",
+          "batch-h-analytics-exploratory.spec.ts:108,123"
+        ],
+        "missingOrIncorrectAssertions": "Exact API date counts and time zones are written, but dependent on failed explicit plan setup. UI stale-response guard asserts 100% before/after even though 7-day and 90-day groups can share this rate, so wrong results may pass. 90-day matching can be stronger.",
+        "recommendedRemediation": "Use different captured metrics for 7/30/90 and on late response assert actual cards/table/source values, exact local range endpoints and DST boundary.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA09",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:184,189,192,761,765,767",
+          "batch-j-e2e-journeys.spec.ts:232,233,234"
+        ],
+        "missingOrIncorrectAssertions": "J checks count of four cards/six sources and Shared links 100%; golden comparisons on exact source table and filters use blocked fixtures. No assertion of proportional bar widths or tied/zero values synced with table across filters.",
+        "recommendedRemediation": "Use approved synthetic fixture under valid policy, assert all source rows, count/share labels and relative bar widths plus empty/tie and responsive behavior.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Visual appearance/fidelity.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:412,552,779,781,801,836",
+          "batch-j-e2e-journeys.spec.ts:190,201,203,228"
+        ],
+        "missingOrIncorrectAssertions": "J replays exact enquiry and compares unique source metrics, but monetary rows/acceptances and event DB counts after retries removed from integrated flow. Absence of tables named analytics does not prove absence of duplicated event storage elsewhere.",
+        "recommendedRemediation": "Assert precise record deltas/key-level uniqueness for each event/retry and no mutations on report reads, independent of table naming.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:428,494,509,727,728,793,801,805",
+          "batch-h-analytics-exploratory.spec.ts:172"
+        ],
+        "missingOrIncorrectAssertions": "Tracking-cookie patterns, hashed daily IDs and PII sentinels are technically interesting but behind broken plan setup. Cookie names/one digest don't prove no unrelated tracking storage or identifier reuse across day and tenant.",
+        "recommendedRemediation": "Verify no cookies/endpoint PII contamination and intentionally scoped opaque visit ID across tenant/day using actual public request and valid DB profile.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA15",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:519,552,779,827,832,836",
+          "batch-h-analytics-exploratory.spec.ts:172,286,287,290"
+        ],
+        "missingOrIncorrectAssertions": "Indexes, bounded 10k event recording and scoped query latency are planned, but most cases blocked by setup. Index count doesn't prove usage or query bound, and written 3-second local test doesn't establish production scale.",
+        "recommendedRemediation": "Use approved cap and exact below/at/over event count, inspect scoped query plans and record realistic bounded timings in local fixture.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Production/field dataset performance.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "BA16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-h-analytics.spec.ts:37,552,583,597,603,604",
+          "batch-j-e2e-journeys.spec.ts:216,228,231"
+        ],
+        "missingOrIncorrectAssertions": "J shows analytics on actual Free fixture and source counts. Intended all-tier comparison fails at first explicit Free plan helper, and grouping masks paid availability.",
+        "recommendedRemediation": "Parameterize valid plan fixtures and prove same basic filters/report are usable on each tier with positive scoped results.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
       }
     ],
     "supplementalCaseReviews": [
@@ -12193,44 +12925,8 @@
         "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "ES, LM, QM and PDF",
+    "lastCompletedBatch": "QA, BR, EN and BA",
     "pendingIds": [
-      "QA01",
-      "QA03",
-      "QA15",
-      "QA16",
-      "QA18",
-      "QA19",
-      "QA20",
-      "BR01",
-      "BR02",
-      "BR03",
-      "BR05",
-      "BR07",
-      "BR15",
-      "BR17",
-      "BR19",
-      "BR20",
-      "EN01",
-      "EN04",
-      "EN06",
-      "EN07",
-      "EN08",
-      "EN09",
-      "EN10",
-      "EN12",
-      "EN13",
-      "EN14",
-      "EN15",
-      "EN17",
-      "EN18",
-      "EN19",
-      "BA07",
-      "BA09",
-      "BA10",
-      "BA12",
-      "BA15",
-      "BA16",
       "SP01",
       "SP02",
       "SP03",
@@ -12255,16 +12951,16 @@
     ],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 170,
-      "pending": 57,
+      "reviewed": 206,
+      "pending": 21,
       "correctlyComplete": 8,
-      "incorrectlyComplete": 123,
-      "correctlyPartial": 37,
+      "incorrectlyComplete": 152,
+      "correctlyPartial": 44,
       "incorrectlyPartial": 2,
-      "weakOrMissingAssertions": 159,
-      "falsePositiveRisks": 41,
-      "refactoringCandidates": 11,
-      "testRewriteCandidates": 10
+      "weakOrMissingAssertions": 195,
+      "falsePositiveRisks": 48,
+      "refactoringCandidates": 13,
+      "testRewriteCandidates": 12
     }
   }
 }
