@@ -15434,5 +15434,2633 @@
       {"file":"batch-j-prior-regression-release.spec.ts","line":175,"fixtureLines":[192],"caseIds":["IQ-P4-REG-TC005","IQ-P4-REG-TC006"],"requirementIds":["CE04","CE10","CE11","RT04","RT13"]},
       {"file":"batch-j-prior-regression-release.spec.ts","line":327,"fixtureLines":[350],"caseIds":["IQ-P4-REG-TC009","IQ-P4-REG-TC010","IQ-P4-REG-TC011"],"requirementIds":["HP08","HP11","RT13"]}
     ]
+  },
+  "r02HighRiskRemediation": {
+    "status": "Partial checkpoint",
+    "applicationBaseline": "d53fc4d1977f6784b56220fba58ed1a24326f717",
+    "preservedIndependentAudit": "e4a82b171d03b00ff87e31df579c79d6cbadacac",
+    "r01Baseline": "f27e853",
+    "r01SmokeBaseline": "d6c94f2aa784e24d5a5b0256f790936757f730c9",
+    "qaCodeCommits": [
+      "0bc2b819be07c4e087313ccbcebe85a1a4487dc5",
+      "31a6b91c63dfc97eb7f72c828eb351da3f7a292e",
+      "5ecc41cc42b71e3279777b395cedc44e4bddf673",
+      "bc7766434793b06004e70b359eced060e48bce51"
+    ],
+    "scope": {
+      "exactHighRiskPartialIds": [
+        "HP05",
+        "HP09",
+        "HP10",
+        "HP11",
+        "CE10",
+        "CE18",
+        "IE05",
+        "IE08",
+        "IE17",
+        "IE19",
+        "IE21",
+        "IE25",
+        "IE29",
+        "IE31",
+        "IE40",
+        "IE53",
+        "IE55",
+        "IE56",
+        "IE57",
+        "IE63",
+        "IE68",
+        "IE70",
+        "PW11",
+        "PW18",
+        "PW22",
+        "SQ15",
+        "SQ25",
+        "HC02",
+        "HC06",
+        "HC11",
+        "HC13",
+        "HC17",
+        "HC22",
+        "HC24",
+        "HC25",
+        "ES04",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES23",
+        "ES24",
+        "ES26",
+        "ES28",
+        "ES31",
+        "ES32",
+        "LM14",
+        "LM18",
+        "QM05",
+        "PDF04",
+        "PDF05",
+        "PDF12",
+        "PDF16",
+        "QA01",
+        "QA18",
+        "QA19",
+        "QA20",
+        "BR07",
+        "BR15",
+        "BR19",
+        "BR20",
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN10",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN17",
+        "EN18",
+        "EN19",
+        "BA07",
+        "BA10",
+        "BA12",
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP13",
+        "SP14",
+        "SP21",
+        "RT02",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT13",
+        "RT16"
+      ],
+      "targetCount": 95,
+      "changedIds": [
+        "HP05",
+        "HP09",
+        "HP10",
+        "HP11",
+        "CE10",
+        "CE18",
+        "IE08",
+        "IE21",
+        "IE55",
+        "IE57",
+        "PW11",
+        "SQ15",
+        "SQ25",
+        "HC02",
+        "HC17",
+        "HC22",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES24",
+        "ES26",
+        "ES31",
+        "ES32",
+        "PDF04",
+        "PDF05",
+        "PDF12",
+        "PDF16",
+        "QA01",
+        "QA18",
+        "QA19",
+        "QA20",
+        "BR15",
+        "BR19",
+        "BR20",
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN18",
+        "EN19",
+        "BA07",
+        "BA10",
+        "BA12",
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP13",
+        "RT02",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT13"
+      ],
+      "unchangedPendingIds": [
+        "IE05",
+        "IE17",
+        "IE19",
+        "IE25",
+        "IE29",
+        "IE31",
+        "IE40",
+        "IE53",
+        "IE56",
+        "IE63",
+        "IE68",
+        "IE70",
+        "PW18",
+        "PW22",
+        "HC06",
+        "HC11",
+        "HC13",
+        "HC24",
+        "HC25",
+        "ES04",
+        "ES23",
+        "ES28",
+        "LM14",
+        "LM18",
+        "QM05",
+        "BR07",
+        "EN10",
+        "EN17",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP14",
+        "SP21"
+      ],
+      "carriedForwardIds": [
+        "RT16"
+      ],
+      "primaryChangeCounts": {
+        "Strengthened": 47,
+        "Rewritten": 8,
+        "New": 2
+      }
+    },
+    "cumulativeAssessment": {
+      "historicalIndependentScope": {
+        "Complete": 10,
+        "Partial": 217,
+        "total": 227
+      },
+      "strictIndependentRollupInR02": {
+        "Complete": 10,
+        "Partial": 217,
+        "total": 227
+      },
+      "r02AutomatedAssertionsCompleteInSource": [
+        "HP09"
+      ],
+      "r02PartialAfterSourceReview": [
+        "HP05",
+        "HP10",
+        "HP11",
+        "CE10",
+        "CE18",
+        "IE05",
+        "IE08",
+        "IE17",
+        "IE19",
+        "IE21",
+        "IE25",
+        "IE29",
+        "IE31",
+        "IE40",
+        "IE53",
+        "IE55",
+        "IE56",
+        "IE57",
+        "IE63",
+        "IE68",
+        "IE70",
+        "PW11",
+        "PW18",
+        "PW22",
+        "SQ15",
+        "SQ25",
+        "HC02",
+        "HC06",
+        "HC11",
+        "HC13",
+        "HC17",
+        "HC22",
+        "HC24",
+        "HC25",
+        "ES04",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES23",
+        "ES24",
+        "ES26",
+        "ES28",
+        "ES31",
+        "ES32",
+        "LM14",
+        "LM18",
+        "QM05",
+        "PDF04",
+        "PDF05",
+        "PDF12",
+        "PDF16",
+        "QA01",
+        "QA18",
+        "QA19",
+        "QA20",
+        "BR07",
+        "BR15",
+        "BR19",
+        "BR20",
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN10",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN17",
+        "EN18",
+        "EN19",
+        "BA07",
+        "BA10",
+        "BA12",
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP13",
+        "SP14",
+        "SP21",
+        "RT02",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT13",
+        "RT16"
+      ],
+      "changedIdsWithRemainingAssertionGaps": [
+        "HP05",
+        "HP10",
+        "HP11",
+        "CE10",
+        "CE18",
+        "IE08",
+        "IE21",
+        "IE55",
+        "IE57",
+        "PW11",
+        "SQ15",
+        "SQ25",
+        "HC02",
+        "HC17",
+        "HC22",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES24",
+        "ES26",
+        "ES31",
+        "ES32",
+        "PDF04",
+        "PDF05",
+        "PDF12",
+        "PDF16",
+        "QA01",
+        "QA18",
+        "QA19",
+        "QA20",
+        "BR15",
+        "BR19",
+        "BR20",
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN18",
+        "EN19",
+        "BA07",
+        "BA10",
+        "BA12",
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP13",
+        "RT02",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT13"
+      ],
+      "reason": "Source-only improvements do not change the strict requirement verdict or historical execution status. Case-level, manual and release execution remain separate."
+    },
+    "codeDiffAgainstSmokeBaseline": {
+      "testFiles": 13,
+      "testAdditions": 1303,
+      "testDeletions": 636,
+      "frameworkFiles": 4,
+      "frameworkAdditions": 61,
+      "frameworkDeletions": 2
+    },
+    "execution": {
+      "applicationCasesExecutedInR02": 0,
+      "historicalSmokeBacklog": {
+        "passed": 5,
+        "failed": 4,
+        "timedOut": 1
+      },
+      "workbookManifest": {
+        "requirements": 381,
+        "workbookCases": 122,
+        "workbookCasesNotRunInManifest": 122,
+        "codexPriorityRequirements": 61,
+        "releaseGates": 10
+      }
+    },
+    "validation": {
+      "typeScript": [
+        "QA branch noEmit compilation",
+        "QA overlay noEmit compilation against pinned application"
+      ],
+      "selectionOnly": {
+        "phase4Baseline": 342,
+        "phase4Headless": 573,
+        "phase4Headed": 573,
+        "combined": 616,
+        "executedTestBodies": 0
+      },
+      "selectionChange": "77 additional cases per discovered browser: 70 official template cases; two additional browser channels; three independent installation, diagnostic and mail recovery cases; and two separate entitlement/reusable scenarios.",
+      "frameworkAndFixtureSelfChecks": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "Isolated reporter, selection, comparison helper and pinned disposable PostgreSQL fixture contracts."
+      },
+      "templateDomainContractSourceCheck": {
+        "existingFixturesCompared": 70,
+        "differentOutcomeOrAmount": 0,
+        "fixtureValuesChanged": 0,
+        "scope": "Programmatic check of the untouched literal fixture outcomes, totals, upper bounds and deposits against the pure pinned domain function; no HTTP, browser execution, or independent derivation of rates."
+      }
+    },
+    "requirements": [
+      {
+        "id": "HP05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Independent exact/tax/precision/range totals and DB reconciliation are well defined in the customer matrix but its Agency fixture aborts on the pinned schema. The separate broad matrix covers receipt totals only under synthetic Agency policy and does not reconcile per-template display with saved prices.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-customer-experience.spec.ts:455,528,546,569,573,616",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:167,191"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "The hosted positive controls reconcile an independent fixed price from the live summary to the receipt and stored version, and the catalogue matrix persists each official pricing outcome separately.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile fully authored and preset policies across published versions with independently derived per-template price inputs, labels and exact line breakdowns.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1527",
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HP09",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Paused/archive and draft-only use real lifecycle requests with no-side-effect intent. Malformed URLs accept any status below 500 without an unavailable heading or equivalent exact response. The side-effect check expects zero visits after a deliberate live visit instead of a fresh before/after baseline; the growth setup prevents reaching it.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-hosted-pages.spec.ts:391,408,422,431,447,464",
+            "batch-j-prior-regression-release.spec.ts:490,536"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Replaced the fixture-sensitive case with a valid live/resumed control and one common unavailable API response for unknown, invalid, unpublished and ordinarily paused states. The archived host shows the configured public contact. Inactive requests preserve all measured records.",
+        "postRemediationAssertionCompleteness": "Complete automated assertions, unexecuted; professional visual review retained",
+        "remainingAutomatedObligations": "Run the corrected browser/API cases on the supported browsers.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:417",
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:466"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HP10",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Real customer/notes/draft sentinels and cross-tenant denial are useful; the privacy case uses broken paid setup and omits deliberate private cost/margin/pricing and issued metadata sentinels claimed by header. One remaining row cannot detect altered content.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-hosted-pages.spec.ts:624,643,665,678,699",
+            "batch-i-security-authz.spec.ts:85,120,149"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "A genuinely issued quotation and saved private note now supply undisclosed sentinels. The allowed owner can read the issued document. After anonymous and foreign-owner checks the scoped draft, form, enquiry and issued snapshots remain identical.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cover deliberate private cost/markup/margin rules and supported public projections using populated forbidden-field controls.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:717",
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:775"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HP11",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Strong conditional headers, retained old assets before publication, 404/no-store afterward and changed bytes. Primary tests hit broken paid fixtures. Cached issued snapshots are tested separately, and DOM-interactive is labelled as an LCP proxy rather than a direct paint.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-hosted-pages.spec.ts:234,259,273,301,339",
+            "batch-i-performance.spec.ts:52,94",
+            "batch-j-e2e-journeys.spec.ts:417"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Uses actual old validators on republish, pause and resume; confirms stale 404/no-store, resume 304/empty bodies and original publication snapshots preserved through v3 restoration.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile hosted HTML cache behavior and equivalent protected/private surfaces across supported browser and deployment configurations.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:257",
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:308",
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:396"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Production CDN and field performance."
+      },
+      {
+        "id": "CE10",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Currency/locale independent precision and inclusion/exclusion tax totals have meaningful UI/receipt/snapshot checks in a blocked Agency fixture. No independent supported multi-currency assertion demonstrates no FX and discounts tax base order across relevant profiles.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-customer-experience.spec.ts:455,528,546,557,569,573",
+            "batch-j-prior-regression-release.spec.ts:305,320"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Uses the same authored minor-unit amount in USD and EUR without conversion. Exact displayed total, signed discount, post-discount tax and persisted named line values use independent fixed expectations.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Execute the currency cases and verify additional locales, rounding and every supported tax presentation.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:506",
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:604"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "CE18",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Context tests compare CSS brand, CTA and live totals plus one popup persistence row. They invoke invalid paid plan setup. Reset selects Standard before unchecking the now-hidden Intensive treatment, making the non-popup flow stop before the later context. Hosted and inline submitted monetary data are not reconciled.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-b-customer-experience.spec.ts:1495,1553,1601,1612,1639,1656",
+            "batch-b-customer-experience.spec.ts:307"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Replaced the coupled parity test with independent hosted, inline and managed popup cases, using the real app widget and comparing version, brand, CTA, conditional price and durable receipt facts.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Execute the three isolated scenarios and retain human visual approval across templates and real installed host platforms.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1527",
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1692"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Real editor and platform behavior remain separate."
+      },
+      {
+        "id": "IE05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The actual adapter is tested with a synthetic sender at 240 and 2400 px, above-max ignore and sibling isolation. Wrong-origin/source coverage in the larger browser case is unreachable with the current Starter fixture; the adapter-only test doesn't prove app emitter and parent agreement.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:824,852,865,869,874,1242"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Keep adapter test. Add a valid real-embed emitter and qualified wrong-source checks without folding them into unrelated priced journeys.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Native editor iframe settings."
+      },
+      {
+        "id": "IE08",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Browser amounts and one persisted enquiry compare shared outcomes in design. Starter fixture prevents the first path and CE18 hides the add-on before unchecking in the second. Neither validates the expected equivalent amount, labels and breakdown on a runnable supported path.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1210,1220,1306,1314,1328",
+            "batch-b-customer-experience.spec.ts:1641"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "The published control and actual inline widget apply the same branded renderer and equal literal conditional-service price. Each channel independently reconciles its own submitted answers and durable amount.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Check equivalent itemized labels and breakdown through additional supported conditional service journeys.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1527"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "IE17",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The parent origin/source spy and manifest CSP/CORS positives/negatives are meaningful. Starter setup and the invalid Free gating sentinel preclude much coverage. Security/visibility no-form assertions alone are not precise rejection results.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1242,1592,1597,1604",
+            "batch-c-integrations-popup.spec.ts:403"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use eligible baseline manifest/iframe loads and demonstrate origin rejection with scoped successful controls and measured parent state preservation.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public HTTPS installations."
+      },
+      {
+        "id": "IE19",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Attribution compares persisted exact source for real browser actions and tampered fallback, but P05 fails its licensing sentinel and P07 calls invalid explicit Free setup first. Column names alone do not prove private metadata isn't persisted elsewhere.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1685,1699,1705,1714,1719,2180"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Preserve a positive observed source and logical missing/invalid evidence controls with exact safe DB/analytics records.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "IE21",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Restriction uses TPL-EVT-001, which is Free in the pinned catalogue, as a Starter-only negative. This can fail early and taints all later wizard checks. API denial and unpublished integration guards are independently valuable once correct.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1426,1443,1446,1460,1489",
+            "app:src/domain/industry-configs/catalogue.ts:172"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Separated the Free install guard into a real approved-policy scenario that proves Free can use hosted sharing, sees the approved upgrade boundary, and leaves installation and draft state unchanged when rejected.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run the case and confirm actual supported visual presentation and accessible upgrade/fallback behavior.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:1382"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Unresolved downgrade policy DEF-01."
+      },
+      {
+        "id": "IE25",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Challenge/verifier replay, expiry, connection and consent permission copy are appropriate. Core cases fail setup or P05 tier sentinel. J manifest after fixture creation does not prove the actual consent/authorization boundary.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:368,377,383,399,438,456,1541,1545",
+            "batch-j-e2e-journeys.spec.ts:942"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Split wizard consent and API lifecycle; require exact site/form grants and no page mutation before approval.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Plugin/editor participation and real scoped permissions."
+      },
+      {
+        "id": "IE29",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Preview is correctly identified as preview and P05 checks reachable status is not passed, yet P05 aborts early. Checking first arbitrary pass row instead of named proof weakens evidence. Scanner helpers are local fixtures rather than full auto-verification trigger.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:126,131,1523,1526,1527",
+            "batch-c-sharing-qr-health.spec.ts:695"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Pair named UI states with returned and persisted checks on verified, unverified and positive fake-proof-rejection cases.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Actual external availability and approval."
+      },
+      {
+        "id": "IE31",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Removal assertions compare widget 404, surviving hosted form and lead history but depend on failing Starter/Free/P08 prerequisites. A remove API cannot prove a dependable code-free UX independently.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1284,1286,1995,1998,1999,2000,2624,2626"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use a valid mounted connector and remove via dashboard; verify preserved generator/lead snapshots and another surviving connection.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Live plugin removal verification."
+      },
+      {
+        "id": "IE40",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Appropriate token/origin/expiry/scoped record tests are in invalid Starter/Free role paths. Distribution helper bypasses authorizer UI and checks an already-connected record.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:368,399,408,456,1545,1604,1982",
+            "batch-c-security-exploratory.spec.ts:209"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use working plan cold start, test expired/replayed/wrong site grants and isolation through actual proof exchange and UI.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public site/native editor execution."
+      },
+      {
+        "id": "IE53",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "P07 creates verified inline/popup and button together and asserts persisted leads, but explicit Free fixture prevents setup. J uses platform cases and popup record without proving simultaneous successful methods.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:2061,2098,2138,2148,2159,2174,2180",
+            "batch-j-e2e-journeys.spec.ts:908"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Separate persisted connection coexistence and simultaneous form usage with independent fixtures.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "IE55",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "P07 compares actual equivalent estimates and lead results in design, but explicit Free fixture fails. Distribution same published renderer demonstrated for QR only and cannot verify all active methods.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:2125,2138,2150,2162,2180",
+            "batch-j-e2e-journeys.spec.ts:967,974"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Three independently installed/rendered channels compare the same released version, style and price. Decoded QR and shared link navigation now reuse their original destinations through lifecycle changes.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Add a live website-button and exact configuration parity assertion to complete the supported distribution methods.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1527",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:424"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "IE56",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Exact per-email and source checks are useful but P07 setup invalid. Shared-only evidence does not establish all methods converge into a single existing inbox.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:2171,2174,2180",
+            "batch-j-e2e-journeys.spec.ts:211",
+            "batch-i-security-authz.spec.ts:374"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Assert four unique persisted leads from different entry methods, matching them in one scoped inbox and comparing expected source and price.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "IE57",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Wrong template tier sentinel and invalid explicit Free setup prevent main positive/negative entitlement checks. Synthetic all-PC policy cannot stand in for approved allowance boundaries or absence of integration upsell.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1440,1446,1460,2061",
+            "batch-j-template-matrix.data.ts:32"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Free and released Starter policy checks distinguish denied creation, unpublished form, Member denial and Manager/Owner positive controls using persisted installation state.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise full allowed and denied role behaviors on existing installation updates and scoped delivery.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:1382"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Commercial billing DEF-10."
+      },
+      {
+        "id": "IE63",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Static platform helper uses public marker fixtures. Browser detection route is fulfilled with test data, so no external request assertion there cannot establish actual scanner behavior. The useful scanner safety checks are after invalid explicit Free setup in CS.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:85,118,150,213,2233,2247",
+            "batch-c-security-exploratory.spec.ts:112"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use independently controlled safe fetch seam to exercise production detection logic with known/unknown/ambiguous signals and bounds, and local UI API integration.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public third-party website variability."
+      },
+      {
+        "id": "IE68",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Pinned scanner helper checks bounded redirection/timeout and negative public destination decisions, while the server API path uses invalid Free plan seeding. Source-string timeout/header checks do not demonstrate transport mechanics or response body enforcement. Security claims should match the locally observed boundary.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-security-exploratory.spec.ts:33,70,83,96,112,141,163",
+            "batch-c-sharing-qr-health.spec.ts:726,738,749,760"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise transport via controlled fixtures and a valid route without network activity against unowned targets. Assert bounded outcomes and no unsupported fetch/credentials.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Release environment proof remains separate."
+      },
+      {
+        "id": "IE70",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Concrete DNS/failure-to-live-enquiry preserved in intended tests, but all failure examples use broken explicit plan fixture. J hosted fallback merely reaches link screen, not a failed website combined with successful durable enquiry.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:175,1874,1908,2258,2259",
+            "batch-j-e2e-journeys.spec.ts:929,931"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cause a supported failed setup state under valid policy, then independently compare live generated quote and DB receipt.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "PW11",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Independent expected prices and actual popup submission amount are intended. Starter setup fails and no-plan P08 invalid select schema blocks app comparing popup/hosted configuration.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:710,768,779,2313,2504,2515,2602"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Uses the actual React popup opened by a host action, drives conditional service selection and compares a literal $215 receipt and storage with the companion hosted path.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Execute and compare the complete public breakdown and all representative outcome variants in supported overlays.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1527"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "PW18",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "No form in wrong-parent page is meaningful only with matched-origin positive control. P08 malformed setup, and P05/Starter setup errors block higher fidelity API and parent-message checks.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:1242,1592,1604,2313,2568,2569",
+            "batch-c-security-exploratory.spec.ts:218"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Prove valid origin usable then assert wrong origin/source rejected with no customer control or parent mutation, without relying on generic missing markup.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public HTTPS and actual editor context."
+      },
+      {
+        "id": "PW22",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The apparent Free popup test uses default Free but invalid draft payload. Other live popup path is Starter or Growth; invalid Free gated sentinel affects P05. No durable Free usage proof for these tests.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-integrations-popup.spec.ts:490,1443,2286,2313,2329,2475",
+            "batch-j-e2e-journeys.spec.ts:854,942"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run full popup on valid default Free workspace, validate real enquiry and approved quota without granting capabilities or initiating billing.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Billing integration is deferred."
+      },
+      {
+        "id": "SQ15",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Precise pause/archive 404 and unchanged enquiry counts are present behind broken Free setup. J pauses a form but doesn't attempt anonymous submit through the shared URL.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:234,436,447,448,478,491,492",
+            "batch-j-e2e-journeys.spec.ts:889"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Navigates the actual decoded PNG and share destinations through publication, pause, restore and archive. Reconciles the restored QR receipt and full historic enquiry fields after archive.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run supported mobile desktop contexts and retain native QR scanning as a device obligation.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:424",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:502"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SQ25",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "No enquiries/visits/outbox counts after gestures are useful. They fail setup and wouldn't detect an unauthorized outgoing publish/send request not using those tables.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:125,133,411,412,413"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Popup/tab context request capture now checks both outbound HTTP and all non-read requests during share, cancel/fallback, preview and download controls. Captures the prefilled native payload, deliberately cancels the share, and independently verifies zero durable enquiries, visits and emails.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise explicit app handoff gestures and cancel behavior on supported physical applications without posting to actual accounts.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:308",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:432"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "OS-owned confirmation mechanics."
+      },
+      {
+        "id": "HC02",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Connection and automated post-mode/republish checks poll current records, including scan-budget non-growth. All app setup paths fail before these assertions. Timestamp greater-or-equal alone can allow a no-op when other expected fields stayed the same.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:780,792,819,884,938,941,960,1179"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Reconciles automatic hosted revalidation against stored new version and distinguishes it from persisted manual retry.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Validate triggers after actual installation and credential/mode changes, with untouched sibling scan counts.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:805",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:883"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HC06",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Tests distinguish unverified connected plugin from failed disconnected plugin on intended data. App path aborts on explicit Free setup and J API manifest isn't health diagnosis. There is no evidenced healthy supported scan in these cases.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:936,938,948,976,1016,1020",
+            "batch-j-e2e-journeys.spec.ts:942"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Validate actual scoped plugin check with configured installation evidence and wrong/unconfirmed control after valid setup.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Genuine remote WordPress approval DEF-04."
+      },
+      {
+        "id": "HC11",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Expected $150.00 is independently compared to browser and a rendering pass status, with unknown default kept unverified. Explicit Free setup fails, and health status lacks persisted amount/fixture explained by server result. Positive case declares Rooms required without a default in data.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:884,895,914,919,923,925"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use a valid configured/default case and a missing default control, compare actual rendered independent amount and appropriate health evidence.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HC13",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "HTTP downgrade and private frame headers have controlled evidence. The displayed HTTPS and blocked-frame results are inserted directly into DB, so they verify presentation only, not diagnosis/mapping; app checks are blocked by fixture.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:749,760,1052,1192,1215,1219,1244,1271"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Separate pure display test from scanner use of actual header/HTTPS fixture, compare persisted outcome before rendering.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Live external HTTPS/CSP proof."
+      },
+      {
+        "id": "HC17",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "503 injection shows user retry, and optimistic race plus restoration checks test coarse recovery. These fail setup. Both race responses may be 409, pass and recover no operation; no required winner or durable conflict outcome is asserted.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:780,850,854,1052,1185,1319,1329,1339",
+            "batch-c-security-exploratory.spec.ts:318"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Binds the initially healthy, paused failure, automatic republished version, temporary response failure and successful retry to exact database snapshots and UI verification time.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify retry/recovery for representative website/plugin integrations in addition to hosted health.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:805",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:883"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HC22",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Three named installation timestamps and independently scoped results make strong state checks, but fixture blocks setup. Current checks compare stored IDs once after manual actions, without a scan case proving sibling state unchanged after one failed verification.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:1052,1093,1100,1112,1113,1114",
+            "batch-c-integrations-popup.spec.ts:2061"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Checks that hosted diagnostics and preview leave actual publication, enquiry, visit and outbox evidence untouched, using a scoped live submission to prove the counters are sensitive.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Compare multiple real installations and keep the failing-check sibling snapshot invariant. Hosted diagnostics alone do not prove cross-installation independence.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:233",
+          "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:805"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HC24",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Pure timeout and redirect-bound controls are relevant. Live rate checks fail before requests because the plan helper is invalid. Source constants for body/header size are not behavior at the boundary.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:621,623,674,738,749,1362,1420",
+            "batch-c-security-exploratory.spec.ts:83"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run authorized synthetic boundary requests on valid fixtures, asserting exact 429/budget isolation and body/header timing/size behavior with controlled transport.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "HC25",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "DNS/redirect helper checks avoid a prohibited second fetch in controlled inputs. Tenant route rejection and app isolation paths stop at invalid setup. Inspection alone cannot establish destination pinning for real transport or that invalid requests leave state/budget intact.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-c-sharing-qr-health.spec.ts:633,654,749,760,1052,1403",
+            "batch-c-security-exploratory.spec.ts:70,112"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Keep unit-like checks and add safe route validation, matching before/after scoped records with a passing positive control.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES04",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Email/phone positives and neither-contact rejection have concrete statuses and stored values but current plan setup blocks the authored tests. Generic 400 can conflate invalid input with incorrect payload schema.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:128,162,176,588,604",
+            "batch-b-customer-experience.spec.ts:195,199"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use valid single-method and either-mode controls; assert field-specific invalid/missing response and durable acceptance exactly at permitted boundary.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES12",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J rejects extra payload and refreshes stale price with explicit reconfirmation. Older tests target crafted price and cross-origin invalid cases but invalid setup blocks them. No-plan J guard lacks exact unchanged DB and monetary manipulation checks across affected paths.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:239,254,529,550,559",
+            "batch-j-e2e-journeys.spec.ts:178,600,607,623"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Republishing and rejected inputs preserve the exact original enquiry, while a paid-browser stale-price case explicitly reconfirms the displayed amount and reconciles storage.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile all server denial variants and exact price/version data across hosted and every supported embed pattern.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:461",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:700"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES15",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J matches committed/retried reference, price and inbox. The decomposition no longer checks literal answer, pricing/version and original record equality after republication in that fixture. Comprehensive DE snapshot path fails provisioning.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:478,484,502,509",
+            "batch-j-e2e-journeys.spec.ts:202,204,213,214"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "An authored real enquiry captures the scoped immutable row before and after republishing and later rejections. Lost responses and paid replay compare the submitted request, actual receipt and unchanged canonical row.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify exact complete item/answer arrays across additional configuration and pricing outcomes.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:461",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:674",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:700"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES19",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J commits before confirmation, verifies exact reference/name and ensures no receipt after loss. It doesn't independently assert confirmation amount/status against receipt; comprehensive success UI asserts those only behind broken fixture.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:447,451,454,456,457",
+            "batch-j-e2e-journeys.spec.ts:186,189,190,204,205,206"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Simulates response loss after a real 201, asserts no premature receipt, then compares the actual replay receipt to the persisted reference, $150 estimate and awaiting-response status.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run the browser flow and review confirmation design and assistive announcement on supported devices.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:674",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:693"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES23",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Exact contact limits, honeypot and retry are meaningful written tests; both explicit Free set-ups fail. Counting that some burst result is 429 isn't enough alone to pin threshold/race/record count and recovery.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-concurrency-exploratory.spec.ts:36,87,107,117,401,415,417,433"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use default Free and assert below/at/over exact status and rows for eligible contact buckets, exclude bot/honeypot and require successful retry.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES24",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Independent J has foreign 404, member control and post-revocation denial. Direct table RLS and protected outbox path depend on broken Free pair. An expected outbox error is nonspecific unless correct relation and permission asserted.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:206,274,280",
+            "batch-d-concurrency-exploratory.spec.ts:443,452,456,459",
+            "batch-j-e2e-journeys.spec.ts:751,762,769,792"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "A legitimate owner and a permitted Member establish readable records before scoped denials. The exact protected enquiry, published, issued, booking, acceptance and mail state is compared after denied mutations and removal.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify direct authenticated RLS, per-role table permission semantics and remaining endpoints separately.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES26",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Foreign responses exclude known email/reference in runnable security journey. Primary raw PII/RLS tests are blocked and body substring checks do not detect encoded tokens or leaked data through alternate read surfaces. A truthy error does not identify permission denial rather than an unrelated failure.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-concurrency-exploratory.spec.ts:367,373,390,392,454",
+            "batch-j-e2e-journeys.spec.ts:762,764,765,781"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Adds real private-note, issued quotation and active-link sentinels to public HTML isolation and preserves exact original private records after access checks.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cover alternate serializations, token/private-data encoding and actual per-table RLS rules.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:717",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES28",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J shows default Free can save without an outbox row. Free/paid transitions and quota matrices invoke invalid setup and mostly count notification intents, which are distinct from enquiry usage allowance and no-orphan behavior.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-concurrency-exploratory.spec.ts:465,476,482,488,494",
+            "batch-d-enquiry-submission.spec.ts:274",
+            "batch-j-e2e-journeys.spec.ts:216"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use approved policy across each eligible allowance and verify quota/counters and durable record exactly at and over boundary, independently of email.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Commercial billing and downgrade policy."
+      },
+      {
+        "id": "ES31",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Blocklisted formal/booking/charge wording is tested in blocked fixtures. Surviving J confirmation name/reference alone would pass if UI falsely promised payment or booking.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-enquiry-submission.spec.ts:451,457,458",
+            "batch-d-concurrency-exploratory.spec.ts:287,288,374,375",
+            "batch-j-e2e-journeys.spec.ts:205,206"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Confirms only a durable enquiry reference, estimated amount and awaiting-response status show after recovery, with no booking/payment/formal quotation actions or issued/booking rows.",
+        "postRemediationAssertionCompleteness": "Complete automated assertions for the standard pending-enquiry path, unexecuted",
+        "remainingAutomatedObligations": "Run the corrected browser flow across layouts and verify manual presentation.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:693",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:704"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "ES32",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Bot/owner excluded analytics deliberately persist real enquiries (expects HTTP 201), so these checks cannot prove diagnostics create no lead/outbox. The query's every() can pass on no rows, and setup blocks it.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-concurrency-exploratory.spec.ts:498,502,507,514,518,522,526"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "New",
+        "correction": "Adds a distinct live Growth enquiry/intent positive control and real template sample, placement preview and hosted diagnostic counterproofs. Browser traffic and protected storage must show no customer-side effects from the three read paths.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Complete preview/recovery tests for other integration modes and check full release contexts.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:233"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "LM14",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "CSV contents and escaping plus role denials are tested in design. Positive entitlement controls and CSV parsing depend on invalid plan helpers. Foreign-export 404 in J alone is insufficient to prove all valid authorized rows and formula handling.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-lead-management.spec.ts:337,392,408,418,423,559,562,572",
+            "batch-j-e2e-journeys.spec.ts:758"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Assert entitled role, parse CSV per exact neutralized column, check no foreign data and rejected export state for ineligible actor/plan.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "LM18",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Default Free lead inbox opened and correct row found. Four-plan breadth stops at invalid synthetic plan changes and only checks API status with no exact scoped summary per tier.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-d-lead-management.spec.ts:555,559,560",
+            "batch-j-e2e-journeys.spec.ts:208,211"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use independent workspaces backed by approved plan states and exercise same core lead read/update outcomes per role/tier.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "QM05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Independent USD item/subtotal/discount/tax compares editor and stored issued total. JPY/KWD amount samples and v2 discount are covered, but exact inclusive USD $110 tax configuration and representation/rounding basis are not demonstrated in a runnable formal-quote path.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-e-quotations-revisions.spec.ts:465,470,471,472,473,528,573,577,585",
+            "batch-j-e2e-journeys.spec.ts:336,341,346"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify both approved tax sequences and actual currency display/issued snapshot with independent item arithmetic; maintain rejection controls.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "PDF04",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Single price or count does not prove correct quantities and independently calculated breakdown. Detailed P16 line-item assertions are unreachable with shared plan fixture.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-e-pdf-generation.spec.ts:126,238,243,339,497,500,505,513",
+            "batch-j-e2e-journeys.spec.ts:352,353"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Independent PDF decoding binds each wrapped item to quantity, unit rate and row amount. The standalone item uses the literal calculation 3 × $33.33 = $99.99.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify more item types, currencies and legally supported document layouts in actual output.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:162",
+          "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:249"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "PDF05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J proves actual PDF revision total plus independent discount. P16 full GBP/KWD/zero/subtotal/tax specifics blocked; text contains in whole document can mis-assign a correct value to wrong label.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-e-pdf-generation.spec.ts:339,353,505,509,512,513,559",
+            "batch-j-e2e-journeys.spec.ts:336,346,352"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Matches labeled subtotal ($99.99), discount (−$5.00), tax ($0.76) and USD total ($95.75) in the same PDF whose authoritative issued amount is reconciled.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Apply equivalent per-label reconciliation to additional currencies and inclusive/exclusive tax representations.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:162"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "PDF12",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Multiple pages, repeated headers/footer and total assertions are good static design, but both cases seed invalid plans. Text search alone cannot detect visual overlap, clipped spacing or item duplication unless counted per item/column.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-e-pdf-generation.spec.ts:207,240,241,242,243,339,650,655"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Verifies every synthetic item ID once and in order, preserves its full wrapped text and price, and checks the exact page footer on each decoded page.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Render/document visual review to detect geometric clipping/overlap and validate extended font coverage separately.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:249"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Human review of wrapping, fonts and overlaps."
+      },
+      {
+        "id": "PDF16",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J does compare original v2 PDF bytes on private share after revision. Paid email link parity, revocation and role negatives use failing setup. Actual acceptance scope includes valid email and sharing delivery behind security boundaries.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-e-pdf-generation.spec.ts:139,144,146,339,685,711,720,730",
+            "batch-j-e2e-journeys.spec.ts:433,435"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Compares bytes served by the authorized owner with those served through the exact captured email alias, checks no-store and retains real cross-workspace denial in the document suite.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify comprehensive role/draft controls and PDF access after alias revocation or expiration.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:772",
+          "tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:190"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "SES production verification DEF-03."
+      },
+      {
+        "id": "QA01",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Live J verifies foreign denial and revoked/expired customer links. Rotation/token digest, no-store and index protections are well aimed in acceptance suite but depend on invalid plan setup. Its token-length check alone can't prove safe issuance; persisted digest and active customer control needed.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-acceptance.spec.ts:206,218,227,251,281,394,472,499",
+            "batch-j-e2e-journeys.spec.ts:751,796,817"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Keeps allowed owner/customer access alongside foreign and revoked controls, and requires exact protected state equality around those actions.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify token uniqueness/digest and rotation together with complete cache/index/referrer checks for all relevant authorized paths.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:956"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Private-link validity and continued booking access DEF-08."
+      },
+      {
+        "id": "QA18",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J checks no forbidden buttons on initial quote, not links or subsequent confirmation/accepted views. The stronger link/button negative and state matrix is blocked by plan setup.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-acceptance.spec.ts:587,588,596,621,642",
+            "batch-j-e2e-journeys.spec.ts:356,360"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Checks both buttons and links for prohibited rejection/change paths in the original page, acceptance confirmation, thank-you and already-accepted views.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise additional unavailable/superseded layouts and retain manual visual review.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:368"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "QA19",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J explicitly initiates booking after acceptance and records Pending before confirmation. Covered code doesn't prove zero booking/payment state immediately after accepting, while exact prohibitions in FA fail setup.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-acceptance.spec.ts:589,597,627,628,629,632",
+            "batch-j-e2e-journeys.spec.ts:480,483,501,520"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Acceptance must have the exact issued version, amount, currency, terms and valid timestamp. No booking exists until the explicit request; later transitions preserve acceptance and issued content.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cover forbidden automatic payment/reservation UI and telemetry across more accepted states.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:508",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:518"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "QA20",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J covers default Free acceptance and synthetic Growth acceptance. Intended four-tier independent assertion group hits broken plan seeding and misses approved-policy proof under Starter and Agency.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-acceptance.spec.ts:394,651,674,677",
+            "batch-j-e2e-journeys.spec.ts:373,389,392,671,674"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "The browser completes private acceptance with the same independently calculated amount on all four approved policies. The exact durable terms/version/amount and paid-only outbox differences are asserted.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Execute the four policies and confirm launch-device customer experience; keep delivery status separate from acceptance.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:649",
+          "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:694"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BR07",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Future date persists; date/time-zone display and past rejection are intended in blocked tests. Aging a saved booking for confirm tests doesn't establish creation rejects past date at frozen local day boundary.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-booking-requests.spec.ts:165,217,224,491,544,609,612",
+            "batch-j-e2e-journeys.spec.ts:484,501"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use controlled workspace timezone and explicit same-day/past/next-day positive/negative cases near rollover; match date/time DB values.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BR15",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J covers Free in-app confirmed/cancelled and paid unavailable mail. Worker delivery by request and confirmation across eligible preference states is present only behind invalid setup; no Free allow/deny cross-check in J booking fixture.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-booking-requests.spec.ts:664,666,669,670,674",
+            "batch-j-e2e-journeys.spec.ts:517,523,526,684,693"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Checks Free in-app transitions with zero transactional jobs, and correlates actual paid booking-request acknowledgement and unavailable delivery to the exact persisted booking and mail job.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify entitled business notifications plus confirmed/cancelled/customer preference combinations and all-plan contrasts.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:89",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:805"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Production email DEF-03."
+      },
+      {
+        "id": "BR19",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Free default journey and synthetic Growth both create real bookings. Paid rest-of-tiers loop and exact permitted generation in entitled contexts depend on invalid fixture.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-booking-requests.spec.ts:34,123,129,269,622,664",
+            "batch-j-e2e-journeys.spec.ts:483,493,684"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Three paid policies now require exact persisted Pending and Confirmed snapshots and correlated local business/customer notices, alongside the separate Free booking control. Removes a shared Mailpit wipe from the paid loop.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Execute plan-specific booking scenarios and verify remaining optional field and associated policy variants.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:659",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:89"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BR20",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J covers manual Pending→Confirmed→Cancelled and unavailable. Explicit no-payment controls and no inferred automated availability currently depend on stopped Free fixture. Automated status transitions/side effects should be explicitly negative before business action.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-f-booking-requests.spec.ts:377,492,493,535,536,537",
+            "batch-j-e2e-journeys.spec.ts:501,513,520,523,531,689"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "The real booking lifecycle has an explicit request and business confirmation followed by cancellation. Exactly three versioned history events are preserved with immutable acceptance and issued record.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Check that no payment or implied automatic reservation actions are shown in all policy states.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:89",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:589"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Alternate booking-date workflow DEF-09."
+      },
+      {
+        "id": "EN01",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Actual J worker and Mailpit exercise enquiries, formal and unavailable booking messages. No unified provenance/authoritative status persisted per event in J, and blocked queue/policy fixtures hide cross-type coverage. Source reuse not established solely by matching subjects.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-email-notifications.spec.ts:91,97,113",
+            "batch-g-queue-ses-exploratory.spec.ts:571,580,583",
+            "batch-j-e2e-journeys.spec.ts:630,641,648,664,692"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Ties actual captured enquiry, quotation and booking messages to persisted event kind, exact record ID, revision and provider MessageID, rather than subject alone.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Complete durable provenance checks for every notification type and verify configuration source/eligibility changes across policies.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:708"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "SES production delivery DEF-03."
+      },
+      {
+        "id": "EN04",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J explicit owner click queues previously issued quotation, with real Mailpit match. J only checks broad quotation subject, not exact issued link/token revision and absence of draft job. Secure revision-bound alias/draft guards exist in fixture-blocked tests.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-email-notifications.spec.ts:283,293,302,310,320,620,622",
+            "batch-j-e2e-journeys.spec.ts:655,660,664,665,666"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "An issued version has zero formal-email jobs until explicit UI confirmation. The captured message includes the exact version/amount and an alias distinct from the actual UI share token. The local alias resolves only the published snapshot.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Add the pre-issuance draft API guard as a positive/negative pair and verify revision-specific aliases through supersession and recovery.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:758"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Production delivery verification."
+      },
+      {
+        "id": "EN06",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J proves one paid unavailable message route. Request ack and business notice plus confirmed customer delivery depend on invalid Growth/Free fixture. Waiting only by subject can confuse multiple jobs.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-email-notifications.spec.ts:349,390,392,400,401,417,799,801",
+            "batch-j-e2e-journeys.spec.ts:676,684,687,693"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Processes acknowledgement before changing booking state, and binds the captured message to exact booking ID, job version and preferred date row.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise the business-recipient and confirmed customer notification under each applicable preference state.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:805"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "External mail provider readiness DEF-03."
+      },
+      {
+        "id": "EN07",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Paid J checks unavailable status and actual message, but cancelled paid delivery and exact durable message linkage remain in blocked cases. Subject fragment alone does not verify correct status/recipient/story.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-email-notifications.spec.ts:405,406,441,443,444,805,808",
+            "batch-j-e2e-journeys.spec.ts:688,689,693"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Reconciles the actual unavailable message to booking ID and post-transition job version with an independent recipient search, expected content and immutable enquiry.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cover cancellation correlation and confirm additional approved status-copy requirements.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:814"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "External mail clients/provider."
+      },
+      {
+        "id": "EN10",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Free hidden controls, paid true eligibility and save/reload are specified. All targeted tests call invalid SQL before reaching UI or plan transition, and test role-specific API/visible absence separately.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-email-notifications.spec.ts:39,55,117,122,481,501,536,540,542,561"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use true Free and paid policy and verify authorized toggles persist while Free UI/API and Member overrides deny access.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "EN12",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J models expired dispatching lease after captured Mailpit and shows no duplicate. Resetting a sent row cannot prove settings for maximum attempts, delay, transient failure progression or terminal handling. Direct DB completion in P19 isn't worker retry proof, and blocked setup.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:156,157,207,223,606,610,621",
+            "batch-j-e2e-journeys.spec.ts:637,643,648,650,652"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "New",
+        "correction": "Adds a loopback Mailpit rejection path, verifies initial 30-second backoff and no early attempt, recovers the owned job once, and verifies five-failure exhaustion is terminal.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Extend to the remaining worker failure/recovery states and cancelled or unconfirmed provider behavior. Production provider behavior is gated separately.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:477"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "EN13",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J local capture and expired lease check shows one logical enquiry email. Duplicate formal/ambiguous provider results in GS are blocked and manufactured unconfirmed state only tests skip, not actual transition from ambiguous delivery.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:567,568,573,580,613,621,626,628",
+            "batch-j-e2e-journeys.spec.ts:628,637,652"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Matches captured MessageID to the exact pending job, proves no early retry or duplicate capture, and reconciles paid enquiry replay to the same receipt and durable row.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Prove all event-kind idempotency, concurrency and uncertain provider response obligations.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:477",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:708"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "SES provider event behavior DEF-03."
+      },
+      {
+        "id": "EN14",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Local J proves captured versus sent assumption separately. P19 directly calls SQL on seeded SES job rather than authenticated ingress and uses invalid plan setup, leaving no verified provider-state UI sync or status distinction at actual boundary.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:360,370,381,407,621",
+            "batch-j-e2e-journeys.spec.ts:637,641,650",
+            "batch-g-email-notifications.spec.ts:680,682"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Deliberate local provider rejection leaves both recovered and terminally failed enquiry payloads unchanged; provider requests and retry transitions are observed.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Cover authoritative UI states and optional status branches for all notification types.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:477"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Verified provider evidence and SES production readiness."
+      },
+      {
+        "id": "EN15",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Hash/token and selected worker log redaction plus safe alias checks are meaningful but blocked by paid fixture. Optional alias skip makes absent alias escape log check. Broad subject doesn't prove correct recipient only or private link scope.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:580,581,582,586,587,588",
+            "batch-g-email-notifications.spec.ts:302,310,710,712,718",
+            "batch-j-e2e-journeys.spec.ts:666"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Rejects embedding the primary share token in the captured formal email, proves the dedicated alias resolves the intended version and checks the private response is no-store.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Verify log/queue payload redaction, explicit ciphertext/digest rules, alias invalidation and broader cross-recipient privacy.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:758"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "External email deliverability separate."
+      },
+      {
+        "id": "EN17",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Unsigned request denied and direct DB bounce/complaint monotonicity/suppression tested only in blocked code. RPC receives trusted synthetic event directly, skipping signed SNS authentication and provider event matching. Production signing is a genuine gate, but feasible local signed/invalid fixture comparison remains absent.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:338,360,369,387,399,408,431,676,696,700"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Separate SQL monotonicity from local signature/callback rejection and approved authentic delivery in controlled sandbox. Verify suppressed recipient and other recipient positive.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Signed SNS configuration and live SES delivery DEF-03."
+      },
+      {
+        "id": "EN18",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Default Free denial and no outbox plus synthetic Growth send support key split. Four-tier checks and downgrade-before-worker are blocked and allowance evidence absent; queue statuses do not establish correct usage accounting.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:33,55,91,95,96,98",
+            "batch-g-email-notifications.spec.ts:536,540,553",
+            "batch-j-e2e-journeys.spec.ts:118,216,648"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "An ordinary accepted quotation generates zero transactional jobs on Free and revision-bound customer/business jobs on the three eligible policies. Booking core remains available independently in the Free control.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Exercise ineligibility after downgrade at dequeue, other queue variants and unchanged account-email/manual sharing behavior through the complete supported policy matrix.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:694",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:89"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Do not make unresolved downgrade/rate commercial decisions DEF-01/10."
+      },
+      {
+        "id": "EN19",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J durable acceptance and booking proceed with email worker separately and lost lease model. GS entity counts after failed jobs blocked and synthetic failure states miss actual failed provider path and exact preserved record invariants.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-g-queue-ses-exploratory.spec.ts:631,655,663,664,665,666",
+            "batch-j-e2e-journeys.spec.ts:606,621,641,652,674,684"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "A real enquiry remains durable and identical through local delivery failure, backoff, recovery and terminal exhaustion.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Establish equivalent saved snapshots through formal issuance, acceptance and booking for every failure family.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:477",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:708"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BA07",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Exact API date counts and time zones are written, but dependent on failed explicit plan setup. UI stale-response guard asserts 100% before/after even though 7-day and 90-day groups can share this rate, so wrong results may pass. 90-day matching can be stronger.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-h-analytics.spec.ts:552,724,725,726,752,754,757",
+            "batch-h-analytics-exploratory.spec.ts:108,123"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Derives expected time windows from the workspace's own date, checks known 7/30/90-day counts, and proves a released older 90-day response cannot overwrite the newer 7-day cards and source data.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Add frozen explicit DST overlap/gap and alternative workspace timezone proofs.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-h-analytics.spec.ts:765"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BA10",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J replays exact enquiry and compares unique source metrics, but monetary rows/acceptances and event DB counts after retries removed from integrated flow. Absence of tables named analytics does not prove absence of duplicated event storage elsewhere.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-h-analytics.spec.ts:412,552,779,781,801,836",
+            "batch-j-e2e-journeys.spec.ts:190,201,203,228"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Verifies repeat visit deduplication and compares complete scoped source rows before and after analytics reads and filters, including archived records.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Check all exclusion classes and selected report variants against independently controlled activities.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-h-analytics.spec.ts:827"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "BA12",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Tracking-cookie patterns, hashed daily IDs and PII sentinels are technically interesting but behind broken plan setup. Cookie names/one digest don't prove no unrelated tracking storage or identifier reuse across day and tenant.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-h-analytics.spec.ts:428,494,509,727,728,793,801,805",
+            "batch-h-analytics-exploratory.spec.ts:172"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Requires exact aggregate property keys, private cache behavior and unchanged scoped opaque visitor hashes after repeat visits and analytics reads.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Check remaining personal-data and retention boundaries across event types and real supported integration methods.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-h-analytics.spec.ts:827",
+          "tests/automation/specs/phase4/batch-h-analytics.spec.ts:765"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP01",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The independent J control tests foreign authorization, allowed Member reads, denied mutations and real revocation. Direct RLS readability/42501 and broader role matrix rely on invalid Free pair, and count-only final DB reconciliation can miss mutation. P21 removal sends target although the app team parser requires id.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:39,107,120,124,139,144,462,480,601",
+            "batch-j-e2e-journeys.spec.ts:751,768,784,791,794",
+            "app:src/server/workspace-team.ts:19"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Adds owner/member positive controls and exact owned-state reconciliation through separately denied foreign/member operations and authorized membership removal.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Prove direct RLS per table under actual authenticated roles and remaining method-specific write protections.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP02",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Existing J protects some private scoped entities/receipt PDFs and retains exact history. Firm cache/header/secret-leak assertions live behind invalid setup. Search for only email doesn't test token/cost/margin and full browser/RSC serialization.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:40,149,163,165,168,174,463,514",
+            "batch-j-e2e-journeys.spec.ts:762,764,765,434"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Uses populated private-note, historical quotation and share-token controls before public reads and confirms no protected state changes. A local email alias is separately verified as private/no-store.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Validate additional cost/margin/credential sentinels, public JSON and private asset/cache boundaries.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:717",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:758"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP03",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J has genuine observed protected price and stale reconfirmation. Some blocked negative tests permit multiple status outcomes for attempts and don't consistently assert which security gate denied; all exact live price matrix cases depend on invalid Agency/Growth setup.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:209,263,277,279,623,722,739,751",
+            "batch-b-customer-experience.spec.ts:455,569,573",
+            "batch-j-e2e-journeys.spec.ts:178,204,607,623"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Identical inputs in two currencies use independently fixed totals, discount and tax bases. The browser and exact named rows persisted by server-authoritative calculation must agree.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile remaining rule and boundary combinations and arbitrary submitted-price input validation using approved protective tests.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:506",
+          "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:604"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP04",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J expired/revoked private token outcomes are real checks. Token rotation/digest storage and privacy semantics run behind failed fixtures; generic access errors are not secrecy proof when data sentinels are absent.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:163,165,173,623,641,726",
+            "batch-f-acceptance.spec.ts:472",
+            "batch-j-e2e-journeys.spec.ts:796,804,813,823,827"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Correlates legitimate customer link handling with a valid issued PDF and scoped record invariants surrounding revoked/expired access, keeping positive authorized controls.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Complete token-generation/rotation/digest storage checks and sensitive response surface coverage.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:956"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Validity/continued booking access policy DEF-08."
+      },
+      {
+        "id": "SP05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The WP one-time proof, scope/replay and revocation checks intentionally test genuine provider route, but multiple invalid plan calls occur before the WP block. J active manifest alone doesn't establish removed credential denial.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:463,565,576,586,589,593,594,595",
+            "batch-j-e2e-journeys.spec.ts:942"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Split plugin connection and revocation from unrelated role/CSV/paid tests, assert actual valid scope, revoked asset and unaffected other connections.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public WordPress deployment and directory DEF-04."
+      },
+      {
+        "id": "SP06",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Actual adapter case proves positive scoped height bounds and same-origin/source-like instance controls. The app emitter case is same origin and records event origin without asserting it. Negative authorizer or forged source conditions are behind broken setup.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:374,380,389,623,754,759,769,771",
+            "batch-c-integrations-popup.spec.ts:819,865,874,1242"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Test accepted actual scoped parent and rejected mismatched source/origin with unchanged iframe height plus authenticated CSRF positive/negative controls.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP07",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Tests assert private DENY/CSP and approved public embed policy headers, but all mapped app pair tests fail early and header substring alone doesn't exercise absence of a contradictory directive or browser frame outcome.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:374,389,394,623,637,641,646",
+            "batch-c-integrations-popup.spec.ts:1592,1597"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use confirmed legitimate public embed and protected private frame positive/negative controls; parse actual policies and verify iframe outcome.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Public HTTPS browser/environment verification."
+      },
+      {
+        "id": "SP08",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Scanner helper blocks disallowed addresses and redirect branches in deterministic fixture; live API assertions fail setup and generic 400/422 don't prove validation reason, outbound suppression or preserved tenant budget.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:374,410,623,666",
+            "batch-c-security-exploratory.spec.ts:70,83,112",
+            "batch-c-sharing-qr-health.spec.ts:749,760"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Validate exact route boundaries and zero network attempt/side effects in a controlled fixture while preserving allowed path and no unbounded workloads.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP09",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Expects five allowed and sixth 429 with five records. Shared plan fixture prevents most app scenarios; generic no-5xx checks alone can pass when every allowed path is rejected, and approved bounded workload set requires independent evidence.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:428,433,623,739,749,751",
+            "batch-i-performance.spec.ts:208,269,319,342,345",
+            "batch-i-stress-endurance.spec.ts:45,110,136"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use explicit concurrent positive/boundary/over-limit and typed rate evidence plus no side effects and recorded limits. Keep load suites opt-in with valid plan.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP10",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Blocked suites include upload/type, CSV prefix and tamper cases. A matched substring in unparsed CSV doesn't prove delimiter escaping preserves safe cells; J provides a validated reject for extra input but not broader negative classes.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:222,236,463,527,542,557,561,623,666,707",
+            "batch-j-e2e-journeys.spec.ts:178"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use valid counterpart for each rejection kind plus exact errors and complete CSV parser/DB-output assertions that preserve safe text, no unwanted mutations.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP12",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Default Free gates in J avoid business transactional intent; across supported plans and worker recheck blocked by invalid shared SQL or weakened by blanket Batch J policy. A metadata authorization read does not prove delivery and allowance gate.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:89,91,463,552,564,565,566,567",
+            "batch-g-queue-ses-exploratory.spec.ts:33,91,95,96,98",
+            "batch-j-e2e-journeys.spec.ts:118,216"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use real policy and server-side worker outcome with eligible positive context and opted-out/Free/downgraded authorization controls.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Unresolved downgrade and commercial billing policy."
+      },
+      {
+        "id": "SP13",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "J denies foreign PDF and proves authorized Manager plus historical customer access. Email secure alias/access and PDF draft authorization under all roles depend on failed fixtures. No complete minimal disclosure analysis.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:85,86,88,463,551,552,568",
+            "batch-j-e2e-journeys.spec.ts:374,435,756,794"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Uses the paid issued-email alias against the exact version and authorized document controls, while keeping the independently scoped role/record denial coverage.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Combine original private PDF bytes through emailed alias and role/revocation/draft deny controls.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:758",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Production notification provider validation."
+      },
+      {
+        "id": "SP14",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Explicit technical message and selected token/email strings are checked, but only behind failed policy setup. Local logs after single worker path don't cover client bundles/request logs and referrer leakage across all surfaces.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:163,173,174,623,726,785,786",
+            "batch-g-queue-ses-exploratory.spec.ts:584,586,587,588"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use synthetic key/token/PII sentinels and test sanitized public payloads, client route/referrer and applicable app/worker log surfaces without logging live credentials.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "SP21",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Static dependency naming and some live no-third-party/cookie checks are applicable. Main live paths fail before requests, and SDK denylist doesn't prove server telemetry absence or privacy-safe stored visitors/source/PII.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:463,511,514,515,516",
+            "batch-i-compatibility-a11y.spec.ts:139,148",
+            "batch-h-analytics.spec.ts:494,727,793,801"
+          ]
+        },
+        "disposition": "Pending assertion remediation",
+        "primaryChange": null,
+        "correction": null,
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Use working route with actual visits and verify exact aggregate field whitelist, cookie/network counters and isolated scoped opaque IDs.",
+        "executableReferences": [],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "None identified for these executable gaps."
+      },
+      {
+        "id": "RT02",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Decomposition isolates fixtures and retains quote/PDF revisions, same-payload booking replay and customer cancellation. Removed same-record assertions include acceptance row timestamp/amount/terms, historical enquiry/booking/acceptance equality after revision 3, and paid replay receipt/version-row and acceptance analytics reconciliation. A successful API response or thank-you state cannot detect wrong durable state.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-j-e2e-journeys.spec.ts:100",
+            "batch-j-e2e-journeys.spec.ts:244",
+            "batch-j-e2e-journeys.spec.ts:378",
+            "batch-j-e2e-journeys.spec.ts:442",
+            "batch-j-e2e-journeys.spec.ts:538",
+            "batch-j-e2e-journeys.spec.ts:700"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Restores accepted terms/version/amount/currency/timestamp, preserves original enquiry and revision snapshots through revision 3, keeps booking transitions independent, and restores paid receipt/version-row and acceptance analytics reconciliation.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile the remaining paid and prior lifecycle paths with complete snapshots immediately after each action.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:411",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:508",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:700",
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:790"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Real provider/device evidence is separate."
+      },
+      {
+        "id": "RT04",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The matrix uses literal values independent of the runtime calculator call. The file provides no derivation/source per row, and sample literals match existing baseline golden fixtures, so independent derivation of all 70 is unsubstantiated. App option values are industry IDs while the test compares names. HTTP receipt totals cover one answer set per ID; exact outcome and unexpected range/deposit absence are unchecked, no DB snapshot is reconciled, and only four sample pages are loaded. Image checks can accept missing/unloaded artwork.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-j-template-matrix.data.ts:48",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:46",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:167",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:191",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:257",
+            "app:src/features/template-gallery.tsx:48",
+            "app:src/domain/industry-configs/catalogue.ts:323",
+            "app:src/domain/template-pricing-fixtures.ts:3"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Runs independent cases for all 70 literal official fixtures: sample art, published revision, exact/range/manual bounds and deposit, and matching receipt/stored amounts. Representative hosted outcomes retain real selection interactions.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Document and independently derive rates for each literal golden fixture; demonstrate per-template browser pricing outcomes beyond the representative archetypes and run the application cases.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147",
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:210"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Visual fidelity still requires founder review."
+      },
+      {
+        "id": "RT05",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The new helper mutates a shared industry/plan/version policy and grants PC01–PC32 before paid checks. Tier and separate plan gates still discriminate, but this cannot prove approved per-capability restrictions. The copy actor owns only the source, so the Agency success has invalid target ownership. Existing worker and Free delivery assertions depend on a setup that names a nonexistent relation.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-j-template-matrix.data.ts:32",
+            "batch-j-template-matrix.data.ts:36",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:313",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:349",
+            "batch-g-email-notifications.spec.ts:34",
+            "fixtures/qa-fixtures.ts:138",
+            "clients/supabase-test-harness.ts:254",
+            "app:supabase/migrations/20261129150131_template_publication_tiers.sql:2",
+            "app:app/api/workspaces/[id]/service-library/route.ts:66"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Separates tier/copy controls from the Free last-slot race. Free uses the approved policy and requires one durable winner, typed limit denial and unchanged rows; paid replay and analytics are reconciled separately.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Reconcile every remaining entitlement boundary through transitions, duplication/restoration and concurrency under each approved tier.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:307",
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:524"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Commercial billing and downgrade policy remain DEF-01/10."
+      },
+      {
+        "id": "RT06",
+        "geminiClassification": "Complete",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Owner/foreign session RLS read controls, denied writes, API denials and stale member access are meaningful. Decomposed cross-tenant scenario reduces before/after history to a quotation row count, which cannot detect changed enquiry, acceptance, booking or issued snapshot content. Paid paths using shared plan seeding can fail before assertions.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-i-security-authz.spec.ts:98",
+            "batch-i-security-authz.spec.ts:120",
+            "batch-i-security-authz.spec.ts:138",
+            "batch-j-e2e-journeys.spec.ts:751",
+            "batch-j-e2e-journeys.spec.ts:768",
+            "batch-j-e2e-journeys.spec.ts:784",
+            "batch-j-e2e-journeys.spec.ts:829",
+            "clients/supabase-test-harness.ts:254"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Compares exact protected snapshots instead of only counts around remote-workspace and role denials and membership removal.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Complete persistent RLS/role counterproofs and exercise the full release suite, separately from this static checkpoint.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:872"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Independent security execution remains outstanding."
+      },
+      {
+        "id": "RT13",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "The suite covers more prior-phase boundaries, but nine upgraded cases still have specific unmet acceptance conditions in the supplemental case reviews. Grouping makes earlier auth/invite or gating failures suppress unrelated pricing and history assertions.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "batch-j-prior-regression-release.spec.ts:50",
+            "batch-j-prior-regression-release.spec.ts:176",
+            "batch-j-prior-regression-release.spec.ts:328",
+            "batch-j-prior-regression-release.spec.ts:544",
+            "batch-j-prior-regression-release.spec.ts:633",
+            "batch-j-catalogue-pricing-entitlements.spec.ts:17"
+          ]
+        },
+        "disposition": "Changed",
+        "primaryChange": "Rewritten",
+        "correction": "Splits selected draft update from current tier and catalogue cases, proves only the intended draft advances and that other draft and published version remain unchanged.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Finish restoration/add-on/downgrade coverage and prove unrelated published/historical customer contexts remain independent across policies.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:406",
+          "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:524"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Authorized comparison with prior release evidence."
+      },
+      {
+        "id": "RT16",
+        "geminiClassification": "Partial",
+        "independentPreRemediationClassification": "Partial",
+        "originalIndependentFinding": "Empty/skipped/unstarted/flaky/blocked reports do not pass, but a nonempty passing subset can pass because execution compares counts only within the returned report and never matches selected variation identities to discovery. Pinning Not Run in a fixture validates historical metadata only.",
+        "originalAuditEvidence": {
+          "gitRef": "e4a82b1",
+          "references": [
+            "scripts/run-qa-pipeline.mjs:160",
+            "scripts/run-qa-pipeline.mjs:171",
+            "scripts/run-qa-pipeline.mjs:389",
+            "scripts/phase4-framework-selfcheck.test.mjs:299",
+            "batch-j-prior-regression-release.spec.ts:777",
+            "batch-j-prior-regression-release.spec.ts:871"
+          ]
+        },
+        "disposition": "R01 evidence carried forward",
+        "primaryChange": null,
+        "correction": "Confirmed that R01's release evidence rejects a passing subset, mismatched run/commit identity and every nonclean selected variation. All relevant framework self-checks passed again in R02; no framework rewrite.",
+        "postRemediationAssertionCompleteness": "Partial",
+        "remainingAutomatedObligations": "Run and reconcile the actual selected release execution; verify release evidence outside the synthetic reporter contracts.",
+        "executableReferences": [
+          "tests/automation/scripts/phase4-framework-selfcheck.test.mjs:313",
+          "tests/automation/scripts/phase4-framework-selfcheck.test.mjs:348",
+          "tests/automation/scripts/dashboard-aggregation.test.mjs:339"
+        ],
+        "applicationExecutionInR02": "Not Run",
+        "externalOrManualObligations": "Founder and independent release review remain separate."
+      }
+    ]
   }
 }
