@@ -575,7 +575,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         phase: "4",
         batch: "J",
         module: "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience",
-        requirementId: "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN19,BR13,SP11",
+        requirementId: "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11",
         scenarioId: "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email",
         testCaseId: "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01",
         tags: ["@phase4", "@e2e", "@regression", "@exploratory"],
@@ -655,21 +655,42 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(receipt).toMatchObject({ totalCents: 25_000, currency: "GBP" });
         const enqId = receipt.reference;
 
-        // Idempotent replay creates zero duplicate enquiry
+        const enquiryRows = () => harness.queryJsonRows(`
+          select id, quote_version, answers, line_items, estimate_details, currency, total_cents
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by id
+        `);
+        const originalEnquiry = enquiryRows();
+        expect(originalEnquiry).toMatchObject([{ id: enqId, quote_version: 2, currency: "GBP", total_cents: 25_000 }]);
+        const emailJobs = (record: string, kind: string) => harness.queryJsonRows<{
+          id: string; revision: number; provider: string; state: string;
+        }>(`
+          select id, revision, provider, state from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' and record_id = '${record}' and kind = '${kind}' order by revision
+        `);
+        const checkCapturedEmail = async (record: string, kind: string, revision: number, subject: string) => {
+          const message = await harness.mailpit.waitForTransactionalEmail(custEmail, subject);
+          await expect.poll(() => emailJobs(record, kind)).toMatchObject([{ revision, provider: "mailpit", state: "captured" }]);
+          const [job] = emailJobs(record, kind);
+          expect(message.MessageID).toContain(`iq-${job.id}@notifications.instantquote.local`);
+          expect(message.Text).toContain(`Reference: ${record}`);
+          return message;
+        };
+
+        // Idempotent replay returns the original receipt and preserves the stored enquiry.
         const duplicate = await anon.api.submitPublicEnquiry(form.slug, accepted.request().postDataJSON());
         expect(duplicate.status()).toBe(200);
+        expect(await duplicate.json()).toMatchObject({ receipt });
+        expect(enquiryRows()).toEqual(originalEnquiry);
 
         // Mailpit delivery + expired dispatching lease recovery without duplicate emails
         const worker = harness.startNotificationWorker();
         try {
-          await harness.mailpit.waitForTransactionalEmail(custEmail, "Thank you for your enquiry", 15_000);
+          await checkCapturedEmail(enqId, "enquiry-customer", 0, "Thank you for your enquiry");
         } finally {
           await harness.stopNotificationWorker(worker);
         }
-        const job = harness.queryJsonRows<{ id: string; provider: string; state: string }>(`
-          select id, provider, state from public.workspace_transactional_email_outbox
-          where workspace_id = '${workspace.id}' and record_id = '${enqId}' and kind = 'enquiry-customer'
-        `);
+        const job = emailJobs(enqId, "enquiry-customer");
         expect(job).toMatchObject([{ provider: "mailpit", state: "captured" }]);
         harness.queryScalar(`
           update public.workspace_transactional_email_outbox
@@ -686,6 +707,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         // Issue formal £250 quotation -> queue formal email -> customer accepts -> booking unavailable -> email captured
         await owner.page.goto(`/app/quotations?enquiry=${enqId}`);
         const { quotation: paidQuote } = await reviewAndIssueInBrowser(owner.page, workspace.id, "£250.00");
+        expect(paidQuote).toMatchObject({ revision: 1, totalCents: 25_000, currency: "GBP" });
+        expect(emailJobs(paidQuote.id, "quotation-issued")).toEqual([]);
         const customerToken = await createBookingLinkInBrowser(owner.page);
         const delivery = new NotificationsAnalyticsPage(owner.page).emailDeliverySection;
         await delivery.getByRole("button", { name: "Email issued quotation" }).click();
@@ -695,7 +718,19 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await delivery.getByRole("button", { name: "Queue quotation email" }).click();
         expect((await queued).status()).toBe(202);
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
-        await harness.mailpit.waitForTransactionalEmail(custEmail, "quotation");
+        const formalMail = await checkCapturedEmail(paidQuote.id, "quotation-issued", 1, "Your quotation is ready");
+        expect(formalMail.Text).toContain("Quotation version: 1");
+        expect(formalMail.Text).toMatch(/^Quotation amount: GBP\s+250\.00$/mu);
+        const alias = formalMail.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
+        if (!alias) throw new Error("The captured issued quotation email had no private access link.");
+        expect(alias).not.toBe(customerToken);
+        expect(formalMail.Text).not.toContain(customerToken);
+        const linked = await anon.api.postPublicQuotationAccess({ token: alias, action: "view" });
+        expect(linked.status()).toBe(200);
+        expect(linked.headers()["cache-control"]).toContain("no-store");
+        expect(await linked.json()).toMatchObject({ quotation: {
+          id: paidQuote.id, revision: 1, totalCents: 25_000, currency: "GBP", customerName: "Taylor Paid GBP",
+        } });
 
         const privateQuote = new CustomerConversionPage(anon.page);
         await privateQuote.gotoQuotation(customerToken);
@@ -704,6 +739,14 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
         await anon.page.getByRole("button", { name: "Confirm acceptance" }).click();
         await expect(privateQuote.titleHeading).toHaveText("Thank you, Taylor!");
+        expect(harness.queryJsonRows(`
+          select revision, total_cents, currency, terms_acknowledged
+          from public.workspace_quotation_acceptances
+          where workspace_id = '${workspace.id}' and quotation_id = '${paidQuote.id}'
+        `)).toEqual([{ revision: 1, total_cents: 25_000, currency: "GBP", terms_acknowledged: true }]);
+        const analytics = await owner.api.getConversionAnalytics(workspace.id, { days: 30 });
+        expect(analytics.status()).toBe(200);
+        expect(await analytics.json()).toMatchObject({ enquiries: 1, accepted: 1 });
 
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
         await anon.page.getByLabel("Preferred service date").fill("2099-12-05");
@@ -715,6 +758,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const booked = await requestCreated;
         expect(booked.status()).toBe(201);
         const bookingId = ((await booked.json()) as { request: { id: string } }).request.id;
+        await harness.runWorkspaceNotificationBatch(workspace.id);
+        const bookingAcknowledgement = await checkCapturedEmail(bookingId, "booking-customer", 1, "We received your booking request");
+        expect(bookingAcknowledgement.Text).toContain("Preferred date:");
 
         const businessBooking = await openBookingInBrowser(owner.page, bookingId);
         await businessBooking.bookingDetails.getByRole("button", { name: "Date unavailable", exact: true }).click();
@@ -722,7 +768,10 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await anon.page.reload();
         await expect(anon.page.getByRole("heading", { name: "Let’s find another date" })).toBeVisible();
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
-        await harness.mailpit.waitForTransactionalEmail(custEmail, "unavailable");
+        const unavailableMail = await checkCapturedEmail(bookingId, "booking-unavailable", 2, "Your preferred booking date is unavailable");
+        expect(unavailableMail.Text).toContain("Preferred date:");
+        expect(unavailableMail.Text).toContain("Let’s find another date");
+        expect(enquiryRows()).toEqual(originalEnquiry);
       } finally {
         await anon.context.close();
       }

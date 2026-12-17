@@ -668,7 +668,8 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(anon.page.locator(".error-notice")).toContainText("couldn’t confirm this enquiry");
         await anon.page.unroute(postUrl);
 
-        expect(committed?.status).toBe(201);
+        if (!committed) throw new Error("The intercepted request did not reach the application.");
+        expect(committed.status).toBe(201);
         await expect(anon.page.locator(".enquiry-confirmation")).toHaveCount(0);
         const savedAfterResponseLoss = () => harness.queryJsonRows<{ id: string }>(`
           select id, submission_key, quote_version, currency, total_cents, customer_notes, answers, line_items, estimate_details
@@ -683,14 +684,25 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
         const retryResp = await retryRespWait;
         expect(retryResp.status()).toBe(200);
-        expect(retryResp.request().postDataJSON()).toEqual(committed?.request);
+        expect(retryResp.request().postDataJSON()).toEqual(committed.request);
         const { receipt } = (await retryResp.json()) as { receipt: unknown };
-        expect(receipt).toEqual((committed?.body as { receipt: unknown }).receipt);
+        expect(receipt).toEqual((committed.body as { receipt: unknown }).receipt);
         expect(receipt).toMatchObject({ reference: committedRows[0].id, currency: "USD", totalCents: 15_000 });
         const confirmation = anon.page.locator(".enquiry-confirmation");
         await expect(confirmation).toContainText(committedRows[0].id);
-        await expect(confirmation).toContainText("$150.00");
-        await expect(confirmation).toContainText("Awaiting business response");
+        await expect(confirmation.locator("dt")).toHaveText(["Enquiry reference", "Estimated amount", "Status"]);
+        await expect(confirmation.locator("dd")).toHaveText([
+          committedRows[0].id, "$150.00", "Awaiting business response",
+        ]);
+        const success = anon.page.locator(".enquiry-success");
+        await expect(success.getByRole("link")).toHaveCount(0);
+        await expect(success.getByRole("button")).toHaveCount(0);
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_quotation_versions where workspace_id = '${workspaceB.id}'
+        `)).toEqual([]);
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_booking_requests where workspace_id = '${workspaceB.id}'
+        `)).toEqual([]);
         expect(savedAfterResponseLoss()).toEqual(committedRows);
 
         // 2) Pre-persistence network abort on /embed/ -> Inputs & notes retained -> Retry -> 201 saved cleanly

@@ -6,6 +6,7 @@ import {
 } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
+  createIssuedPrivateQuotation,
   customerBrowserUserAgent,
   getFormRecord,
   openAnonymousSession,
@@ -252,6 +253,12 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       expect(pub1.status).toBe(200);
       expect(pub1.updatedForm.slug).toBe(form.slug);
 
+      const versionRows = () => harness.queryJsonRows<{ version: number }>(`
+        select version, configuration, branding from public.workspace_quote_versions
+        where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by version
+      `);
+      const v1History = versionRows();
+      expect(v1History).toHaveLength(1);
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
         // Check v1 logo + cover caching, ETag & empty-body 304 (HP11)
@@ -297,8 +304,8 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(pub2.updatedForm.slug).toBe(form.slug);
 
         // Stale v1 URLs must return 404 no-store once v2 is live; v2 returns 200 with changed bytes & ETag
-        const staleV1Logo = await anon.api.getPublicQuoteLogo(form.slug, 1);
-        const staleV1Cover = await anon.api.getPublicQuoteCover(form.slug, 1);
+        const staleV1Logo = await anon.api.getPublicQuoteLogo(form.slug, 1, logoEtag1);
+        const staleV1Cover = await anon.api.getPublicQuoteCover(form.slug, 1, coverEtag1);
         expect(staleV1Logo.status()).toBe(404);
         expect(staleV1Logo.headers()["cache-control"]).toContain("no-store");
         expect(staleV1Cover.status()).toBe(404);
@@ -308,8 +315,15 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         const v2CoverRes = await anon.api.getPublicQuoteCover(form.slug, 2);
         expect(v2LogoRes.status()).toBe(200);
         expect(v2CoverRes.status()).toBe(200);
-        expect(v2LogoRes.headers().etag).not.toBe(logoEtag1);
-        expect(v2CoverRes.headers().etag).not.toBe(coverEtag1);
+        const logoEtag2 = v2LogoRes.headers().etag;
+        const coverEtag2 = v2CoverRes.headers().etag;
+        expect(logoEtag2).toBeTruthy();
+        expect(coverEtag2).toBeTruthy();
+        expect(logoEtag2).not.toBe(logoEtag1);
+        expect(coverEtag2).not.toBe(coverEtag1);
+        const twoVersionHistory = versionRows();
+        expect(twoVersionHistory).toHaveLength(2);
+        expect(twoVersionHistory[0]).toEqual(v1History[0]);
         expect(Buffer.compare(Buffer.from(await v2LogoRes.body()), logoV1Bytes)).not.toBe(0);
         expect(Buffer.compare(Buffer.from(await v2CoverRes.body()), coverV1Bytes)).not.toBe(0);
 
@@ -340,6 +354,14 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(paused.status).toBe(200);
         expect(paused.updatedForm.publishedVersion).toBeNull();
         expect(paused.updatedForm.pausedVersion).toBe(2);
+        for (const asset of [
+          await anon.api.getPublicQuoteLogo(form.slug, 2, logoEtag2),
+          await anon.api.getPublicQuoteCover(form.slug, 2, coverEtag2),
+        ]) {
+          expect(asset.status()).toBe(404);
+          expect(asset.headers()["cache-control"]).toContain("no-store");
+        }
+        expect(versionRows()).toEqual(twoVersionHistory);
         await anon.page.reload();
         await expect(anon.page.getByText(/isn’t accepting quote requests|unavailable/iu)).toBeVisible();
 
@@ -347,6 +369,13 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
         expect(resumed.status).toBe(200);
         expect(resumed.updatedForm.publishedVersion).toBe(2);
+        for (const asset of [
+          await anon.api.getPublicQuoteLogo(form.slug, 2, logoEtag2),
+          await anon.api.getPublicQuoteCover(form.slug, 2, coverEtag2),
+        ]) {
+          expect(asset.status()).toBe(304);
+          expect(await asset.body()).toHaveLength(0);
+        }
         await anon.page.reload();
         await expect(anon.page.getByText(v2Title)).toBeVisible();
 
@@ -363,11 +392,13 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(pub3.status).toBe(200);
         expect(pub3.updatedForm.publishedVersion).toBe(3);
 
-        // Historical DB v1 row stays immutable
-        const historyCount = harness.queryScalar(
-          `select count(*) from public.workspace_quote_versions where form_id = '${form.id}'`,
-        );
-        expect(Number(historyCount)).toBe(3);
+        const finalHistory = versionRows();
+        expect(finalHistory.map(({ version }) => version)).toEqual([1, 2, 3]);
+        expect(finalHistory.slice(0, 2)).toEqual(twoVersionHistory);
+        const currentPage = await anon.page.reload();
+        expect(currentPage?.status()).toBe(200);
+        await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "3");
+        await expect(anon.page.getByText(v1Title)).toBeVisible();
       } finally {
         await anon.context.close();
       }
@@ -423,14 +454,18 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         const expectInactiveSubmission = async (slug: string) => {
           const res = await submit(slug);
           expect(res.status()).toBe(404);
-          expect(await res.json()).toMatchObject({ code: "unavailable" });
+          const body = await res.json() as Record<string, unknown>;
+          expect(Object.keys(body).sort()).toEqual(["code", "error", "unavailable"]);
+          expect(body).toMatchObject({ code: "unavailable", error: "This quotation is currently unavailable." });
+          return body;
         };
 
         const initial = persistedEffects();
         const missing = `q-${randomUUID().replaceAll("-", "")}`;
+        const generic = await expectInactiveSubmission(missing);
         for (const slug of [draftOnly.slug, missing, "not-a-published-slug"]) {
           await assertUnavailable(slug);
-          await expectInactiveSubmission(slug);
+          expect(await expectInactiveSubmission(slug)).toEqual(generic);
         }
         expect(persistedEffects()).toEqual(initial);
 
@@ -451,7 +486,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await publicPage.submitEnquiry("Stale Session Visitor", syntheticEmail("stale-paused"));
         const denied = await staleResult;
         expect(denied.status()).toBe(404);
-        expect(await denied.json()).toMatchObject({ code: "unavailable" });
+        expect(await denied.json()).toEqual(generic);
         await assertUnavailable(form.slug, false);
         expect(persistedEffects()).toEqual(live);
 
@@ -619,7 +654,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         phase: "4",
         batch: "B",
         module: "4.1 Hosted Quotation Pages",
-        requirementId: "HP10,HP11",
+        requirementId: "HP10,HP11,SP02",
         scenarioId: "Populated Tenant Record Privacy, RSC Inspection & Cross-Tenant Denial",
         testCaseId: "IQ-P4-01-TC005,P4-B-EXP-02",
         tags: ["@phase4", "@pricing", "@security"],
@@ -649,8 +684,13 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       // Populate REAL customer enquiry + unpublished secret draft BEFORE probing (prevents empty-DB false passes)
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       const secretCustEmail = syntheticEmail("hp10-secret-customer");
-      const secretNote = `INTERNAL-PRIVATE-NOTE-${uniqueNonce("sec")}`;
+      const secretNote = `CUSTOMER-PRIVATE-NOTE-${uniqueNonce("sec")}`;
+      const businessNote = `BUSINESS-PRIVATE-NOTE-${uniqueNonce("sec")}`;
       const secretDraftTitle = `SECRET-UNPUBLISHED-DRAFT-${uniqueNonce("draft")}`;
+      const issuedTitle = `PRIVATE-ISSUED-${uniqueNonce("quote")}`;
+      const issued = await createIssuedPrivateQuotation(ownerA.api, workspaceA.id, {
+        title: issuedTitle, customerName: "Existing Customer Alice", customerEmail: secretCustEmail,
+      });
       try {
         const subRes = await anon.api.submitPublicEnquiry(formA.slug, {
           version: 1,
@@ -662,13 +702,42 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           answers: { rooms: "2", service: "regular" },
         });
         expect(subRes.status()).toBe(201);
+        const { receipt } = await subRes.json() as { receipt: { reference: string } };
+        expect((await ownerA.api.patchEnquiryFollowUp(workspaceA.id, receipt.reference, {
+          version: 1, status: "contacted", notes: businessNote,
+        })).status()).toBe(200);
 
         await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, updated.revision, {
           ...updated.configuration,
           title: secretDraftTitle,
         });
 
-        // Cross-tenant attacker (Owner B) rejected on read, draft, enquiries, and lifecycle actions
+        const protectedRecords = () => ({
+          forms: harness.queryJsonRows(`
+            select id, slug, last_version, published_version, paused_version
+            from public.workspace_quote_forms where workspace_id = '${workspaceA.id}' and id = '${formA.id}'
+          `),
+          drafts: harness.queryJsonRows(`
+            select revision, configuration from public.workspace_quote_drafts
+            where workspace_id = '${workspaceA.id}' and form_id = '${formA.id}'
+          `),
+          enquiries: harness.queryJsonRows(`
+            select to_jsonb(e) as snapshot from public.workspace_quote_enquiries e
+            where e.workspace_id = '${workspaceA.id}' and e.form_id = '${formA.id}'
+          `),
+          quotations: harness.queryJsonRows(`
+            select to_jsonb(v) as snapshot from public.workspace_quotation_versions v
+            where v.workspace_id = '${workspaceA.id}' and v.id = '${issued.quotationId}' order by v.revision
+          `),
+        });
+        const before = protectedRecords();
+        expect(before.forms).toHaveLength(1);
+        expect(before.drafts).toMatchObject([{ configuration: { title: secretDraftTitle } }]);
+        expect(before.enquiries).toMatchObject([{ snapshot: { id: receipt.reference, follow_up_notes: businessNote } }]);
+        expect(before.quotations).toHaveLength(1);
+        expect((await ownerA.api.getIssuedQuotationPdf(workspaceA.id, issued.quotationId, 1)).status()).toBe(200);
+
+        // Another workspace owner has no access to these records or lifecycle actions.
         for (const crossRes of [
           await ownerB.api.getDraft(workspaceA.id, formA.id),
           await ownerB.api.getEnquiries(workspaceA.id),
@@ -697,7 +766,11 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(body).not.toContain(secretCustEmail);
         expect(body).not.toContain("Existing Customer Alice");
         expect(body).not.toContain(secretNote);
+        expect(body).not.toContain(businessNote);
         expect(body).not.toContain(secretDraftTitle);
+        expect(body).not.toContain(issuedTitle);
+        expect(body).not.toContain(issued.quotationId);
+        expect(body).not.toContain(issued.token);
 
         const hiddenLogoRes = await anon.api.getPublicQuoteLogo(formA.slug, 1);
         expect(hiddenLogoRes.status()).toBe(404);
@@ -707,10 +780,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(hiddenCoverRes.status()).toBe(404);
         expect(hiddenCoverRes.headers()["cache-control"]).toContain("no-store");
 
-        // DB state remains completely intact with exact single enquiry row
-        expect(
-          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceA.id}'`)),
-        ).toBe(1);
+        expect(protectedRecords()).toEqual(before);
       } finally {
         await anon.context.close();
       }

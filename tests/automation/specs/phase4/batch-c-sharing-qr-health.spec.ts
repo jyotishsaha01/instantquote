@@ -304,16 +304,23 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       });
 
       const externalCalls: string[] = [];
-      owner.page.on("request", (req) => {
-        const u = req.url();
-        if (u.startsWith("http") && new URL(u).origin !== qaEnv.baseURL) externalCalls.push(u);
-      });
+      const outgoingWrites: string[] = [];
+      const monitorShareRequest = (req: import("@playwright/test").Request) => {
+        const url = new URL(req.url());
+        if (["http:", "https:"].includes(url.protocol) && url.origin !== new URL(qaEnv.baseURL).origin) {
+          externalCalls.push(url.origin);
+        }
+        if (!["GET", "HEAD", "OPTIONS"].includes(req.method())) {
+          outgoingWrites.push(`${req.method()} ${url.origin}${url.pathname}`);
+        }
+      };
 
       const integrationPage = new WebsiteIntegrationPage(owner.page);
       await integrationPage.goto({ form: formA.id, share: true });
       const shareSection = integrationPage.shareSection;
       await expect(shareSection).toBeVisible();
       const sharedUrl = new URL(`/quote/${formA.slug}?via=shared`, qaEnv.baseURL).href;
+      owner.page.context().on("request", monitorShareRequest);
 
       // SQ23 + SQ25: Zero social OAuth / connect prompts anywhere on share UI
       await expect(owner.page.getByText(/connect (?:facebook|instagram|whatsapp|social)|sign in to (?:facebook|instagram)/iu)).toHaveCount(0);
@@ -399,6 +406,12 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(pngHeight).toBe(pngWidth);
       const decodedPng = await decodePngQr(pngBytes);
       expect(decodedPng.text).toBe(new URL(`/quote/${formA.slug}?via=qr`, qaEnv.baseURL).href);
+      const destination = (url: string) => {
+        const { pathname, search } = new URL(url);
+        return pathname + search;
+      };
+      const sharedPath = destination(sharedUrl);
+      const qrPath = destination(decodedPng.text);
       expect(decodedPng.quietZoneModules).toBeGreaterThanOrEqual(3.5);
       expect(decodedPng.contrastRatio).toBeGreaterThanOrEqual(15);
 
@@ -406,6 +419,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(qrAssetSrc).toContain('from "uqr"');
       expect(qrAssetSrc).not.toMatch(/qrserver|chart\.googleapis|bit\.ly|apikey|bearer/iu);
       expect(externalCalls).toEqual([]);
+      expect(outgoingWrites).toEqual([]);
+      owner.page.context().off("request", monitorShareRequest);
 
       // SQ25: Zero outbound social/email/enquiry/view mutations caused by owner share interactions
       expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)).toBe("0");
@@ -425,7 +440,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
         // Republish v2 shows $145.00 at canonical URL & decoded QR destination
-        for (const pathUrl of [`/quote/${formA.slug}?via=shared`, `/quote/${formA.slug}?via=qr`]) {
+        for (const pathUrl of [sharedPath, qrPath]) {
           await anon.page.goto(pathUrl);
           await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "2");
           await expect(anon.page.locator('[role="status"]').first()).toContainText("$145.00");
@@ -434,7 +449,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         // Pause -> UI unavailable + API submit 404 with 0 enquiries saved
         const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pubV2.updatedForm, "pause");
         expect(paused.status).toBe(200);
-        await anon.page.goto(`/quote/${formA.slug}?via=qr`);
+        await anon.page.goto(qrPath);
         await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
         const pauseSubmit = await anon.api.submitPublicEnquiry(formA.slug, {
           version: 2,
@@ -460,7 +475,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         const pubV3 = await publishForm(owner.api, workspace.id, restored.updatedForm, postRestoreDraft.revision);
         expect(pubV3.status).toBe(200);
 
-        await anon.page.goto(`/quote/${formA.slug}?via=qr`);
+        await anon.page.goto(qrPath);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "3");
         await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
         const restoredEmail = syntheticEmail("sq01-restored");
@@ -469,14 +484,21 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await anon.page.getByLabel("I agree to share my details for this enquiry").check();
         await anon.page.locator("form.customer-form button[type='submit']").click();
         await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
-        expect(
-          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${restoredEmail}'`)),
-        ).toBe(10_000);
+        const history = () => harness.queryJsonRows(`
+          select id, quote_version, total_cents, currency, source, answers, line_items
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${formA.id}' order by id
+        `);
+        const restoredSnapshot = history();
+        expect(restoredSnapshot).toMatchObject([{
+          id: await anon.page.locator(".enquiry-reference").textContent(),
+          quote_version: 3, total_cents: 10_000, currency: "USD", source: "qr",
+        }]);
 
         // Archive -> BOTH `?via=shared` & `?via=qr` block forms & direct API POST returns 404 preserving DB count at 1
         const archived = await runPublicationLifecycleAction(owner.api, workspace.id, pubV3.updatedForm, "archive");
         expect(archived.status).toBe(200);
-        for (const archUrl of [`/quote/${formA.slug}?via=shared`, `/quote/${formA.slug}?via=qr`]) {
+        for (const archUrl of [sharedPath, qrPath]) {
           await anon.page.goto(archUrl);
           await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
         }
@@ -489,7 +511,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           answers: {},
         });
         expect(archSubmit.status()).toBe(404);
-        expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)).toBe("1");
+        expect(history()).toEqual(restoredSnapshot);
       } finally {
         await anon.context.close();
       }
