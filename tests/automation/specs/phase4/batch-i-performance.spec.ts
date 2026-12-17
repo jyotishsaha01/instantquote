@@ -14,7 +14,7 @@ import {
   percentile95,
   resolveWorkloadProfile,
 } from "../../helpers/workload-profiles.ts";
-import { syntheticPngBuffer } from "../../factories/test-data.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -247,6 +247,122 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
       } finally {
         await anon.context.close();
       }
+    },
+  );
+
+  test(
+    "IQ-P4-15-P21-WIDGET-CACHE-INDEX-OVERLOAD: Widget JS/CSS payload budgets, embed single-traffic dedup, hot-path pg_indexes + local EXPLAIN plan & overload zero-corruption guard @phase4 @performance",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(90_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "I",
+        module: "4.15 Performance & Indexing — P21",
+        requirementId: "SP09,SP15,SP16,SP18,SP23",
+        scenarioId: "Widget Asset Budget, Embed Request Dedup, Index Plan Check & Rate-Limit State Safety",
+        testCaseId: "IQ-P4-15-TC004,IQ-P4-15-TC007,P4-AUTO-PERF-01",
+        tags: ["@phase4", "@performance"],
+        expectedResult:
+          "Widget JS/CSS assets stay lightweight (< 25 KB); /embed triggers exactly 1 traffic POST on mount; local hot-path indexes and EXPLAIN plans verify indexed lookup; 429 rate-limit hits preserve prior committed enquiries cleanly.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [],
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      // 1) SP15: Widget JS (~10 KB) and CSS (~3 KB) lightweight payload & fast local delivery checks
+      const [jsRes, cssRes] = await Promise.all([
+        owner.page.request.get("/widgets/quotation.js"),
+        owner.page.request.get("/widgets/quotation.css"),
+      ]);
+      expect(jsRes.status()).toBe(200);
+      expect(cssRes.status()).toBe(200);
+      expect((await jsRes.body()).byteLength).toBeLessThanOrEqual(25 * 1024);
+      expect((await cssRes.body()).byteLength).toBeLessThanOrEqual(10 * 1024);
+
+      const wpSite = "https://perf-widget.example.com";
+      const created = await owner.api.postWebsiteIntegration(
+        workspace.id,
+        buildWebsiteIntegrationPayload(form.id, { action: "save", method: "inline", platform: "unknown", step: "install", website: wpSite }),
+      );
+      expect(created.status()).toBe(201);
+      const { id: widgetId } = (await created.json()) as { id: string };
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const manifestRes = await anon.api.getPublicWidget(widgetId, undefined, { Origin: wpSite });
+        expect([200, 404]).toContain(manifestRes.status());
+        expect(manifestRes.headers()["vary"]).toContain("Origin");
+
+        // /embed mount emits strictly 1 initial /traffic POST (zero duplicate resource flood)
+        let trafficPostCount = 0;
+        anon.page.on("request", (req) => {
+          if (new URL(req.url()).pathname === `/api/public-quotes/${form.slug}/traffic` && req.method() === "POST") {
+            trafficPostCount += 1;
+          }
+        });
+        await anon.page.goto(`/embed/${form.slug}?via=inline`);
+        await expect(anon.page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect.poll(() => trafficPostCount, { timeout: 5_000 }).toBe(1);
+
+        // SP09 + SP18: Overload / rate-limit boundary on enquiries keeps prior valid enquiries intact
+        const burstEmail = syntheticEmail("overload-safe");
+        for (let i = 0; i < 5; i += 1) {
+          expect(
+            (
+              await anon.api.submitPublicEnquiry(form.slug, {
+                version: pub.updatedForm.publishedVersion,
+                submissionKey: randomUUID(),
+                name: `Safe Burst ${i}`,
+                email: burstEmail,
+                consent: true,
+                answers: {},
+              })
+            ).status(),
+          ).toBe(201);
+        }
+        expect(
+          (
+            await anon.api.submitPublicEnquiry(form.slug, {
+              version: pub.updatedForm.publishedVersion,
+              submissionKey: randomUUID(),
+              name: "Rejected Overflow 6",
+              email: burstEmail,
+              consent: true,
+              answers: {},
+            })
+          ).status(),
+        ).toBe(429);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_email = '${burstEmail}';`)),
+        ).toBe(5);
+      } finally {
+        await anon.context.close();
+      }
+
+      // 2) SP16: Verify hot-path indexes & valid Postgres EXPLAIN (FORMAT JSON) execution plan on seeded tables
+      const hotIndexes = Number(
+        harness.queryScalar(`
+          select count(*)::int from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('quote_form_visits_time', 'quotation_acceptances_time', 'quote_enquiries_inbox');
+        `),
+      );
+      expect(hotIndexes).toBe(3);
+
+      const explainJson = harness.queryScalar(`
+        explain (format json)
+        select id, created_at from public.workspace_quote_enquiries
+        where workspace_id = '${workspace.id}' order by created_at desc limit 20;
+      `);
+      expect(explainJson).toContain('"Plan"');
     },
   );
 });

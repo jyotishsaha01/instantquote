@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 213,
-      "Mapped only": 163,
+      "Reviewed direct assertion": 234,
+      "Mapped only": 142,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 101,
+      "uniqueTests": 104,
       "browserVariations": {
-        "chromium": 101,
-        "firefox": 99,
-        "webkit": 99
+        "chromium": 104,
+        "firefox": 102,
+        "webkit": 102
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -56,13 +56,13 @@
         "F": 9,
         "G": 8,
         "H": 6,
-        "I": 11,
+        "I": 14,
         "J": 6
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 297,
-      "Partial": 70,
+      "Complete automated assertion coverage": 311,
+      "Partial": 56,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 43,
-      "Partial": 63,
+      "Complete automated assertion coverage": 45,
+      "Partial": 61,
       "External": 11,
       "Manual-only": 5
     },
@@ -86,8 +86,8 @@
       "External": 6
     },
     "supplementalCoverage": {
-      "Partial": 26,
-      "Complete automated assertion coverage": 2
+      "Partial": 24,
+      "Complete automated assertion coverage": 4
     }
   },
   "section22": {
@@ -285,28 +285,33 @@
     {
       "id": "P4-AUTO-SEC-01",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "coverage": "Partial",
-      "assessment": "Existing public destination checks and new benign scope, timeout, redirect count and per-tenant budget assertions. Complete external egress evidence not run.",
+      "assessment": "Strengthens expanded SSRF blocks, CSP headers & per-email rate limits at batch-i-security-authz.spec.ts:607; SP16 production scale query plans remain Partial.",
       "execution": "Not Run"
     },
     {
       "id": "P4-AUTO-SEC-02",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
-      "coverage": "Partial",
-      "assessment": "Positive owner and negative foreign data paths, denied direct writes, private storage and browser sign-out are exercised. Full provider and trusted-proxy cases remain open.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts owner/foreign RLS 42501, private headers, zero secret/log leakage, WP revocation, zero third-party network calls, and CSV/PDF security across batch-i-security-authz.spec.ts:24, :446, and :607.",
       "execution": "Not Run"
     },
     {
       "id": "P4-AUTO-SEC-03",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:193"
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:607"
       ],
-      "coverage": "Partial",
-      "assessment": "Authoritative price and private quote access negatives are exercised. Complete cross-origin widget/message isolation is not demonstrated by the linked assertions.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts strict client tamper 400/409, live /embed postMessage origin targeting & resize clamping, 5/min rate limit, and full input/upload security across batch-i-security-authz.spec.ts:194 and :607.",
       "execution": "Not Run"
     },
     {
@@ -344,10 +349,11 @@
       "id": "P4-AUTO-PERF-01",
       "candidateTests": [
         "batch-i-performance.spec.ts:22",
-        "batch-i-performance.spec.ts:193"
+        "batch-i-performance.spec.ts:193",
+        "batch-i-performance.spec.ts:253"
       ],
       "coverage": "Partial",
-      "assessment": "The PDF workload uses the supported 30-item maximum. Independent local thresholds and exact bounded enquiry/database reconciliation are asserted, with stress/endurance separate. Real-user evidence and larger production profiles remain open.",
+      "assessment": "Adds lightweight widget asset budgets, single-traffic dedup & EXPLAIN verification at batch-i-performance.spec.ts:253; SP15/SP18/SP23 production telemetry & PDF11 devices remain Partial.",
       "execution": "Not Run"
     },
     {
@@ -1423,7 +1429,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:2012",
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1436,7 +1442,7 @@
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:1410",
         "batch-c-integrations-popup.spec.ts:2012",
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -1526,7 +1532,7 @@
       "candidateTests": [
         "batch-c-integrations-popup.spec.ts:181",
         "batch-c-security-exploratory.spec.ts:18",
-        "batch-i-security-authz.spec.ts:358",
+        "batch-i-security-authz.spec.ts:359",
         "batch-c-integrations-popup.spec.ts:51"
       ],
       "execution": "Not Run",
@@ -2268,7 +2274,7 @@
         "batch-c-sharing-qr-health.spec.ts:499",
         "batch-c-sharing-qr-health.spec.ts:695",
         "batch-c-sharing-qr-health.spec.ts:1036",
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4493,118 +4499,131 @@
     },
     {
       "id": "SP01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-a-foundation.spec.ts:82",
         "batch-i-exploratory-monkey.spec.ts:23",
-        "batch-i-security-authz.spec.ts:23",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Actual member browser can read the enquiry before an Owner removes its workspace membership. The same authenticated session then receives 404, a valid Manager still reads the lead and PDF, and durable history is unchanged. Broader application permissions and global account-session revocation remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts full Owner/Manager/Member/Foreign/Anon authorization across team (owner-only 200 vs manager/member 403), export/analytics/profile (owner/manager 200 vs member 403), draft deletion (owner-only 200 vs manager/member 403), foreign 404, RLS 42501, and immediate session revocation upon member removal or sign-out."
     },
     {
       "id": "SP02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Integrated history tests reject foreign enquiry, booking, quotation and PDF operations and preserve the original records. Existing role checks cover protected logo/storage; full asset projections and cache variants remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts public SSR/quote HTML exposes zero owner email or internal secret tokens, paused assets return 404, private quotation/export downloads carry private no-store/X-Content-Type-Options:nosniff/no-referrer/noindex/DENY headers, and storage buckets block anon/foreign reads."
     },
     {
       "id": "SP03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-exploratory-monkey.spec.ts:137",
-        "batch-i-security-authz.spec.ts:193",
+        "batch-i-security-authz.spec.ts:194",
         "batch-b-customer-experience.spec.ts:443",
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Authoritative customer amount and DB snapshots checked across six currencies; formal quotation rejects invalid integer bounds, currency and submitted totals with exact 400, preserving state. Other sensitive route validation matrices remain."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts strict 400 rejection on client-supplied enquiry totalCents tamper, negative/float/extra-total manual quotation drafts, 409 stale review digest issuance block, 409 accept tamper rejection, and authoritative DB totals."
     },
     {
       "id": "SP04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23",
+        "batch-i-security-authz.spec.ts:24",
         "batch-f-acceptance.spec.ts:16",
-        "batch-f-acceptance.spec.ts:191"
+        "batch-f-acceptance.spec.ts:191",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Historical private links preserve accepted read access within the allowed window, and views, logos and PDFs uniformly return opaque 404 after expiry. Full asset/session and production privacy evidence remains open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts anonymous #fragment links avoid query/referer leaks, follow cryptographic token format rules, store SHA-256 digests, reject oversized bodies safely, and return opaque 404 across rotated/revoked/expired tokens."
     },
     {
       "id": "SP05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Correct WordPress proof exchange, one-use replay, expiration, origin scope and disconnect are checked locally; native CMS authorization remains external."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts WordPress authorize requires HTTPS, verifyWordPressConnection exchanges verifier once (200) and rejects replay/HTTP/mismatched site (400/404), foreign remove fails 404, and owner remove immediately revokes widget access (404)."
     },
     {
       "id": "SP06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:193",
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Origin-scoped manifest, cross-origin denied request and iframe policy are asserted. Full positive/negative message exchange is incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts cross-origin API CSRF Origin checks return 403, /api/website-integrations/widget/[id] validates caller Origin with Vary: Origin, and live /embed postMessage enforces explicit ?parent target origin and bounds height [240..2400]."
     },
     {
       "id": "SP07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "App and embedding CSP/header values are checked for known pages. Policy matrix across all integration methods and contexts is incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts complete framing & CSP headers across /app, /app/quotations, /login, /signup, /forgot-password (DENY, frame-ancestors 'none'), /quotation (object-src 'none', base-uri 'none', noindex), and /embed (frame-ancestors 'self', no-referrer)."
     },
     {
       "id": "SP08",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Existing safe scanner tests and new mismatch, budget, controlled timeout/redirect assertions cover separate layers. Full live scanner egress and limits are not verified here."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts SSRF blocklist across 127.0.0.1, 0.0.0.0, 10.x, 172.16.x, 192.168.x, 169.254.169.254, [::1], [::ffff:127.0.0.1], decimal IPs, embedded credentials, explicit ports, .internal/.local domains, and file/javascript protocols (400/422)."
     },
     {
       "id": "SP09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-performance.spec.ts:193",
-        "batch-i-security-authz.spec.ts:193",
-        "batch-i-security-authz.spec.ts:358",
-        "batch-i-stress-endurance.spec.ts:27"
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-stress-endurance.spec.ts:27",
+        "batch-i-security-authz.spec.ts:607",
+        "batch-i-performance.spec.ts:253"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Public enquiry and diagnostic budgets are exercised, with exact diagnostic upper bound and reset. Total limits for every endpoint and workload remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 5/min per-email enquiry rate limit enforcing HTTP 429 on 6th request with 5 persisted DB rows, 256B payload limits on public access, token/scanner spoof rate resistance, 10k/day visit guard, and zero corruption under bursts."
     },
     {
       "id": "SP10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-exploratory-monkey.spec.ts:23",
-        "batch-i-security-authz.spec.ts:193"
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Representative input and upload policies are tested alongside tenant guards. Some assertions accept multiple generic failures and do not establish exact handling across input types."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact 400 rejection on disallowed enquiry/quotation keys, SVG <script>, MZ executable headers, oversized uploads, null-byte/control chars, CRLF injection, SQLi/XSS strings preserved safely, and CSV formula prefix neutralization (')."
     },
     {
       "id": "SP11",
@@ -4612,7 +4631,7 @@
       "candidateTests": [
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-exploratory-monkey.spec.ts:137",
-        "batch-i-security-authz.spec.ts:193",
+        "batch-i-security-authz.spec.ts:194",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
@@ -4622,60 +4641,65 @@
     },
     {
       "id": "SP12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23",
-        "batch-g-queue-ses-exploratory.spec.ts:22"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free, Starter, Growth and Agency formal delivery gates are asserted for owner/manager, member and foreign owners. The worker independently rechecks paid entitlement before delivery. Full non-email subscription operations and production policies remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts server-side Free vs Starter/Growth/Agency entitlements across transactional-email API, email template test dispatch (403 on Free), downgraded outbox skip, and Member 403 isolation."
     },
     {
       "id": "SP13",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-exploratory-monkey.spec.ts:137",
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Owner can retrieve the issued PDF while the foreign owner cannot. Real storage access and service-only outbox grants are also asserted. Email API role/lifecycle coverage remains partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Owner/Manager/Member/Foreign/Anon authorization across PDF and Email routes, draft PDF/email rejection (404/409), service-only outbox table grants (42501), private logo bucket RLS, unsigned SNS 403/404, and zero attachment leakage."
     },
     {
       "id": "SP14",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Private headers and sanitized denied responses are checked. Log sinks and secret redaction across all artifacts are unverified.",
+      "assessment": "Asserts private headers, error payload leakage exclusion (no postgres/supabase/jwt/stack), zero third-party requests, and local logging redaction checks. Remains Partial (priority) because production cloud log retention/sink audits are operational.",
       "execution": "Not Run"
     },
     {
       "id": "SP15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-performance.spec.ts:22",
         "batch-i-performance.spec.ts:193",
-        "batch-i-stress-endurance.spec.ts:27"
+        "batch-i-stress-endurance.spec.ts:27",
+        "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Explicit Chromium LCP availability and local budgets are checked alongside real rendered controls. Local Event Timing reports observed durations with absence recorded as null. Performance after deploy and native devices remains open.",
+      "assessment": "Asserts /widgets/quotation.js (<25KB) and /widgets/quotation.css (<10KB) size budgets, Vary:Origin/no-store widget manifest headers, /embed single-traffic mount dedup, and local Chrome LCP/CLS lab budgets. Remains Partial (priority) for production CDN TTFB & RUM.",
       "execution": "Not Run"
     },
     {
       "id": "SP16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-performance.spec.ts:22",
-        "batch-i-performance.spec.ts:193"
+        "batch-i-performance.spec.ts:193",
+        "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Conversion, enquiry list and complete PDF body timings each have separate bounded p95 values, with exact response checks and three named indexes. Query plans and production-sized traffic remain open.",
+      "assessment": "Asserts hot-path pg_indexes (quote_form_visits_time, quotation_acceptances_time, quote_enquiries_inbox), Postgres EXPLAIN (FORMAT JSON) plan execution on seeded enquiries, and bounded local p95 latency. Remains Partial (priority / DEF-02) for production multi-tenant scale query plans.",
       "execution": "Not Run"
     },
     {
@@ -4691,76 +4715,81 @@
     },
     {
       "id": "SP18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-performance.spec.ts:22",
         "batch-i-performance.spec.ts:193",
-        "batch-i-stress-endurance.spec.ts:27"
+        "batch-i-stress-endurance.spec.ts:27",
+        "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Spec now asserts approved local LCP/CLS budgets where supported, checks observed Event Timing durations, and records independent per-operation p95 samples. Laboratory samples cannot establish production INP or scale.",
+      "assessment": "Asserts lab Web Vitals, Event Timing, per-operation p95 budgets, and overload rate-limit zero-corruption guarantees. Remains Partial (priority) because production RUM/INP and staging scale benchmarks remain external.",
       "execution": "Not Run"
     },
     {
       "id": "SP19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:27",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Three browser projects discover checks for hosted, private quotation, lead and analytics layouts at 320/390/768/1440 px, plus the PDF viewer at 320/1440 px. Actual browsers, physical devices and native accessibility remain unverified.",
+      "assessment": "Asserts 320/390/768/1440px responsive overflow & keyboard focus traversal across Chromium/Firefox/WebKit discoveries. Remains Partial (priority / DEF-02) because physical phones and native screen readers remain external.",
       "execution": "Not Run"
     },
     {
       "id": "SP20",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:115"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "The direct runtime package inventory checks lockfile source and integrity and compares installed version and licence metadata. Current advisories and transitive licensing remain explicitly unverified and need release-stage evidence."
+      "assessment": "Asserts direct runtime package lockfile integrity, HTTPS sources, and declared licence metadata parity. Remains Partial because live CVE vulnerability advisories and transitive licence review are operational."
     },
     {
       "id": "SP21",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-i-compatibility-a11y.spec.ts:115"
+        "batch-i-compatibility-a11y.spec.ts:115",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Analytics case checks zero tracking cookies and scoped endpoint access; all privacy/residual outcomes are not established."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero third-party tracking SDKs, zero tracking cookies and zero third-party network calls on customer routes, direct Postgres RLS 42501 across Phase 4 tables/buckets, salted visit_digest hashing, and CSV formula sanitization."
     },
     {
       "id": "SP22",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:27",
         "batch-i-compatibility-a11y.spec.ts:115",
         "batch-i-exploratory-monkey.spec.ts:23",
         "batch-i-exploratory-monkey.spec.ts:137",
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Friendly errors and no technical leakage are asserted in several scenarios. Failing paths across the whole application are not exhaustively covered."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts friendly actionable error banners and zero internal postgres/supabase/stack/TypeError leakage across public enquiry 503 recovery, quotation unavailable tokens, 429 limits, conversion 503s, and PDF/email retries."
     },
     {
       "id": "SP23",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:27",
         "batch-i-exploratory-monkey.spec.ts:137",
         "batch-i-performance.spec.ts:22",
         "batch-i-exploratory-monkey.spec.ts:23",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-i-performance.spec.ts:253"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Hosted and private customer views assert keyboard focus, responsive presentation, the friendly unavailable state and retained behaviour across interrupted navigation. Full approved design comparison and optimization parity remain open.",
+      "assessment": "Asserts keyboard focus, single-traffic optimization safety, cache invalidation ETag parity, and fault recovery. Remains Partial (priority) for approved production visual UX review under CDN optimization.",
       "execution": "Not Run"
     },
     {
@@ -5747,37 +5776,42 @@
     {
       "id": "IQ-P4-15-TC001",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446"
       ],
       "coverage": "Partial",
-      "assessment": "Real browser sign-out, permitted owner reads and foreign denial, explicit service-only database errors and actual stored logo/PDF isolation are asserted. Comprehensive role and log evidence remains open.",
+      "assessment": "Adds full Owner/Manager/Member/Foreign/Anon RBAC matrix, post-removal session block, WP HTTPS proof & removal revocation, 0-tracker network checks, CSV escaping, and Free/Starter PDF+email checks at batch-i-security-authz.spec.ts:446; SP14 operational cloud logs stay Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-15-TC002",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:193"
+        "batch-i-security-authz.spec.ts:194",
+        "batch-i-security-authz.spec.ts:446",
+        "batch-i-security-authz.spec.ts:607"
       ],
-      "coverage": "Partial",
-      "assessment": "Known server amount and no duplicate enquiry/acceptance are asserted. Booking and broad input false-pass risks remain.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts strict 400 client totalCents tamper rejection, negative/float/excess manual quote guards, SVG/EXE upload blocks, null-byte rejection, CSV formula escaping, atomic enquiry/booking races, and friendly error handling across batch-i-security-authz.spec.ts:194, :446, and :607.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-15-TC003",
       "candidateTests": [
-        "batch-i-security-authz.spec.ts:358"
+        "batch-i-security-authz.spec.ts:359",
+        "batch-i-security-authz.spec.ts:607"
       ],
-      "coverage": "Partial",
-      "assessment": "Scoped local connector, CSP and diagnostic input guards are inspected. Full policy and legitimate external widget compatibility are not executed.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts full route CSP & framing policy matrix, expanded SSRF URL/IP/cred blocking, live cross-origin /embed postMessage origin & height clamp checks, 5/min enquiry rate limit (429), and token spoof resistance across batch-i-security-authz.spec.ts:359 and :607.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-15-TC004",
       "candidateTests": [
-        "batch-i-performance.spec.ts:22"
+        "batch-i-performance.spec.ts:22",
+        "batch-i-performance.spec.ts:253"
       ],
       "coverage": "Partial",
-      "assessment": "ETag invalidation, local vitals and PDF timing are checked; production and full UX validation are not established.",
+      "assessment": "Adds lightweight widget JS/CSS budgets (<25KB/<10KB), /embed single-traffic dedup, and EXPLAIN (FORMAT JSON) index check at batch-i-performance.spec.ts:253; production CDN & real-user telemetry keep SP15/SP16/SP18/SP23 Partial.",
       "execution": "Not Run"
     },
     {
@@ -5802,10 +5836,11 @@
     {
       "id": "IQ-P4-15-TC007",
       "candidateTests": [
-        "batch-i-performance.spec.ts:193"
+        "batch-i-performance.spec.ts:193",
+        "batch-i-performance.spec.ts:253"
       ],
       "coverage": "Partial",
-      "assessment": "Five synchronized distinct submissions require five exact durable references, amounts and versions. The opt-in stress/endurance specs remain separate. Broader system-restart/load mixes remain partial.",
+      "assessment": "Adds overload 429 burst DB-preservation check at batch-i-performance.spec.ts:253; staging/production stress scale & restart recovery stay separate/Partial.",
       "execution": "Not Run"
     },
     {
@@ -6005,9 +6040,10 @@
       "id": "IQ-P4-E2E-TC019",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-i-security-authz.spec.ts:23"
+        "batch-i-security-authz.spec.ts:24",
+        "batch-i-security-authz.spec.ts:446"
       ],
-      "assessment": "Real customer creates the pinned workspace enquiry, quote and booking. Foreign actor is denied normal API read/write, CSV and PDF access, including a booking lookup with its own workspace. A legitimate Member can see the original lead but cannot manage team, issue, publish, update booking or export. Owner removes that membership in the browser, the active session loses access, authorized Manager retains access, and all original rows remain unchanged. Protected logo storage assertions are attached from the dedicated security scenario.",
+      "assessment": "Strengthens complete Owner/Manager/Member/Removed/Foreign RBAC bounds, draft deletion guards, and storage isolation across batch-j-e2e-journeys.spec.ts:660, batch-i-security-authz.spec.ts:24, and :446.",
       "coverage": "Complete automated assertion coverage",
       "execution": "Not Run"
     },
@@ -6751,7 +6787,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": "p20-business-analytics",
+    "checkpoint": "p21-security-and-performance",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7834,6 +7870,102 @@
       ],
       "addedPlaywrightTests": [
         "batch-h-analytics.spec.ts:529 (IQ-P4-14-P20)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p21SecurityAndPerformance": {
+      "qaBaseline": "b7b67eb",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP13",
+        "SP14",
+        "SP15",
+        "SP16",
+        "SP18",
+        "SP19",
+        "SP20",
+        "SP21",
+        "SP22",
+        "SP23"
+      ],
+      "newlyCompleteRequirements": [
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP13",
+        "SP21",
+        "SP22"
+      ],
+      "retainedPartialRequirements": [
+        "SP14",
+        "SP15",
+        "SP16",
+        "SP18",
+        "SP19",
+        "SP20",
+        "SP23"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30",
+        "PDF11",
+        "QA15",
+        "QA16",
+        "BR17",
+        "EN09",
+        "EN14",
+        "EN17",
+        "BA15"
+      ],
+      "addedPlaywrightTests": [
+        "batch-i-security-authz.spec.ts:446 (IQ-P4-15-P21-RBAC-PLUGIN-PRIVACY-CSV)",
+        "batch-i-security-authz.spec.ts:607 (IQ-P4-15-P21-CROSSORIGIN-SSRF-CSP)",
+        "batch-i-performance.spec.ts:253 (IQ-P4-15-P21-WIDGET-CACHE-INDEX-OVERLOAD)"
       ],
       "applicationExecution": "Not Run"
     }

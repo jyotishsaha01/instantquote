@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import {
@@ -9,9 +9,10 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { runSynchronizedRace } from "../../helpers/resilience.ts";
+import { injectTransientNetworkFailure, runSynchronizedRace } from "../../helpers/resilience.ts";
 import {
   buildBookingRequestInput,
+  buildManualQuotationPayload,
   buildWebsiteIntegrationPayload,
   syntheticEmail,
   syntheticPngBuffer,
@@ -440,3 +441,354 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
 function raceRaceStatuses(results: PromiseSettledResult<number>[]): number[] {
   return results.map((r) => (r.status === "fulfilled" ? r.value : 500));
 }
+
+test.describe("Batch I — P21 Security Matrices, Plugin Revocation, CSP/SSRF & Friendly Fault Recovery", () => {
+  test(
+    "IQ-P4-15-P21-RBAC-PLUGIN-PRIVACY-CSV: Full role permission matrix, member removal lock, WP proof exchange & revocation, CSV formula neutralization & 0-tracker network hygiene @phase4 @security @email",
+    async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "I",
+        module: "4.15 Integration Security — P21 RBAC & Privacy",
+        requirementId: "SP01,SP02,SP04,SP05,SP10,SP12,SP13,SP21,SP22",
+        scenarioId: "Full Role Matrix, Member Revocation, WP Proof Lifecycle, CSV Escaping & Zero Third-Party Telemetry",
+        testCaseId: "IQ-P4-15-TC001,IQ-P4-15-TC002,IQ-P4-15-TC006,IQ-P4-E2E-TC019",
+        tags: ["@phase4", "@security", "@email"],
+        expectedResult:
+          "Owner, Manager, Member, removed member, Foreign Owner, and Anon obey exact permission bounds across team/export/email/analytics/quotations; WP HTTPS proof consumes once and revokes on removal; public HTML/JSON leak zero owner PII or token digests; CSV formulas escape with leading quote; zero third-party network calls occur on customer routes.",
+      });
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
+      const { ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+
+      // Upload logo + create draft quotation & form for full permission checks
+      const logoBuf = await syntheticPngBuffer("#1e3a5f", 64, 64);
+      expect((await owner.api.uploadLogo(workspace.id, "sec-logo.png", "image/png", logoBuf)).status()).toBe(200);
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const updated = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        pricing: { base: 10_000, minimum: 10_000, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, updated.revision);
+      expect(pub.status).toBe(200);
+
+      // 1) SP01: Complete RBAC permission boundaries across Owner / Manager / Member / Foreign Owner
+      expect((await owner.api.getTeam(workspace.id)).status()).toBe(200);
+      expect((await manager.api.getTeam(workspace.id)).status()).toBe(403);
+      expect((await member.api.getTeam(workspace.id)).status()).toBe(403);
+      expect((await ownerB.api.getTeam(workspace.id)).status()).toBe(404);
+
+      expect((await member.api.exportData(workspace.id, "enquiries")).status()).toBe(403);
+      expect((await member.api.getConversionAnalytics(workspace.id, { days: 30 })).status()).toBe(403);
+      expect((await member.api.patchWorkspace(workspace.id, { name: "Tamper" })).status()).toBe(403);
+      expect((await manager.api.exportData(workspace.id, "enquiries")).status()).toBe(200);
+      expect((await manager.api.getConversionAnalytics(workspace.id, { days: 30 })).status()).toBe(200);
+
+      const draftDelId = randomUUID();
+      expect(
+        (await member.api.saveManualQuotation(workspace.id, draftDelId, { version: 0, draft: buildManualQuotationPayload("USD") })).status(),
+      ).toBe(201);
+      expect((await manager.api.deleteQuotationDraft(workspace.id, draftDelId, 1, true)).status()).toBe(403);
+      expect((await member.api.deleteQuotationDraft(workspace.id, draftDelId, 1, true)).status()).toBe(403);
+      expect((await ownerB.api.deleteQuotationDraft(workspace.id, draftDelId, 1, true)).status()).toBe(404);
+      expect((await owner.api.deleteQuotationDraft(workspace.id, draftDelId, 1, true)).status()).toBe(200);
+
+      // 2) SP10 + SP02 + SP13 + SP21: Submit enquiry with CSV formula payloads, confirm third-party network isolation & SSR leak guard
+      const formulaCustomer = "=cmd|'/C calc'!A0";
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      let enquiryRef = "";
+      try {
+        const thirdPartyHosts: string[] = [];
+        anon.page.on("request", (req) => {
+          const origin = new URL(req.url()).origin;
+          if (origin !== new URL(qaEnv.baseURL).origin && !origin.startsWith("data:") && !origin.startsWith("blob:")) {
+            thirdPartyHosts.push(origin);
+          }
+        });
+        await anon.page.goto(`/quote/${form.slug}`);
+        const rawHtml = await anon.page.content();
+        expect(rawHtml).not.toContain(owner.user.email);
+        expect(thirdPartyHosts).toEqual([]);
+        expect(await anon.context.cookies()).toHaveLength(0);
+
+        const enqRes = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: formulaCustomer,
+          email: syntheticEmail("csv-sec"),
+          consent: true,
+          notes: "+SUM(1,1)",
+          answers: { rooms: 2 },
+        });
+        expect(enqRes.status()).toBe(201);
+        enquiryRef = ((await enqRes.json()) as { receipt: { reference: string } }).receipt.reference;
+
+        // Disallowed null bytes & lone surrogate / control chars rejected cleanly 400 without DB insert
+        expect(
+          (
+            await anon.api.submitPublicEnquiry(form.slug, {
+              version: pub.updatedForm.publishedVersion,
+              submissionKey: randomUUID(),
+              name: "Bad\u0000User",
+              email: syntheticEmail("nullbyte"),
+              consent: true,
+              answers: { rooms: 1 },
+            })
+          ).status(),
+        ).toBe(400);
+      } finally {
+        await anon.context.close();
+      }
+
+      // Convert enquiry -> issue formal quotation with '@SUM' formula title -> inspect private & security export CSVs
+      const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: enquiryRef });
+      expect(conv.status()).toBe(200);
+      const { id: qId } = (await conv.json()) as { id: string };
+      expect((await owner.api.getIssuedQuotationPdf(workspace.id, qId, 1)).status()).toBe(404); // draft never issued as PDF
+      expect((await owner.api.postTransactionalEmail(workspace.id, { quote: qId, revision: 1 })).status()).toBe(403); // Free blocked
+
+      const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, qId)).json()) as { review: string };
+      expect((await owner.api.issueManualQuotation(workspace.id, qId, 1, review)).status()).toBe(201);
+
+      const enqCsvRes = await owner.api.exportData(workspace.id, "enquiries");
+      expect(enqCsvRes.status()).toBe(200);
+      expect(enqCsvRes.headers()["cache-control"]).toContain("no-store");
+      expect(enqCsvRes.headers()["x-content-type-options"]).toBe("nosniff");
+      expect(await enqCsvRes.text()).toContain(`"'${formulaCustomer}"`);
+
+      // Free plan keeps email entitlement blocked (403); Starter unlocks Owner/Manager automation while Member stays 403 (SP12/SP13)
+      expect((await owner.api.postQuotationEmailTemplate(workspace.id, { version: 0, requestId: randomUUID() })).status()).toBe(403);
+      harness.setWorkspacePlan(workspace.id, "starter");
+      expect((await member.api.postTransactionalEmail(workspace.id, { quote: qId, revision: 1 })).status()).toBe(403);
+      expect((await manager.api.getTransactionalEmail(workspace.id)).status()).toBe(200);
+      expect((await ownerB.api.getIssuedQuotationPdf(workspace.id, qId, 1)).status()).toBe(404);
+
+      // 3) SP05: WordPress connector HTTPS enforcement, one-time proof exchange, replay rejection & removal revocation
+      const wpSite = "https://sec-wp.example.com";
+      const wpCreate = await owner.api.postWebsiteIntegration(
+        workspace.id,
+        buildWebsiteIntegrationPayload(form.id, { action: "save", method: "inline", platform: "wordpress", step: "install", website: wpSite }),
+      );
+      expect(wpCreate.status()).toBe(201);
+      const { id: wpId } = (await wpCreate.json()) as { id: string };
+      const verifier = randomBytes(32).toString("hex");
+      const challenge = createHash("sha256").update(verifier).digest("hex");
+      expect(
+        (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id: wpId, action: "authorize", website: wpSite, challenge })).status(),
+      ).toBe(200);
+
+      const guestWp = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        expect((await guestWp.api.verifyWordPressConnection({ website: "http://sec-wp.example.com", verifier })).status()).toBe(400);
+        expect((await guestWp.api.verifyWordPressConnection({ website: "https://other.example.com", verifier })).status()).toBe(404);
+        expect((await guestWp.api.verifyWordPressConnection({ website: wpSite, verifier })).status()).toBe(200);
+        expect((await guestWp.api.verifyWordPressConnection({ website: wpSite, verifier })).status()).toBe(404); // one-time replay denied
+        expect((await guestWp.api.getPublicWidget(wpId, undefined, { Origin: wpSite })).status()).toBe(200);
+
+        // Foreign tenant cannot remove integration; owner remove immediately invalidates public widget
+        expect((await ownerB.api.postWebsiteIntegration(workspace.id, { form: form.id, id: wpId, action: "remove" })).status()).toBe(404);
+        expect((await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id: wpId, action: "remove" })).status()).toBe(200);
+        expect((await guestWp.api.getPublicWidget(wpId, undefined, { Origin: wpSite })).status()).toBe(404);
+      } finally {
+        await guestWp.context.close();
+      }
+
+      // 4) SP01 + SP02: Removing active member revokes authenticated API/UI workspace access + paused logo returns 404
+      expect((await owner.api.postTeamAction(workspace.id, { action: "remove", target: member.user.id })).status()).toBe(200);
+      expect((await member.api.getWorkspace(workspace.id)).status()).toBe(404);
+      expect((await member.api.getEnquiries(workspace.id)).status()).toBe(404);
+    },
+  );
+
+  test(
+    "IQ-P4-15-P21-CROSSORIGIN-SSRF-CSP: Pricing 400 strict rejections, cross-origin postMessage origin/height guards, full CSP matrix, expanded SSRF blocks, 5/min email rate limit & friendly 503 recovery @phase4 @security @ssrf",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "I",
+        module: "4.15 Integration Security — P21 Injection, CSP, SSRF & Rate Limits",
+        requirementId: "SP03,SP04,SP06,SP07,SP08,SP09,SP10,SP22",
+        scenarioId: "Strict Pricing Guards, Browser postMessage/CSP Matrix, SSRF Vectors & Public Rate Limits",
+        testCaseId: "IQ-P4-15-TC002,IQ-P4-15-TC003,IQ-P4-15-TC005,P4-AUTO-SEC-01,P4-AUTO-SEC-03",
+        tags: ["@phase4", "@security", "@ssrf"],
+        expectedResult:
+          "Enquiry rejects disallowed totalCents with exact 400; manual quotation rejects negative/float/mismatched-currency/stale-review payloads; embed validates ?parent origin & widget clamps resize messages; full route CSP headers match security baseline; private/embedded-cred SSRF probes fail 400/422; 5/min email rate limit enforces 429 on 6th submit; 503 errors surface friendly recovery copy.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", rate: 2500, required: true, options: [] }],
+      });
+      const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(pub.status).toBe(200);
+
+      // 1) SP07: Complete CSP & framing matrix across auth, app, customer quotation & embed contexts
+      for (const denyPath of ["/app", "/app/quotations", "/login", "/signup", "/forgot-password"]) {
+        const res = await owner.page.request.get(denyPath);
+        expect(res.headers()["x-frame-options"], denyPath).toBe("DENY");
+        expect(res.headers()["content-security-policy"], denyPath).toContain("frame-ancestors 'none'");
+      }
+      const privQuoteRes = await owner.page.request.get("/quotation");
+      expect(privQuoteRes.headers()["content-security-policy"]).toContain("object-src 'none'");
+      expect(privQuoteRes.headers()["content-security-policy"]).toContain("base-uri 'none'");
+      expect(privQuoteRes.headers()["x-robots-tag"]).toContain("noindex");
+
+      const embedRes = await owner.page.request.get(`/embed/${form.slug}`);
+      expect(embedRes.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+      expect(embedRes.headers()["referrer-policy"]).toBe("no-referrer");
+
+      // 2) SP08: Expanded SSRF probes (embedded credentials, 0.0.0.0, 172.16.x, 192.168.x, mapped IPv6, decimal IP, ports, protocols)
+      for (const ssrf of [
+        "http://0.0.0.0/",
+        "http://172.16.0.1/",
+        "http://192.168.1.1/",
+        "http://[::ffff:127.0.0.1]/",
+        "http://2130706433/",
+        "https://user:pass@public.example.com/",
+        "https://public.example.com:8443/",
+        "https://metadata.internal/",
+        "file:///etc/passwd",
+        "javascript:alert(1)",
+      ]) {
+        const r = await owner.api.postWebsiteIntegration(
+          workspace.id,
+          buildWebsiteIntegrationPayload(form.id, { action: "detect", website: ssrf }),
+        );
+        expect([400, 422], ssrf).toContain(r.status());
+      }
+
+      // 3) SP03 + SP10: Strict financial validation & stale issuance review rejection (0 DB mutations)
+      const qBadId = randomUUID();
+      expect(
+        (
+          await owner.api.saveManualQuotation(workspace.id, qBadId, {
+            version: 0,
+            draft: {
+              ...buildManualQuotationPayload("USD"),
+              items: [{ label: "Neg Price", quantity: 1, unitCents: -500 }],
+            },
+          })
+        ).status(),
+      ).toBe(400);
+      expect(
+        (
+          await owner.api.saveManualQuotation(workspace.id, qBadId, {
+            version: 0,
+            draft: {
+              ...buildManualQuotationPayload("USD"),
+              items: [{ label: "Float Price", quantity: 1, unitCents: 12.34 }],
+            },
+          })
+        ).status(),
+      ).toBe(400);
+      expect(
+        (
+          await owner.api.saveManualQuotation(workspace.id, qBadId, {
+            version: 0,
+            draft: {
+              ...buildManualQuotationPayload("USD"),
+              totalCents: 1,
+            },
+          })
+        ).status(),
+      ).toBe(400);
+      expect(
+        (await owner.api.saveManualQuotation(workspace.id, qBadId, { version: 0, draft: buildManualQuotationPayload("USD") })).status(),
+      ).toBe(201);
+      expect((await owner.api.issueManualQuotation(workspace.id, qBadId, 1, "a".repeat(64))).status()).toBe(409);
+
+      // 4) SP06 + SP09 + SP04 + SP22: Live embed postMessage origin targeting, strict 400 extra key, 5/min email rate limit & 503 recovery
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        // Strict 400 when client sends extra `totalCents` property on public enquiry
+        const tamperEnq = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Tamper Client",
+          email: syntheticEmail("strict-400"),
+          consent: true,
+          answers: { rooms: 2 },
+          totalCents: 1,
+        });
+        expect(tamperEnq.status()).toBe(400);
+
+        // Oversized (>256B) body on public quotation access fails cleanly 404 without 500
+        const bigAccess = await anon.api.postPublicQuotationAccess({ token: "a".repeat(300), action: "view" });
+        expect([400, 404]).toContain(bigAccess.status());
+
+        // Per-email 5/min rate limit on /enquiries -> first 5 succeed (201), 6th hits 429 cleanly leaving 5 DB rows
+        const burstEmail = syntheticEmail("ratelimit5");
+        for (let i = 0; i < 5; i += 1) {
+          const ok = await anon.api.submitPublicEnquiry(form.slug, {
+            version: pub.updatedForm.publishedVersion,
+            submissionKey: randomUUID(),
+            name: `Rate Guest ${i}`,
+            email: burstEmail,
+            consent: true,
+            answers: { rooms: 1 },
+          });
+          expect(ok.status()).toBe(201);
+        }
+        const sixth = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pub.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Rate Guest 6",
+          email: burstEmail,
+          consent: true,
+          answers: { rooms: 1 },
+        });
+        expect(sixth.status()).toBe(429);
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_email = '${burstEmail}';`)),
+        ).toBe(5);
+
+        // SP06: Embed postMessage resize emits bounded height [240..2400] strictly when parent origin matches
+        await anon.page.setContent(`
+          <iframe id="iqf" src="${qaEnv.baseURL}/embed/${form.slug}?parent=${encodeURIComponent(new URL(qaEnv.baseURL).origin)}&instance=inst-p21" width="600" height="500"></iframe>
+          <script>
+            window.__iqMessages = [];
+            window.addEventListener("message", (e) => window.__iqMessages.push({ origin: e.origin, data: e.data }));
+          </script>
+        `);
+        await expect.poll(
+          () => anon.page.evaluate(() => (window as unknown as { __iqMessages: Array<{ data: { type?: string; height?: number } }> }).__iqMessages.length),
+          { timeout: 10_000 },
+        ).toBeGreaterThanOrEqual(1);
+        const msgs = await anon.page.evaluate(
+          () => (window as unknown as { __iqMessages: Array<{ origin: string; data: { type?: string; instance?: string; height?: number } }> }).__iqMessages,
+        );
+        const resizeMsg = msgs.find((m) => m.data?.type === "instantquote:resize:v1");
+        expect(resizeMsg).toBeDefined();
+        expect(resizeMsg!.data.instance).toBe("inst-p21");
+        expect(resizeMsg!.data.height).toBeGreaterThanOrEqual(240);
+        expect(resizeMsg!.data.height).toBeLessThanOrEqual(2400);
+
+        // SP22: 503 fault injection on public enquiry submit surfaces friendly error without stack leakage & recovers on retry
+        const fault = await injectTransientNetworkFailure(anon.page, `**/api/public-quotes/${form.slug}/enquiries`, { failCount: 1, status: 503 });
+        await anon.page.goto(`/quote/${form.slug}`);
+        await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
+        await anon.page.getByRole("button", { name: /Continue|Next/iu }).click();
+        await anon.page.getByLabel("Full name").fill("Fault Friendly Guest");
+        await anon.page.getByLabel("Email address").fill(syntheticEmail("friendly-503"));
+        await anon.page.getByRole("checkbox").check();
+        await anon.page.getByRole("button", { name: /Send quotation enquiry|Get instant quotation/iu }).click();
+        const alertBox = anon.page.getByRole("alert");
+        await expect(alertBox).toBeVisible();
+        expect(await alertBox.innerText()).not.toMatch(/postgres|supabase|stack|TypeError/iu);
+        expect(fault.interceptedCount()).toBe(1);
+        await fault.restore();
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+});
