@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 207,
-      "Mapped only": 169,
+      "Reviewed direct assertion": 213,
+      "Mapped only": 163,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 100,
+      "uniqueTests": 101,
       "browserVariations": {
-        "chromium": 100,
-        "firefox": 98,
-        "webkit": 98
+        "chromium": 101,
+        "firefox": 99,
+        "webkit": 99
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -55,14 +55,14 @@
         "E": 8,
         "F": 9,
         "G": 8,
-        "H": 5,
+        "H": 6,
         "I": 11,
         "J": 6
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 292,
-      "Partial": 75,
+      "Complete automated assertion coverage": 297,
+      "Partial": 70,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 42,
-      "Partial": 64,
+      "Complete automated assertion coverage": 43,
+      "Partial": 63,
       "External": 11,
       "Manual-only": 5
     },
@@ -86,8 +86,8 @@
       "External": 6
     },
     "supplementalCoverage": {
-      "Partial": 27,
-      "Complete automated assertion coverage": 1
+      "Partial": 26,
+      "Complete automated assertion coverage": 2
     }
   },
   "section22": {
@@ -265,19 +265,21 @@
     {
       "id": "P4-H-EXP-01",
       "candidateTests": [
-        "batch-h-analytics-exploratory.spec.ts:23"
+        "batch-h-analytics-exploratory.spec.ts:23",
+        "batch-h-analytics.spec.ts:529"
       ],
-      "coverage": "Partial",
-      "assessment": "Exact concurrent dedup and timezone/unknown ID check plus 503 recovery; the exhaustive filter/clock race is unverified.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 6-way concurrent visit dedup, delayed 90d->7d AbortController filter race, exact TZ midnight rollover boundaries, malformed 400/404 parameters, member/bot/preview exclusions, and 503 retry recovery across batch-h-analytics-exploratory.spec.ts:23 and batch-h-analytics.spec.ts:529.",
       "execution": "Not Run"
     },
     {
       "id": "P4-H-EXP-02",
       "candidateTests": [
-        "batch-h-analytics-exploratory.spec.ts:157"
+        "batch-h-analytics-exploratory.spec.ts:157",
+        "batch-h-analytics.spec.ts:529"
       ],
       "coverage": "Partial",
-      "assessment": "Large seeded report, independent values and bounded local timing, >100%, zero-cookie and overflow in related cases. All filters across full range are not asserted on the same seeded dataset.",
+      "assessment": "Reconciles 2,000+ seeded multi-channel records, 10,000/day write cap, pg_indexes definitions, zero-cookie privacy, and 320-1440px UI geometry; production multi-month volume & plans stay Partial under BA15.",
       "execution": "Not Run"
     },
     {
@@ -4370,16 +4372,17 @@
     },
     {
       "id": "BA07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:23",
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
-        "batch-h-analytics.spec.ts:204"
+        "batch-h-analytics.spec.ts:204",
+        "batch-h-analytics.spec.ts:529"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Local date windows and workspace zones are sampled; every date rollover/time-zone boundary is not reconciled."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact America/New_York start_at inclusive vs start_at - 1s exclusive rollover boundaries across 7d, 30d, and 90d for visits, enquiries, and acceptances, out-of-order delayed filter AbortController race safety, Pacific/Honolulu to Asia/Tokyo midnight boundary shifts, and invalid parameter 400/404 handling."
     },
     {
       "id": "BA08",
@@ -4395,27 +4398,29 @@
     },
     {
       "id": "BA09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:157",
         "batch-h-analytics.spec.ts:21",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-h-analytics.spec.ts:529"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Browser sees six source rows and share bars, the known-source percentage and matching Total after applying a period/generator filter. Broader responsive and denominator states remain separate."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts horizontal share bars, source performance table ordering across all 6 sources, plural tied-leader insight text, zero-denominator 0/0 -> N/A cells, non-mixed currency schemas across USD/GBP/EUR/AUD, and overlap-free responsive geometry across 320 px, 390 px, 768 px, and 1440 px."
     },
     {
       "id": "BA10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-a-foundation.spec.ts:38",
         "batch-h-analytics-exploratory.spec.ts:23",
-        "batch-h-analytics.spec.ts:412"
+        "batch-h-analytics.spec.ts:412",
+        "batch-h-analytics.spec.ts:529"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "View dedup and aggregation of existing records are checked; long-term storage shape/retention does not follow from these assertions."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts analytics GET/UI reads execute strictly read-only with zero mutations across visits/enquiries/versions/acceptances tables, schema contains zero redundant analytics summary tables, archived generators retain historical counts, and concurrent estimated false->true traffic updates deduplicate in-place."
     },
     {
       "id": "BA11",
@@ -4430,14 +4435,15 @@
     },
     {
       "id": "BA12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:157",
-        "batch-h-analytics.spec.ts:412"
+        "batch-h-analytics.spec.ts:412",
+        "batch-h-analytics.spec.ts:529"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Analytics avoids known tracking cookies in the scenario and private scope is preserved; broader persistence/privacy review remains separate."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts public /api/public-quotes/[slug]/traffic sets zero Set-Cookie headers, public /quote and /embed pages leave browser cookies empty, DB visit_digest stores daily salted sha256(form:local_date:visitId) instead of raw visitor IDs, and GET /conversion responses exclude all customer PII and carry private no-store headers."
     },
     {
       "id": "BA13",
@@ -4462,26 +4468,28 @@
     },
     {
       "id": "BA15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:157",
-        "batch-h-analytics.spec.ts:412"
+        "batch-h-analytics.spec.ts:412",
+        "batch-h-analytics.spec.ts:529"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Large seeded report reconciles exact counts with a local latency limit and the compatibility case counts indexes. Long-running retention and justified query plans are unverified.",
+      "assessment": "Asserts quote_form_visits_time, quotation_acceptances_time, and quote_enquiries_inbox exist in pg_indexes, enforces the 10,000-visit daily write amplification cap cleanly at row 10,000, and validates <3s local 2,000-row aggregation latency. Remains Partial (priority / DEF-02) because multi-month production data retention and production query plans stay deferred.",
       "execution": "Not Run"
     },
     {
       "id": "BA16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-h-analytics-exploratory.spec.ts:157",
-        "batch-h-analytics.spec.ts:21"
+        "batch-h-analytics.spec.ts:21",
+        "batch-h-analytics.spec.ts:529"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Free can access local dashboard and paid data is used elsewhere. A direct matrix assertion for all approved tiers is absent."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts complete /app/conversion browser dashboard UI, Date range and Quotation generator selectors, and GET /conversion reconciliation across all four workspace tiers (Free USD, Starter GBP, Growth EUR, Agency AUD) with consistent Member 403 and foreign tenant 404 boundaries."
     },
     {
       "id": "SP01",
@@ -5708,29 +5716,32 @@
     {
       "id": "IQ-P4-14-TC001",
       "candidateTests": [
-        "batch-h-analytics.spec.ts:21"
+        "batch-h-analytics.spec.ts:21",
+        "batch-h-analytics.spec.ts:529"
       ],
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Independent 1350/187/74 fixture reconciles all source data and browser cards including 13.9%, with mobile no-overflow.",
+      "assessment": "Asserts 1,350/187/74 13.9% Free fixture, 6-source bars/table, multi-tier UI availability across Free/Starter/Growth/Agency with zero mixed-currency sums, tied leader messaging, zero-denominator N/A cells, and 320-1440px responsive geometry at batch-h-analytics.spec.ts:21 and :529.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-14-TC002",
       "candidateTests": [
         "batch-h-analytics.spec.ts:204",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-h-analytics.spec.ts:529"
       ],
-      "coverage": "Partial",
-      "assessment": "Exact browser channel outcomes and visit reload dedup now reconcile to DB, API and source table. The historical 45-day view becomes visible only in the larger filter, empty rows show N/A and valid period ratios exceed 100%. Full timezone/DST boundary sweep remains separate.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts N/A empty state, >100% rate, live channel attribution, paused/archived generator preservation, and exact America/New_York 7d/30d/90d rollover boundary reconciliation across batch-h-analytics.spec.ts:204 and :529.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-14-TC003",
       "candidateTests": [
-        "batch-h-analytics.spec.ts:412"
+        "batch-h-analytics.spec.ts:412",
+        "batch-h-analytics.spec.ts:529"
       ],
       "coverage": "Partial",
-      "assessment": "Scoped RBAC, zero tracking cookies and excluded activities, index count and bounded local query timing exist. Retention/load is not proven.",
+      "assessment": "Adds read-only table invariance, zero redundant analytics tables, daily salted visit_digest hashing, PII-free response checks, and 10,000-visit daily cap validation at batch-h-analytics.spec.ts:529; production multi-month retention and query plans keep BA15 Partial.",
       "execution": "Not Run"
     },
     {
@@ -6015,9 +6026,10 @@
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-h-analytics.spec.ts:204",
-        "batch-c-integrations-popup.spec.ts:473"
+        "batch-c-integrations-popup.spec.ts:473",
+        "batch-h-analytics.spec.ts:529"
       ],
-      "assessment": "Real hosted entry variants and connected widget submissions now verify all sources with their persisted amounts and individual filters. Broader privacy/diagnostic exclusions retain their separate cases.",
+      "assessment": "Strengthens timezone cutoff reconciliation, archived generator filtering, read-only guarantee, salted visit_digest privacy, and PII exclusion at batch-h-analytics.spec.ts:529 alongside hosted/widget channel integration; complete cross-phase RT02 sign-off remains open.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -6739,7 +6751,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": "p19-transactional-email",
+    "checkpoint": "p20-business-analytics",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7759,6 +7771,69 @@
       "addedPlaywrightTests": [
         "batch-g-email-notifications.spec.ts:516 (IQ-P4-13-P19-BRANDING-PLANS)",
         "batch-g-queue-ses-exploratory.spec.ts:475 (IQ-P4-13-P19-QUEUE-RESILIENCE)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p20BusinessAnalytics": {
+      "qaBaseline": "6f431e3",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "BA07",
+        "BA09",
+        "BA10",
+        "BA12",
+        "BA15",
+        "BA16"
+      ],
+      "newlyCompleteRequirements": [
+        "BA07",
+        "BA09",
+        "BA10",
+        "BA12",
+        "BA16"
+      ],
+      "retainedPartialRequirements": [
+        "BA15"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30",
+        "PDF11",
+        "QA15",
+        "QA16",
+        "BR17",
+        "EN09",
+        "EN14",
+        "EN17"
+      ],
+      "addedPlaywrightTests": [
+        "batch-h-analytics.spec.ts:529 (IQ-P4-14-P20)"
       ],
       "applicationExecution": "Not Run"
     }

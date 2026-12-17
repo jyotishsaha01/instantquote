@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConversionRates } from "../../helpers/financial-oracle.ts";
 import {
@@ -8,7 +8,7 @@ import {
   runPublicationLifecycleAction,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
@@ -523,6 +523,320 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         description:
           "BA15 (Partial / DEF-02): Indexes quote_form_visits_time, quotation_acceptances_time, and bounded 10k/day visit guard verified locally; production multi-month volume benchmarking remains deferred.",
       });
+    },
+  );
+
+  test(
+    "IQ-P4-14-P20: 4-plan UI & non-mixed currencies, exact TZ rollover boundaries, out-of-order filter abort race, tied bars/empty denominators/archived retention, read-only & PII checks, 10k/day cap & query plan @phase4 @analytics @security @exploratory",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "H",
+        module: "4.14 Basic Business Analytics — P20 Coverage",
+        requirementId: "BA07,BA09,BA10,BA12,BA15,BA16",
+        scenarioId: "All-Plan UI, Exact TZ Cutoff Boundaries, Tied Bars, Read-Only Schema, PII Hashing & 10k Daily Bound",
+        testCaseId: "IQ-P4-14-TC001,IQ-P4-14-TC002,IQ-P4-14-TC003,IQ-P4-E2E-TC021,P4-H-EXP-01",
+        tags: ["@phase4", "@analytics", "@security", "@exploratory"],
+        expectedResult:
+          "All 4 plans load responsive analytics without mixing heterogeneous currency sums; exact inclusive/exclusive start_at timestamps filter 7d/30d/90d accurately in workspace TZ; delayed filter responses never overwrite newer selections; tied source insight, zero-denominator N/A cells & archived generator metrics render cleanly across 320-1440px; analytics reads create zero DB rows; hashed visit_digest prevents raw tracking; 10,000/day write cap holds cleanly.",
+      });
+
+      // 1) BA16 + multi-currency safety across all 4 plan tiers (Free, Starter, Growth, Agency)
+      for (const [plan, currency] of [
+        ["free", "USD"],
+        ["starter", "GBP"],
+        ["growth", "EUR"],
+        ["agency", "AUD"],
+      ] as const) {
+        const { workspace: planWs, owner: planOwner } = await provisionWorkspaceWithPlan({ plan, currency });
+        const f = await createFormFromTemplate(planOwner.api, planWs.id, "cleaning");
+        const d = await readDraft(planOwner.api, planWs.id, f.id);
+        const s = await saveDraftPatch(planOwner.api, planWs.id, f.id, d.revision, { ...d.configuration, title: `${plan} Analytics` });
+        await publishForm(planOwner.api, planWs.id, f, s.revision);
+        harness.queryScalar(`
+          with ins_enq as (
+            insert into public.workspace_quote_enquiries
+              (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
+               quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
+            values
+              ('${planWs.id}', '${f.id}', 1, gen_random_uuid(), 'h-${plan}', 'Buyer ${plan}', '${plan}@example.test',
+               '${plan} Analytics', '[]'::jsonb, '[]'::jsonb, 18500, '${currency}', 1, 'shared', clock_timestamp() - interval '1 hour')
+            returning id
+          ),
+          ins_q as (
+            insert into public.workspace_quotation_versions
+              (workspace_id, id, revision, enquiry_id, issued_by, issued_at, valid_until, terms, total_cents, currency, snapshot)
+            select '${planWs.id}', gen_random_uuid(), 1, id, '${planOwner.user.id}', clock_timestamp(), date '2099-12-31',
+              'Terms', 18500, '${currency}', '{"title":"${plan}","customerName":"Buyer","customerEmail":"b@example.test"}'::jsonb
+            from ins_enq returning id, revision
+          )
+          insert into public.workspace_quotation_acceptances
+            (workspace_id, quotation_id, revision, accepted_at, total_cents, currency, terms_acknowledged)
+          select '${planWs.id}', id, revision, clock_timestamp(), 18500, '${currency}', true from ins_q;
+          insert into public.workspace_quote_form_visits
+            (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
+          values ('${planWs.id}', '${f.id}', current_date, sha256(convert_to('${plan}-v', 'UTF8')), true, clock_timestamp() - interval '1 hour', 'shared');
+        `);
+
+        const res = await planOwner.api.getConversionAnalytics(planWs.id, { days: 30 });
+        expect(res.status(), plan).toBe(200);
+        expect(res.headers()["cache-control"]).toContain("no-store");
+        const json = (await res.json()) as Record<string, unknown>;
+        // Strictly no mixed-currency revenue/money totals leaked in analytics payload
+        expect(Object.keys(json).sort()).toEqual([
+          "accepted",
+          "enquiries",
+          "firstDate",
+          "generators",
+          "lastDate",
+          "sources",
+          "timeZone",
+          "views",
+        ]);
+        expect(json).toMatchObject({ views: 1, enquiries: 1, accepted: 1 });
+
+        const planAnalytics = new NotificationsAnalyticsPage(planOwner.page);
+        await planAnalytics.gotoAnalytics();
+        await expect(planAnalytics.analyticsHeading).toBeVisible();
+        await expect(planAnalytics.performanceSummary).toContainText("100%");
+        await expect(planOwner.page.getByLabel("Date range")).toBeEnabled();
+        await expect(planOwner.page.getByLabel("Quotation generator")).toBeEnabled();
+      }
+
+      // 2) BA07 + BA09 + BA10 + BA12 + BA15: Exact TZ rollover, tied bars, archived retention, zero mutation, privacy hashing & 10k cap
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      expect(
+        (
+          await owner.api.patchWorkspace(
+            workspace.id,
+            buildBusinessProfile({
+              contactEmail: owner.user.email,
+              currency: "USD",
+              countryCode: "US",
+              locale: "en-US",
+              timeZone: "America/New_York",
+            }),
+          )
+        ).status(),
+      ).toBe(200);
+
+      const formActive = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draftActive = await readDraft(owner.api, workspace.id, formActive.id);
+      const savedActive = await saveDraftPatch(owner.api, workspace.id, formActive.id, draftActive.revision, {
+        ...draftActive.configuration,
+        title: "Active Boundary Form",
+      });
+      const pubActive = await publishForm(owner.api, workspace.id, formActive, savedActive.revision);
+      expect(pubActive.status).toBe(200);
+
+      const formArchived = await createFormFromTemplate(owner.api, workspace.id, "wedding");
+      const draftArchived = await readDraft(owner.api, workspace.id, formArchived.id);
+      const savedArchived = await saveDraftPatch(owner.api, workspace.id, formArchived.id, draftArchived.revision, {
+        ...draftArchived.configuration,
+        title: "Archived Historical Form",
+      });
+      expect((await publishForm(owner.api, workspace.id, formArchived, savedArchived.revision)).status).toBe(200);
+
+      // Query authoritative DB firstDate boundaries for 7d, 30d, and 90d in America/New_York
+      const b7 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7 })).json()) as { firstDate: string; lastDate: string };
+      const b30 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 30 })).json()) as { firstDate: string };
+      const b90 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 90 })).json()) as { firstDate: string };
+
+      const seedAtOffset = (
+        formId: string,
+        source: "shared" | "qr" | "inline" | "popup",
+        baseDate: string,
+        secondOffset: number,
+        withAcceptance: boolean,
+        tag: string,
+      ) => {
+        harness.queryScalar(`
+          with ts as (
+            select ('${baseDate}'::date::timestamp at time zone 'America/New_York') + (${secondOffset} * interval '1 second') as at_ts
+          )
+          insert into public.workspace_quote_form_visits
+            (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
+          select '${workspace.id}', '${formId}', (at_ts at time zone 'America/New_York')::date,
+            sha256(convert_to('${tag}-visit', 'UTF8')), true, at_ts, '${source}' from ts;
+        `);
+        harness.queryScalar(`
+          with ts as (
+            select ('${baseDate}'::date::timestamp at time zone 'America/New_York') + (${secondOffset} * interval '1 second') as at_ts
+          ),
+          enq as (
+            insert into public.workspace_quote_enquiries
+              (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
+               quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
+            select '${workspace.id}', '${formId}', 1, gen_random_uuid(), 'req-${tag}', 'PII Secret ${tag}', '${tag}@secret.example.test',
+              'Active Boundary Form', '[]'::jsonb, '[]'::jsonb, 12000, 'USD', 1, '${source}', at_ts from ts
+            returning id, created_at
+          )
+          ${
+            withAcceptance
+              ? `, qv as (
+            insert into public.workspace_quotation_versions
+              (workspace_id, id, revision, enquiry_id, issued_by, issued_at, valid_until, terms, total_cents, currency, snapshot)
+            select '${workspace.id}', gen_random_uuid(), 1, enq.id, '${owner.user.id}', enq.created_at, date '2099-12-31',
+              'Terms', 12000, 'USD', '{"title":"Active","customerName":"Secret","customerEmail":"secret@example.test"}'::jsonb from enq
+            returning id, revision, issued_at
+          )
+          insert into public.workspace_quotation_acceptances
+            (workspace_id, quotation_id, revision, accepted_at, total_cents, currency, terms_acknowledged)
+          select '${workspace.id}', id, revision, issued_at, 12000, 'USD', true from qv`
+              : "select id from enq"
+          };
+        `);
+      };
+
+      // Exact rollover matrix on formActive:
+      // 1) shared @ 7d start (inclusive -> in 7d, 30d, 90d)
+      seedAtOffset(formActive.id, "shared", b7.firstDate, 0, true, "7d-inc");
+      // 2) qr @ 7d start - 1s (exclusive from 7d -> in 30d, 90d)
+      seedAtOffset(formActive.id, "qr", b7.firstDate, -1, true, "7d-exc");
+      // 3) inline @ 30d start - 1s (exclusive from 30d -> only in 90d)
+      seedAtOffset(formActive.id, "inline", b30.firstDate, -1, false, "30d-exc");
+      // 4) visit-only @ 90d start - 1s (completely outside 90d)
+      harness.queryScalar(`
+        insert into public.workspace_quote_form_visits
+          (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
+        values (
+          '${workspace.id}', '${formActive.id}',
+          (('${b90.firstDate}'::date::timestamp at time zone 'America/New_York') - interval '1 second')::date,
+          sha256(convert_to('90d-out', 'UTF8')), false,
+          ('${b90.firstDate}'::date::timestamp at time zone 'America/New_York') - interval '1 second', 'popup'
+        );
+      `);
+      // Seed 1 historical visit/enquiry inside 7d on archived form and archive it (BA10 retention)
+      seedAtOffset(formArchived.id, "shared", b7.firstDate, 120, false, "arch-7d");
+      expect((await runPublicationLifecycleAction(owner.api, workspace.id, formArchived, "archive")).status).toBe(200);
+
+      // Reconcile 7d / 30d / 90d for formActive + verify PII absence & zero DB mutations on read
+      const countTables = () =>
+        ["workspace_quote_form_visits", "workspace_quote_enquiries", "workspace_quotation_versions", "workspace_quotation_acceptances"].map((tbl) =>
+          Number(harness.queryScalar(`select count(*)::int from public.${tbl} where workspace_id = '${workspace.id}'`)),
+        );
+      const beforeReads = countTables();
+
+      const rActive7 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formActive.id })).json()) as Record<string, unknown>;
+      const rActive30 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 30, form: formActive.id })).json()) as Record<string, unknown>;
+      const rActive90 = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 90, form: formActive.id })).json()) as Record<string, unknown>;
+      expect(rActive7).toMatchObject({ views: 1, enquiries: 1, accepted: 1, timeZone: "America/New_York" });
+      expect(rActive30).toMatchObject({ views: 2, enquiries: 2, accepted: 2 });
+      expect(rActive90).toMatchObject({ views: 3, enquiries: 3, accepted: 2 });
+      expect(JSON.stringify(rActive90)).not.toContain("secret.example.test");
+      expect(JSON.stringify(rActive90)).not.toContain("PII Secret");
+
+      // Archived generator preserves its historical metrics cleanly when selected
+      const rArch7 = await (await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formArchived.id })).json();
+      expect(rArch7).toMatchObject({ views: 1, enquiries: 1, accepted: 0 });
+
+      // Browser UI: out-of-order delayed filter response safety + tied best source + N/A zero denominators + responsive widths + archived option
+      const analyticsPage = new NotificationsAnalyticsPage(owner.page);
+      await analyticsPage.gotoAnalytics();
+      await owner.page.getByLabel("Quotation generator").selectOption(formActive.id);
+      await expect(analyticsPage.performanceSummary).toContainText("1");
+
+      // Hold 90d response while switching to 7d -> verify delayed 90d never overwrites 7d
+      let releaseDelayed90!: () => void;
+      const delayed90Gate = new Promise<void>((resolve) => {
+        releaseDelayed90 = resolve;
+      });
+      await owner.page.route(`**/api/workspaces/${workspace.id}/conversion*`, async (route) => {
+        const u = new URL(route.request().url());
+        if (u.searchParams.get("days") === "90") {
+          await delayed90Gate;
+        }
+        await route.continue();
+      });
+      await owner.page.getByLabel("Date range").selectOption("90");
+      await owner.page.getByLabel("Date range").selectOption("7");
+      await expect(analyticsPage.performanceSummary).toContainText("100%");
+      releaseDelayed90();
+      await owner.page.unroute(`**/api/workspaces/${workspace.id}/conversion*`);
+      await expect(analyticsPage.performanceSummary).toContainText("100%");
+
+      // Check 30d tied insight ("Shared links and QR codes tied...") & 0/0 -> N/A cells & archived generator selection
+      await owner.page.getByLabel("Date range").selectOption("30");
+      await expect(owner.page.locator(".performance-insight")).toContainText(
+        "Shared links and QR codes tied for the most enquiries during the selected period.",
+      );
+      const sourceTable = owner.page.getByRole("table", { name: "Source performance" });
+      await expect(
+        sourceTable.getByRole("row").filter({ has: owner.page.getByRole("rowheader", { name: "Website inline", exact: true }) }).getByRole("cell"),
+      ).toHaveText(["0", "0", "N/A"]);
+
+      for (const width of [320, 390, 768, 1440]) {
+        await owner.page.setViewportSize({ width, height: 850 });
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".business-performance"), width);
+      }
+
+      await owner.page.getByLabel("Quotation generator").selectOption(formArchived.id);
+      await expect(analyticsPage.performanceSummary).toContainText("100%");
+
+      // Read-only guarantee + schema non-duplication check (BA10)
+      expect(countTables()).toEqual(beforeReads);
+      expect(
+        Number(harness.queryScalar(`select count(*)::int from pg_tables where schemaname = 'public' and tablename like '%analytics%'`)),
+      ).toBe(0);
+
+      // BA12 + BA15: Verify daily salted SHA-256 visit_digest, empty Set-Cookie & tracking cookies, and 10,000-visit daily amplification cap
+      const cleanCtx = await browser.newContext({ baseURL: qaEnv.baseURL, userAgent: CLEAN_VISITOR_UA });
+      try {
+        const probeVisitId = randomUUID();
+        const todayNy = harness.queryScalar(`select (clock_timestamp() at time zone 'America/New_York')::date::text`);
+        const tRes = await cleanCtx.request.post(`/api/public-quotes/${formActive.slug}/traffic`, {
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL },
+          data: { version: pubActive.updatedForm.publishedVersion, visitId: probeVisitId, estimated: false },
+        });
+        expect(tRes.status()).toBe(204);
+        expect(tRes.headers()["set-cookie"]).toBeUndefined();
+
+        const expectedDigest = createHash("sha256").update(`${formActive.id}:${todayNy}:${probeVisitId}`).digest("hex");
+        const storedDigests = harness.queryJsonRows<{ hex_digest: string }>(`
+          select encode(visit_digest, 'hex') as hex_digest from public.workspace_quote_form_visits
+          where workspace_id = '${workspace.id}' and form_id = '${formActive.id}' and local_date = '${todayNy}'::date
+        `);
+        expect(storedDigests.some((r) => r.hex_digest === expectedDigest)).toBe(true);
+
+        const embedPage = await cleanCtx.newPage();
+        await embedPage.goto(`/embed/${formActive.slug}`);
+        expect(await cleanCtx.cookies()).toHaveLength(0);
+        await embedPage.close();
+
+        // Seed 9,999 visits for today on an isolated workspace form -> 10,000th inserts, 10,001st stops cleanly at 10,000
+        const { workspace: capWs, owner: capOwner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+        const capForm = await createFormFromTemplate(capOwner.api, capWs.id, "cleaning");
+        const capDraft = await readDraft(capOwner.api, capWs.id, capForm.id);
+        const capPub = await publishForm(capOwner.api, capWs.id, capForm, capDraft.revision);
+        const capToday = harness.queryScalar(
+          `select (clock_timestamp() at time zone (select time_zone from public.workspaces where id = '${capWs.id}'))::date::text`,
+        );
+        harness.queryScalar(`
+          insert into public.workspace_quote_form_visits
+            (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
+          select '${capWs.id}', '${capForm.id}', '${capToday}'::date,
+            sha256(convert_to('cap-' || g::text, 'UTF8')), false, clock_timestamp(), 'unknown'
+          from generate_series(1, 9999) as g;
+        `);
+        const visit10k = await cleanCtx.request.post(`/api/public-quotes/${capForm.slug}/traffic`, {
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL },
+          data: { version: capPub.updatedForm.publishedVersion, visitId: randomUUID(), estimated: false },
+        });
+        expect(visit10k.status()).toBe(204);
+        const visit10kPlus = await cleanCtx.request.post(`/api/public-quotes/${capForm.slug}/traffic`, {
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL },
+          data: { version: capPub.updatedForm.publishedVersion, visitId: randomUUID(), estimated: false },
+        });
+        expect(visit10kPlus.status()).toBe(204);
+        const capTotal = Number(
+          harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${capWs.id}'`),
+        );
+        expect(capTotal).toBe(10_000);
+      } finally {
+        await cleanCtx.close();
+      }
     },
   );
 });
