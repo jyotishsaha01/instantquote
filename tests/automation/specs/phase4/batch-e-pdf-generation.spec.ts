@@ -1,9 +1,29 @@
+import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
-import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
+import {
+  assertInteractiveGeometryAndNoOverlap,
+  assertNoHorizontalOverflow,
+  injectTransientNetworkFailure,
+  runSynchronizedRace,
+} from "../../helpers/resilience.ts";
+import {
+  createFormFromTemplate,
+  createIssuedPrivateQuotation,
+  openAnonymousSession,
+  publishForm,
+  readDraft,
+  saveDraftPatch,
+} from "../../helpers/phase4-form-helpers.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
-import { buildManualQuotationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
+import {
+  buildBusinessProfile,
+  buildManualQuotationPayload,
+  syntheticEmail,
+  syntheticPngBuffer,
+} from "../../factories/test-data.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PDF01–PDF18)", () => {
@@ -261,6 +281,519 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${badGlyphId}'`),
       );
       expect(storedCount).toBe(1);
+    },
+  );
+
+  test(
+    "IQ-P4-10-P16: Branded PDF tokens, full business/customer fields, itemized & KWD/zero-total precision, Customize PDF one-click download, multi-page repeated headers/footers, email+enquiry shared engine & concurrency limits @phase4 @quotation @security @exploratory",
+    async ({ browser, harness, provisionRoleMatrix, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "E",
+        module: "4.10 Professional PDF Generation — P16 Coverage",
+        requirementId: "PDF02,PDF03,PDF04,PDF05,PDF06,PDF09,PDF10,PDF11,PDF12,PDF16,PDF18",
+        scenarioId: "Branded Tokens, One-Click Downloads, KWD/Zero Precision, Multi-Page Wrapping, Shared Engine & Rate Limits",
+        testCaseId: "IQ-P4-10-TC001,IQ-P4-10-TC002,IQ-P4-10-TC003,IQ-P4-E2E-TC013",
+        tags: ["@phase4", "@quotation", "@security", "@exploratory"],
+        expectedResult:
+          "PDF inherits 80x40 PNG logo & serif branding, renders full businessDetails & customer details, matches calculateItemizedQuotation line-by-line (GBP/KWD/USD zero-total), supports Customize PDF options & browser one-click downloads, repeats headers/footers across all A4 pages without clipping, integrates email-delivered links without leaking attachments, enforces RBAC/revocation, and handles concurrent bursts cleanly.",
+      });
+
+      const formatMoney = (units: number, currency: string, locale: string, digits = 2) => {
+        const scaled = digits === 0 ? units : Number((units / 10 ** digits).toFixed(digits));
+        return new Intl.NumberFormat(locale, {
+          style: "currency",
+          currency,
+          numberingSystem: "latn",
+        }).format(scaled);
+      };
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({
+        currency: "GBP",
+        workspaceName: "CleanCraft London Ltd",
+      });
+      await owner.api.patchWorkspace(workspace.id, {
+        ...buildBusinessProfile({
+          name: "CleanCraft London Ltd",
+          industry: "Home cleaning",
+          countryCode: "GB",
+          website: "https://cleancraft.example.test",
+          contactEmail: owner.user.email,
+          locale: "en-GB",
+          timeZone: "Europe/London",
+          currency: "GBP",
+          color: "#14532d",
+        }),
+        branding: { font: "serif" },
+        info: {
+          phone: "+442079460011",
+          address: "221B Baker Street, London NW1 6XE",
+          description: "Specialist residential care.",
+          taxRegistration: "GB987654321",
+          validityDays: 14,
+          terms: "Net 14 days.",
+        },
+      });
+      // Enable paid Growth entitlements on the role-matrix workspace for transactional email + PDF workflow checks
+      harness.setWorkspacePlan(workspace.id, "growth");
+
+      // Upload 80x40 non-square PNG logo (fits inside 168x168 without enlargement -> preserves 80x40 dimensions in PDF XObject)
+      const logoBuf = await syntheticPngBuffer("#14532d", 80, 40);
+      expect((await owner.api.uploadLogo(workspace.id, "cleancraft-logo.png", "image/png", logoBuf)).status()).toBe(200);
+
+      // 1) Customize PDF UI, option-by-option toggles, fault retry, one-click Draft/Issued downloads, and full content/token checks
+      const q1Id = randomUUID();
+      const q1CustomerEmail = syntheticEmail("pdf-gbp-cust");
+      const q1Items = [
+        { label: "Deep Kitchen Clean", quantity: 2, unitCents: 12_550 },
+        { label: "Carpet Steam Treatment", quantity: 3, unitCents: 4_500 },
+      ];
+      const q1Oracle = calculateItemizedQuotation({ items: q1Items, discountCents: 2_500, taxCents: 7_220 });
+      expect(q1Oracle.subtotalCents).toBe(38_600);
+      expect(q1Oracle.totalCents).toBe(43_320);
+
+      const q1Draft = {
+        ...buildManualQuotationPayload("GBP"),
+        title: "End of Tenancy Deep Clean",
+        customerName: "Charlotte Bronte",
+        customerEmail: q1CustomerEmail,
+        discountCents: q1Oracle.discountCents,
+        taxCents: q1Oracle.taxCents,
+        items: q1Items,
+        validUntil: "2099-11-15",
+        terms: "Payment due on completion. KEY-HANDOFF-INCLUDED.",
+        pdf: {
+          version: 1 as const,
+          style: "elegant" as const,
+          showLogo: true,
+          showIntroduction: true,
+          showThankYou: true,
+          introduction: "Tailored London home care proposal.",
+          thankYou: "Warm thanks from CleanCraft.",
+        },
+      };
+      expect((await owner.api.saveManualQuotation(workspace.id, q1Id, { version: 0, draft: q1Draft })).status()).toBe(201);
+
+      // Negative validation checks on malformed PDF appearance payloads (do not alter stored draft)
+      const { review: r1Review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, q1Id)).json()) as { review: string };
+      expect((await owner.api.getDraftPdfPreview(workspace.id, q1Id, { review: r1Review, settings: { version: 2 } })).status()).toBe(400);
+      expect(
+        (await owner.api.getDraftPdfPreview(workspace.id, q1Id, { review: r1Review, settings: { version: 1, color: "bad-hex" } })).status(),
+      ).toBe(400);
+      expect(
+        (
+          await owner.api.getDraftPdfPreview(workspace.id, q1Id, {
+            review: r1Review,
+            settings: { version: 1, introduction: "x".repeat(501) },
+          })
+        ).status(),
+      ).toBe(400);
+
+      await owner.page.goto(`/app/quotations?quote=${q1Id}`);
+      await owner.page.getByRole("button", { name: "Review quotation" }).click();
+      const customizeSection = owner.page.getByRole("region", { name: "Customize quotation PDF" });
+      await expect(customizeSection).toBeVisible();
+
+      // Open preview with transient failure injection -> verify retry recovers PNG preview
+      const previewFault = await injectTransientNetworkFailure(owner.page, `**/api/workspaces/${workspace.id}/quotations/${q1Id}/pdf`);
+      await customizeSection.getByRole("button", { name: "Preview and customize" }).click();
+      const retryBtn = customizeSection.getByRole("button", { name: "Retry preview" });
+      await expect(retryBtn).toBeVisible();
+      expect(previewFault.interceptedCount()).toBeGreaterThanOrEqual(1);
+      await previewFault.restore();
+      await retryBtn.click();
+      const previewImg = customizeSection.locator(".quotation-pdf-page-view img");
+      await expect(previewImg).toBeVisible();
+      expect(await previewImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+
+      // Responsive layout & interactive geometry checks for Customize PDF panel (320, 390, 1440)
+      for (const viewport of [
+        { width: 320, height: 700 },
+        { width: 390, height: 844 },
+        { width: 1440, height: 900 },
+      ]) {
+        await owner.page.setViewportSize(viewport);
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(customizeSection, viewport.width);
+      }
+
+      // Toggle Modern, custom #7c3aed swatch, hide logo & introduction, custom thank-you -> Save PDF appearance -> one-click Download draft PDF
+      await customizeSection.getByRole("radio", { name: "Modern" }).check();
+      const swatchBtn = customizeSection.getByRole("button", { name: "Use #7c3aed" });
+      await swatchBtn.click();
+      await expect(swatchBtn).toHaveAttribute("aria-pressed", "true");
+      await customizeSection.getByLabel("Business logo").uncheck();
+      await customizeSection.getByLabel("Introduction").uncheck();
+      await customizeSection.locator("details.quotation-pdf-wording summary").click();
+      await customizeSection.getByLabel("Thank-you text").fill("Custom Modern Signoff");
+      await customizeSection.getByRole("button", { name: "Save PDF appearance" }).click();
+      await expect(customizeSection.getByText("Save the PDF appearance to include it in the issued version.")).toHaveCount(0);
+
+      const [draftDownload] = await Promise.all([
+        owner.page.waitForEvent("download"),
+        customizeSection.getByRole("button", { name: "Download draft PDF" }).click(),
+      ]);
+      expect(draftDownload.suggestedFilename()).toBe(`draft-quotation-${q1Id}-r1.pdf`);
+      const draftPath = await draftDownload.path();
+      expect(draftPath).toBeTruthy();
+      const draftBytes = readFileSync(draftPath!);
+      const draftRaw = draftBytes.toString("latin1");
+      const parsedDraftUi = inspectPdfBuffer(draftBytes);
+      expect(parsedDraftUi.hasEof).toBe(true);
+      expect(draftRaw).toContain("/MediaBox [0 0 595.28 841.89]");
+      expect(draftRaw).toContain("Geist");
+      expect(draftRaw).not.toContain("SourceSerif");
+      expect(parsedDraftUi.imageCount).toBe(0);
+      expect(parsedDraftUi.fullText).toContain("CL");
+      expect(parsedDraftUi.fullText).toContain("DRAFT");
+      expect(parsedDraftUi.fullText).toContain("Custom Modern Signoff");
+      expect(parsedDraftUi.fullText).not.toContain("Here are the proposed services");
+
+      // Switch back to Elegant, inherit business colour, enable logo & introduction -> save appearance -> issue rev 1 -> one-click Download PDF
+      await customizeSection.getByRole("radio", { name: "Elegant" }).check();
+      await customizeSection.getByRole("button", { name: "Use business colour" }).click();
+      await customizeSection.getByLabel("Business logo").check();
+      await customizeSection.getByLabel("Introduction").check();
+      await customizeSection.getByLabel("Introduction text").fill("Tailored London home care proposal.");
+      await customizeSection.getByRole("button", { name: "Save PDF appearance" }).click();
+      await expect(customizeSection.getByText("Save the PDF appearance to include it in the issued version.")).toHaveCount(0);
+
+      await owner.page.getByRole("button", { name: "Approve and issue" }).click();
+      const issuedSection = owner.page.getByRole("region", { name: "Quotation PDF" });
+      await expect(issuedSection).toBeVisible();
+
+      const [issuedDownload] = await Promise.all([
+        owner.page.waitForEvent("download"),
+        issuedSection.getByRole("button", { name: "Download PDF" }).click(),
+      ]);
+      expect(issuedDownload.suggestedFilename()).toBe(`quotation-${q1Id}-r1.pdf`);
+      const issuedPath = await issuedDownload.path();
+      expect(issuedPath).toBeTruthy();
+      const issuedBytes = readFileSync(issuedPath!);
+      const issuedRaw = issuedBytes.toString("latin1");
+      const parsedIssued = inspectPdfBuffer(issuedBytes);
+
+      // PDF02: Inherited serif fonts & exact 80x40 PNG logo XObject + watermark absence
+      expect(parsedIssued.hasEof).toBe(true);
+      expect(parsedIssued.imageCount).toBeGreaterThanOrEqual(1);
+      expect(issuedRaw).toContain("/Width 80");
+      expect(issuedRaw).toContain("/Height 40");
+      expect(issuedRaw).toContain("SourceSerif");
+      expect(issuedRaw).toContain("/MediaBox [0 0 595.28 841.89]");
+
+      // PDF03: Full business, industry & customer identity
+      expect(parsedIssued.fullText).toContain("CleanCraft London Ltd");
+      expect(parsedIssued.fullText).toContain("HOME CLEANING");
+      expect(parsedIssued.fullText).toContain(owner.user.email);
+      expect(parsedIssued.fullText).toContain("221B Baker Street, London NW1 6XE");
+      expect(parsedIssued.fullText).toContain("https://cleancraft.example.test");
+      expect(parsedIssued.fullText).toContain("Tax registration GB987654321");
+      expect(parsedIssued.fullText).toContain("PREPARED FOR");
+      expect(parsedIssued.fullText).toContain("Charlotte Bronte");
+      expect(parsedIssued.fullText).toContain(q1CustomerEmail);
+
+      // PDF04 + PDF05: Line-by-line qty, unit price, line subtotal, Subtotal, Discount, Tax, Currency, Total
+      expect(parsedIssued.pagesText[0]).toContain("DESCRIPTION");
+      expect(parsedIssued.pagesText[0]).toContain("AMOUNT");
+      expect(parsedIssued.fullText).toContain("Deep Kitchen Clean");
+      expect(parsedIssued.fullText).toContain(`Qty 2 × ${formatMoney(12_550, "GBP", "en-GB")}`);
+      expect(parsedIssued.fullText).toContain(formatMoney(25_100, "GBP", "en-GB"));
+      expect(parsedIssued.fullText).toContain("Carpet Steam Treatment");
+      expect(parsedIssued.fullText).toContain(`Qty 3 × ${formatMoney(4_500, "GBP", "en-GB")}`);
+      expect(parsedIssued.fullText).toContain(formatMoney(13_500, "GBP", "en-GB"));
+      expect(parsedIssued.fullText).toContain("Subtotal");
+      expect(parsedIssued.fullText).toContain(formatMoney(q1Oracle.subtotalCents, "GBP", "en-GB"));
+      expect(parsedIssued.fullText).toContain("Discount");
+      expect(parsedIssued.fullText).toContain(formatMoney(-q1Oracle.discountCents, "GBP", "en-GB"));
+      expect(parsedIssued.fullText).toContain("Tax");
+      expect(parsedIssued.fullText).toContain(formatMoney(q1Oracle.taxCents, "GBP", "en-GB"));
+      expect(parsedIssued.fullText).toContain("TOTAL QUOTATION");
+      expect(parsedIssued.fullText).toContain("Currency: GBP");
+      expect(parsedIssued.fullText).toContain(formatMoney(q1Oracle.totalCents, "GBP", "en-GB"));
+
+      // PDF06: Quotation reference, revision, issued/validity dates, footer
+      expect(parsedIssued.fullText).toContain("QUOTATION · VERSION 1");
+      expect(parsedIssued.fullText).toContain(q1Id);
+      expect(parsedIssued.fullText).toContain("Issued ");
+      expect(parsedIssued.fullText).toContain("Valid through ");
+      expect(parsedIssued.fullText).toContain(`${q1Id} · V1`);
+      expect(parsedIssued.fullText).toContain("Page 1 of 1");
+      expect(parsedIssued.fullText).not.toContain("NOT ISSUED");
+
+      // Option-by-option revision isolation: create rev 2 hiding logo/intro/thankYou & Modern -> verify rev 1 stays unchanged!
+      expect(
+        (
+          await owner.api.postQuotationRevision(workspace.id, q1Id, {
+            revision: 1,
+            requestId: randomUUID(),
+            validUntil: q1Draft.validUntil,
+            terms: q1Draft.terms,
+            pricing: { items: q1Items, discountCents: 0, taxCents: 0 },
+            pdf: {
+              version: 1,
+              style: "modern",
+              color: "#172554",
+              showLogo: false,
+              showIntroduction: false,
+              showThankYou: false,
+            },
+          })
+        ).status(),
+      ).toBe(201);
+
+      const rev1Preserved = inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).body()));
+      expect(rev1Preserved.imageCount).toBeGreaterThanOrEqual(1);
+      expect(rev1Preserved.fullText).toContain("Tailored London home care proposal.");
+      expect(rev1Preserved.fullText).toContain("QUOTATION · VERSION 1");
+      expect(rev1Preserved.fullText).toContain(formatMoney(q1Oracle.totalCents, "GBP", "en-GB"));
+
+      const rev2Parsed = inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 2)).body()));
+      expect(rev2Parsed.imageCount).toBe(0);
+      expect(rev2Parsed.fullText).toContain("QUOTATION · VERSION 2");
+      expect(rev2Parsed.fullText).toContain(`${q1Id} · V2`);
+      expect(rev2Parsed.fullText).not.toContain("Tailored London home care proposal.");
+      expect(rev2Parsed.fullText).not.toContain("Custom Modern Signoff");
+      expect(rev2Parsed.fullText).not.toContain("Thank you for choosing us.");
+
+      // 2) Manager session checks KWD 3-decimal precision, $0.00 zero-total quotation & 30-item multi-page wrapped layout (PDF04, PDF05, PDF11, PDF12)
+      const kwdItems = [{ label: "Kuwait Calibration Suite", quantity: 3, unitCents: 412 }];
+      const kwdOracle = calculateItemizedQuotation({ items: kwdItems, discountCents: 200, taxCents: 52 });
+      expect(kwdOracle.totalCents).toBe(1088);
+      const kwdQuote = await createIssuedPrivateQuotation(manager.api, workspace.id, {
+        currency: "KWD" as never,
+        title: "KWD Precision Quotation",
+        items: kwdItems,
+        discountCents: kwdOracle.discountCents,
+        taxCents: kwdOracle.taxCents,
+      });
+      const kwdParsed = inspectPdfBuffer(
+        Buffer.from(await (await manager.api.getIssuedQuotationPdf(workspace.id, kwdQuote.quotationId, 1)).body()),
+      );
+      expect(kwdParsed.fullText).toContain("Currency: KWD");
+      expect(kwdParsed.fullText).toContain(`Qty 3 × ${formatMoney(412, "KWD", "en-GB", 3)}`);
+      expect(kwdParsed.fullText).toContain(formatMoney(1236, "KWD", "en-GB", 3));
+      expect(kwdParsed.fullText).toContain(formatMoney(-200, "KWD", "en-GB", 3));
+      expect(kwdParsed.fullText).toContain(formatMoney(52, "KWD", "en-GB", 3));
+      expect(kwdParsed.fullText).toContain(formatMoney(1088, "KWD", "en-GB", 3));
+
+      const zeroItems = [{ label: "Credit-covered inspection", quantity: 1, unitCents: 5_000 }];
+      const zeroOracle = calculateItemizedQuotation({ items: zeroItems, discountCents: 5_000, taxCents: 0 });
+      expect(zeroOracle.totalCents).toBe(0);
+      const zeroQuote = await createIssuedPrivateQuotation(manager.api, workspace.id, {
+        currency: "USD",
+        title: "Zero Total Credit Quote",
+        items: zeroItems,
+        discountCents: zeroOracle.discountCents,
+        taxCents: 0,
+      });
+      const zeroParsed = inspectPdfBuffer(
+        Buffer.from(await (await manager.api.getIssuedQuotationPdf(workspace.id, zeroQuote.quotationId, 1)).body()),
+      );
+      expect(zeroParsed.fullText).toContain("Currency: USD");
+      expect(zeroParsed.fullText).toContain("$0.00");
+      expect(zeroParsed.fullText).toContain("-$50.00");
+
+      const multiId = randomUUID();
+      const thirtyWrappedItems = Array.from({ length: 30 }, (_, idx) => {
+        const tag = String(idx + 1).padStart(2, "0");
+        return {
+          label: `[ITEM-${tag}] Extended deep-restoration floor polishing, grout sealing & post-clean inspection [TAIL-${tag}]`,
+          quantity: 2,
+          unitCents: 2_500,
+        };
+      });
+      const multiOracle = calculateItemizedQuotation({ items: thirtyWrappedItems, discountCents: 1_000, taxCents: 500 });
+      expect(multiOracle.totalCents).toBe(149_500);
+      const longTerms = `${"Detailed multi-page terms block ensuring clean pagination across page boundaries. ".repeat(16)}TERMS-END-MARKER`;
+      const multiDraft = {
+        ...buildManualQuotationPayload("GBP"),
+        title: "Multi-Page Wrapping & Header Verification Quote",
+        discountCents: multiOracle.discountCents,
+        taxCents: multiOracle.taxCents,
+        items: thirtyWrappedItems,
+        terms: longTerms,
+      };
+      expect((await manager.api.saveManualQuotation(workspace.id, multiId, { version: 0, draft: multiDraft })).status()).toBe(201);
+      const { review: multiReview } = (await (await manager.api.getQuotationDraftPreview(workspace.id, multiId)).json()) as {
+        review: string;
+      };
+      expect((await manager.api.issueManualQuotation(workspace.id, multiId, 1, multiReview)).status()).toBe(201);
+
+      // Browser multi-page toolbar preview & one-click download via Manager at 320px/1440px
+      await manager.page.goto(`/app/quotations?quote=${multiId}`);
+      const mgrPdfSection = manager.page.getByRole("region", { name: "Quotation PDF" });
+      await mgrPdfSection.getByRole("button", { name: "Preview PDF" }).click();
+      const nextPageBtn = mgrPdfSection.getByRole("button", { name: "Next PDF page" });
+      const prevPageBtn = mgrPdfSection.getByRole("button", { name: "Previous PDF page" });
+      await expect(nextPageBtn).toBeVisible();
+      await expect(mgrPdfSection.getByText(/A4 · Page 1 of [2-9]/u)).toBeVisible();
+      await nextPageBtn.click();
+      await expect(mgrPdfSection.getByText(/A4 · Page 2 of [2-9]/u)).toBeVisible();
+      await prevPageBtn.click();
+      await expect(mgrPdfSection.getByText(/A4 · Page 1 of [2-9]/u)).toBeVisible();
+
+      for (const viewport of [
+        { width: 320, height: 700 },
+        { width: 1440, height: 900 },
+      ]) {
+        await manager.page.setViewportSize(viewport);
+        await assertNoHorizontalOverflow(manager.page);
+      }
+
+      const [multiDl] = await Promise.all([
+        manager.page.waitForEvent("download"),
+        mgrPdfSection.getByRole("button", { name: "Download PDF" }).click(),
+      ]);
+      const multiBytes = readFileSync((await multiDl.path())!);
+      const parsedMulti = inspectPdfBuffer(multiBytes);
+      expect(parsedMulti.pageCount).toBeGreaterThanOrEqual(2);
+      expect(parsedMulti.pagesText[0]).toContain("DESCRIPTION");
+      expect(parsedMulti.pagesText[0]).toContain("AMOUNT");
+      expect(parsedMulti.pagesText[1]).toContain("DESCRIPTION");
+      expect(parsedMulti.pagesText[1]).toContain("AMOUNT");
+      for (let pageIdx = 0; pageIdx < parsedMulti.pageCount; pageIdx += 1) {
+        expect(parsedMulti.pagesText[pageIdx]).toContain(`Page ${pageIdx + 1} of ${parsedMulti.pageCount}`);
+        expect(parsedMulti.pagesText[pageIdx]).toContain(`${multiId} · V1`);
+        if (pageIdx > 0) {
+          expect(parsedMulti.pagesText[pageIdx]).toContain("CleanCraft London Ltd");
+        }
+      }
+      for (let idx = 1; idx <= 30; idx += 1) {
+        const tag = String(idx).padStart(2, "0");
+        expect(parsedMulti.fullText).toContain(`[ITEM-${tag}]`);
+        expect(parsedMulti.fullText).toContain(`[TAIL-${tag}]`);
+      }
+      expect(parsedMulti.fullText).toContain("TERMS-END-MARKER");
+      expect(parsedMulti.fullText).toContain(formatMoney(multiOracle.totalCents, "GBP", "en-GB"));
+
+      // 3) PDF16 + PDF18: Paid Email Handoff (private link, zero raw attachments), Enquiry PDF Shared Engine, Revocation & Member RBAC
+      await harness.mailpit.clearMessages();
+      const prefs = (await (await owner.api.getTransactionalEmail(workspace.id)).json()) as { version: number };
+      expect(
+        (
+          await owner.api.putTransactionalEmail(workspace.id, {
+            version: prefs.version,
+            email: owner.user.email,
+            enquiries: true,
+            acceptances: true,
+            bookings: true,
+          })
+        ).status(),
+      ).toBe(200);
+
+      const shareCreate = await owner.api.postQuotationShare(workspace.id, q1Id, { action: "create", generation: null });
+      expect(shareCreate.status()).toBe(200);
+      const { token: q1Token, generation: q1Gen } = (await shareCreate.json()) as { token: string; generation: string };
+
+      const sendMailRes = await owner.api.postTransactionalEmail(workspace.id, { quote: q1Id, revision: 2 });
+      expect(sendMailRes.status()).toBe(201);
+      expect(harness.runNotificationWorkerOnce().status).toBe(0);
+      const sentMail = await harness.mailpit.waitForTransactionalEmail(q1CustomerEmail, "End of Tenancy Deep Clean");
+      const aliasMatch = sentMail.Text.match(/\/quotation#([A-Za-z0-9_-]+)/u);
+      expect(aliasMatch).not.toBeNull();
+      const emailAliasToken = aliasMatch![1];
+      expect(emailAliasToken).not.toBe("");
+      const rawMailDetail = (await (
+        await fetch(`${qaEnv.mailpitUrl}/api/v1/message/${encodeURIComponent(sentMail.ID)}`, {
+          signal: AbortSignal.timeout(3000),
+        })
+      ).json()) as { Attachments?: unknown[] };
+      expect(rawMailDetail.Attachments ?? []).toHaveLength(0);
+
+      // Customer opens emailed private alias link across 390x844 mobile & 1440x900 desktop viewports, downloads PDF matching rev2
+      const customer = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const customerQuote = new CustomerConversionPage(customer.page);
+        await customerQuote.gotoQuotation(emailAliasToken);
+        await expect(customerQuote.titleHeading).toContainText("End of Tenancy Deep Clean");
+        for (const width of [390, 1440]) {
+          await customer.page.setViewportSize({ width, height: 850 });
+          await assertNoHorizontalOverflow(customer.page);
+        }
+        const [custDl] = await Promise.all([
+          customer.page.waitForEvent("download"),
+          customerQuote.downloadPdfButton.click(),
+        ]);
+        expect(inspectPdfBuffer(readFileSync((await custDl.path())!))).toEqual(rev2Parsed);
+
+        // Revoking share link denies both shared token & email alias PDF access immediately while leaving owner rev2 intact
+        expect(
+          (await owner.api.postQuotationShare(workspace.id, q1Id, { action: "revoke", generation: q1Gen }, 2)).status(),
+        ).toBe(200);
+        expect([404, 410]).toContain((await customer.api.postPublicQuotationAccess({ token: q1Token, action: "pdf" })).status());
+        expect([404, 410]).toContain((await customer.api.postPublicQuotationAccess({ token: emailAliasToken, action: "pdf" })).status());
+      } finally {
+        await customer.context.close();
+      }
+
+      // Enquiry-sourced quotation shares exact same quotation-download PDF engine + Member RBAC (403)
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const formDraft = await readDraft(owner.api, workspace.id, form.id);
+      const savedFormDraft = await saveDraftPatch(owner.api, workspace.id, form.id, formDraft.revision, {
+        ...formDraft.configuration,
+        pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      const published = await publishForm(owner.api, workspace.id, form, savedFormDraft.revision);
+      expect(published.status).toBe(200);
+      const enqRes = await owner.api.submitPublicEnquiry(published.updatedForm.slug, {
+        customerName: "Enquiry PDF Client",
+        customerEmail: syntheticEmail("enq-pdf"),
+        answers: { rooms: 2 },
+      });
+      expect(enqRes.status()).toBe(201);
+      const { receipt } = (await enqRes.json()) as { receipt: { id: string } };
+      const convRes = await owner.api.createEnquiryQuotation(workspace.id, receipt.id);
+      expect(convRes.status()).toBe(201);
+      const { quotation: convQuote } = (await convRes.json()) as { quotation: { id: string } };
+      const enqPdf = await owner.api.getEnquiryQuotationPdf(workspace.id, receipt.id);
+      expect(enqPdf.status()).toBe(200);
+      expect(inspectPdfBuffer(Buffer.from(await enqPdf.body()))).toEqual(
+        inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, convQuote.id, 1)).body())),
+      );
+
+      // Member role is forbidden (403) from issued quotation PDF endpoints
+      expect((await member.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).status()).toBe(403);
+      expect((await member.api.getEnquiryQuotationPdf(workspace.id, receipt.id)).status()).toBe(403);
+
+      // 4) PDF18 Concurrency burst protection in isolated starter workspace (concurrentLimit = 4 -> 6 parallel requests yield 200 PDF or 429 Retry-After, zero 500s)
+      const { workspace: burstWs, owner: burstOwner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });
+      const burstQuote = await createIssuedPrivateQuotation(burstOwner.api, burstWs.id, {
+        currency: "USD",
+        title: "Burst Engine Test Quote",
+        items: [{ label: "Burst line", quantity: 1, unitCents: 10_000 }],
+        discountCents: 0,
+        taxCents: 0,
+      });
+      interface BurstSample {
+        status: number;
+        retryAfter: string | undefined;
+        body: Buffer | undefined;
+      }
+      const burstResults = await runSynchronizedRace(
+        Array.from({ length: 6 }, () => async (): Promise<BurstSample> => {
+          const res = await burstOwner.api.getIssuedQuotationPdf(burstWs.id, burstQuote.quotationId, 1);
+          return {
+            status: res.status(),
+            retryAfter: res.headers()["retry-after"],
+            body: res.status() === 200 ? Buffer.from(await res.body()) : undefined,
+          };
+        }),
+      );
+      const fulfilledBurst = burstResults.filter(
+        (result): result is PromiseFulfilledResult<BurstSample> => result.status === "fulfilled",
+      );
+      expect(fulfilledBurst).toHaveLength(6);
+      expect(fulfilledBurst.some((item) => item.value.status === 200)).toBe(true);
+      for (const { value } of fulfilledBurst) {
+        expect([200, 429]).toContain(value.status);
+        if (value.status === 429) {
+          expect(Number(value.retryAfter)).toBeGreaterThanOrEqual(1);
+        } else {
+          expect(inspectPdfBuffer(value.body!).fullText).toContain("$100.00");
+        }
+      }
     },
   );
 });

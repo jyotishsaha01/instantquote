@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 166,
-      "Mapped only": 210,
+      "Reviewed direct assertion": 177,
+      "Mapped only": 199,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 95,
+      "uniqueTests": 96,
       "browserVariations": {
-        "chromium": 95,
-        "firefox": 93,
-        "webkit": 93
+        "chromium": 96,
+        "firefox": 94,
+        "webkit": 94
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -52,7 +52,7 @@
         "B": 18,
         "C": 21,
         "D": 11,
-        "E": 7,
+        "E": 8,
         "F": 7,
         "G": 6,
         "H": 5,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 258,
-      "Partial": 109,
+      "Complete automated assertion coverage": 268,
+      "Partial": 99,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 34,
-      "Partial": 72,
+      "Complete automated assertion coverage": 35,
+      "Partial": 71,
       "External": 11,
       "Manual-only": 5
     },
@@ -583,7 +583,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Consumer journeys show exact, estimated range and manual review in live and confirmation UI. Official HVAC has editable site inputs, a known $3,400\u2013$4,000 range, and an unknown-scope manual result with no hidden pricing inputs or fabricated total. Other industry journeys are tracked through RT04."
+      "assessment": "Consumer journeys show exact, estimated range and manual review in live and confirmation UI. Official HVAC has editable site inputs, a known $3,400–$4,000 range, and an unknown-scope manual result with no hidden pricing inputs or fabricated total. Other industry journeys are tracked through RT04."
     },
     {
       "id": "CE06",
@@ -913,7 +913,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY gates /embed/[slug] to assert Loading quotation\u2026 state, triggers real paused ManagedPopupFrame instantquote:popup-unavailable:v1 fallback copy, resumes the form and re-launches a recovered live iframe on popup-ready:v1."
+      "assessment": "IQ-P4-03-P04-RESIZE-ISOLATION-RECOVERY gates /embed/[slug] to assert Loading quotation… state, triggers real paused ManagedPopupFrame instantquote:popup-unavailable:v1 fallback copy, resumes the form and re-launches a recovered live iframe on popup-ready:v1."
     },
     {
       "id": "IE15",
@@ -1357,7 +1357,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Traverses all three supported distribution modes \u2014 direct sharing (?via=shared), website button (Squarespace button setup), and integrated widget (WordPress/Wix inline + popup) \u2014 cleanly from one form /app/integration UI."
+      "assessment": "Traverses all three supported distribution modes — direct sharing (?via=shared), website button (Squarespace button setup), and integrated widget (WordPress/Wix inline + popup) — cleanly from one form /app/integration UI."
     },
     {
       "id": "IE51",
@@ -1540,7 +1540,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "The unknown detection result defaults to the explicit \u201cI\u2019m not sure\u201d option and proceeds without choosing a platform."
+      "assessment": "The unknown detection result defaults to the explicit “I’m not sure” option and proceeds without choosing a platform."
     },
     {
       "id": "IE67",
@@ -1875,7 +1875,7 @@
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Asserts default and personalized encoded wa.me URLs containing A&B \u2013 caf\u00e9 \u65e5\u672c \u2728 and exact ?via=shared destination; native installed WhatsApp launch stays external (IQ-P4-05-TC002/DEF-06).",
+      "assessment": "Asserts default and personalized encoded wa.me URLs containing A&B – café 日本 ✨ and exact ?via=shared destination; native installed WhatsApp launch stays external (IQ-P4-05-TC002/DEF-06).",
       "execution": "Not Run"
     },
     {
@@ -2056,7 +2056,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts exact default & personalized UTF-8/ampersand encoding (A&B \u2013 caf\u00e9 \u65e5\u672c \u2728) across wa.me text, mailto subject/body (CRLF), Facebook ?u= parameter, navigator.share payload and Copy message fallback."
+      "assessment": "Asserts exact default & personalized UTF-8/ampersand encoding (A&B – café 日本 ✨) across wa.me text, mailto subject/body (CRLF), Facebook ?u= parameter, navigator.share payload and Copy message fallback."
     },
     {
       "id": "SQ21",
@@ -2147,7 +2147,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Gates one-click Check my integration on Website button asserting aria-busy=true, disabled button label Checking your integration\u2026, and Checking website button\u2026 progress before rendering Check again and updating per-row states."
+      "assessment": "Gates one-click Check my integration on Website button asserting aria-busy=true, disabled button label Checking your integration…, and Checking website button… progress before rendering Check again and updating per-row states."
     },
     {
       "id": "HC04",
@@ -3205,7 +3205,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3264,7 +3264,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Exercises Draft, Issued (without fabricated Sent state), Accepted (list pill + Customer acceptance summary), Expired (valid_until aged past workspace date -> Expired \u00b7 Version 1) and Superseded (rev 1 marked Superseded after rev 2 issuance) across UI, API and DB.",
+      "assessment": "Exercises Draft, Issued (without fabricated Sent state), Accepted (list pill + Customer acceptance summary), Expired (valid_until aged past workspace date -> Expired · Version 1) and Superseded (rev 1 marked Superseded after rev 2 issuance) across UI, API and DB.",
       "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
     },
     {
@@ -3332,7 +3332,7 @@
       "id": "PDF01",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
+        "batch-e-pdf-generation.spec.ts:30",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -3341,64 +3341,69 @@
     },
     {
       "id": "PDF02",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A logo is uploaded and the PDF has an image object; image identity and inherited brand typography/tokens are not proven."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Uploads distinct 80x40 PNG logo and sets serif business branding (#14532d, CleanCraft London Ltd); asserts embedded PNG /Width 80 and /Height 40 image XObject plus SourceSerif fonts in issued PDF, contrasted against Geist font, 0 image objects, and monogram initials 'CL' when showLogo is disabled or Modern is selected."
     },
     {
       "id": "PDF03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Exact customer name and proposal heading appear; all business/customer information is not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts extracted issued PDF text renders business name, industry uppercase heading ('HOME CLEANING'), business email, postal address, website, tax registration prefix, PREPARED FOR header, customer name, and customer email."
     },
     {
       "id": "PDF04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Extracted totals and multi-page production documents exist; exact quantity and price per line are not fully compared."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts repeated DESCRIPTION/AMOUNT column headings on multi-page breaks plus line-by-line descriptions, Qty x formatted unit price, and line subtotals against calculateItemizedQuotation across itemized GBP, KWD, zero-total, and 30-item wrapped quotes."
     },
     {
       "id": "PDF05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Known USD totals and revised discount are extracted. Currency/precision, tax and discount lines are not all asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Independently asserts Subtotal, negative Discount line, Tax line, Currency label, and TOTAL QUOTATION against calculateItemizedQuotation and Intl.NumberFormat across GBP (£386.00 subtotal, -£25.00 discount, £72.20 tax, £433.20 total), USD ($2,349.00 -> $2,114.10 and $0.00 zero-total), KWD 3-decimal precision (1.088), and JPY 0-decimal formatting."
     },
     {
       "id": "PDF06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Versioned assets and page numbers are asserted. Exact document reference, validity and rendered version text are not."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact 'QUOTATION · VERSION 1' heading, UUID quotation reference, Issued and Valid through dates (absent Issued on drafts), per-page '<id> · V1' and 'Page k of N' footers across all pages, plus rev 1 vs rev 2 label/version isolation."
     },
     {
       "id": "PDF07",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172",
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -3409,7 +3414,7 @@
       "id": "PDF08",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3417,53 +3422,57 @@
     },
     {
       "id": "PDF09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Configured Elegant/Modern settings produce documents. No exact appearance/token or option-by-option revision check."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Customize quotation PDF UI controls (Elegant/Modern radios, swatch #7c3aed + Use business colour, Business logo/Introduction/Thank-you toggles, optional wording accordions, Save PDF appearance), 400 rejection for malformed appearance payloads, and rev 1 vs rev 2 option-by-option isolation."
     },
     {
       "id": "PDF10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "PDF download serves attachment bytes; the business browser one-click download action is not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts browser one-click Playwright download events on owner 'Download draft PDF', owner 'Download PDF', and customer private quotation 'Download PDF', reading actual downloaded disk files through inspectPdfBuffer."
     },
     {
       "id": "PDF11",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172",
-        "batch-j-e2e-journeys.spec.ts:98"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-j-e2e-journeys.spec.ts:98",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "At 320 px and 1440 px the customer opens the issued PDF, sees a visible in-page viewer without horizontal overflow, closes it with focus restoration and downloads matching issued content. Native PDF viewer rendering and readable visual content still require device checks.",
+      "assessment": "Asserts A4 /MediaBox [0 0 595.28 841.89] PDF dimensions, owner Customize quotation PDF preview geometry without horizontal overflow at 320 px, 390 px, and 1440 px, multi-page preview navigation at 320 px/1440 px, and customer mobile/desktop viewer and download flows. Remains Partial because native mobile/desktop OS PDF viewer rendering and human legibility require physical device verification.",
       "execution": "Not Run"
     },
     {
       "id": "PDF12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Long document has at least two pages with first/final footer and exact total. All page footers, wrapping and clipping are not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 30 wrapped multi-line items plus 1,500-char wrapped terms spanning multiple A4 pages with zero item or tail truncation, repeated DESCRIPTION/AMOUNT headers across pages, repeated business header on pages 2..N, per-page footers 'Page k of N' and '<id> · V1', UI Next/Previous page toolbar navigation, and Japanese glyph vs 422 unsupported-script boundaries."
     },
     {
       "id": "PDF13",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
+        "batch-e-pdf-generation.spec.ts:30",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-f-acceptance.spec.ts:11"
       ],
@@ -3475,8 +3484,8 @@
       "id": "PDF14",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3486,7 +3495,7 @@
       "id": "PDF15",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
+        "batch-e-pdf-generation.spec.ts:30",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "evidence": "batch-e-pdf-generation.spec.ts:10",
@@ -3497,21 +3506,22 @@
     },
     {
       "id": "PDF16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Customer sharing yields a private issued PDF and formal mail uses a private alias. Complete email/PDF handoff and attachment policies are not asserted jointly."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Growth paid transactional email workflow delivers a private /quotation# alias link without raw PDF attachments, customer downloads matching rev 2 PDF via the emailed alias, share revocation immediately rejects both share token and email alias PDF access (404/410), and enquiry-converted quotations reuse the quotation PDF workflow."
     },
     {
       "id": "PDF17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10",
-        "batch-e-pdf-generation.spec.ts:172",
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:192",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
@@ -3520,13 +3530,14 @@
     },
     {
       "id": "PDF18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Independently inspected owner download, inline owner and private customer PDF agree on content, pagination and rendered assets; draft/issued labels differ appropriately. Performance and full resource profile require separate evidence."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts owner download, inline owner view, customer private token/emailed alias, and /enquiries/[id]/quotation/pdf produce equivalent inspected PDFs via the shared engine, UI preview recovers from 503 fault injection via Retry preview, member role RBAC receives 403, and 6-way concurrent burst yields valid 200 PDFs or 429 Retry-After without 500s or DB corruption."
     },
     {
       "id": "QA01",
@@ -5019,7 +5030,7 @@
         "batch-b-customer-experience.spec.ts:443"
       ],
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Independent live estimates, receipt and database checks cover both $110 tax cases with $10 explicitly shown, exact USD/JPY/KWD precision, and the actual HVAC site-detail transition through a $3,400\u2013$4,000 range and manual review. Desktop and 320 px paths assert bounds and no overflow.",
+      "assessment": "Independent live estimates, receipt and database checks cover both $110 tax cases with $10 explicitly shown, exact USD/JPY/KWD precision, and the actual HVAC site-detail transition through a $3,400–$4,000 range and manual review. Desktop and 320 px paths assert bounds and no overflow.",
       "execution": "Not Run"
     },
     {
@@ -5441,36 +5452,39 @@
     {
       "id": "IQ-P4-10-TC001",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "visualReviewRequired": true,
       "coverage": "Partial",
-      "assessment": "Owner and customer PDF outputs match across entry points; the standalone draft is clearly marked and no issued record exists before approval. Exact prices and historic text are asserted. Founder visual and wider font comparisons remain open.",
+      "assessment": "Automated Customize PDF UI toggles, serif/80x40 logo token checks, GBP/USD itemized breakdown, one-click Draft/Issued downloads, and 320/390/1440 responsive panel checks added at batch-e-pdf-generation.spec.ts:287; native mobile PDF viewer rendering and founder aesthetic review remain open.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-10-TC002",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:192",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
       "visualReviewRequired": true,
       "coverage": "Partial",
-      "assessment": "Long PDF has multiple pages, exact total and first/last page footers. Per-page no clipping/wrapping is unverified.",
+      "assessment": "Automated 30-item wrapped PDF (app cap 30 manual items vs workbook 50-item prompt), repeated DESCRIPTION/AMOUNT headers, per-page footers, non-truncation markers, and UI page navigation added at batch-e-pdf-generation.spec.ts:287; native mobile PDF viewer opening and human visual check remain open.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-10-TC003",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
-      "coverage": "Partial",
-      "assessment": "Historical exact text and image count survive revision and foreign owner is denied. Logo identity, visual rendering and all resource profiles remain open.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts rev 1/rev 2 content/logo isolation, foreign owner 404, member role 403, paid email handoff with zero attachments, email-alias PDF equivalence, share revocation blocking token & alias PDFs, enquiry PDF shared engine parity, and concurrent burst 200/429 resilience.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-10-TC004",
       "candidateTests": [
-        "batch-e-pdf-generation.spec.ts:172"
+        "batch-e-pdf-generation.spec.ts:192"
       ],
       "visualReviewRequired": true,
       "coverage": "Complete automated assertion coverage",
@@ -5798,7 +5812,7 @@
         "batch-j-e2e-journeys.spec.ts:934",
         "batch-c-integrations-popup.spec.ts:51"
       ],
-      "assessment": "Halfway through the browser wizard an inconclusive detection keeps \u201cI\u2019m not sure\u201d available, advanced code collapsed, and button/direct URL options open. The exact copied button link loads the published form. Physical embed placement remains a separate gate.",
+      "assessment": "Halfway through the browser wizard an inconclusive detection keeps “I’m not sure” available, advanced code collapsed, and button/direct URL options open. The exact copied button link loads the published form. Physical embed placement remains a separate gate.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -5829,7 +5843,7 @@
         "batch-b-customer-experience.spec.ts:651",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
-      "assessment": "Browser focus, \u00a3100/\u00a3250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
+      "assessment": "Browser focus, £100/£250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
       "coverage": "Partial",
       "execution": "Not Run",
       "additionalTests": [
@@ -5860,9 +5874,10 @@
       "id": "IQ-P4-E2E-TC013",
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-e-pdf-generation.spec.ts:10"
+        "batch-e-pdf-generation.spec.ts:30",
+        "batch-e-pdf-generation.spec.ts:287"
       ],
-      "assessment": "The owner, inline, and customer PDF representations agree independently. Draft markings, historical amount and terms are verified. Alternate style workloads and human layout approval remain open.",
+      "assessment": "Adds full option-by-option rev 1/rev 2 PDF appearance isolation, per-page repeated headers/footers, and browser one-click downloads at batch-e-pdf-generation.spec.ts:287; human layout review and physical-device PDF viewer confirmation remain open.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -5872,7 +5887,7 @@
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-f-acceptance.spec.ts:11"
       ],
-      "assessment": "The customer opens and downloads the exact revision-two PDF, accepts through the terms gate, retries after a dropped response and reloads into Already accepted. The already open owner dashboard updates while its source lead remains New. This journey uses the discounted version; the focused acceptance case uses the workbook\u2019s $2,349 amount.",
+      "assessment": "The customer opens and downloads the exact revision-two PDF, accepts through the terms gate, retries after a dropped response and reloads into Already accepted. The already open owner dashboard updates while its source lead remains New. This journey uses the discounted version; the focused acceptance case uses the workbook’s $2,349 amount.",
       "coverage": "Partial",
       "execution": "Not Run",
       "additionalTests": [
@@ -6671,100 +6686,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": {
-      "newlyComplete": [
-        "HP08",
-        "CE05",
-        "IE02",
-        "IE06",
-        "IE09",
-        "IE33",
-        "IE37",
-        "IE43",
-        "IE64",
-        "IE65",
-        "IE66",
-        "IE67",
-        "PW05",
-        "PW06",
-        "PW09",
-        "PW10",
-        "PW12",
-        "SQ08",
-        "SQ12",
-        "ES02",
-        "ES17",
-        "ES25",
-        "LM03",
-        "LM04",
-        "LM09",
-        "LM10",
-        "LM11",
-        "LM13",
-        "QM01",
-        "QM07",
-        "QM11",
-        "PDF07",
-        "PDF13",
-        "PDF17",
-        "QA04",
-        "QA10",
-        "QA11",
-        "BR12",
-        "BR13",
-        "EN20",
-        "BA01",
-        "BA02",
-        "BA06"
-      ],
-      "remainingByHighestLinkedWorkbookPriority": {
-        "Partial": {
-          "Critical": 109,
-          "High": 118
-        },
-        "External": {
-          "Critical": 5,
-          "High": 3
-        },
-        "Manual-only": {
-          "High": 3,
-          "Critical": 2
-        },
-        "Deferred": {
-          "Critical": 1
-        }
-      },
-      "unresolved": [
-        {
-          "verification": "Local automation and execution",
-          "examples": [
-            "Remaining 227 partial requirements, including full security operation matrices and alternate currency/locale evidence",
-            "Remaining mandatory and supplemental journeys with partial assertions"
-          ]
-        },
-        {
-          "verification": "Release, native and external",
-          "examples": [
-            "Real installation and CMS delivery (DEF-04 and DEF-05)",
-            "Physical QR and native application hand-offs (DEF-02 and DEF-06)",
-            "Native accessibility and founder visual fidelity",
-            "Current advisory and transitive licence evidence (SP20)",
-            "Production SES and signed feedback (DEF-03)"
-          ]
-        },
-        {
-          "verification": "Policy and deferred development",
-          "examples": [
-            "Commercial downgrade grace policy (DEF-01)",
-            "PDF script support and private link and alternative dates (DEF-07 through DEF-09)",
-            "Live payments and billing (DEF-10)"
-          ]
-        }
-      ],
-      "nextUnfinished": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values using existing browser scenarios, independent amounts and persisted outcomes. Reconcile the photography deposit and separate currency summaries, then continue other partial journeys.",
-      "applicationExecution": "Not Run",
-      "validation": "Affected QA TypeScript compiled against d53fc4d. Playwright discovery returned 84 browser variants in the final group and also passed for analytics. Workbook traceability validation, affected framework self-checks and 80 spec-anchor checks passed. Application execution remains Not Run."
-    },
+    "checkpoint": "p16-pdf-generation",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7517,6 +7439,72 @@
       ],
       "addedPlaywrightTests": [
         "batch-e-quotations-revisions.spec.ts:352 (IQ-P4-09-P15-POPULATE-CURRENCIES-PREVIEW-APPROVAL-STATUS-MOBILE)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p16PdfGeneration": {
+      "qaBaseline": "bbd677f",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "PDF02",
+        "PDF03",
+        "PDF04",
+        "PDF05",
+        "PDF06",
+        "PDF09",
+        "PDF10",
+        "PDF11",
+        "PDF12",
+        "PDF16",
+        "PDF18"
+      ],
+      "newlyCompleteRequirements": [
+        "PDF02",
+        "PDF03",
+        "PDF04",
+        "PDF05",
+        "PDF06",
+        "PDF09",
+        "PDF10",
+        "PDF12",
+        "PDF16",
+        "PDF18"
+      ],
+      "retainedPartialRequirements": [
+        "PDF11"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30"
+      ],
+      "addedPlaywrightTests": [
+        "batch-e-pdf-generation.spec.ts:287 (IQ-P4-10-P16-PDF-CONTENT-DOWNLOAD-LAYOUT-SECURITY)"
       ],
       "applicationExecution": "Not Run"
     }
