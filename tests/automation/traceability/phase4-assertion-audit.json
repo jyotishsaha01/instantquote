@@ -9384,6 +9384,1231 @@
         ],
         "applicationExecution": "Not Run",
         "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE03",
+        "existingClassification": "Partial",
+        "independentCoverage": "Complete",
+        "agreement": false,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:904,915,917,923,931"
+        ],
+        "missingOrIncorrectAssertions": "The wizard explicitly checks WordPress shared plugin copy and admin link, Wix editor/embed instructions and alternate button/direct routes. The local assertion supports platform-adapted instructions, with external installation tracked under other requirements.",
+        "recommendedRemediation": "Maintain these text and actionable-link checks when platform wording changes.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "Native installation approval is separate.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:666,668,1181,1188,1198"
+        ],
+        "missingOrIncorrectAssertions": "The host/CSS and inner overflow assertions are relevant. Both browser suites invoke explicit Starter plan setup before app flow. The plain two-frame adapter case does not prove the customer renderer is isolated.",
+        "recommendedRemediation": "Use schema-valid setup and stable unstyled-host controls before verifying at responsive widths.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "External host rendering.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE05",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:824,852,865,869,874,1242"
+        ],
+        "missingOrIncorrectAssertions": "The actual adapter is tested with a synthetic sender at 240 and 2400 px, above-max ignore and sibling isolation. Wrong-origin/source coverage in the larger browser case is unreachable with the current Starter fixture; the adapter-only test doesn't prove app emitter and parent agreement.",
+        "recommendedRemediation": "Keep adapter test. Add a valid real-embed emitter and qualified wrong-source checks without folding them into unrelated priced journeys.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native editor iframe settings.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE07",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1209,1211,1402,1403"
+        ],
+        "missingOrIncorrectAssertions": "Same brand token and CTA checked in hosted and inline; explicit Starter setup fails before either context. Single color and CTA would not detect lost image/font/layout across modes.",
+        "recommendedRemediation": "Use persisted brand asset/font and CTA controls in both contexts under valid policy.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Visual layout approval.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE08",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1210,1220,1306,1314,1328",
+          "batch-b-customer-experience.spec.ts:1641"
+        ],
+        "missingOrIncorrectAssertions": "Browser amounts and one persisted enquiry compare shared outcomes in design. Starter fixture prevents the first path and CE18 hides the add-on before unchecking in the second. Neither validates the expected equivalent amount, labels and breakdown on a runnable supported path.",
+        "recommendedRemediation": "Fix prerequisites and assert independent breakdown and stored totals in hosted and inline contexts for identical answers.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE10",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1289,1303,1325,1386",
+          "batch-j-e2e-journeys.spec.ts:967,972"
+        ],
+        "missingOrIncorrectAssertions": "The main widget reopens v2, but explicit plan setup is invalid. The remaining distribution test proves republished QR destination, not an existing embedded installation switching its active renderer without reinstall.",
+        "recommendedRemediation": "Reconcile same installation ID and v2 on a real fresh widget load with a no-reinstall control.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Live CMS update behavior DEF-04/05.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE11",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1155,1179,1250,1262,1271",
+          "batch-j-e2e-journeys.spec.ts:877"
+        ],
+        "missingOrIncorrectAssertions": "Two distinct quote forms in one host are asserted after blocked Starter setup. E2E form-selector evidence compares separate URL selections, not simultaneous embeds on one host.",
+        "recommendedRemediation": "Make two independent Free forms and mount both real widgets before toggling either.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "External website verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE12",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:865,874,1253,1273,1279"
+        ],
+        "missingOrIncorrectAssertions": "Adapter checks distinct instance IDs and unchanged sibling height. Broader form-state and dialog ID isolation exists behind invalid Starter setup. Two expected prices shown in sequence would not prove no mutation in the other live widget without revisiting the sibling.",
+        "recommendedRemediation": "Reconcile both widget IDs and independent selections after height, price and lifecycle changes.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE13",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:646,656,1172,1175,1188"
+        ],
+        "missingOrIncorrectAssertions": "The real DOM global/style/interaction checks are substantive but behind the broken plan fixture. A single added-globals array and banner give useful probes only on a reachable setup.",
+        "recommendedRemediation": "Isolate native parent control/style evidence and verify parent mutations and sibling interactions with an app widget mounted.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE14",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1341,1350,1357,1367",
+          "batch-j-e2e-journeys.spec.ts:889,893"
+        ],
+        "missingOrIncorrectAssertions": "Existing loading→unavailable→resumed widget assertions have real UI behavior beyond the held response, but the Starter setup blocks them. J verifies paused selector fallback only.",
+        "recommendedRemediation": "Use app-published Free generator for delayed/error/resume states and verify ready content after retry.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1245,1246,1352,1360,2582,2587"
+        ],
+        "missingOrIncorrectAssertions": "Exact fallback href and a popup fallback enquiry are specified, but Starter suites fail setup and P08 rejects its malformed draft. Pausing the generator itself does not witness an embed-only failure while the hosted URL stays active.",
+        "recommendedRemediation": "Inject only an embed fetch failure, click the fallback and submit through the still-published canonical hosted link.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE16",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1394,1395,1609,1636"
+        ],
+        "missingOrIncorrectAssertions": "Anonymous contexts and observed cookie arrays are useful after the live embed loads. Starter setup blocks the first test. The wizard suite stops on its Free photography tier expectation; a lack of observed cookie calls can pass without a verified successful third-party frame.",
+        "recommendedRemediation": "Require successful real embedded submission with third-party cookies disabled and no owner session.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Browser-specific cross-site policy.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE17",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1242,1592,1597,1604",
+          "batch-c-security-exploratory.spec.ts:403"
+        ],
+        "missingOrIncorrectAssertions": "The parent origin/source spy and manifest CSP/CORS positives/negatives are meaningful. Starter setup and the invalid Free gating sentinel preclude much coverage. Security/visibility no-form assertions alone are not precise rejection results.",
+        "recommendedRemediation": "Use eligible baseline manifest/iframe loads and demonstrate origin rejection with scoped successful controls and measured parent state preservation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public HTTPS installations.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE18",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:646,663,664,666,1600",
+          "batch-i-performance.spec.ts:278"
+        ],
+        "missingOrIncorrectAssertions": "A layout comparison, lazy attribute, zero initial popup requests and bundle limits are automation for several criteria, but depend on blocked fixtures. Lazy attribute alone is not measured offscreen load or actual host impact.",
+        "recommendedRemediation": "Exercise a real offscreen embed in a working fixture, assert network delay until in view, and measure stabilized host shifts/requests with a control page.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Field performance and novice completion timing.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1685,1699,1705,1714,1719,2180"
+        ],
+        "missingOrIncorrectAssertions": "Attribution compares persisted exact source for real browser actions and tampered fallback, but P05 fails its licensing sentinel and P07 calls invalid explicit Free setup first. Column names alone do not prove private metadata isn't persisted elsewhere.",
+        "recommendedRemediation": "Preserve a positive observed source and logical missing/invalid evidence controls with exact safe DB/analytics records.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:714,723,1647"
+        ],
+        "missingOrIncorrectAssertions": "Ad DOM and external assets are checked after reachable iframe UI in intended flows. Both app scenarios stop before the checks with current fixtures. External script/frame absence alone doesn't exclude first-party injected ad content.",
+        "recommendedRemediation": "Use supported local embed and check visible ad slots/content and request origin without unduly blocking ordinary links.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Visual review of representative layouts.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE21",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1426,1443,1446,1460,1489",
+          "app:src/domain/industry-configs/catalogue.ts:172"
+        ],
+        "missingOrIncorrectAssertions": "Restriction uses TPL-EVT-001, which is Free in the pinned catalogue, as a Starter-only negative. This can fail early and taints all later wizard checks. API denial and unpublished integration guards are independently valuable once correct.",
+        "recommendedRemediation": "Use a genuinely gated approved template and assert the actual denial code and unchanged entitlement/state before independent role tests.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "Unresolved downgrade policy DEF-01.",
+        "flags": [
+          "weak",
+          "false-positive",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE22",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1313,1394,1668",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "There is anonymous frame/submission intent, but relevant browser suites hit invalid earlier setup. J manifest authorization and hosted QR don't independently show an actual embedded form submitting anonymously.",
+        "recommendedRemediation": "Complete an isolated anonymous actual iframe enquiry and check no login or auth cookie dependency.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE23",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:96,107,155,159,1508,1537,1833",
+          "batch-j-e2e-journeys.spec.ts:915,929"
+        ],
+        "missingOrIncorrectAssertions": "The demo wizard E2E verifies approved platform instruction views, while key no-code workflow through successful connector and no mandatory steps remains behind blocked fixtures. Merely hiding an iframe example is insufficient to show completion without code.",
+        "recommendedRemediation": "Traverse button and supported widget end-to-end using only ordinary controls, separately from installation-verifier API fixtures.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native editors DEF-04/05.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE24",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:107,157,165,286,1506",
+          "batch-j-e2e-journeys.spec.ts:929"
+        ],
+        "missingOrIncorrectAssertions": "No visible programming controls and optional example reveal/hide are asserted in affected suites. J checks only unknown fallback example visibility and does not cover all ordinary paths.",
+        "recommendedRemediation": "Verify absence of visible code over each genuine default path and optional disclosure on user request.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE25",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:368,377,383,399,438,456,1541,1545",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Challenge/verifier replay, expiry, connection and consent permission copy are appropriate. Core cases fail setup or P05 tier sentinel. J manifest after fixture creation does not prove the actual consent/authorization boundary.",
+        "recommendedRemediation": "Split wizard consent and API lifecycle; require exact site/form grants and no page mutation before approval.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Plugin/editor participation and real scoped permissions.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE28",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:667,669,869,875,1198"
+        ],
+        "missingOrIncorrectAssertions": "Adapter real bounds and initial value are asserted with synthetic frame, but no surviving test demonstrates application's own responsive sizing with valid live counterparty and fallback.",
+        "recommendedRemediation": "Use actual identified parent and resize at 320 px/desktop without document overflow while verifying allowed size boundaries.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native host settings.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE29",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:126,131,1523,1526,1527",
+          "batch-c-sharing-qr-health.spec.ts:695"
+        ],
+        "missingOrIncorrectAssertions": "Preview is correctly identified as preview and P05 checks reachable status is not passed, yet P05 aborts early. Checking first arbitrary pass row instead of named proof weakens evidence. Scanner helpers are local fixtures rather than full auto-verification trigger.",
+        "recommendedRemediation": "Pair named UI states with returned and persisted checks on verified, unverified and positive fake-proof-rejection cases.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual external availability and approval.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE30",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:286,294,1518",
+          "batch-j-e2e-journeys.spec.ts:917,923"
+        ],
+        "missingOrIncorrectAssertions": "WordPress/Wix instructions are checked by the distribution flow. The test case's per-method ordered four-button steps are checked only as a count behind invalid Free/P05 setup, with no content/order check.",
+        "recommendedRemediation": "Assert named ordered instructions for button, widget and direct independent of plugin verification.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE31",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1284,1286,1995,1998,1999,2000,2624,2626"
+        ],
+        "missingOrIncorrectAssertions": "Removal assertions compare widget 404, surviving hosted form and lead history but depend on failing Starter/Free/P08 prerequisites. A remove API cannot prove a dependable code-free UX independently.",
+        "recommendedRemediation": "Use a valid mounted connector and remove via dashboard; verify preserved generator/lead snapshots and another surviving connection.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Live plugin removal verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE35",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:383,1541,1545,1833,1980",
+          "batch-j-e2e-journeys.spec.ts:917"
+        ],
+        "missingOrIncorrectAssertions": "Credential input scan and no verifier in handshake payload have purposeful checks, with primary wizard suite blocked. J doesn't assert the complete connected path without exposed keys.",
+        "recommendedRemediation": "Confirm real supported flow completes without credential fields or visible grants and redact logs in local evidence.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public plugin installation and native authorization.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE36",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:96,136,1792,1902,1911",
+          "batch-j-e2e-journeys.spec.ts:904"
+        ],
+        "missingOrIncorrectAssertions": "Viewport dimensions and some wizard interactivity are specified; primary 320 px path blocked by plan setup. Distribution uses instructed views but doesn't exercise no-overflow/contact reachability through every wizard step.",
+        "recommendedRemediation": "State/step tests at 320 px for controls, focus, Back, save/resume and graceful fallback.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical mobile editor usability.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE38",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:286,1890,1950",
+          "batch-j-e2e-journeys.spec.ts:917,923"
+        ],
+        "missingOrIncorrectAssertions": "Adapter checks exact correct WP admin URL. No valid proof of the broader platform navigation list or unknown/restricted desk-editor fallbacks avoiding invented links independently of setup.",
+        "recommendedRemediation": "Assert approved navigation and absence of unsupported deep links across known/unknown platform branches.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Actual external destinations and permissions.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE40",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:368,399,408,456,1545,1604,1982",
+          "batch-c-security-exploratory.spec.ts:209"
+        ],
+        "missingOrIncorrectAssertions": "Appropriate token/origin/expiry/scoped record tests are in invalid Starter/Free role paths. Distribution helper bypasses authorizer UI and checks an already-connected record.",
+        "recommendedRemediation": "Use working plan cold start, test expired/replayed/wrong site grants and isolation through actual proof exchange and UI.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public site/native editor execution.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE45",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:159,175,1873,1874,1908",
+          "batch-j-e2e-journeys.spec.ts:929,931"
+        ],
+        "missingOrIncorrectAssertions": "Timeout preserves canonical hosted fallback and successful hosted return in intended flows. Explicit plans block the concrete failure tests. J reaches a share page, not actual detection/installation failure then a usable quote.",
+        "recommendedRemediation": "Fail integration independently and open/submit live hosted quote from the visible fallback immediately.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE46",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1806,1814,1819,1833",
+          "batch-j-e2e-journeys.spec.ts:132,137,140"
+        ],
+        "missingOrIncorrectAssertions": "Free E2E directly shares and receives an enquiry, covering plugin-free use for the hosted path. Button installation without using a plugin is asserted in unreachable setup and does not complete direct-link workflow under editor limitations.",
+        "recommendedRemediation": "Retain plugin-free sharing and add no-plugin button completion on a valid fixture.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE48",
+        "existingClassification": "Partial",
+        "independentCoverage": "Complete",
+        "agreement": false,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:915,919,920,924,926"
+        ],
+        "missingOrIncorrectAssertions": "Explicit directory unverified/admin prerequisite, desktop restriction and Wix publicly reachable HTTPS and sizing instructions are directly compared to approved wording. External editor behavior is separate under IE34/47 and release gates.",
+        "recommendedRemediation": "Keep copy anchored to supported platform states.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "Human external-editor validation is separate.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE49",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:116,133,137,140,190,200"
+        ],
+        "missingOrIncorrectAssertions": "Default Free app flow directly shares a live generator and submits as anonymous without creating site records or using an external website. Satisfies the no-ownership path; connector authorization remains separate.",
+        "recommendedRemediation": "Retain standalone Free direct journey.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE50",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:102,158,167,2053,2138,2148",
+          "batch-j-e2e-journeys.spec.ts:904,931,943"
+        ],
+        "missingOrIncorrectAssertions": "J covers saved platform instructions/manifest/adapted sharing; no executable contrast checking all three methods as usable, same-generator selections from the actual starting choice. P07 full coexistence run stops at explicit Free setup.",
+        "recommendedRemediation": "Keep exactly the two initial choices and independently complete the shared/button/widget methods on a valid published generator.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE51",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:99,102,158,1858,1859",
+          "batch-j-e2e-journeys.spec.ts:877"
+        ],
+        "missingOrIncorrectAssertions": "The actual radio recommendation and unforced alternative visibility are good but in blocked Free setup. Form chooser is not method recommendation.",
+        "recommendedRemediation": "Assert recommended button and enabled widget alternatives, then select each without forcing website connection.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE52",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1796,1799,1808",
+          "batch-j-e2e-journeys.spec.ts:133,137"
+        ],
+        "missingOrIncorrectAssertions": "Live Free E2E uses merged direct share action, but never asserts no third Skip entry. Exact two-card/absence checks only occur in invalid fixture.",
+        "recommendedRemediation": "Assert exact two choices in the live E2E path and continue direct share without unrelated steps.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE53",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:2061,2098,2138,2148,2159,2174,2180",
+          "batch-j-e2e-journeys.spec.ts:908"
+        ],
+        "missingOrIncorrectAssertions": "P07 creates verified inline/popup and button together and asserts persisted leads, but explicit Free fixture prevents setup. J uses platform cases and popup record without proving simultaneous successful methods.",
+        "recommendedRemediation": "Separate persisted connection coexistence and simultaneous form usage with independent fixtures.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE54",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1284,1286,1995,2204,2210",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Recovery/removal and add/change coverage rely on failed fixture paths. J sets a mode and reads the manifest, with no add/remove lifecycle preservation checks.",
+        "recommendedRemediation": "Assert a new method does not supersede siblings and removal leaves published data unchanged.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE55",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:2125,2138,2150,2162,2180",
+          "batch-j-e2e-journeys.spec.ts:967,974"
+        ],
+        "missingOrIncorrectAssertions": "P07 compares actual equivalent estimates and lead results in design, but explicit Free fixture fails. Distribution same published renderer demonstrated for QR only and cannot verify all active methods.",
+        "recommendedRemediation": "Use released form across real hosted/button/inline/popup views and reconcile same publication/version/config and totals.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE56",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:2171,2174,2180",
+          "batch-j-e2e-journeys.spec.ts:211",
+          "batch-i-security-authz.spec.ts:374"
+        ],
+        "missingOrIncorrectAssertions": "Exact per-email and source checks are useful but P07 setup invalid. Shared-only evidence does not establish all methods converge into a single existing inbox.",
+        "recommendedRemediation": "Assert four unique persisted leads from different entry methods, matching them in one scoped inbox and comparing expected source and price.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE57",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1440,1446,1460,2061",
+          "batch-j-template-matrix.data.ts:32"
+        ],
+        "missingOrIncorrectAssertions": "Wrong template tier sentinel and invalid explicit Free setup prevent main positive/negative entitlement checks. Synthetic all-PC policy cannot stand in for approved allowance boundaries or absence of integration upsell.",
+        "recommendedRemediation": "Use default Free publish and connector allowance plus exact allowed/denied genuine policy controls without widening PC. Keep commercial policy separate.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Commercial billing DEF-10.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE58",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:116,137,152,189,200,211"
+        ],
+        "missingOrIncorrectAssertions": "Default Free hosted sharing opens the active form, survives a committed response failure and reconciles real persisted enquiry and analytics without a website. Covers core quotation/lead path with no plugin prerequisite.",
+        "recommendedRemediation": "Keep this independent guest workflow runnable.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE59",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:171,2225,2226,2228",
+          "batch-j-e2e-journeys.spec.ts:917,923"
+        ],
+        "missingOrIncorrectAssertions": "P07 checks copy and absence of selected jargon on only one screen and is blocked by fixture. J checks approved wording in select setup states, not every required choice and unsupported fallback.",
+        "recommendedRemediation": "Verify approved language on all required steps and use founder readability review for subjective ease.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Business novice readability review.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE60",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:157,165,2196,2198,2246",
+          "batch-j-e2e-journeys.spec.ts:929"
+        ],
+        "missingOrIncorrectAssertions": "A wizard advanced iframe section and WP details start collapsed in intended UI. Free setup prevents open/close assertions. J sees unknown fallback closed; no proof advanced reduces clutter and returns to same step when closed.",
+        "recommendedRemediation": "Open, use and close advanced on valid default paths, verifying normal path has no required code.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE62",
+        "existingClassification": "Complete",
+        "independentCoverage": "Complete",
+        "agreement": true,
+        "riskSeverity": "low",
+        "executableEvidence": [
+          "batch-j-e2e-journeys.spec.ts:116,133,137,140,190,200"
+        ],
+        "missingOrIncorrectAssertions": "A real Free direct-share path completes publication and guest enquiry without any mandatory support call. Manual evaluation of users needing human assistance lies outside the mechanical gate.",
+        "recommendedRemediation": "Keep existing usable direct path and preserve novice evidence separately.",
+        "testRefactoring": "none",
+        "genuineManualExternalLimitations": "Real novice usability.",
+        "flags": [],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE63",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:85,118,150,213,2233,2247",
+          "batch-c-security-exploratory.spec.ts:112"
+        ],
+        "missingOrIncorrectAssertions": "Static platform helper uses public marker fixtures. Browser detection route is fulfilled with test data, so no external request assertion there cannot establish actual scanner behavior. The useful scanner safety checks are after invalid explicit Free setup in CS.",
+        "recommendedRemediation": "Use independently controlled safe fetch seam to exercise production detection logic with known/unknown/ambiguous signals and bounds, and local UI API integration.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public third-party website variability.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE68",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-security-exploratory.spec.ts:33,70,83,96,112,141,163",
+          "batch-c-sharing-qr-health.spec.ts:726,738,749,760"
+        ],
+        "missingOrIncorrectAssertions": "Pinned scanner helper checks bounded redirection/timeout and negative public destination decisions, while the server API path uses invalid Free plan seeding. Source-string timeout/header checks do not demonstrate transport mechanics or response body enforcement. Security claims should match the locally observed boundary.",
+        "recommendedRemediation": "Exercise transport via controlled fixtures and a valid route without network activity against unowned targets. Assert bounded outcomes and no unsupported fetch/credentials.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Release environment proof remains separate.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE69",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:213,2233,2247",
+          "batch-c-security-exploratory.spec.ts:163"
+        ],
+        "missingOrIncorrectAssertions": "No paid dependencies do not follow from fulfilling the detection HTTP response in Playwright: server detection never runs. Source regex against only the scanner file supplies limited local inspection.",
+        "recommendedRemediation": "Observe actual local detection through injected transport and inspect dependency scope on the executed path.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "IE70",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:175,1874,1908,2258,2259",
+          "batch-j-e2e-journeys.spec.ts:929,931"
+        ],
+        "missingOrIncorrectAssertions": "Concrete DNS/failure-to-live-enquiry preserved in intended tests, but all failure examples use broken explicit plan fixture. J hosted fallback merely reaches link screen, not a failed website combined with successful durable enquiry.",
+        "recommendedRemediation": "Cause a supported failed setup state under valid policy, then independently compare live generated quote and DB receipt.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW03",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:2313,2318,2427,2495",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Existing button invokes real popup in intended P08 flow, but draft sends missing required rate/options and uses price instead of cents so save fails before browser. Manifest alone cannot prove binding existing CTA without code.",
+        "recommendedRemediation": "Use schema-valid fields and actual existing CTA from connector or supported installation; observe opening and parent preservation.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "Public connector/editor details.",
+        "flags": [
+          "weak",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW04",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:575,598,599,604,2313,2391,2405,2420,2484"
+        ],
+        "missingOrIncorrectAssertions": "Brand/default and preview CSS plus saved floating position are appropriate. Starter setup blocks original and P08 draft fails before controls. Icon modes sometimes clicked without checking exact visual result; post-save reset lacks full style assertion.",
+        "recommendedRemediation": "Isolate a schema-valid customization flow and verify actual label/icon/CSS/position before/after reload/reset and on Mobile/Desktop.",
+        "testRefactoring": "rewrite",
+        "genuineManualExternalLimitations": "Human fidelity of approved appearance.",
+        "flags": [
+          "weak",
+          "refactor",
+          "rewrite"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW07",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:690,692,2313,2537,2550,2561"
+        ],
+        "missingOrIncorrectAssertions": "90% layout geometry, 44 px close, internal scroll and no overflow are concrete. Both fixtures are blocked before usage. Geometry does not verify all fields can be scrolled into view and submitted at 320 px.",
+        "recommendedRemediation": "Use legal long form and scroll/interact through quote while checking parent remains static and dialog remains accessible.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Physical mobile touch and Safari scroll review.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW11",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:710,768,779,2313,2504,2515,2602"
+        ],
+        "missingOrIncorrectAssertions": "Independent expected prices and actual popup submission amount are intended. Starter setup fails and no-plan P08 invalid select schema blocks app comparing popup/hosted configuration.",
+        "recommendedRemediation": "Use shared valid fixture and test popup vs hosted same version, CSS and exact receipt facts.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW13",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:802,2313,2423,2614,2617",
+          "batch-j-e2e-journeys.spec.ts:942"
+        ],
+        "missingOrIncorrectAssertions": "Same installation count intended through switch, but P08 malformed setup plus Starter invalid setup prevent lifecycle assertion. J checks one already-connected popup manifest, not round-trip mode switch/reinstalled identity.",
+        "recommendedRemediation": "Test inline→popup→inline using the identical connector ID and persist/compare site and widget identity, no reinstall.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "WordPress directory and native install DEF-04.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW14",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:2396,2443,2475",
+          "batch-j-e2e-journeys.spec.ts:917,929"
+        ],
+        "missingOrIncorrectAssertions": "Checking no code in customization is behind invalid P08. The routed synthetic host includes explicit linker markup and proves runtime binding rather than the no-code installation path.",
+        "recommendedRemediation": "Complete a supported UI configuration and confirm controls suffice, separately note test host harness markup and external installation.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Native site builder verification.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW15",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:646,656,2313,2490,2500,2521,2523"
+        ],
+        "missingOrIncorrectAssertions": "Overflow lock, focus return and scroll comparison are good assertions for parent preservation but unreachable with both fixtures. Reopening checks selection not parent unrelated handlers except narrow case.",
+        "recommendedRemediation": "Use sound fixture, assert native control behavior before/during/after and restored parent scroll/focus.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW17",
+        "existingClassification": "Partial",
+        "independentCoverage": "Partial",
+        "agreement": true,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:660,663,664,2313,2431,2477,2480,2528"
+        ],
+        "missingOrIncorrectAssertions": "A real network counter plus exactly JS/CSS startup list and one iframe fetch are useful. P08 invalid draft blocks them, response read errors can record empty asset size (CSS only upper bound), and manifest/duplicate network not fully constrained.",
+        "recommendedRemediation": "Use schema-valid fixture, require real successful nonempty assets, count app and embed fetches, and isolate one reopen/relaunch budget check.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW18",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1242,1592,1604,2313,2568,2569",
+          "batch-c-security-exploratory.spec.ts:218"
+        ],
+        "missingOrIncorrectAssertions": "No form in wrong-parent page is meaningful only with matched-origin positive control. P08 malformed setup, and P05/Starter setup errors block higher fidelity API and parent-message checks.",
+        "recommendedRemediation": "Prove valid origin usable then assert wrong origin/source rejected with no customer control or parent mutation, without relying on generic missing markup.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Public HTTPS and actual editor context.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW19",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:1352,1360,2313,2575,2587,2602"
+        ],
+        "missingOrIncorrectAssertions": "P08 fallback handoff follows pausing then resuming generator, so cannot show independently active host fallback during embed-only failure; case does not reach interaction because form schema invalid.",
+        "recommendedRemediation": "Create embed-only failure without pausing generator, then follow fallback and check genuine durable enquiry and unchanged price.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW20",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:714,723,2313,2413",
+          "batch-b-customer-experience.spec.ts:1636"
+        ],
+        "missingOrIncorrectAssertions": "Iframe DOM ad markers and external script/frame lists are useful, but blocked fixtures include both actual paths. Preview absence test can pass on an empty frame because it does not first affirm content.",
+        "recommendedRemediation": "Assert actual live ready content, no ad markers/request endpoints and no forced interaction across modes.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Visual review across themes.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW21",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "medium",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:802,2313,2614,2617,2624,2626"
+        ],
+        "missingOrIncorrectAssertions": "State change and removal with intact old lead are asserted in unreachable P08 plus blocked Starter. Manifest-only case does not cover actual removal.",
+        "recommendedRemediation": "Split mode conversion and removal cases, verify same ID and preserved form/lead data and no injected parent controls after removal.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "None identified for these executable gaps.",
+        "flags": [
+          "weak"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
+      },
+      {
+        "id": "PW22",
+        "existingClassification": "Complete",
+        "independentCoverage": "Partial",
+        "agreement": false,
+        "riskSeverity": "high",
+        "executableEvidence": [
+          "batch-c-integrations-popup.spec.ts:490,1443,2286,2313,2329,2475",
+          "batch-j-e2e-journeys.spec.ts:854,942"
+        ],
+        "missingOrIncorrectAssertions": "The apparent Free popup test uses default Free but invalid draft payload. Other live popup path is Starter or Growth; invalid Free gated sentinel affects P05. No durable Free usage proof for these tests.",
+        "recommendedRemediation": "Run full popup on valid default Free workspace, validate real enquiry and approved quota without granting capabilities or initiating billing.",
+        "testRefactoring": "targeted",
+        "genuineManualExternalLimitations": "Billing integration is deferred.",
+        "flags": [
+          "weak",
+          "false-positive"
+        ],
+        "applicationExecution": "Not Run",
+        "requirementVerification": "Unverified"
       }
     ],
     "supplementalCaseReviews": [
@@ -9518,70 +10743,8 @@
         "applicationExecution": "Not Run"
       }
     ],
-    "lastCompletedBatch": "HP and CE",
+    "lastCompletedBatch": "IE and PW",
     "pendingIds": [
-      "IE03",
-      "IE04",
-      "IE05",
-      "IE07",
-      "IE08",
-      "IE10",
-      "IE11",
-      "IE12",
-      "IE13",
-      "IE14",
-      "IE15",
-      "IE16",
-      "IE17",
-      "IE18",
-      "IE19",
-      "IE20",
-      "IE21",
-      "IE22",
-      "IE23",
-      "IE24",
-      "IE25",
-      "IE28",
-      "IE29",
-      "IE30",
-      "IE31",
-      "IE35",
-      "IE36",
-      "IE38",
-      "IE40",
-      "IE45",
-      "IE46",
-      "IE48",
-      "IE49",
-      "IE50",
-      "IE51",
-      "IE52",
-      "IE53",
-      "IE54",
-      "IE55",
-      "IE56",
-      "IE57",
-      "IE58",
-      "IE59",
-      "IE60",
-      "IE62",
-      "IE63",
-      "IE68",
-      "IE69",
-      "IE70",
-      "PW03",
-      "PW04",
-      "PW07",
-      "PW11",
-      "PW13",
-      "PW14",
-      "PW15",
-      "PW17",
-      "PW18",
-      "PW19",
-      "PW20",
-      "PW21",
-      "PW22",
       "SQ01",
       "SQ03",
       "SQ04",
@@ -9715,16 +10878,16 @@
     ],
     "checkpointMatrix": {
       "total": 227,
-      "reviewed": 35,
-      "pending": 192,
-      "correctlyComplete": 0,
-      "incorrectlyComplete": 19,
-      "correctlyPartial": 16,
-      "incorrectlyPartial": 0,
-      "weakOrMissingAssertions": 34,
-      "falsePositiveRisks": 14,
-      "refactoringCandidates": 5,
-      "testRewriteCandidates": 5
+      "reviewed": 97,
+      "pending": 130,
+      "correctlyComplete": 3,
+      "incorrectlyComplete": 69,
+      "correctlyPartial": 23,
+      "incorrectlyPartial": 2,
+      "weakOrMissingAssertions": 91,
+      "falsePositiveRisks": 25,
+      "refactoringCandidates": 8,
+      "testRewriteCandidates": 8
     }
   }
 }
