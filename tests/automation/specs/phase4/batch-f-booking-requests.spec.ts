@@ -656,19 +656,33 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
               })
             ).status(),
           ).toBe(200);
-          await harness.mailpit.clearMessages();
+          const planBookings = () => harness.queryJsonRows(`
+            select id, revision, status, version, preferred_date, time_preference, location
+            from public.workspace_booking_requests
+            where workspace_id = '${pWs.id}' and quotation_id = '${pQuote.quotationId}'
+          `);
+          expect(planBookings()).toEqual([]);
           const bRes = await anon.api.postPublicQuotationBooking({
             token: pQuote.token,
             details: { date: customerDate, time: "afternoon", location: `${plan} Office`, notes: null },
           });
           expect(bRes.status()).toBe(201);
           const bId = ((await bRes.json()) as { request: { id: string } }).request.id;
-          expect(harness.runNotificationWorkerOnce().status).toBe(0);
-          await harness.mailpit.waitForTransactionalEmail(pOwner.user.email, "New booking request from");
+          const pending = {
+            id: bId, revision: 1, status: "pending", version: 1,
+            preferred_date: customerDate, time_preference: "afternoon", location: `${plan} Office`,
+          };
+          expect(planBookings(), plan).toEqual([pending]);
+          await harness.runWorkspaceNotificationBatch(pWs.id);
+          const received = await harness.mailpit.waitForTransactionalEmail(pOwner.user.email, "New booking request from");
+          expect(received.Text).toContain(`Reference: ${bId}`);
 
           expect((await pOwner.api.patchBooking(pWs.id, { booking: bId, version: 1, status: "confirmed" })).status()).toBe(200);
-          expect(harness.runNotificationWorkerOnce().status).toBe(0);
-          await harness.mailpit.waitForTransactionalEmail(cEmail, "Your booking is confirmed!");
+          expect(planBookings(), plan).toEqual([{ ...pending, status: "confirmed", version: 2 }]);
+          await harness.runWorkspaceNotificationBatch(pWs.id);
+          const confirmation = await harness.mailpit.waitForTransactionalEmail(cEmail, "Your booking is confirmed!");
+          expect(confirmation.Text).toContain(`Reference: ${bId}`);
+          expect(confirmation.Text).toContain("Confirmed date:");
 
           await customerPage.gotoQuotation(pQuote.token);
           await expect(anon.page.getByRole("region", { name: "Booking status" })).toHaveAttribute("data-booking-status", "confirmed");

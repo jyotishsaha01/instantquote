@@ -646,8 +646,8 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         await anon.context.close();
       }
 
-      // 2) QA20 + QA03 contrast: Free, Starter & Agency plans support full private customer acceptance (with Free notification_pending=false vs Starter/Agency true) & monogram fallback
-      for (const plan of ["free", "starter", "agency"] as const) {
+      // Every approved tier supports acceptance. Only paid tiers may create transactional email jobs.
+      for (const plan of ["free", "starter", "growth", "agency"] as const) {
         const { workspace: planWs, owner: planOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD" });
         const planItems = [{ label: `${plan} package`, quantity: 2, unitCents: 15_000 }];
         const planOracle = calculateItemizedQuotation({ items: planItems, discountCents: 2_500, taxCents: 2_750 });
@@ -656,6 +656,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           currency: "USD",
           title: `${plan} Tier Acceptance Quote`,
           customerName: `${plan} Buyer`,
+          customerEmail: syntheticEmail(`acceptance-entitlement-${plan}`),
           items: planItems,
           discountCents: planOracle.discountCents,
           taxCents: planOracle.taxCents,
@@ -688,6 +689,15 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
               terms_acknowledged: true,
               business_notification_pending: plan !== "free",
             },
+          ]);
+
+          const planAcceptanceJobs = harness.queryJsonRows(`
+            select kind, revision from public.workspace_transactional_email_outbox
+            where workspace_id = '${planWs.id}' and record_id = '${issued.quotationId}' order by kind
+          `);
+          expect(planAcceptanceJobs, plan).toEqual(plan === "free" ? [] : [
+            { kind: "acceptance-business", revision: 1 },
+            { kind: "acceptance-customer", revision: 1 },
           ]);
 
           // Also confirm Agency superseded state hides Accept and renders zero reject/payment controls (QA18)

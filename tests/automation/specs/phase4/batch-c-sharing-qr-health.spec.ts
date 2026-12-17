@@ -358,9 +358,19 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
 
       // SQ19 + SQ21 + SQ22 + SQ14: Email fallback, canShare=false, missing navigator.share & multiline clipboard denial fallback
       const htmlEl = owner.page.locator("html");
-      await htmlEl.evaluate((n) => { n.setAttribute("data-qa-can-share", "false"); n.setAttribute("data-qa-deny-clipboard", "true"); });
-      await owner.page.getByRole("button", { name: /More apps/iu }).click();
+      const moreApps = owner.page.getByRole("button", { name: /More apps/iu });
+      await moreApps.click();
       await expect(owner.page.getByRole("status").filter({ hasText: /copy your message and link/iu })).toBeVisible();
+      const cancelledPayload = await htmlEl.getAttribute("data-qa-share-payload");
+      expect(JSON.parse(cancelledPayload ?? "{}")).toMatchObject({ title: "P09 Clean & Shine v1", text: previewText, url: sharedUrl });
+      await htmlEl.evaluate((n) => {
+        n.removeAttribute("data-qa-share-payload");
+        n.setAttribute("data-qa-can-share", "false");
+        n.setAttribute("data-qa-deny-clipboard", "true");
+      });
+      await moreApps.click();
+      await expect(owner.page.getByRole("status").filter({ hasText: /copy your message and link/iu })).toBeVisible();
+      expect(await htmlEl.getAttribute("data-qa-share-payload")).toBeNull();
 
       await htmlEl.evaluate((n) => { n.removeAttribute("data-qa-can-share"); n.setAttribute("data-qa-no-share", "true"); });
       await owner.page.getByRole("button", { name: /Instagram/iu }).click();
