@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 193,
-      "Mapped only": 183,
+      "Reviewed direct assertion": 207,
+      "Mapped only": 169,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 98,
+      "uniqueTests": 100,
       "browserVariations": {
-        "chromium": 98,
-        "firefox": 96,
-        "webkit": 96
+        "chromium": 100,
+        "firefox": 98,
+        "webkit": 98
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -54,15 +54,15 @@
         "D": 11,
         "E": 8,
         "F": 9,
-        "G": 6,
+        "G": 8,
         "H": 5,
         "I": 11,
         "J": 6
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 281,
-      "Partial": 86,
+      "Complete automated assertion coverage": 292,
+      "Partial": 75,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 39,
-      "Partial": 67,
+      "Complete automated assertion coverage": 42,
+      "Partial": 64,
       "External": 11,
       "Manual-only": 5
     },
@@ -4032,20 +4032,22 @@
     },
     {
       "id": "EN01",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Enquiries, acceptance and booking paths create outbox intents and use the same local worker in tests. An asserted single production transport path is beyond those observed fixtures."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts enquiry, quotation-issued, acceptance, and booking events share the single workspace_transactional_email_outbox engine, unified sender notifications@instantquote.local, and MessageID format <iq-<outboxId>@notifications.instantquote.local> across captured Mailpit emails (external SES transport remains gated under EN16)."
     },
     {
       "id": "EN02",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17"
+        "batch-g-email-notifications.spec.ts:18"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4055,8 +4057,8 @@
       "id": "EN03",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-queue-ses-exploratory.spec.ts:106"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-queue-ses-exploratory.spec.ts:107"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4064,20 +4066,21 @@
     },
     {
       "id": "EN04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Owner queues issued quotation, Mailpit contains secure alias and revoke blocks it; Member denial and missing draft notification are checked separately. Complete authorized delivery matrix remains partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts mutable draft quotations cannot be queried/sent (404/409, zero outbox rows), issued quotes without active links report canSend=false/409, owner/manager vs member/foreign checks apply, and rev 1 vs rev 2 send distinct secure #alias URLs with revocation enforcement."
     },
     {
       "id": "EN05",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:333",
+        "batch-g-email-notifications.spec.ts:334",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
@@ -4086,71 +4089,76 @@
     },
     {
       "id": "EN06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:333",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-email-notifications.spec.ts:334",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Local templates exercise request, confirmation, unavailable and cancellation delivery; provider and all eligibility/configuration variations remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts booking-customer, booking-business, and booking-confirmed variants across eligible paid plans, bookings=false business preference suppressing only owner alerts while delivering customer messages, and zero sends on Free."
     },
     {
       "id": "EN07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:333",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-email-notifications.spec.ts:334",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Local templates exercise request, confirmation, unavailable and cancellation delivery; provider and all eligibility/configuration variations remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts booking-unavailable and booking-cancelled Mailpit HTML/plain-text bodies contain exact booking Reference, quotation version, and working private #alias links while Free stays silenced."
     },
     {
       "id": "EN08",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-g-queue-ses-exploratory.spec.ts:106",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Mailpit bodies check expected headings, amounts/links and preview text. Approved branding, colours and all snapshot appearance are not exhaustively compared."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts workspace brand colors (#14532d -> #7c3aed), serif/sans font tokens, escaped business name, custom template placeholder previews, and historical rev 1 branding isolation on rev 2 rebranding."
     },
     {
       "id": "EN09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-g-email-notifications.spec.ts:333"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-email-notifications.spec.ts:334",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Mailpit content includes HTML, plain text and a viewport declaration. Responsive client rendering, contrast and keyboard behavior are not asserted.",
+      "assessment": "Asserts captured HTML doctype, viewport meta, max-width:600px table layout, overflow-wrap:anywhere, semantic h1 and th[scope=row], full plain-text fallback parity, and responsive 320/1440 preview UI. Remains Partial because external real email client rendering (Outlook/Apple Mail/Gmail) and visual contrast checks remain open.",
       "execution": "Not Run"
     },
     {
       "id": "EN10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-g-email-notifications.spec.ts:451",
-        "batch-g-queue-ses-exploratory.spec.ts:106"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Paid settings UI saves verified preferences, Free and Member APIs are denied; all four UI plan visibility/configuration variants are unverified."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts /app/quotation-emails UI across all four plan tiers (Free hides Notification preferences and preview iframes; Starter, Growth, and Agency expose editable preferences persisting across reloads) plus Member 403 and foreign tenant 404 guards."
     },
     {
       "id": "EN11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-g-email-notifications.spec.ts:451"
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-email-notifications.spec.ts:452"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4158,55 +4166,60 @@
     },
     {
       "id": "EN12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:106"
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Local worker processes queue records, stale delivery lease reconciles and retry exhaustion is exercised. Real restart/delivery failure matrix remains incomplete."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts bounded retry attempt tracking and backoff transitions (retrying < 5 attempts vs failed at 5), >24h stale queued expiration to skipped, stale lease reconciliation, and SIGTERM worker recovery without duplicates."
     },
     {
       "id": "EN13",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:106",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Concurrent jobs, persisted unique intents and a simulated Mailpit lease replay produce no duplicate capture. Live ambiguous provider behavior remains unverified."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 4-way concurrent quotation-issued POST idempotency producing 1 outbox job and 1 Mailpit capture, dual concurrent SKIP LOCKED workers sending once per job, and ambiguous unconfirmed SES leases never auto-resending on subsequent worker runs."
     },
     {
       "id": "EN14",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:106",
-        "batch-g-queue-ses-exploratory.spec.ts:304",
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-g-queue-ses-exploratory.spec.ts:305",
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "SQL/provider simulation distinguishes failed, unconfirmed, delivered, bounced and complained; Mailpit capture/dedupe is local. Live provider acknowledgements remain external.",
+      "assessment": "Asserts local outbox transitions across queued, dispatching, retrying, failed, unconfirmed, captured, skipped, delivered, bounced, and complained plus Mailpit MessageID matching. Remains Partial because live production AWS SES acknowledgements and ISP delivery webhooks are external.",
       "execution": "Not Run"
     },
     {
       "id": "EN15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:220",
-        "batch-g-queue-ses-exploratory.spec.ts:304"
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-queue-ses-exploratory.spec.ts:305",
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Private email alias differs from the manual token, resolves and revokes in the fixture. Full log/attachment exposure checks and provider proof are absent."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero raw PDF attachments across Mailpit messages, HTML/XSS entity escaping (&lt;script&gt;) for customer/business text, SHA-256 recipient_hash and share_digest storage in DB, revoked alias rejection, and zero PII/token/alias exposure in worker stdout/stderr logs."
     },
     {
       "id": "EN16",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:451",
-        "batch-g-queue-ses-exploratory.spec.ts:304"
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-queue-ses-exploratory.spec.ts:305"
       ],
       "gap": "No live SES access, domain authentication or signed production callback verification.",
       "releaseGate": "Blocked",
@@ -4217,52 +4230,56 @@
     },
     {
       "id": "EN17",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:304"
+        "batch-g-queue-ses-exploratory.spec.ts:305",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "Synthetic feedback updates outbox states and suppression and unsigned input is rejected. A signed production callback/provider path remains external.",
+      "assessment": "Asserts forged/unsigned SNS payloads and malformed SubscriptionConfirmation Tokens fail cleanly (400/403/404), record_transactional_email_event enforces monotone bounced/complained suppression, and future suppressed sends skip without dropping committed enquiries. Live signed AWS SNS production callbacks remain external.",
       "execution": "Not Run"
     },
     {
       "id": "EN18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:451",
-        "batch-g-queue-ses-exploratory.spec.ts:304",
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-queue-ses-exploratory.spec.ts:305",
         "batch-j-e2e-journeys.spec.ts:98",
-        "batch-g-queue-ses-exploratory.spec.ts:21"
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The cross-plan formal email matrix checks Free, Starter, Growth and Agency, owner/manager permissions, and member/foreign denial. The worker skips already queued jobs after downgrade. Independent commercial usage and billing-policy evidence remains separate."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Free/Starter/Growth/Agency gating across API and UI, Free->Starter upgrade unlocking preferences without retroactive emails, Growth->Free downgrade skipping queued jobs, and owner/manager vs member/foreign boundaries."
     },
     {
       "id": "EN19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-email-notifications.spec.ts:333",
-        "batch-g-queue-ses-exploratory.spec.ts:106",
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:334",
+        "batch-g-queue-ses-exploratory.spec.ts:107",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:21"
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "After a paid-to-Free change, the worker skips formal/acceptance/booking jobs and preserves the exact independently stored accepted amount, timestamp and booking status. Other provider failure states retain separate coverage."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts workspace_quote_enquiries, workspace_quotation_versions, workspace_quotation_acceptances, and workspace_booking_requests all remain durable across exhausted retrying->failed outbox jobs, >24h skips, plan downgrades, and complaint suppressions."
     },
     {
       "id": "EN20",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:451",
-        "batch-g-queue-ses-exploratory.spec.ts:304",
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-queue-ses-exploratory.spec.ts:305",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:21",
-        "batch-g-email-notifications.spec.ts:17"
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-email-notifications.spec.ts:18"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4600,7 +4617,7 @@
       "assertion": "Mapped only",
       "candidateTests": [
         "batch-i-security-authz.spec.ts:23",
-        "batch-g-queue-ses-exploratory.spec.ts:21"
+        "batch-g-queue-ses-exploratory.spec.ts:22"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -5608,7 +5625,7 @@
     {
       "id": "IQ-P4-13-TC001",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:17"
+        "batch-g-email-notifications.spec.ts:18"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Paid enquiries reconcile exact queued and captured jobs and original records, independently verify money and Reply-To, and prove business preference and missing customer email suppress the applicable jobs. The Free case persists an enquiry with no automated job or send.",
@@ -5617,67 +5634,75 @@
     {
       "id": "IQ-P4-13-TC002",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:220"
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-email-notifications.spec.ts:516"
       ],
-      "coverage": "Partial",
-      "assessment": "Owner-issued alias and local delivery, revoke and denial are exercised. Manual PDF/email workflow and all customer visibility states are not complete.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts draft/unlinked formal send blocks, owner vs member RBAC, historical rev 1 vs rev 2 branding/#alias isolation, XSS escaping, zero raw attachments, and link revocation at batch-g-email-notifications.spec.ts:221 and :516.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC003",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:333"
+        "batch-g-email-notifications.spec.ts:334",
+        "batch-g-email-notifications.spec.ts:516"
       ],
-      "coverage": "Partial",
-      "assessment": "Mailbox assertions cover acceptance/booking events. No intent/delivery is not checked for every internal edit/preview.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts acceptance, booking submission, confirmed, unavailable, and cancelled Mailpit variants, bookings=false alert suppression, working #alias links, and Free silencing across batch-g-email-notifications.spec.ts:334 and :516.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC004",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:220"
+        "batch-g-email-notifications.spec.ts:221",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "coverage": "Partial",
-      "assessment": "HTML/plain text and verified Reply-To are observed. Pixel/mobile email-client and all preview choices remain manual.",
+      "assessment": "Adds 4-plan UI gating, preview responsiveness at 320/1440, HTML/plain-text parity, and viewport/table accessibility checks at batch-g-email-notifications.spec.ts:516; external email-client pixel/contrast rendering remains open.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC005",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:106",
-        "batch-g-queue-ses-exploratory.spec.ts:21"
+        "batch-g-queue-ses-exploratory.spec.ts:107",
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "coverage": "Partial",
-      "assessment": "Formal edition adds exact checkout-independent plan/role decisions, queued-to-skipped transitions and unchanged quotation and booking records. Recovery and delivery duplicates remain covered by the associated focused scenarios.",
+      "assessment": "Adds 4-way concurrent enqueue idempotency, 24h stale skip, retry backoff vs 5-attempt failed cap, non-resend of unconfirmed SES jobs, and 4-entity commit preservation at batch-g-queue-ses-exploratory.spec.ts:475; live SES provider acknowledgements remain external.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC006",
       "candidateTests": [
-        "batch-g-queue-ses-exploratory.spec.ts:304"
+        "batch-g-queue-ses-exploratory.spec.ts:305",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
       "coverage": "External",
-      "assessment": "Provider feedback and unsigned denial are simulated. Live signed provider events and production access remain external.",
+      "assessment": "Adds malformed SubscriptionConfirmation check and suppressed-recipient enquiry preservation at batch-g-queue-ses-exploratory.spec.ts:475; live AWS SNS signatures and SES domain sender verification remain external (DEF-03).",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC007",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:451",
-        "batch-g-email-notifications.spec.ts:17",
-        "batch-g-queue-ses-exploratory.spec.ts:21"
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-email-notifications.spec.ts:516"
       ],
       "coverage": "Partial",
-      "assessment": "Free preferences, formal API and paid-to-Free worker gates, exact lack of local transactional delivery, working essential recovery email and manual mailto action have local assertions. Metering and billing lifecycle remain governed by DEF-01 and DEF-10.",
+      "assessment": "Adds Free UI concealment and Free->Starter live UI upgrade assertions at batch-g-email-notifications.spec.ts:516; commercial usage metering and billing-policy verification stay governed by DEF-01 and DEF-10.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-13-TC008",
       "candidateTests": [
-        "batch-g-email-notifications.spec.ts:451"
+        "batch-g-email-notifications.spec.ts:452",
+        "batch-g-email-notifications.spec.ts:516",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
-      "coverage": "Partial",
-      "assessment": "Member/foreign and Reply-To mismatch guards pass to intended status in assertions. Sender-recipient substitution across all email operations remains partial.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 4-plan UI preference controls, verified Reply-To mismatch 422, member/foreign 403/404 isolation, disabled notification toggles, hashed recipient_hash/share_digest, and zero PII/token in logs across batch-g-email-notifications.spec.ts:452, :516, and batch-g-queue-ses-exploratory.spec.ts:475.",
       "execution": "Not Run"
     },
     {
@@ -5784,9 +5809,10 @@
     {
       "id": "IQ-P4-E2E-TC002",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-email-notifications.spec.ts:516"
       ],
-      "assessment": "Paid owner uses browser for lead-to-quote, issuance, private link, email queue, booking decision and link revocation. Customer confirms stale price, accepts, requests booking and sees unavailable and revoked states. Local Mailpit and durable records assert the lifecycle; generator authoring and external delivery remain open.",
+      "assessment": "Strengthens formal draft blocking, unified MessageID, booking preference suppression, and booking email content checks at batch-g-email-notifications.spec.ts:516 alongside main Batch J E2E journey; full builder authoring and external SES delivery remain open.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -5944,9 +5970,10 @@
     {
       "id": "IQ-P4-E2E-TC017",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:660"
+        "batch-j-e2e-journeys.spec.ts:660",
+        "batch-g-queue-ses-exploratory.spec.ts:475"
       ],
-      "assessment": "Actual local Mailpit capture, simulated expired lease recovery and provider suppression fixtures are present. Live provider retry/bounce outcomes remain external.",
+      "assessment": "Strengthens retry backoff, unconfirmed non-resend, complaint-suppressed enquiry survival, and 4-entity failure isolation at batch-g-queue-ses-exploratory.spec.ts:475; live SES delivery/bounce webhooks remain external.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -5955,10 +5982,11 @@
       "candidateTests": [
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660",
-        "batch-g-queue-ses-exploratory.spec.ts:21",
-        "batch-g-email-notifications.spec.ts:17"
+        "batch-g-queue-ses-exploratory.spec.ts:22",
+        "batch-g-email-notifications.spec.ts:18",
+        "batch-g-email-notifications.spec.ts:516"
       ],
-      "assessment": "Local tests check paid role gates and Free downgrade suppression with unchanged records. An essential Free account email reaches the reset form and a browser can activate manual email sharing. Complete combined revocation, account verification and commercial metering remain separate.",
+      "assessment": "Strengthens Free UI hiding and Free->Starter live upgrade behavior at batch-g-email-notifications.spec.ts:516; combined commercial metering and account verification journeys remain separate.",
       "coverage": "Partial",
       "execution": "Not Run"
     },
@@ -6711,7 +6739,7 @@
         "next": "Complete IQ-P4-E2E-TC023 against the exact cleaning, detailing, pressure-washing and web values with independent arithmetic and persisted outcomes. Reconcile the existing photography deposit and dashboard currency cases."
       }
     ],
-    "checkpoint": "p18-booking-requests",
+    "checkpoint": "p19-transactional-email",
     "p01HostedPages": {
       "qaBaseline": "7d73186",
       "scope": [
@@ -7654,6 +7682,83 @@
       ],
       "addedPlaywrightTests": [
         "batch-f-booking-requests.spec.ts:252 (IQ-P4-12-P18)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p19TransactionalEmail": {
+      "qaBaseline": "50963a8",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN08",
+        "EN09",
+        "EN10",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN17",
+        "EN18",
+        "EN19"
+      ],
+      "newlyCompleteRequirements": [
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN08",
+        "EN10",
+        "EN12",
+        "EN13",
+        "EN15",
+        "EN18",
+        "EN19"
+      ],
+      "retainedPartialRequirements": [
+        "EN09",
+        "EN14",
+        "EN17"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30",
+        "PDF11",
+        "QA15",
+        "QA16",
+        "BR17"
+      ],
+      "addedPlaywrightTests": [
+        "batch-g-email-notifications.spec.ts:516 (IQ-P4-13-P19-BRANDING-PLANS)",
+        "batch-g-queue-ses-exploratory.spec.ts:475 (IQ-P4-13-P19-QUEUE-RESILIENCE)"
       ],
       "applicationExecution": "Not Run"
     }

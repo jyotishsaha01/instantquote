@@ -8,7 +8,8 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
+import { buildBookingRequestInput, buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
+import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
@@ -508,6 +509,310 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           testInfo,
           "EN16 (DEF-03): Live Amazon SES production domain/sender & real ISP delivery are deferred external release prerequisites. Local QA verifies Mailpit + DB outbox + SES webhook contract only.",
         );
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-13-P19-BRANDING-PLANS: Shared MessageID engine, 4-plan UI gating & upgrade, draft/missing-link 404/409, branded HTML/plain-text escaping, rev1/rev2 alias isolation & booking preference toggles @phase4 @email @security",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications — P19 Content & Plans",
+        requirementId: "EN01,EN04,EN06,EN07,EN08,EN09,EN10,EN15,EN18",
+        scenarioId: "All-Plan Email UI, Free->Starter Upgrade, Branding Tokens, XSS Escaping & Formal/Booking Variants",
+        testCaseId: "IQ-P4-13-TC002,IQ-P4-13-TC003,IQ-P4-13-TC004,IQ-P4-13-TC007,IQ-P4-13-TC008,IQ-P4-E2E-TC002,IQ-P4-E2E-TC018",
+        tags: ["@phase4", "@email", "@security"],
+        expectedResult:
+          "Free hides paid notification preferences UI and unlocks them after Starter upgrade; Starter/Growth/Agency render sandboxed previews cleanly at 320/1440; draft/unlinked formal email sends fail safely; captured Mailpit HTML/plain-text emails match unified MessageID format, brand styles, escaped user input, zero attachments, historical rev1 preservation, and bookings preference suppression.",
+      });
+
+      // 1) Free UI hides paid notification controls, then unlocking Starter exposes Notification preferences & Email preview without retroactive sends
+      const { workspace: freeWs, owner: freeOwner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const freeEmailPage = new NotificationsAnalyticsPage(freeOwner.page);
+      await freeEmailPage.gotoQuotationEmails();
+      await expect(freeOwner.page.getByRole("heading", { name: "Notification preferences" })).toHaveCount(0);
+      await expect(freeOwner.page.getByRole("button", { name: "Save preferences" })).toHaveCount(0);
+      await expect(freeOwner.page.locator("iframe[sandbox]")).toHaveCount(0);
+
+      harness.setWorkspacePlan(freeWs.id, "starter");
+      await freeOwner.page.reload();
+      await expect(freeOwner.page.getByRole("heading", { name: "Notification preferences" })).toBeVisible();
+      await expect(freeOwner.page.getByRole("button", { name: "Save preferences" })).toBeVisible();
+      await expect(freeOwner.page.locator("iframe[sandbox]").first()).toBeVisible();
+      await freeOwner.page.getByRole("button", { name: "Save preferences" }).click();
+      await expect(freeOwner.page.getByRole("status").filter({ hasText: "Notification preferences saved" })).toBeVisible();
+      expect(
+        Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${freeWs.id}'`)),
+      ).toBe(0);
+
+      // Verify all three paid tiers (Starter above + Growth + Agency) render interactive preferences + responsive previews at 320px/1440px
+      for (const tier of ["growth", "agency"] as const) {
+        const { workspace: tierWs, owner: tierOwner } = await provisionWorkspaceWithPlan({ plan: tier, currency: "USD" });
+        const tierEmailPage = new NotificationsAnalyticsPage(tierOwner.page);
+        await tierEmailPage.gotoQuotationEmails();
+        await expect(tierOwner.page.getByRole("heading", { name: "Notification preferences" })).toBeVisible();
+        await tierOwner.page.getByLabel("New customer enquiries").uncheck();
+        await tierOwner.page.getByRole("button", { name: "Save preferences" }).click();
+        await expect(tierOwner.page.getByRole("status").filter({ hasText: "Notification preferences saved" })).toBeVisible();
+        await tierOwner.page.reload();
+        await expect(tierOwner.page.getByLabel("New customer enquiries")).not.toBeChecked();
+
+        await tierOwner.page.getByLabel("Email type").selectOption("quotation");
+        await expect(tierOwner.page.locator(".transactional-email-metadata")).toContainText("Your quotation from");
+        for (const width of [320, 1440]) {
+          await tierOwner.page.setViewportSize({ width, height: 850 });
+          await assertNoHorizontalOverflow(tierOwner.page);
+        }
+        expect((await tierOwner.api.getTransactionalEmail(tierWs.id)).status()).toBe(200);
+      }
+
+      // 2) EN01 + EN04 + EN08 + EN09 + EN15: Draft block, unlinked 409, branded HTML tokens, XSS escaping & rev1/rev2 alias isolation
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "GBP" });
+      expect(
+        (
+          await owner.api.patchWorkspace(workspace.id, {
+            ...buildBusinessProfile({
+              name: "Atelier Studio & <Sparks>",
+              industry: "Home cleaning",
+              countryCode: "GB",
+              website: "https://atelier-email.example.test",
+              contactEmail: owner.user.email,
+              locale: "en-GB",
+              timeZone: "Europe/London",
+              currency: "GBP",
+              color: "#14532d",
+            }),
+            branding: { font: "serif", button: "pill" },
+          })
+        ).status(),
+      ).toBe(200);
+      await owner.api.putTransactionalEmail(workspace.id, {
+        email: owner.user.email,
+        enquiries: true,
+        acceptances: true,
+        bookings: false, // verify business bookings preference suppression while customer alerts still send (EN06/EN07)
+        version: 0,
+      });
+
+      // Unissued draft NEVER triggers formal quotation email
+      const unissuedDraftId = randomUUID();
+      expect(
+        (
+          await owner.api.saveManualQuotation(workspace.id, unissuedDraftId, {
+            version: 0,
+            draft: {
+              title: "Mutable Draft Never Mailed",
+              customerName: "Draft Only",
+              customerEmail: syntheticEmail("draft-only"),
+              currency: "GBP",
+              validUntil: "2099-12-31",
+              terms: "Draft terms",
+              discountCents: 0,
+              taxCents: 0,
+              items: [{ label: "Draft line", quantity: 1, unitCents: 10_000 }],
+            },
+          })
+        ).status(),
+      ).toBe(201);
+      expect((await owner.api.getTransactionalEmail(workspace.id, { quote: unissuedDraftId, revision: 1 })).status()).toBe(404);
+      const sendDraftRes = await owner.api.postTransactionalEmail(workspace.id, { quote: unissuedDraftId, revision: 1 });
+      expect([404, 409]).toContain(sendDraftRes.status());
+      expect(
+        Number(
+          harness.queryScalar(
+            `select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${unissuedDraftId}'`,
+          ),
+        ),
+      ).toBe(0);
+
+      // Issued quotation without active share link rejects 409 and returns canSend: false
+      const noLinkId = randomUUID();
+      expect(
+        (
+          await owner.api.saveManualQuotation(workspace.id, noLinkId, {
+            version: 0,
+            draft: {
+              title: "Issued Without Share Link",
+              customerName: "No Link Buyer",
+              customerEmail: syntheticEmail("nolink-buyer"),
+              currency: "GBP",
+              validUntil: "2099-12-31",
+              terms: "Payment due in 14 days.",
+              discountCents: 0,
+              taxCents: 0,
+              items: [{ label: "Window clean", quantity: 1, unitCents: 15_000 }],
+            },
+          })
+        ).status(),
+      ).toBe(201);
+      const { review: noLinkRev } = (await (await owner.api.getQuotationDraftPreview(workspace.id, noLinkId)).json()) as {
+        review: string;
+      };
+      expect((await owner.api.issueManualQuotation(workspace.id, noLinkId, 1, noLinkRev)).status()).toBe(201);
+      const noLinkStatus = (await (await owner.api.getTransactionalEmail(workspace.id, { quote: noLinkId, revision: 1 })).json()) as {
+        canSend: boolean;
+      };
+      expect(noLinkStatus.canSend).toBe(false);
+      expect((await owner.api.postTransactionalEmail(workspace.id, { quote: noLinkId, revision: 1 })).status()).toBe(409);
+
+      // Issued rev 1 with XSS/Unicode customer & business names + booking confirmation/unavailable alerts
+      await harness.mailpit.clearMessages();
+      const custEmail = syntheticEmail("p19-unicode-xss");
+      const q1 = await createIssuedPrivateQuotation(owner.api, workspace.id, {
+        currency: "GBP",
+        title: "Seasonal Manor Care",
+        customerName: "Élodie <script>alert(1)</script> 田中",
+        customerEmail: custEmail,
+        terms: "Payment within 14 days <img src=x onerror=alert(1)>.",
+        items: [{ label: "Manor Deep Clean", quantity: 2, unitCents: 50_000 }],
+      });
+      expect(
+        (
+          await owner.api.patchQuotationShare(workspace.id, q1.quotationId, {
+            generation: q1.generation,
+            booking: { enabled: true, kind: "cleaning", time: true, location: true, notes: false },
+          })
+        ).status(),
+      ).toBe(200);
+      expect((await owner.api.postTransactionalEmail(workspace.id, { quote: q1.quotationId, revision: 1 })).status()).toBe(202);
+      const run1 = harness.runNotificationWorkerOnce();
+      expect(run1.status).toBe(0);
+
+      const sentV1 = await harness.mailpit.waitForTransactionalEmail(custEmail, "Seasonal Manor Care");
+      const outboxV1Id = harness.queryScalar(`
+        select id from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' and record_id = '${q1.quotationId}' and kind = 'quotation-issued'
+      `);
+      // EN01: Verify exact shared Message-ID format matching outbox job UUID + sender identity
+      expect(sentV1.MessageID).toContain(`iq-${outboxV1Id}@notifications.instantquote.local`);
+      expect(sentV1.From?.Address).toBe("notifications@instantquote.local");
+
+      // EN08 + EN09 + EN15: Brand colors/fonts, viewport meta, max-width 600px table layout, semantic headings/th, XSS escaping & zero raw attachments
+      expect(sentV1.HTML).toContain("<!doctype html>");
+      expect(sentV1.HTML).toContain('<meta name="viewport"');
+      expect(sentV1.HTML).toContain("max-width:600px");
+      expect(sentV1.HTML).toContain("overflow-wrap:anywhere");
+      expect(sentV1.HTML).toContain("<h1");
+      expect(sentV1.HTML).toContain('<th scope="row"');
+      expect(sentV1.HTML).toContain("#14532d");
+      expect(sentV1.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
+      expect(sentV1.HTML).toContain("Élodie &lt;script&gt;alert(1)&lt;/script&gt; 田中");
+      expect(sentV1.HTML).not.toContain("<script>alert(1)</script>");
+      expect(sentV1.HTML).not.toContain("<img src=x");
+      expect(sentV1.Text).toContain("Quotation version: 1");
+      expect(sentV1.Text).toContain("Powered by InstantQuote");
+      expect(sentV1.ReplyTo?.map((r) => r.Address.toLowerCase())).toEqual([owner.user.email.toLowerCase()]);
+
+      const rawV1 = (await (await fetch(`${qaEnv.mailpitUrl}/api/v1/message/${encodeURIComponent(sentV1.ID)}`)).json()) as {
+        Attachments?: unknown[];
+      };
+      expect(rawV1.Attachments ?? []).toHaveLength(0);
+
+      const aliasV1 = sentV1.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
+      expect(aliasV1).toBeTruthy();
+
+      // EN04 + EN08: Rebrand workspace & issue rev 2 -> rev 1 link retains original GBP/brand while rev 2 sends updated brand & new alias
+      expect(
+        (
+          await owner.api.patchWorkspace(workspace.id, {
+            ...buildBusinessProfile({
+              name: "Rebranded Studio Ltd",
+              industry: "Interior design",
+              countryCode: "GB",
+              website: "https://rebranded.example.test",
+              contactEmail: owner.user.email,
+              locale: "en-GB",
+              timeZone: "Europe/London",
+              currency: "GBP",
+              color: "#7c3aed",
+            }),
+            branding: { font: "sans", button: "rounded" },
+          })
+        ).status(),
+      ).toBe(200);
+      expect(
+        (
+          await owner.api.postQuotationRevision(workspace.id, q1.quotationId, {
+            revision: 1,
+            requestId: randomUUID(),
+            validUntil: "2099-12-31",
+            terms: "Updated terms v2",
+            pricing: { items: [{ label: "Manor Deep Clean", quantity: 1, unitCents: 90_000 }], discountCents: 0, taxCents: 0 },
+          })
+        ).status(),
+      ).toBe(201);
+      const rev2Share = (await (
+        await owner.api.postQuotationShare(workspace.id, q1.quotationId, { action: "create", generation: null })
+      ).json()) as { token: string; generation: string };
+      expect(
+        (
+          await owner.api.patchQuotationShare(workspace.id, q1.quotationId, {
+            generation: rev2Share.generation,
+            acceptanceEnabled: true,
+            email: owner.user.email,
+            phone: null,
+            whatsapp: null,
+          })
+        ).status(),
+      ).toBe(200);
+      expect(
+        (
+          await owner.api.patchQuotationShare(workspace.id, q1.quotationId, {
+            generation: ((await (await owner.api.getQuotationShare(workspace.id, q1.quotationId)).json()) as { generation: string }).generation,
+            booking: { enabled: true, kind: "cleaning", time: true, location: true, notes: false },
+          })
+        ).status(),
+      ).toBe(200);
+
+      expect((await owner.api.postTransactionalEmail(workspace.id, { quote: q1.quotationId, revision: 2 })).status()).toBe(202);
+      expect(harness.runNotificationWorkerOnce().status).toBe(0);
+      const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Seasonal Manor Care");
+      const sentV2 = allMsgsV2.find((m) => m.Text.includes("Quotation version: 2"));
+      expect(sentV2).toBeDefined();
+      expect(sentV2!.HTML).toContain("#7c3aed");
+      expect(sentV2!.HTML).toContain("Rebranded Studio Ltd");
+      const aliasV2 = sentV2!.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
+      expect(aliasV2).toBeTruthy();
+      expect(aliasV2).not.toBe(aliasV1);
+
+      // EN06 + EN07: With bookings:false, booking-business stays suppressed while booking-customer/unavailable deliver with working #alias & zero Free sends
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: rev2Share.token,
+              action: "accept",
+              revision: 2,
+              totalCents: 90_000,
+              currency: "GBP",
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(200);
+        const bookRes = await anon.api.postPublicQuotationBooking(
+          buildBookingRequestInput({ token: rev2Share.token, date: "2099-08-20", time: "morning", location: "West Wing" }),
+        );
+        expect(bookRes.status()).toBe(201);
+        const bookingId = ((await bookRes.json()) as { request: { id: string } }).request.id;
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.mailpit.waitForTransactionalEmail(custEmail, "We received your booking request");
+        expect(await harness.mailpit.findMessagesFor(owner.user.email, "New booking request")).toHaveLength(0);
+
+        expect((await owner.api.patchBooking(workspace.id, { booking: bookingId, status: "unavailable", version: 1 })).status()).toBe(200);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        const unavailMail = await harness.mailpit.waitForTransactionalEmail(custEmail, "Your preferred booking date is unavailable");
+        expect(unavailMail.Text).toContain(`Reference: ${bookingId}`);
+        const bookAlias = unavailMail.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
+        expect(bookAlias).toBeTruthy();
+        const checkAlias = await anon.api.postPublicQuotationAccess({ token: bookAlias!, action: "view" });
+        expect(checkAlias.status()).toBe(200);
+        expect(((await checkAlias.json()) as { quotation: { revision: number } }).quotation.revision).toBe(2);
+      } finally {
+        await anon.context.close();
       }
     },
   );

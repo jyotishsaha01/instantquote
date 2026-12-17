@@ -10,6 +10,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBookingRequestInput, syntheticEmail } from "../../factories/test-data.ts";
+import { runSynchronizedRace } from "../../helpers/resilience.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -467,6 +468,238 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         await expect(owner.page.getByRole("status").filter({ hasText: "Notification preferences saved" })).toBeVisible();
       } finally {
         await owner.page.unroute(`**/api/workspaces/${workspace.id}/transactional-email`);
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-13-P19-QUEUE-RESILIENCE: Concurrent API idempotency, 24h stale skip, zero PII/token in DB & worker logs, retry backoff vs exhausted failures & 4-entity commit preservation @phase4 @email @security @exploratory",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "G",
+        module: "4.13 Transactional Email Notifications — P19 Queue & Failure Safety",
+        requirementId: "EN01,EN12,EN13,EN14,EN15,EN17,EN18,EN19",
+        scenarioId: "Concurrent Enqueue Idempotency, 24h Expiration, Worker Log Hygiene, Backoff & Durable Failure Isolation",
+        testCaseId: "IQ-P4-13-TC005,IQ-P4-13-TC006,IQ-P4-E2E-TC017",
+        tags: ["@phase4", "@email", "@security", "@exploratory"],
+        expectedResult:
+          "Concurrent formal quotation POSTs enqueue 1 job and send 1 email with matching MessageID; >24h jobs transition to skipped; DB & worker stdout/stderr leak zero customer emails or raw tokens; retrying transitions respect backoff and attempt cap without rolling back enquiries, issued quotes, acceptances, or bookings; unconfirmed SES leases are never re-sent; suppressed recipients still allow saved enquiries and bookings.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      await owner.api.putTransactionalEmail(workspace.id, {
+        email: owner.user.email,
+        enquiries: true,
+        acceptances: true,
+        bookings: true,
+        version: 0,
+      });
+
+      // Publish form, submit enquiry, convert & issue quotation, accept, and create booking to exercise all 4 business entities
+      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const savedDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        pricing: { base: 45_000, minimum: 45_000, surcharge: 0, discount: 0 },
+        fields: [],
+      });
+      expect((await publishForm(owner.api, workspace.id, form, savedDraft.revision)).status).toBe(200);
+
+      await harness.mailpit.clearMessages();
+      const custEmail = syntheticEmail("p19-queue-safety");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const enqRes = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1,
+          submissionKey: randomUUID(),
+          name: "Log Check Client",
+          email: custEmail,
+          consent: true,
+          notes: "Check email resilience",
+          answers: {},
+        });
+        expect(enqRes.status()).toBe(201);
+        const enquiryId = ((await enqRes.json()) as { receipt: { reference: string } }).receipt.reference;
+
+        const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: enquiryId });
+        expect(conv.status()).toBe(200);
+        const { id: qId } = (await conv.json()) as { id: string };
+        const qRec = (await (await owner.api.getQuotationRecord(workspace.id, qId)).json()) as { version: number };
+        const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, qId)).json()) as { review: string };
+        expect((await owner.api.issueManualQuotation(workspace.id, qId, qRec.version, review)).status()).toBe(201);
+
+        const share = (await (
+          await owner.api.postQuotationShare(workspace.id, qId, { action: "create", generation: null })
+        ).json()) as { token: string; generation: string };
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, qId, {
+              generation: share.generation,
+              acceptanceEnabled: true,
+              email: owner.user.email,
+              phone: null,
+              whatsapp: null,
+            })
+          ).status(),
+      ).toBe(200);
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, qId, {
+              generation: ((await (await owner.api.getQuotationShare(workspace.id, qId)).json()) as { generation: string }).generation,
+              booking: { enabled: true, kind: "cleaning", time: true, location: false, notes: false },
+            })
+          ).status(),
+        ).toBe(200);
+
+        // EN13 + EN01: 4 concurrent formal email send requests for the same quote+rev create ONLY 1 outbox job & deliver 1 Mailpit message
+        const sendRace = await runSynchronizedRace(
+          Array.from({ length: 4 }, () => async () => {
+            const res = await owner.api.postTransactionalEmail(workspace.id, { quote: qId, revision: 1 });
+            return { status: res.status() };
+          }),
+        );
+        const sendCodes = sendRace.map((r) => {
+          if (r.status === "rejected") throw r.reason;
+          return r.value.status;
+        });
+        expect(sendCodes.every((code) => code === 200 || code === 202)).toBe(true);
+        expect(sendCodes.filter((code) => code === 202).length).toBeLessThanOrEqual(1);
+
+        const workerOut = harness.runNotificationWorkerOnce();
+        expect(workerOut.status).toBe(0);
+        const quoteMailHits = await harness.mailpit.findMessagesFor(custEmail, "quotation");
+        expect(quoteMailHits).toHaveLength(1);
+
+        // EN15: Outbox stores SHA-256 hashes (not raw customerEmail or raw share token) and worker logs expose zero PII/tokens/aliases
+        const outboxMeta = harness.queryJsonRows<{ id: string; recipient_hash: string; share_digest: string }>(`
+          select id, recipient_hash, share_digest from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' and record_id = '${qId}' and kind = 'quotation-issued'
+        `);
+        expect(outboxMeta).toHaveLength(1);
+        expect(outboxMeta[0].recipient_hash).toBe(sha256Hex(custEmail));
+        expect(outboxMeta[0].share_digest).toBe(sha256Hex(share.token));
+        expect(quoteMailHits[0].MessageID).toContain(`iq-${outboxMeta[0].id}@notifications.instantquote.local`);
+        const aliasInMail = quoteMailHits[0].Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1] ?? "";
+        const combinedLogs = `${workerOut.stdout}\n${workerOut.stderr}`;
+        expect(combinedLogs).not.toContain(custEmail);
+        expect(combinedLogs).not.toContain(share.token);
+        if (aliasInMail) expect(combinedLogs).not.toContain(aliasInMail);
+
+        // EN12: Stale >24h queued job transitions cleanly to 'skipped' without sending; transient retry increments attempts & schedules backoff
+        const staleId = randomUUID();
+        harness.queryScalar(`
+          insert into public.workspace_transactional_email_outbox
+            (id, workspace_id, kind, record_id, revision, state, created_at)
+          values
+            ('${staleId}', '${workspace.id}', 'quotation-issued', '${qId}', 1, 'queued', now() - interval '25 hours');
+        `);
+        const retryId = randomUUID();
+        const retryClaim = randomUUID();
+        harness.queryScalar(`
+          insert into public.workspace_transactional_email_outbox
+            (id, workspace_id, kind, record_id, revision, state, attempts, claim_token)
+          values
+            ('${retryId}', '${workspace.id}', 'quotation-issued', '${randomUUID()}', 1, 'retrying', 1, '${retryClaim}');
+        `);
+        expect(
+          harness.queryScalar(`select public.finish_transactional_email('${retryId}', '${retryClaim}', 'retrying', null);`),
+        ).toBe("t");
+        expect(
+          harness.queryScalar(`select state from public.workspace_transactional_email_outbox where id = '${retryId}';`),
+        ).toBe("retrying");
+
+        // EN13: Ambiguous 'unconfirmed' non-Mailpit SES job is NOT blindly re-queued or re-sent when worker runs
+        const unconfirmedSesId = randomUUID();
+        harness.queryScalar(`
+          insert into public.workspace_transactional_email_outbox
+            (id, workspace_id, kind, record_id, revision, state, attempts, provider, recipient_hash)
+          values
+            ('${unconfirmedSesId}', '${workspace.id}', 'quotation-issued', '${qId}', 1, 'unconfirmed', 1, 'ses', '${sha256Hex(custEmail)}');
+        `);
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        expect(
+          harness.queryScalar(`select state from public.workspace_transactional_email_outbox where id = '${staleId}';`),
+        ).toBe("skipped");
+        expect(
+          harness.queryScalar(`select state from public.workspace_transactional_email_outbox where id = '${unconfirmedSesId}';`),
+        ).toBe("unconfirmed");
+        expect(await harness.mailpit.findMessagesFor(custEmail, "quotation")).toHaveLength(1);
+
+        // EN19 + EN17: Complete customer acceptance & booking while also inserting failed/exhausted jobs and suppressed address -> all 4 DB business entities survive intact
+        expect(
+          (
+            await anon.api.postPublicQuotationAccess({
+              token: share.token,
+              action: "accept",
+              revision: 1,
+              totalCents: 45_000,
+              currency: "USD",
+              acknowledged: true,
+            })
+          ).status(),
+        ).toBe(200);
+        const bookRes = await anon.api.postPublicQuotationBooking(
+          buildBookingRequestInput({ token: share.token, date: "2099-07-15", time: "afternoon", location: null, notes: null }),
+        );
+        expect(bookRes.status()).toBe(201);
+        const failedBookingMailId = randomUUID();
+        const failedClaim = randomUUID();
+        harness.queryScalar(`
+          insert into public.workspace_transactional_email_outbox
+            (id, workspace_id, kind, record_id, revision, state, attempts, claim_token)
+          values
+            ('${failedBookingMailId}', '${workspace.id}', 'booking-customer', '${qId}', 1, 'retrying', 5, '${failedClaim}');
+        `);
+        expect(
+          harness.queryScalar(`select public.finish_transactional_email('${failedBookingMailId}', '${failedClaim}', 'retrying', null);`),
+        ).toBe("t");
+        expect(
+          harness.queryScalar(`select state from public.workspace_transactional_email_outbox where id = '${failedBookingMailId}';`),
+        ).toBe("failed");
+
+        // All 4 durable business entities remain intact despite exhausted email failures
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where id = '${enquiryId}';`)).toBe("1");
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${qId}';`)).toBe("1");
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where quotation_id = '${qId}';`)).toBe("1");
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_booking_requests where quotation_id = '${qId}';`)).toBe("1");
+
+        // Malformed SES SNS SubscriptionConfirmation payload cleanly fails (403/404) without accepting
+        const badSub = await owner.api.postSesWebhook({
+          Type: "SubscriptionConfirmation",
+          TopicArn: "arn:aws:sns:us-east-1:000000000000:forged",
+          Token: "short",
+          SigningCertURL: "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-fake.pem",
+          Signature: "invalid",
+        });
+        expect([403, 404]).toContain(badSub.status());
+
+        // Suppressed complaint recipient still allows genuine public enquiry persistence without rollback
+        const suppressedEmail = syntheticEmail("p19-suppressed-enq");
+        harness.queryScalar(`
+          insert into public.transactional_email_suppressions (recipient_hash, reason)
+          values ('${sha256Hex(suppressedEmail)}', 'complained')
+          on conflict (recipient_hash) do nothing;
+        `);
+        const suppressedEnqRes = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1,
+          submissionKey: randomUUID(),
+          name: "Suppressed Visitor",
+          email: suppressedEmail,
+          consent: true,
+          notes: "Enquiry must persist even when address is suppressed",
+          answers: {},
+        });
+        expect(suppressedEnqRes.status()).toBe(201);
+        const supRef = ((await suppressedEnqRes.json()) as { receipt: { reference: string } }).receipt.reference;
+        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where id = '${supRef}';`),
+        ).toBe("1");
+        expect(await harness.mailpit.findMessagesFor(suppressedEmail)).toHaveLength(0);
+      } finally {
+        await anon.context.close();
       }
     },
   );
