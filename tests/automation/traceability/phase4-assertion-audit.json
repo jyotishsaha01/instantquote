@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 138,
-      "Mapped only": 238,
+      "Reviewed direct assertion": 147,
+      "Mapped only": 229,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 91,
+      "uniqueTests": 92,
       "browserVariations": {
-        "chromium": 91,
-        "firefox": 89,
-        "webkit": 89
+        "chromium": 92,
+        "firefox": 90,
+        "webkit": 90
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -51,7 +51,7 @@
         "A": 3,
         "B": 18,
         "C": 21,
-        "D": 8,
+        "D": 9,
         "E": 6,
         "F": 7,
         "G": 6,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 231,
-      "Partial": 136,
+      "Complete automated assertion coverage": 240,
+      "Partial": 127,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 23,
-      "Partial": 83,
+      "Complete automated assertion coverage": 24,
+      "Partial": 82,
       "External": 11,
       "Manual-only": 5
     },
@@ -2484,61 +2484,70 @@
     },
     {
       "id": "ES03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-b-customer-experience.spec.ts:17"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Email-only customer submission and configurable notes are exercised. All approved contact field combinations are not asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Covers all four approved contact policies (email, email-only, phone, either) in browser UI and API with configurable name/email labels, privacyNotice, disclaimer, custom confirmation, askNotes toggle, and optional marketingOptIn.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:17,113,287; batch-b-customer-experience.spec.ts:17"
     },
     {
       "id": "ES04",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287",
+        "batch-b-customer-experience.spec.ts:17"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Invalid contact/field cases are rejected and supported data persists; exact field-specific error boundaries and the full optional matrix remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts field-specific validation (contactField + role=alert error + aria-invalid/focus) across missing/whitespace/overlong names, invalid emails, invalid or missing phones, empty either-contact submissions, phone supplied on email-only forms (422), and normalized international phone persistence (+15552345678, +442079460958).",
+      "evidence": "batch-d-enquiry-submission.spec.ts:113,287"
     },
     {
       "id": "ES05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Invalid contact/field cases are rejected and supported data persists; exact field-specific error boundaries and the full optional matrix remain partial."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies required vs optional contact and quote fields (required date and conditional required venue blocking Continue vs omitted optional reference/email/phone succeeding), exact length/control-char bounds (name >100, notes 500 vs 501, disallowed notes when askNotes=false -> 422), and missing consent (400) without DB writes.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:113,287"
     },
     {
       "id": "ES06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Date, venue and bounded notes appear in representative fixtures. Not all industry-specific contact fields and conditions are checked."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Covers industry-specific date, conditional required venue text, quantity rooms/hours, optional extras, configurable bounded notes and marketing consent across Events (TPL-EVT-001) and Cleaning fixtures with exact DB JSONB snapshot reconciliation and hidden-field 422 enforcement.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:17,113,287"
     },
     {
       "id": "ES07",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
+        "batch-d-enquiry-submission.spec.ts:287",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Browser displays exact live estimates and an editable summary action. Every selected service and extras are not compared in the review pane.",
-      "additionalTests": [
-        "batch-j-e2e-journeys.spec.ts:660"
-      ]
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Step 1 Your quotation summary with open breakdown details listing package, discount (Early booking discount), tax (Event tax), extras and oracle total ($319.00), verifies clicking Edit my selections retains inputs and updates line items and total ($401.50) in the review pane before submission.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:287"
     },
     {
       "id": "ES08",
@@ -2587,14 +2596,16 @@
     },
     {
       "id": "ES12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:113",
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Existing cases reject invalid/tampered fields and stale versions. Broad 400/422 acceptance and limited negative matrix leave partial coverage."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts exact HTTP rejection codes and payloads without DB writes: 403 foreign Origin CSRF, 400 extra client totals/non-UUID submissionKey/honeypot/malformed contacts, 422 hidden conditional answers, invalid option IDs, negative quantities and disabled marketingConsent, 409 stale version and 404 unavailable slug.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:190,287"
     },
     {
       "id": "ES13",
@@ -2623,16 +2634,18 @@
     },
     {
       "id": "ES15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-a-foundation.spec.ts:38",
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:17",
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Expected minor-unit total and original estimate survive into leads. Original per-field selections are not reconciled from the durable snapshot for all journeys."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Reconciles full v1 DB snapshot columns (quote_version, total_cents, currency, normalized customer_phone, customer_notes, source, per-field answers including __marketing, line_items, estimate_details) and confirms subsequent v2 republish with doubled base rate and renamed field labels leaves stored v1 snapshot and Leads API untouched.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:17,190,287"
     },
     {
       "id": "ES16",
@@ -2677,29 +2690,30 @@
     },
     {
       "id": "ES19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:17",
+        "batch-d-enquiry-submission.spec.ts:287",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Browser confirmation contains the actual reference, positive amount and named thank-you. The exact awaiting-response copy is not asserted on every sample.",
-      "additionalTests": [
-        "batch-j-e2e-journeys.spec.ts:98"
-      ]
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Step 3 active Confirmation step, named Thank you greeting, custom confirmation copy, matching DB UUID reference, Selected package, oracle Estimated amount ($401.50 / $2,349 / $175.00), Status='Awaiting business response', and absence of misleading booking-confirmed or card-charged text.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:17,287"
     },
     {
       "id": "ES20",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:21",
         "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Transient failures and stale-price recovery preserve contact data. The browser also loses a confirmed 201 after persistence and retries the original submitted data to recover the same receipt and exact total. Full offline and field compatibility remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Exercises all four browser UI recovery paths: lost 201 after DB save retrying same submissionKey to 200 duplicate without duplicate row, hard offline network abort retaining entered inputs/notes and recovering to 201 via Retry enquiry, live 409 stale update retaining contact details while clearing consent, and 404 pause unavailable transition.",
+      "evidence": "batch-d-enquiry-submission.spec.ts:287; batch-d-concurrency-exploratory.spec.ts:21"
     },
     {
       "id": "ES21",
@@ -5224,7 +5238,8 @@
     {
       "id": "IQ-P4-07-TC001",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:17"
+        "batch-d-enquiry-submission.spec.ts:17",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Anonymous browser journey shows a matching receipt and independently expected exact persisted price, with lead detail and source assertions across the mapped browser tests.",
@@ -5233,28 +5248,31 @@
     {
       "id": "IQ-P4-07-TC002",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "coverage": "Partial",
-      "assessment": "Invalid contact, email-only selection and retained values are checked. Exact privacy copy and full configurable field matrix are not asserted.",
+      "assessment": "All four configurable contact policies, custom privacy copy, field-specific errors, conditional industry inputs and input retention are asserted; P13 requirements (ES21, ES26, ES30) keep TC002 Partial until P13 completion.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-07-TC003",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:190"
+        "batch-d-enquiry-submission.spec.ts:190",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
-      "coverage": "Partial",
-      "assessment": "Browser nonce/price reconfirmation reaches an exact updated durable GBP record; API rejects submitted fixed client total in a dedicated scenario. Workbook dollar example remains a separate variant.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts browser stale 409 price reconfirmation retaining contact details, exact HTTP tamper rejection matrix (403/400/422/409/404) with zero unauthorized DB rows, immutable v1 snapshot across v2 republish, and both USD and GBP currency oracle reconciliation.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-07-TC004",
       "candidateTests": [
-        "batch-d-concurrency-exploratory.spec.ts:21"
+        "batch-d-concurrency-exploratory.spec.ts:21",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "coverage": "Partial",
-      "assessment": "A real browser request is replayed and concurrent API retries yield one row/reference. Losing the initial success response in every affected client path remains partial.",
+      "assessment": "Browser lost-201 retry recovery, offline abort recovery, and 4-way submissionKey concurrency idempotency are asserted; ES21 and full cross-path compatibility remain tracked for P13.",
       "execution": "Not Run"
     },
     {
@@ -5278,10 +5296,11 @@
     {
       "id": "IQ-P4-07-TC007",
       "candidateTests": [
-        "batch-d-enquiry-submission.spec.ts:113"
+        "batch-d-enquiry-submission.spec.ts:113",
+        "batch-d-enquiry-submission.spec.ts:287"
       ],
       "coverage": "Partial",
-      "assessment": "Unicode/notes and bounds are asserted. Exact safe display/error expectations are not consistently checked.",
+      "assessment": "Unicode, notes 500/501 bounds, control characters, XSS escaping and exact rejection codes are asserted; remaining ES26 security checks remain tracked for P13.",
       "execution": "Not Run"
     },
     {
@@ -7219,6 +7238,66 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-sharing-qr-health.spec.ts:1036 (IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p12EnquirySubmissionA": {
+      "qaBaseline": "d0853ec",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "ES03",
+        "ES04",
+        "ES05",
+        "ES06",
+        "ES07",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES20"
+      ],
+      "newlyCompleteRequirements": [
+        "ES03",
+        "ES04",
+        "ES05",
+        "ES06",
+        "ES07",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES20"
+      ],
+      "retainedPartialRequirements": [],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13"
+      ],
+      "addedPlaywrightTests": [
+        "batch-d-enquiry-submission.spec.ts:287 (IQ-P4-07-P12-CONTACT-REVIEW-SNAPSHOT-RECOVERY)"
       ],
       "applicationExecution": "Not Run"
     }
