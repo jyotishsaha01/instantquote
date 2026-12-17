@@ -671,8 +671,14 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         ]) {
           expect([403, 404]).toContain(crossRes.status());
         }
-        const crossPause = await runPublicationLifecycleAction(ownerB.api, workspaceA.id, pubA.updatedForm, "pause");
-        expect([403, 404]).toContain(crossPause.status);
+        const crossPause = await ownerB.api.postFormAction(workspaceA.id, {
+          action: "pause",
+          form: formA.id,
+          lastVersion: pubA.updatedForm.lastVersion,
+          publishedVersion: pubA.updatedForm.publishedVersion,
+          pausedVersion: pubA.updatedForm.pausedVersion,
+        });
+        expect([403, 404]).toContain(crossPause.status());
         expect((await getFormRecord(ownerA.api, workspaceA.id, formA.id)).publishedVersion).toBe(1);
 
         // Public HTML & embedded RSC payload must leak ZERO tenant/customer/draft secrets
