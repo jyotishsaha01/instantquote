@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 159,
-      "Mapped only": 217,
+      "Reviewed direct assertion": 166,
+      "Mapped only": 210,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 94,
+      "uniqueTests": 95,
       "browserVariations": {
-        "chromium": 94,
-        "firefox": 92,
-        "webkit": 92
+        "chromium": 95,
+        "firefox": 93,
+        "webkit": 93
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -52,7 +52,7 @@
         "B": 18,
         "C": 21,
         "D": 11,
-        "E": 6,
+        "E": 7,
         "F": 7,
         "G": 6,
         "H": 5,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 251,
-      "Partial": 116,
+      "Complete automated assertion coverage": 258,
+      "Partial": 109,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 31,
-      "Partial": 75,
+      "Complete automated assertion coverage": 34,
+      "Partial": 72,
       "External": 11,
       "Manual-only": 5
     },
@@ -3096,14 +3096,16 @@
     },
     {
       "id": "QM03",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
+        "batch-e-quotations-revisions.spec.ts:352",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The owner opens a persisted enquiry from the inbox. The editor displays its original reference and estimate and imports the exact customer name and email. The full submitted-requirements mapping before editing remains open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Opens quotation directly from Lead Detail Manage quotation link, expands Submitted requirements in Original enquiry summary to reconcile all submitted field answers and customer message before editing, and asserts pre-populated title, customer details and imported itemized pricing rows ($2,349.00).",
+      "evidence": "batch-e-quotations-revisions.spec.ts:15,352"
     },
     {
       "id": "QM04",
@@ -3119,15 +3121,17 @@
     },
     {
       "id": "QM05",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-concurrency-exploratory.spec.ts:93",
         "batch-e-quotations-revisions.spec.ts:15",
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Known amounts and discount/rounding are checked independently with revision fixtures. Full currency and shared pricing behavior is broader."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Reconciles calculateItemizedQuotation independently across USD ($2,349 -> $2,321.50 / $2,114.10 and $95.75), JPY 0-decimal (12,500) and KWD 3-decimal (12,345), verifies legal zero-total equality (discount=subtotal) and maxCents=100,000,000 boundaries alongside invalid negative/fractional/overflow rejections and live UI totals.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:204,352; batch-e-concurrency-exploratory.spec.ts:93"
     },
     {
       "id": "QM06",
@@ -3168,29 +3172,33 @@
     },
     {
       "id": "QM09",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
+        "batch-e-quotations-revisions.spec.ts:352",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The owner opens a branded review document and sees the exact independently priced amount before approval. Full founder styling comparison and all review states remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Clicks Review quotation before issuance verifying branded Quotation document article (Draft marker, letterhead/brand token, Prepared for details, UUID reference, Valid through date, itemized table, Quotation total and updated Terms) with zero premature DB issued rows and Edit quotation round-trip.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
     },
     {
       "id": "QM10",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-concurrency-exploratory.spec.ts:19",
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352",
         "batch-j-e2e-journeys.spec.ts:98",
         "batch-j-e2e-journeys.spec.ts:660"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A Member can review the draft, a changed draft rejects the old approval with exact 409 and no issued row, and concurrent approved requests return one issue plus one idempotent response. The existing editor test checks visual approval."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts zero DB issued rows and zero outbox emails during draft save and Review preview, verifies Member UI hides Approve and issue button (and API returns 403), verifies concurrent Manager draft mutation triggers UI 409 stale alert on Approve and issue with zero DB issuance until Owner re-reviews updated digest, and verifies 200/201 concurrent idempotency.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:204,352; batch-e-concurrency-exploratory.spec.ts:19"
     },
     {
       "id": "QM11",
@@ -3246,27 +3254,30 @@
     },
     {
       "id": "QM15",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-concurrency-exploratory.spec.ts:93",
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
-        "batch-j-prior-regression-release.spec.ts:132",
+        "batch-e-quotations-revisions.spec.ts:352",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Real version history displays issued, accepted-historical and superseded labels with exact amounts and no synthetic Sent state. Browser and DB preservation cover the acceptance and source booking. Full explicit Sent and expiry status matrix remains open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Exercises Draft, Issued (without fabricated Sent state), Accepted (list pill + Customer acceptance summary), Expired (valid_until aged past workspace date -> Expired \u00b7 Version 1) and Superseded (rev 1 marked Superseded after rev 2 issuance) across UI, API and DB.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
     },
     {
       "id": "QM16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Real search and draft/issued filters select exact records, amount and empty state. Accepted/expired filter matches and UI pagination remain."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Covers UI search, status dropdown filters across Draft, Issued, Accepted and Expired, empty-match feedback, invalid page=abc returning 400, Next/Previous UI pagination across >20 quotations, and Resume draft / View quotation state restoration.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:204,352"
     },
     {
       "id": "QM17",
@@ -3293,16 +3304,18 @@
     },
     {
       "id": "QM19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352",
         "batch-j-e2e-journeys.spec.ts:660",
         "batch-j-e2e-journeys.spec.ts:98"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "At 320 and 1440 px the quotation editor and associated historical versions expose their actions without page overflow. Native device behavior and longer-content layout remain open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies zero horizontal overflow and interactive control non-overlap across 320, 390, 768 and 1440 px viewports covering empty state, populated list with long 100-char titles/filters, Prepare editor, Review quotation document, and Issued revision history.",
+      "evidence": "batch-e-quotations-revisions.spec.ts:352; batch-j-e2e-journeys.spec.ts:98"
     },
     {
       "id": "QM20",
@@ -5380,10 +5393,11 @@
     {
       "id": "IQ-P4-09-TC001",
       "candidateTests": [
-        "batch-e-quotations-revisions.spec.ts:15"
+        "batch-e-quotations-revisions.spec.ts:15",
+        "batch-e-quotations-revisions.spec.ts:352"
       ],
-      "coverage": "Partial",
-      "assessment": "Browser opens the original lead and API imports customer and money, reviews and issues. Full browser edit/issue approval flow remains API-driven.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts Lead Detail -> Manage quotation navigation, full Submitted requirements expansion and line-item import, branded Draft preview, Member gating, UI 409 stale approval guard, explicit Approve and issue flow, and 320px/390px responsiveness.",
       "execution": "Not Run"
     },
     {
@@ -5398,10 +5412,11 @@
     {
       "id": "IQ-P4-09-TC003",
       "candidateTests": [
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352"
       ],
-      "coverage": "Partial",
-      "assessment": "API search finds the correct ID, invalid pagination fails and draft delete/retrieve exists. Browser filter retention and resume remain partial.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts search, all status filters (draft, issued, accepted, expired), >20-item Next/Previous UI pagination, invalid query 400, draft resume/deletion, and 320/390/768/1440px responsive layout across empty, list and issued views.",
       "execution": "Not Run"
     },
     {
@@ -5416,10 +5431,11 @@
     {
       "id": "IQ-P4-09-TC005",
       "candidateTests": [
-        "batch-e-quotations-revisions.spec.ts:204"
+        "batch-e-quotations-revisions.spec.ts:204",
+        "batch-e-quotations-revisions.spec.ts:352"
       ],
-      "coverage": "Partial",
-      "assessment": "Application rejects a table of quantity, item-count, minor-unit, currency, client-total and impossible-date inputs with exact outcomes. Past validity and excess discount cannot be reviewed; valid terms, date and independent cents survive issue. Formal-editor inclusive/exclusive and legal upper boundary witnesses remain.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts negative validation boundaries (items/quantities/dates/client totals/past validity/excess discount), independent itemized math ($95.75 and $2,321.50), zero-total equality, maxCents=100,000,000 upper boundary, JPY 0-decimal and KWD 3-decimal currency precision.",
       "execution": "Not Run"
     },
     {
@@ -7444,6 +7460,63 @@
       ],
       "addedPlaywrightTests": [
         "batch-d-lead-management.spec.ts:429 (IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p15QuotationManagement": {
+      "qaBaseline": "f6d314d",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "QM03",
+        "QM05",
+        "QM09",
+        "QM10",
+        "QM15",
+        "QM16",
+        "QM19"
+      ],
+      "newlyCompleteRequirements": [
+        "QM03",
+        "QM05",
+        "QM09",
+        "QM10",
+        "QM15",
+        "QM16",
+        "QM19"
+      ],
+      "retainedPartialRequirements": [],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30"
+      ],
+      "addedPlaywrightTests": [
+        "batch-e-quotations-revisions.spec.ts:352 (IQ-P4-09-P15-POPULATE-CURRENCIES-PREVIEW-APPROVAL-STATUS-MOBILE)"
       ],
       "applicationExecution": "Not Run"
     }

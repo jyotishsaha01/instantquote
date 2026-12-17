@@ -9,7 +9,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildManualQuotationPayload, syntheticEmail } from "../../factories/test-data.ts";
-import { attachTraceability } from "../../traceability/test-metadata.ts";
+import { attachTraceability } from "../../traceability/test-metadata.ts"; import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 
 test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM20)", () => {
   test(
@@ -346,6 +346,285 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
       expect((await owner.api.getQuotationsWithQuery(workspace.id, { page: "abc" })).status()).toBe(400);
       expect((await owner.api.deleteQuotationDraft(workspace.id, incompleteId, 2)).status()).toBe(200);
       expect((await owner.api.getQuotationRecord(workspace.id, incompleteId)).status()).toBe(404);
+    },
+  );
+
+  test(
+    "IQ-P4-09-P15-POPULATE-CURRENCIES-PREVIEW-APPROVAL-STATUS-MOBILE: Requirement import, currencies/boundaries, branded review, explicit Approve & issue 409/RBAC, 6 statuses, 21-item pagination & 320px responsiveness @phase4 @quotation @security",
+    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+      test.setTimeout(180_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "E",
+        module: "4.9 Quotation Management & History (P15 Import, Preview, Explicit Approval, Statuses, Filter & Mobile)",
+        requirementId: "QM03,QM05,QM09,QM10,QM15,QM16,QM19",
+        scenarioId: "Full Enquiry Import, JPY/KWD/Zero-Total Bounds, Branded Preview, Stale-409/Member Approval, Status & 21-Item Pagination, 320px UI",
+        testCaseId: "IQ-P4-09-TC001,IQ-P4-09-TC002,IQ-P4-09-TC003,IQ-P4-09-TC004,IQ-P4-09-TC005",
+        tags: ["@phase4", "@quotation", "@security"],
+        expectedResult:
+          "Enquiry summary displays all submitted requirements and imports customer/line items; JPY 0-dec, KWD 3-dec, zero-total and maxCents=100,000,000 boundaries pass oracle math; branded Draft preview generates 0 DB versions; Member sees no Approve CTA; UI Approve and issue enforces 409 stale guard before 201 issue; Draft/Issued/Accepted/Expired/Superseded statuses and 21-item pagination filter cleanly; 320/390/768/1440px pass zero overflow across empty, list, editor, preview and history.",
+      });
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
+      const createEmptyRes = await owner.page.request.post("/api/workspaces", {
+        headers: { Origin: qaEnv.baseURL, "Content-Type": "application/json" },
+        data: {
+          ...buildManualQuotationPayload("USD"),
+          name: "Empty Quotes Studio",
+          contactEmail: owner.user.email,
+          industry: "Home cleaning",
+          countryCode: "US",
+          locale: "en-US",
+          timeZone: "America/New_York",
+          color: "#14532d",
+          website: "https://empty-quotes.example.test",
+          requestId: randomUUID(),
+        },
+      });
+      expect(createEmptyRes.status()).toBe(201);
+      const emptyWs = (await createEmptyRes.json()) as { id: string };
+
+      // Check empty state mobile responsiveness on emptyWs (QM19)
+      await owner.api.activateWorkspace(emptyWs.id);
+      await owner.page.setViewportSize({ width: 320, height: 720 });
+      await owner.page.goto("/app/quotations");
+      await expect(owner.page.getByText("No quotations yet. Create one here or start from an enquiry.")).toBeVisible();
+      await assertNoHorizontalOverflow(owner.page);
+      await owner.page.setViewportSize({ width: 1280, height: 800 });
+      await owner.api.activateWorkspace(workspace.id);
+
+      // Publish Wedding form and submit full enquiry with conditional venue, film, album & customer message
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const draftForm = await readDraft(owner.api, workspace.id, form.id);
+      const savedForm = await saveDraftPatch(owner.api, workspace.id, form.id, draftForm.revision, {
+        ...draftForm.configuration,
+        conditions: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: true },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [
+          {
+            id: "pkg", label: "Wedding package", kind: "select", required: true, rate: 0,
+            options: [{ id: "signature", label: "Signature", cents: 149_900 }],
+          },
+          { id: "venue", label: "Venue name", kind: "text", required: true, rate: 0, options: [] },
+          { id: "film", label: "Cinematic film", kind: "checkbox", required: false, rate: 65_000, options: [] },
+          { id: "album", label: "Heirloom album", kind: "checkbox", required: false, rate: 20_000, options: [] },
+        ],
+      });
+      expect((await publishForm(owner.api, workspace.id, form, savedForm.revision)).status).toBe(200);
+
+      const custEmail = syntheticEmail("p15-qm-cust");
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      let enquiryId = "";
+      try {
+        const sub = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1,
+          submissionKey: randomUUID(),
+          name: "Jordan Taylor",
+          email: custEmail,
+          phone: "+15557778899",
+          notes: "Need drone stills before ceremony.",
+          consent: true,
+          answers: { pkg: "signature", venue: "Sunset Conservatory", film: true, album: true },
+        });
+        expect(sub.status()).toBe(201);
+        const receipt = (await sub.json()) as { receipt: { reference: string; totalCents: number } };
+        expect(receipt.receipt.totalCents).toBe(234_900);
+        enquiryId = receipt.receipt.reference;
+
+        // QM03: Open from Lead Detail -> Manage quotation link, verify Submitted requirements & pre-filled items BEFORE editing
+        await owner.page.goto(`/app/leads?reference=${enquiryId}`);
+        await owner.page.getByRole("link", { name: "Manage quotation" }).click();
+        const enquiryBox = owner.page.getByRole("region", { name: "Original enquiry" });
+        await expect(enquiryBox).toContainText("Jordan Taylor");
+        await expect(enquiryBox).toContainText(enquiryId);
+        await expect(enquiryBox).toContainText("$2,349.00");
+        await enquiryBox.getByText("Submitted requirements").click();
+        await expect(enquiryBox).toContainText("Sunset Conservatory");
+        await expect(enquiryBox).toContainText("Signature");
+        await expect(enquiryBox).toContainText("Need drone stills before ceremony.");
+
+        const editorForm = owner.page.getByRole("form", { name: "Prepare quotation" });
+        await expect(editorForm.getByLabel("Customer name")).toHaveValue("Jordan Taylor");
+        await expect(editorForm.getByLabel("Customer email (optional)")).toHaveValue(custEmail);
+        await expect(editorForm.getByLabel("Item 1 description")).toHaveValue("Signature");
+        await expect(editorForm.getByLabel("Item 1 unit price")).toHaveValue("1499.00");
+        await expect(editorForm.getByLabel("Item 2 description")).toHaveValue("Cinematic film");
+        await expect(editorForm.getByLabel("Item 3 description")).toHaveValue("Heirloom album");
+
+        // Save updated discount ($50.00) & tax ($22.50) matching oracle $2,321.50 (232,150 cents)
+        const oracleLive = calculateItemizedQuotation({
+          items: [
+            { label: "Signature", quantity: 1, unitCents: 149_900 },
+            { label: "Cinematic film", quantity: 1, unitCents: 65_000 },
+            { label: "Heirloom album", quantity: 1, unitCents: 20_000 },
+          ],
+          discountCents: 5_000,
+          taxCents: 2_250,
+        });
+        expect(oracleLive.totalCents).toBe(232_150);
+
+        await editorForm.getByLabel("Discount amount").fill("50.00");
+        await editorForm.getByLabel("Tax amount").fill("22.50");
+        const liveTotals = editorForm.getByLabel("Live quotation total");
+        await expect(liveTotals).toContainText("$2,349.00");
+        await expect(liveTotals).toContainText("−$50.00");
+        await expect(liveTotals).toContainText("$22.50");
+        await expect(liveTotals).toContainText("$2,321.50");
+
+        // Extract quotationId from DB for this enquiry & check QM19 mobile editor before review
+        const quotationId = harness.queryScalar(
+          `select id from public.workspace_manual_quotation_drafts where workspace_id = '${workspace.id}' and enquiry_id = '${enquiryId}'`,
+        ).trim();
+        await owner.page.setViewportSize({ width: 320, height: 720 });
+        await assertNoHorizontalOverflow(owner.page);
+        await owner.page.setViewportSize({ width: 1280, height: 800 });
+
+        // Wait for autosave then enter QM09 Review quotation preview -> ZERO DB issued versions or outbox emails created
+        await owner.page.getByRole("button", { name: "Review quotation" }).click();
+        const reviewSec = owner.page.getByRole("region", { name: "Review quotation" });
+        await expect(reviewSec).toBeVisible();
+        await expect(reviewSec).toContainText("Draft · Version 1");
+        const docPaper = reviewSec.getByRole("article", { name: "Quotation document" });
+        await expect(docPaper).toContainText("Draft");
+        await expect(docPaper).toContainText("Prepared for");
+        await expect(docPaper).toContainText("Jordan Taylor");
+        await expect(docPaper).toContainText(quotationId);
+        await expect(docPaper).toContainText("$2,321.50");
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${quotationId}'`))).toBe(0);
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${quotationId}'`))).toBe(0);
+
+        await owner.page.setViewportSize({ width: 320, height: 720 });
+        await assertNoHorizontalOverflow(owner.page);
+        await owner.page.setViewportSize({ width: 1280, height: 800 });
+
+        // QM10 Member role guard in browser UI: Member sees Review quotation without Approve and issue button
+        await member.page.goto("/app/quotations");
+        await member.page.getByRole("button", { name: "Resume draft" }).first().click();
+        await member.page.getByRole("button", { name: "Review quotation" }).click();
+        await expect(member.page.getByRole("region", { name: "Review quotation" })).toContainText("An owner or manager can approve and issue this quotation.");
+        await expect(member.page.getByRole("button", { name: "Approve and issue" })).toHaveCount(0);
+
+        // QM10 Stale digest in UI: Manager mutates draft via API behind Owner's open Review -> Approve and issue shows 409 alert & 0 DB issued rows
+        const latestRec = (await (await manager.api.getQuotationRecord(workspace.id, quotationId)).json()) as {
+          version: number; draft: Record<string, unknown>;
+        };
+        expect((await manager.api.saveManualQuotation(workspace.id, quotationId, {
+          version: latestRec.version,
+          draft: { ...latestRec.draft, terms: "Updated terms requiring fresh explicit approval." },
+        })).status()).toBe(200);
+
+        await reviewSec.getByRole("button", { name: "Approve and issue" }).click();
+        await expect(reviewSec.getByRole("alert")).toContainText("The draft or branding changed. Review the latest version before issuing.");
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${quotationId}'`))).toBe(0);
+
+        // Re-review fresh version and explicitly Approve and issue -> 201 rev 1 issued cleanly
+        await reviewSec.getByRole("button", { name: "Edit quotation" }).click();
+        await owner.page.getByRole("button", { name: "Review quotation" }).click();
+        await expect(owner.page.getByRole("article", { name: "Quotation document" })).toContainText("Updated terms requiring fresh explicit approval.");
+        await owner.page.getByRole("button", { name: "Approve and issue" }).click();
+        await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("Issued quotation");
+        await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("$2,321.50");
+        expect(Number(harness.queryScalar(`select total_cents from public.workspace_quotation_versions where id = '${quotationId}' and revision = 1`))).toBe(232_150);
+
+        // QM15: Customer accepts v1 -> Accepted status; also create Expired, Superseded & Draft records
+        const shareRes = await owner.api.postQuotationShare(workspace.id, quotationId, {}, 1);
+        expect(shareRes.status()).toBe(201);
+        const shareToken = ((await shareRes.json()) as { url: string }).url.split("#")[1];
+        expect((await anon.api.postPublicQuotationAccess({
+          token: shareToken, action: "accept", revision: 1, totalCents: 232_150, currency: "USD", acknowledged: true,
+        })).status()).toBe(200);
+
+        // Create Expired quotation (issued rev 1, aged valid_until past today in DB)
+        const expiredId = randomUUID();
+        const expiredDraft = { ...buildManualQuotationPayload("USD"), title: "Expired Autumn Proposal", customerName: "Past Valid Customer" };
+        expect((await owner.api.saveManualQuotation(workspace.id, expiredId, { version: 0, draft: expiredDraft })).status()).toBe(201);
+        const { review: expReview } = (await (await owner.api.getQuotationDraftPreview(workspace.id, expiredId)).json()) as { review: string };
+        expect((await owner.api.issueManualQuotation(workspace.id, expiredId, 1, expReview)).status()).toBe(201);
+        harness.queryScalar(`update public.workspace_quotation_versions set valid_until = (current_date - interval '2 days')::date where id = '${expiredId}'`);
+
+        // Create Superseded v1 -> Issued v2 quotation (`qSupId`)
+        const supId = randomUUID();
+        const supDraft = { ...buildManualQuotationPayload("USD"), title: "Long Superseded Revision " + "X".repeat(80), customerName: "Superseded Customer" };
+        expect((await owner.api.saveManualQuotation(workspace.id, supId, { version: 0, draft: supDraft })).status()).toBe(201);
+        const { review: supRev } = (await (await owner.api.getQuotationDraftPreview(workspace.id, supId)).json()) as { review: string };
+        expect((await owner.api.issueManualQuotation(workspace.id, supId, 1, supRev)).status()).toBe(201);
+        expect((await owner.api.postQuotationRevision(workspace.id, supId, {
+          revision: 1, requestId: randomUUID(), validUntil: "2099-12-31", terms: "Updated superseded rev 2",
+          pricing: { items: [{ label: "Updated Tier", quantity: 1, unitCents: 88_000 }], discountCents: 0, taxCents: 0 },
+        })).status()).toBe(201);
+
+        // QM05: Legal boundaries (zero-total equality discount=subtotal, maxCents=100_000_000, JPY 0-dec, KWD 3-dec)
+        const zeroId = randomUUID();
+        expect((await owner.api.saveManualQuotation(workspace.id, zeroId, {
+          version: 0, draft: { ...buildManualQuotationPayload("USD"), title: "Zero Equality Bond", items: [{ label: "Waived fee", quantity: 1, unitCents: 1000 }], discountCents: 1000, taxCents: 0 },
+        })).status()).toBe(201);
+        expect((await owner.api.getQuotationDraftPreview(workspace.id, zeroId)).status()).toBe(200);
+
+        const maxId = randomUUID();
+        expect((await owner.api.saveManualQuotation(workspace.id, maxId, {
+          version: 0, draft: { ...buildManualQuotationPayload("USD"), title: "Max Legal Unit", items: [{ label: "Enterprise scope", quantity: 1, unitCents: 100_000_000 }], discountCents: 0, taxCents: 0 },
+        })).status()).toBe(201);
+        expect((await owner.api.saveManualQuotation(workspace.id, randomUUID(), {
+          version: 0, draft: { ...buildManualQuotationPayload("USD"), items: [{ label: "Overflow", quantity: 1, unitCents: 100_000_001 }], discountCents: 0, taxCents: 0 },
+        })).status()).toBe(400);
+
+        const jpyId = randomUUID();
+        expect((await owner.api.saveManualQuotation(workspace.id, jpyId, {
+          version: 0, draft: { ...buildManualQuotationPayload("JPY"), title: "Tokyo JPY Quote", items: [{ label: "Tokyo Venue", quantity: 1, unitCents: 12_500 }], discountCents: 0, taxCents: 0 },
+        })).status()).toBe(201);
+        const { review: jpyRev, quotation: jpyDoc } = (await (await owner.api.getQuotationDraftPreview(workspace.id, jpyId)).json()) as { review: string; quotation: { totalCents: number } };
+        expect(jpyDoc.totalCents).toBe(12_500);
+        expect((await owner.api.issueManualQuotation(workspace.id, jpyId, 1, jpyRev)).status()).toBe(201);
+
+        const kwdId = randomUUID();
+        expect((await owner.api.saveManualQuotation(workspace.id, kwdId, {
+          version: 0, draft: { ...buildManualQuotationPayload("USD"), currency: "KWD", title: "Kuwait KWD Quote", items: [{ label: "Gulf Advisory", quantity: 1, unitCents: 12_345 }], discountCents: 0, taxCents: 0 },
+        })).status()).toBe(201);
+        const { quotation: kwdDoc } = (await (await owner.api.getQuotationDraftPreview(workspace.id, kwdId)).json()) as { quotation: { totalCents: number } };
+        expect(kwdDoc.totalCents).toBe(12_345);
+
+        // Seed drafts so total records in workspace exceed page size 20 -> verify Next/Previous pagination & all status filters (QM16)
+        for (let i = 1; i <= 15; i += 1) {
+          expect((await owner.api.saveManualQuotation(workspace.id, randomUUID(), {
+            version: 0, draft: { ...buildManualQuotationPayload("USD"), title: `Paginated Draft ${String(i).padStart(2, "0")}` },
+          })).status()).toBe(201);
+        }
+
+        await owner.page.goto("/app/quotations");
+        const listRegion = owner.page.getByRole("region", { name: "Quotations", exact: true });
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(20);
+        await listRegion.getByRole("button", { name: "Next", exact: true }).click();
+        await expect(listRegion.getByRole("button", { name: "Previous", exact: true })).toBeVisible();
+        await listRegion.getByRole("button", { name: "Previous", exact: true }).click();
+
+        const statusFilter = listRegion.getByLabel("Filter quotations by status");
+        await statusFilter.selectOption("accepted");
+        await expect(listRegion.locator("ul.quotation-list")).toContainText("Accepted · Version 1");
+        await listRegion.getByRole("button", { name: "View quotation" }).first().click();
+        await expect(owner.page.getByRole("region", { name: "Customer acceptance" })).toContainText("Quotation accepted");
+        await owner.page.getByRole("button", { name: "All quotations" }).click();
+
+        await statusFilter.selectOption("expired");
+        await expect(listRegion.locator("ul.quotation-list")).toContainText("Expired · Version 1");
+        await statusFilter.selectOption("issued");
+        await expect(listRegion.locator("ul.quotation-list")).toContainText("Issued · Version 2");
+        await listRegion.getByRole("button", { name: "View quotation" }).first().click();
+        await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("Superseded");
+
+        // QM19: Check list & issued/revision long-title mobile layout across 320px/390px/768px/1440px
+        for (const [width, height] of [[320, 720], [390, 844], [768, 900], [1440, 900]] as const) {
+          await owner.page.setViewportSize({ width, height });
+          await assertNoHorizontalOverflow(owner.page);
+        }
+        await owner.page.setViewportSize({ width: 320, height: 720 });
+        await owner.page.getByRole("button", { name: "All quotations" }).click();
+        await statusFilter.selectOption("");
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".quotation-filters"), 320);
+      } finally {
+        await anon.context.close();
+      }
     },
   );
 });
