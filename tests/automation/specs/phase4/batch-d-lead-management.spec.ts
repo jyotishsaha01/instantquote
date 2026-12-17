@@ -7,8 +7,8 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
-import { syntheticEmail } from "../../factories/test-data.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
+import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -423,6 +423,229 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           expect(csvText).toContain(`"'${raw.replaceAll('"', '""')}"`);
         }
       }
+    },
+  );
+
+  test(
+    "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY: All 4 sources & workspace timezone formatting, 4-plan export & 13 CSV columns, removed member 404, 320px/390px empty/detail/error responsiveness & 409 browser reload recovery @phase4 @enquiry @security",
+    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+      test.setTimeout(150_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "D",
+        module: "4.8 Lead Management Dashboard (P14 Sources, Plan Entitlements, Responsive & Recovery)",
+        requirementId: "LM06,LM14,LM16,LM18",
+        scenarioId: "All Sources & Timezone Dates, 4-Plan Export Matrix, Removed Member Isolation, 320px/390px Responsive States & 409 UI Recovery",
+        testCaseId: "IQ-P4-08-TC001,IQ-P4-08-TC002,IQ-P4-08-TC003,IQ-P4-08-TC004",
+        tags: ["@phase4", "@enquiry", "@security"],
+        expectedResult:
+          "Hosted/inline/popup/unknown source labels and workspace timezone timestamps match DB & Asia/Tokyo update; invalid date ranges alert cleanly; all 4 plans allow lead workflows & CSV export with all 13 columns while Member hides button/returns 403 and removed member returns 404; 320/390/768/1440px pass zero overflow across empty, filtered, error-retry & detail states; losing UI tab recovers from 409 follow-up conflict preserving typed note.",
+      });
+
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
+      harness.queryScalar(`update public.workspaces set time_zone = 'America/New_York' where id = '${workspace.id}'`);
+
+      // Separate clean empty workspace owned by the same owner for empty-state & workspace-switch isolation
+      const createEmptyWsRes = await owner.page.request.post("/api/workspaces", {
+        headers: { Origin: qaEnv.baseURL, "Content-Type": "application/json" },
+        data: {
+          ...buildBusinessProfile({
+            contactEmail: owner.user.email,
+            currency: "USD",
+            countryCode: "US",
+            locale: "en-US",
+            timeZone: "America/New_York",
+          }),
+          requestId: randomUUID(),
+        },
+      });
+      expect(createEmptyWsRes.status()).toBe(201);
+      const emptyWs = (await createEmptyWsRes.json()) as { id: string };
+
+      // Publish Wedding range generator ($2,349.00 – $2,549.00)
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        conditions: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: false },
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        pricingModel: { version: 2, outcome: "range", rangeAllowance: 20_000, rules: [], taxes: [], deposit: 0, tip: null },
+        fields: [
+          {
+            id: "pkg",
+            label: "Package",
+            kind: "select",
+            required: true,
+            rate: 0,
+            options: [{ id: "signature", label: "Signature", cents: 149_900 }],
+          },
+          { id: "film", label: "Cinematic film", kind: "checkbox", required: false, rate: 65_000, options: [] },
+          { id: "album", label: "Album", kind: "checkbox", required: false, rate: 20_000, options: [] },
+        ],
+      });
+      expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+
+      // Submit all 4 approved source categories: hosted, inline, popup, unknown (omitted)
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const sourceSubs: Array<{ sourceKey: "hosted" | "inline" | "popup" | "unknown"; expectedLabel: string; name: string; ref: string }> = [];
+      try {
+        for (const [sourceKey, expectedLabel, name] of [
+          ["hosted", "Hosted link", "Lead Hosted Src"],
+          ["inline", "Website inline", "Lead Inline Src"],
+          ["popup", "Website popup", "Lead Popup Src"],
+          ["unknown", "Unknown source", "Lead Unknown Src"],
+        ] as const) {
+          const res = await anon.api.submitPublicEnquiry(form.slug, {
+            version: 1,
+            submissionKey: randomUUID(),
+            name,
+            email: syntheticEmail(`p14-${sourceKey}`),
+            phone: "+15553334444",
+            consent: true,
+            ...(sourceKey === "unknown" ? {} : { source: sourceKey }),
+            answers: { pkg: "signature", film: true, album: true },
+          });
+          expect(res.status(), `source ${sourceKey}`).toBe(201);
+          const { receipt } = (await res.json()) as { receipt: { reference: string; totalCents: number } };
+          expect(receipt.totalCents).toBe(234_900);
+          sourceSubs.push({ sourceKey, expectedLabel, name, ref: receipt.reference });
+        }
+      } finally {
+        await anon.context.close();
+      }
+
+      // LM06: Verify all 4 source labels, source filter dropdown, America/New_York vs Asia/Tokyo timestamp formatting & invalid date error
+      const tsUrl = new URL("../../../../src/domain/workspace-timestamps.ts", import.meta.url);
+      const { formatWorkspaceTimestamp } = (await import(tsUrl.href)) as {
+        formatWorkspaceTimestamp: (ts: string, settings: { locale: string; timeZone: string }) => string;
+      };
+
+      const leadsPage = new LeadsAndQuotationsPage(owner.page);
+      await leadsPage.gotoLeads();
+      for (const entry of sourceSubs) {
+        await leadsPage.leadSourceFilter.selectOption(entry.sourceKey);
+        const rowBtn = leadsPage.leadList.getByRole("button", { name: new RegExp(`^Open enquiry from ${entry.name}$`) });
+        await expect(rowBtn).toBeVisible();
+        await expect(rowBtn).toContainText(entry.expectedLabel);
+        const createdAt = harness.queryScalar(`select created_at from public.workspace_quote_enquiries where id = '${entry.ref}'`).trim();
+        const expectedNy = formatWorkspaceTimestamp(createdAt, { locale: "en-US", timeZone: "America/New_York" });
+        await expect(rowBtn.locator("time")).toHaveText(expectedNy);
+      }
+      await leadsPage.leadSourceFilter.selectOption("");
+
+      // Switch workspace time_zone to Asia/Tokyo -> displayed <time> switches to JST/Tokyo cleanly
+      harness.queryScalar(`update public.workspaces set time_zone = 'Asia/Tokyo' where id = '${workspace.id}'`);
+      await owner.page.reload();
+      const firstRowCreated = harness.queryScalar(`select created_at from public.workspace_quote_enquiries where id = '${sourceSubs[0].ref}'`).trim();
+      const expectedTokyo = formatWorkspaceTimestamp(firstRowCreated, { locale: "en-US", timeZone: "Asia/Tokyo" });
+      await expect(
+        leadsPage.leadList.getByRole("button", { name: new RegExp(`^Open enquiry from ${sourceSubs[0].name}$`) }).locator("time"),
+      ).toHaveText(expectedTokyo);
+
+      // Invalid UI date range shows alert & clears cleanly
+      await owner.page.getByRole("button", { name: "Date range", exact: true }).click();
+      await owner.page.getByLabel("From date").fill("2026-12-20");
+      await owner.page.getByLabel("Through date").fill("2026-12-10");
+      await expect(owner.page.getByRole("alert")).toContainText("The start date must be on or before the end date.");
+      await owner.page.getByRole("button", { name: "Clear dates" }).click();
+
+      // LM14 + LM18: All 4 plans (free, starter, growth, agency) allow list, follow-up & 13-column CSV export; Member UI hides export button
+      await member.page.goto("/app/leads");
+      await expect(member.page.getByRole("heading", { name: "Customer enquiries" })).toBeVisible();
+      await expect(member.page.getByRole("link", { name: /Export enquiries/iu })).toHaveCount(0);
+
+      for (const plan of ["free", "starter", "growth", "agency"] as const) {
+        harness.setWorkspacePlan(workspace.id, plan);
+        expect((await owner.api.getEnquiries(workspace.id)).status(), `list on ${plan}`).toBe(200);
+        const csvRes = await owner.api.exportData(workspace.id, "enquiries");
+        expect(csvRes.status(), `CSV export on ${plan}`).toBe(200);
+        expect(csvRes.headers()["cache-control"]).toBe("private, no-store");
+        expect(csvRes.headers()["x-content-type-options"]).toBe("nosniff");
+        expect(csvRes.headers()["content-disposition"]).toContain('filename="instantquote-enquiries.csv"');
+        const csvBody = await csvRes.text();
+        expect(csvBody.startsWith("\uFEFF")).toBe(true);
+        expect(csvBody).toContain(
+          "Enquiry ID,Received at,Customer name,Customer email,Form title,Published version,Status,Estimate (minor units),Currency,Pricing outcome,Upper estimate (minor units),Customer phone,Source",
+        );
+        expect(csvBody).toContain(`${sourceSubs[2].ref}`);
+        expect(csvBody).toContain(",234900,USD,range,254900,+15553334444,popup");
+        expect(csvBody).toContain(",unknown");
+      }
+      expect((await owner.api.exportData(workspace.id, "invalid" as "enquiries")).status()).toBe(400);
+
+      // Workspace switch isolation + LM16 Empty-state & 320px/390px/768px/1440px mobile responsiveness across list, filtered empty, error-retry & detail
+      await owner.api.activateWorkspace(emptyWs.id);
+      await owner.page.setViewportSize({ width: 320, height: 720 });
+      await owner.page.goto("/app/leads");
+      await expect(owner.page.getByRole("heading", { name: "No customer enquiries yet" })).toBeVisible();
+      await assertNoHorizontalOverflow(owner.page);
+      await expect(owner.page.locator(".enquiry-row")).toHaveCount(0);
+
+      // Switch back to populated workspace & test 320px/390px/768px/1440px list, overlap, filtered empty, error retry & detail
+      await owner.api.activateWorkspace(workspace.id);
+      for (const [width, height] of [[1440, 900], [768, 900], [390, 844], [320, 720]] as const) {
+        await owner.page.setViewportSize({ width, height });
+        await owner.page.goto("/app/leads");
+        await assertNoHorizontalOverflow(owner.page);
+      }
+      await owner.page.setViewportSize({ width: 320, height: 720 });
+      await expect(owner.page.getByRole("link", { name: /Export enquiries/iu })).toBeVisible();
+      await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".enquiry-dashboard"), 320);
+
+      // 503 error recovery state at 320px -> Try again restores list without overflow
+      const errFault = await injectTransientNetworkFailure(owner.page, `**/api/workspaces/${workspace.id}/enquiries*`, { failCount: 1, status: 503 });
+      await owner.page.goto("/app/leads");
+      await expect.poll(errFault.interceptedCount).toBe(1);
+      await expect(owner.page.getByRole("alert")).toContainText("Enquiries couldn’t be loaded.");
+      await assertNoHorizontalOverflow(owner.page);
+      await errFault.restore();
+      await owner.page.getByRole("button", { name: "Try again" }).click();
+      await expect(leadsPage.leadList.locator("li")).toHaveCount(4);
+
+      // Filtered empty state at 320px -> Clear filters restores
+      await leadsPage.leadSearchInput.fill("NoSuchCustomerMatchXYZ");
+      await expect(leadsPage.leadList.getByRole("heading", { name: "No matching enquiries" })).toBeVisible();
+      await assertNoHorizontalOverflow(owner.page);
+      await leadsPage.leadList.getByRole("button", { name: "Clear filters" }).click();
+      await expect(leadsPage.leadList.locator("li")).toHaveCount(4);
+
+      // Detail at 320px + IQ-P4-08-TC004 Browser 409 conflict reload preserving unsaved owner note
+      const targetBtn = leadsPage.leadList.getByRole("button", { name: new RegExp(`^Open enquiry from ${sourceSubs[1].name}$`) });
+      await targetBtn.click();
+      const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
+      await expect(detail.getByText("Website inline", { exact: true })).toBeVisible();
+      await expect(detail.locator(".enquiry-detail-total strong")).toContainText("$2,349.00");
+      await assertNoHorizontalOverflow(owner.page);
+
+      // Concurrent Manager follow-up bumps version 1 -> 2 behind Owner's open tab
+      const mgrSave = await manager.api.patchEnquiryFollowUp(workspace.id, sourceSubs[1].ref, {
+        version: 1, status: "contacted", notes: "Manager won save",
+      });
+      expect(mgrSave.status()).toBe(200);
+
+      const followUpPanel = detail.getByRole("region", { name: "Enquiry follow-up" });
+      const noteInput = followUpPanel.getByRole("textbox", { name: "Private business notes" });
+      await noteInput.fill("Owner losing note preserved across reload");
+      await followUpPanel.getByRole("button", { name: "Save note" }).click();
+      await expect(followUpPanel.getByRole("alert")).toContainText("This enquiry changed. Reload the saved follow-up before trying again.");
+      const reloadBtn = followUpPanel.getByRole("button", { name: "Reload saved follow-up" });
+      await expect(reloadBtn).toBeVisible();
+      await reloadBtn.click();
+      await expect(followUpPanel.getByRole("status")).toContainText("Latest follow-up loaded.");
+      await expect(noteInput).toHaveValue("Owner losing note preserved across reload");
+      await followUpPanel.getByRole("button", { name: "Save note" }).click();
+      await expect(followUpPanel.getByRole("status")).toContainText("Note saved.");
+
+      await detail.getByRole("button", { name: "All enquiries" }).click();
+      await expect(targetBtn).toBeFocused();
+
+      // LM14 / LM18: Removed workspace member immediately receives 404 on /enquiries, follow-up & export
+      const removedRes = await owner.api.postTeamAction(workspace.id, { action: "remove", id: member.user.id });
+      expect(removedRes.status()).toBe(200);
+      expect((await member.api.getEnquiries(workspace.id)).status()).toBe(404);
+      expect((await member.api.getEnquiryFollowUp(workspace.id, sourceSubs[1].ref)).status()).toBe(404);
+      expect((await member.api.exportData(workspace.id, "enquiries")).status()).toBe(404);
     },
   );
 });

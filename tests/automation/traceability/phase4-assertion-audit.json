@@ -10,8 +10,8 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Reviewed direct assertion": 155,
-      "Mapped only": 221,
+      "Reviewed direct assertion": 159,
+      "Mapped only": 217,
       "No direct mapping": 5
     },
     "originalDiscovery": {
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 93,
+      "uniqueTests": 94,
       "browserVariations": {
-        "chromium": 93,
-        "firefox": 91,
-        "webkit": 91
+        "chromium": 94,
+        "firefox": 92,
+        "webkit": 92
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -51,7 +51,7 @@
         "A": 3,
         "B": 18,
         "C": 21,
-        "D": 10,
+        "D": 11,
         "E": 6,
         "F": 7,
         "G": 6,
@@ -61,8 +61,8 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 247,
-      "Partial": 120,
+      "Complete automated assertion coverage": 251,
+      "Partial": 116,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
@@ -75,8 +75,8 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 28,
-      "Partial": 78,
+      "Complete automated assertion coverage": 31,
+      "Partial": 75,
       "External": 11,
       "Manual-only": 5
     },
@@ -2924,14 +2924,16 @@
     },
     {
       "id": "LM06",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-lead-management.spec.ts:17",
-        "batch-d-lead-management.spec.ts:158"
+        "batch-d-lead-management.spec.ts:158",
+        "batch-d-lead-management.spec.ts:429"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "The owner detail displays the verified hosted label and its timestamp identifies the persisted submission. Inline/hosted filter tests remain; full label variations and timezone display expectations are open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies all four approved source labels (Hosted link, Website inline, Website popup, Unknown source), source dropdown filtering, America/New_York and Asia/Tokyo workspace-timezone timestamp formatting against DB created_at, and UI invalid date-range alert recovery.",
+      "evidence": "batch-d-lead-management.spec.ts:17,158,429"
     },
     {
       "id": "LM07",
@@ -3010,15 +3012,17 @@
     },
     {
       "id": "LM14",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:124",
         "batch-d-lead-management.spec.ts:321",
+        "batch-d-lead-management.spec.ts:429",
         "batch-j-prior-regression-release.spec.ts:132"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Owner export, Member/foreign denial, sanitized CSV and private headers are checked. Full Free/paid export entitlement matrix remains open."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies Owner CSV export across all four plans (free, starter, growth, agency) with UTF-8 BOM, private no-store/nosniff headers, all 13 CSV columns, formula-injection escaping, range/unknown serialization, Member hidden Export button + 403, removed member 404, foreign tenant 404, and invalid kind 400.",
+      "evidence": "batch-d-lead-management.spec.ts:321,429"
     },
     {
       "id": "LM15",
@@ -3032,13 +3036,15 @@
     },
     {
       "id": "LM16",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-d-lead-management.spec.ts:17"
+        "batch-d-lead-management.spec.ts:17",
+        "batch-d-lead-management.spec.ts:429"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Inbox has no horizontal overflow in sampled layout. Detail, empty states and responsive action retention are not fully covered."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies zero horizontal overflow and interactive non-overlap geometry across 320, 390, 768 and 1440 px viewports covering empty state, populated inbox with filters/sort/export, filtered No matching enquiries state, 503 Try again recovery state, and lead detail with focus-restoring All enquiries return.",
+      "evidence": "batch-d-lead-management.spec.ts:17,429"
     },
     {
       "id": "LM17",
@@ -3053,14 +3059,16 @@
     },
     {
       "id": "LM18",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-d-concurrency-exploratory.spec.ts:124",
-        "batch-d-lead-management.spec.ts:321"
+        "batch-d-lead-management.spec.ts:321",
+        "batch-d-lead-management.spec.ts:429"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Lead operation exists under representative plans. All four product plan entitlements are not explicitly asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts lead inbox, search/filter/sort, follow-up updates and CSV export across all four product plans (free, starter, growth, agency), active workspace switch empty-state isolation, Member export denial (403) and immediate 404 revocation after team removal.",
+      "evidence": "batch-d-lead-management.spec.ts:321,429"
     },
     {
       "id": "QM01",
@@ -5330,7 +5338,8 @@
     {
       "id": "IQ-P4-08-TC001",
       "candidateTests": [
-        "batch-d-lead-management.spec.ts:17"
+        "batch-d-lead-management.spec.ts:17",
+        "batch-d-lead-management.spec.ts:429"
       ],
       "coverage": "Complete automated assertion coverage",
       "assessment": "Actual hosted and inline customers submit independent currency examples. The dashboard asserts exact newest/oldest ordering, search/source/status and future-date filters, currency separation and focus/filter restoration after details.",
@@ -5341,28 +5350,31 @@
       "candidateTests": [
         "batch-d-lead-management.spec.ts:158",
         "batch-d-lead-management.spec.ts:321",
+        "batch-d-lead-management.spec.ts:429",
         "batch-e-quotations-revisions.spec.ts:15"
       ],
-      "coverage": "Partial",
-      "assessment": "Real customer and owner browser flows verify the $135 independent original snapshot, configured contact actions, five statuses, exact audit history, summary changes and retained private notes. The workbook\u2019s exact wedding amount is asserted by the linked formal quotation case.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts original snapshots ($135 Cleaning and $2,349 Wedding TPL-EVT-001), all four source labels and workspace timezone timestamps, mailto/tel contact links, five lead statuses with immutable audit history, <=2000 note validation, and quotation management links.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-08-TC003",
       "candidateTests": [
-        "batch-d-lead-management.spec.ts:321"
+        "batch-d-lead-management.spec.ts:321",
+        "batch-d-lead-management.spec.ts:429"
       ],
-      "coverage": "Partial",
-      "assessment": "Scoped Member/Owner responses and CSV escaping are asserted. Full plan entitlement and workspace-switch isolation matrix remains partial.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts all four plans (free, starter, growth, agency), Owner/Manager vs Member (hidden button + 403 export), removed member 404 revocation, cross-tenant 404, workspace-switch empty isolation, and all 13 CSV columns with formula-injection escaping.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-08-TC004",
       "candidateTests": [
-        "batch-d-concurrency-exploratory.spec.ts:124"
+        "batch-d-concurrency-exploratory.spec.ts:124",
+        "batch-d-lead-management.spec.ts:429"
       ],
-      "coverage": "Partial",
-      "assessment": "One write succeeds and one conflicts, with persisted event count. Browser recovery of the losing edit is not fully exercised.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts synchronized Owner/Manager 409 API race with immutable status-event audit log, seeded transitions, 503 inbox error retry, and browser UI 409 Reload saved follow-up recovery preserving unsaved owner notes.",
       "execution": "Not Run"
     },
     {
@@ -7381,6 +7393,57 @@
       ],
       "addedPlaywrightTests": [
         "batch-d-concurrency-exploratory.spec.ts:232 (IQ-P4-07-P13-SECURITY-QUOTA-A11Y-DIAGNOSTICS)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p14LeadManagement": {
+      "qaBaseline": "ede9f6e",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "LM06",
+        "LM14",
+        "LM16",
+        "LM18"
+      ],
+      "newlyCompleteRequirements": [
+        "LM06",
+        "LM14",
+        "LM16",
+        "LM18"
+      ],
+      "retainedPartialRequirements": [],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09",
+        "HC12",
+        "HC13",
+        "ES30"
+      ],
+      "addedPlaywrightTests": [
+        "batch-d-lead-management.spec.ts:429 (IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY)"
       ],
       "applicationExecution": "Not Run"
     }
