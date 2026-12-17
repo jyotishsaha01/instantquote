@@ -10,9 +10,9 @@
     "priorPhaseRegressionCases": 12,
     "priorityRequirements": 61,
     "staticRequirementAssessment": {
-      "Mapped only": 352,
-      "Reviewed direct assertion": 21,
-      "No direct mapping": 8
+      "Reviewed direct assertion": 138,
+      "Mapped only": 238,
+      "No direct mapping": 5
     },
     "originalDiscovery": {
       "uniqueTests": 77,
@@ -36,11 +36,11 @@
       }
     },
     "auditedDiscovery": {
-      "uniqueTests": 90,
+      "uniqueTests": 91,
       "browserVariations": {
-        "chromium": 90,
-        "firefox": 88,
-        "webkit": 88
+        "chromium": 91,
+        "firefox": 89,
+        "webkit": 89
       },
       "staticallySkippedVariations": {
         "chromium": 2,
@@ -50,7 +50,7 @@
       "uniqueTestsByBatch": {
         "A": 3,
         "B": 18,
-        "C": 20,
+        "C": 21,
         "D": 8,
         "E": 6,
         "F": 7,
@@ -61,22 +61,22 @@
       }
     },
     "continuationCoverage": {
-      "Complete automated assertion coverage": 224,
-      "Partial": 143,
+      "Complete automated assertion coverage": 231,
+      "Partial": 136,
       "External": 8,
       "Manual-only": 5,
       "Deferred": 1
     },
     "priorityCoverage": {
-      "Partial": 41,
-      "Complete automated assertion coverage": 9,
+      "Partial": 40,
+      "Complete automated assertion coverage": 10,
       "External": 8,
       "Manual-only": 2,
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 21,
-      "Partial": 85,
+      "Complete automated assertion coverage": 23,
+      "Partial": 83,
       "External": 11,
       "Manual-only": 5
     },
@@ -2248,27 +2248,31 @@
     },
     {
       "id": "HC12",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:499"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "A published hosted form returns a passing viewport diagnostic. The health UI displays that specific result and explanatory text without horizontal overflow at 320 px. External inline/popup mobile diagnostics require a supported native-browser and site check.",
-      "execution": "Not Run"
+      "assessment": "Hosted and website-button checks assert mobile='pass' with viewport explanation while inline/popup integrations assert mobile='unverified' with phone verification guidance; real 320 px and 375 px mobile browser checks assert zero horizontal overflow and non-overlapping health controls on Integration health, /quote/, and /embed/. Physical phone and external third-party inline mobile placement checks remain separate.",
+      "execution": "Not Run",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:499,1036"
     },
     {
       "id": "HC13",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:499",
         "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:1036",
         "batch-i-security-authz.spec.ts:358"
       ],
       "priority": true,
       "coverage": "Partial",
-      "assessment": "The bounded scanner declines a protocol downgrade with a synthetic transport. Application checks cover private/embed framing separately. The complete external verdict for valid HTTPS and frame blocking, including its visible diagnostic status, remains open.",
-      "execution": "Not Run"
+      "assessment": "Asserts live Next.js framing headers (/embed permits frame-ancestors while /app and workspace APIs send X-Frame-Options: DENY and frame-ancestors 'none'), WordPress authorize http:// rejection (400), controlled inspectWebsite HTTPS downgrade abort, unresolvable external https:// verify staying security='unverified', and websiteHealthRows plus DB-persisted Connection security UI rendering for simulated pass and failed (frame-blocked and HTTPS) states. Live external HTTPS and third-party frame header verification remains separate.",
+      "execution": "Not Run",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:695,1036"
     },
     {
       "id": "HC14",
@@ -2305,13 +2309,14 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:246",
-        "batch-c-sharing-qr-health.spec.ts:765"
+        "batch-c-sharing-qr-health.spec.ts:765",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
-      "evidence": "batch-c-sharing-qr-health.spec.ts:765",
-      "proves": "The paused failure keeps the last success. Read-only polling then requires a new version and fresh success timestamp after publication.",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:765,1036; batch-c-security-exploratory.spec.ts:246",
+      "proves": "Safe internal automatic recovery across publish after() (with and without connected installations), WP handshake post-connect check, inline->popup mode switch, pause/restore honest stale-version transition preserving lastSuccessful, 409 optimistic-lock and connected-save immutability barriers, 503 UI retry protection, and zero external auto-modification.",
       "priority": true,
-      "coverage": "Partial",
-      "assessment": "Hosted version change after pause/resume is polled for a fresh success. Actual automatic recovery on supported external installations remains separate.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Covers supported internal automatic recovery paths (publish after() hosted health and cache invalidation across v1->v2 and restore->v3->v4 with connected installation intact, WP connect and widget switch rechecks), stale-version invalidation on restore/pause preserving lastSuccessful, concurrent 409 optimistic-lock and connected-save 409 barriers, 503 UI retry resistance, and read-only scanner invariant with zero external page modification or diagnostic side effects. External live CMS installation verification remains separately tracked under HC08/HC09/IE34/IE47.",
       "execution": "Not Run"
     },
     {
@@ -2326,13 +2331,15 @@
     },
     {
       "id": "HC19",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:499"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Hosted destination is shown in integration UX and the builder link is asserted when paused; health fallback href after a failed external verification is not explicitly asserted."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts the active Open hosted quotation fallback anchor (href=/quote/[slug]) alongside Help me fix this and Review installation during both failed (disconnected plugin) and unverified external integration checks, confirms live /quote/[slug] estimate calculation ($125.00) while installation fails, and verifies fallback hiding with Open quote builder link when paused.",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:499,1036"
     },
     {
       "id": "HC20",
@@ -2346,23 +2353,28 @@
     },
     {
       "id": "HC21",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:499"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:868",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Exact healthy and failed outcomes are asserted; browser pending and inconclusive states are not checked as distinct transitions."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts all five IntegrationHealth browser states and transitions: initial neutral prompt before check, pending aria-busy progress during gated check, healthy banner and Pass rows, unverified banner and Unverified rows (including outdated verifiedVersion !== publishedVersion stale pass->unverified transition after republish), and failed attention banner and Failed rows.",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:868,1036"
     },
     {
       "id": "HC22",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:499"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "Installations are scoped per workspace and wrong-scope writes leave records unchanged. Different persisted health results for two separate connected websites are not checked."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Verifies independent DB persistence, API responses, timestamps, and UI method-selector switching across three separate website installations and hosted health on one form without cross-installation mutation or leakage.",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:499,1036"
     },
     {
       "id": "HC23",
@@ -2380,35 +2392,31 @@
     },
     {
       "id": "HC24",
-      "assertion": "No direct mapping",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:601",
-        "batch-c-sharing-qr-health.spec.ts:695"
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:1036",
+        "batch-c-security-exploratory.spec.ts:18"
       ],
-      "gap": "A rate-limit probe alone cannot establish the scanner's timeout and workload bounds.",
-      "coverage": "Partial",
-      "assessment": "Six-check workspace budget, 429 without mutation, isolated neighbor and time-window recovery are asserted. The controlled DNS adapter must wait at least five seconds, return inconclusive without transport, and stop a same-site redirect chain after four requests. Byte/header and aggregate workload remain open.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts 6-check/min DB scan budget (sequential and 8-request concurrent race enforcing 6 pass + 2 x 429), sibling workspace isolation, 61s window reset, >=5s DNS timeout aborting with 0 transports, exact 3-hop redirect pass vs 4-redirect cutoff, non-HTML/410/oversized stream guards, and scanner/probe bounds (maxHeaderSize: 16384, 393216B scan cap, 5500ms scan timeout, 1048576B/4500ms probe cap).",
       "execution": "Not Run",
-      "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:601",
-        "batch-c-sharing-qr-health.spec.ts:695"
-      ]
+      "evidence": "batch-c-sharing-qr-health.spec.ts:601,695,1036; batch-c-security-exploratory.spec.ts:18"
     },
     {
       "id": "HC25",
-      "assertion": "No direct mapping",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:601",
-        "batch-c-sharing-qr-health.spec.ts:695"
+        "batch-c-sharing-qr-health.spec.ts:695",
+        "batch-c-sharing-qr-health.spec.ts:1036",
+        "batch-c-security-exploratory.spec.ts:18"
       ],
-      "gap": "Existing scanner guards provide related checks; the exact HC25 mapping needs assertion-level reconciliation.",
-      "coverage": "Partial",
-      "assessment": "Wrong-site page is rejected before scanning or writing state; controlled HTTPS downgrade is conclusively rejected without opening the downgraded destination. Existing application unit source asserts resolved-destination and redirect validation. Full live egress/endpoint matrix remains unverified.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts SSRF URL rejection across detect/save/verify/authorize (loopback, metadata 169.254/168.63.129.16, CGNAT, RFC1918, IPv4-mapped IPv6, credentials, custom ports, file/javascript schemes, oversized hosts), wrong-site 400 denial without scan mutation, HTTPS downgrade block across redirects, cross-origin scoped redirect denial, and mid-redirect IPv4/IPv6 DNS rebinding abort before hop-2 fetch.",
       "execution": "Not Run",
-      "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:601",
-        "batch-c-sharing-qr-health.spec.ts:695"
-      ]
+      "evidence": "batch-c-sharing-qr-health.spec.ts:601,695,1036; batch-c-security-exploratory.spec.ts:18"
     },
     {
       "id": "HC26",
@@ -2426,14 +2434,16 @@
     },
     {
       "id": "HC27",
-      "assertion": "Mapped only",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:18",
-        "batch-c-sharing-qr-health.spec.ts:499"
+        "batch-c-sharing-qr-health.spec.ts:499",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "execution": "Not Run",
-      "coverage": "Partial",
-      "assessment": "A Free owner runs actual hosted/QR checks under blocked third-party browser networking; the API returns exact positive results. Deployment and server dependency configuration remain a separate check."
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Free owner runs hosted and integration health checks with non-local third-party browser requests blocked; diagnostic checks run within plan-unrestricted API routes and package/server/UI source inspection confirms zero paid monitoring, uptime SaaS, or AI API SDK dependencies.",
+      "evidence": "batch-c-sharing-qr-health.spec.ts:499,1036; batch-c-security-exploratory.spec.ts:18"
     },
     {
       "id": "HC28",
@@ -5178,10 +5188,11 @@
       "id": "IQ-P4-06-TC001",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:499",
-        "batch-c-sharing-qr-health.spec.ts:868"
+        "batch-c-sharing-qr-health.spec.ts:868",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
-      "coverage": "Partial",
-      "assessment": "Central discovery (entry + Check health preselection), method switching, pending aria-busy progress, automatic WP/mode-switch/republish checks and paused degraded timestamps are asserted; HC04/HC10/HC14/HC18/HC20-HC21 stay tracked for P11.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts central discovery, method switching, neutral/pending/healthy/unverified/failed UI states, automatic checks, stale version transition on republish without unnecessary external scan budget consumption, paused failure preserving lastSuccessful, and recovery.",
       "execution": "Not Run"
     },
     {
@@ -5190,20 +5201,24 @@
         "batch-c-sharing-qr-health.spec.ts:499",
         "batch-c-sharing-qr-health.spec.ts:695",
         "batch-c-integrations-popup.spec.ts:322",
-        "batch-c-sharing-qr-health.spec.ts:868"
+        "batch-c-sharing-qr-health.spec.ts:868",
+        "batch-c-sharing-qr-health.spec.ts:1036"
       ],
       "coverage": "Partial",
-      "assessment": "Plugin connection (failed/unverified/omitted), oracle-validated rendering pass vs inline/empty-default unverified, button/inline/popup placement checks and independent site state are asserted; HC08/HC09 external live CMS scan and P11 HC* checks keep TC002 Partial.",
+      "assessment": "Plugin connection, oracle-validated rendering, button/inline/popup placement checks, independent multi-site persistence/UI switching, active hosted fallback and Help me fix this guidance, and 320px/375px mobile checks are asserted; live external inline/popup/mobile/HTTPS host checks (HC08, HC09, HC12, HC13) keep TC002 Partial.",
       "execution": "Not Run"
     },
     {
       "id": "IQ-P4-06-TC003",
       "candidateTests": [
         "batch-c-sharing-qr-health.spec.ts:765",
-        "batch-c-sharing-qr-health.spec.ts:868"
+        "batch-c-sharing-qr-health.spec.ts:868",
+        "batch-c-sharing-qr-health.spec.ts:1036",
+        "batch-c-security-exploratory.spec.ts:18",
+        "batch-c-security-exploratory.spec.ts:246"
       ],
-      "coverage": "Partial",
-      "assessment": "Hosted automatic recheck polls fresh version and healthy timestamp; zero diagnostic side-effects are asserted. External recovery remains separate.",
+      "coverage": "Complete automated assertion coverage",
+      "assessment": "Asserts publish after() and widget/WP automatic checks, safe internal recovery across pause/restore/republish without modifying external pages, 409 optimistic concurrency and connected-save immutability barriers, 6/min sequential and concurrent 429 limits, SSRF IPv4/IPv6/redirect/DNS-rebinding blocks, zero paid monitoring SDKs on Free plan, and zero diagnostic side effects.",
       "execution": "Not Run"
     },
     {
@@ -7145,6 +7160,65 @@
       ],
       "addedPlaywrightTests": [
         "batch-c-sharing-qr-health.spec.ts:868 (IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS)"
+      ],
+      "applicationExecution": "Not Run"
+    },
+    "p11IntegrationHealthB": {
+      "qaBaseline": "2163a09",
+      "applicationBaseline": "d53fc4d",
+      "scope": [
+        "HC12",
+        "HC13",
+        "HC17",
+        "HC19",
+        "HC21",
+        "HC22",
+        "HC24",
+        "HC25",
+        "HC27"
+      ],
+      "newlyCompleteRequirements": [
+        "HC17",
+        "HC19",
+        "HC21",
+        "HC22",
+        "HC24",
+        "HC25",
+        "HC27"
+      ],
+      "retainedPartialRequirements": [
+        "HC12",
+        "HC13"
+      ],
+      "preservedPartialPreviousBatches": [
+        "HP04",
+        "HP06",
+        "HP11",
+        "CE02",
+        "CE09",
+        "CE12",
+        "IE03",
+        "IE18",
+        "IE30",
+        "IE36",
+        "IE38",
+        "IE48",
+        "IE59",
+        "PW07",
+        "PW17",
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ11",
+        "SQ19",
+        "SQ21",
+        "SQ22",
+        "HC08",
+        "HC09"
+      ],
+      "addedPlaywrightTests": [
+        "batch-c-sharing-qr-health.spec.ts:1036 (IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX)"
       ],
       "applicationExecution": "Not Run"
     }

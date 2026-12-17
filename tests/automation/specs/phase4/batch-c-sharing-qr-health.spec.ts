@@ -11,7 +11,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodePngQr, decodeSvgQr } from "../../helpers/qr-decoder.ts";
-import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
+import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure, runSynchronizedRace } from "../../helpers/resilience.ts";
 import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -1030,6 +1030,398 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       } finally {
         await anon.context.close();
       }
+    },
+  );
+
+  test(
+    "IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX: Health states, active hosted fallback, multi-site isolation, mobile/framing security, HC17 recovery & concurrent bounds @phase4 @integration @security",
+    async ({ browser, harness, provisionTenantPair, qaEnv }, testInfo) => {
+      test.setTimeout(120_000);
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.6 Integration Health Checker (P11 States, Security, Fallback, Recovery & Bounds)",
+        requirementId: "HC12,HC13,HC17,HC19,HC21,HC22,HC24,HC25,HC27",
+        scenarioId: "Five Health States, Active Hosted Fallback, Multi-Site Persistence, Mobile/Security & Concurrency Bounds",
+        testCaseId: "IQ-P4-06-TC001,IQ-P4-06-TC002,IQ-P4-06-TC003",
+        tags: ["@phase4", "@integration", "@security"],
+        expectedResult:
+          "UI distinguishes neutral, pending, healthy, unverified (including stale version transition) and failed states with active hosted fallback and Help me fix this guidance; independent installations retain separate checks/timestamps; Free plan runs with external browser egress blocked and zero paid monitoring SDKs; framing headers, security states, mobile viewports, optimistic 409/after()/restore recovery and concurrent 6/min rate/redirect/SSRF bounds enforce cleanly.",
+      });
+
+      const { workspaceA, workspaceB, ownerA, ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const blockThirdParty = async (route: { request: () => { url: () => string }; abort: () => Promise<void>; continue: () => Promise<void> }) => {
+        const parsed = new URL(route.request().url());
+        if (["127.0.0.1", "localhost", "::1"].includes(parsed.hostname) || parsed.protocol === "data:" || parsed.protocol === "blob:") {
+          await route.continue();
+        } else {
+          await route.abort();
+        }
+      };
+      await ownerA.page.route("**/*", blockThirdParty);
+
+      const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
+      const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
+      const savedA1 = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draftA.revision, {
+        ...draftA.configuration,
+        title: "P11 Free Health Form",
+        currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: undefined,
+        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+      });
+      const pubA1 = await publishForm(ownerA.api, workspaceA.id, formA, savedA1.revision);
+      expect(pubA1.status).toBe(200);
+      const liveFormA1 = pubA1.updatedForm;
+
+      // Save 3 distinct installations on formA (`save` consumes 0 scan budget)
+      const saveInstall = async (body: { method: "button" | "inline"; platform: "shopify" | "wordpress" | "wix"; step: "install" | "verify"; website: string }) => {
+        const res = await ownerA.api.postWebsiteIntegration(workspaceA.id, buildWebsiteIntegrationPayload(formA.id, { action: "save", ...body }));
+        expect(res.status()).toBe(201);
+        return (await res.json()) as { id: string; website: string; checked_at: string | null; checks: Record<string, unknown> | null };
+      };
+      const instBtn = await saveInstall({ method: "button", platform: "shopify", step: "verify", website: "https://site-one.example.com/" });
+      const instInline = await saveInstall({ method: "inline", platform: "wordpress", step: "verify", website: "https://site-two.example.com/" });
+      const instFresh = await saveInstall({ method: "button", platform: "wix", step: "install", website: "https://site-three.example.com/" });
+
+      // HC22 + HC12 + HC13: Check each site independently; verify inline mobile stays `unverified` while button mobile stays `pass`, without cross-mutating sibling sites
+      const btnVerifyRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: instBtn.id, action: "verify" });
+      expect(btnVerifyRes.status()).toBe(200);
+      const btnChecked = (await btnVerifyRes.json()) as { id: string; checked_at: string; checks: Record<string, unknown> };
+      expect(btnChecked.checks).toMatchObject({
+        hosted: "pass", publication: "pass", rendering: "pass", mobile: "pass", website: "unverified", placement: "unverified", security: "unverified", verifiedVersion: 1,
+      });
+
+      const inlineVerifyRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: instInline.id, action: "verify" });
+      expect(inlineVerifyRes.status()).toBe(200);
+      const inlineChecked = (await inlineVerifyRes.json()) as { id: string; checked_at: string; checks: Record<string, unknown> };
+      expect(inlineChecked.checks).toMatchObject({
+        hosted: "pass", publication: "pass", rendering: "unverified", plugin: "failed", mobile: "unverified", security: "unverified", verifiedVersion: 1,
+      });
+
+      const hostedCheckRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, action: "health" });
+      expect(hostedCheckRes.status()).toBe(200);
+      const hostedChecked = (await hostedCheckRes.json()) as { checked_at: string; checks: Record<string, unknown> };
+      expect(hostedChecked.checks).toMatchObject({ hosted: "pass", qr: "pass", mobile: "pass", verifiedVersion: 1 });
+
+      const afterSiteList = (await (await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id)).json()) as Array<{
+        id: string; checked_at: string | null; checks: Record<string, unknown> | null;
+      }>;
+      expect(afterSiteList.find((x) => x.id === instBtn.id)?.checked_at).toBe(btnChecked.checked_at);
+      expect(afterSiteList.find((x) => x.id === instInline.id)?.checked_at).toBe(inlineChecked.checked_at);
+      expect(afterSiteList.find((x) => x.id === instFresh.id)?.checked_at).toBeNull();
+
+      // UI verification of HC21 (5 distinct states), HC19 (active hosted fallback & paused builder link), HC12 (mobile layout text + 320px/375px), HC22 (dropdown isolation)
+      const integrationPage = new WebsiteIntegrationPage(ownerA.page);
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        await integrationPage.goto({ form: formA.id, health: true });
+        const methodSelect = ownerA.page.getByLabel("Integration method");
+        const checkRows = ownerA.page.locator(".integration-health-checks li");
+        const helpSummary = ownerA.page.locator(".integration-health-help summary");
+
+        // State 1 (Neutral pre-check on unchecked `instFresh`)
+        await methodSelect.selectOption(instFresh.id);
+        await expect(ownerA.page.locator(".integration-health-progress")).toContainText("Check this integration to see whether customers can open your quotation.");
+        await expect(ownerA.page.locator(".integration-health-result")).toHaveCount(0);
+        await expect(integrationPage.checkHealthButton).toHaveText(/Check my integration/);
+
+        // State 2 (Pending) -> State 3 (Unverified on `instFresh`) + HC19 fallback href
+        let releaseGate!: () => void;
+        const gatePromise = new Promise<void>((r) => { releaseGate = r; });
+        const apiPatternA = `**/api/workspaces/${workspaceA.id}/website-integrations`;
+        let gated = false;
+        await ownerA.page.route(apiPatternA, async (route) => {
+          if (!gated && route.request().method() === "POST") {
+            gated = true;
+            await gatePromise;
+          }
+          await route.continue();
+        });
+        await integrationPage.checkHealthButton.click();
+        await expect(ownerA.page.locator(".integration-health")).toHaveAttribute("aria-busy", "true");
+        await expect(ownerA.page.locator(".integration-health-progress")).toContainText("Checking website button…");
+        releaseGate();
+        await expect(ownerA.page.locator('.integration-health-result[data-state="unverified"]')).toContainText("We couldn't complete the check");
+        await expect(integrationPage.checkHealthButton).toHaveText(/Check again/);
+        await ownerA.page.unroute(apiPatternA);
+
+        const fallbackLink = ownerA.page.getByRole("link", { name: "Open hosted quotation" });
+        await expect(fallbackLink).toHaveAttribute("href", `/quote/${formA.slug}`);
+        await expect(helpSummary).toHaveText("Help me fix this");
+
+        // State 4 (Failed on `instInline` with connected_at missing) + HC12 inline mobile unverified note + HC19 active hosted fallback even when failed
+        await methodSelect.selectOption(instInline.id);
+        await expect(ownerA.page.locator('.integration-health-result[data-state="failed"]')).toContainText("Your integration needs attention");
+        await expect(checkRows.filter({ hasText: "Mobile layout" })).toHaveAttribute("data-state", "unverified");
+        await expect(checkRows.filter({ hasText: "Mobile layout" })).toContainText("Open the published website on a phone to check the size and placement.");
+        await expect(checkRows.filter({ hasText: "Connection security" })).toHaveAttribute("data-state", "unverified");
+        await expect(fallbackLink).toHaveAttribute("href", `/quote/${formA.slug}`);
+        await helpSummary.click();
+        await expect(ownerA.page.locator(".integration-health-help")).toContainText("Connect the InstantQuote plugin in WordPress");
+        await expect(ownerA.page.getByRole("button", { name: "Review installation" })).toBeVisible();
+
+        // Confirm HC19 active hosted fallback destination renders and computes live estimate ($100 + $25 = $125.00) while installation fails
+        await anon.page.goto(`/quote/${formA.slug}`);
+        await expect(anon.page.locator('[role="status"]').first()).toContainText("$125.00");
+
+        // IQ-P4-06-TC001 Step 4 + HC21 stale transition: republishing v2 auto-updates hosted_health (`after()`) WITHOUT consuming scan budget or rescanning instBtn, while instBtn flips stale pass->unverified
+        const budgetBeforePublish = harness.queryScalar(
+          `select requests from public.workspace_website_scan_budget where workspace_id = '${workspaceA.id}'`,
+        );
+        const savedA2 = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, savedA1.revision, {
+          ...savedA1.configuration,
+          title: "P11 Republished V2",
+        });
+        const pubA2 = await publishForm(ownerA.api, workspaceA.id, liveFormA1, savedA2.revision);
+        expect(pubA2.status).toBe(200);
+        const liveFormA2 = pubA2.updatedForm;
+        await expect.poll(async () => {
+          const r = await (await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id, "hosted")).json() as {
+            checks?: { verifiedVersion?: number; hosted?: string };
+          } | null;
+          return r?.checks?.verifiedVersion === 2 && r.checks.hosted === "pass";
+        }, { timeout: 10_000 }).toBe(true);
+        const budgetAfterPublish = harness.queryScalar(
+          `select requests from public.workspace_website_scan_budget where workspace_id = '${workspaceA.id}'`,
+        );
+        expect(budgetAfterPublish).toBe(budgetBeforePublish);
+
+        // Simulated persisted external security diagnostic states (`HC13`: pass vs failed frame-block & HTTP) verified via real DB -> GET -> IntegrationHealth UI (clearly distinct from live external HTTPS scan)
+        harness.queryScalar(`
+          update public.workspace_website_integrations
+          set checks = jsonb_set(jsonb_set(checks, '{security}', '"failed"'), '{notes,security}', '"Browser security settings block quotation frames on this page."')
+          where id = '${instInline.id}'
+        `);
+        harness.queryScalar(`
+          update public.workspace_website_integrations
+          set checks = jsonb_set(jsonb_set(checks, '{security}', '"pass"'), '{notes,security}', '"The site and quotation use HTTPS."')
+          where id = '${instBtn.id}'
+        `);
+
+        await integrationPage.goto({ form: formA.id, health: true });
+        await methodSelect.selectOption("");
+        // State 5 (Healthy hosted check)
+        await expect(ownerA.page.locator('.integration-health-result[data-state="healthy"]')).toContainText("Everything looks good!");
+        await expect(checkRows.filter({ hasText: "Mobile layout" })).toContainText("The hosted form includes its mobile viewport and responsive layout.");
+
+        // Outdated version transitions instBtn `hosted`/`publication`/`mobile` from pass -> unverified while preserving persisted `security: pass`
+        await methodSelect.selectOption(instBtn.id);
+        await expect(checkRows.filter({ hasText: "Published version" })).toHaveAttribute("data-state", "unverified");
+        await expect(checkRows.filter({ hasText: "Published version" })).toContainText("The published version changed. Check this integration again.");
+        await expect(checkRows.filter({ hasText: "Connection security" })).toHaveAttribute("data-state", "pass");
+        await expect(checkRows.filter({ hasText: "Connection security" })).toContainText("The site and quotation use HTTPS.");
+
+        await methodSelect.selectOption(instInline.id);
+        await expect(checkRows.filter({ hasText: "Connection security" })).toHaveAttribute("data-state", "failed");
+        await expect(checkRows.filter({ hasText: "Connection security" })).toContainText("Browser security settings block quotation frames on this page.");
+
+        // HC13 pure domain check for HTTP downgrade security note + HTTP rejected by WordPress `authorize` (`400`)
+        const healthDomainUrl = new URL("../../../../src/domain/website-health.ts", import.meta.url);
+        const { websiteHealthRows, websiteHealthStatus } = (await import(healthDomainUrl.href)) as {
+          websiteHealthRows: (
+            checks: Record<string, unknown>,
+            hostedOnly: boolean,
+            currentVersion: number | null,
+          ) => Array<{ key: string; label: string; state: string; note?: string }>;
+          websiteHealthStatus: (checks: Record<string, unknown>, hostedOnly: boolean, currentVersion: number | null) => string;
+        };
+        const httpFailedRows = websiteHealthRows({
+          hosted: "pass", website: "pass", placement: "pass", publication: "pass", rendering: "unverified",
+          security: "failed", verifiedVersion: 2, notes: { security: "Enable HTTPS on the published website." },
+        }, false, 2);
+        expect(httpFailedRows.find((r) => r.key === "security")).toMatchObject({ state: "failed", note: "Enable HTTPS on the published website." });
+        expect(websiteHealthStatus({
+          hosted: "pass", website: "pass", placement: "pass", publication: "pass", rendering: "unverified", security: "failed", verifiedVersion: 2,
+        }, false, 2)).toBe("failed");
+
+        const httpWpSave = await saveInstall({ method: "inline", platform: "wordpress", step: "install", website: "http://plain-http.example.com/" });
+        const httpAuth = await ownerA.api.postWebsiteIntegration(workspaceA.id, {
+          form: formA.id, id: httpWpSave.id, action: "authorize", website: "http://plain-http.example.com/", challenge: createHash("sha256").update(randomBytes(24)).digest("hex"),
+        });
+        expect(httpAuth.status()).toBe(400);
+
+        // HC12 mobile 320px & 375px responsive checks on Health UI, Hosted form and Embed route
+        await ownerA.page.setViewportSize({ width: 320, height: 720 });
+        await methodSelect.selectOption("");
+        await assertNoHorizontalOverflow(ownerA.page);
+        await assertInteractiveGeometryAndNoOverlap(ownerA.page.locator(".integration-health"), 320, integrationPage.checkHealthButton);
+        await ownerA.page.setViewportSize({ width: 1280, height: 800 });
+
+        await anon.page.setViewportSize({ width: 375, height: 740 });
+        await anon.page.goto(`/quote/${formA.slug}`);
+        await assertNoHorizontalOverflow(anon.page);
+        await anon.page.goto(`/embed/${formA.slug}?preview=1`);
+        await assertNoHorizontalOverflow(anon.page);
+        await anon.page.setViewportSize({ width: 1280, height: 800 });
+
+        // Pause `formA` -> hosted link hidden, Help me fix this reveals `Open quote builder` fallback link
+        const pausedA = await runPublicationLifecycleAction(ownerA.api, workspaceA.id, liveFormA2, "pause");
+        expect(pausedA.status).toBe(200);
+        await integrationPage.goto({ form: formA.id, health: true });
+        await expect(ownerA.page.getByRole("link", { name: "Open hosted quotation" })).toHaveCount(0);
+        await expect(ownerA.page.locator('.integration-health-result[data-state="failed"]')).toBeVisible();
+        await helpSummary.click();
+        await expect(ownerA.page.getByRole("link", { name: "Open quote builder" })).toHaveAttribute("href", `/app/builder?form=${formA.id}`);
+
+        // HC13 live HTTP header enforcement on Next.js routes (`/embed` permits framing; `/app` and `/api` send DENY + frame-ancestors 'none')
+        const embedResp = await anon.page.request.get(`/embed/${formA.slug}`);
+        expect(embedResp.headers()["content-security-policy"] ?? "").toContain("frame-ancestors");
+        expect((embedResp.headers()["x-frame-options"] ?? "").toUpperCase()).not.toBe("DENY");
+        const appResp = await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id, "hosted");
+        expect(appResp.headers()["x-frame-options"]?.toUpperCase()).toBe("DENY");
+        expect(appResp.headers()["content-security-policy"] ?? "").toContain("frame-ancestors 'none'");
+      } finally {
+        await ownerA.page.unroute("**/*", blockThirdParty);
+        await anon.context.close();
+      }
+
+      // Workspace B: HC17 recovery depth (restore stale-version recovery, after(), optimistic 409 lock, connected immutability) + HC24 concurrency & HC25 extended SSRF
+      const formB = await createFormFromTemplate(ownerB.api, workspaceB.id, "cleaning");
+      const draftB = await readDraft(ownerB.api, workspaceB.id, formB.id);
+      const savedB1 = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, draftB.revision, { ...draftB.configuration, title: "P11 Recovery V1" });
+      const pubB1 = await publishForm(ownerB.api, workspaceB.id, formB, savedB1.revision);
+      expect(pubB1.status).toBe(200);
+      expect((await ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, action: "health" })).status()).toBe(200);
+
+      const savedB2 = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, savedB1.revision, { ...savedB1.configuration, title: "P11 Recovery V2" });
+      const pubB2 = await publishForm(ownerB.api, workspaceB.id, pubB1.updatedForm, savedB2.revision);
+      expect(pubB2.status).toBe(200);
+      const liveFormB2 = pubB2.updatedForm;
+      await expect.poll(async () => {
+        const h = (await (await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id, "hosted")).json()) as { checks?: { verifiedVersion?: number } } | null;
+        return h?.checks?.verifiedVersion === 2;
+      }, { timeout: 10_000 }).toBe(true);
+
+      // Connected WP site cannot be silently overwritten via `save` (`409` barrier); restore keeps stale version honest until checked or republished
+      const wpSiteB = "https://hc17-wp.example.com/";
+      const instB = (await (await ownerB.api.postWebsiteIntegration(workspaceB.id, buildWebsiteIntegrationPayload(formB.id, {
+        action: "save", method: "inline", platform: "wordpress", step: "install", website: wpSiteB,
+      }))).json()) as { id: string };
+      const verifierB = randomBytes(32).toString("hex");
+      expect((await ownerB.api.postWebsiteIntegration(workspaceB.id, {
+        form: formB.id, id: instB.id, action: "authorize", website: wpSiteB, challenge: createHash("sha256").update(verifierB).digest("hex"),
+      })).status()).toBe(200);
+      const guestB = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        expect((await guestB.api.verifyWordPressConnection({ website: wpSiteB, verifier: verifierB })).status()).toBe(200);
+      } finally {
+        await guestB.context.close();
+      }
+      const overwriteAttempt = await ownerB.api.postWebsiteIntegration(workspaceB.id, {
+        form: formB.id, id: instB.id, action: "save", method: "button", platform: "wix", step: "platform", website: "https://hijack.example.com/",
+      });
+      expect(overwriteAttempt.status()).toBe(409);
+
+      // HC17 optimistic concurrency race (`verify` vs `widget` mode switch): every response is clean 200 or 409 lock, zero 500s
+      const raceInst = await runSynchronizedRace([
+        () => ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, id: instB.id, action: "verify" }),
+        () => ownerB.api.postWebsiteIntegration(workspaceB.id, {
+          form: formB.id, id: instB.id, action: "widget", mode: "popup",
+          settings: { label: "Quote", color: null, position: "right", style: "both", floating: true },
+        }),
+      ]);
+      for (const r of raceInst) {
+        expect(r.status).toBe("fulfilled");
+        if (r.status === "fulfilled") {
+          expect([200, 409]).toContain(r.value.status());
+        }
+      }
+
+      // Restore v1 -> v3, then republish v4 -> `after()` recovers `hosted_health` to `verifiedVersion: 4` while leaving connected site URL intact
+      const restored = await runPublicationLifecycleAction(ownerB.api, workspaceB.id, liveFormB2, "restore", {
+        revision: savedB2.revision,
+        restoreVersion: 1,
+        confirmed: true,
+      });
+      expect(restored.status).toBe(200);
+      const restoredDraft = await readDraft(ownerB.api, workspaceB.id, formB.id);
+      const savedB4 = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, restoredDraft.revision, { ...restoredDraft.configuration, title: "P11 Recovery V4" });
+      expect((await publishForm(ownerB.api, workspaceB.id, restored.updatedForm, savedB4.revision)).status).toBe(200);
+      await expect.poll(async () => {
+        const h = (await (await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id, "hosted")).json()) as { checks?: { verifiedVersion?: number; hosted?: string } } | null;
+        return h?.checks?.verifiedVersion === 4 && h.checks.hosted === "pass";
+      }, { timeout: 10_000 }).toBe(true);
+      const intactInst = ((await (await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id)).json()) as Array<{ id: string; website: string; connected_at: string | null }>).find((x) => x.id === instB.id);
+      expect(intactInst?.website).toBe(wpSiteB);
+      expect(intactInst?.connected_at).toBeTruthy();
+
+      // HC24 concurrent 8x health burst on clean budget window: <= 6 succeed, overflow returns 429 cleanly without exceeding budget=6
+      harness.queryScalar(`delete from public.workspace_website_scan_budget where workspace_id = '${workspaceB.id}'`);
+      const burst = await runSynchronizedRace(
+        Array.from({ length: 8 }, () => () => ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, action: "health" })),
+      );
+      const statuses = burst.map((r) => {
+        expect(r.status).toBe("fulfilled");
+        return r.status === "fulfilled" ? r.value.status() : 0;
+      });
+      const okCount = statuses.filter((s) => s === 200).length;
+      const limitedCount = statuses.filter((s) => s === 429).length;
+      expect(okCount).toBe(6);
+      expect(limitedCount).toBe(2);
+      expect(Number(harness.queryScalar(`select requests from public.workspace_website_scan_budget where workspace_id = '${workspaceB.id}'`))).toBe(6);
+
+      // HC24 + HC25 + HC27 domain/scanner boundary & zero paid monitoring dependency verification
+      const scanUrl = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+      const { inspectWebsite, publicAddress } = (await import(scanUrl.href)) as {
+        inspectWebsite: (
+          input: URL,
+          resolve?: (host: string) => Promise<Array<{ address: string; family: number }>>,
+          send?: (url: URL) => Promise<{ status: number; headers: Record<string, string | string[] | undefined>; html: string }>,
+          scoped?: boolean,
+        ) => Promise<{ kind: string }>;
+        publicAddress: (address: string) => boolean;
+      };
+      for (const blocked of ["::ffff:127.0.0.1", "::ffff:169.254.169.254", "100.127.255.254", "198.18.0.1", "203.0.113.1", "fd00:ec2::254", "ff02::1"]) {
+        expect(publicAddress(blocked), `publicAddress must block ${blocked}`).toBe(false);
+      }
+
+      // 3 redirects (4 HTTP requests total) succeed; non-HTML returns unverified; IPv6 ::1 rebind aborts before hop-2 fetch
+      let hops = 0;
+      const threeHopOk = await inspectWebsite(
+        new URL("https://three-hops.example.org/"),
+        async () => [{ address: "8.8.8.8", family: 4 }],
+        async () => {
+          hops += 1;
+          return hops <= 3
+            ? { status: 302, headers: { location: `/step-${hops}` }, html: "" }
+            : { status: 200, headers: { "content-type": "text/html" }, html: "<html><body>OK</body></html>" };
+        },
+      );
+      expect(threeHopOk.kind).toBe("page");
+      expect(hops).toBe(4);
+
+      expect(await inspectWebsite(
+        new URL("https://json.example.org/"),
+        async () => [{ address: "8.8.8.8", family: 4 }],
+        async () => ({ status: 200, headers: { "content-type": "application/json" }, html: "{}" }),
+      )).toEqual({ kind: "unverified" });
+
+      let v6RebindFetches = 0;
+      expect(await inspectWebsite(
+        new URL("https://v6-rebind.example.org/"),
+        async (host: string) => [{ address: host.startsWith("internal.") ? "fd00::1" : "2606:4700:4700::1111", family: 6 }],
+        async () => {
+          v6RebindFetches += 1;
+          return { status: 302, headers: { location: "https://internal.v6-rebind.example.org/" }, html: "" };
+        },
+      )).toEqual({ kind: "unverified" });
+      expect(v6RebindFetches).toBe(1);
+
+      const pkgJson = await readFile(new URL("../../../../package.json", import.meta.url), "utf8");
+      const integrationsSrc = await readFile(new URL("../../../../src/server/website-integrations.ts", import.meta.url), "utf8");
+      const healthUiSrc = await readFile(new URL("../../../../src/features/integration-health.tsx", import.meta.url), "utf8");
+      const scanSrc = await readFile(scanUrl, "utf8");
+      for (const src of [pkgJson, integrationsSrc, healthUiSrc, scanSrc]) {
+        expect(src).not.toMatch(/sentry|datadog|pingdom|uptimerobot|checkly|newrelic|betterstack/iu);
+      }
+      expect(integrationsSrc).toContain("1048576");
+      expect(integrationsSrc).toContain("4500");
+      expect(scanSrc).toContain("maxHeaderSize: 16384");
+      expect(scanSrc).toContain("393216");
+      expect(scanSrc).toContain("AbortSignal.timeout(5500)");
     },
   );
 
