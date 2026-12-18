@@ -1490,7 +1490,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     const site = "https://r02-approval.example.com/";
     const verifier = randomBytes(32).toString("hex");
     const challenge = createHash("sha256").update(verifier).digest("hex");
-    const approvalPath = `/app/integration?form=${form.id}&connect=${challenge}&site=${encodeURIComponent(site)}`;
+    const approvalPathFor = (proof: string) =>
+      `/app/integration?form=${form.id}&connect=${proof}&site=${encodeURIComponent(site)}`;
+    const approvalPath = approvalPathFor(challenge);
     const installations = () => harness.queryJsonRows<{ id: string }>(`
       select id, form_id, website, platform, method, step,
         connection_hash is not null as approved, connected_at is not null as connected,
@@ -1524,10 +1526,29 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     expect(installations()).toEqual([expected]);
     const client = await openAnonymousSession(browser, qaEnv.baseURL);
     try {
-      const response = await client.api.verifyWordPressConnection({ website: site, verifier });
+      // Age only this synthetic grant so the ordinary completion flow observes expiry without a wall-clock wait.
+      harness.queryScalar(`update public.workspace_website_integrations
+        set connection_expires_at = now() - interval '1 minute'
+        where workspace_id = '${workspace.id}' and form_id = '${form.id}' and id = '${installation.id}'`);
+      const expired = await client.api.verifyWordPressConnection({ website: site, verifier });
+      expect(expired.status()).toBe(404);
+      expect(await expired.json()).toEqual({ error: "Approve this connection in InstantQuote, then try again in WordPress." });
+      expect(installations()).toEqual([expected]);
+
+      const freshVerifier = randomBytes(32).toString("hex");
+      const freshChallenge = createHash("sha256").update(freshVerifier).digest("hex");
+      await owner.page.goto(approvalPathFor(freshChallenge));
+      await stage.getByRole("button", { name: "Authorize connection", exact: true }).click();
+      await expect(stage.getByRole("status")).toContainText("Approved.");
+      const response = await client.api.verifyWordPressConnection({ website: site, verifier: freshVerifier });
       expect(response.status()).toBe(200);
       expect(await response.json()).toEqual({ installation: expected.id, slug: form.slug, title: "WordPress approval quotation" });
-      expect(installations()).toEqual([{ ...expected, step: "verify", connected: true, grant_pending: false }]);
+      const connected = { ...expected, step: "verify", connected: true, grant_pending: false };
+      expect(installations()).toEqual([connected]);
+
+      const retry = await client.api.verifyWordPressConnection({ website: site, verifier: freshVerifier });
+      expect(retry.status()).toBe(404);
+      expect(installations()).toEqual([connected]);
     } finally {
       await client.context.close();
     }
