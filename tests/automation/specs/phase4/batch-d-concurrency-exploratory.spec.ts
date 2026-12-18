@@ -239,7 +239,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       testCaseId: "IQ-P4-07-TC007,P4-AUTO-HC17-01", tags: ["@phase4", "@enquiry"],
       expectedResult: "An ordinary Growth enquiry creates a durable record and email intent. Interacting with real sample and placement routes and running hosted diagnostics leaves enquiry, outbox and conversion records unchanged.",
     });
-    const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+    const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD", market: "US" });
     const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
     const draft = await readDraft(owner.api, workspace.id, form.id);
     const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
@@ -285,12 +285,17 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       });
       await anon.page.goto("/templates/standard-home-cleaning-cln-001");
       await expect(anon.page.locator("main.sample-shell")).toBeVisible();
-      await anon.page.getByLabel("Bedrooms", { exact: true }).fill("3");
+      const bedrooms = anon.page.getByRole("spinbutton", { name: /^Bedrooms\b/u });
+      await expect(bedrooms).toHaveValue("2");
+      await bedrooms.fill("3");
+      await expect(bedrooms).toHaveValue("3");
 
       await anon.page.goto(`/embed/${form.slug}?placement=preview`);
       await expect(anon.page.locator("main.public-embed")).toHaveAttribute("data-published-version", "1");
-      await anon.page.getByLabel("Rooms", { exact: true }).fill("3");
-      await expect(anon.page.locator(".estimate [role='status'] strong").first()).toHaveText("$125.00");
+      const previewRooms = anon.page.getByRole("spinbutton", { name: /^Rooms\b/u });
+      await expect(previewRooms).toBeDisabled();
+      await expect(previewRooms).toHaveValue("1");
+      await expect(anon.page.locator(".estimate [role='status'] strong").first()).toHaveText("$75.00");
 
       const diagnostic = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, action: "health" });
       expect(diagnostic.status()).toBe(200);

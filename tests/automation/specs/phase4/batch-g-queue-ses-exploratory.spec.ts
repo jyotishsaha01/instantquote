@@ -94,12 +94,32 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         expect((await owner.api.postTransactionalEmail(workspace.id, input)).status()).toBe(403);
         expect((await manager.api.getTransactionalEmail(workspace.id, input)).status()).toBe(403);
         expect(jobs()).toEqual(queued);
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
-        expect(jobs()).toEqual(queued.map((job) => ({ ...job, state: "skipped" })));
+        await harness.runWorkspaceNotificationBatch(workspace.id);
+        const skipped = queued.map((job) => ({ ...job, state: "skipped" }));
+        expect(jobs()).toEqual(skipped);
         expect(await harness.mailpit.findMessagesFor(customerEmail)).toHaveLength(0);
         expect(durableState()).toEqual(before);
         expect((await owner.api.getIssuedQuotationPdf(workspace.id, issued.quotationId)).status()).toBe(200);
         expect((await guest.api.postPublicQuotationAccess({ token: issued.token, action: "view" })).status()).toBe(200);
+
+        harness.setWorkspacePlan(workspace.id, "starter");
+        const eligibleRecipient = syntheticEmail("formal-eligible");
+        const eligible = await createIssuedPrivateQuotation(owner.api, workspace.id, { customerEmail: eligibleRecipient });
+        expect((await manager.api.postTransactionalEmail(workspace.id, {
+          quote: eligible.quotationId, revision: eligible.revision,
+        })).status()).toBe(202);
+        await harness.runWorkspaceNotificationBatch(workspace.id);
+        const message = await harness.mailpit.waitForTransactionalEmail(eligibleRecipient, "quotation");
+        const deliveryJob = harness.queryJsonRows<{ id: string; state: string }>(`
+          select id, state from public.workspace_transactional_email_outbox
+          where workspace_id = '${workspace.id}' and record_id = '${eligible.quotationId}' and kind = 'quotation-issued'
+        `);
+        expect(deliveryJob).toEqual([{ id: expect.any(String), state: "captured" }]);
+        expect(message.MessageID).toContain(`iq-${deliveryJob[0].id}@notifications.instantquote.local`);
+        expect(message.Text).toContain(`Reference: ${eligible.quotationId}`);
+        expect(jobs().filter(({ id }) => id !== deliveryJob[0].id)).toEqual(skipped);
+        expect(await harness.mailpit.findMessagesFor(customerEmail)).toHaveLength(0);
+        expect(durableState()).toEqual(before);
       } finally {
         await guest.context.close();
       }
