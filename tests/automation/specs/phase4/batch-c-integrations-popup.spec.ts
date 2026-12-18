@@ -1425,6 +1425,43 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     },
   );
 
+  test("IE29 IE63 IE68: Pinned scanner consumes resolved public HTML evidence @phase4 @integration", async ({}, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "C", module: "4.3 Website Integration",
+      requirementId: "IE29,IE63,IE68", scenarioId: "Resolved public scan and verification evidence",
+      testCaseId: "IQ-P4-03-TC010",
+    });
+    const modulePath = new URL("../../../../src/server/website-scan.ts", import.meta.url);
+    const { inspectWebsite, platformFromPage, quotationPlacement } = await import(modulePath.href);
+    const home = new URL("https://fixture-studio.example.com/");
+    const expectedQuote = new URL("https://quote.example.com/quote/q-abcdefabcdefabcdefabcdefabcdefab");
+    const resolved = { address: "8.8.8.8", family: 4 };
+    const lookedUp: string[] = [];
+    const requested: Array<{ url: string; address: string }> = [];
+    const result = await inspectWebsite(home, async (hostname: string) => {
+      lookedUp.push(hostname);
+      return [resolved];
+    }, async (url: URL, destination: { address: string }, signal: AbortSignal) => {
+      expect(signal.aborted).toBe(false);
+      requested.push({ url: url.href, address: destination.address });
+      if (url.pathname === "/") return { status: 302, headers: { location: "/services" }, html: "" };
+      return {
+        status: 200, headers: { "content-type": "text/html" },
+        html: `<meta name="generator" content="WordPress"><a href="${expectedQuote.href}">Get an estimate</a>`,
+      };
+    });
+    expect(lookedUp).toEqual([home.hostname, home.hostname]);
+    expect(requested).toEqual([
+      { url: home.href, address: resolved.address },
+      { url: new URL("/services", home).href, address: resolved.address },
+    ]);
+    expect(result.kind).toBe("page");
+    expect(result.page.url.href).toBe(new URL("/services", home).href);
+    expect(platformFromPage(result.page)).toBe("wordpress");
+    expect(quotationPlacement(result.page.html, result.page.url, expectedQuote, "button")).toBe("expected");
+    expect(quotationPlacement("<p>Get an estimate</p>", result.page.url, expectedQuote, "button")).toBe("absent");
+  });
+
   test("IE25: WordPress approval persists only the selected quotation and site @phase4 @integration", async ({
     browser, harness, provisionWorkspaceWithPlan, qaEnv,
   }, testInfo) => {
@@ -1446,7 +1483,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     const approvalPath = `/app/integration?form=${form.id}&connect=${challenge}&site=${encodeURIComponent(site)}`;
     const installations = () => harness.queryJsonRows<{ id: string }>(`
       select id, form_id, website, platform, method, step,
-        connection_hash is not null as approved, connected_at is not null as connected
+        connection_hash is not null as approved, connected_at is not null as connected,
+        connection_expires_at is not null as grant_pending
       from public.workspace_website_integrations where workspace_id = '${workspace.id}' order by id
     `);
     const studio = new WebsiteIntegrationPage(owner.page);
@@ -1471,7 +1509,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     const [installation] = installations();
     const expected = {
       id: installation?.id, form_id: form.id, website: site, platform: "wordpress",
-      method: "inline", step: "install", approved: true, connected: false,
+      method: "inline", step: "install", approved: true, connected: false, grant_pending: true,
     };
     expect(installations()).toEqual([expected]);
     const client = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -1479,7 +1517,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const response = await client.api.verifyWordPressConnection({ website: site, verifier });
       expect(response.status()).toBe(200);
       expect(await response.json()).toEqual({ installation: expected.id, slug: form.slug, title: "WordPress approval quotation" });
-      expect(installations()).toEqual([{ ...expected, step: "verify", connected: true }]);
+      expect(installations()).toEqual([{ ...expected, step: "verify", connected: true, grant_pending: false }]);
     } finally {
       await client.context.close();
     }
@@ -1520,7 +1558,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     expect(await readDraft(owner.api, workspace.id, gated.id)).toEqual(gatedDraft);
 
     const payload = (form: string) => buildWebsiteIntegrationPayload(form, {
-      action: "save", method: "button", platform: "squarespace", step: "install", website: "https://owner-installation.example.test/",
+      action: "save", method: "button", platform: "squarespace", step: "install", website: "https://owner-installation.example.com/",
     });
     expect((await owner.api.postWebsiteIntegration(workspace.id, payload(gated.id))).status()).toBe(404);
     expect((await member.api.getWebsiteIntegrations(workspace.id, free.id)).status()).toBe(403);
@@ -1536,9 +1574,21 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     const { id } = await permitted.json() as { id: string };
     expect((await owner.api.getWebsiteIntegrations(workspace.id, free.id)).status()).toBe(200);
     expect(readInstalls()).toEqual([{
-      id, form_id: free.id, website: "https://owner-installation.example.test/", platform: "squarespace",
+      id, form_id: free.id, website: "https://owner-installation.example.com/", platform: "squarespace",
       method: "button", step: "install",
     }]);
+    const beforeUpdate = readInstalls();
+    const update = { ...payload(free.id), id, step: "verify" };
+    expect((await member.api.postWebsiteIntegration(workspace.id, update)).status()).toBe(403);
+    expect(readInstalls()).toEqual(beforeUpdate);
+    const authorizedUpdate = await owner.api.postWebsiteIntegration(workspace.id, update);
+    expect(authorizedUpdate.status()).toBe(200);
+    expect(await authorizedUpdate.json()).toMatchObject({ id, step: "verify" });
+    expect(readInstalls()).toEqual(beforeUpdate.map((record) => ({ ...record, step: "verify" })));
+    expect((await owner.page.request.get(`/quote/${free.slug}?via=button`)).status()).toBe(200);
+    await member.page.goto(`/quote/${gated.slug}`);
+    await expect(member.page.getByRole("heading", { name: "Quote unavailable", exact: true })).toBeVisible();
+    await expect(member.page.locator("form.customer-form")).toHaveCount(0);
     expect(policy()).toBe("legacy");
   });
 
@@ -2103,7 +2153,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         phase: "4",
         batch: "C",
         module: "4.3 Website Integration (P07 Coexistence, Detection & UX)",
-        requirementId: "IE05,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70,PW22",
+        requirementId: "IE05,IE08,IE17,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70,PW11,PW18,PW22",
         scenarioId: "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX",
         testCaseId: "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX",
         tags: ["@phase4", "@integration"],
@@ -2129,7 +2179,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         pricingModel: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 10_000, minimum: 0, surcharge: 0, discount: 0 },
-        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
+        fields: [
+          { id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] },
+          { id: "supplies", label: "Cleaning supplies", kind: "checkbox", required: false, rate: 1500, options: [] },
+        ],
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(pub.status).toBe(200);
@@ -2201,6 +2254,13 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           expect.objectContaining({ id: instPopup, widget_mode: "popup", connected_at: expect.any(String) }),
           expect.objectContaining({ id: btnId, method: "button" }),
         ]));
+        for (const id of [instInline, instPopup]) {
+          const anonymousManifest = await anon.api.getPublicWidget(id);
+          expect(anonymousManifest.status()).toBe(404);
+          expect(anonymousManifest.headers()["access-control-allow-origin"]).toBeUndefined();
+          expect(await anonymousManifest.text()).toBe("");
+        }
+
         const resizeOrigin = "https://p07-quotation.example.test";
         // The plugin requires HTTPS. Forward this synthetic origin to the isolated app.
         await anon.page.route(`${resizeOrigin}/**`, async (route) => {
@@ -2222,6 +2282,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
               status: 200,
               contentType: "text/html",
               body: `<!doctype html><html><head><link rel="stylesheet" href="${qaEnv.baseURL}/widgets/quotation.css"></head><body>
+                <a href="${qaEnv.baseURL}/quote/${form.slug}?via=button">Website quote button</a>
                 <div id="slot-inline" class="instantquote-embed" data-instantquote-widget="${instInline}"
                   data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${instInline}">
                   <a href="${qaEnv.baseURL}/quote/${form.slug}">Inline Quote</a>
@@ -2250,13 +2311,33 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const emailInline = syntheticEmail("p07-inline");
         const emailPopup = syntheticEmail("p07-popup");
 
+        const inspectPricing = async (surface: import("@playwright/test").Page | import("@playwright/test").FrameLocator, popup = false) => {
+          await expect(surface.locator("main[data-published-version]")).toHaveAttribute("data-published-version", "1");
+          if (!popup) await expect(surface.getByRole("heading", { name: "P07 Unified Coexistence Form", exact: true })).toBeVisible();
+          await surface.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+          const estimate = surface.locator(".estimate").first();
+          await estimate.getByText("View breakdown", { exact: true }).click();
+          await expect(estimate.locator(".estimate-line").filter({ hasText: "Rooms" }).locator("dd")).toHaveText("$50.00");
+          const supplies = surface.getByRole("checkbox", { name: "Cleaning supplies" });
+          await supplies.check();
+          await expect(estimate.locator(".estimate-line").filter({ hasText: "Cleaning supplies" }).locator("dd")).toHaveText("$15.00");
+          await expect(estimate.locator('[role="status"] strong')).toHaveText("$165.00");
+          await supplies.uncheck();
+          await expect(estimate.locator(".estimate-line").filter({ hasText: "Cleaning supplies" })).toHaveCount(0);
+          await expect(estimate.locator('[role="status"] strong')).toHaveText("$150.00");
+        };
         for (const [url, email] of [
           [`/quote/${form.slug}?via=shared`, emailShared],
           [`/quote/${form.slug}?via=button`, emailButton],
         ] as const) {
-          await anon.page.goto(url);
-          await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-          await expect(anon.page.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+          if (email === emailButton) {
+            await anon.page.goto(`${hostOrigin}/`);
+            await anon.page.getByRole("link", { name: "Website quote button" }).click();
+            await expect(anon.page).toHaveURL(new URL(url, qaEnv.baseURL).href);
+          } else {
+            await anon.page.goto(url);
+          }
+          await inspectPricing(anon.page);
           if (await anon.page.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
             await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
           }
@@ -2267,7 +2348,31 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
         }
 
+        const waitForManifest = (id: string) => anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/website-integrations/widget/${id}`);
+        const manifests = [waitForManifest(instInline), waitForManifest(instPopup)];
+        const embedResponse = anon.page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === qaEnv.baseURL && url.pathname === `/embed/${form.slug}`
+            && url.searchParams.get("installation") === instInline;
+        });
         await anon.page.goto(`${hostOrigin}/`);
+        for (const [index, manifest] of (await Promise.all(manifests)).entries()) {
+          expect(manifest.status()).toBe(200);
+          expect(manifest.headers()).toMatchObject({
+            "access-control-allow-origin": hostOrigin, vary: expect.stringContaining("Origin"),
+            "cache-control": "no-store",
+          });
+          expect(await manifest.json()).toMatchObject({
+            mode: index === 0 ? "inline" : "popup", title: "P07 Unified Coexistence Form",
+            hosted: `/quote/${form.slug}`,
+            embed: `/embed/${form.slug}?installation=${index === 0 ? instInline : instPopup}`,
+          });
+        }
+        const servedEmbed = await embedResponse;
+        expect(servedEmbed.status()).toBe(200);
+        expect(servedEmbed.headers()["content-security-policy"]).toMatch(/frame-ancestors 'self' https:/u);
+        expect(servedEmbed.headers()["referrer-policy"]).toBe("no-referrer");
         const inlineFrame = anon.page.locator("#slot-inline iframe.iq-inline-quotation").contentFrame();
         await expect(inlineFrame.locator("form.customer-form")).toBeVisible();
         const resizingFrame = anon.page.frameLocator('iframe[title="WordPress resizing quotation"]');
@@ -2286,8 +2391,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect((await parentFrame.boundingBox())?.height).toBeLessThanOrEqual(2400);
         expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);
 
-        await inlineFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(inlineFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+        await inspectPricing(inlineFrame);
         if (await inlineFrame.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
           await inlineFrame.getByRole("button", { name: "Continue", exact: true }).click();
         }
@@ -2297,12 +2401,23 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await inlineFrame.locator("form.customer-form button[type='submit']").click();
         await expect(inlineFrame.locator(".enquiry-reference")).toBeVisible();
 
-        await anon.page.getByRole("link", { name: "Coexist Popup", exact: true }).click();
+        const launcher = anon.page.getByRole("link", { name: "Coexist Popup", exact: true });
+        await launcher.click();
         const dlg = anon.page.locator("dialog.iq-quotation-dialog");
         await expect(dlg).toBeVisible();
         const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
-        await popupFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(popupFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+        await expect(dlg.locator("iframe.iq-popup-frame")).toHaveAttribute("title", "P07 Unified Coexistence Form");
+        await inspectPricing(popupFrame, true);
+        const popupSrc = await dlg.locator("iframe.iq-popup-frame").getAttribute("src");
+        const popupRooms = popupFrame.getByRole("spinbutton", { name: /Rooms/u });
+        await popupRooms.press("Escape");
+        await expect(dlg).toBeHidden();
+        await expect(launcher).toBeFocused();
+        expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);
+        await launcher.click();
+        await expect(dlg).toBeVisible();
+        await expect(dlg.locator("iframe.iq-popup-frame")).toHaveAttribute("src", popupSrc!);
+        await expect(popupRooms).toHaveValue("2");
         if (await popupFrame.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
           await popupFrame.getByRole("button", { name: "Continue", exact: true }).click();
         }
@@ -2412,9 +2527,23 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(await htmlDisclosure.getAttribute("open")).toBeNull();
         expect(externalDetectRequests).toEqual([]);
         await owner.page.unroute(detectRoute);
+        const unverifiedInstallation = await owner.api.postWebsiteIntegration(workspace.id,
+          buildWebsiteIntegrationPayload(form.id, {
+            action: "save", method: "inline", platform: "unknown", step: "verify", website: unknownSite,
+          }),
+        );
+        expect(unverifiedInstallation.status()).toBe(201);
+        const { id: unverifiedId } = await unverifiedInstallation.json() as { id: string };
+        const verified = await owner.api.postWebsiteIntegration(workspace.id, {
+          form: form.id, id: unverifiedId, action: "verify", page: unknownSite,
+        });
+        expect(verified.status()).toBe(200);
+        expect(await verified.json()).toMatchObject({
+          id: unverifiedId, checks: { website: "unverified", placement: "unverified", verifiedVersion: 1 },
+        });
 
         // Hosted quotation still accepts an enquiry after failed/inconclusive integration setup (IE58 + IE70)
-        await anon.page.goto(`/quote/${form.slug}`);
+        await anon.page.goto(`/quote/${form.slug}?via=unrecognized`);
         await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
         await expect(anon.page.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
         const fallbackEmail = syntheticEmail("p07-ie70-fallback");
