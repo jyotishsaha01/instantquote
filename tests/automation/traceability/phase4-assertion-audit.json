@@ -18062,5 +18062,160 @@
         "externalOrManualObligations": "Founder and independent release review remain separate."
       }
     ]
+  },
+  "r02Continuation": {
+    "baseline": "074a845",
+    "applicationBaseline": "d53fc4d",
+    "activeBatch": "R02-A",
+    "approvedBatches": {
+      "R02-A": [
+        "IE05",
+        "IE17",
+        "IE19",
+        "IE25",
+        "IE29",
+        "IE31",
+        "IE40",
+        "IE53",
+        "IE56",
+        "IE63",
+        "IE68",
+        "IE70",
+        "PW18",
+        "PW22",
+        "HC06",
+        "HC11",
+        "HC13",
+        "HC24",
+        "HC25"
+      ],
+      "R02-B": [
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP14",
+        "SP21"
+      ],
+      "R02-C": [
+        "ES04",
+        "ES23",
+        "ES28",
+        "LM14",
+        "LM18",
+        "QM05",
+        "BR07",
+        "EN10",
+        "EN17"
+      ],
+      "R02-D": [
+        "HP05",
+        "HP09",
+        "HP10",
+        "HP11",
+        "CE10",
+        "CE18",
+        "IE08",
+        "IE21",
+        "IE55",
+        "IE57",
+        "PW11",
+        "SQ15",
+        "SQ25",
+        "HC02",
+        "HC17",
+        "HC22",
+        "ES12",
+        "ES15",
+        "ES19",
+        "ES24",
+        "ES26",
+        "ES31",
+        "ES32",
+        "PDF04",
+        "PDF05",
+        "PDF12",
+        "PDF16",
+        "QA01",
+        "QA18",
+        "QA19",
+        "QA20",
+        "BR15",
+        "BR19",
+        "BR20",
+        "EN01",
+        "EN04",
+        "EN06",
+        "EN07",
+        "EN12",
+        "EN13",
+        "EN14",
+        "EN15",
+        "EN18",
+        "EN19",
+        "BA07",
+        "BA10",
+        "BA12",
+        "SP01",
+        "SP02",
+        "SP03",
+        "SP04",
+        "SP13",
+        "RT02",
+        "RT04",
+        "RT05",
+        "RT06",
+        "RT13",
+        "RT16"
+      ]
+    },
+    "checkpoints": [
+      {
+        "codeCommit": "9756854",
+        "requirementUpdates": {
+          "HC11": {
+            "automatedAssertionCoverage": "Complete for the approved rendering/calculation requirement",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:933",
+            "assertions": "A configured one-room quantity yields USD 150.00 and persisted rendering=pass. A required empty field yields an unverified diagnostic and no numeric estimate, then USD 90.00 after entry without changing the saved diagnostic.",
+            "remaining": "Firefox, WebKit and representative physical devices remain unverified."
+          },
+          "HC06": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed the P10 connected-unverified, disconnected-failed and omitted plugin controls on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts:933",
+            "remaining": "Positive public site proof for supported plugin and platform variants, plus external installed plugin checks."
+          }
+        },
+        "attempts": [
+          {
+            "runId": "r02-a-03",
+            "selector": "P07-COEXISTENCE|P10-HEALTH-MATRIX",
+            "failed": 2,
+            "rootCause": "P07 popup seed used button instead of the managed inline connection contract. P10 required text configuration omitted rate: 0."
+          },
+          {
+            "runId": "r02-a-04",
+            "selector": "P07-COEXISTENCE|P10-HEALTH-MATRIX",
+            "failed": 2,
+            "rootCause": "P07 selected a field error status instead of the live estimate. P10 expected the incomplete status element to be absent although the product displays placeholder text."
+          },
+          {
+            "runId": "r02-a-05",
+            "selector": "P07-COEXISTENCE|P10-HEALTH-MATRIX",
+            "passed": 1,
+            "failed": 1,
+            "evidence": "P10 passed. P07 browser reloaded during enquiry submission in development mode; root cause unconfirmed at this checkpoint."
+          }
+        ],
+        "runtime": "Chromium, one worker, zero retries. Fresh pinned checkout, disposable loopback Supabase and Mailpit, browser and server confined to loopback.",
+        "localEvidence": "/private/tmp/iq-r02a.kG0s51/evidence",
+        "applicationDefectsConfirmed": [],
+        "next": "Complete the P07 production-mode rerun and reconcile IE31, IE53, IE56 and IE70 before continuing R02-A."
+      }
+    ]
   }
 }
