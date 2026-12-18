@@ -1995,7 +1995,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         phase: "4",
         batch: "C",
         module: "4.3 Website Integration (P07 Coexistence, Detection & UX)",
-        requirementId: "IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70",
+        requirementId: "IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70",
         scenarioId: "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX",
         testCaseId: "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX",
         tags: ["@phase4", "@integration"],
@@ -2003,7 +2003,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           "Single Free generator coexists across shared link, button, inline and popup widgets, recording identical oracle totals ($150.00) in one workspace inbox with accurate per-source attribution; UI toggles inline <-> popup and removes button cleanly; no-website + failed-integration workspace keeps core quotation/leads intact; details/advanced disclosures default closed; zero jargon or paid AI dependencies exist.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
@@ -2038,12 +2038,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         );
         expect(createRes.status()).toBe(201);
         const { id } = (await createRes.json()) as { id: string };
-        const verifier = randomBytes(32).toString("hex");
-        const challenge = createHash("sha256").update(verifier).digest("hex");
-        expect(
-          (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id, action: "authorize", website: `${hostOrigin}/`, challenge })).status(),
-        ).toBe(200);
-        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
         if (mode === "popup") {
           expect(
             (
@@ -2057,6 +2051,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             ).status(),
           ).toBe(200);
         }
+        const verifier = randomBytes(32).toString("hex");
+        const challenge = createHash("sha256").update(verifier).digest("hex");
+        expect(
+          (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id, action: "authorize", website: `${hostOrigin}/`, challenge })).status(),
+        ).toBe(200);
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
         return id;
       };
 
@@ -2076,6 +2076,16 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(btnSave.status()).toBe(201);
         const btnId = ((await btnSave.json()) as { id: string }).id;
 
+        const installations = () => harness.queryJsonRows<{ id: string; widget_mode: string; connected_at: string | null }>(`
+          select id, form_id, method, widget_mode, connected_at from public.workspace_website_integrations
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by id
+        `);
+        expect(installations()).toHaveLength(3);
+        expect(installations()).toEqual(expect.arrayContaining([
+          expect.objectContaining({ id: instInline, widget_mode: "inline", connected_at: expect.any(String) }),
+          expect.objectContaining({ id: instPopup, widget_mode: "popup", connected_at: expect.any(String) }),
+          expect.objectContaining({ id: btnId, method: "button" }),
+        ]));
         await anon.page.route(`${hostOrigin}/**`, async (route) => {
           if (new URL(route.request().url()).pathname === "/") {
             await route.fulfill({
@@ -2113,7 +2123,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         ] as const) {
           await anon.page.goto(url);
           await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-          await expect(anon.page.locator('[role="status"]').first()).toContainText("$150.00");
+          await expect(anon.page.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+          if (await anon.page.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
+            await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
+          }
           await anon.page.getByLabel("Your name").fill("Coexist Visitor");
           await anon.page.getByLabel("Email address").fill(email);
           await anon.page.getByLabel("I agree to share my details for this enquiry").check();
@@ -2125,40 +2138,57 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const inlineFrame = anon.page.locator("#slot-inline iframe.iq-inline-quotation").contentFrame();
         await expect(inlineFrame.locator("form.customer-form")).toBeVisible();
         await inlineFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(inlineFrame.locator('[role="status"]').first()).toContainText("$150.00");
+        await expect(inlineFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+        if (await inlineFrame.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
+          await inlineFrame.getByRole("button", { name: "Continue", exact: true }).click();
+        }
         await inlineFrame.getByLabel("Your name").fill("Coexist Inline");
         await inlineFrame.getByLabel("Email address").fill(emailInline);
         await inlineFrame.getByLabel("I agree to share my details for this enquiry").check();
         await inlineFrame.locator("form.customer-form button[type='submit']").click();
         await expect(inlineFrame.locator(".enquiry-reference")).toBeVisible();
 
-        await anon.page.locator("#slot-popup a").click();
+        await anon.page.getByRole("link", { name: "Coexist Popup", exact: true }).click();
         const dlg = anon.page.locator("dialog.iq-quotation-dialog");
         await expect(dlg).toBeVisible();
         const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
         await popupFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$150.00");
+        await expect(popupFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
+        if (await popupFrame.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
+          await popupFrame.getByRole("button", { name: "Continue", exact: true }).click();
+        }
         await popupFrame.getByLabel("Your name").fill("Coexist Popup");
         await popupFrame.getByLabel("Email address").fill(emailPopup);
         await popupFrame.getByLabel("I agree to share my details for this enquiry").check();
         await popupFrame.locator("form.customer-form button[type='submit']").click();
         await expect(popupFrame.locator(".enquiry-reference")).toBeVisible();
 
-        // Reconcile centralized lead inbox API & DB records
+        const readLeads = () => harness.queryJsonRows<{
+          id: string; email: string; analytics_source: string; source: string; total_cents: number;
+        }>(`
+          select id, lower(customer_email) as email, analytics_source, source, total_cents, quote_version, currency
+          from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by id
+        `);
+        const persisted = readLeads();
+        expect(persisted).toHaveLength(4);
+        expect(new Set(persisted.map(({ id }) => id)).size).toBe(4);
+        for (const [email, analyticsSource, source] of [
+          [emailShared, "shared", "hosted"], [emailButton, "button", "hosted"],
+          [emailInline, "inline", "inline"], [emailPopup, "popup", "popup"],
+        ]) {
+          expect(persisted.find((lead) => lead.email === email)).toMatchObject({
+            analytics_source: analyticsSource, source, total_cents: 15_000, quote_version: 1, currency: "USD",
+          });
+        }
         const leadsRes = await owner.api.getEnquiries(workspace.id);
         expect(leadsRes.status()).toBe(200);
-        const leadsBody = (await leadsRes.json()) as { enquiries: Array<{ email: string | null; totalCents: number; source: string }> };
-        for (const em of [emailShared, emailButton, emailInline, emailPopup]) {
-          expect(leadsBody.enquiries.some((e) => e.email?.toLowerCase() === em && e.totalCents === 15_000)).toBe(true);
+        const leadsBody = (await leadsRes.json()) as { enquiries: Array<{ reference: string; email: string | null; totalCents: number; source: string }> };
+        expect(leadsBody.enquiries).toHaveLength(4);
+        for (const lead of persisted) {
+          expect(leadsBody.enquiries.find(({ reference }) => reference === lead.id)).toMatchObject({
+            email: lead.email, totalCents: lead.total_cents, source: lead.source,
+          });
         }
-        const dbRows = harness.queryJsonRows<{ email: string; analytics_source: string; source: string; total_cents: number }>(
-          `select lower(customer_email) as email, analytics_source, source, total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`,
-        );
-        const mapByEmail = Object.fromEntries(dbRows.map((r) => [r.email, r]));
-        expect(mapByEmail[emailShared]).toMatchObject({ analytics_source: "shared", total_cents: 15_000 });
-        expect(mapByEmail[emailButton]).toMatchObject({ analytics_source: "button", total_cents: 15_000 });
-        expect(mapByEmail[emailInline]).toMatchObject({ analytics_source: "inline", source: "inline", total_cents: 15_000 });
-        expect(mapByEmail[emailPopup]).toMatchObject({ analytics_source: "popup", source: "popup", total_cents: 15_000 });
 
         // IE54 + IE60 + IE59 + IE62: Browser UI method switch (Inline -> Popup -> Inline), progressive disclosure closed by default, plain-language & zero support-call gates
         const integrationPage = new WebsiteIntegrationPage(owner.page);
@@ -2168,7 +2198,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(stage).not.toContainText(/Schedule call|Book onboarding call|Contact support to activate/iu);
 
         // Resume inline installation -> disclosure details MUST start closed (IE60)
-        await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p07-coexist.example.com" }).first().getByRole("button", { name: "Resume" }).click();
+        await integrationPage.installationsSection.getByRole("listitem")
+          .filter({ hasText: "Inline quotation" }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Verify your installation");
+        await stage.getByRole("button", { name: "Back", exact: true }).click();
         await expect(integrationPage.heading).toHaveText("Install InstantQuote");
         const wpDetails = stage.locator("details.integration-advanced").first();
         expect(await wpDetails.getAttribute("open")).toBeNull();
@@ -2181,16 +2214,21 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await customizer.getByRole("button", { name: "Save display" }).click();
         await expect(customizer.getByRole("status")).toHaveText("Display saved.");
 
-        // Remove button installation via UI -> inline/popup and all 4 enquiries remain untouched (IE54/IE31)
+        // Removing one connection preserves the other installations, their generator and its enquiries.
+        const beforeRemoval = installations();
+        const publication = () => harness.queryJsonRows(`
+          select v.version, v.configuration from public.workspace_quote_versions v
+          join public.workspace_quote_forms f on (f.workspace_id, f.id, f.published_version) = (v.workspace_id, v.form_id, v.version)
+          where f.workspace_id = '${workspace.id}' and f.id = '${form.id}'
+        `);
+        const live = publication();
+        expect(live).toMatchObject([{ version: 1 }]);
         await integrationPage.goto({ form: form.id });
         owner.page.once("dialog", (d) => d.accept());
         await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "Quotation button" }).getByRole("button", { name: "Remove" }).click();
-        expect(
-          Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where id = '${btnId}'`)),
-        ).toBe(0);
-        expect(
-          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
-        ).toBe(4);
+        await expect.poll(installations).toEqual(beforeRemoval.filter(({ id }) => id !== btnId));
+        expect(publication()).toEqual(live);
+        expect(readLeads()).toEqual(persisted);
 
         // IE59 + IE60 + IE62 + IE63 + IE69 + IE70: Plain-language error/steps, closed Advanced HTML disclosure, same-origin-only detect call, and failed detect still allows direct hosted quote+enquiry
         const externalDetectRequests: string[] = [];
@@ -2201,6 +2239,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await integrationPage.goto({ form: form.id });
         await stage.getByRole("button", { name: /Connect my website/iu }).click();
         await expect(stage).toContainText("Choose how visitors will open your quotation.");
+        await stage.getByRole("radio", { name: /Display inside my website/u }).check();
         await expect(stage).not.toContainText(/\b(?:CORS|CSP|SDK|OAuth|JWT|Webhook|JSON)\b/u);
         await stage.getByRole("button", { name: "Continue", exact: true }).click();
         await expect(stage).toContainText("We’ll look at your public website to find the right instructions.");
@@ -2228,15 +2267,21 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         // Hosted quotation still accepts an enquiry after failed/inconclusive integration setup (IE58 + IE70)
         await anon.page.goto(`/quote/${form.slug}`);
         await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toHaveText("$150.00");
         const fallbackEmail = syntheticEmail("p07-ie70-fallback");
+        if (await anon.page.getByRole("button", { name: "Continue", exact: true }).isVisible()) {
+          await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
+        }
         await anon.page.getByLabel("Your name").fill("Post Failure Lead");
         await anon.page.getByLabel("Email address").fill(fallbackEmail);
         await anon.page.getByLabel("I agree to share my details for this enquiry").check();
         await anon.page.locator("form.customer-form button[type='submit']").click();
         await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
-        expect(
-          Number(harness.queryScalar(`select total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${fallbackEmail}'`)),
-        ).toBe(15_000);
+        expect(readLeads().find(({ email }) => email === fallbackEmail)).toMatchObject({
+          id: await anon.page.locator(".enquiry-reference").textContent(), total_cents: 15_000,
+          currency: "USD", quote_version: 1, source: "hosted",
+        });
+        expect(publication()).toEqual(live);
       } finally {
         await anon.context.close();
       }
