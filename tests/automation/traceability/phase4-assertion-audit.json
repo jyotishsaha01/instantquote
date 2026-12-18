@@ -18712,8 +18712,8 @@
         "tests": [
           "approval"
         ],
-        "observed": "Declining approval created no grant. A consented connection exchanged only the selected quotation and host grant, then cleared its pending state.",
-        "remainingAutomation": "Expiry and the complete scope and replay rejection matrix remain unverified.",
+        "observed": "Declining approval created no grant. A consented connection exchanged only the selected quotation and host grant, then cleared its pending state. A naturally expired fixture grant was rejected without connecting; fresh browser consent connected the same installation, and a duplicate completion attempt left the durable state unchanged.",
+        "remainingAutomation": "Remaining scope-rejection combinations were not executed in this checkpoint.",
         "manualOrExternal": "Live WordPress connector under DEF-04."
       },
       "IE55": {
@@ -18876,6 +18876,95 @@
         "SP21"
       ]
     },
-    "nextTask": "Start with IE40 ordinary scoped authorization expiry, then connect positive detection and installation verification through the real wizard in a controlled environment. B2 and R03 remain outside this checkpoint."
+    "nextTask": "Start with IE29 and IE63: exercise positive detection and installation verification through the real wizard using a controlled, reachable public fixture. B2 and R03 remain outside this checkpoint.",
+    "followUpRun": {
+      "id": "b1-expiry-checkpoint",
+      "browser": "chromium",
+      "workers": 1,
+      "retries": 0,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "durationMs": 23008.233,
+      "localEvidence": "/private/tmp/iq-r02a.kG0s51/evidence/b1-expiry-checkpoint",
+      "resultsSha256": "3d6d33c35c0274241b8f37edaebb8070ad1b2f55dc0acd8094210074b1c514af",
+      "inventory": {
+        "hosted": {
+          "title": "IQ-P4-02-CE18-PARITY: hosted renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-b07dd436ab61983f8807",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "inline": {
+          "title": "IQ-P4-02-CE18-PARITY: inline renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-6fd937f599c7387e6efe",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "popup": {
+          "title": "IQ-P4-02-CE18-PARITY: popup renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-6bd3fd1098d0ac197250",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "wizard": {
+          "title": "IQ-P4-03-TC001 IQ-P4-03-TC007: Two-choice website integration flow, interruption recovery & mobile responsiveness @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 21,
+          "specId": "eb3cd817d4a572fd0080-51b4d109d4575591e5f2",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "resize": {
+          "title": "WordPress resize adapter applies bounded heights only to its matching inline iframe @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 835,
+          "specId": "eb3cd817d4a572fd0080-eae78327479d7c312666",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "scanner": {
+          "title": "IE29 IE63 IE68: Pinned scanner consumes resolved public HTML evidence @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1428,
+          "specId": "eb3cd817d4a572fd0080-f0e1e7c1db0cbc8efc48",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "approval": {
+          "title": "IE25: WordPress approval persists only the selected quotation and site @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1475,
+          "specId": "eb3cd817d4a572fd0080-da9dedfeb06e2f0b422b",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "entitlement": {
+          "title": "IE21 IE57: Free installation entitlement and scoped workspace roles @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1559,
+          "specId": "eb3cd817d4a572fd0080-88bcc07bf07b42e7f185",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "coexistence": {
+          "title": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX: Same-form coexisting methods, UI method swap, centralized lead inbox, Free allowance, progressive disclosure, no-jargon/no-support self-serve & failed setup preservation @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 2191,
+          "specId": "eb3cd817d4a572fd0080-a598e89d5aa99c54acb8",
+          "browser": "chromium",
+          "status": "passed"
+        }
+      },
+      "executedQaCommit": "4b4a4c3b2b09bd14ca102119b84a5b502920ff56",
+      "typescript": "Passed against pinned application with QA overlay"
+    }
   }
 }
