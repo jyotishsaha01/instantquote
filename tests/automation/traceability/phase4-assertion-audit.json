@@ -18277,33 +18277,138 @@
         "static": "QA branch TypeScript noEmit, traceability manifest validation, and git diff --check passed.",
         "applicationDefectsConfirmed": [],
         "next": "R02-A IE05: observe the mounted inline frame resize when customer content changes and preserve the existing adapter assertions."
+      },
+      {
+        "codeCommit": "81325c5",
+        "resumedWork": {
+          "id": "IE05",
+          "codeBaseline": "e6f7fab",
+          "applicationBaseline": "d53fc4d",
+          "unvalidatedPatch": "/private/tmp/iq-r02a.kG0s51/evidence/IE05-unvalidated.patch",
+          "validation": "Not credited in the cumulative count",
+          "attempts": [
+            {
+              "runId": "r02-a-14",
+              "status": "Failed",
+              "finding": "The WordPress adapter does not register HTTP iframes. The synthetic WordPress fixture must use HTTPS."
+            },
+            {
+              "runId": "r02-a-15",
+              "status": "Failed",
+              "finding": "Routed HTTPS fixture registers the iframe and the pinned renderer returns 200 with the expected parent and instance. No resize is applied at the parent. Evidence does not distinguish the routing/HTTPS fixture from application behavior."
+            }
+          ],
+          "next": "For IE05, inspect the real HTTPS iframe message origin, source, instance and height, prove the authorized parent sees the update and the sibling stays unchanged, then validate the adapter bounds separately. Continue with the remaining R02-A requirements only after that checkpoint."
+        },
+        "runtime": "Pinned d53fc4d, production-mode localhost, Chromium, one worker, zero retries, synthetic disposable database. Functional coexistence uses the existing override scoped to the single loopback port. Approval and dispatcher checks also ran with the standard config.",
+        "requirementUpdates": {
+          "IE05": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Real mounted resize and separate adapter bounds passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2266",
+            "assertions": "Real HTTPS frame emitted 593 px and 641 px messages observed at expected origin and source with matching instance. Scrolling into view enabled the animation-frame callback. Committed assertions require applied expansion, bound and unchanged sibling. Existing bounds case passed at 240 and 2400 with oversize ignored.",
+            "remaining": "Source/origin negative assertion gaps and external WordPress/device verification remain."
+          },
+          "IE19": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2426",
+            "assertions": "Four observed channels and evidence-free direct submission reconcile exact per-source counts in original persisted records and the scoped analytics API.",
+            "remaining": "Cover separated transport authorization controls for unsupported sources."
+          },
+          "IE25": {
+            "automatedAssertionCoverage": "Complete for scoped approval",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:1428",
+            "assertions": "Real approval UI names exactly the three permissions, selected form and site. Back leaves no grants. Explicit approval persists one scoped unconnected record; plugin exchange binds the exact form and marks it connected.",
+            "remaining": "Installed plugin/native site verification remains separate."
+          },
+          "IE29": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:186",
+            "assertions": "Real verification reports publication verified and site/placement unverified. Exact named UI indicators and persisted API result agree, including time. No all-set state occurs.",
+            "remaining": "Actual verified external placement plus failed wrong-placement control."
+          },
+          "IE40": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Scoped positive exchange passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:1428",
+            "remaining": "Additional authorization, expiry and isolation controls remain."
+          },
+          "IE63": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:51",
+            "assertions": "Actual production classifier processes deterministic WordPress/Elementor/unknown HTML inputs; recognized and unknown cases feed the browser wizard and verify editable override/fallback.",
+            "remaining": "Independent server transport coverage. The browser detection response uses a controlled fixture."
+          }
+        },
+        "attempts": [
+          {
+            "runId": "resume-IE05-01",
+            "passed": 1,
+            "failed": 1,
+            "finding": "Bounds passed. Offscreen cross-origin iframe loaded the real renderer with correctly scoped props but no resize event arrived."
+          },
+          {
+            "runId": "resume-IE05-02",
+            "passed": 1,
+            "failed": 0,
+            "finding": "Scrolling the actual frame into view produced genuine 593 px and 641 px messages and the sibling remained unchanged."
+          },
+          {
+            "runId": "resume-IE05-IE25",
+            "passed": 1,
+            "failed": 1,
+            "finding": "Clean resize code passed; the approval test used a reserved suffix rejected by the existing public address contract."
+          },
+          {
+            "runId": "resume-approval-detection",
+            "passed": 2,
+            "failed": 0,
+            "finding": "Site fixture corrected and approval plus detection wizard passed under the standard Playwright config."
+          },
+          {
+            "runId": "resume-install-verification",
+            "passed": 0,
+            "failed": 1,
+            "finding": "Verification already ran on entry, so the button was Check again. Adjusted to capture the original verification response."
+          },
+          {
+            "runId": "resume-assertions-final",
+            "passed": 2,
+            "failed": 0,
+            "finding": "Final integration wizard and coexistence scenarios passed, including named persisted verification and exact attribution."
+          }
+        ],
+        "localEvidence": "/private/tmp/iq-r02a.kG0s51/evidence",
+        "static": "TypeScript noEmit and git diff --check passed.",
+        "applicationDefectsConfirmed": [],
+        "next": "R02-A PW22: reconcile the positive Free popup enquiry with the actual unmodified Free policy, applicable quota, and absence of billing effects."
       }
     ],
     "cumulative": {
       "target": 95,
-      "requirementsWithRecordedRemediation": 64,
+      "requirementsWithRecordedRemediation": 70,
       "fullyAutomatedInSource": [
         "HP09",
         "HC11",
         "IE31",
         "IE53",
-        "IE56"
+        "IE56",
+        "IE25"
       ],
       "fullyAutomatedWithLocalExecution": [
         "HC11",
         "IE31",
         "IE53",
-        "IE56"
+        "IE56",
+        "IE25"
       ],
-      "partiallyAutomatedWithRemediation": 59,
+      "partiallyAutomatedWithRemediation": 64,
       "untouchedRemediationIds": [
-        "IE05",
         "IE17",
-        "IE19",
-        "IE25",
-        "IE29",
-        "IE40",
-        "IE63",
         "IE68",
         "PW18",
         "PW22",
@@ -18330,30 +18435,11 @@
         "SP21"
       ],
       "latestRepresentativeScenarioExecution": {
-        "passed": 2,
-        "failed": 0
+        "passed": 5,
+        "failed": 0,
+        "meaning": "Latest distinct results across hosted health, coexistence, adapter bounds, scoped approval and detection/verification wizard. Historical failed attempts preserved separately."
       },
       "originalAuditAndR01Preserved": true
-    },
-    "pendingWork": {
-      "id": "IE05",
-      "codeBaseline": "e6f7fab",
-      "applicationBaseline": "d53fc4d",
-      "unvalidatedPatch": "/private/tmp/iq-r02a.kG0s51/evidence/IE05-unvalidated.patch",
-      "validation": "Not credited in the cumulative count",
-      "attempts": [
-        {
-          "runId": "r02-a-14",
-          "status": "Failed",
-          "finding": "The WordPress adapter does not register HTTP iframes. The synthetic WordPress fixture must use HTTPS."
-        },
-        {
-          "runId": "r02-a-15",
-          "status": "Failed",
-          "finding": "Routed HTTPS fixture registers the iframe and the pinned renderer returns 200 with the expected parent and instance. No resize is applied at the parent. Evidence does not distinguish the routing/HTTPS fixture from application behavior."
-        }
-      ],
-      "next": "For IE05, inspect the real HTTPS iframe message origin, source, instance and height, prove the authorized parent sees the update and the sibling stays unchanged, then validate the adapter bounds separately. Continue with the remaining R02-A requirements only after that checkpoint."
     }
   }
 }
