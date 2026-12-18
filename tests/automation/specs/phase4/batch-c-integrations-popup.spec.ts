@@ -1458,6 +1458,16 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     expect(result.kind).toBe("page");
     expect(result.page.url.href).toBe(new URL("/services", home).href);
     expect(platformFromPage(result.page)).toBe("wordpress");
+    for (const [platform, html] of [
+      ["elementor", '<script src="/wp-content/plugins/elementor/frontend.js"></script>'],
+      ["wix", '<script src="https://static.wixstatic.com/widget.js"></script>'],
+      ["shopify", '<script src="https://cdn.shopify.com/widget.js"></script>'],
+      ["squarespace", '<main data-squarespace="page"></main>'],
+      ["webflow", '<html data-wf-site="fixture"></html>'],
+      ["unknown", '<main>Independent business</main>'],
+    ]) {
+      expect(platformFromPage({ html, headers: {} })).toBe(platform);
+    }
     expect(quotationPlacement(result.page.html, result.page.url, expectedQuote, "button")).toBe("expected");
     expect(quotationPlacement("<p>Get an estimate</p>", result.page.url, expectedQuote, "button")).toBe("absent");
   });
@@ -1530,7 +1540,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
   }, testInfo) => {
     attachTraceability(testInfo, {
       phase: "4", batch: "C", module: "4.3 Website Integration",
-      requirementId: "IE21,IE57", scenarioId: "Free publication and integration authorization",
+      requirementId: "IE21,IE57,PW22", scenarioId: "Free publication and integration authorization",
       testCaseId: "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY", tags: ["@phase4", "@integration"],
       expectedResult: "A default Free workspace can install a published Free quotation. Paid-template publication and unpublished or Member installation fail without changing saved data.",
     });
@@ -1590,6 +1600,18 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
     await expect(member.page.getByRole("heading", { name: "Quote unavailable", exact: true })).toBeVisible();
     await expect(member.page.locator("form.customer-form")).toHaveCount(0);
     expect(policy()).toBe("legacy");
+
+    // Configure the existing active-form cap for this disposable fixture.
+    harness.queryScalar(`update public.workspaces set quote_form_publish_limit = 1 where id = '${workspace.id}'`);
+    const second = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
+    const secondDraft = await readDraft(owner.api, workspace.id, second.id);
+    const capped = await publishForm(owner.api, workspace.id, second, secondDraft.revision);
+    expect(capped.status).toBe(409);
+    expect(capped.body).toMatchObject({ error: expect.stringContaining("active form limit") });
+    expect(await readDraft(owner.api, workspace.id, second.id)).toEqual(secondDraft);
+    expect((await manager.api.postWebsiteIntegration(workspace.id, payload(second.id))).status()).toBe(404);
+    expect(readInstalls()).toEqual(beforeUpdate.map((record) => ({ ...record, step: "verify" })));
+    expect((await owner.page.request.get(`/quote/${free.slug}?via=button`)).status()).toBe(200);
   });
 
   test(
@@ -2268,6 +2290,20 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           const response = await route.fetch({ url: new URL(pathname + search, qaEnv.baseURL).href });
           await route.fulfill({ response });
         });
+        const unconnectedHost = "https://p07-unconnected.example.com";
+        await anon.page.route(`${unconnectedHost}/`, (route) => route.fulfill({
+          contentType: "text/html",
+          body: buildHostHtml(qaEnv.baseURL, [{ installationId: instPopup, slug: form.slug }]),
+        }));
+        const rejectedManifest = anon.page.waitForEvent("requestfailed", (request) =>
+          new URL(request.url()).pathname === `/api/website-integrations/widget/${instPopup}`);
+        await anon.page.goto(`${unconnectedHost}/`);
+        expect((await rejectedManifest).failure()).not.toBeNull();
+        const fallback = anon.page.getByRole("link", { name: "Open quotation on InstantQuote", exact: true });
+        await expect(fallback).toHaveAttribute("href", `${qaEnv.baseURL}/quote/${form.slug}`);
+        await expect(anon.page.locator("iframe, dialog")).toHaveCount(0);
+        expect(installations()).toHaveLength(3);
+
         const wordpressResize = await readFile(new URL(
           "../../../../integrations/wordpress/instantquote/assets/resize.js", import.meta.url,
         ), "utf8");
@@ -2386,8 +2422,22 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const siblingFrame = anon.page.locator("#slot-inline iframe.iq-inline-quotation");
         const siblingHeight = (await siblingFrame.boundingBox())?.height ?? 0;
         expect(siblingHeight).toBeGreaterThan(0);
+        await parentFrame.evaluate((frame: HTMLIFrameElement) => {
+          const expected = new URL(frame.src);
+          const recordHeight = (event: MessageEvent) => {
+            if (event.source !== frame.contentWindow || event.origin !== expected.origin
+              || event.data?.type !== "instantquote:resize:v1"
+              || event.data.instance !== expected.searchParams.get("instance")) return;
+            frame.dataset.qaObservedHeight = String(event.data.height);
+            window.removeEventListener("message", recordHeight);
+          };
+          window.addEventListener("message", recordHeight);
+        });
         await resizingFrame.getByText("View breakdown", { exact: true }).click();
         await expect.poll(async () => (await parentFrame.boundingBox())?.height ?? 0).toBeGreaterThan(initialHeight);
+        const observedHeight = await parentFrame.getAttribute("data-qa-observed-height");
+        expect(observedHeight).toMatch(/^\d+$/u);
+        await expect(parentFrame).toHaveCSS("height", `${observedHeight}px`);
         expect((await parentFrame.boundingBox())?.height).toBeLessThanOrEqual(2400);
         expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);
 
