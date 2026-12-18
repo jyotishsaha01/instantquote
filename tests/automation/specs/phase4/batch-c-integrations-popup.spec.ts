@@ -2103,7 +2103,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         phase: "4",
         batch: "C",
         module: "4.3 Website Integration (P07 Coexistence, Detection & UX)",
-        requirementId: "IE05,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70",
+        requirementId: "IE05,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70,PW22",
         scenarioId: "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX",
         testCaseId: "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX",
         tags: ["@phase4", "@integration"],
@@ -2111,7 +2111,14 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           "Single Free generator coexists across shared link, button, inline and popup widgets, recording identical oracle totals ($150.00) in one workspace inbox with accurate per-source attribution; UI toggles inline <-> popup and removes button cleanly; no-website + failed-integration workspace keeps core quotation/leads intact; details/advanced disclosures default closed; zero jargon or paid AI dependencies exist.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
+      const accessPolicy = () => harness.queryJsonRows(`
+        select coalesce(public.workspace_pricing_policy(w.id)->>'token', 'legacy') as policy,
+          w.quote_form_publish_limit, public.workspace_email_allowed(w.id) as automated_email
+        from public.workspaces w where w.id = '${workspace.id}'
+      `);
+      const defaultAccess = accessPolicy();
+      expect(defaultAccess).toMatchObject([{ policy: "legacy", automated_email: false }]);
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
@@ -2431,6 +2438,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           expect(report.sources.find((row) => row.source === source)?.enquiries, source).toBe(1);
         }
         expect(publication()).toEqual(live);
+        expect(accessPolicy()).toEqual(defaultAccess);
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'
+        `)).toEqual([]);
       } finally {
         await anon.context.close();
       }

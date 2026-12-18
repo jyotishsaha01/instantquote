@@ -14,6 +14,61 @@ import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)", () => {
+  test("ES04: Published contact requirements reject invalid contact and retain accepted values @phase4 @enquiry", async ({
+    browser, harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    attachTraceability(testInfo, {
+      phase: "4", batch: "D", module: "4.7 Customer Enquiry Submission",
+      requirementId: "ES04", scenarioId: "Contact-method decision table and durable boundary checks",
+      testCaseId: "IQ-P4-07-TC002",
+    });
+    const { workspace, owner } = await provisionWorkspaceWithPlan({ market: "US" });
+    const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
+    let live = form;
+    const email = syntheticEmail("es04");
+    const validPhone = "+1 (202) 555-0117";
+    const client = await openAnonymousSession(browser, qaEnv.baseURL);
+    try {
+      for (const spec of [
+        { method: "email-only", accepted: { email }, denied: { phone: validPhone }, status: 422, field: "email", contact: { customer_email: email, customer_phone: null } },
+        { method: "phone", accepted: { phone: validPhone }, denied: { email }, status: 422, field: "phone", contact: { customer_email: null, customer_phone: "+12025550117" } },
+        { method: "either", accepted: { email }, denied: {}, status: 400, field: "email", contact: { customer_email: email, customer_phone: null } },
+      ] as const) {
+        await test.step(spec.method, async () => {
+          const draft = await readDraft(owner.api, workspace.id, form.id);
+          const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+            ...draft.configuration,
+            pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
+            experience: { layout: "steps", contactMethod: spec.method },
+          });
+          const published = await publishForm(owner.api, workspace.id, live, saved.revision);
+          expect(published.status).toBe(200);
+          live = published.updatedForm;
+          const version = live.publishedVersion;
+          const rows = () => harness.queryJsonRows(`
+            select id, quote_version, total_cents, customer_email, customer_phone
+            from public.workspace_quote_enquiries
+            where workspace_id = '${workspace.id}' and form_id = '${form.id}' and quote_version = ${version}
+          `);
+          const submit = (contact: { email?: string; phone?: string }) => client.api.submitPublicEnquiry(form.slug, {
+            version, submissionKey: randomUUID(), name: "Contact Customer", consent: true, answers: {}, ...contact,
+          });
+          const invalid = await submit(spec.denied);
+          expect(invalid.status()).toBe(spec.status);
+          expect(await invalid.json()).toMatchObject({ contactField: spec.field, error: expect.any(String) });
+          expect(rows()).toEqual([]);
+          const accepted = await submit(spec.accepted);
+          expect(accepted.status()).toBe(201);
+          const { receipt } = await accepted.json() as { receipt: { reference: string; currency: string; totalCents: number } };
+          expect(receipt).toMatchObject({ currency: "USD", totalCents: 12_500 });
+          expect(rows()).toEqual([{ ...spec.contact, id: receipt.reference, quote_version: version, total_cents: 12_500 }]);
+        });
+      }
+    } finally {
+      await client.context.close();
+    }
+  });
+
   test(
     "IQ-P4-07-TC001: Three-step anonymous enquiry submission, durable snapshot, source tagging & 320px accessibility @phase4 @enquiry",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {

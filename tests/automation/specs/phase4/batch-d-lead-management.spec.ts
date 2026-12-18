@@ -14,6 +14,68 @@ import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18)", () => {
+  test("LM18: Basic lead follow-up persists on every released plan @phase4 @enquiry", async ({
+    browser, harness, provisionWorkspaceWithPlan, qaEnv,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    attachTraceability(testInfo, {
+      phase: "4", batch: "D", module: "4.8 Lead Management Dashboard",
+      requirementId: "LM18", scenarioId: "Released plans retain basic lead access",
+      testCaseId: "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY",
+    });
+    const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+    try {
+      for (const plan of ["free", "starter", "growth", "agency"] as const) {
+        await test.step(plan, async () => {
+          const { workspace, owner } = await provisionWorkspaceWithPlan({ plan, market: "US" });
+          expect(harness.queryScalar(`
+            select plan_key from public.workspace_pricing_assignments
+            where workspace_id = '${workspace.id}' order by id desc limit 1
+          `)).toBe(plan);
+          const form = await createFormFromTemplate(owner.api, workspace.id, "blank");
+          const draft = await readDraft(owner.api, workspace.id, form.id);
+          const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+            ...draft.configuration, pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
+          });
+          expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+          const email = syntheticEmail(`lm18-${plan}`);
+          const submitted = await anon.api.submitPublicEnquiry(form.slug, {
+            version: 1, submissionKey: randomUUID(), name: "Lead Access Customer", email, consent: true, answers: {},
+          });
+          expect(submitted.status()).toBe(201);
+          const { receipt } = await submitted.json() as { receipt: { reference: string; totalCents: number } };
+          expect(receipt.totalCents).toBe(12_500);
+          const rows = () => harness.queryJsonRows(`
+            select id, total_cents, currency, follow_up_status, follow_up_notes, follow_up_version
+            from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+          `);
+          const original = {
+            id: receipt.reference, total_cents: 12_500, currency: "USD",
+            follow_up_status: "new", follow_up_notes: "", follow_up_version: 1,
+          };
+          expect(rows()).toEqual([original]);
+          const leads = new LeadsAndQuotationsPage(owner.page);
+          await leads.gotoLeads();
+          await leads.leadList.getByRole("button", { name: "Open enquiry from Lead Access Customer" }).click();
+          const detail = owner.page.getByRole("region", { name: "Enquiry detail" });
+          await expect(detail).toContainText(receipt.reference);
+          await expect(detail).toContainText("$125.00");
+          const savedFollowUp = await owner.api.patchEnquiryFollowUp(workspace.id, receipt.reference, {
+            version: 1, status: "contacted", notes: "Customer contacted about scope",
+          });
+          expect(savedFollowUp.status()).toBe(200);
+          expect(rows()).toEqual([{
+            ...original, follow_up_status: "contacted", follow_up_notes: "Customer contacted about scope", follow_up_version: 2,
+          }]);
+          await owner.page.reload();
+          await expect(leads.leadList.getByRole("button", { name: "Open enquiry from Lead Access Customer" })).toContainText("Contacted");
+        });
+      }
+    } finally {
+      await anon.context.close();
+    }
+  });
+
   test(
     "IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry",
     async ({ browser, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
