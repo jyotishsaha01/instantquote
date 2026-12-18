@@ -18535,5 +18535,347 @@
       },
       "originalAuditAndR01Preserved": true
     }
+  },
+  "r02B1": {
+    "startingQaCheckpoint": "d650fa36669b7d9d72ab06891d6d6b7c6dcaef3e",
+    "applicationBaseline": "d53fc4d1977f6784b56220fba58ed1a24326f717",
+    "executedQaCommit": "b4b5da6e7dedb61faae965caa96568ea37962da4",
+    "run": {
+      "id": "b1-verified-checkpoint",
+      "browser": "chromium",
+      "workers": 1,
+      "retries": 0,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 0,
+      "durationMs": 20174.684,
+      "localEvidence": "/private/tmp/iq-r02a.kG0s51/evidence/b1-verified-checkpoint",
+      "resultsSha256": "86600a4d17615001748ca7c6a40a8cec784bf09753140af0427ea0cbff90b2ef",
+      "inventory": {
+        "hosted": {
+          "title": "IQ-P4-02-CE18-PARITY: hosted renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-b07dd436ab61983f8807",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "inline": {
+          "title": "IQ-P4-02-CE18-PARITY: inline renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-6fd937f599c7387e6efe",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "popup": {
+          "title": "IQ-P4-02-CE18-PARITY: popup renderer, conditional pricing and durable receipt @phase4 @pricing",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 1526,
+          "specId": "58b0f4775e599ab103e9-6bd3fd1098d0ac197250",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "wizard": {
+          "title": "IQ-P4-03-TC001 IQ-P4-03-TC007: Two-choice website integration flow, interruption recovery & mobile responsiveness @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 21,
+          "specId": "eb3cd817d4a572fd0080-51b4d109d4575591e5f2",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "resize": {
+          "title": "WordPress resize adapter applies bounded heights only to its matching inline iframe @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 835,
+          "specId": "eb3cd817d4a572fd0080-eae78327479d7c312666",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "scanner": {
+          "title": "IE29 IE63 IE68: Pinned scanner consumes resolved public HTML evidence @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1428,
+          "specId": "eb3cd817d4a572fd0080-f0e1e7c1db0cbc8efc48",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "approval": {
+          "title": "IE25: WordPress approval persists only the selected quotation and site @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1475,
+          "specId": "eb3cd817d4a572fd0080-da9dedfeb06e2f0b422b",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "entitlement": {
+          "title": "IE21 IE57: Free installation entitlement and scoped workspace roles @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 1538,
+          "specId": "eb3cd817d4a572fd0080-88bcc07bf07b42e7f185",
+          "browser": "chromium",
+          "status": "passed"
+        },
+        "coexistence": {
+          "title": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX: Same-form coexisting methods, UI method swap, centralized lead inbox, Free allowance, progressive disclosure, no-jargon/no-support self-serve & failed setup preservation @phase4 @integration",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 2170,
+          "specId": "eb3cd817d4a572fd0080-a598e89d5aa99c54acb8",
+          "browser": "chromium",
+          "status": "passed"
+        }
+      }
+    },
+    "validation": {
+      "typescript": "Passed against pinned application with QA overlay",
+      "traceability": "381 requirements, 122 historical Not Run cases, 61 priority requirements, 10 release gates",
+      "frameworkSelfChecks": "25 passed, 1 skipped (separate Git-pinned schema harness was not configured)"
+    },
+    "requirements": {
+      "IE05": {
+        "acceptanceCriterion": "Automatic height adjustment on supported parents; authenticated-by-origin/source bounded resize messaging.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence",
+          "resize"
+        ],
+        "observed": "Observed a real resize from the expected iframe and HTTPS origin, applied its exact height, kept the sibling unchanged and checked adapter bounds.",
+        "remainingAutomation": "Independent negative coverage for rejected senders remains unverified.",
+        "manualOrExternal": "Supported external parents and physical browser combinations."
+      },
+      "IE08": {
+        "acceptanceCriterion": "Reuse hosted renderer and pricing engine.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "hosted",
+          "inline",
+          "popup"
+        ],
+        "observed": "Observed conditional pricing and exact, range and manual-review outcomes through each renderer, with independent expected values and durable receipts after republication.",
+        "remainingAutomation": null,
+        "manualOrExternal": null
+      },
+      "IE17": {
+        "acceptanceCriterion": "HTTPS, scoped frame policies and secure cross-origin messages.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence"
+        ],
+        "observed": "Verified authorized HTTPS widget manifest headers and scoped embed frame policy. An ordinary unconnected origin could not mount the widget.",
+        "remainingAutomation": "Complete rejection coverage for cross-window messages remains unverified.",
+        "manualOrExternal": "Live external installation and other browser engines."
+      },
+      "IE19": {
+        "acceptanceCriterion": "Privacy-conscious source attribution, unknown when not verifiable.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence"
+        ],
+        "observed": "Submitted enquiries through actual surfaces and reconciled source buckets. Unsupported attribution recorded as unknown.",
+        "remainingAutomation": "Attribution privacy and evidence-validation branches remain incompletely exercised in this checkpoint.",
+        "manualOrExternal": null
+      },
+      "IE21": {
+        "acceptanceCriterion": "Enforce existing entitlements; do not invent downgrade policy.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "entitlement",
+          "coexistence"
+        ],
+        "observed": "Free owner and manager setup worked. Member actions and over-tier/over-limit publications were rejected without changing the active quotation.",
+        "remainingAutomation": null,
+        "manualOrExternal": "DEF-01 downgrade policy remains open."
+      },
+      "IE29": {
+        "acceptanceCriterion": "Automatic installation verification where evidence permits; honest unknown otherwise.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "scanner",
+          "wizard",
+          "coexistence"
+        ],
+        "observed": "Controlled public HTML distinguished placement present and absent. Real local server verification returned unverified for an unreachable synthetic site.",
+        "remainingAutomation": "No browser-to-verifier successful placement run against a reachable external site.",
+        "manualOrExternal": "Genuine connected public site verification."
+      },
+      "IE40": {
+        "acceptanceCriterion": "Secure scoped authorization without manual credentials.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "approval"
+        ],
+        "observed": "Declining approval created no grant. A consented connection exchanged only the selected quotation and host grant, then cleared its pending state.",
+        "remainingAutomation": "Expiry and the complete scope and replay rejection matrix remain unverified.",
+        "manualOrExternal": "Live WordPress connector under DEF-04."
+      },
+      "IE55": {
+        "acceptanceCriterion": "All methods use same active published generator/configuration.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence",
+          "hosted",
+          "inline",
+          "popup"
+        ],
+        "observed": "Actual website button, hosted, inline and popup used the same published generator and independent pricing. Existing installs followed republication without reinstallation.",
+        "remainingAutomation": null,
+        "manualOrExternal": null
+      },
+      "IE57": {
+        "acceptanceCriterion": "No separate fee for basic integration; existing approved plan allowances apply.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "entitlement",
+          "coexistence"
+        ],
+        "observed": "Basic integration worked on Free; generator caps and existing workspace permissions still applied.",
+        "remainingAutomation": null,
+        "manualOrExternal": "DEF-10 commercial billing remains separate."
+      },
+      "IE63": {
+        "acceptanceCriterion": "Lightweight automatic platform detection using public signals.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "scanner",
+          "wizard",
+          "coexistence"
+        ],
+        "observed": "Pinned scanner recognized six platform signatures and a controlled two-hop public HTML response. The real wizard handled unknown detection.",
+        "remainingAutomation": "The positive detector-to-wizard path used a controlled boundary rather than a reachable site.",
+        "manualOrExternal": "Independent live platform verification including Wix under DEF-05."
+      },
+      "IE68": {
+        "acceptanceCriterion": "Secure scanner: public HTTP(S) destinations only, reject internal/private/loopback/link-local/cloud metadata and unsafe redirects; validate DNS and resolved destination, limit redirects/time/size, rate limit; no credentialed fetches.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "scanner"
+        ],
+        "observed": "The injected resolver and transport confirmed canonical public hops, resolved destination selection and bounded positive flow without contacting external systems.",
+        "remainingAutomation": "Full defensive scanner limit and destination-rejection coverage is not represented by this run.",
+        "manualOrExternal": null
+      },
+      "IE70": {
+        "acceptanceCriterion": "Incomplete/failed integration never prevents use of published quotation.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence"
+        ],
+        "observed": "An unconnected widget failed to mount, and an incomplete verification stayed unverified. The independent published link still priced and durably accepted an enquiry.",
+        "remainingAutomation": null,
+        "manualOrExternal": "Live connector failure modes remain external release checks."
+      },
+      "PW11": {
+        "acceptanceCriterion": "Reuse public renderer and approved configuration.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "popup"
+        ],
+        "observed": "The managed popup used the approved renderer, pricing controls and current published settings under exact, range and manual-review modes.",
+        "remainingAutomation": null,
+        "manualOrExternal": null
+      },
+      "PW18": {
+        "acceptanceCriterion": "Secure cross-origin communication per IE17/IE68 and section 4.5 where applicable.",
+        "automationCompleteness": "Partial",
+        "focusedExecution": "Passed",
+        "tests": [
+          "coexistence",
+          "resize"
+        ],
+        "observed": "Scoped, authorized frames exchanged real lifecycle messages. Escape restored focus, reopening retained input, the sibling was unchanged and an unconnected origin did not mount.",
+        "remainingAutomation": "Complete rejected-message and scanner dependency evidence remains outstanding.",
+        "manualOrExternal": "Physical Safari and installed connector verification."
+      },
+      "PW22": {
+        "acceptanceCriterion": "Basic popup available to Free customers within approved limits; no separate fee.",
+        "automationCompleteness": "Complete",
+        "focusedExecution": "Passed",
+        "tests": [
+          "entitlement",
+          "coexistence"
+        ],
+        "observed": "The Free workspace mounted, reopened and submitted through the basic popup. Existing publication limits were unchanged.",
+        "remainingAutomation": null,
+        "manualOrExternal": "DEF-10 commercial billing remains separate."
+      }
+    },
+    "automationCorrections": [
+      "Valid HTTPS fixture hosts and observable browser CORS failures",
+      "Current managed widget installation before popup connection",
+      "Valid pricing fixture without unrelated inherited conditions",
+      "Correct fallback path, CTA stage and popup locators"
+    ],
+    "confirmedApplicationDefects": [],
+    "cumulative": {
+      "target": 95,
+      "requirementsWithRecordedRemediation": 77,
+      "fullyAutomatedInSource": [
+        "HP09",
+        "HC11",
+        "IE31",
+        "IE53",
+        "IE56",
+        "IE25",
+        "LM18",
+        "IE08",
+        "IE21",
+        "IE55",
+        "IE57",
+        "IE70",
+        "PW11",
+        "PW22"
+      ],
+      "fullyAutomatedWithLocalExecution": [
+        "HC11",
+        "IE31",
+        "IE53",
+        "IE56",
+        "IE25",
+        "LM18",
+        "IE08",
+        "IE21",
+        "IE55",
+        "IE57",
+        "IE70",
+        "PW11",
+        "PW22"
+      ],
+      "partiallyAutomatedWithRemediation": 63,
+      "untouchedRemediationIds": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "ES23",
+        "ES28",
+        "LM14",
+        "QM05",
+        "BR07",
+        "EN10",
+        "EN17",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP14",
+        "SP21"
+      ]
+    },
+    "nextTask": "Start with IE40 ordinary scoped authorization expiry, then connect positive detection and installation verification through the real wizard in a controlled environment. B2 and R03 remain outside this checkpoint."
   }
 }
