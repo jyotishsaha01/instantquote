@@ -18334,6 +18334,26 @@
         "failed": 0
       },
       "originalAuditAndR01Preserved": true
+    },
+    "pendingWork": {
+      "id": "IE05",
+      "codeBaseline": "e6f7fab",
+      "applicationBaseline": "d53fc4d",
+      "unvalidatedPatch": "/private/tmp/iq-r02a.kG0s51/evidence/IE05-unvalidated.patch",
+      "validation": "Not credited in the cumulative count",
+      "attempts": [
+        {
+          "runId": "r02-a-14",
+          "status": "Failed",
+          "finding": "The WordPress adapter does not register HTTP iframes. The synthetic WordPress fixture must use HTTPS."
+        },
+        {
+          "runId": "r02-a-15",
+          "status": "Failed",
+          "finding": "Routed HTTPS fixture registers the iframe and the pinned renderer returns 200 with the expected parent and instance. No resize is applied at the parent. Evidence does not distinguish the routing/HTTPS fixture from application behavior."
+        }
+      ],
+      "next": "For IE05, inspect the real HTTPS iframe message origin, source, instance and height, prove the authorized parent sees the update and the sibling stays unchanged, then validate the adapter bounds separately. Continue with the remaining R02-A requirements only after that checkpoint."
     }
   }
 }
