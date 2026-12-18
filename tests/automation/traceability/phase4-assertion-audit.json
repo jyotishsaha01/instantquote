@@ -18215,7 +18215,125 @@
         "localEvidence": "/private/tmp/iq-r02a.kG0s51/evidence",
         "applicationDefectsConfirmed": [],
         "next": "Complete the P07 production-mode rerun and reconcile IE31, IE53, IE56 and IE70 before continuing R02-A."
+      },
+      {
+        "codeCommit": "e71c4f0",
+        "requirementUpdates": {
+          "IE31": {
+            "automatedAssertionCoverage": "Complete for code-free removal and retention",
+            "execution": "Passed on Chromium with a disposable local host fixture",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2218",
+            "assertions": "Dashboard removal preserves the published configuration, four original enquiry snapshots and both other saved connections.",
+            "remaining": "Confirm native WordPress removal behavior on a released installation separately."
+          },
+          "IE53": {
+            "automatedAssertionCoverage": "Complete for coexistence on the same generator",
+            "execution": "Passed on Chromium with a disposable local host fixture",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2079",
+            "assertions": "Distinct inline, popup and button records coexist. The managed inline and popup actually render and accept enquiries. The separately attributed button and shared links remain usable.",
+            "remaining": "Launch browsers and external site installations remain outstanding."
+          },
+          "IE56": {
+            "automatedAssertionCoverage": "Complete for the sampled centralized lead workflow",
+            "execution": "Passed on Chromium with a disposable local host fixture",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2166",
+            "assertions": "Four distinct records from four customer entry methods agree with the same workspace inbox at USD 150.00, the approved published version and expected attribution.",
+            "remaining": "Real installed sites and device verification remain separate."
+          },
+          "IE70": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed the inconclusive detection and independent hosted submission control on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2271",
+            "assertions": "Detect stub returns honest unknown/unreachable, inline setup shows its fallback instructions, and a separate hosted customer gets an actual durable exact-price receipt while the publication stays unchanged.",
+            "remaining": "Add an actual failed installation/verifier path with the same durable hosted counterproof."
+          }
+        },
+        "attempts": [
+          {
+            "runId": "r02-a-06",
+            "failed": 1,
+            "rootCause": "Popup configuration after connection raced the automatic health update and returned 409. Configured the initial display before connection."
+          },
+          {
+            "runId": "r02-a-07 through r02-a-09",
+            "failed": 3,
+            "rootCause": "Chromium refused loopback widget scripts from the synthetic HTTPS host. A scoped permission did not resolve it."
+          },
+          {
+            "runId": "r02-a-10 through r02-a-12",
+            "failed": 3,
+            "rootCause": "Scoped loopback address-space override allowed the widget. Corrected an ambiguous popup link locator, the saved Verify wizard step, and the default button method selection."
+          },
+          {
+            "runId": "r02-a-13",
+            "passed": 1,
+            "failed": 0,
+            "selector": "P07-COEXISTENCE",
+            "evidence": "/private/tmp/iq-r02a.kG0s51/evidence/attempt-13",
+            "diffChecksum": "66469339cbbad77c1b9896defc754b93888c517565a179a35a9c534ccede47d3"
+          }
+        ],
+        "runtime": "Production-mode launch of pinned d53fc4d on loopback using chromium, one worker, no retries. Temporary Playwright config added --ip-address-space-overrides=127.0.0.1:37017=public to the isolated browser for the functional test. No security conclusions drawn from the override.",
+        "static": "QA branch TypeScript noEmit, traceability manifest validation, and git diff --check passed.",
+        "applicationDefectsConfirmed": [],
+        "next": "R02-A IE05: observe the mounted inline frame resize when customer content changes and preserve the existing adapter assertions."
       }
-    ]
+    ],
+    "cumulative": {
+      "target": 95,
+      "requirementsWithRecordedRemediation": 64,
+      "fullyAutomatedInSource": [
+        "HP09",
+        "HC11",
+        "IE31",
+        "IE53",
+        "IE56"
+      ],
+      "fullyAutomatedWithLocalExecution": [
+        "HC11",
+        "IE31",
+        "IE53",
+        "IE56"
+      ],
+      "partiallyAutomatedWithRemediation": 59,
+      "untouchedRemediationIds": [
+        "IE05",
+        "IE17",
+        "IE19",
+        "IE25",
+        "IE29",
+        "IE40",
+        "IE63",
+        "IE68",
+        "PW18",
+        "PW22",
+        "HC13",
+        "HC24",
+        "HC25",
+        "ES04",
+        "ES23",
+        "ES28",
+        "LM14",
+        "LM18",
+        "QM05",
+        "BR07",
+        "EN10",
+        "EN17",
+        "SP05",
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09",
+        "SP10",
+        "SP12",
+        "SP14",
+        "SP21"
+      ],
+      "latestRepresentativeScenarioExecution": {
+        "passed": 2,
+        "failed": 0
+      },
+      "originalAuditAndR01Preserved": true
+    }
   }
 }
