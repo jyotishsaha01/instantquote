@@ -931,7 +931,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
 
   test(
     "IQ-P4-06-P10-HEALTH-MATRIX-AND-PLUGIN-CHECKS: Centralized method health switching, automatic WP+mode-change rechecks, pending progress, plugin failed vs unverified states & oracle calculation validation @phase4 @integration @security",
-    async ({ browser, provisionTenantPair, qaEnv }, testInfo) => {
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
       test.setTimeout(120_000);
       attachTraceability(testInfo, {
         phase: "4",
@@ -945,7 +945,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           "Integration health opens via both entry button and per-item Check health, switches cleanly across Hosted/Button/Inline/Popup without state leakage; WP connection and Inline->Popup mode switch trigger automatic checks; manual Check asserts pending aria-busy progress; connected WP plugin shows unverified while disconnected shows failed and button omits plugin row; valid defaults yield rendering=pass reconciling $150.00 oracle while inline and missing-default forms stay unverified.",
       });
 
-      const { workspaceA, workspaceB, ownerA, ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const { workspace: workspaceA, owner: ownerA } = await provisionWorkspaceWithPlan({ plan: "free", market: "US" });
+      const { workspace: workspaceB, owner: ownerB } = await provisionWorkspaceWithPlan({ plan: "free", market: "US" });
       const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "cleaning");
       const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
       const savedA = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draftA.revision, {
@@ -956,7 +957,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         pricingModel: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 12_000, minimum: 0, surcharge: 0, discount: 0 },
-        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 3000, options: [] }],
+        fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 3000, options: [],
+          settings: { preset: "quantity", defaultValue: "1" } }],
       });
       expect((await publishForm(ownerA.api, workspaceA.id, formA, savedA.revision)).status).toBe(200);
 
@@ -968,25 +970,44 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         conditions: undefined,
         pricingModel: undefined,
         pricing: { base: 9000, minimum: 0, surcharge: 0, discount: 0 },
-        fields: [{ id: "access_req", label: "Gate access code", kind: "text", required: true, options: [] }],
+        fields: [{ id: "access_req", label: "Gate access code", kind: "text", required: true, rate: 0, options: [] }],
       });
       expect((await publishForm(ownerB.api, workspaceB.id, formB, savedB.revision)).status).toBe(200);
 
       // Scan #1 (Workspace A): Hosted health confirms rendering=pass and matches $150.00 ($120 base + 1*$30) oracle in public browser
       const hostRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, action: "health" });
       expect(hostRes.status()).toBe(200);
-      expect((await hostRes.json()).checks).toMatchObject({ hosted: "pass", qr: "pass", publication: "pass", rendering: "pass" });
+      const configuredReport = await hostRes.json();
+      expect(configuredReport.checks).toMatchObject({ hosted: "pass", qr: "pass", publication: "pass", rendering: "pass" });
 
       // Workspace B Scan #1: Valid hosted page with required empty default triggers honest `rendering: "unverified"`
       const unconfRes = await ownerB.api.postWebsiteIntegration(workspaceB.id, { form: formB.id, action: "health" });
       expect(unconfRes.status()).toBe(200);
-      expect((await unconfRes.json()).checks).toMatchObject({ hosted: "pass", publication: "pass", rendering: "unverified" });
+      const incompleteReport = await unconfRes.json();
+      expect(incompleteReport.checks).toMatchObject({ hosted: "pass", publication: "pass", rendering: "unverified" });
+      const persistedRendering = () => harness.queryJsonRows(`
+        select id, hosted_health->'checks'->>'rendering' as rendering
+        from public.workspace_quote_forms
+        where (workspace_id, id) in (('${workspaceA.id}', '${formA.id}'), ('${workspaceB.id}', '${formB.id}'))
+      `);
+      expect(persistedRendering()).toEqual(expect.arrayContaining([
+        { id: formA.id, rendering: "pass" }, { id: formB.id, rendering: "unverified" },
+      ]));
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
         expect(calculateConfiguredQuoteOracle({ baseCents: 12_000, lineItems: [{ cents: 3000 }] }).totalCents).toBe(15_000);
         await anon.page.goto(`/quote/${formA.slug}`);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$150.00");
+        await expect(anon.page.getByRole("spinbutton", { name: "Rooms" })).toHaveValue("1");
+        await expect(anon.page.locator('.estimate [role="status"]').first()).toContainText("$150.00");
+        await anon.page.goto(`/quote/${formB.slug}`);
+        await expect(anon.page.getByLabel("Gate access code")).toHaveValue("");
+        await expect(anon.page.locator('.estimate [role="status"] strong')).toHaveText("Complete the required details");
+        await anon.page.getByLabel("Gate access code").fill("Side gate");
+        await expect(anon.page.locator('.estimate [role="status"] strong')).toHaveText("$90.00");
+        expect(persistedRendering()).toEqual(expect.arrayContaining([
+          { id: formA.id, rendering: "pass" }, { id: formB.id, rendering: "unverified" },
+        ]));
 
         // Create 3 installations on formA: Connected WP (Inline->Popup), Pending WP (disconnected), and Shopify Button
         const wpSiteA = "https://p10-wp-connected.example.com/";
