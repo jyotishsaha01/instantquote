@@ -18386,40 +18386,135 @@
         "static": "TypeScript noEmit and git diff --check passed.",
         "applicationDefectsConfirmed": [],
         "next": "R02-A PW22: reconcile the positive Free popup enquiry with the actual unmodified Free policy, applicable quota, and absence of billing effects."
+      },
+      {
+        "codeCommits": [
+          "e8b367a",
+          "8ff2403"
+        ],
+        "applicationBaseline": "d53fc4d",
+        "requirementUpdates": {
+          "PW22": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2115",
+            "assertions": "Actual basic popup on an unmodified default Free workspace accepts and persists a real synthetic enquiry. Default policy and publishing limit stay unchanged and no automatic email is queued.",
+            "remaining": "Approved quota boundary and no separate billing effects still need evidence appropriate to billing availability."
+          },
+          "ES04": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:17",
+            "assertions": "Exact field/code denials and accepted normalization across email-only, phone, and either, with durable amounts, original publication versions, and zero rows for rejected inputs.",
+            "remaining": "Additional invalid format/length boundaries and the complete customer UI validation matrix."
+          },
+          "LM18": {
+            "automatedAssertionCoverage": "Complete for basic lead management in each approved tier",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-d-lead-management.spec.ts:17",
+            "assertions": "Released plan assignment, real customer enquiry, permitted read, follow-up update, exact persistence and reload were confirmed for Free, Starter, Growth and Agency."
+          },
+          "SP12": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:106",
+            "assertions": "Free and unauthorized API roles cannot queue. Authorized eligible capture is tied to the exact revision-bound job. Downgraded pending jobs skip and remain skipped after eligibility returns, without modifying customer records. Scoped local worker only.",
+            "remaining": "Preference opt-out dispatch controls and external delivery gates."
+          },
+          "ES32": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium after correcting fixtures",
+            "reference": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:295",
+            "assertions": "A real customer enquiry and outbox control persist. An interactive sample and read-only published placement preview, followed by a real hosted health check, leave protected records and public events unchanged.",
+            "remaining": "Other preview and integration modes."
+          },
+          "EN12": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed on Chromium",
+            "reference": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:477",
+            "assertions": "Recovered local worker and terminal retry limits now have runtime evidence."
+          },
+          "RT05": {
+            "automatedAssertionCoverage": "Partial",
+            "execution": "Passed the Free last-slot race in Chromium",
+            "reference": "tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:524",
+            "remaining": "Other quotas and transition policies."
+          }
+        },
+        "attempts": [
+          {
+            "runId": "resume-PW22-free",
+            "passed": 1,
+            "failed": 0
+          },
+          {
+            "runId": "resume-LM18",
+            "passed": 1,
+            "failed": 0
+          },
+          {
+            "runId": "resume-ES04",
+            "passed": 1,
+            "failed": 0
+          },
+          {
+            "runId": "resume-D-controls",
+            "passed": 2,
+            "failed": 1,
+            "finding": "EN12 and RT05 passed. ES32 used an exact label that excluded the required field suffix."
+          },
+          {
+            "runId": "resume-ES32-retest",
+            "failed": 1,
+            "finding": "Real placement preview is read-only. Replaced invalid edit attempt with disabled-field and independently calculated default-price assertions."
+          },
+          {
+            "runId": "resume-ES32-inspect",
+            "passed": 1,
+            "failed": 0
+          },
+          {
+            "runId": "resume-SP12",
+            "passed": 1,
+            "failed": 0
+          }
+        ],
+        "static": "TypeScript noEmit, traceability manifest and git diff --check passed.",
+        "applicationDefectsConfirmed": [],
+        "next": "R02-A IE17: reconcile authorized manifest and embed framing contracts for an actually mounted supported origin, keeping unsupported-origin obligations separate."
       }
     ],
     "cumulative": {
       "target": 95,
-      "requirementsWithRecordedRemediation": 70,
+      "requirementsWithRecordedRemediation": 74,
       "fullyAutomatedInSource": [
         "HP09",
         "HC11",
         "IE31",
         "IE53",
         "IE56",
-        "IE25"
+        "IE25",
+        "LM18"
       ],
       "fullyAutomatedWithLocalExecution": [
         "HC11",
         "IE31",
         "IE53",
         "IE56",
-        "IE25"
+        "IE25",
+        "LM18"
       ],
-      "partiallyAutomatedWithRemediation": 64,
+      "partiallyAutomatedWithRemediation": 67,
       "untouchedRemediationIds": [
         "IE17",
         "IE68",
         "PW18",
-        "PW22",
         "HC13",
         "HC24",
         "HC25",
-        "ES04",
         "ES23",
         "ES28",
         "LM14",
-        "LM18",
         "QM05",
         "BR07",
         "EN10",
@@ -18430,14 +18525,13 @@
         "SP08",
         "SP09",
         "SP10",
-        "SP12",
         "SP14",
         "SP21"
       ],
       "latestRepresentativeScenarioExecution": {
-        "passed": 5,
+        "passed": 11,
         "failed": 0,
-        "meaning": "Latest distinct results across hosted health, coexistence, adapter bounds, scoped approval and detection/verification wizard. Historical failed attempts preserved separately."
+        "meaning": "Latest results for eleven distinct focused scenarios across the continuation, including the prior hosted health pass. Failed intermediate runs remain preserved; this is not a suite result."
       },
       "originalAuditAndR01Preserved": true
     }
