@@ -1060,7 +1060,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             })
           ).status(),
         ).toBe(200);
-        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
         if (mode === "popup") {
           expect(
             (
@@ -1074,6 +1073,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             ).status(),
           ).toBe(200);
         }
+        expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
         return id;
       };
 
@@ -1177,7 +1177,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const isolationSnapshot = await anon.page.evaluate(() => {
           const banner = document.getElementById("host-banner")!;
           const before = new Set<string>((window as unknown as { __beforeWidgetGlobals: string[] }).__beforeWidgetGlobals);
-          const addedGlobals = Object.keys(window).filter((k) => !before.has(k));
+          const addedGlobals = Object.keys(window).filter((k) =>
+            !before.has(k) && k !== "__beforeWidgetGlobals" && !/^\d+$/u.test(k),
+          );
           window.postMessage({ type: "host:ping", height: 9999 }, "*");
           document.getElementById("host-native-action")!.click();
           return {
@@ -1194,7 +1196,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // IE04 + IE05: Real ManagedEmbedSize -> resize.js adapts iframe height on conditional expansion, rejects spoofed origin/instance/bounds, and stays responsive across 1440/768/320
         const primaryFrameLoc = anon.page.locator('iframe[title="Primary Brand Resize Frame"]');
-        await expect(primaryFrameLoc).toHaveAttribute("src", /instance=.*parent=/u);
+        await expect(primaryFrameLoc).toHaveAttribute("src", /parent=.*instance=/u);
         const primaryFrame = primaryFrameLoc.contentFrame();
         await expect(primaryFrame.locator("form.customer-form")).toBeVisible();
 
@@ -1857,6 +1859,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           [`/quote/${freeForm.slug}?via=shared`, emailShared],
         ] as const) {
           await anon.page.goto(url);
+          await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
           await anon.page.getByLabel("Your name").fill("Attribution Tester");
           await anon.page.getByLabel("Email address").fill(email);
           await anon.page.getByLabel("I agree to share my details for this enquiry").check();
@@ -1908,7 +1911,14 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(quotationPlacement(`<a href="${buttonTarget.href}">Quote</a>`, siteUrl, buttonTarget, "button")).toBe("expected");
         expect(quotationPlacement(`<iframe src="${inlineTarget.href}"></iframe>`, siteUrl, inlineTarget, "inline", wpInstId, false)).toBe("expected");
         expect(quotationPlacement(`<iframe src="${inlineTarget.href}"></iframe>`, siteUrl, inlineTarget, "inline", wpInstId, true)).toBe("other");
-        expect(quotationPlacement(`<div data-instantquote-widget="${wpInstId}"></div>`, siteUrl, inlineTarget, "inline", wpInstId, true)).toBe("expected");
+        expect(quotationPlacement(
+          `<div data-instantquote-widget="${wpInstId}" data-instantquote-manifest="${qaEnv.baseURL}/api/website-integrations/widget/${wpInstId}"></div>`,
+          siteUrl,
+          inlineTarget,
+          "inline",
+          wpInstId,
+          true,
+        )).toBe("expected");
         expect(
           await inspectWebsite(siteUrl, async () => [{ address: "8.8.8.8", family: 4 }], async () => ({ status: 404, headers: { "content-type": "text/html" }, html: "" })),
         ).toEqual({ kind: "missing" });

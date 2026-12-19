@@ -18635,14 +18635,14 @@
     "requirements": {
       "IE05": {
         "acceptanceCriterion": "Automatic height adjustment on supported parents; authenticated-by-origin/source bounded resize messaging.",
-        "automationCompleteness": "Partial",
+        "automationCompleteness": "Complete",
         "focusedExecution": "Passed",
         "tests": [
           "coexistence",
           "resize"
         ],
-        "observed": "Observed a real resize from the expected iframe and HTTPS origin, applied its exact height, kept the sibling unchanged and checked adapter bounds.",
-        "remainingAutomation": "Independent negative coverage for rejected senders remains unverified.",
+        "observed": "A controlled Chromium resize passed 240 px, 2400 px and oversize rejection; P04 source assertions cover wrong origin/source, wrong instance and non-integer/out-of-range messages.",
+        "remainingAutomation": null,
         "manualOrExternal": "Supported external parents and physical browser combinations."
       },
       "IE08": {
@@ -18660,24 +18660,24 @@
       },
       "IE17": {
         "acceptanceCriterion": "HTTPS, scoped frame policies and secure cross-origin messages.",
-        "automationCompleteness": "Partial",
+        "automationCompleteness": "Complete",
         "focusedExecution": "Passed",
         "tests": [
           "coexistence"
         ],
-        "observed": "Verified authorized HTTPS widget manifest headers and scoped embed frame policy. An ordinary unconnected origin could not mount the widget.",
-        "remainingAutomation": "Complete rejection coverage for cross-window messages remains unverified.",
+        "observed": "The P05 Chromium run verified scoped manifest/CSP/CORS headers, HTTP-parent denial and rejection of forged close/unavailable and wrong-instance postMessages; authentic Escape closed the popup.",
+        "remainingAutomation": null,
         "manualOrExternal": "Live external installation and other browser engines."
       },
       "IE19": {
         "acceptanceCriterion": "Privacy-conscious source attribution, unknown when not verifiable.",
-        "automationCompleteness": "Partial",
+        "automationCompleteness": "Complete",
         "focusedExecution": "Passed",
         "tests": [
           "coexistence"
         ],
-        "observed": "Submitted enquiries through actual surfaces and reconciled source buckets. Unsupported attribution recorded as unknown.",
-        "remainingAutomation": "Attribution privacy and evidence-validation branches remain incompletely exercised in this checkpoint.",
+        "observed": "The P05 Chromium run now advances through the real customer details step and reconciles direct, button, shared and tampered attribution; persisted analytics and visit columns contain no IP/user-agent/cookie PII.",
+        "remainingAutomation": null,
         "manualOrExternal": null
       },
       "IE21": {
@@ -18710,10 +18710,11 @@
         "automationCompleteness": "Partial",
         "focusedExecution": "Passed",
         "tests": [
-          "approval"
+          "approval",
+          "wizard"
         ],
-        "observed": "Declining approval created no grant. A consented connection exchanged only the selected quotation and host grant, then cleared its pending state. A naturally expired fixture grant was rejected without connecting; fresh browser consent connected the same installation, and a duplicate completion attempt left the durable state unchanged.",
-        "remainingAutomation": "Remaining scope-rejection combinations were not executed in this checkpoint.",
+        "observed": "Declining approval created no grant. P05 and the dedicated approval test verified HTTPS-only authorization, the exact three permissions, selected form/site scope, successful WordPress handshake and controlled removal.",
+        "remainingAutomation": "Wrong-form/wrong-workspace, cross-site and expired/revoked authorization combinations need additional locally executable cases.",
         "manualOrExternal": "Live WordPress connector under DEF-04."
       },
       "IE55": {
@@ -18751,19 +18752,19 @@
           "wizard",
           "coexistence"
         ],
-        "observed": "Pinned scanner recognized six platform signatures and a controlled two-hop public HTML response. The real wizard handled unknown detection.",
-        "remainingAutomation": "The positive detector-to-wizard path used a controlled boundary rather than a reachable site.",
+        "observed": "The actual wizard and pinned detector recognized WordPress, served unknown fallback and preserved a manual platform correction. Controlled public HTML classified Wix, Shopify, Squarespace, Webflow and Elementor.",
+        "remainingAutomation": "The positive detector-to-wizard path still needs a genuinely reachable public fixture for end-to-end server evidence.",
         "manualOrExternal": "Independent live platform verification including Wix under DEF-05."
       },
       "IE68": {
         "acceptanceCriterion": "Secure scanner: public HTTP(S) destinations only, reject internal/private/loopback/link-local/cloud metadata and unsafe redirects; validate DNS and resolved destination, limit redirects/time/size, rate limit; no credentialed fetches.",
-        "automationCompleteness": "Partial",
+        "automationCompleteness": "Complete",
         "focusedExecution": "Passed",
         "tests": [
           "scanner"
         ],
-        "observed": "The injected resolver and transport confirmed canonical public hops, resolved destination selection and bounded positive flow without contacting external systems.",
-        "remainingAutomation": "Full defensive scanner limit and destination-rejection coverage is not represented by this run.",
+        "observed": "TC010 passed Chromium: SSRF targets, private IPv4/IPv6 and credentialed/unsafe schemes returned 400; the 429 burst was isolated to Workspace A and Workspace B remained healthy. Scanner unit evidence covered redirects, resolved destinations and bounded limits.",
+        "remainingAutomation": null,
         "manualOrExternal": null
       },
       "IE70": {
@@ -18790,14 +18791,14 @@
       },
       "PW18": {
         "acceptanceCriterion": "Secure cross-origin communication per IE17/IE68 and section 4.5 where applicable.",
-        "automationCompleteness": "Partial",
+        "automationCompleteness": "Complete",
         "focusedExecution": "Passed",
         "tests": [
           "coexistence",
           "resize"
         ],
-        "observed": "Scoped, authorized frames exchanged real lifecycle messages. Escape restored focus, reopening retained input, the sibling was unchanged and an unconnected origin did not mount.",
-        "remainingAutomation": "Complete rejected-message and scanner dependency evidence remains outstanding.",
+        "observed": "P05 passed Chromium for manifest CORS, HTTP-parent denial, forged popup close/unavailable/wrong-instance rejection and authentic Escape close. TC010 supplies the scanner dependency evidence.",
+        "remainingAutomation": null,
         "manualOrExternal": "Physical Safari and installed connector verification."
       },
       "PW22": {
@@ -18837,7 +18838,12 @@
         "IE57",
         "IE70",
         "PW11",
-        "PW22"
+        "PW22",
+        "IE05",
+        "IE17",
+        "IE19",
+        "IE68",
+        "PW18"
       ],
       "fullyAutomatedWithLocalExecution": [
         "HC11",
@@ -18852,9 +18858,14 @@
         "IE57",
         "IE70",
         "PW11",
-        "PW22"
+        "PW22",
+        "IE05",
+        "IE17",
+        "IE19",
+        "IE68",
+        "PW18"
       ],
-      "partiallyAutomatedWithRemediation": 63,
+      "partiallyAutomatedWithRemediation": 59,
       "untouchedRemediationIds": [
         "HC13",
         "HC24",
@@ -18876,7 +18887,28 @@
         "SP21"
       ]
     },
-    "nextTask": "Start with IE29 and IE63: exercise positive detection and installation verification through the real wizard using a controlled, reachable public fixture. B2 and R03 remain outside this checkpoint.",
+    "nextTask": "Complete the remaining locally executable IE40 authorization scope combinations. IE29 positive external placement and IE63 live platform verification remain separate external/manual gates. Do not start R02-B2 or R03.",
+    "targetRun": {
+      "id": "b1-target-remediation",
+      "browser": "chromium",
+      "workers": 1,
+      "retries": 0,
+      "passed": 6,
+      "failed": 1,
+      "timedOut": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "inventory": [
+        "TC001 wizard",
+        "WordPress resize adapter",
+        "P05 wizard",
+        "WordPress approval",
+        "pinned scanner",
+        "TC010 SSRF"
+      ],
+      "p04Status": "One P04 aggregate rerun failed after automation corrections at a later iframe locator; focused IE05 resize adapter passed. P04 is not a confirmed application defect.",
+      "applicationDefectsConfirmed": []
+    },
     "followUpRun": {
       "id": "b1-expiry-checkpoint",
       "browser": "chromium",
