@@ -204,6 +204,13 @@ test.describe("Batch C — Aggressive Security, SSRF & Seed-412 Exploratory Suit
       );
       expect(createRes.status()).toBe(201);
       const instA = (await createRes.json()) as { id: string };
+      const readInstallationA = () => harness.queryJsonRows(`
+        select id, workspace_id, form_id, website, platform, method, step,
+          connection_hash is not null as authorized, connected_at is not null as connected
+        from public.workspace_website_integrations where id = '${instA.id}'
+      `);
+      const beforeForeignMutations = readInstallationA();
+      expect(beforeForeignMutations).toHaveLength(1);
 
       // Cross-tenant attacker (Owner B) cannot list, mutate, authorize, toggle widget, verify, or delete Workspace A installation
       expect((await ownerB.api.getWebsiteIntegrations(workspaceA.id, formA.id)).status()).toBe(404);
@@ -218,11 +225,8 @@ test.describe("Batch C — Aggressive Security, SSRF & Seed-412 Exploratory Suit
         expect([403, 404]).toContain(res.status());
       }
 
-      // DB row still exists intact for Owner A
-      const countA = Number(
-        harness.queryScalar(`select count(*) from public.workspace_website_integrations where id = '${instA.id}'`),
-      );
-      expect(countA).toBe(1);
+      // Rejected cross-tenant actions leave the complete installation record unchanged for Owner A.
+      expect(readInstallationA()).toEqual(beforeForeignMutations);
 
       // Anonymous visitor with mismatched installation+parent query or unauthorized popup display fails cleanly (unavailable / unauthorized)
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);

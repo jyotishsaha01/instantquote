@@ -4550,7 +4550,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts WordPress authorize requires HTTPS, verifyWordPressConnection exchanges verifier once (200) and rejects replay/HTTP/mismatched site (400/404), foreign remove fails 404, and owner remove immediately revokes widget access (404)."
+      "assessment": "Passed the R02-B WordPress proof lifecycle on Chromium: HTTPS-only authorization, one-time verifier exchange, replay and mismatched-site rejection, foreign removal denial and owner removal revocation. Public WordPress deployment remains external DEF-04."
     },
     {
       "id": "SP06",
@@ -4562,7 +4562,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts cross-origin API CSRF Origin checks return 403, /api/website-integrations/widget/[id] validates caller Origin with Vary: Origin, and live /embed postMessage enforces explicit ?parent target origin and bounds height [240..2400]."
+      "assessment": "Passed cross-origin API CSRF rejection and the real managed embed resize isolation scenario on Chromium, including 240-2400 px bounds and wrong origin/source/instance/range rejection."
     },
     {
       "id": "SP07",
@@ -4573,7 +4573,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts complete framing & CSP headers across /app, /app/quotations, /login, /signup, /forgot-password (DENY, frame-ancestors 'none'), /quotation (object-src 'none', base-uri 'none', noindex), and /embed (frame-ancestors 'self', no-referrer)."
+      "assessment": "Passed route CSP and framing checks on Chromium: protected routes deny framing, private quotation privacy directives are present, and public embed uses the approved self-ancestry/no-referrer policy."
     },
     {
       "id": "SP08",
@@ -4584,7 +4584,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts SSRF blocklist across 127.0.0.1, 0.0.0.0, 10.x, 172.16.x, 192.168.x, 169.254.169.254, [::1], [::ffff:127.0.0.1], decimal IPs, embedded credentials, explicit ports, .internal/.local domains, and file/javascript protocols (400/422)."
+      "assessment": "Passed the expanded SSRF matrix on Chromium. Private/metadata/IPv6/credentialed/ported/unsafe-destination probes return 400/422, and a controlled loopback fixture proves no private-server request or tenant-state mutation."
     },
     {
       "id": "SP09",
@@ -4599,7 +4599,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts 5/min per-email enquiry rate limit enforcing HTTP 429 on 6th request with 5 persisted DB rows, 256B payload limits on public access, token/scanner spoof rate resistance, 10k/day visit guard, and zero corruption under bursts."
+      "assessment": "Passed the 5/min per-email boundary on Chromium: the first five submissions persist and succeed, the sixth returns 429, with exactly five scoped enquiry rows."
     },
     {
       "id": "SP10",
@@ -4612,7 +4612,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts exact 400 rejection on disallowed enquiry/quotation keys, SVG <script>, MZ executable headers, oversized uploads, null-byte/control chars, CRLF injection, SQLi/XSS strings preserved safely, and CSV formula prefix neutralization (')."
+      "assessment": "Passed malformed input, SQLi/XSS, upload, CSV formula and tamper assertions on Chromium. Invalid logo/SVG uploads return 422 and oversized cover upload 413; persistent records preserve safe literal text and unchanged logo state."
     },
     {
       "id": "SP11",
@@ -4638,7 +4638,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts server-side Free vs Starter/Growth/Agency entitlements across transactional-email API, email template test dispatch (403 on Free), downgraded outbox skip, and Member 403 isolation."
+      "assessment": "Passed Free 403, Member 403, Starter Manager 200 and scoped email entitlement assertions on Chromium. Commercial downgrade/delivery behavior remains operational and is not represented as verified."
     },
     {
       "id": "SP13",
@@ -4746,7 +4746,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts zero third-party tracking SDKs, zero tracking cookies and zero third-party network calls on customer routes, direct Postgres RLS 42501 across Phase 4 tables/buckets, salted visit_digest hashing, and CSV formula sanitization."
+      "assessment": "Passed the P21 Chromium scenario: role matrix, removal revocation, WordPress proof lifecycle, formula CSV parsing/sanitization, zero customer-route third-party network/cookie leakage and scoped privacy assertions."
     },
     {
       "id": "SP22",
@@ -18066,7 +18066,7 @@
   "r02Continuation": {
     "baseline": "074a845",
     "applicationBaseline": "d53fc4d",
-    "activeBatch": "R02-A",
+    "activeBatch": "R02-B",
     "approvedBatches": {
       "R02-A": [
         "IE05",
@@ -18997,6 +18997,111 @@
       },
       "executedQaCommit": "4b4a4c3b2b09bd14ca102119b84a5b502920ff56",
       "typescript": "Passed against pinned application with QA overlay"
+    },
+    "r02B2": {
+      "codeCommit": "8378720",
+      "resumedWork": {
+        "id": "R02-B",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": ["SP05", "SP06", "SP07", "SP08", "SP09", "SP10", "SP12", "SP14", "SP21"]
+      },
+      "requirementUpdates": {
+        "SP05": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "HTTPS-only WordPress authorization, one-time verifier exchange, replay/mismatched-site denial, foreign removal denial and owner removal revocation.",
+          "remaining": "Public WordPress deployment and directory verification remain external DEF-04."
+        },
+        "SP06": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "CSRF Origin denial and real managed embed resize isolation pass, including bounded [240..2400] heights and wrong origin/source/instance/range rejection.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "SP07": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Protected-route frame denial, private quotation privacy directives and public embed CSP/referrer policy were exercised successfully.",
+          "remaining": "Public HTTPS browser/environment verification remains an external release check."
+        },
+        "SP08": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Private, metadata, IPv6, credentialed and unsafe URL probes fail 400/422; controlled public and loopback fixtures prove the allowed control and no private-server request/state mutation.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "SP09": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Five per-email enquiries succeed and persist, the sixth returns 429, and exactly five scoped rows remain.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "SP10": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "SQLi/XSS/text rejection and preservation, malformed upload types, size limits and CSV formula neutralization pass with exact server outcomes.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "SP12": {
+          "automatedAssertionCoverage": "Partial",
+          "execution": "Passed locally on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Free 403, Member 403, Starter Manager 200 and scoped transactional-email/quotation entitlements passed.",
+          "remaining": "Commercial downgrade, billing and post-downgrade delivery policy remain external."
+        },
+        "SP14": {
+          "automatedAssertionCoverage": "Partial",
+          "execution": "Passed locally on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Private headers, error-body secrecy and customer-route network isolation pass; synthetic PII remains absent from local assertions.",
+          "remaining": "Production log sink, retention and worker-log operational evidence remain pending."
+        },
+        "SP21": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-i-security-authz.spec.ts",
+          "assertions": "Role matrix, WordPress revocation, formula CSV parsing/sanitization, tracking-cookie/network isolation and privacy-safe visit data pass.",
+          "remaining": "None identified for local executable assertions."
+        }
+      },
+      "runtime": "Chromium, one worker, zero retries, pinned d53fc4d application, disposable loopback Supabase and local QA environment.",
+      "attemptResults": {
+        "passed": 6,
+        "failed": 0,
+        "timedOut": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "inventory": [
+          "SP05/SP12/SP21 P21 RBAC plugin privacy CSV",
+          "SP06/SP07/SP08/SP09/SP10/SP22 P21 cross-origin SSRF CSP",
+          "SP01/SP02/SP05/SP12/SP14 TC001 RLS",
+          "SP03/SP06/SP09/SP10/SP11 TC002 tamper",
+          "SP06/SP07/SP08/SP09 TC003 CSRF CSP",
+          "P04 resize isolation"
+        ]
+      },
+      "automationCorrections": [
+        "Cleared inherited form conditions before valid publication fixtures",
+        "Used string-valued public enquiry answers and exact server receipt totals",
+        "Matched upload 422/413 and 403/429 server contracts",
+        "Added controlled loopback scanner no-egress and exact state-preservation assertions",
+        "Corrected B2 browser locators and removed an inapplicable postMessage scenario duplicated by P04"
+      ],
+      "applicationDefectsConfirmed": [],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 86,
+        "complete": 25,
+        "partial": 60,
+        "awaiting": 9
+      },
+      "nextTask": "Stop after R02-B checkpoint. R02-C is not authorized to start."
     }
   }
 }

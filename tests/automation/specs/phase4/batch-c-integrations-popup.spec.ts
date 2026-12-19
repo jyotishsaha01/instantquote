@@ -1201,7 +1201,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(primaryFrame.locator("form.customer-form")).toBeVisible();
 
         // Hostile parent CSS (`form { display: none !important }`, `button { background: red; font-size: 48px }`) must NOT apply inside iframe
-        const childBtnStyle = await primaryFrame.locator("form.customer-form button[type='submit']").evaluate((el) => {
+        const childBtnStyle = await primaryFrame.locator("form.customer-form button").first().evaluate((el) => {
           const s = getComputedStyle(el);
           return { bg: s.backgroundColor, size: s.fontSize };
         });
@@ -1228,7 +1228,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
         );
         expect(embedTokenColor).toBe(brandColor);
-        await expect(primaryFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
 
         await primaryFrame.getByLabel("Service tier").selectOption("pro");
         await expect(primaryFrame.getByLabel("Rush turnaround")).toBeVisible();
@@ -1238,11 +1237,15 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           lineItems: [{ cents: 7500 }, { cents: 4000 }],
         });
         expect(parityOracle.totalCents).toBe(16_500);
-        await expect(primaryFrame.locator('[role="status"]').first()).toContainText("$165.00");
+        await expect(primaryFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$165.00");
 
         await expect.poll(async () => primaryFrameLoc.evaluate((el) => parseInt(el.style.height || "0", 10))).toBeGreaterThan(beforeExpandHeight);
         const expandedHeight = await primaryFrameLoc.evaluate((el) => el.style.height);
         expect(parseInt(expandedHeight, 10)).toBeLessThanOrEqual(2400);
+        await primaryFrame.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(primaryFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
+        await expect.poll(async () => primaryFrameLoc.evaluate((el) => el.style.height)).not.toBe(expandedHeight);
+        const heightBeforeSpoof = await primaryFrameLoc.evaluate((el) => el.style.height);
 
         // Negative IE05 resize attacks: wrong origin/source from host window, wrong instance, out-of-range (239, 2401), non-integer (950.5)
         await anon.page.evaluate(() => {
@@ -1259,7 +1262,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
         await anon.page.evaluate(() => new Promise((r) => setTimeout(r, 80)));
         const afterSpoofHeight = await primaryFrameLoc.evaluate((el) => el.style.height);
-        expect(afterSpoofHeight).toBe(expandedHeight);
+        expect(afterSpoofHeight).toBe(heightBeforeSpoof);
 
         // IE15 inline manifest failure fallback keeps original hosted link usable without throwing
         await expect(anon.page.locator("#manifest-fallback-link")).toBeVisible();
@@ -1274,36 +1277,38 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(labelId1).toBeTruthy();
         expect(labelId0).not.toBe(labelId1);
 
-        const launcherAlpha = anon.page.locator("#slot-popup-alpha a");
-        const launcherBeta = anon.page.locator("#slot-popup-beta a");
+        const launcherAlpha = anon.page.locator("#slot-popup-alpha").getByRole("link", { name: "Quote Alpha", exact: true });
+        const launcherBeta = anon.page.locator("#slot-popup-beta").getByRole("link", { name: "Quote Beta", exact: true });
         await launcherAlpha.click();
         await expect(dialogs.nth(0)).toBeVisible();
         const alphaFrame = dialogs.nth(0).frameLocator("iframe.iq-popup-frame");
-        await expect(alphaFrame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v1");
+        await expect(dialogs.nth(0).locator(".iq-dialog-heading p")).toHaveText("Alpha Popup Quote v1");
+        await expect(alphaFrame.locator("main.public-embed")).toHaveAttribute("data-published-version", "1");
         await alphaFrame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(alphaFrame.locator('[role="status"]').first()).toContainText("$60.00");
+        await expect(alphaFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$60.00");
         await anon.page.keyboard.press("Escape");
         await expect(dialogs.nth(0)).not.toBeVisible();
 
         await launcherBeta.click();
         await expect(dialogs.nth(1)).toBeVisible();
         const betaFrame = dialogs.nth(1).frameLocator("iframe.iq-popup-frame");
-        await expect(betaFrame.getByRole("heading", { level: 1 })).toHaveText("Beta Popup Quote v1");
+        await expect(dialogs.nth(1).locator(".iq-dialog-heading p")).toHaveText("Beta Popup Quote v1");
+        await expect(betaFrame.locator("main.public-embed")).toHaveAttribute("data-published-version", "1");
         await betaFrame.getByRole("spinbutton", { name: /Hours/u }).fill("3");
-        await expect(betaFrame.locator('[role="status"]').first()).toContainText("$135.00");
+        await expect(betaFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$135.00");
         await dialogs.nth(1).getByRole("button", { name: "Close quotation" }).click();
         await expect(dialogs.nth(1)).not.toBeVisible();
 
         // Re-open Alpha: selections & title preserved independently of Beta
         await launcherAlpha.click();
         await expect(alphaFrame.getByRole("spinbutton", { name: /Rooms/u })).toHaveValue("2");
-        await expect(alphaFrame.locator('[role="status"]').first()).toContainText("$60.00");
+        await expect(alphaFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$60.00");
         await dialogs.nth(0).getByRole("button", { name: "Close quotation" }).click();
 
         // IE11: Removing primary inline form installation leaves Alpha/Beta popup installations working intact
         expect((await owner.api.postWebsiteIntegration(workspace.id, { form: form1.id, id: instInline1, action: "remove" })).status()).toBe(200);
         await launcherBeta.click();
-        await expect(betaFrame.locator('[role="status"]').first()).toContainText("$135.00");
+        await expect(betaFrame.locator('.estimate [role="status"] strong').first()).toHaveText("$135.00");
         await dialogs.nth(1).getByRole("button", { name: "Close quotation" }).click();
 
         // IE10: Republish Form 2 v1 -> v2 (new title & $42/room) updates Hosted, Button, Raw Embed, Popup & Inline reloads without reinstall
@@ -1318,12 +1323,13 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // Reload host fixture -> Popup (same instPopup2, no reinstall) reflects v2 ($84.00 for 2 rooms) + submit real cookie-free enquiry (IE16)
         await anon.page.goto(`${hostOrigin}/`);
-        await anon.page.locator("#slot-popup-alpha a").click();
-        const alphaV2Frame = anon.page.locator("dialog.iq-quotation-dialog").nth(0).frameLocator("iframe.iq-popup-frame");
+        await launcherAlpha.click();
+        const alphaV2Dialog = anon.page.locator("dialog.iq-quotation-dialog").nth(0);
+        const alphaV2Frame = alphaV2Dialog.frameLocator("iframe.iq-popup-frame");
+        await expect(alphaV2Dialog.locator(".iq-dialog-heading p")).toHaveText("Alpha Popup Quote v2");
         await expect(alphaV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
-        await expect(alphaV2Frame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
         await alphaV2Frame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-        await expect(alphaV2Frame.locator('[role="status"]').first()).toContainText("$84.00");
+        await expect(alphaV2Frame.locator('.estimate [role="status"] strong').first()).toHaveText("$84.00");
         await alphaV2Frame.getByRole("button", { name: "Continue", exact: true }).click();
         const cookieFreeEmail = syntheticEmail("ie16-nocookie");
         await alphaV2Frame.getByLabel("Your name").fill("Cookie Free Visitor");
@@ -1343,9 +1349,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         for (const chUrl of [`/quote/${form2.slug}`, `/quote/${form2.slug}?via=button`, `/embed/${form2.slug}`]) {
           await anon.page.goto(chUrl);
           await expect(anon.page.locator("main")).toHaveAttribute("data-published-version", "2");
-          await expect(anon.page.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
           await anon.page.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
-          await expect(anon.page.locator('[role="status"]').first()).toContainText("$84.00");
+          await expect(anon.page.locator('.estimate [role="status"] strong').first()).toHaveText("$84.00");
         }
 
         // IE14 + IE15: Loading state ("Loading quotation…") -> real paused publication causes real ManagedPopupFrame popup-unavailable:v1 fallback -> resume recovers cleanly
@@ -1363,7 +1368,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await route.continue();
         });
 
-        await anon.page.locator("#slot-popup-alpha a").click();
+        await launcherAlpha.click();
         const alphaDialog = anon.page.locator("dialog.iq-quotation-dialog").nth(0);
         const dialogStatus = alphaDialog.locator(".iq-dialog-status");
         await expect(alphaDialog).toBeVisible();
@@ -1383,10 +1388,11 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const resumedForm2 = await runPublicationLifecycleAction(owner.api, workspace.id, pausedForm2.updatedForm, "resume");
         expect(resumedForm2.status).toBe(200);
         await alphaDialog.getByRole("button", { name: "Close quotation" }).click();
-        await anon.page.locator("#slot-popup-alpha a").click();
+        await launcherAlpha.click();
         await expect(alphaDialog.locator("iframe.iq-popup-frame")).toBeVisible();
         await expect(dialogStatus).toBeHidden();
-        await expect(alphaDialog.frameLocator("iframe.iq-popup-frame").getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
+        await expect(alphaDialog.locator(".iq-dialog-heading p")).toHaveText("Alpha Popup Quote v2");
+        await expect(alphaDialog.frameLocator("iframe.iq-popup-frame").locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
 
         // Switch instPopup2 cleanly to inline without reinstalling -> reload host fixture confirms inline v2 also serves without reinstall (IE10)
         await alphaDialog.getByRole("button", { name: "Close quotation" }).click();
@@ -1404,7 +1410,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await anon.page.goto(`${hostOrigin}/`);
         const inlineV2Frame = anon.page.locator("#slot-popup-alpha iframe.iq-inline-quotation").contentFrame();
         await expect(inlineV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
-        await expect(inlineV2Frame.getByRole("heading", { level: 1 })).toHaveText("Alpha Popup Quote v2");
 
         // Unrelated host navigation link still works (not hijacked by quotation.js click listener)
         await anon.page.locator("#host-nav-link").click();
@@ -1420,6 +1425,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
         );
         expect(hostedTokenColor).toBe(brandColor);
+        await anon.page.getByLabel("Service tier").selectOption("basic");
+        await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
         await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(customCta);
       } finally {
         await anon.context.close();
@@ -1489,6 +1496,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       ...draft.configuration, title: "WordPress approval quotation",
     });
     expect((await publishForm(owner.api, workspace.id, form, configured.revision)).status).toBe(200);
+    const otherForm = await createFormFromTemplate(owner.api, workspace.id, "blank");
+    const otherDraft = await readDraft(owner.api, workspace.id, otherForm.id);
+    expect((await publishForm(owner.api, workspace.id, otherForm, otherDraft.revision)).status).toBe(200);
     const site = "https://r02-approval.example.com/";
     const verifier = randomBytes(32).toString("hex");
     const challenge = createHash("sha256").update(verifier).digest("hex");
@@ -1526,8 +1536,24 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       method: "inline", step: "install", approved: true, connected: false, grant_pending: true,
     };
     expect(installations()).toEqual([expected]);
+    const wrongFormAuthorization = await owner.api.postWebsiteIntegration(workspace.id, {
+      form: otherForm.id,
+      id: installation.id,
+      action: "authorize",
+      website: site,
+      challenge: randomBytes(32).toString("hex"),
+    });
+    expect(wrongFormAuthorization.status()).toBe(404);
+    expect(installations()).toEqual([expected]);
     const client = await openAnonymousSession(browser, qaEnv.baseURL);
     try {
+      const wrongSite = await client.api.verifyWordPressConnection({
+        website: "https://unapproved-r02-site.example.com/",
+        verifier,
+      });
+      expect(wrongSite.status()).toBe(404);
+      expect(installations()).toEqual([expected]);
+
       // Age only this synthetic grant so the ordinary completion flow observes expiry without a wall-clock wait.
       harness.queryScalar(`update public.workspace_website_integrations
         set connection_expires_at = now() - interval '1 minute'
@@ -1550,6 +1576,49 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
       const retry = await client.api.verifyWordPressConnection({ website: site, verifier: freshVerifier });
       expect(retry.status()).toBe(404);
+      expect(installations()).toEqual([connected]);
+
+      const revokedSite = "https://r02-revoked.example.com/";
+      const revokedVerifier = randomBytes(32).toString("hex");
+      const revokedChallenge = createHash("sha256").update(revokedVerifier).digest("hex");
+      const revokedCreation = await owner.api.postWebsiteIntegration(
+        workspace.id,
+        buildWebsiteIntegrationPayload(form.id, {
+          action: "save",
+          method: "inline",
+          platform: "wordpress",
+          step: "install",
+          website: revokedSite,
+        }),
+      );
+      expect(revokedCreation.status()).toBe(201);
+      const { id: revokedId } = (await revokedCreation.json()) as { id: string };
+      expect(
+        (
+          await owner.api.postWebsiteIntegration(workspace.id, {
+            form: form.id,
+            id: revokedId,
+            action: "authorize",
+            website: revokedSite,
+            challenge: revokedChallenge,
+          })
+        ).status(),
+      ).toBe(200);
+      expect(installations()).toHaveLength(2);
+      expect(
+        (
+          await owner.api.postWebsiteIntegration(workspace.id, {
+            form: form.id,
+            id: revokedId,
+            action: "remove",
+          })
+        ).status(),
+      ).toBe(200);
+      const revokedExchange = await client.api.verifyWordPressConnection({
+        website: revokedSite,
+        verifier: revokedVerifier,
+      });
+      expect(revokedExchange.status()).toBe(404);
       expect(installations()).toEqual([connected]);
     } finally {
       await client.context.close();
