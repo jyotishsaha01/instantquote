@@ -7,6 +7,7 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
+import { parseCsvDocument } from "../../helpers/csv.ts";
 import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts";
@@ -14,16 +15,21 @@ import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18)", () => {
-  test("LM18: Basic lead follow-up persists on every released plan @phase4 @enquiry", async ({
+  test("LM14 LM18: Independent plan-tier lead access, follow-up and parsed export @phase4 @enquiry", async ({
     browser, harness, provisionWorkspaceWithPlan, qaEnv,
   }, testInfo) => {
     test.setTimeout(90_000);
     attachTraceability(testInfo, {
       phase: "4", batch: "D", module: "4.8 Lead Management Dashboard",
-      requirementId: "LM18", scenarioId: "Released plans retain basic lead access",
+      requirementId: "LM14,LM18", scenarioId: "Independent released plans retain lead access and export",
       testCaseId: "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY",
     });
     const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+    const csvColumns = [
+      "Enquiry ID", "Received at", "Customer name", "Customer email", "Form title",
+      "Published version", "Status", "Estimate (minor units)", "Currency", "Pricing outcome",
+      "Upper estimate (minor units)", "Customer phone", "Source",
+    ];
     try {
       for (const plan of ["free", "starter", "growth", "agency"] as const) {
         await test.step(plan, async () => {
@@ -37,7 +43,8 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
             ...draft.configuration, pricing: { base: 12_500, minimum: 0, surcharge: 0, discount: 0 },
           });
-          expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+          const published = await publishForm(owner.api, workspace.id, form, saved.revision);
+          expect(published.status, JSON.stringify(published.body)).toBe(200);
           const email = syntheticEmail(`lm18-${plan}`);
           const submitted = await anon.api.submitPublicEnquiry(form.slug, {
             version: 1, submissionKey: randomUUID(), name: "Lead Access Customer", email, consent: true, answers: {},
@@ -45,6 +52,15 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           expect(submitted.status()).toBe(201);
           const { receipt } = await submitted.json() as { receipt: { reference: string; totalCents: number } };
           expect(receipt.totalCents).toBe(12_500);
+          const enquiryList = await owner.api.getEnquiries(workspace.id);
+          expect(enquiryList.status()).toBe(200);
+          const { enquiries } = await enquiryList.json() as {
+            enquiries: Array<{ reference: string; quoteVersion: number; totalCents: number; currency: string }>;
+          };
+          expect(enquiries).toHaveLength(1);
+          expect(enquiries[0]).toMatchObject({
+            reference: receipt.reference, quoteVersion: 1, totalCents: 12_500, currency: "USD",
+          });
           const rows = () => harness.queryJsonRows(`
             select id, total_cents, currency, follow_up_status, follow_up_notes, follow_up_version
             from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and form_id = '${form.id}'
@@ -67,8 +83,38 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
           expect(rows()).toEqual([{
             ...original, follow_up_status: "contacted", follow_up_notes: "Customer contacted about scope", follow_up_version: 2,
           }]);
+          const savedFollowUpRes = await owner.api.getEnquiryFollowUp(workspace.id, receipt.reference);
+          expect(savedFollowUpRes.status()).toBe(200);
+          const persistedFollowUp = await savedFollowUpRes.json() as {
+            followUp: { status: string; notes: string; version: number };
+            history: Array<{ previousStatus: string; status: string; version: number; changedByYou: boolean }>;
+          };
+          expect(persistedFollowUp.followUp).toEqual({
+            status: "contacted", notes: "Customer contacted about scope", version: 2,
+          });
+          expect(persistedFollowUp.history).toHaveLength(1);
+          expect(persistedFollowUp.history[0]).toMatchObject({
+            previousStatus: "new", status: "contacted", version: 2, changedByYou: true,
+          });
           await owner.page.reload();
           await expect(leads.leadList.getByRole("button", { name: "Open enquiry from Lead Access Customer" })).toContainText("Contacted");
+
+          const csvRes = await owner.api.exportData(workspace.id, "enquiries");
+          expect(csvRes.status()).toBe(200);
+          expect(csvRes.headers()["cache-control"]).toBe("private, no-store");
+          expect(csvRes.headers()["x-content-type-options"]).toBe("nosniff");
+          const csvText = await csvRes.text();
+          expect(csvText.startsWith("\uFEFF")).toBe(true);
+          const csvRows = parseCsvDocument(csvText);
+          expect(csvRows[0]).toEqual(csvColumns);
+          expect(csvRows).toHaveLength(2);
+          expect(csvRows[1]).toHaveLength(csvColumns.length);
+          expect(csvRows[1][0]).toBe(receipt.reference);
+          expect(csvRows[1][2]).toBe("Lead Access Customer");
+          expect(csvRows[1][3]).toBe(email);
+          expect(csvRows[1][5]).toBe("1");
+          expect(csvRows[1][7]).toBe("12500");
+          expect(csvRows[1][8]).toBe("USD");
         });
       }
     } finally {
@@ -382,7 +428,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
 
   test(
     "IQ-P4-08-TC003: Role permissions (Owner/Manager vs Member vs Cross-Tenant) & CSV formula injection protection @phase4 @enquiry @security",
-    async ({ browser, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
+    async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
       attachTraceability(testInfo, {
         phase: "4",
         batch: "D",
@@ -392,21 +438,23 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         testCaseId: "IQ-P4-08-TC003",
         tags: ["@phase4", "@enquiry", "@security"],
         expectedResult:
-          "Member can view/update enquiries but is denied CSV export (403); Owner B is denied cross-tenant access (404); dangerous spreadsheet prefixes (=,+,-,@,tab,BOM,fullwidth) are escaped with leading single quote.",
+          "Member can view/update enquiries but is denied CSV export (403); Owner B is denied cross-tenant access (404); formula prefixes (=,+,-,@,BOM,fullwidth) are escaped with a leading single quote, and control-character names are rejected.",
       });
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
-      const { ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const { ownerB, workspaceB } = await provisionTenantPair({ planA: "free", planB: "free" });
 
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: false },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
-      expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+      const published = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(published.status, JSON.stringify(published.body)).toBe(200);
 
       // Submit leads containing spreadsheet formula injection vectors across names & prefixes
       const payloads = [
@@ -414,28 +462,68 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         "+1+1",
         "-2*3",
         "@SUM(1,2)",
-        "\t=HYPERLINK(\"http://evil.example.com\")",
         "\uFEFF=1+1",
         "＝SUM(A1:A2)",
       ];
+      const rejectedName = "\t=HYPERLINK(\"http://evil.example.com\")";
+      const rejectedEmail = syntheticEmail("csv-control-rejected");
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       let firstEnquiryId = "";
+      const expectedCsvRows: Array<{ id: string; name: string; email: string }> = [];
+      let foreignCsvSentinel = "";
       try {
+        const rejectedControlName = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1, submissionKey: randomUUID(), name: rejectedName, email: rejectedEmail, consent: true, answers: { rooms: "1" },
+        });
+        expect(rejectedControlName.status()).toBe(400);
+        expect(await rejectedControlName.json()).toEqual({ contactField: "name", error: "Enter your name." });
+        expect(Number(harness.queryScalar(`
+          select count(*)::int from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and customer_email = '${rejectedEmail}'
+        `))).toBe(0);
+
         for (let i = 0; i < payloads.length; i += 1) {
+          const email = syntheticEmail(`csv-${i}`);
           const res = await anon.api.submitPublicEnquiry(form.slug, {
             version: 1,
             submissionKey: randomUUID(),
             name: payloads[i],
-            email: syntheticEmail(`csv-${i}`),
+            email,
             consent: true,
             answers: { rooms: "1" },
           });
-          expect(res.status()).toBe(201);
-          if (i === 0) {
-            firstEnquiryId = ((await res.json()) as { receipt: { reference: string } }).receipt.reference;
-          }
+          const responseText = await res.text();
+          expect(res.status(), `CSV vector ${i}: ${responseText}`).toBe(201);
+          const { receipt } = JSON.parse(responseText) as { receipt: { reference: string } };
+          if (i === 0) firstEnquiryId = receipt.reference;
+          const storedName = String(harness.queryScalar(`
+            select customer_name from public.workspace_quote_enquiries
+            where workspace_id = '${workspace.id}' and id = '${receipt.reference}'
+          `));
+          expect(storedName).toBe(payloads[i].trim());
+          expectedCsvRows.push({ id: receipt.reference, name: `'${storedName}`, email });
         }
+
+        const foreignForm = await createFormFromTemplate(ownerB.api, workspaceB.id, "cleaning");
+        const foreignDraft = await readDraft(ownerB.api, workspaceB.id, foreignForm.id);
+        const foreignSaved = await saveDraftPatch(ownerB.api, workspaceB.id, foreignForm.id, foreignDraft.revision, {
+          ...foreignDraft.configuration,
+          conditions: undefined,
+          pricingModel: undefined,
+          experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: false },
+          pricing: { base: 5_000, minimum: 5_000, surcharge: 0, discount: 0 },
+          fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2_500, options: [] }],
+        });
+        const foreignPublished = await publishForm(ownerB.api, workspaceB.id, foreignForm, foreignSaved.revision);
+        expect(foreignPublished.status, JSON.stringify(foreignPublished.body)).toBe(200);
+        const foreignName = "Foreign Tenant CSV Sentinel";
+        const foreignEmail = syntheticEmail("csv-foreign");
+        const foreignEnquiry = await anon.api.submitPublicEnquiry(foreignForm.slug, {
+          version: 1, submissionKey: randomUUID(), name: foreignName, email: foreignEmail, consent: true, answers: { rooms: "1" },
+        });
+        expect(foreignEnquiry.status()).toBe(201);
+        foreignCsvSentinel = `${foreignName}|${foreignEmail}`;
       } finally {
         await anon.context.close();
       }
@@ -480,16 +568,28 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         expect(csvRes.status()).toBe(200);
         expect(csvRes.headers()["cache-control"]).toContain("no-store");
         expect(csvRes.headers()["x-content-type-options"]).toBe("nosniff");
-        const csvText = await csvRes.text();
-        for (const raw of payloads) {
-          expect(csvText).toContain(`"'${raw.replaceAll('"', '""')}"`);
+        const csvRows = parseCsvDocument(await csvRes.text());
+        expect(csvRows[0]).toEqual([
+          "Enquiry ID", "Received at", "Customer name", "Customer email", "Form title",
+          "Published version", "Status", "Estimate (minor units)", "Currency", "Pricing outcome",
+          "Upper estimate (minor units)", "Customer phone", "Source",
+        ]);
+        const dataRows = csvRows.slice(1);
+        expect(dataRows).toHaveLength(expectedCsvRows.length);
+        expect(dataRows.every((row) => row.length === csvRows[0].length)).toBe(true);
+        expect(dataRows.map((row) => row[0]).sort()).toEqual(expectedCsvRows.map(({ id }) => id).sort());
+        for (const expected of expectedCsvRows) {
+          const row = dataRows.find((candidate) => candidate[0] === expected.id);
+          expect(row?.[2]).toBe(expected.name);
+          expect(row?.[3]).toBe(expected.email);
         }
+        expect(dataRows.some((row) => `${row[2]}|${row[3]}` === foreignCsvSentinel)).toBe(false);
       }
     },
   );
 
   test(
-    "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY: All 4 sources & workspace timezone formatting, 4-plan export & 13 CSV columns, removed member 404, 320px/390px empty/detail/error responsiveness & 409 browser reload recovery @phase4 @enquiry @security",
+    "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY: All sources & workspace timezone formatting, role-scoped export, removed member 404, responsive states & 409 browser reload recovery @phase4 @enquiry @security",
     async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
       test.setTimeout(150_000);
       attachTraceability(testInfo, {
@@ -497,11 +597,11 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         batch: "D",
         module: "4.8 Lead Management Dashboard (P14 Sources, Plan Entitlements, Responsive & Recovery)",
         requirementId: "LM06,LM14,LM16,LM18",
-        scenarioId: "All Sources & Timezone Dates, 4-Plan Export Matrix, Removed Member Isolation, 320px/390px Responsive States & 409 UI Recovery",
+        scenarioId: "All Sources & Timezone Dates, Role-Scoped Export, Removed Member Isolation, Responsive States & 409 UI Recovery",
         testCaseId: "IQ-P4-08-TC001,IQ-P4-08-TC002,IQ-P4-08-TC003,IQ-P4-08-TC004",
         tags: ["@phase4", "@enquiry", "@security"],
         expectedResult:
-          "Hosted/inline/popup/unknown source labels and workspace timezone timestamps match DB & Asia/Tokyo update; invalid date ranges alert cleanly; all 4 plans allow lead workflows & CSV export with all 13 columns while Member hides button/returns 403 and removed member returns 404; 320/390/768/1440px pass zero overflow across empty, filtered, error-retry & detail states; losing UI tab recovers from 409 follow-up conflict preserving typed note.",
+          "Hosted/inline/popup/unknown source labels and workspace timezone timestamps match DB & Asia/Tokyo update; invalid date ranges alert cleanly; Member hides export and removed member returns 404; 320/390/768/1440px pass zero overflow across empty, filtered, error-retry & detail states; losing UI tab recovers from 409 follow-up conflict preserving typed note.",
       });
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
@@ -612,28 +712,11 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await expect(owner.page.getByRole("alert")).toContainText("The start date must be on or before the end date.");
       await owner.page.getByRole("button", { name: "Clear dates" }).click();
 
-      // LM14 + LM18: All 4 plans (free, starter, growth, agency) allow list, follow-up & 13-column CSV export; Member UI hides export button
+      // LM14: Member UI hides export; independent plan-tier export is covered by the LM18 matrix.
       await member.page.goto("/app/leads");
       await expect(member.page.getByRole("heading", { name: "Customer enquiries" })).toBeVisible();
       await expect(member.page.getByRole("link", { name: /Export enquiries/iu })).toHaveCount(0);
 
-      for (const plan of ["free", "starter", "growth", "agency"] as const) {
-        harness.setWorkspacePlan(workspace.id, plan);
-        expect((await owner.api.getEnquiries(workspace.id)).status(), `list on ${plan}`).toBe(200);
-        const csvRes = await owner.api.exportData(workspace.id, "enquiries");
-        expect(csvRes.status(), `CSV export on ${plan}`).toBe(200);
-        expect(csvRes.headers()["cache-control"]).toBe("private, no-store");
-        expect(csvRes.headers()["x-content-type-options"]).toBe("nosniff");
-        expect(csvRes.headers()["content-disposition"]).toContain('filename="instantquote-enquiries.csv"');
-        const csvBody = await csvRes.text();
-        expect(csvBody.startsWith("\uFEFF")).toBe(true);
-        expect(csvBody).toContain(
-          "Enquiry ID,Received at,Customer name,Customer email,Form title,Published version,Status,Estimate (minor units),Currency,Pricing outcome,Upper estimate (minor units),Customer phone,Source",
-        );
-        expect(csvBody).toContain(`${sourceSubs[2].ref}`);
-        expect(csvBody).toContain(",234900,USD,range,254900,+15553334444,popup");
-        expect(csvBody).toContain(",unknown");
-      }
       expect((await owner.api.exportData(workspace.id, "invalid" as "enquiries")).status()).toBe(400);
 
       // Workspace switch isolation + LM16 Empty-state & 320px/390px/768px/1440px mobile responsiveness across list, filtered empty, error-retry & detail

@@ -39,11 +39,14 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
+        pricingModel: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: false },
         pricing: { base: 7000, minimum: 7000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
-      expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+      const published = await publishForm(owner.api, workspace.id, form, saved.revision);
+      expect(published.status, JSON.stringify(published.body)).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -323,12 +326,11 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         testCaseId: "IQ-P4-07-TC001,IQ-P4-07-TC002,IQ-P4-07-TC004,IQ-P4-07-TC005,IQ-P4-07-TC006,IQ-P4-07-TC007",
         tags: ["@phase4", "@enquiry", "@security", "@a11y"],
         expectedResult:
-          "Stale 409 drops removed fields/options while preserving compatible answers and contact inputs; phone and email rate limits enforce 5/min and honeypot avoids quota burn; RLS denies raw table access to anon/member/foreign tenants while API strips PII from public routes; Free->Starter->Free dynamically toggles outbox generation; 320/390/768/1440px overflow and keyboard focus pass cleanly; deposit wording denies payment collection; bot/preview/owner requests set analytics_excluded or skip visits.",
+          "Stale 409 drops removed fields/options while preserving compatible answers and contact inputs; phone and email rate limits enforce 5/min and honeypot avoids quota burn; RLS scopes member reads to their workspace and denies anon/foreign reads and member outbox access while API strips PII from public routes; Free->Starter->Free toggles outbox generation without losing enquiries; 320/390/768/1440px overflow and keyboard focus pass cleanly; deposit wording denies payment collection; bot/preview/owner requests set analytics_excluded or skip visits.",
       });
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD" });
-      harness.setWorkspacePlan(workspace.id, "free");
-      const { workspaceA: workspaceB, ownerA: ownerB } = await provisionTenantPair({ planA: "free", planB: "free" });
+      const { workspaceA: workspaceB, ownerA: ownerB } = await provisionTenantPair();
 
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft1 = await readDraft(owner.api, workspace.id, form.id);
@@ -425,7 +427,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         await expect(anon.page.locator(".enquiry-change-notice")).toBeFocused();
         await expect(anon.page.getByLabel("Rooms")).toHaveValue("4");
         await expect(anon.page.getByLabel("Legacy polish")).toHaveCount(0);
-        await expect(anon.page.getByLabel("Finish level")).toHaveValue("");
+        await expect(anon.page.getByLabel("Finish level")).toHaveValue("standard");
 
         await anon.page.getByRole("button", { name: "Confirm updated estimate" }).click();
         await custPage.continueButton.click();
@@ -457,12 +459,13 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         await expect(anon.page.getByRole("link", { name: /View formal quotation/iu })).toHaveCount(0);
         await assertNoHorizontalOverflow(anon.page);
 
-        const compatDb = harness.queryJsonRows<{ answers: Array<{ fieldId: string }>; total_cents: number; analytics_excluded: boolean }>(
+        const compatDb = harness.queryJsonRows<{ answers: Array<{ fieldId: string; value?: string | boolean }>; total_cents: number; analytics_excluded: boolean }>(
           `select answers, total_cents, analytics_excluded from public.workspace_quote_enquiries where id = '${compatJson.receipt.reference}'`,
         )[0];
         expect(compatDb.total_cents).toBe(18_000); // 8,000 + 4 * 2,500
         expect(compatDb.analytics_excluded).toBe(false);
-        expect(compatDb.answers.some((a) => a.fieldId === "legacy_extra" || a.fieldId === "finish")).toBe(false);
+        expect(compatDb.answers.some((a) => a.fieldId === "legacy_extra")).toBe(false);
+        expect(compatDb.answers.some((a) => a.fieldId === "finish" && a.value === "legacy_gold")).toBe(false);
         expect(compatDb.answers).toEqual(expect.arrayContaining([expect.objectContaining({ fieldId: "rooms", value: "4" })]));
 
         // ES26: Public hosted + embed pages & logo API expose zero customer PII, and /embed carries Referrer-Policy: no-referrer
@@ -477,10 +480,14 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
 
         // ES23: Exact 5/min phone rate limit with rotating emails + honeypot consuming 0 quota + 7x burst concurrency + window expiry
         const sharedPhone = "+15559990001";
+        const honeypotEmail = syntheticEmail("p13-honeypot");
         expect((await anon.api.submitPublicEnquiry(form.slug, {
-          version: 2, submissionKey: randomUUID(), name: "Honeypot Bot", email: syntheticEmail("hp"),
+          version: 2, submissionKey: randomUUID(), name: "Honeypot Bot", email: honeypotEmail,
           phone: sharedPhone, website: "https://bot.invalid", consent: true, answers: { rooms: "1" },
         })).status()).toBe(400);
+        expect(Number(harness.queryScalar(
+          `select count(*)::int from public.workspace_quote_enquiries where customer_email = '${honeypotEmail}' or customer_phone = '${sharedPhone}'`,
+        ))).toBe(0);
 
         for (let i = 0; i < 5; i += 1) {
           const r = await anon.api.submitPublicEnquiry(form.slug, {
@@ -498,10 +505,38 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_phone = '${sharedPhone}'`))).toBe(5);
 
         harness.queryScalar(`update public.workspace_quote_enquiries set created_at = now() - interval '61 seconds' where customer_phone = '${sharedPhone}'`);
-        expect((await anon.api.submitPublicEnquiry(form.slug, {
+        const phoneRecovery = await anon.api.submitPublicEnquiry(form.slug, {
           version: 2, submissionKey: randomUUID(), name: "After Window Reset", email: syntheticEmail("pburst-reset"),
           phone: sharedPhone, consent: true, answers: { rooms: "1" },
-        })).status()).toBe(201);
+        });
+        expect(phoneRecovery.status()).toBe(201);
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_phone = '${sharedPhone}' and created_at > now() - interval '60 seconds'`))).toBe(1);
+
+        // The per-email bucket has the same exact 5/min boundary and preserves only accepted rows.
+        const sharedEmail = syntheticEmail("p13-email-limit");
+        for (let i = 0; i < 5; i += 1) {
+          const r = await anon.api.submitPublicEnquiry(form.slug, {
+            version: 2, submissionKey: randomUUID(), name: `Email Burst ${i}`, email: sharedEmail,
+            phone: `+155588801${String(i).padStart(2, "0")}`, consent: true, answers: { rooms: "1" },
+          });
+          expect(r.status(), `email burst ${i}`).toBe(201);
+        }
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_email = '${sharedEmail}'`))).toBe(5);
+        const sixthEmail = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 2, submissionKey: randomUUID(), name: "Email Burst 6", email: sharedEmail,
+          phone: "+15558880106", consent: true, answers: { rooms: "1" },
+        });
+        expect(sixthEmail.status()).toBe(429);
+        expect(await sixthEmail.json()).toEqual({ error: "Too many enquiries with these contact details. Wait a minute and try again." });
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_email = '${sharedEmail}'`))).toBe(5);
+
+        const recoveryEmail = syntheticEmail("p13-email-recovery");
+        const emailRecovery = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 2, submissionKey: randomUUID(), name: "Email Recovery", email: recoveryEmail,
+          phone: "+15558880107", consent: true, answers: { rooms: "1" },
+        });
+        expect(emailRecovery.status()).toBe(201);
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where customer_email = '${recoveryEmail}'`))).toBe(1);
 
         // Concurrent 7x burst on fresh email enforces atomic <=5 threshold
         const raceEmail = syntheticEmail("p13-concurrent-rate");
@@ -513,6 +548,9 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         const raceStatuses = raceBurst.map((r) => (r.status === "fulfilled" ? r.value.status() : 0));
         expect(raceStatuses.filter((s) => s === 201)).toHaveLength(5);
         expect(raceStatuses.filter((s) => s === 429)).toHaveLength(2);
+        expect(Number(harness.queryScalar(
+          `select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and customer_email = '${raceEmail}'`,
+        ))).toBe(5);
 
         // ES24 + ES26: Direct PostgreSQL RLS matrix (anon/member/foreign denied; manager/owner allowed) & API RBAC
         const mkClient = () => createClient(qaEnv.supabaseUrl, qaEnv.supabasePublishableKey, {
@@ -528,12 +566,24 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
           Promise.resolve(mkClient()), signInUser(member), signInUser(manager), signInUser(owner), signInUser(ownerB),
         ]);
 
-        for (const deniedClient of [anonDb, memberDb, foreignDb]) {
+        for (const deniedClient of [anonDb, foreignDb]) {
           const { data } = await deniedClient.from("workspace_quote_enquiries").select("id,customer_email").eq("workspace_id", workspace.id);
           expect(data ?? []).toHaveLength(0);
           const { error: outboxErr } = await deniedClient.from("workspace_quote_enquiry_outbox").select("enquiry_id").eq("workspace_id", workspace.id);
           expect(outboxErr).toBeTruthy();
         }
+        const { data: memberRows, error: memberRowsError } = await memberDb.from("workspace_quote_enquiries")
+          .select("id,workspace_id").in("workspace_id", [workspace.id, workspaceB.id]);
+        expect(memberRowsError).toBeNull();
+        const expectedWorkspaceRows = Number(harness.queryScalar(
+          `select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`,
+        ));
+        expect(memberRows).toHaveLength(expectedWorkspaceRows);
+        expect(memberRows?.every((row) => row.workspace_id === workspace.id)).toBe(true);
+        expect(memberRows?.some((row) => row.id === compatJson.receipt.reference)).toBe(true);
+        const { error: memberOutboxError } = await memberDb.from("workspace_quote_enquiry_outbox")
+          .select("enquiry_id").eq("workspace_id", workspace.id);
+        expect(memberOutboxError).toBeTruthy();
         expect((await managerDb.from("workspace_quote_enquiries").select("id").eq("id", compatJson.receipt.reference)).data).toHaveLength(1);
         expect((await ownerDb.from("workspace_quote_enquiries").select("id").eq("id", compatJson.receipt.reference)).data).toHaveLength(1);
 
@@ -543,7 +593,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         expect((await member.api.exportData(workspace.id, "enquiries")).status()).toBe(403);
         expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceB.id}'`))).toBe(0);
 
-        // ES28: Dynamic Free -> Starter -> Free outbox entitlement enforcement on Workspace B
+        // ES28: Accepted enquiries stay durable while the Free/paid policy controls only notification work.
         const formB = await createFormFromTemplate(ownerB.api, workspaceB.id, "cleaning");
         const draftB = await readDraft(ownerB.api, workspaceB.id, formB.id);
         const savedB = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, draftB.revision, {
@@ -557,39 +607,58 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         const outboxCountB = () => Number(
           harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiry_outbox where workspace_id = '${workspaceB.id}'`),
         );
-        expect((await anon.api.submitPublicEnquiry(formB.slug, {
-          version: 1, submissionKey: randomUUID(), name: "Free Plan Guest", email: syntheticEmail("p13-free"), consent: true, answers: { rooms: "1" },
-        })).status()).toBe(201);
+        const enquiryCountB = () => Number(
+          harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceB.id}'`),
+        );
+        const persistedPlanEnquiries: Array<{ reference: string; name: string; email: string }> = [];
+        const submitPlanEnquiry = async (name: string, email: string) => {
+          const response = await anon.api.submitPublicEnquiry(formB.slug, {
+            version: 1, submissionKey: randomUUID(), name, email, consent: true, answers: { rooms: "1" },
+          });
+          expect(response.status()).toBe(201);
+          const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number; currency: string } };
+          expect(receipt).toMatchObject({ totalCents: 7_500, currency: "USD" });
+          persistedPlanEnquiries.push({ reference: receipt.reference, name, email });
+          expect(enquiryCountB()).toBe(persistedPlanEnquiries.length);
+          expect(harness.queryJsonRows(
+            `select id, customer_name, customer_email, total_cents, currency
+             from public.workspace_quote_enquiries where workspace_id = '${workspaceB.id}' and id = '${receipt.reference}'`,
+          )).toEqual([{
+            id: receipt.reference, customer_name: name, customer_email: email, total_cents: 7_500, currency: "USD",
+          }]);
+        };
+        expect(enquiryCountB()).toBe(0);
+        await submitPlanEnquiry("Free Plan Guest", syntheticEmail("p13-free"));
         expect(outboxCountB()).toBe(0);
 
         harness.setWorkspacePlan(workspaceB.id, "starter");
-        expect((await anon.api.submitPublicEnquiry(formB.slug, {
-          version: 1, submissionKey: randomUUID(), name: "Starter Plan Guest", email: syntheticEmail("p13-starter"), consent: true, answers: { rooms: "1" },
-        })).status()).toBe(201);
+        await submitPlanEnquiry("Starter Plan Guest", syntheticEmail("p13-starter"));
         expect(outboxCountB()).toBe(1);
 
         harness.setWorkspacePlan(workspaceB.id, "free");
-        expect((await anon.api.submitPublicEnquiry(formB.slug, {
-          version: 1, submissionKey: randomUUID(), name: "Downgraded Free Guest", email: syntheticEmail("p13-downgrade"), consent: true, answers: { rooms: "1" },
-        })).status()).toBe(201);
+        await submitPlanEnquiry("Downgraded Free Guest", syntheticEmail("p13-downgrade"));
         expect(outboxCountB()).toBe(1);
+        expect(harness.queryJsonRows(
+          `select id, customer_name, customer_email, total_cents, currency from public.workspace_quote_enquiries
+           where workspace_id = '${workspaceB.id}' order by customer_email`,
+        )).toHaveLength(3);
 
         // ES32: Diagnostic/Bot UA, Embed Preview Referrer & Authenticated Member submissions excluded from analytics report (`enquiries === 1`)
         const countBeforeDiag = Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspaceB.id}'`));
         const botTraffic = await anon.page.request.post(`/api/public-quotes/${formB.slug}/traffic`, {
-          headers: { "Content-Type": "application/json", "User-Agent": "InstantQuote-Diagnostic/1.0" },
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL, "User-Agent": "InstantQuote-Diagnostic/1.0" },
           data: { version: 1, visitId: randomUUID(), estimated: true },
         });
         expect(botTraffic.status()).toBe(204);
         const previewTraffic = await anon.page.request.post(`/api/public-quotes/${formB.slug}/traffic`, {
-          headers: { "Content-Type": "application/json", Referer: `${qaEnv.baseURL}/embed/${formB.slug}?placement=preview` },
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL, Referer: `${qaEnv.baseURL}/embed/${formB.slug}?placement=preview` },
           data: { version: 1, visitId: randomUUID(), estimated: true },
         });
         expect(previewTraffic.status()).toBe(204);
         expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspaceB.id}'`))).toBe(0);
 
         const botEnquiryRes = await anon.page.request.post(`/api/public-quotes/${formB.slug}/enquiries`, {
-          headers: { "Content-Type": "application/json", "User-Agent": "InstantQuote-Diagnostic/1.0" },
+          headers: { "Content-Type": "application/json", Origin: qaEnv.baseURL, "User-Agent": "InstantQuote-Diagnostic/1.0" },
           data: { version: 1, submissionKey: randomUUID(), name: "Diagnostic Bot", email: syntheticEmail("p13-bot"), consent: true, answers: { rooms: "1" } },
         });
         expect(botEnquiryRes.status()).toBe(201);

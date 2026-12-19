@@ -561,7 +561,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         await expect(tierOwner.page.getByLabel("New customer enquiries")).not.toBeChecked();
 
         await tierOwner.page.getByLabel("Email type").selectOption("quotation");
-        await expect(tierOwner.page.locator(".transactional-email-metadata")).toContainText("Your quotation from");
+        await expect(tierOwner.page.locator(".transactional-email-metadata")).toContainText("Your quotation is ready");
         for (const width of [320, 1440]) {
           await tierOwner.page.setViewportSize({ width, height: 850 });
           await assertNoHorizontalOverflow(tierOwner.page);
@@ -681,7 +681,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const run1 = harness.runNotificationWorkerOnce();
       expect(run1.status).toBe(0);
 
-      const sentV1 = await harness.mailpit.waitForTransactionalEmail(custEmail, "Seasonal Manor Care");
+      const sentV1 = await harness.mailpit.waitForTransactionalEmail(custEmail, "Your quotation is ready");
       const outboxV1Id = harness.queryScalar(`
         select id from public.workspace_transactional_email_outbox
         where workspace_id = '${workspace.id}' and record_id = '${q1.quotationId}' and kind = 'quotation-issued'
@@ -769,7 +769,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
 
       expect((await owner.api.postTransactionalEmail(workspace.id, { quote: q1.quotationId, revision: 2 })).status()).toBe(202);
       expect(harness.runNotificationWorkerOnce().status).toBe(0);
-      const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Seasonal Manor Care");
+      const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Your quotation is ready");
       const sentV2 = allMsgsV2.find((m) => m.Text.includes("Quotation version: 2"));
       expect(sentV2).toBeDefined();
       expect(sentV2!.HTML).toContain("#7c3aed");

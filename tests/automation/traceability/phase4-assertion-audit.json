@@ -3837,7 +3837,7 @@
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts configurable time/location/notes field combinations: disabling all three hides controls, suppresses enquiry preferredLocation prefill, and rejects non-null inputs 422; enabling prefills location, enforces 160/500 char bounds, rejects whitespace-only values 400, and persists exact strings."
+      "assessment": "Asserts configurable time/location/notes field combinations: disabling all three hides controls, suppresses enquiry preferredLocation prefill, and rejects non-null inputs 422; enabling prefills location and enforces 160/500 character bounds. Whitespace-only optional location/notes normalize to null and persist without whitespace; non-empty values remain covered."
     },
     {
       "id": "BR06",
@@ -16659,13 +16659,17 @@
             "batch-b-customer-experience.spec.ts:195,199"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use valid single-method and either-mode controls; assert field-specific invalid/missing response and durable acceptance exactly at permitted boundary.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Added independent email-only, phone-only and either-contact controls with field-specific malformed/missing responses and exact persisted-value checks.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:17",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:502",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:658"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -16752,13 +16756,16 @@
             "batch-d-concurrency-exploratory.spec.ts:36,87,107,117,401,415,417,433"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use default Free and assert below/at/over exact status and rows for eligible contact buckets, exclude bot/honeypot and require successful retry.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Asserts exact per-email and per-phone limits, persisted-row counts, honeypot non-persistence, successful recovery and synchronized concurrent limits with independent Free fixtures.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:317",
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:481"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -16822,14 +16829,18 @@
             "batch-j-e2e-journeys.spec.ts:216"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Added independent durable enquiry/outbox assertions across Free-to-Starter-to-Free fixture states so saved customer requests are not inferred from notification intent.",
         "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use approved policy across each eligible allowance and verify quota/counters and durable record exactly at and over boundary, independently of email.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
-        "externalOrManualObligations": "Commercial billing and downgrade policy."
+        "remainingAutomatedObligations": "Exact usage allowances, quota counters and at/over-boundary behavior remain unresolved under D07; do not infer thresholds or downgrade semantics.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:317",
+          "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:596",
+          "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:274"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
+        "externalOrManualObligations": "Founder decision D07 on usage/quota and downgrade policy."
       },
       {
         "id": "ES31",
@@ -16890,13 +16901,16 @@
             "batch-j-e2e-journeys.spec.ts:758"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Assert entitled role, parse CSV per exact neutralized column, check no foreign data and rejected export state for ineligible actor/plan.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Independent Free/Starter/Growth/Agency owner scenarios verify entitled lead access and parsed 13-column exports; security coverage asserts formula neutralization, foreign-sentinel exclusion and role denials.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-lead-management.spec.ts:18",
+          "tests/automation/specs/phase4/batch-i-security-authz.spec.ts:517"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -16911,13 +16925,16 @@
             "batch-j-e2e-journeys.spec.ts:208,211"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use independent workspaces backed by approved plan states and exercise same core lead read/update outcomes per role/tier.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Replaced invalid synthetic plan mutation with independent workspaces and verified plan-specific lead reads, persisted follow-up history, parsed CSV values, normalized contact data and formula escaping.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-d-lead-management.spec.ts:18",
+          "tests/automation/specs/phase4/batch-i-security-authz.spec.ts:517"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -16932,14 +16949,18 @@
             "batch-j-e2e-journeys.spec.ts:336,341,346"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Added independent JPY/KWD rounding oracles, persisted issued-snapshot comparisons and rendered currency checks; corrected review/issue workflow fixtures.",
         "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Verify both approved tax sequences and actual currency display/issued snapshot with independent item arithmetic; maintain rejection controls.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
-        "externalOrManualObligations": "None identified for these executable gaps."
+        "remainingAutomatedObligations": "Inclusive/exclusive tax order, basis and rounding still lack finalized acceptance fixtures; preserve this gap rather than inventing tax semantics.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-e-quotations-revisions.spec.ts:353",
+          "tests/automation/specs/phase4/batch-e-quotations-revisions.spec.ts:553",
+          "tests/automation/specs/phase4/batch-e-quotations-revisions.spec.ts:570"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
+        "externalOrManualObligations": "Tax-mode acceptance fixtures require product clarification."
       },
       {
         "id": "PDF04",
@@ -17141,13 +17162,16 @@
             "batch-j-e2e-journeys.spec.ts:484,501"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use controlled workspace timezone and explicit same-day/past/next-day positive/negative cases near rollover; match date/time DB values.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Added controlled America/New_York same-day/yesterday checks, leap/non-leap and malformed-date cases, DST date persistence, timezone-local offer assertions and the past-date decision guard.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:149",
+          "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:255"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -17326,13 +17350,16 @@
             "batch-g-email-notifications.spec.ts:39,55,117,122,481,501,536,540,542,561"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Use true Free and paid policy and verify authorized toggles persist while Free UI/API and Member overrides deny access.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Added independent Free/Starter/Growth/Agency plan fixtures for email preferences, UI visibility, persistence across reloads, paid previews and Member/foreign-owner denials.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "None identified for EN10 local executable assertions.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:452",
+          "tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:516"
+        ],
+        "applicationExecutionInR02": "Target assertions passed on Chromium; the containing P19 scenario later failed at a separate branding assertion.",
         "externalOrManualObligations": "None identified for these executable gaps."
       },
       {
@@ -17441,13 +17468,17 @@
             "batch-g-queue-ses-exploratory.spec.ts:338,360,369,387,399,408,431,676,696,700"
           ]
         },
-        "disposition": "Pending assertion remediation",
-        "primaryChange": null,
-        "correction": null,
-        "postRemediationAssertionCompleteness": "Partial",
-        "remainingAutomatedObligations": "Separate SQL monotonicity from local signature/callback rejection and approved authentic delivery in controlled sandbox. Verify suppressed recipient and other recipient positive.",
-        "executableReferences": [],
-        "applicationExecutionInR02": "Not Run",
+        "disposition": "Changed",
+        "primaryChange": "Strengthened",
+        "correction": "Exercises unsigned/forged callback denial, synthetic valid/tampered SNS signatures through the injected local key, monotone bounce/complaint suppression and durable enquiry/quotation/acceptance/booking preservation for suppressed recipients.",
+        "postRemediationAssertionCompleteness": "Complete automated assertion coverage",
+        "remainingAutomatedObligations": "No remaining local assertion gaps. Live signed AWS SNS callbacks and production SES delivery remain external under DEF-03.",
+        "executableReferences": [
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:327",
+          "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:611",
+          "tests/transactional-email.test.ts:1"
+        ],
+        "applicationExecutionInR02": "Passed on Chromium and local Node tests",
         "externalOrManualObligations": "Signed SNS configuration and live SES delivery DEF-03."
       },
       {
@@ -18066,7 +18097,7 @@
   "r02Continuation": {
     "baseline": "074a845",
     "applicationBaseline": "d53fc4d",
-    "activeBatch": "R02-B",
+    "activeBatch": "R02-C",
     "approvedBatches": {
       "R02-A": [
         "IE05",
@@ -19102,6 +19133,120 @@
         "awaiting": 9
       },
       "nextTask": "Stop after R02-B checkpoint. R02-C is not authorized to start."
+    },
+    "r02C": {
+      "resumedWork": {
+        "id": "R02-C",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": ["ES04", "ES23", "ES28", "LM14", "LM18", "QM05", "BR07", "EN10", "EN17"]
+      },
+      "requirementUpdates": {
+        "ES04": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts:17",
+          "assertions": "Email-only, phone-only and either-contact inputs, malformed/missing values, field-specific UI errors and exact durable contact values.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "ES23": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:317",
+          "assertions": "Exact per-email/per-phone limits, persisted-row counts, honeypot non-persistence, recovery and synchronized concurrency are asserted.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "ES28": {
+          "automatedAssertionCoverage": "Partial",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts:317",
+          "assertions": "Free-to-Starter-to-Free cases verify durable enquiry state independently from notification outbox state.",
+          "remaining": "Exact usage allowance thresholds, quota counters and downgrade semantics remain unresolved under D07."
+        },
+        "LM14": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-d-lead-management.spec.ts:18",
+          "assertions": "Authorized owners, plan entitlements, parsed 13-column exports, formula neutralization and foreign-tenant exclusion are checked.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "LM18": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-d-lead-management.spec.ts:18",
+          "assertions": "Independent plan workspaces retain scoped lead listing and follow-up history; CSV content is parsed and reconciled to persisted records.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "QM05": {
+          "automatedAssertionCoverage": "Partial",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-e-quotations-revisions.spec.ts:353",
+          "assertions": "Independent JPY/KWD rounding, displayed currency and persisted issued snapshot assertions pass alongside USD controls.",
+          "remaining": "Inclusive/exclusive tax sequence, basis and rounding lack finalized acceptance fixtures; do not infer tax semantics."
+        },
+        "BR07": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium",
+          "reference": "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:149",
+          "assertions": "America/New_York same-day/yesterday boundaries, leap/non-leap and malformed dates, DST persistence without UTC shift and past-date decision guard.",
+          "remaining": "None identified for local executable assertions."
+        },
+        "EN10": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Target assertions passed on Chromium; P19 later failed at a separate branding assertion.",
+          "reference": "tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:452",
+          "assertions": "Free and all paid plan UI gates, preference save/reload, sandboxed previews, Member denial and foreign-tenant denial executed.",
+          "remaining": "None identified for EN10 local executable assertions."
+        },
+        "EN17": {
+          "automatedAssertionCoverage": "Complete",
+          "execution": "Passed on Chromium and local Node tests",
+          "reference": "tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:327",
+          "assertions": "Forged callback denial, synthetic signed/tampered SNS verification, monotone suppression, suppressed-send skipping and durable business-record preservation pass.",
+          "remaining": "Live signed AWS SNS callbacks and production SES delivery remain external under DEF-03."
+        }
+      },
+      "runtime": "Headless Chromium, one worker, zero retries, pinned d53fc4d application overlay, loopback-only Supabase/Mailpit; SES sending disabled. Local transactional-email Node tests used an injected signing key.",
+      "attemptResults": {
+        "passed": 13,
+        "failed": 1,
+        "timedOut": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "countBasis": "Latest result per targeted scenario, including prior verified R02-C runs and both local Node unit tests; intermediate diagnostic reruns are not counted as separate scenarios.",
+        "inventory": [
+          "ES04 contact-method matrix",
+          "ES23/ES28 P13 quota and persistence aggregate",
+          "ES23 synchronized duplicate/rate-limit scenario",
+          "LM14/LM18 plan-tier lead and CSV scenarios",
+          "QM05 P15 currencies and issued snapshots",
+          "BR07 TC002 timezone/decision scenario",
+          "BR07 P18 booking boundaries and lifecycle",
+          "EN10 TC007 preferences and RBAC",
+          "EN10 P19 plan UI and branding aggregate (failed later at unrelated rebrand assertion)",
+          "EN17 TC006 callback/security state machine",
+          "EN17 P19 suppressed-send/durable-record queue scenario",
+          "EN17 transactional-email unit tests",
+          "P21 CSV parser extraction and role/privacy regression"
+        ]
+      },
+      "automationCorrections": [
+        "Extracted a shared CSV parser and validated its use in role/security exports.",
+        "Corrected valid quotation fixtures, nested customer-link panel interaction, booking-offer response shape, industry heading and owner/customer acceptance-state assertions.",
+        "Scoped accessible alert assertions to the relevant page region and corrected the lead follow-up query to the current tenant-scoped schema.",
+        "Corrected transactional-email preview/subject expectations and removed obsolete notes from public-enquiry payload fixtures.",
+        "Cleared inherited form conditions, completed required quotation validity, and used unique outbox record IDs for isolated queue-state fixtures."
+      ],
+      "applicationDefectsConfirmed": [],
+      "unresolvedNonTargetTestFailure": "P19-BRANDING-PLANS fails after EN10 assertions at the rev2 email branding assertion: it expects the updated workspace brand/color, while the pinned application emits the original brand snapshot. This was not classified as an application defect because the applicable snapshot requirement has not been resolved in R02-C.",
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 32,
+        "partial": 61,
+        "awaiting": 2
+      },
+      "cumulativeReconciliation": "Starting checkpoint was 26 Complete, 60 Partial, 9 Awaiting. LM18 was already listed as Complete before R02-C and ES04 was already Partial; R02-C therefore adds six net Complete and two net Partial while clearing seven Awaiting, resulting in 32/61/2. The prior B1 untouched-ID list and B2 Awaiting count differ by one, so the exact two remaining Awaiting IDs must be reconciled before R02-D.",
+      "nextTask": "Reconcile the two remaining Awaiting IDs against the approved batch inventory. Then, when authorized, begin R02-D with its listed HP05–RT16 requirements. Do not start R02-D during this checkpoint."
     }
   }
 }

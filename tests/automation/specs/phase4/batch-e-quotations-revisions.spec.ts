@@ -351,7 +351,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
 
   test(
     "IQ-P4-09-P15-POPULATE-CURRENCIES-PREVIEW-APPROVAL-STATUS-MOBILE: Requirement import, currencies/boundaries, branded review, explicit Approve & issue 409/RBAC, 6 statuses, 21-item pagination & 320px responsiveness @phase4 @quotation @security",
-    async ({ browser, harness, provisionRoleMatrix, qaEnv }, testInfo) => {
+    async ({ browser, harness, provisionRoleMatrix, provisionTenantPair, qaEnv }, testInfo) => {
       test.setTimeout(180_000);
       attachTraceability(testInfo, {
         phase: "4",
@@ -366,32 +366,13 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
       });
 
       const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
-      const createEmptyRes = await owner.page.request.post("/api/workspaces", {
-        headers: { Origin: qaEnv.baseURL, "Content-Type": "application/json" },
-        data: {
-          ...buildManualQuotationPayload("USD"),
-          name: "Empty Quotes Studio",
-          contactEmail: owner.user.email,
-          industry: "Home cleaning",
-          countryCode: "US",
-          locale: "en-US",
-          timeZone: "America/New_York",
-          color: "#14532d",
-          website: "https://empty-quotes.example.test",
-          requestId: randomUUID(),
-        },
-      });
-      expect(createEmptyRes.status()).toBe(201);
-      const emptyWs = (await createEmptyRes.json()) as { id: string };
+      const { ownerB: emptyOwner } = await provisionTenantPair({ planA: "free", planB: "free" });
 
-      // Check empty state mobile responsiveness on emptyWs (QM19)
-      await owner.api.activateWorkspace(emptyWs.id);
-      await owner.page.setViewportSize({ width: 320, height: 720 });
-      await owner.page.goto("/app/quotations");
-      await expect(owner.page.getByText("No quotations yet. Create one here or start from an enquiry.")).toBeVisible();
-      await assertNoHorizontalOverflow(owner.page);
-      await owner.page.setViewportSize({ width: 1280, height: 800 });
-      await owner.api.activateWorkspace(workspace.id);
+      // Check the independently provisioned tenant's empty state without exceeding the Free workspace allowance.
+      await emptyOwner.page.setViewportSize({ width: 320, height: 720 });
+      await emptyOwner.page.goto("/app/quotations");
+      await expect(emptyOwner.page.getByText("No quotations yet. Create one here or start from an enquiry.")).toBeVisible();
+      await assertNoHorizontalOverflow(emptyOwner.page);
 
       // Publish Wedding form and submit full enquiry with conditional venue, film, album & customer message
       const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
@@ -471,6 +452,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         await expect(liveTotals).toContainText("−$50.00");
         await expect(liveTotals).toContainText("$22.50");
         await expect(liveTotals).toContainText("$2,321.50");
+        await editorForm.getByLabel("Valid through").fill("2099-12-31");
 
         // Extract quotationId from DB for this enquiry & check QM19 mobile editor before review
         const quotationId = harness.queryScalar(
@@ -519,20 +501,34 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${quotationId}'`))).toBe(0);
 
         // Re-review fresh version and explicitly Approve and issue -> 201 rev 1 issued cleanly
-        await reviewSec.getByRole("button", { name: "Edit quotation" }).click();
-        await owner.page.getByRole("button", { name: "Review quotation" }).click();
-        await expect(owner.page.getByRole("article", { name: "Quotation document" })).toContainText("Updated terms requiring fresh explicit approval.");
-        await owner.page.getByRole("button", { name: "Approve and issue" }).click();
+        await owner.page.goto("/app/quotations");
+        const quotationsList = owner.page.getByRole("region", { name: "Quotations", exact: true });
+        const staleDraftRow = quotationsList.getByRole("listitem").filter({ hasText: String(latestRec.draft.title) });
+        await expect(staleDraftRow).toHaveCount(1);
+        await staleDraftRow.getByRole("button", { name: "Resume draft" }).click();
+        const refreshedEditor = owner.page.getByRole("form", { name: "Prepare quotation" });
+        await expect(refreshedEditor.getByLabel("Terms (optional)")).toHaveValue("Updated terms requiring fresh explicit approval.");
+        await refreshedEditor.getByRole("button", { name: "Review quotation" }).click();
+        const refreshedReview = owner.page.getByRole("region", { name: "Review quotation" });
+        await expect(refreshedReview.getByRole("article", { name: "Quotation document" })).toContainText(
+          "Updated terms requiring fresh explicit approval.",
+        );
+        await refreshedReview.getByRole("button", { name: "Approve and issue" }).click();
         await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("Issued quotation");
         await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("$2,321.50");
         expect(Number(harness.queryScalar(`select total_cents from public.workspace_quotation_versions where id = '${quotationId}' and revision = 1`))).toBe(232_150);
 
         // QM15: Customer accepts v1 -> Accepted status; also create Expired, Superseded & Draft records
-        const shareRes = await owner.api.postQuotationShare(workspace.id, quotationId, {}, 1);
-        expect(shareRes.status()).toBe(201);
-        const shareToken = ((await shareRes.json()) as { url: string }).url.split("#")[1];
+        const shareRes = await owner.api.postQuotationShare(workspace.id, quotationId, { action: "create", generation: null }, 1);
+        expect(shareRes.status()).toBe(200);
+        const { token, generation } = await shareRes.json() as { token: string; generation: string };
+        const acceptanceEnabled = await owner.api.patchQuotationShare(workspace.id, quotationId, {
+          generation, acceptanceEnabled: true, email: null, phone: null, whatsapp: null,
+        });
+        expect(acceptanceEnabled.status()).toBe(200);
+        expect(await acceptanceEnabled.json()).toMatchObject({ options: { acceptanceEnabled: true } });
         expect((await anon.api.postPublicQuotationAccess({
-          token: shareToken, action: "accept", revision: 1, totalCents: 232_150, currency: "USD", acknowledged: true,
+          token, action: "accept", revision: 1, totalCents: 232_150, currency: "USD", acknowledged: true,
         })).status()).toBe(200);
 
         // Create Expired quotation (issued rev 1, aged valid_until past today in DB)
@@ -570,19 +566,46 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         })).status()).toBe(400);
 
         const jpyId = randomUUID();
-        expect((await owner.api.saveManualQuotation(workspace.id, jpyId, {
+        const jpySaved = await owner.api.saveManualQuotation(workspace.id, jpyId, {
           version: 0, draft: { ...buildManualQuotationPayload("JPY"), title: "Tokyo JPY Quote", items: [{ label: "Tokyo Venue", quantity: 1, unitCents: 12_500 }], discountCents: 0, taxCents: 0 },
-        })).status()).toBe(201);
+        });
+        expect(jpySaved.status(), await jpySaved.text()).toBe(201);
         const { review: jpyRev, quotation: jpyDoc } = (await (await owner.api.getQuotationDraftPreview(workspace.id, jpyId)).json()) as { review: string; quotation: { totalCents: number } };
-        expect(jpyDoc.totalCents).toBe(12_500);
-        expect((await owner.api.issueManualQuotation(workspace.id, jpyId, 1, jpyRev)).status()).toBe(201);
+        const jpyItems = [{ label: "Tokyo Venue", quantity: 1, unitCents: 12_500 }];
+        const jpyOracle = calculateItemizedQuotation({ items: jpyItems, discountCents: 0, taxCents: 0 });
+        expect(jpyOracle.totalCents).toBe(12_500);
+        expect(jpyDoc.totalCents).toBe(jpyOracle.totalCents);
+        const jpyIssue = await owner.api.issueManualQuotation(workspace.id, jpyId, 1, jpyRev);
+        expect(jpyIssue.status()).toBe(201);
+        expect(await jpyIssue.json()).toMatchObject({
+          quotation: { totalCents: jpyOracle.totalCents, currency: "JPY" },
+        });
+        expect(harness.queryJsonRows(`
+          select revision, total_cents, currency from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${jpyId}'
+        `)).toEqual([{ revision: 1, total_cents: jpyOracle.totalCents, currency: "JPY" }]);
 
         const kwdId = randomUUID();
-        expect((await owner.api.saveManualQuotation(workspace.id, kwdId, {
+        const kwdSaved = await owner.api.saveManualQuotation(workspace.id, kwdId, {
           version: 0, draft: { ...buildManualQuotationPayload("USD"), currency: "KWD", title: "Kuwait KWD Quote", items: [{ label: "Gulf Advisory", quantity: 1, unitCents: 12_345 }], discountCents: 0, taxCents: 0 },
-        })).status()).toBe(201);
-        const { quotation: kwdDoc } = (await (await owner.api.getQuotationDraftPreview(workspace.id, kwdId)).json()) as { quotation: { totalCents: number } };
-        expect(kwdDoc.totalCents).toBe(12_345);
+        });
+        expect(kwdSaved.status(), await kwdSaved.text()).toBe(201);
+        const { review: kwdReview, quotation: kwdDoc } = (await (await owner.api.getQuotationDraftPreview(workspace.id, kwdId)).json()) as {
+          review: string; quotation: { totalCents: number; currency: string };
+        };
+        const kwdItems = [{ label: "Gulf Advisory", quantity: 1, unitCents: 12_345 }];
+        const kwdOracle = calculateItemizedQuotation({ items: kwdItems, discountCents: 0, taxCents: 0 });
+        expect(kwdOracle.totalCents).toBe(12_345);
+        expect(kwdDoc).toMatchObject({ totalCents: kwdOracle.totalCents, currency: "KWD" });
+        const kwdIssue = await owner.api.issueManualQuotation(workspace.id, kwdId, 1, kwdReview);
+        expect(kwdIssue.status()).toBe(201);
+        expect(await kwdIssue.json()).toMatchObject({
+          quotation: { totalCents: kwdOracle.totalCents, currency: "KWD" },
+        });
+        expect(harness.queryJsonRows(`
+          select revision, total_cents, currency from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${kwdId}'
+        `)).toEqual([{ revision: 1, total_cents: kwdOracle.totalCents, currency: "KWD" }]);
 
         // Seed drafts so total records in workspace exceed page size 20 -> verify Next/Previous pagination & all status filters (QM16)
         for (let i = 1; i <= 15; i += 1) {
@@ -599,17 +622,36 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         await listRegion.getByRole("button", { name: "Previous", exact: true }).click();
 
         const statusFilter = listRegion.getByLabel("Filter quotations by status");
-        await statusFilter.selectOption("accepted");
+        await statusFilter.selectOption("issued");
+        const jpyRow = listRegion.getByRole("listitem").filter({ hasText: "Tokyo JPY Quote" });
+        await jpyRow.getByRole("button", { name: "View quotation" }).click();
+        const jpyDetails = owner.page.getByRole("region", { name: "Issued quotation" });
+        await expect(jpyDetails).toContainText("JPY");
+        await expect(jpyDetails).toContainText("¥12,500");
+
+        await owner.page.goto("/app/quotations");
+        await statusFilter.selectOption("issued");
+        const kwdRow = listRegion.getByRole("listitem").filter({ hasText: "Kuwait KWD Quote" });
+        await kwdRow.getByRole("button", { name: "View quotation" }).click();
+        const kwdDetails = owner.page.getByRole("region", { name: "Issued quotation" });
+        await expect(kwdDetails).toContainText("KWD");
+        await expect(kwdDetails).toContainText("12.345");
+
+        await owner.page.goto("/app/quotations");
+        const refreshedStatusFilter = owner.page.getByRole("region", { name: "Quotations", exact: true })
+          .getByLabel("Filter quotations by status");
+        await refreshedStatusFilter.selectOption("accepted");
         await expect(listRegion.locator("ul.quotation-list")).toContainText("Accepted · Version 1");
         await listRegion.getByRole("button", { name: "View quotation" }).first().click();
         await expect(owner.page.getByRole("region", { name: "Customer acceptance" })).toContainText("Quotation accepted");
         await owner.page.getByRole("button", { name: "All quotations" }).click();
 
-        await statusFilter.selectOption("expired");
+        await refreshedStatusFilter.selectOption("expired");
         await expect(listRegion.locator("ul.quotation-list")).toContainText("Expired · Version 1");
-        await statusFilter.selectOption("issued");
+        await refreshedStatusFilter.selectOption("issued");
         await expect(listRegion.locator("ul.quotation-list")).toContainText("Issued · Version 2");
-        await listRegion.getByRole("button", { name: "View quotation" }).first().click();
+        const supersededRow = listRegion.getByRole("listitem").filter({ hasText: "Long Superseded Revision" });
+        await supersededRow.getByRole("button", { name: "View quotation" }).click();
         await expect(owner.page.getByRole("region", { name: "Issued quotation" })).toContainText("Superseded");
 
         // QM19: Check list & issued/revision long-title mobile layout across 320px/390px/768px/1440px
@@ -619,7 +661,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         }
         await owner.page.setViewportSize({ width: 320, height: 720 });
         await owner.page.getByRole("button", { name: "All quotations" }).click();
-        await statusFilter.selectOption("");
+        await refreshedStatusFilter.selectOption("");
         await assertNoHorizontalOverflow(owner.page);
         await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".quotation-filters"), 320);
       } finally {

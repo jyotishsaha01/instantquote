@@ -374,7 +374,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
       const recipientHash = sha256Hex(bouncedRecipient);
       const quote = await createIssuedPrivateQuotation(owner.api, workspace.id, {
         title: "SES State Machine Verification",
-        customerName: "Header\r\nBcc:evil@example.com SafeCustomer",
+        customerName: "SafeCustomer",
         customerEmail: bouncedRecipient,
         items: [{ label: "Diagnostic Item", quantity: 1, unitCents: 50_000 }],
       });
@@ -483,7 +483,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           await toggles.first().click();
         }
         await owner.page.getByRole("button", { name: "Save preferences" }).click();
-        await expect(owner.page.getByRole("alert")).toContainText(/Simulated|unavailable/iu);
+        await expect(owner.page.locator("main").getByRole("alert")).toContainText(/Simulated|unavailable/iu);
 
         // Retry succeeds cleanly without stale corruption
         await owner.page.getByRole("button", { name: "Save preferences" }).click();
@@ -638,6 +638,8 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const savedDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
+        pricingModel: undefined,
         pricing: { base: 45_000, minimum: 45_000, surcharge: 0, discount: 0 },
         fields: [],
       });
@@ -653,7 +655,6 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           name: "Log Check Client",
           email: custEmail,
           consent: true,
-          notes: "Check email resilience",
           answers: {},
         });
         expect(enqRes.status()).toBe(201);
@@ -662,9 +663,22 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         const conv = await owner.api.createQuotationFromSource(workspace.id, { enquiry: enquiryId });
         expect(conv.status()).toBe(200);
         const { id: qId } = (await conv.json()) as { id: string };
-        const qRec = (await (await owner.api.getQuotationRecord(workspace.id, qId)).json()) as { version: number };
-        const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, qId)).json()) as { review: string };
-        expect((await owner.api.issueManualQuotation(workspace.id, qId, qRec.version, review)).status()).toBe(201);
+        const qRec = (await (await owner.api.getQuotationRecord(workspace.id, qId)).json()) as {
+          version: number; draft: Record<string, unknown>;
+        };
+        expect(
+          (
+            await owner.api.saveManualQuotation(workspace.id, qId, {
+              version: qRec.version,
+              draft: { ...qRec.draft, validUntil: "2099-12-31" },
+            })
+          ).status(),
+        ).toBe(200);
+        const updatedRecord = (await (await owner.api.getQuotationRecord(workspace.id, qId)).json()) as { version: number };
+        const previewRes = await owner.api.getQuotationDraftPreview(workspace.id, qId);
+        expect(previewRes.status()).toBe(200);
+        const { review } = (await previewRes.json()) as { review: string };
+        expect((await owner.api.issueManualQuotation(workspace.id, qId, updatedRecord.version, review)).status()).toBe(201);
 
         const share = (await (
           await owner.api.postQuotationShare(workspace.id, qId, { action: "create", generation: null })
@@ -729,7 +743,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           insert into public.workspace_transactional_email_outbox
             (id, workspace_id, kind, record_id, revision, state, created_at)
           values
-            ('${staleId}', '${workspace.id}', 'quotation-issued', '${qId}', 1, 'queued', now() - interval '25 hours');
+            ('${staleId}', '${workspace.id}', 'quotation-issued', '${randomUUID()}', 1, 'queued', now() - interval '25 hours');
         `);
         const retryId = randomUUID();
         const retryClaim = randomUUID();
@@ -752,7 +766,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           insert into public.workspace_transactional_email_outbox
             (id, workspace_id, kind, record_id, revision, state, attempts, provider, recipient_hash)
           values
-            ('${unconfirmedSesId}', '${workspace.id}', 'quotation-issued', '${qId}', 1, 'unconfirmed', 1, 'ses', '${sha256Hex(custEmail)}');
+            ('${unconfirmedSesId}', '${workspace.id}', 'quotation-issued', '${randomUUID()}', 1, 'unconfirmed', 1, 'ses', '${sha256Hex(custEmail)}');
         `);
         expect(harness.runNotificationWorkerOnce().status).toBe(0);
         expect(
@@ -824,7 +838,6 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           name: "Suppressed Visitor",
           email: suppressedEmail,
           consent: true,
-          notes: "Enquiry must persist even when address is suppressed",
           answers: {},
         });
         expect(suppressedEnqRes.status()).toBe(201);

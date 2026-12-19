@@ -30,9 +30,30 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
     const client = await openAnonymousSession(browser, qaEnv.baseURL);
     try {
       for (const spec of [
-        { method: "email-only", accepted: { email }, denied: { phone: validPhone }, status: 422, field: "email", contact: { customer_email: email, customer_phone: null } },
-        { method: "phone", accepted: { phone: validPhone }, denied: { email }, status: 422, field: "phone", contact: { customer_email: null, customer_phone: "+12025550117" } },
-        { method: "either", accepted: { email }, denied: {}, status: 400, field: "email", contact: { customer_email: email, customer_phone: null } },
+        {
+          method: "email-only",
+          rejected: [
+            { contact: {}, status: 400, field: "email" },
+            { contact: { email: "invalid-email" }, status: 400, field: "email" },
+          ],
+          accepted: [{ contact: { email }, row: { customer_email: email, customer_phone: null } }],
+        },
+        {
+          method: "phone",
+          rejected: [
+            { contact: { email }, status: 422, field: "phone" },
+            { contact: { phone: "123" }, status: 400, field: "phone" },
+          ],
+          accepted: [{ contact: { phone: validPhone }, row: { customer_email: null, customer_phone: "+12025550117" } }],
+        },
+        {
+          method: "either",
+          rejected: [{ contact: {}, status: 400, field: "email" }],
+          accepted: [
+            { contact: { email }, row: { customer_email: email, customer_phone: null } },
+            { contact: { phone: validPhone }, row: { customer_email: null, customer_phone: "+12025550117" } },
+          ],
+        },
       ] as const) {
         await test.step(spec.method, async () => {
           const draft = await readDraft(owner.api, workspace.id, form.id);
@@ -49,19 +70,29 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
             select id, quote_version, total_cents, customer_email, customer_phone
             from public.workspace_quote_enquiries
             where workspace_id = '${workspace.id}' and form_id = '${form.id}' and quote_version = ${version}
+            order by id
           `);
           const submit = (contact: { email?: string; phone?: string }) => client.api.submitPublicEnquiry(form.slug, {
             version, submissionKey: randomUUID(), name: "Contact Customer", consent: true, answers: {}, ...contact,
           });
-          const invalid = await submit(spec.denied);
-          expect(invalid.status()).toBe(spec.status);
-          expect(await invalid.json()).toMatchObject({ contactField: spec.field, error: expect.any(String) });
-          expect(rows()).toEqual([]);
-          const accepted = await submit(spec.accepted);
-          expect(accepted.status()).toBe(201);
-          const { receipt } = await accepted.json() as { receipt: { reference: string; currency: string; totalCents: number } };
-          expect(receipt).toMatchObject({ currency: "USD", totalCents: 12_500 });
-          expect(rows()).toEqual([{ ...spec.contact, id: receipt.reference, quote_version: version, total_cents: 12_500 }]);
+          const expectedRows: Array<Record<string, unknown>> = [];
+          for (const rejected of spec.rejected) {
+            const invalid = await submit(rejected.contact);
+            expect(invalid.status()).toBe(rejected.status);
+            expect(await invalid.json()).toMatchObject({ contactField: rejected.field, error: expect.any(String) });
+            expect(rows()).toEqual(expectedRows);
+          }
+          for (const acceptedCase of spec.accepted) {
+            const accepted = await submit(acceptedCase.contact);
+            expect(accepted.status()).toBe(201);
+            const { receipt } = await accepted.json() as { receipt: { reference: string; currency: string; totalCents: number } };
+            expect(receipt).toMatchObject({ currency: "USD", totalCents: 12_500 });
+            expectedRows.push({
+              ...acceptedCase.row, id: receipt.reference, quote_version: version, total_cents: 12_500,
+            });
+            expectedRows.sort((left, right) => String(left.id).localeCompare(String(right.id)));
+            expect(rows()).toEqual(expectedRows);
+          }
         });
       }
     } finally {
