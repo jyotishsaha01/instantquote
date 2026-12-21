@@ -1,5 +1,25 @@
 import { randomUUID } from "node:crypto";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+
+async function assertRequiredVisibleControls(
+  container: Locator,
+  maxW: number,
+  requiredButtons: string[],
+): Promise<void> {
+  expect(requiredButtons.length, "Must specify at least one required control").toBeGreaterThan(0);
+  await assertInteractiveGeometryAndNoOverlap(container, maxW);
+  for (const label of requiredButtons) {
+    const button = container.getByRole("button", { name: label, exact: true });
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    expect(box, `Button "${label}" must have a bounding box at ${maxW}px`).toBeTruthy();
+    expect(box!.width).toBeGreaterThan(0);
+    expect(box!.height).toBeGreaterThan(0);
+    expect(box!.x).toBeGreaterThanOrEqual(-1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(maxW + 2);
+  }
+}
 import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import {
   createFormFromTemplate,
@@ -460,9 +480,10 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         ).trim();
         await owner.page.setViewportSize({ width: 320, height: 720 });
         await assertNoHorizontalOverflow(owner.page);
+        await assertRequiredVisibleControls(editorForm, 320, ["Review quotation"]);
         await owner.page.setViewportSize({ width: 1280, height: 800 });
 
-        // Wait for autosave then enter QM09 Review quotation preview -> ZERO DB issued versions or outbox emails created
+        // Wait for autosave then enter QM09 Review quotation preview -> verify row-level item-to-amount pairing, ZERO DB issued versions or outbox emails
         await owner.page.getByRole("button", { name: "Review quotation" }).click();
         const reviewSec = owner.page.getByRole("region", { name: "Review quotation" });
         await expect(reviewSec).toBeVisible();
@@ -472,12 +493,27 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
         await expect(docPaper).toContainText("Prepared for");
         await expect(docPaper).toContainText("Jordan Taylor");
         await expect(docPaper).toContainText(quotationId);
-        await expect(docPaper).toContainText("$2,321.50");
-        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${quotationId}'`))).toBe(0);
+        await expect(docPaper.locator('time[datetime="2099-12-31"]')).toHaveText("Dec 31, 2099");
+        const previewRows = await docPaper.locator("table.quotation-paper-lines tbody tr").evaluateAll((rows) =>
+          rows.map((tr) => Array.from(tr.querySelectorAll("td")).map((td) => td.textContent?.trim() ?? "")),
+        );
+        expect(previewRows).toEqual([
+          ["Signature", "$1,499.00"],
+          ["Cinematic film", "$650.00"],
+          ["Heirloom album", "$200.00"],
+          ["Discount", "−$50.00"],
+          ["Tax", "$22.50"],
+        ]);
+        await expect(docPaper.locator(".quotation-paper-total")).toContainText("USD");
+        await expect(docPaper.locator(".quotation-paper-total")).toContainText("$2,321.50");
+        await expect(reviewSec.getByRole("button", { name: "Edit quotation" })).toBeVisible();
+        await expect(reviewSec.getByRole("button", { name: "Approve and issue" })).toBeVisible();
+        expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where workspace_id = '${workspace.id}' and id = '${quotationId}'`))).toBe(0);
         expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${quotationId}'`))).toBe(0);
 
         await owner.page.setViewportSize({ width: 320, height: 720 });
         await assertNoHorizontalOverflow(owner.page);
+        await assertRequiredVisibleControls(reviewSec, 320, ["Edit quotation", "Approve and issue"]);
         await owner.page.setViewportSize({ width: 1280, height: 800 });
 
         // QM10 Member role guard in browser UI: Member sees Review quotation without Approve and issue button
@@ -660,8 +696,33 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
           await assertNoHorizontalOverflow(owner.page);
         }
         await owner.page.setViewportSize({ width: 320, height: 720 });
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(owner.page.getByRole("region", { name: "Issued quotation" }), 320);
+        await assertRequiredVisibleControls(owner.page.locator(".quotation-management"), 320, ["All quotations"]);
         await owner.page.getByRole("button", { name: "All quotations" }).click();
+
+        // QM16: Text search, combined search + status filtering, empty-state handling & recovery
+        const searchBox = listRegion.getByLabel("Search quotations");
+        const searchSubmit = listRegion.getByRole("button", { name: "Search", exact: true });
         await refreshedStatusFilter.selectOption("");
+        await searchBox.fill("Tokyo JPY Quote");
+        await searchSubmit.click();
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(1);
+        await expect(listRegion.locator("ul.quotation-list > li")).toContainText("Tokyo JPY Quote");
+        await refreshedStatusFilter.selectOption("draft");
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(0);
+        await expect(listRegion).toContainText("No quotations match those filters.");
+        await refreshedStatusFilter.selectOption("issued");
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(1);
+        await expect(listRegion.locator("ul.quotation-list > li")).toContainText("Tokyo JPY Quote");
+        await refreshedStatusFilter.selectOption("");
+        await searchBox.fill("NO-MATCH-SENTINEL-ZZ99");
+        await searchSubmit.click();
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(0);
+        await expect(listRegion).toContainText("No quotations match those filters.");
+        await searchBox.fill("");
+        await searchSubmit.click();
+        await expect(listRegion.locator("ul.quotation-list > li")).toHaveCount(20);
         await assertNoHorizontalOverflow(owner.page);
         await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".quotation-filters"), 320);
       } finally {
