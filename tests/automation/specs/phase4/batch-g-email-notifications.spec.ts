@@ -818,7 +818,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           ).status(),
         ).toBe(200);
         const bookRes = await anon.api.postPublicQuotationBooking(
-          buildBookingRequestInput({ token: rev2Share.token, date: "2099-08-20", time: "morning", location: "West Wing" }),
+          buildBookingRequestInput({ token: rev2Share.token, date: "2099-08-20", time: "morning", location: "West Wing", notes: null }),
         );
         expect(bookRes.status()).toBe(201);
         const bookingId = ((await bookRes.json()) as { request: { id: string } }).request.id;

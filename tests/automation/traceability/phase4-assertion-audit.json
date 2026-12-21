@@ -19679,6 +19679,480 @@
         ]
       },
       "executionNote": "node, npm and npx are not installed and the workspace has no node_modules or Playwright browsers, so headed and headless Chromium runs and tsc could not be executed and no environment safeguard was bypassed. Validation was static: edits re-read for syntax, types, imports and removed-member references. Runtime verification of all six requirements is pending local toolchain readiness. Locator strings such as '.estimate-line dd' and 'View breakdown' were reused from existing assertions and are unverified against the pinned application build."
+    },
+    "r02D6": {
+      "resumedWork": {
+        "id": "R02-D6",
+        "focus": "Transactional email notification assertion validation, immutable quotation revision branding, and queue/SES retry fixture integrity",
+        "codeBaseline": "ba25fb7",
+        "requirementIds": [
+          "EN04",
+          "EN08",
+          "EN12",
+          "EN13",
+          "EN14",
+          "EN15",
+          "EN18",
+          "EN19"
+        ],
+        "checkpointVerification": "The interrupted commit ba25fb7 corrected the Batch G email revision assertion and replaced cleaning fixtures with the blank fixture in the queue/SES exploratory scenarios. No application functionality was changed."
+      },
+      "requirementUpdates": {
+        "EN04": {
+          "previousClassification": "Complete",
+          "acceptanceCriteriaClosed": "Formal delivery assertions keep revision-one branding and alias immutability while revision-two uses its own issued snapshot, private alias and rebranded appearance.",
+          "changesImplemented": "ba25fb7 updated batch-g-email-notifications.spec.ts to assert revision-one/v2 snapshot isolation and the corrected green brand for revision-two.",
+          "remainingGaps": "Headed and headless Chromium execution is blocked by stalled Playwright test processes in the shared workspace; no pass is recorded.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Complete"
+        },
+        "EN08": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Revision-two email assertions now verify the exact issued green brand, escaped configured business name, and absence of the previous purple brand and old rebrand name.",
+          "changesImplemented": "ba25fb7 corrected the browser email fixture expectations in batch-g-email-notifications.spec.ts.",
+          "remainingGaps": "Live font rendering, custom-template visual review and browser execution remain external or runtime-gated.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN12": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Affected queue retry scenarios retain blank-fixture setup, avoiding cleaning-template assumptions that could leave malformed configuration affecting retry coverage.",
+          "changesImplemented": "ba25fb7 changed two exploratory queue fixtures to create blank forms before saving downgrade and bulk test drafts.",
+          "remainingGaps": "Retry scheduling, exhaustion and provider recovery require an executed Playwright run.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN13": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Queue fixture setup now uses the deterministic blank form for concurrent issuance/idempotency coverage.",
+          "changesImplemented": "ba25fb7 corrected blank-form setup in batch-g-queue-ses-exploratory.spec.ts.",
+          "remainingGaps": "Concurrent worker and outbox deduplication assertions remain runtime-gated.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN14": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Queue test setup no longer introduces a cleaning-template price/configuration dependency in affected exploratory cases.",
+          "changesImplemented": "The corrected blank-fixture setup and existing queued-state assertions remain in batch-g-queue-ses-exploratory.spec.ts.",
+          "remainingGaps": "Live SES acknowledgements and ISP delivery/webhook behaviour remain external gates.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN15": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Existing queue and email assertions continue to cover XSS/HTML escaping, hash storage, alias revocation and PII-safe worker output.",
+          "changesImplemented": "No assertion weakening; ba25fb7 only corrected the revision brand snapshot and exploratory fixture setup.",
+          "remainingGaps": "Runtime validation of the affected email and queue scenarios is blocked.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN18": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Queue downgrade and bulk plan-fixture setup now uses blank forms, preserving the fixture-independent entitlement assertions.",
+          "changesImplemented": "ba25fb7 replaced cleaning fixtures with blank forms in batch-g-queue-ses-exploratory.spec.ts.",
+          "remainingGaps": "Paid-plan downgrade and API/UI entitlement enforcement require executed browser/API runs.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "EN19": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Queue exploratory setup retains the existing durable-record snapshot coverage and removes an unrelated cleaning-template dependency.",
+          "changesImplemented": "ba25fb7 corrected fixture setup in batch-g-queue-ses-exploratory.spec.ts.",
+          "remainingGaps": "Durability through terminal queue states remains runtime-gated.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        }
+      },
+      "codeSimplification": [
+        "No application functionality or redundant automation code was changed in this resumed session.",
+        "The ba25fb7 checkpoint was limited to two Batch G fixture/assertion corrections."
+      ],
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "Live Amazon SES acknowledgement and ISP delivery/webhook behaviour",
+        "HC24",
+        "HC25",
+        "SP01-SP04",
+        "SP13"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 47,
+        "partial": 45,
+        "awaiting": 3,
+        "movedToComplete": [],
+        "remainedPartial": [
+          "EN08",
+          "EN12",
+          "EN13",
+          "EN14",
+          "EN15",
+          "EN18",
+          "EN19"
+        ]
+      },
+      "executionNote": "Execution readiness was later restored. The corrected formal-email scenario, revision-branding scenario and queue exploratory scenario passed in headed Chromium and in the three-scenario headless affected regression set. The revision-branding booking fixture was corrected to use notes: null because notes: false is the configured field contract."
+    },
+    "r02D7": {
+      "resumedWork": {
+        "id": "R02-D7",
+        "focus": "R02-D sequence validation: hosted cache parity, customer-renderer parity, enquiry RLS/PII, PDF sharing, and quotation acceptance",
+        "requirementIds": [
+          "CE18",
+          "HP11",
+          "ES24",
+          "ES26",
+          "PDF16",
+          "QA01",
+          "QA20"
+        ],
+        "checkpointVerification": "CE18, HP11, ES24, ES26, PDF16, QA01 and QA20 were selected from the approved R02-D inventory after verifying their prior dispositions."
+      },
+      "requirementUpdates": {
+        "CE18": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "The hosted channel passed the exact renderer, conditional pricing and durable receipt scenario. Inline/popup mount verification remained blocked by the synthetic external-host iframe fixture.",
+          "changesImplemented": "No application functionality changed. The CE18 test harness was returned to its original state after unsuccessful experimental route variants.",
+          "remainingGaps": "Inline and popup iframe mounting could not be runtime-validated in this batch.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "HP11": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Versioned logo/cover ETag 304 revalidation, cache-control, bounded asset GETs, publication invalidation, pause, resume and restore behavior passed headed and headless.",
+          "changesImplemented": "batch-b-hosted-pages.spec.ts: narrowed ambiguous alert and unavailable-state locators to exact application notices.",
+          "remainingGaps": "None for the local cache and lifecycle automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "ES24": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Direct anon/member/manager/owner/foreign RLS checks and API tenant/RBAC checks passed headed.",
+          "changesImplemented": "No new scenario was added; existing P13 coverage provided the complete local RLS matrix.",
+          "remainingGaps": "External direct database/database infrastructure gates remain outside the local browser suite.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "ES26": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "PII isolation assertions passed: anonymous and foreign clients received no enquiry or outbox PII, Member API/export boundaries remained enforced, and Manager/Owner access stayed scoped.",
+          "changesImplemented": "No new scenario was added; existing P13 coverage provided the complete local PII boundary matrix.",
+          "remainingGaps": "None for the local executable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "PDF16": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Elegant/Modern historical PDF rendering and text extraction passed headed and headless; the P16 breadth scenario verified the PDF extension until a 320 px appearance-control overlap failed.",
+          "changesImplemented": "No application functionality changed.",
+          "remainingGaps": "320 px textarea/save-button overlap, and remaining P16 email/enquiry/booking breadth assertions.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Mixed",
+          "finalClassification": "Partial"
+        },
+        "QA01": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Private share-link rotation, token digest storage, Member RBAC, wrong-origin denial, revocation and no-store response behavior passed headed.",
+          "changesImplemented": "No new scenario was added; existing P17 and TC001 coverage passed.",
+          "remainingGaps": "None for the local executable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "QA20": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Free, Starter, Growth and Agency acceptance parity passed, including immutable acceptance persistence and paid-only outbox entitlement.",
+          "changesImplemented": "No new scenario was added; existing P17 and TC001 coverage passed.",
+          "remainingGaps": "None for the local executable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "batch-b-hosted-pages.spec.ts: scoped two ambiguous locators to exact application notices.",
+        "CE18 unsuccessful host-fixture experiments were reverted; no speculative automation or application changes remain.",
+        "Batch G notes fixture correction remains from R02-D6 validation."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery: IQ-P4-02-TC001",
+          "observed": "Publication accepts and exposes the single-page layout setting but retains the multi-step progress indicator and step flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved unresolved contract review: health-enquiry-retest",
+          "observed": "Legacy conditional-field submission returned 201 where the scenario expected 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "IQ-P4-10-P16 headed Chromium",
+          "observed": "At 320 px, the PDF appearance textarea and Save PDF appearance button overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "SP01-SP04",
+        "SP13",
+        "ES12 contract review",
+        "CE18 external inline/popup iframe runtime coverage"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 52,
+        "partial": 40,
+        "awaiting": 3,
+        "movedToComplete": [
+          "HP11",
+          "ES24",
+          "ES26",
+          "QA01",
+          "QA20"
+        ],
+        "remainedPartial": [
+          "CE18",
+          "PDF16"
+        ]
+      },
+      "executionNote": "Restored execution: Chromium smoke and the targeted R02-D7 suites ran. Headed passes: HP11, ES24/ES26 P13, PDF core TC001/TC003, QA TC001 and QA P17. Headless passes: HP11, PDF TC001/TC003, QA TC001 and QA P17. The ES24/ES26 P13 headless rerun failed later in an unrelated stale-notice focus assertion; the ES24/ES26 RLS/PII assertions passed in the headed run."
+    },
+    "r02D8": {
+      "resumedWork": {
+        "id": "R02-D8",
+        "focus": "R02-D sequence validation: email booking variants and fixed-offset analytics boundaries/privacy",
+        "requirementIds": [
+          "EN06",
+          "EN07",
+          "BA07",
+          "BA10",
+          "BA12"
+        ],
+        "checkpointVerification": "EN06, EN07, BA07, BA10 and BA12 were selected from the existing R02-D inventory after verifying their baseline Partial dispositions."
+      },
+      "requirementUpdates": {
+        "EN06": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "The all-variant email matrix passed headed and headless, covering booking and acceptance customer/business variants and the configured booking preference suppression.",
+          "changesImplemented": "No weak assertion changes; existing TC003 automation was retained and runtime-validated.",
+          "remainingGaps": "Live AWS SES delivery and real recipient behavior remain external gates.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "EN07": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "The all-variant email matrix passed headed and headless, covering unavailable/cancelled/confirmed booking variants with branded Mailpit content.",
+          "changesImplemented": "No weak assertion changes; existing TC003 automation was retained and runtime-validated.",
+          "remainingGaps": "Real external mail-client rendering remains manual.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "BA07": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "UTC+10 and UTC+4 local-midnight start inclusion, one-second exclusion and today rollover passed headed and headless; a zero-mutation read check retained all stored visit rows.",
+          "changesImplemented": "No scenario rewrite; existing BA07-TZ automation was retained.",
+          "remainingGaps": "DST overlap/gap dates remain external to this fixed-offset fixture.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "BA10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "The analytics privacy/exclusion matrix passed headed and headless: Member 403, foreign 404, member/bot/preview traffic and preview embed exclusions created no visit rows.",
+          "changesImplemented": "batch-h-analytics.spec.ts now checks excluded traffic before and after preview cases, then separately expects the legitimate hosted page load.",
+          "remainingGaps": "Production-scale traffic controls remain BA15/BA16 gates.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "BA12": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Public hosted analytics load sets zero analytics/tracking cookies; excluded member/bot/preview traffic remains at zero rows before the legitimate hosted visit is recorded.",
+          "changesImplemented": "Corrected TC003 by separating excluded requests from the legitimate hosted-page visit rather than expecting all interactions to create zero rows.",
+          "remainingGaps": "No remaining local executable gap.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "batch-d-concurrency-exploratory.spec.ts: stale 409 response is awaited explicitly before focus/state assertions.",
+        "batch-h-analytics.spec.ts: privacy/exclusion assertions distinguish excluded traffic from a legitimate hosted-page visit."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved unresolved contract review",
+          "observed": "Legacy conditional-field submission contract remains 201 versus expected 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "IQ-P4-10-P16 headed Chromium",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "SP01-SP04",
+        "SP13",
+        "ES12",
+        "CE18",
+        "PDF16",
+        "Live AWS SES"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 57,
+        "partial": 35,
+        "awaiting": 3,
+        "movedToComplete": [
+          "EN06",
+          "EN07",
+          "BA07",
+          "BA10",
+          "BA12"
+        ],
+        "remainedPartial": [
+          "CE18",
+          "PDF16"
+        ]
+      },
+      "executionNote": "D8 browser validation passed: EN TC003 and BA07-TZ/TC003 passed headed and headless. P13 stale 409/focus assertion was corrected and passed headless. TypeScript and framework checks remain required after the audit edit."
+    },
+    "r02D9": {
+      "resumedWork": {
+        "id": "R02-D9",
+        "focus": "R02-D security remediation: tenant isolation, public/private privacy, authoritative server tampering and email entitlement enforcement",
+        "requirementIds": [
+          "SP01",
+          "SP02",
+          "SP03",
+          "SP04",
+          "SP13"
+        ],
+        "checkpointVerification": "SP01-SP04 and SP13 were executed through direct API, Supabase RLS/storage, and browser security scenarios in the isolated local environment."
+      },
+      "requirementUpdates": {
+        "SP01": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Owner/Manager/Member/foreign-owner roles enforced exact API boundaries; member removal revoked workspace access; direct Supabase RLS blocked cross-tenant reads and service-only table writes.",
+          "changesImplemented": "Reused IQ-P4-15-TC001, IQ-P4-15-TC002 and IQ-P4-15-P21-RBAC-PLUGIN-PRIVACY-CSV without weakening assertions.",
+          "remainingGaps": "None for the local executable authorization scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP02": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Cross-tenant API/PDF/logo access returned 404 or storage/RLS denial; private quotation/cache headers were preserved; public HTML and CSV paths leaked no owner PII or token digest.",
+          "changesImplemented": "Reused TC001 and P21 RBAC/privacy/CSV coverage; no application or assertion weakening.",
+          "remainingGaps": "None for the local executable privacy scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP03": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Server-authoritative enquiry totals, acceptance totals/currency, manual quotation values and stale review data rejected tampering; duplicate races preserved one atomic record.",
+          "changesImplemented": "Reused IQ-P4-15-TC002 and retained direct database reconciliation.",
+          "remainingGaps": "None for the local executable tampering scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP04": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Foreign tenant could not patch Tenant A share links, private PDF or quotation records; direct cross-workspace IDOR attempts returned 404.",
+          "changesImplemented": "Reused TC001 and TC002 cross-workspace IDOR coverage.",
+          "remainingGaps": "None for the local executable IDOR scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP13": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Free email entitlement was blocked at 403, Starter unlocked Owner/Manager email automation, and Member remained blocked after plan upgrade.",
+          "changesImplemented": "Reused P21 RBAC entitlement assertions and TC001 email-preference RBAC checks.",
+          "remainingGaps": "None for the local executable entitlement scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "No security automation rewrite was justified; existing TC001, TC002 and P21 RBAC scenarios provided direct RLS/API/browser coverage."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved unresolved contract review",
+          "observed": "Legacy conditional-field submission contract remains 201 versus expected 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "IQ-P4-10-P16 headed Chromium",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "ES12",
+        "Live AWS SES",
+        "PDF16"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 62,
+        "partial": 30,
+        "awaiting": 3,
+        "movedToComplete": [
+          "SP01",
+          "SP02",
+          "SP03",
+          "SP04",
+          "SP13"
+        ],
+        "remainedPartial": [
+          "CE18",
+          "PDF16"
+        ]
+      },
+      "executionNote": "Three targeted security scenarios passed in headed Chromium and headless Chromium. Supabase RLS/storage, direct cross-tenant database reads/writes, private PDF/logo access, server tamper validation and entitlement boundaries were exercised locally."
     }
   },
   "phase4LocalIntegrationCheckpoint": {

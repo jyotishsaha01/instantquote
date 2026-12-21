@@ -345,7 +345,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         });
         const publicPage = new PublicQuotePage(anon.page);
         await publicPage.submitEnquiry("Cache Recovery Customer", syntheticEmail("hp11-retry"));
-        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(anon.page.getByRole("alert").filter({ hasText: "We couldn’t confirm this enquiry" })).toBeVisible();
         await anon.page.getByRole("button", { name: /Retry enquiry/iu }).click();
         await expect(publicPage.receiptHeading).toBeVisible();
         await fault.restore();
@@ -364,7 +364,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         }
         expect(versionRows()).toEqual(twoVersionHistory);
         await anon.page.reload();
-        await expect(anon.page.getByText(/isn’t accepting quote requests|unavailable/iu)).toBeVisible();
+        await expect(anon.page.getByRole("heading", { name: "Quote unavailable", exact: true })).toBeVisible();
 
         // Resume -> same v2 live again
         const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");

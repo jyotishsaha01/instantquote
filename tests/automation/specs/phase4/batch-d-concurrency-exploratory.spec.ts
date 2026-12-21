@@ -438,8 +438,14 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         expect((await publishForm(owner.api, workspace.id, pubV1.updatedForm, savedV2.revision)).status).toBe(200);
 
         // Submit -> 409 stale retains compatible `rooms: "4"`, drops removed `legacy_extra` & invalid option `legacy_gold`
+        const staleResponse = anon.page.waitForResponse((response) =>
+          response.url().endsWith(`/api/public-quotes/${form.slug}/enquiries`) &&
+          response.request().method() === "POST");
         await custPage.submitButton.click();
-        await expect(anon.page.locator(".enquiry-change-notice")).toBeFocused();
+        expect((await staleResponse).status()).toBe(409);
+        const changeNotice = anon.page.locator(".enquiry-change-notice");
+        await expect(changeNotice).toBeVisible();
+        await expect(changeNotice).toBeFocused();
         await expect(anon.page.getByLabel("Rooms")).toHaveValue("4");
         await expect(anon.page.getByLabel("Legacy polish")).toHaveCount(0);
         await expect(anon.page.getByLabel("Finish level")).toHaveValue("standard");

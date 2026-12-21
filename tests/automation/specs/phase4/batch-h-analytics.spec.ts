@@ -471,6 +471,11 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
           });
           expect(r.status()).toBe(204);
         }
+        expect(
+          Number(harness.queryScalar(
+            `select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`,
+          )),
+        ).toBe(0);
 
         // Exclusion 3: Embed placement=preview & placement=popup-preview referrer excluded
         const cleanCtx = await browser.newContext({ baseURL: qaEnv.baseURL, userAgent: CLEAN_VISITOR_UA });
@@ -486,10 +491,20 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
             });
             expect(r.status()).toBe(204);
           }
+          expect(
+            Number(harness.queryScalar(
+              `select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`,
+            )),
+          ).toBe(0);
 
           // Privacy check (BA12): public quote page sets zero tracking cookies
           const pubPage = await cleanCtx.newPage();
           await pubPage.goto(`/quote/${form.slug}`);
+          await expect.poll(() =>
+            Number(harness.queryScalar(
+              `select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`,
+            )),
+          ).toBe(1);
           const cookies = await cleanCtx.cookies();
           expect(cookies.filter((c) => /analytics|track|_ga|_fbp|visit/iu.test(c.name))).toHaveLength(0);
           await pubPage.close();
@@ -500,13 +515,13 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         await botCtx.close();
       }
 
-      // Confirm 0 visits were recorded from all excluded interactions above
+      // Confirm the clean hosted load created exactly 1 legitimate visit and excluded interactions created 0
       const visitCount = Number(
         harness.queryScalar(
           `select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}';`,
         ),
       );
-      expect(visitCount).toBe(0);
+      expect(visitCount).toBe(1);
 
       // Verify BA15 supporting indexes exist in pg_indexes while preserving BA15 as Partial
       const indexCount = Number(
