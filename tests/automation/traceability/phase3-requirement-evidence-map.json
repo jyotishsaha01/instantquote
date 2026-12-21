@@ -1,0 +1,1829 @@
+{
+  "description": "Explicit evidence mapping for Phase 3 requirements (eliminates stage-level auto-pass logic).",
+  "requirementMappings": {
+    "F31-01": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-02": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-03": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-04": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-05": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-06": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-07": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-08": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-09": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-10": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-11": {
+      "cases": [
+        "P3-REL-PERF"
+      ],
+      "refs": [
+        "tests/universal-pricing.test.ts"
+      ]
+    },
+    "F31-12": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-13": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-14": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-15": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-16": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-17": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-18": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-19": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-20": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-21": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-22": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-23": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/pricing-library.test.ts"
+      ]
+    },
+    "F31-24": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/pricing-library.test.ts"
+      ]
+    },
+    "F31-25": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-26": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-27": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-28": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-29": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-30": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F31-31": {
+      "refs": [
+        "tests/universal-pricing.test.ts",
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.1 trusted, versioned pricing on published forms"
+      ]
+    },
+    "F32-01": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-02": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-03": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-04": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-05": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-06": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-07": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/pricing-library.test.ts"
+      ]
+    },
+    "F32-08": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/pricing-library.test.ts"
+      ]
+    },
+    "F32-09": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-10": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-11": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-12": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-13": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-14": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-15": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-16": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data",
+        "tests/foundation.integration.mjs#Phase 3.15 Founder Studio authorization and configuration lifecycle"
+      ]
+    },
+    "F32-17": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-18": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-19": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-20": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-21": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-22": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-23": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-24": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-25": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-26": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-27": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-28": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-29": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-30": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-31": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/universal-pricing.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data"
+      ]
+    },
+    "F32-32": {
+      "refs": [
+        "tests/pricing-library.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.2 pricing library policies and restricted data",
+        "tests/foundation.integration.mjs#Phase 3.15 Founder Studio authorization and configuration lifecycle"
+      ]
+    },
+    "F33-01": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-02": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-03": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-04": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-05": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets"
+      ]
+    },
+    "F33-06": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-07": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-08": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-09": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-10": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-11": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-12": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-13": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-14": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-15": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-16": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-17": {
+      "cases": [
+        "P3-REL-BUILDER"
+      ],
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets"
+      ]
+    },
+    "F33-18": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-19": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-20": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-21": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-22": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-23": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-24": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-25": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-26": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-27": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-28": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-29": {
+      "cases": [
+        "P3-REL-BUILDER",
+        "P3-REL-EMBED",
+        "IQ-REL-0010",
+        "IQ-REL-0012"
+      ],
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets"
+      ]
+    },
+    "F33-30": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-31": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-32": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-33": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-34": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-35": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-36": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-37": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-38": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-39": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F33-40": {
+      "refs": [
+        "tests/quote-fields.test.ts",
+        "tests/dynamic-builder.test.ts",
+        "tests/pricing-lifecycle.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.3 no-code fields and launch markets",
+        "tests/foundation.integration.mjs#IQ-FLD-0083 rejects an invalid ZIP before saving, notifying or using an allowance"
+      ]
+    },
+    "F38-01": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-02": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-03": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-04": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-05": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-06": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-07": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-08": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-09": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-10": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-11": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-12": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-13": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-14": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-15": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-16": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-17": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-18": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-19": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-20": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-21": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-22": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-23": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-24": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-25": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-26": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-27": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-28": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-29": {
+      "refs": [
+        "tests/foundation.integration.mjs#Phase 3.15 Founder Studio authorization and configuration lifecycle",
+        "tests/product-configuration.test.ts"
+      ]
+    },
+    "F38-30": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-31": {
+      "cases": [
+        "P3-REL-EMBED",
+        "IQ-REL-0010",
+        "IQ-REL-0012"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts"
+      ]
+    },
+    "F38-32": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-33": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-34": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-35": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-36": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-37": {
+      "refs": [
+        "tests/foundation.integration.mjs#Phase 3.15 Founder Studio authorization and configuration lifecycle",
+        "tests/product-configuration.test.ts"
+      ]
+    },
+    "F38-38": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-39": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-40": {
+      "cases": [
+        "P3-CB-CHR",
+        "P3-CB-FFX",
+        "P3-CB-WKT",
+        "IQ-REL-0001",
+        "IQ-REL-0002",
+        "IQ-REL-0003",
+        "IQ-REL-0004",
+        "IQ-REL-0005",
+        "IQ-REL-0006",
+        "IQ-REL-0007",
+        "IQ-REL-0008",
+        "IQ-REL-0009"
+      ]
+    },
+    "F38-41": {
+      "cases": [
+        "P3-REL-EMBED",
+        "IQ-REL-0010",
+        "IQ-REL-0012"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts"
+      ]
+    },
+    "F38-42": {
+      "cases": [
+        "IQ-REL-0010",
+        "IQ-REL-0011",
+        "IQ-REL-0012",
+        "IQ-REL-0014",
+        "IQ-REL-0016",
+        "IQ-REL-0017"
+      ]
+    },
+    "F38-43": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F38-44": {
+      "cases": [
+        "P3-UI-01"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F316-15": {
+      "cases": [
+        "P3-CB-CHR",
+        "P3-CB-FFX",
+        "P3-CB-WKT",
+        "IQ-REL-0001",
+        "IQ-REL-0002",
+        "IQ-REL-0003",
+        "IQ-REL-0004",
+        "IQ-REL-0005",
+        "IQ-REL-0006",
+        "IQ-REL-0007",
+        "IQ-REL-0008",
+        "IQ-REL-0009"
+      ]
+    },
+    "F316-16": {
+      "cases": [
+        "P3-CB-CHR",
+        "P3-CB-FFX",
+        "P3-CB-WKT",
+        "IQ-REL-0001",
+        "IQ-REL-0002",
+        "IQ-REL-0003",
+        "IQ-REL-0004",
+        "IQ-REL-0005",
+        "IQ-REL-0006",
+        "IQ-REL-0007",
+        "IQ-REL-0008",
+        "IQ-REL-0009"
+      ]
+    },
+    "F316-29": {
+      "cases": [
+        "P3-GOV-STATUS",
+        "IQ-REL-0020"
+      ]
+    },
+    "F316-30": {
+      "cases": [
+        "P3-GOV-STATUS",
+        "IQ-REL-0020"
+      ]
+    },
+    "F381-01": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-02": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-03": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-04": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-05": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-06": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-07": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-08": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-09": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-10": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-11": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-12": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-13": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-14": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-15": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-16": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-17": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-18": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-19": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-20": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-21": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-22": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-23": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-24": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-25": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-26": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-27": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-28": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-29": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-30": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-31": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-32": {
+      "cases": [
+        "P3-REL-EMBED"
+      ],
+      "refs": [
+        "tests/template-catalogue.test.ts"
+      ]
+    },
+    "F381-33": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-34": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-35": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-36": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-37": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-38": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-39": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-40": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-41": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-42": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-43": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-44": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-45": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-46": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-47": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-48": {
+      "refs": [
+        "tests/trade-catalogue.test.ts",
+        "tests/template-catalogue.test.ts",
+        "tests/industry-catalogue.test.ts",
+        "tests/foundation.integration.mjs#Phase 3.8 public template catalogue and eligibility"
+      ]
+    },
+    "F381-49": {
+      "cases": [
+        "P3-GOV-STATUS",
+        "IQ-REL-0020"
+      ]
+    },
+    "F381-50": {
+      "cases": [
+        "P3-GOV-STATUS",
+        "IQ-REL-0020"
+      ]
+    },
+    "F38-45": {
+      "cases": [
+        "P3-SRCH-001",
+        "P3-SRCH-002",
+        "P3-SRCH-003",
+        "P3-SRCH-004",
+        "P3-SRCH-005",
+        "P3-SRCH-006",
+        "P3-SRCH-007",
+        "P3-SRCH-008",
+        "P3-SRCH-009",
+        "P3-UI-03"
+      ],
+      "refs": [
+        "tests/template-search.test.ts"
+      ]
+    },
+    "F38-46": {
+      "cases": [
+        "P3-SRCH-001",
+        "P3-SRCH-002",
+        "P3-SRCH-003",
+        "P3-SRCH-004",
+        "P3-SRCH-005",
+        "P3-SRCH-006",
+        "P3-SRCH-007",
+        "P3-SRCH-008",
+        "P3-SRCH-009",
+        "P3-UI-03"
+      ],
+      "refs": [
+        "tests/template-search.test.ts"
+      ]
+    },
+    "F38-47": {
+      "cases": [
+        "P3-SRCH-001",
+        "P3-SRCH-002",
+        "P3-SRCH-003",
+        "P3-SRCH-004",
+        "P3-SRCH-005",
+        "P3-SRCH-006",
+        "P3-SRCH-007",
+        "P3-SRCH-008",
+        "P3-SRCH-009",
+        "P3-UI-03"
+      ],
+      "refs": [
+        "tests/template-search.test.ts"
+      ]
+    },
+    "F38-48": {
+      "cases": [
+        "P3-SRCH-001",
+        "P3-SRCH-002",
+        "P3-SRCH-003",
+        "P3-SRCH-004",
+        "P3-SRCH-005",
+        "P3-SRCH-006",
+        "P3-SRCH-007",
+        "P3-SRCH-008",
+        "P3-SRCH-009",
+        "P3-UI-03"
+      ],
+      "refs": [
+        "tests/template-search.test.ts"
+      ]
+    },
+    "F38-49": {
+      "cases": [
+        "P3-SRCH-001",
+        "P3-SRCH-002",
+        "P3-SRCH-003",
+        "P3-SRCH-004",
+        "P3-SRCH-005",
+        "P3-SRCH-006",
+        "P3-SRCH-007",
+        "P3-SRCH-008",
+        "P3-SRCH-009",
+        "P3-UI-03"
+      ],
+      "refs": [
+        "tests/template-search.test.ts"
+      ]
+    }
+  },
+  "externalAcceptanceGates": {
+    "F34-51": {
+      "verdict": "BLOCKED",
+      "status": "Blocked",
+      "reason": "Blocked: 30s/60s/5min unassisted human participant usability study (IQ-REL-0016, IQ-REL-0017) unavailable on headless CI."
+    },
+    "F316-04": {
+      "verdict": "BLOCKED",
+      "status": "Blocked",
+      "reason": "Blocked: 60s sample and 5min first-publication unaided human usability studies (IQ-REL-0016, IQ-REL-0017) not yet executed."
+    },
+    "F38-42": {
+      "verdict": "BLOCKED",
+      "status": "Blocked",
+      "reason": "Blocked: Real-user 60s/5min usability studies, VoiceOver/NVDA manual screen-reader check (IQ-REL-0011), and production Core Web Vitals unavailable in local Chromium CI."
+    },
+    "F38-40": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Playwright Chromium, Firefox, and WebKit engines verified (P3-CB-CHR/FFX/WKT), while Windows Chrome/Edge/Firefox, macOS Safari 18+, Android, iPhone, and iPad (IQ-REL-0001..0009) remain Blocked."
+    },
+    "F316-15": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Desktop & 320px responsive verified in Chromium/Firefox/WebKit; Windows hosts and physical Android/iPhone/iPad (IQ-REL-0001..0009) remain Blocked."
+    },
+    "F316-16": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Cross-browser engines (Chromium, Firefox, WebKit) automated; physical iOS/Android & Windows Edge/native Safari (IQ-REL-0001..0004, 0007..0009) remain Blocked."
+    },
+    "F316-17": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Keyboard navigation (IQ-REL-0010), 320px/zoom layout (IQ-REL-0012), and DOM labels (P3-REL-EMBED) pass; manual screen-reader VoiceOver/NVDA verification (IQ-REL-0011) remains Blocked."
+    },
+    "F311-37": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Local lab preview/page timing verified (IQ-REL-0014, P3-REL-PERF); production real-user Core Web Vitals telemetry requires deployed traffic."
+    },
+    "F314-29": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Downgrade draft & history retention verified in Phase 3.14 integration, while IQ-E2E-0034 (premium live published form downgrade policy) remains Blocked pending founder decision."
+    },
+    "F310-25": {
+      "verdict": "PARTIAL",
+      "status": "Fail",
+      "reason": "Partial: Package slot limits & entitlement grants verified in Batch 6, while IQ-ENT-0118 (live billing failure webhook handling) is Deferred to billing phase."
+    }
+  }
+}

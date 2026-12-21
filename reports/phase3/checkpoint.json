@@ -1,0 +1,15 @@
+{
+  "completedBatches": [
+    "Batch 2: Pricing cases",
+    "Batch 3: Field cases (104)",
+    "Batch 4: Template cases (350)",
+    "Batch 5: Regional cases (210) & Search",
+    "Batch 6: Entitlement cases (137)",
+    "Batch 7: Security cases (87)",
+    "Batch 8-10: E2E and manual (43)",
+    "Batch 11: Release and quality (21)"
+  ],
+  "lastUpdated": "2026-12-09T16:19:01.992709+00:00",
+  "lastUpdatedCount": 21,
+  "testedCommit": "5581847"
+}

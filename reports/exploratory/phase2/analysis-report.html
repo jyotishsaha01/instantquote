@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>InstantQuote Phase 2 — Independent Quality Analysis</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.5; }
+  header { background: #1e293b; color: #fff; padding: 24px 32px; }
+  main { max-width: 1120px; margin: 24px auto; padding: 0 24px; }
+  .box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .score { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
+  .score b { font-size: 22px; color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: top; }
+  th { background: #f1f5f9; }
+  .rec { border-left: 4px solid #d97706; background: #fffbeb; padding: 14px 18px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>InstantQuote Phase 2 — Independent QA &amp; Product Quality Analysis</h1>
+  <p>Baseline Commit: <code>960f355</code> (<code>qa-automation</code>) · Assessed: 2026-11-30 04:41:34 UTC</p>
+</header>
+<main>
+  <div class="box">
+    <h2>Sign-off Recommendation: CONDITIONAL HOLD (Local Dev Passed with 2 Open Code Defects; Production Gates Open)</h2>
+    <div class="rec">
+      <strong>Recommendation:</strong> Do <strong>not</strong> grant unconditional Phase 2 production sign-off yet. Core tenant isolation, PostgreSQL RLS, role enforcement (Owner/Manager/Member), private asset scoping, CSV formula escaping, XSS safety, and unit pricing precision (38/38) are strong. However, <strong>FND-006 (High — stale draft revision=0 overwrite returns HTTP 200 instead of 409)</strong> and <strong>FND-002 (Medium — 320px mobile nav clipping)</strong> require Codex fixes and targeted retesting, while Firefox/WebKit and production release gates (SMTP, MFA, backups, real-user usability) remain open.
+    </div>
+  </div>
+  <div class="box">
+    <h2>Evidence-Based Quality Ratings (Out of 10)</h2>
+    <div class="scores">
+      <div class="score"><div>Tenant Security &amp; RLS</div><b>9.2 / 10</b><div>All cross-tenant API, PostgREST RLS, private storage, XSS, and bundle secret checks passed.</div></div>
+      <div class="score"><div>Functional &amp; Pricing Core</div><b>8.8 / 10</b><div>38/38 unit tests pass; exact integer-cent math; 111/127 charters passed.</div></div>
+      <div class="score"><div>Data Integrity &amp; Concurrency</div><b>7.4 / 10</b><div>Multi-tab workspace switch passed, but FND-006 stale revision=0 draft PUT returned 200.</div></div>
+      <div class="score"><div>UI/UX &amp; Responsive</div><b>7.6 / 10</b><div>Clean desktop &amp; 390px+ mobile, but 320px nav links clip (FND-002) and /login clears email (FND-004).</div></div>
+      <div class="score"><div>Accessibility</div><b>7.8 / 10</b><div>Keyboard Tab/Shift+Tab, 200% zoom, ARIA tree, and reduced-motion pass; native AT not run.</div></div>
+      <div class="score"><div>Production Readiness</div><b>6.0 / 10</b><div>Local stack solid; external SMTP, MFA, backups, and cross-browser Firefox/WebKit remain open.</div></div>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Discovered Defects &amp; UX Friction (Sanitized for Codex)</h2>
+    <table><thead><tr><th>ID</th><th>Severity</th><th>Priority</th><th>Charter</th><th>Summary &amp; Observed Evidence</th></tr></thead><tbody><tr><td><code>FND-002</code></td><td>Medium</td><td>P2</td><td><code>EXP-P2-003</code></td><td><strong>Horizontal overflow or clipped elements on narrow/mobile viewports</strong><br/><small>/demo@320x640: overflowX=0px, clipped=a:Enquiries|a:Website; /app@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/builder@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/settings@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/team@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /app/quotations@320x640: overflowX=0px, clipped=a:Enquiries|a:Website|a:Quotations; /demo@360x800: overflowX=0px, clipped=a:Website; /app@360x800: overflowX=0px, clipped=a:Website|a:Quotations|a:Conversion</small></td></tr>
+<tr><td><code>FND-004</code></td><td>Low</td><td>P3</td><td><code>EXP-P2-020</code></td><td><strong>Failed login redirects to /login?notice=login-failed and clears entered email</strong><br/><small>Full redirect to /login?notice=login-failed clears the email field.</small></td></tr>
+<tr><td><code>FND-005</code></td><td>Low</td><td>P3</td><td><code>EXP-P2-001</code></td><td><strong>Public landing page (/) lacks direct Sign up / Log in links</strong><br/><small>Cold load on / had signupLink=false and loginLink=false (only /demo CTA links detected).</small></td></tr>
+<tr><td><code>FND-006</code></td><td>High</td><td>P1</td><td><code>EXP-P2-076</code></td><td><strong>PUT /api/workspaces/:id/draft with stale revision=0 returns HTTP 200 instead of 409 Conflict</strong><br/><small>Observed current rev=1, stale PUT with revision=0 returned HTTP 200.</small></td></tr></tbody></table>
+  </div>
+  <div class="box">
+    <h2>Prioritized Improvement Backlog</h2>
+    <table><thead><tr><th>ID</th><th>Priority</th><th>Effort</th><th>Area</th><th>Recommendation</th><th>Acceptance Metric</th></tr></thead><tbody><tr><td><code>IMP-01</code></td><td>P1</td><td>S (1-2 hours)</td><td>Draft Conflict Protection</td><td>Ensure save_quote_form_draft RPC / API strictly checks p_revision = current_revision even when p_revision = 0 on an existing draft row.</td><td>PUT /draft with stale revision=0 returns 409 in 100% of multi-tab conflict tests.</td></tr>
+<tr><td><code>IMP-02</code></td><td>P2</td><td>M (Half day)</td><td>Mobile Navigation (320px)</td><td>Use a responsive mobile drawer/menu or horizontally scrollable nav container with visible scroll cues below 640px.</td><td>0 clipped nav controls across 320px, 360px, and 390px viewports.</td></tr>
+<tr><td><code>IMP-03</code></td><td>P3</td><td>S (&lt;1 hour)</td><td>Login UX</td><td>Preserve or pass back the sanitized email query/state on failed login so the user only re-types their password.</td><td>Email input retains value after wrong-password attempt.</td></tr>
+<tr><td><code>IMP-04</code></td><td>P3</td><td>S (&lt;1 hour)</td><td>Landing Page Discovery</td><td>Add clear top-right Log in and Sign up / Get started links alongside the interactive demo CTA on /.</td><td>Direct /login and /signup links visible above the fold at 1440px and 390px.</td></tr>
+<tr><td><code>IMP-05</code></td><td>P2</td><td>S (QA CI update)</td><td>Cross-Browser CI Matrix</td><td>Add an optional nightly/release Playwright job installing firefox and webkit to cover RC-03, RC-04, RC-05, RC-07, RC-10, RC-11.</td><td>100% of Risk combinations executed on Chromium, Firefox, and WebKit.</td></tr>
+<tr><td><code>IMP-06</code></td><td>P1</td><td>L (Ops + Founder)</td><td>Production Release Gates</td><td>Complete and record evidence for each F22-06 / F23-05 / F28-03 gate before external beta launch.</td><td>All EXIT-11 production gates evidenced and signed off.</td></tr></tbody></table>
+  </div>
+</main>
+</body>
+</html>

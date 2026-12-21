@@ -148,6 +148,11 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 The Phase 2.3 production account email and security gates still apply. Other native website connectors retain their approved delivery priorities. Live market expansion remains subject to approval.
 
+## Local Phase 4 QA integration
+
+- Application baseline `d53fc4d`, QA baseline `7d794b4`. The imported assertion register and historical runs are preserved at their original revisions.
+- Recoverable checkpoint is R02-C. The historical roll-up is 32 Complete, 61 Partial and 2 Awaiting. ID reconciliation leaves HC13, HC24 and HC25 awaiting. The provisional roll-up is 32 Complete, 60 Partial and 3 Awaiting. The reported R02-D5 changes and execution evidence were unavailable.
+
 ## Phase 4.16 regression and requirement disposition
 
 - Baseline `80cab45`, 14 December 2026. Candidate changes update the unit runner’s server module condition and replace stale wedding fixtures in unit and integration tests. Focused retests passed 35 wedding/notification tests and six catalogue/reset tests. A preview assertion compares global funnel counters and was affected by concurrent browser fixtures during the first run. It passed during the serial rerun. No application defect was confirmed in the final local runs.
