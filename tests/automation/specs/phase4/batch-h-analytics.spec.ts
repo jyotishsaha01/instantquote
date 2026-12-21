@@ -527,6 +527,84 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
   );
 
   test(
+    "IQ-P4-14-BA07-TZ: Report window rolls over at local midnight for fixed-offset non-US workspace time zones and follows a time-zone change @phase4 @analytics",
+    async ({ harness, provisionWorkspaceWithPlan }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "H",
+        module: "4.14 Basic Business Analytics — BA07 Alternative Time Zones",
+        requirementId: "BA07",
+        scenarioId: "Exact local-midnight window start in UTC+10 and UTC+4 workspaces without DST, then zone change on the same data",
+        testCaseId: "IQ-P4-14-BA07-TZ",
+        tags: ["@phase4", "@analytics"],
+        expectedResult:
+          "For each zone the 7-day window includes a visit exactly at its first local midnight, excludes one second earlier, reports lastDate as the local today and the configured timeZone; the excluded visit's stored local_date is the previous local day; switching zone re-derives the window from the same rows without mutating them.",
+      });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const setZone = async (countryCode: string, timeZone: string) => {
+        expect((await owner.api.patchWorkspace(workspace.id, buildBusinessProfile({
+          contactEmail: owner.user.email, currency: "USD", countryCode, locale: "en-US", timeZone,
+        }))).status()).toBe(200);
+      };
+      const localToday = (zone: string) => harness.queryScalar(`select (clock_timestamp() at time zone '${zone}')::date::text`);
+      const firstLocalDate = (today: string, days: number) => {
+        const utc = new Date(`${today}T00:00:00Z`);
+        utc.setUTCDate(utc.getUTCDate() - (days - 1));
+        return utc.toISOString().slice(0, 10);
+      };
+      const seedVisit = (formId: string, zone: string, localDate: string, secondOffset: number, tag: string) => harness.queryScalar(`
+        with ts as (select ('${localDate}'::date::timestamp at time zone '${zone}') + (${secondOffset} * interval '1 second') as at_ts)
+        insert into public.workspace_quote_form_visits
+          (workspace_id, form_id, local_date, visit_digest, estimated, viewed_at, analytics_source)
+        select '${workspace.id}', '${formId}', (at_ts at time zone '${zone}')::date,
+          sha256(convert_to('${tag}', 'UTF8')), true, at_ts, 'shared' from ts;
+      `);
+      const visitRows = () => harness.queryJsonRows(`
+        select to_jsonb(v) as snapshot from public.workspace_quote_form_visits v
+        where v.workspace_id = '${workspace.id}' order by v.visit_digest
+      `);
+
+      // Australia/Brisbane (UTC+10) and Asia/Dubai (UTC+4) observe no daylight saving time, so the boundary
+      // instants are exact. Each zone gets its own form so counts are exact and independent of the other zone.
+      const matrix = [
+        { zone: "Australia/Brisbane", country: "AU", tag: "brisbane" },
+        { zone: "Asia/Dubai", country: "AE", tag: "dubai" },
+      ] as const;
+      const cases: Array<{ zone: string; country: string; formId: string; firstDate: string; today: string }> = [];
+      for (const { zone, country, tag } of matrix) {
+        await setZone(country, zone);
+        const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+        const draft = await readDraft(owner.api, workspace.id, form.id);
+        const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+          ...draft.configuration, title: `${tag} Boundary Form`,
+        });
+        expect((await publishForm(owner.api, workspace.id, form, saved.revision)).status).toBe(200);
+        const today = localToday(zone);
+        const firstDate = firstLocalDate(today, 7);
+        seedVisit(form.id, zone, firstDate, 0, `${tag}-start-inclusive`);
+        seedVisit(form.id, zone, firstDate, -1, `${tag}-start-exclusive`);
+        seedVisit(form.id, zone, today, 0, `${tag}-today-midnight`);
+        // A one-second-earlier visit belongs to the previous local calendar day in this zone.
+        expect(harness.queryScalar(`
+          select local_date::text from public.workspace_quote_form_visits
+          where workspace_id = '${workspace.id}' and visit_digest = sha256(convert_to('${tag}-start-exclusive', 'UTF8'))
+        `)).toBe(firstLocalDate(firstDate, 2));
+        cases.push({ zone, country, formId: form.id, firstDate, today });
+      }
+
+      const rowsBeforeReads = visitRows();
+      for (const { zone, country, formId, firstDate, today } of cases) {
+        await setZone(country, zone);
+        const response = await owner.api.getConversionAnalytics(workspace.id, { days: 7, form: formId });
+        expect(response.status(), zone).toBe(200);
+        // Exactly the inclusive window start and today's midnight count; the one-second-earlier visit is excluded.
+        expect(await response.json(), zone).toMatchObject({ firstDate, lastDate: today, timeZone: zone, views: 2 });
+      }
+      expect(visitRows()).toEqual(rowsBeforeReads);
+    },
+  );
+
+  test(
     "IQ-P4-14-P20: 4-plan UI & non-mixed currencies, exact TZ rollover boundaries, out-of-order filter abort race, tied bars/empty denominators/archived retention, read-only & PII checks, 10k/day cap & query plan @phase4 @analytics @security @exploratory",
     async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
       test.setTimeout(150_000);

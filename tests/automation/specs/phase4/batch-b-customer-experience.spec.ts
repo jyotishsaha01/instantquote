@@ -20,7 +20,7 @@ import {
   executeSeededActions,
   injectTransientNetworkFailure,
 } from "../../helpers/resilience.ts";
-import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer, uniqueNonce } from "../../factories/test-data.ts";
+import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
 import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -73,11 +73,11 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
         await expect(anon.page.getByRole("navigation").filter({ hasText: /Login|Sign in/iu })).toHaveCount(0);
 
         // CE14: Progress indicator at step 0 + persistent estimate visible on step 0
-        const progressItems = anon.page.locator('ol.enquiry-steps[aria-label="Enquiry progress"] li');
+        const progressItems = new PublicQuotePage(anon.page).stepIndicators;
         await expect(progressItems).toHaveCount(3);
         await expect(progressItems.nth(0)).toHaveAttribute("aria-current", "step");
         await expect(anon.page.locator(".estimate").first()).toBeVisible();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText(/Estimated/iu);
+        await expect(anon.page.locator('.estimate [role="status"]')).toContainText(/Estimated/iu);
 
         // CE13: Visible disclaimer + estimate-note, owner-only formalTerms excluded, zero fake payment/card/booking confirmation copy
         await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Final travel logistics confirmed upon written quotation.");
@@ -105,6 +105,13 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
         await expect(progressItems.nth(1)).toHaveAttribute("aria-current", "step");
         await expect(anon.page.getByRole("heading", { name: "Your quotation summary" })).toBeVisible();
 
+        // CE14: Step 1 Back/Edit button returns cleanly to Step 0 and re-establishes step 0 active state
+        await anon.page.getByRole("button", { name: "Back", exact: true }).click();
+        await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-enquiry-step", "0");
+        await expect(progressItems.nth(0)).toHaveAttribute("aria-current", "step");
+        await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-enquiry-step", "1");
+
         // CE15: phone & notes hidden under email-only + askNotes=false; contact section placed after quote inputs in DOM
         await expect(anon.page.getByLabel(/Phone/iu)).toHaveCount(0);
         await expect(anon.page.getByLabel(/Notes|Anything else/iu)).toHaveCount(0);
@@ -121,6 +128,13 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
         await expect(marketingBox).not.toBeChecked();
         expect(await marketingBox.getAttribute("required")).toBeNull();
 
+        // CE07/CE15: Attempt empty submit on Step 1 to verify required field validation blocks progression
+        const publicPage = new PublicQuotePage(anon.page);
+        await publicPage.submitButton.click();
+        await expect(publicPage.nameInput).toHaveAttribute("aria-invalid", "true");
+        await expect(anon.page.locator(".enquiry-contact .enquiry-field-error")).toBeVisible();
+        await expect(publicPage.receiptHeading).toHaveCount(0);
+
         // CE15 negative API guard: direct submission trying to inject disallowed `phone` fails 422
         const phoneInjectRes = await anon.api.submitPublicEnquiry(form.slug, {
           version: pubStep.updatedForm.publishedVersion,
@@ -135,7 +149,6 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
 
         // Real submit WITHOUT checking optional marketing succeeds and advances to step 2 receipt
         const minCustEmail = syntheticEmail("ce15-min");
-        const publicPage = new PublicQuotePage(anon.page);
         await publicPage.submitEnquiry("Minimal Contact Visitor", minCustEmail);
         await expect(publicPage.receiptHeading).toBeVisible();
         await expect(anon.page.locator("dl.enquiry-confirmation")).toContainText("Awaiting business response");
@@ -470,6 +483,11 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
           rules: [{ id: "discount", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 }],
           taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 5000 }],
           expected: 143, upper: null, range: 0, publicLabel: "£1.43",
+          // 10% of 1.05 rounds half-up to 0.10; 50% tax on the retained 0.95 rounds half-up to 0.48.
+          expectedBreakdown: { lines: [
+            { label: "Bundle discount", amount: "£0.10", cents: -10 },
+            { label: "Sales Tax", amount: "£0.48", cents: 48 },
+          ] },
         },
         {
           name: "EUR range with included VAT", currency: "EUR", base: 100_000, minimum: 0, outcome: "range", rules: [],
@@ -480,12 +498,17 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
           name: "JPY half-yen tax", currency: "JPY", base: 101, minimum: 0, outcome: "exact", rules: [],
           taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive", value: 5000 }],
           expected: 152, upper: null, range: 0, publicLabel: "¥152",
+          expectedBreakdown: { lines: [{ label: "Sales Tax", amount: "¥51", cents: 51 }] },
         },
         {
           name: "AUD minimum floor and fixed tax", currency: "AUD", base: 1000, minimum: 1200, outcome: "exact",
           rules: [{ id: "discount", name: "Fixed discount", direction: "discount", mode: "fixed", value: 200 }],
           taxes: [{ id: "delivery", name: "Fixed tax", mode: "fixed", value: 125 }],
           expected: 1325, upper: null, range: 0, publicLabel: "A$13.25",
+          expectedBreakdown: { lines: [
+            { label: "Fixed discount", amount: "A$2.00", cents: -200 },
+            { label: "Fixed tax", amount: "A$1.25", cents: 125 },
+          ] },
         },
         {
           name: "USD published range uses configured minor units", currency: "USD", base: 340_000, minimum: 0,
@@ -509,7 +532,10 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
           taxes: [{ id: "sales", name: "Sales Tax", mode: "exclusive" as const, value: 1000 }],
           // Ten percent of 100.00 is 10.00. Tax is 9.00 on the discounted 90.00, in either currency.
           expected: 9_900, upper: null, range: 0, publicLabel: currency === "USD" ? "$99.00" : "€99.00",
-          expectedBreakdown: { discount: -1_000, tax: 900, displayTax: currency === "USD" ? "$9.00" : "€9.00" },
+          expectedBreakdown: { lines: [
+            { label: "Bundle discount", amount: currency === "USD" ? "$10.00" : "€10.00", cents: -1_000 },
+            { label: "Sales Tax", amount: currency === "USD" ? "$9.00" : "€9.00", cents: 900 },
+          ] },
         })),
         {
           name: "USD two decimal places", currency: "USD", base: 234, minimum: 0, outcome: "exact", rules: [],
@@ -573,10 +599,14 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
 
             if ("expectedBreakdown" in scenario) {
               await estimate.getByText("View breakdown", { exact: true }).click();
-              const breakdownLine = (name: string) => estimate.locator(".estimate-line")
-                .filter({ has: anon.page.getByText(name, { exact: true }) }).locator("dd");
-              await expect(breakdownLine("Bundle discount")).toHaveText(/^[-−][$€]10\.00$/u);
-              await expect(breakdownLine("Sales Tax")).toHaveText(scenario.expectedBreakdown.displayTax);
+              for (const line of scenario.expectedBreakdown.lines) {
+                const amount = estimate.locator(".estimate-line")
+                  .filter({ has: anon.page.getByText(line.label, { exact: true }) }).locator("dd");
+                // Discounts render with an ASCII hyphen or a Unicode minus; charges render unsigned.
+                await expect(amount).toHaveText(line.cents < 0
+                  ? new RegExp(`^[-−]${line.amount.replace(/[$.*+?^{}()|[\]\\]/gu, "\\$&")}$`, "u")
+                  : line.amount);
+              }
             }
             const responseReady = anon.page.waitForResponse((response) =>
               new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
@@ -601,17 +631,21 @@ test.describe("Batch B — Phase 4.2 Public Customer Quotation Experience (CE01�
               quote_version: versionedForm.publishedVersion, outcome: scenario.outcome, upper_cents: scenario.upper,
             }]);
             if ("expectedBreakdown" in scenario) {
+              const labels = scenario.expectedBreakdown.lines.map((line) => `'${line.label}'`).join(", ");
               const amountsByLabel = harness.queryJsonRows(`
                 select item->>'label' as label, (item->>'cents')::bigint as cents
                 from public.workspace_quote_enquiries e cross join lateral jsonb_array_elements(e.line_items) as item
                 where e.workspace_id = '${workspace.id}' and e.form_id = '${form.id}' and e.id = '${receipt.reference}'
-                  and item->>'label' in ('Bundle discount', 'Sales Tax')
+                  and item->>'label' in (${labels})
                 order by label
               `);
-              expect(amountsByLabel).toEqual([
-                { label: "Bundle discount", cents: scenario.expectedBreakdown.discount },
-                { label: "Sales Tax", cents: scenario.expectedBreakdown.tax },
-              ]);
+              expect(amountsByLabel).toEqual(
+                scenario.expectedBreakdown.lines.map(({ label, cents }) => ({ label, cents }))
+                  .sort((a, b) => (a.label < b.label ? -1 : 1)),
+              );
+              // The persisted charge and discount must equal the independent oracle for the same configuration.
+              expect(scenario.expectedBreakdown.lines.reduce((sum, line) => sum + line.cents, 0))
+                .toBe(oracle.taxAddedCents - oracle.discountCents);
             }
           });
         }

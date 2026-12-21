@@ -8,7 +8,7 @@ import {
   readDraft,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
-import { buildBookingRequestInput, buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
+import { buildBookingRequestInput, buildBusinessProfile, buildManualQuotationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
@@ -250,7 +250,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const tplPut = await owner.api.putQuotationEmailTemplate(workspace.id, {
         version: tplBody.version,
         subject: "Proposal for {{customer_name}} — {{quotation_title}}",
-        body: "Hello {{customer_name}},\n\nReview {{quotation_amount}} at {{quotation_link}}.",
+        body: "Hello {{customer_name}},\n\nReview {{quotation_total}} at {{quotation_link}}.",
       });
       expect([200, 201]).toContain(tplPut.status());
       const savedTpl = (await tplPut.json()) as { version: number };
@@ -275,6 +275,19 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         items: [{ label: "Portrait Collection", quantity: 1, unitCents: 234_900 }],
       });
 
+      // EN04: An existing draft must not produce a delivery job.
+      const draftId = randomUUID();
+      const draft = await owner.api.saveManualQuotation(workspace.id, draftId, {
+        version: 0, draft: buildManualQuotationPayload("USD"),
+      });
+      expect(draft.status()).toBe(201);
+      const draftSendRes = await owner.api.postTransactionalEmail(workspace.id, { quote: draftId, revision: 1 });
+      expect([404, 409]).toContain(draftSendRes.status());
+      expect(harness.queryJsonRows(`
+        select id from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' and record_id = '${draftId}'
+      `)).toEqual([]);
+
       // Before explicit confirmation send, 0 quotation-issued jobs exist
       const beforeJobs = await owner.api.getTransactionalEmail(workspace.id, {
         quote: issued.quotationId,
@@ -296,6 +309,14 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const quoteMail = await harness.mailpit.waitForTransactionalEmail(customerEmail, "quotation");
       expect(quoteMail.Text).toContain("2,349");
       expect(quoteMail.HTML).toContain('meta name="viewport"');
+
+      // Mailpit returns the normalized Message-ID without the SMTP header brackets.
+      const deliveredJobs = harness.queryJsonRows<{ id: string }>(`
+        select id from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' and record_id = '${issued.quotationId}' and kind = 'quotation-issued'
+      `);
+      expect(deliveredJobs).toHaveLength(1);
+      expect(quoteMail.MessageID).toBe(`iq-${deliveredJobs[0].id}@notifications.instantquote.local`);
 
       // Extract dedicated email #alias URL from email and verify it does NOT equal raw UI share token
       const aliasMatch = quoteMail.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u);

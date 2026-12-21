@@ -563,6 +563,11 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         await expect(bookingStatusRegion).toContainText("Awaiting confirmation");
         await expect(bookingStatusRegion).toContainText("The business will review your preferred date and follow up to confirm availability.");
 
+        // BR20: Verify zero payment/card entry controls on booking confirmation screen
+        await expect(anon.page.locator("input[name*='card'], #stripe-element")).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: /Pay now|Checkout/iu })).toHaveCount(0);
+        await assertNoHorizontalOverflow(anon.page);
+
         const savedRows = harness.queryJsonRows<{ id: string; preferred_date: string; time_preference: string | null; location: string; notes: string }>(`
           select id, preferred_date::text as preferred_date, time_preference, location, notes
           from public.workspace_booking_requests where workspace_id = '${workspace.id}' and quotation_id = '${q1Id}'

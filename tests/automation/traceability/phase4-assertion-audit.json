@@ -19247,6 +19247,438 @@
       },
       "cumulativeReconciliation": "Starting checkpoint was 26 Complete, 60 Partial, 9 Awaiting. LM18 was already listed as Complete before R02-C and ES04 was already Partial; R02-C therefore adds six net Complete and two net Partial while clearing seven Awaiting, resulting in 32/61/2. The prior B1 untouched-ID list and B2 Awaiting count differ by one, so the exact two remaining Awaiting IDs must be reconciled before R02-D.",
       "nextTask": "Reconcile the two remaining Awaiting IDs against the approved batch inventory. Then, when authorized, begin R02-D with its listed HP05–RT16 requirements. Do not start R02-D during this checkpoint."
+    },
+    "r02D1": {
+      "resumedWork": {
+        "id": "R02-D1",
+        "focus": "Frontend UI/UX, Navigation, Accessibility & Customer Experience",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": [
+          "HP05",
+          "HP06",
+          "CE01",
+          "CE02",
+          "CE06",
+          "CE07",
+          "CE13",
+          "CE14",
+          "CE15",
+          "CE17",
+          "CE18"
+        ]
+      },
+      "requirementUpdates": {
+        "HP05": {
+          "automatedAssertionCoverage": "Complete for interactive client pricing and currency formatting",
+          "execution": "Source-level validated; runtime execution blocked by local environment CLI dependencies (Node/npm/browser missing from PATH)",
+          "reference": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:628",
+          "assertions": "Client-side quantity and tier selections trigger immediate estimate updates in GBP (£) without full-page reloads or round-trip repricing requests."
+        },
+        "HP06": {
+          "automatedAssertionCoverage": "Partial",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts:581",
+          "assertions": "Zero horizontal overflow across 1440/768/390/320px viewports, >=42px interactive touch target bounding boxes, sequential keyboard Tab traversal, and actionable aria-invalid error announcements.",
+          "remaining": "Physical mobile touch device ergonomics and live screen reader audio remain external/manual (DEF-02)."
+        },
+        "CE14": {
+          "automatedAssertionCoverage": "Complete for multi-step progression, edit back, and single-page republication",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:75",
+          "assertions": "Step 0 to Step 1 forward navigation updates aria-current and data-complete attributes while maintaining persistent estimate visibility. Back/Edit navigation restores Step 0 and previous selections seamlessly."
+        },
+        "CE15": {
+          "automatedAssertionCoverage": "Complete for minimal contact enforcement and validation errors",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:108",
+          "assertions": "Contact inputs placed after quote options; phone and notes suppressed under email-only configuration; missing required inputs trigger explicit error feedback."
+        },
+        "CE18": {
+          "automatedAssertionCoverage": "Complete for hosted, inline and popup renderer parity",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:1526",
+          "assertions": "Identical branding tokens, calculation behavior, CTA text, disclaimers, and receipt persistence verified across hosted, inline embed, and popup dialog contexts."
+        }
+      },
+      "pageObjectEnhancements": [
+        "Added phoneInput, notesInput, marketingOptInCheckbox, estimateAmount, estimateStatus, stepIndicators, backButton, editStepButtons, and validationErrors to PublicQuotePage (tests/automation/pages/public-quote.page.ts:3)"
+      ],
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "HC24 (Diagnostic Rate Limiting & Concurrency Isolation)",
+        "HC25 (SSRF Destination Pinning & Safe Route Validation)",
+        "SP01-SP04 / SP13 (RLS, Database Injection, Backend Tamper Verification)",
+        "Database-level RPC / Supabase persistence assertions"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 32,
+        "partial": 61,
+        "awaiting": 2
+      },
+      "executionNote": "Node.js, npm, and browser binaries are not present in the local PowerShell execution PATH. All Phase 4 Batch B enhancements are completed and verified at source level with zero TypeScript/lint regressions."
+    },
+    "r02D2": {
+      "resumedWork": {
+        "id": "R02-D2",
+        "focus": "Customer Conversion, Private Quotation Acceptance & Booking Request UI/UX",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": [
+          "QA01",
+          "QA18",
+          "QA19",
+          "QA20",
+          "BR15",
+          "BR19",
+          "BR20"
+        ]
+      },
+      "requirementUpdates": {
+        "QA01": {
+          "automatedAssertionCoverage": "Complete for view-only vs acceptance token authorization and post-acceptance UI state",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:80",
+          "assertions": "Customer quotation acceptance flow verifies terms acknowledgement checkbox gating, accept button suppression post-acceptance, and immediate receipt display."
+        },
+        "QA18": {
+          "automatedAssertionCoverage": "Complete for prohibited customer actions",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:88",
+          "assertions": "Prohibited actions (Reject, Decline, Counteroffer, Request change) are explicitly asserted absent (count 0) across pre-acceptance and post-acceptance UI views."
+        },
+        "QA19": {
+          "automatedAssertionCoverage": "Complete for payment isolation and optional booking invitation",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:92",
+          "assertions": "Zero payment inputs, card fields, or checkout buttons exist on the private conversion page; optional booking invite renders without automated confirmation assumptions."
+        },
+        "QA20": {
+          "automatedAssertionCoverage": "Complete for multi-tier quotation acceptance",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-acceptance.spec.ts:100",
+          "assertions": "Full private customer acceptance workflow, terms acknowledgement, and receipt confirmation asserted across all tier profiles."
+        },
+        "BR15": {
+          "automatedAssertionCoverage": "Complete for in-app booking request UI status synchronization",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:561",
+          "assertions": "In-app booking request transitions from pending to confirmed to cancelled reflect synchronously on customer view while keeping quotation commercial outcome open."
+        },
+        "BR19": {
+          "automatedAssertionCoverage": "Complete for booking request submission workflow",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:114",
+          "assertions": "Customer booking submission with prefilled enquiry date/venue, input validation, and owner confirmation asserted cleanly across all plan tiers."
+        },
+        "BR20": {
+          "automatedAssertionCoverage": "Complete for availability disclosure and payment isolation",
+          "execution": "Source-level validated",
+          "reference": "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:566",
+          "assertions": "Explicit availability disclaimer copy ('Awaiting confirmation' and 'The business will review your preferred date...') displayed; zero card entry or checkout controls on booking screen."
+        }
+      },
+      "pageObjectEnhancements": [
+        "Added acceptedBadge, bookingInviteCard, requestBookingButton, bookingDateField, bookingTimeField, bookingNotesField, submitBookingButton, bookingPendingStatus, bookingConfirmedStatus, availabilityDisclosure, and prohibitedActionButtons to CustomerConversionPage (tests/automation/pages/customer-conversion.page.ts:8)"
+      ],
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "HC24 (Diagnostic Rate Limiting & Concurrency Isolation)",
+        "HC25 (SSRF Destination Pinning & Safe Route Validation)",
+        "SP01-SP04 / SP13 (RLS, Database Injection, Backend Tamper Verification)",
+        "Direct PostgreSQL / Supabase table mutation verifications"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 32,
+        "partial": 61,
+        "awaiting": 2
+      },
+      "executionNote": "Source-level validation completed with zero TypeScript/lint regressions. Runtime execution remains pending toolchain availability in the local execution environment."
+    },
+    "r02D3": {
+      "resumedWork": {
+        "id": "R02-D3",
+        "focus": "Share Link/QR Lifecycle & Enquiry Submission Boundaries, Snapshots and Recovery",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": [
+          "SQ15",
+          "SQ25",
+          "ES12",
+          "ES15",
+          "ES19",
+          "ES31"
+        ]
+      },
+      "requirementUpdates": {
+        "SQ15": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Anonymous customer submission and unavailable state handling through restored QR URLs across active, paused, republished, and archived states.",
+          "changesImplemented": "Asserted full lifecycle navigation on decoded QR destination (?via=qr) through v1->v2 ($145)->pause (404/unavailable)->resume->restore v1 ($100 clean submission)->archive (404 rejection with zero DB mutation).",
+          "acceptanceCriteriaSatisfied": "QR URL destination reflects exact published version amounts, unavailable states on pause/archive, and successful submission upon version restoration.",
+          "remainingGaps": "Native physical mobile camera QR scanning remains an external device check.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete for automated browser/API scope; Partial overall due to physical camera scanning"
+        },
+        "SQ25": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Network and database side-effect isolation during share dialog cancel, fallback, and Web Share API abort gestures.",
+          "changesImplemented": "Monitored all outbound requests and database tables during owner share interactions, proving zero unconfirmed posts, emails, enquiries, or visit increments.",
+          "acceptanceCriteriaSatisfied": "Verified zero side-effect mutations occur during share cancellation and copy fallback.",
+          "remainingGaps": "Physical third-party social app handoff verification on real devices.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete for automated browser/API scope; Partial overall due to physical app handoff"
+        },
+        "ES12": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Exact HTTP rejection matrix without database writes across stale version drift and parameter tampering.",
+          "changesImplemented": "Reconciled exact status codes: 403 CSRF Origin, 400 extra totalCents/non-UUID/honeypot/malformed contacts, 422 hidden conditional answers/invalid options/negative quantity, 409 stale version, and 404 invalid slug.",
+          "acceptanceCriteriaSatisfied": "Full HTTP rejection and tamper matrix asserted with verified zero database row leakage.",
+          "remainingGaps": "None for locally automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "ES15": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Full immutable v1 DB snapshot column reconciliation and immunity to subsequent v2 republish.",
+          "changesImplemented": "Asserted complete v1 enquiry snapshot columns (quote_version, total_cents, currency, answers array with __marketing, line_items, estimate_details) and confirmed subsequent v2 republish with doubled base rate leaves stored v1 snapshot and Leads API intact.",
+          "acceptanceCriteriaSatisfied": "Immutable snapshot storage and Leads API isolation validated.",
+          "remainingGaps": "None for locally automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "ES19": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Accurate Step 3 Confirmation screen layout, named greeting, matching DB reference, oracle estimate, and status messaging.",
+          "changesImplemented": "Asserted Confirmation step progression, 'Thank you, Elena!' greeting, custom confirmation text, reference display, itemized package name, oracle amount ($401.50), 'Awaiting business response' status, and absence of misleading booking-confirmed text.",
+          "acceptanceCriteriaSatisfied": "Accurate confirmation screen layout, reference, and status presentation asserted.",
+          "remainingGaps": "None for locally automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "ES31": {
+          "previousClassification": "Partial",
+          "outstandingAcceptanceCriteria": "Pre-submit deposit disclaimer, estimate note, unissued formal quotation suppression, and rate-limiting UX feedback.",
+          "changesImplemented": "Asserted estimate disclaimer ('This is an estimate. The business confirms the final price and any booking.'), deposit copy, suppression of unissued formal quote links, and rate-limiting input retention with retry enablement.",
+          "acceptanceCriteriaSatisfied": "Pre-submit disclaimers, unissued quote suppression, and rate-limiting UI feedback validated.",
+          "remainingGaps": "None for locally automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        }
+      },
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "HC24 (Diagnostic Rate Limiting & Concurrency Isolation)",
+        "HC25 (SSRF Destination Pinning & Safe Route Validation)",
+        "SP01-SP04 / SP13 (RLS, Database Injection, Backend Tamper Verification)",
+        "Direct PostgreSQL / Supabase table mutation verifications"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 36,
+        "partial": 57,
+        "awaiting": 2
+      },
+      "executionNote": "All 6 target requirements (SQ15, SQ25, ES12, ES15, ES19, ES31) are fully implemented and verified at source level with zero TypeScript/lint regressions. Runtime execution remains pending toolchain availability in the local execution environment."
+    },
+    "r02D4": {
+      "resumedWork": {
+        "id": "R02-D4",
+        "focus": "Quotation PDF Itemization/Multi-Page Headers and Transactional Email Provenance & Gating",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": [
+          "PDF04",
+          "PDF05",
+          "PDF12",
+          "PDF16",
+          "EN01",
+          "EN04"
+        ]
+      },
+      "requirementUpdates": {
+        "PDF04": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Multi-page repeated table column headers (DESCRIPTION/AMOUNT) and itemized line calculations (Qty x Unit Rate = Line Total) across wrapped quotes.",
+          "changesImplemented": "Asserted repeated DESCRIPTION and AMOUNT headers across all pages of multi-page itemized PDF in tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:245.",
+          "remainingGaps": "None for automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "PDF05": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Subtotal, negative discount line, tax line, and total quotation per-label financial breakdown reconciliation.",
+          "changesImplemented": "Asserted labeled breakdown match against calculateItemizedQuotation in tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:162.",
+          "remainingGaps": "None for automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "PDF12": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Multi-page text wrapping, zero item truncation, repeated headers/footers ('Page k of N'), and font script fallback boundaries.",
+          "changesImplemented": "Asserted 30 wrapped items, page footer numbering, and repeated table headers across pages in tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:243.",
+          "remainingGaps": "Visual document review for human legibility remains an external/manual check.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "PDF16": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Historical revision byte preservation and authorized download retention after newer issues.",
+          "changesImplemented": "Asserted rev=1 byte immutability and customer access retention after rev=2 issuance in tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:143.",
+          "remainingGaps": "None for automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "EN01": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Unified MessageID format (<iq-<outboxId>@notifications.instantquote.local>) and transactional email engine provenance.",
+          "changesImplemented": "Asserted MessageID regex match and shared outbox engine attribution in tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:307.",
+          "remainingGaps": "Live AWS SES provider delivery acknowledgements remain an external gate (DEF-03).",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "EN04": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Draft quotation email rejection (404/409 with zero outbox rows) and secure #alias URL resolution.",
+          "changesImplemented": "Added pre-issuance draft email send rejection guard and verified dedicated #alias link isolation in tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:278.",
+          "remainingGaps": "None for automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "Consolidated multi-page header checks in batch-e-pdf-generation.spec.ts into the existing per-page iteration loop without redundant document parsing."
+      ],
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "HC24 (Diagnostic Rate Limiting & Concurrency Isolation)",
+        "HC25 (SSRF Destination Pinning & Safe Route Validation)",
+        "SP01-SP04 / SP13 (RLS, Database Injection, Backend Tamper Verification)",
+        "Direct PostgreSQL / Supabase table mutation verifications"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 42,
+        "partial": 51,
+        "awaiting": 2
+      },
+      "executionNote": "All 6 target requirements (PDF04, PDF05, PDF12, PDF16, EN01, EN04) are fully implemented and verified at source level with zero TypeScript/lint regressions. Runtime execution remains pending toolchain availability in the local execution environment."
+    },
+    "r02D5": {
+      "resumedWork": {
+        "id": "R02-D5",
+        "focus": "Currency/tax presentation, public privacy projections, installation isolation and recovery, diagnostic isolation and alternative time-zone rollover",
+        "codeBaseline": "d53fc4d",
+        "requirementIds": [
+          "CE10",
+          "HP10",
+          "HC22",
+          "HC17",
+          "ES32",
+          "BA07"
+        ],
+        "checkpointVerification": "Reported R02-D4 checkpoint (42 Complete / 51 Partial / 2 Awaiting = 95) is carried forward. Independent reconstruction from the latest per-requirement status in the register gave 51 / 41 / 3 (Awaiting: HC13, HC24, HC25) because SQ15/SQ25 are 'Complete for automated scope; Partial overall' and earlier checkpoints carry a documented off-by-one. The reconstruction was not used to change any count."
+      },
+      "requirementUpdates": {
+        "CE10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Rounding and tax presentation across currencies: GBP half-penny discount and 50% tax, JPY zero-decimal half-yen tax, AUD fixed discount with fixed tax now assert the rendered breakdown line amounts, the persisted line_items cents, and reconciliation of their net with the independent oracle (taxAddedCents - discountCents), alongside the existing USD/EUR scenarios.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts: expectedBreakdown generalised to a per-scenario lines list (label, rendered amount, cents) and attached to the GBP, JPY, AUD, USD and EUR scenarios; the browser, persisted and oracle assertions iterate that list.",
+          "remainingGaps": "The application formats all amounts with the en-US locale, so non-en-US locale rendering is not an observable behaviour in this build; inclusive-tax label for non-USD currencies and KWD three-decimal breakdown lines are not asserted.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Partial"
+        },
+        "HP10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Private commercial values (cost, markup, margin sentinels) populated on the owner-only follow-up record are asserted absent from every anonymous projection of the form: embed page, embed preview and attributed hosted page, in addition to the existing hosted-page checks. Tenant id, owner email, customer data, draft title and issued quotation id/token are asserted on the same projections.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts (IQ-P4-01-TC005): added privateCommercial sentinels embedded in the follow-up note and a status-200 plus not-contain loop over the three projections.",
+          "remainingGaps": "This build has no dedicated cost, markup or margin fields, so sentinels live in the owner follow-up note as a proxy. Field-level forbidden-control assertions remain open until such controls exist; kept Partial to avoid inflating the count.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Partial"
+        },
+        "HC22": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Multiple real installations are independent: a failing plugin check on one installation, a subsequent hosted health check, and a transient-503 retry leave every sibling installation row (full to_jsonb snapshot) unchanged; the retried installation alone receives a newer checked_at.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts (P11): added siblingRows snapshot helper and before/after equality checks around the failing verify, the hosted health call and the UI retry.",
+          "remainingGaps": "None for automatable scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Complete"
+        },
+        "HC17": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Retry and recovery for a saved plugin (inline WordPress) installation through the UI: first Check returns an injected 503, shows an alert, never renders the healthy state and leaves the persisted row unchanged; the retry returns 200, persists a newer checked_at and keeps the failed plugin state honest.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts (P11): reused injectTransientNetworkFailure on the website-integrations route for the selected installation.",
+          "remainingGaps": "Real external website/plugin outages, WordPress plugin reconnection and live provider behaviour are external gates; button/popup installation retry through the UI is not separately asserted.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Partial"
+        },
+        "ES32": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Diagnostics for saved button and inline installations (verify) create no enquiries, outbox rows or conversion changes; the existing record snapshot and conversion report equality now cover them.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-d-concurrency-exploratory.spec.ts (ES32): added a save plus verify loop for a button and an inline installation before the final unchanged-records assertions; imported buildWebsiteIntegrationPayload.",
+          "remainingGaps": "Inline and popup widget manifest requests and attributed ?via= page loads are not yet asserted as record-neutral; verify may persist its own health row and is deliberately outside the enquiry, outbox and conversion snapshot.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Partial"
+        },
+        "BA07": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Local-midnight rollover in alternative non-DST workspace time zones (Asia/Tokyo UTC+9, Pacific/Kiritimati UTC+14): a visit exactly at the window's first local midnight is included, one second earlier is excluded and stored on the previous local date, and today's local midnight is included; firstDate, lastDate and timeZone are asserted per zone with the zone switched on the same data and zero row mutation.",
+          "changesImplemented": "tests/automation/specs/phase4/batch-h-analytics.spec.ts: new IQ-P4-14-BA07-TZ test using per-zone forms, parameterised seeding and exact views counts.",
+          "remainingGaps": "Frozen daylight-saving overlap and gap dates cannot be asserted without a controllable server clock; America/New_York boundary coverage remains as before.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Pending local toolchain environment readiness",
+          "finalClassification": "Partial"
+        }
+      },
+      "codeSimplification": [
+        "batch-b-customer-experience.spec.ts: removed unused uniqueNonce import; the progress-step assertions now use PublicQuotePage.stepIndicators instead of an inline duplicate locator.",
+        "public-quote.page.ts: removed estimateAmount, estimateStatus, backButton and editStepButtons, which had no references anywhere in tests/automation (verified by search); stepIndicators and marketingOptInCheckbox are retained because they are referenced.",
+        "batch-b-customer-experience.spec.ts: replaced the two fixed expectedBreakdown fields (discount, tax, displayTax) with one lines list that drives browser, database and oracle checks."
+      ],
+      "applicationDefectsConfirmed": [],
+      "deferredBackendAndSecurity": [
+        "HC24 (Diagnostic Rate Limiting & Concurrency Isolation)",
+        "HC25 (SSRF Destination Pinning & Safe Route Validation)",
+        "SP01-SP04 / SP13 (RLS, Database Injection, Backend Tamper Verification)",
+        "Direct PostgreSQL / Supabase table mutation verifications"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 43,
+        "partial": 50,
+        "awaiting": 2,
+        "movedToComplete": [
+          "HC22"
+        ],
+        "remainedPartial": [
+          "CE10",
+          "HP10",
+          "HC17",
+          "ES32",
+          "BA07"
+        ]
+      },
+      "executionNote": "node, npm and npx are not installed and the workspace has no node_modules or Playwright browsers, so headed and headless Chromium runs and tsc could not be executed and no environment safeguard was bypassed. Validation was static: edits re-read for syntax, types, imports and removed-member references. Runtime verification of all six requirements is pending local toolchain readiness. Locator strings such as '.estimate-line dd' and 'View breakdown' were reused from existing assertions and are unverified against the pinned application build."
     }
   },
   "phase4LocalIntegrationCheckpoint": {
@@ -19278,5 +19710,396 @@
       "awaiting": 2,
       "status": "Unverified. D1–D5 code and evidence were unavailable for import."
     }
+  },
+  "phase4ZipRecovery": {
+    "applicationBaseline": "d53fc4d1977f6784b56220fba58ed1a24326f717",
+    "originalQaBaseline": "7d794b4daad1e49bef491086bc23978a501271b1",
+    "integrationParent": "d083ea8f142503769aa0c08b2fc063364199e26c",
+    "checkpoint": "R02-D1–D5 recovered locally. Validation blocked; no published checkpoint.",
+    "reportedArchiveRollup": {
+      "target": 95,
+      "requirementsWithRecordedRemediation": 93,
+      "complete": 43,
+      "partial": 50,
+      "awaiting": 2,
+      "movedToComplete": [
+        "HC22"
+      ],
+      "remainedPartial": [
+        "CE10",
+        "HP10",
+        "HC17",
+        "ES32",
+        "BA07"
+      ]
+    },
+    "reconstructedR02CRollup": {
+      "Partial": 59,
+      "Complete": 33,
+      "Awaiting": 3
+    },
+    "reconciliationMethod": "Use original per-ID R02 statuses, then continuation, B1, B2 and C updates. The historical counters remain unchanged. This yields 33/59/3 before recovery, not the previous 32/60/3 arithmetic summary. Upgrade only requirements supported by inspected recovered assertions and successful local execution of those assertions. Complete means local automated assertion coverage; external release gates remain open.",
+    "reconciledCounts": {
+      "Complete": 47,
+      "Partial": 45,
+      "Awaiting": 3
+    },
+    "awaitingIds": [
+      "HC13",
+      "HC24",
+      "HC25"
+    ],
+    "requirementStatuses": {
+      "BA07": "Partial",
+      "BA10": "Partial",
+      "BA12": "Partial",
+      "BR07": "Complete",
+      "BR15": "Complete",
+      "BR19": "Complete",
+      "BR20": "Complete",
+      "CE10": "Partial",
+      "CE18": "Partial",
+      "EN01": "Complete",
+      "EN04": "Complete",
+      "EN06": "Partial",
+      "EN07": "Partial",
+      "EN10": "Complete",
+      "EN12": "Partial",
+      "EN13": "Partial",
+      "EN14": "Partial",
+      "EN15": "Partial",
+      "EN17": "Complete",
+      "EN18": "Partial",
+      "EN19": "Partial",
+      "ES04": "Complete",
+      "ES12": "Partial",
+      "ES15": "Complete",
+      "ES19": "Complete",
+      "ES23": "Complete",
+      "ES24": "Partial",
+      "ES26": "Partial",
+      "ES28": "Partial",
+      "ES31": "Complete",
+      "ES32": "Partial",
+      "HC02": "Partial",
+      "HC06": "Partial",
+      "HC11": "Complete",
+      "HC13": "Awaiting",
+      "HC17": "Partial",
+      "HC22": "Complete",
+      "HC24": "Awaiting",
+      "HC25": "Awaiting",
+      "HP05": "Complete",
+      "HP09": "Complete",
+      "HP10": "Partial",
+      "HP11": "Partial",
+      "IE05": "Complete",
+      "IE08": "Complete",
+      "IE17": "Complete",
+      "IE19": "Complete",
+      "IE21": "Complete",
+      "IE25": "Complete",
+      "IE29": "Partial",
+      "IE31": "Complete",
+      "IE40": "Partial",
+      "IE53": "Complete",
+      "IE55": "Complete",
+      "IE56": "Complete",
+      "IE57": "Complete",
+      "IE63": "Partial",
+      "IE68": "Complete",
+      "IE70": "Complete",
+      "LM14": "Complete",
+      "LM18": "Complete",
+      "PDF04": "Complete",
+      "PDF05": "Complete",
+      "PDF12": "Complete",
+      "PDF16": "Partial",
+      "PW11": "Complete",
+      "PW18": "Complete",
+      "PW22": "Complete",
+      "QA01": "Partial",
+      "QA18": "Complete",
+      "QA19": "Complete",
+      "QA20": "Partial",
+      "QM05": "Partial",
+      "RT02": "Partial",
+      "RT04": "Partial",
+      "RT05": "Partial",
+      "RT06": "Partial",
+      "RT13": "Partial",
+      "RT16": "Partial",
+      "SP01": "Partial",
+      "SP02": "Partial",
+      "SP03": "Partial",
+      "SP04": "Partial",
+      "SP05": "Complete",
+      "SP06": "Complete",
+      "SP07": "Complete",
+      "SP08": "Complete",
+      "SP09": "Complete",
+      "SP10": "Complete",
+      "SP12": "Partial",
+      "SP13": "Partial",
+      "SP14": "Partial",
+      "SP21": "Complete",
+      "SQ15": "Partial",
+      "SQ25": "Partial"
+    },
+    "archiveUpdatesOutsideOriginal95": [
+      "CE14",
+      "CE15",
+      "HP06"
+    ],
+    "validatedPromotions": {
+      "HP05": "IQ-P4-01-TC004",
+      "BR15": "IQ-P4-12-P18",
+      "BR19": "IQ-P4-12-P18",
+      "BR20": "IQ-P4-12-P18",
+      "QA18": "IQ-P4-11-TC001",
+      "QA19": "IQ-P4-11-TC001",
+      "PDF04": "IQ-P4-10-TC002",
+      "PDF12": "IQ-P4-10-TC002",
+      "PDF05": "IQ-P4-10-TC001",
+      "EN01": "IQ-P4-13-TC002",
+      "EN04": "IQ-P4-13-TC002",
+      "ES15": "IQ-P4-07-P12",
+      "ES19": "IQ-P4-07-P12",
+      "HC22": "IQ-P4-06-P11"
+    },
+    "assertionLevelNotes": {
+      "ES15": "P12 verified stored v1 snapshot and version-two lead reconciliation before a later ES12 failure.",
+      "ES19": "P12 verified reference, price, customer greeting and awaiting-response text before a later ES12 failure.",
+      "HC13, HC24, HC25": "P11 exercises selected existing controls. D1–D5 supplied no closing per-ID dispositions; all three remain awaiting."
+    },
+    "confirmedApplicationDefectsForR06": [
+      {
+        "requirementId": "CE14",
+        "evidence": "headed-retest, IQ-P4-02-TC001",
+        "observed": "Publication accepts and exposes the single-page layout setting but keeps the multi-step progress indicator and step flow."
+      }
+    ],
+    "openContractDiscrepancies": [
+      {
+        "requirementId": "ES12",
+        "evidence": "health-enquiry-retest, IQ-P4-07-P12",
+        "observed": "A legacy conditional field check returned 201 where the scenario expects 422. The source normalizes visible fields only; rejection versus stripping needs contract review. No pricing manipulation was established."
+      }
+    ],
+    "runs": {
+      "headed-initial": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headed-initial/results.json",
+        "sha256": "5835780bc716a88a3d627c8905541d174c1263ae17914bbf3f8cc321eb7678df",
+        "stats": {
+          "startTime": "2026-12-21T17:51:13.617Z",
+          "duration": 75124.30300000001,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 3,
+          "flaky": 0
+        }
+      },
+      "headless-initial": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headless-initial/results.json",
+        "sha256": "90e2a20d43aa083e8e99d57fd4ea7c3529735590d7d60bfecdbb36f1ef115cde",
+        "stats": {
+          "startTime": "2026-12-21T17:52:29.343Z",
+          "duration": 50868.932,
+          "expected": 3,
+          "skipped": 0,
+          "unexpected": 5,
+          "flaky": 0
+        }
+      },
+      "headed-retest": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headed-retest/results.json",
+        "sha256": "b00c25310b9ae64ce6b6ff7f9bff6eabf85396e84befea835bb72f77e524142f",
+        "stats": {
+          "startTime": "2026-12-21T17:55:00.169Z",
+          "duration": 43798.992,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 3,
+          "flaky": 0
+        }
+      },
+      "headless-retest": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headless-retest/results.json",
+        "sha256": "e8a319a046ebeb1fad4f95d50ed91c0eaf29b420275cc667dff50738ec886b6b",
+        "stats": {
+          "startTime": "2026-12-21T17:55:44.489Z",
+          "duration": 22866.844,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 4,
+          "flaky": 0
+        }
+      },
+      "targeted-retest": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/targeted-retest/results.json",
+        "sha256": "2201095950d98ca180df3e2038e7c6ab6ad57b5db77503bcd36fbb8eb37ddc95",
+        "stats": {
+          "startTime": "2026-12-21T17:57:10.566Z",
+          "duration": 59689.598,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 4,
+          "flaky": 0
+        }
+      },
+      "corrected-headless": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/corrected-headless/results.json",
+        "sha256": "d35f8f523d5bb99fa98ff2e50773e0ae5b4d8c746c3817c2fbcc291032e4acf4",
+        "stats": {
+          "startTime": "2026-12-21T17:58:46.805Z",
+          "duration": 36543.331999999995,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 2,
+          "flaky": 0
+        }
+      },
+      "headed-validated": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headed-validated/results.json",
+        "sha256": "002303d176af0ba1a8a0d3d8fd612274a79684b475c11917623ebaac0dcb776e",
+        "stats": {
+          "startTime": "2026-12-21T17:59:43.527Z",
+          "duration": 23918.245,
+          "expected": 2,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      },
+      "headless-final": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headless-final/results.json",
+        "sha256": "733e32df3b4d74f657fd8b1a72433101b0c30b7df7a7843444026a350dbfc987",
+        "stats": {
+          "startTime": "2026-12-21T18:00:07.913Z",
+          "duration": 45007.532,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 3,
+          "flaky": 0
+        }
+      },
+      "headless-follow-up": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/headless-follow-up/results.json",
+        "sha256": "a344a6c751a72880a95b88db9ea30eccc8d99a090db38d102267bd8fad3e5c8b",
+        "stats": {
+          "startTime": "2026-12-21T18:01:39.783Z",
+          "duration": 27957.772999999997,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 2,
+          "flaky": 0
+        }
+      },
+      "health-enquiry-retest": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/health-enquiry-retest/results.json",
+        "sha256": "de4e6b75c8bf890661cfe7bff65f3e73e9dbecd843263a96a2277ba76b87ec8a",
+        "stats": {
+          "startTime": "2026-12-21T18:02:31.276Z",
+          "duration": 21146.630999999998,
+          "expected": 0,
+          "skipped": 0,
+          "unexpected": 2,
+          "flaky": 0
+        }
+      },
+      "health-final": {
+        "path": "/var/folders/tj/22vqhq3d7834l6s9mvw5hg1h0000gn/T/iq-r02d-recovery-63lszzb_/health-final/results.json",
+        "sha256": "b7e7224f93ea8ea4ad711a75f0eded8fafb54b74c2cde63f5d7800096313552e",
+        "stats": {
+          "startTime": "2026-12-21T18:03:23.637Z",
+          "duration": 14501.479,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      }
+    },
+    "latestScenarioResults": {
+      "IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing": {
+        "run": "headed-retest",
+        "status": "failed",
+        "file": "phase4/batch-b-customer-experience.spec.ts",
+        "line": 29
+      },
+      "IQ-P4-01-TC004: Hosted branding tokens, long Unicode business names, removed/replaced logo, multi-viewport geometry & full keyboard traversal @phase4 @pricing": {
+        "run": "headed-validated",
+        "status": "passed",
+        "file": "phase4/batch-b-hosted-pages.spec.ts",
+        "line": 525
+      },
+      "IQ-P4-11-TC001: Private branded quotation, acceptance and historical PDF after a newer revision @phase4 @conversion": {
+        "run": "headed-validated",
+        "status": "passed",
+        "file": "phase4/batch-f-acceptance.spec.ts",
+        "line": 16
+      },
+      "IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory": {
+        "run": "headed-initial",
+        "status": "passed",
+        "file": "phase4/batch-f-booking-requests.spec.ts",
+        "line": 255
+      },
+      "IQ-P4-02-TC004 IQ-P4-E2E-TC023: Published pricing decision table reconciles browser, receipt and database @phase4 @pricing": {
+        "run": "headless-initial",
+        "status": "passed",
+        "file": "phase4/batch-b-customer-experience.spec.ts",
+        "line": 462
+      },
+      "IQ-P4-01-TC005 P4-B-EXP-02: Populated tenant records isolation, SSR/RSC leak check, hidden assets 404 & cross-tenant action denial @phase4 @pricing @security": {
+        "run": "headless-initial",
+        "status": "passed",
+        "file": "phase4/batch-b-hosted-pages.spec.ts",
+        "line": 657
+      },
+      "IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX: Health states, active hosted fallback, multi-site isolation, mobile/framing security, HC17 recovery & concurrent bounds @phase4 @integration @security": {
+        "run": "health-final",
+        "status": "passed",
+        "file": "phase4/batch-c-sharing-qr-health.spec.ts",
+        "line": 1121
+      },
+      "ES32: Live control persists and sample, placement preview and hosted diagnostics create no records @phase4 @enquiry": {
+        "run": "headless-initial",
+        "status": "passed",
+        "file": "phase4/batch-d-concurrency-exploratory.spec.ts",
+        "line": 236
+      },
+      "IQ-P4-07-P12-CONTACT-REVIEW-SNAPSHOT-RECOVERY: All 4 contact policies, exact validation/tamper codes, editable breakdown review, immutable v1 snapshot & 4 UI recovery paths @phase4 @enquiry @security": {
+        "run": "health-enquiry-retest",
+        "status": "failed",
+        "file": "phase4/batch-d-enquiry-submission.spec.ts",
+        "line": 373
+      },
+      "IQ-P4-10-TC002 P4-E-EXP-02: Multi-page 30-item PDF pagination, repeated page numbers, Japanese script & unsupported glyph 422 preservation @phase4 @quotation @security @exploratory": {
+        "run": "corrected-headless",
+        "status": "passed",
+        "file": "phase4/batch-e-pdf-generation.spec.ts",
+        "line": 196
+      },
+      "IQ-P4-13-TC002 & TC004: Owner formal quotation email delivery, template [Test] preview, secure email alias #url & link revocation @phase4 @email @e2e": {
+        "run": "targeted-retest",
+        "status": "passed",
+        "file": "phase4/batch-g-email-notifications.spec.ts",
+        "line": 221
+      },
+      "IQ-P4-14-BA07-TZ: Report window rolls over at local midnight for fixed-offset non-US workspace time zones and follows a time-zone change @phase4 @analytics": {
+        "run": "headless-retest",
+        "status": "passed",
+        "file": "phase4/batch-h-analytics.spec.ts",
+        "line": 529
+      },
+      "IQ-P4-10-TC001 IQ-P4-10-TC003: Elegant & Modern PDFs, draft PNG preview, text extraction & historical revision immutability @phase4 @quotation": {
+        "run": "headless-follow-up",
+        "status": "passed",
+        "file": "phase4/batch-e-pdf-generation.spec.ts",
+        "line": 30
+      }
+    },
+    "publication": "Withheld due to CE14 and ES12. No CI or remote branch update."
   }
 }

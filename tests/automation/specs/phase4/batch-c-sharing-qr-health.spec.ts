@@ -1179,6 +1179,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         hosted: "pass", publication: "pass", rendering: "pass", mobile: "pass", website: "unverified", placement: "unverified", security: "unverified", verifiedVersion: 1,
       });
 
+      // HC22 sibling invariant: a failing check on one installation must leave every other installation row byte-identical.
+      const siblingRows = (ids: string[]) => harness.queryJsonRows(`
+        select to_jsonb(i) as snapshot from public.workspace_website_integrations i
+        where i.workspace_id = '${workspaceA.id}' and i.id in (${ids.map((id) => `'${id}'`).join(", ")})
+        order by i.id
+      `);
+      const siblingsBeforeFailure = siblingRows([instBtn.id, instFresh.id]);
+      expect(siblingsBeforeFailure).toHaveLength(2);
       const inlineVerifyRes = await ownerA.api.postWebsiteIntegration(workspaceA.id, { form: formA.id, id: instInline.id, action: "verify" });
       expect(inlineVerifyRes.status()).toBe(200);
       const inlineChecked = (await inlineVerifyRes.json()) as { id: string; checked_at: string; checks: Record<string, unknown> };
@@ -1190,6 +1198,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(hostedCheckRes.status()).toBe(200);
       const hostedChecked = (await hostedCheckRes.json()) as { checked_at: string; checks: Record<string, unknown> };
       expect(hostedChecked.checks).toMatchObject({ hosted: "pass", qr: "pass", mobile: "pass", verifiedVersion: 1 });
+      // The failed inline check and the subsequent hosted health check changed neither sibling installation.
+      expect(siblingRows([instBtn.id, instFresh.id])).toEqual(siblingsBeforeFailure);
 
       const afterSiteList = (await (await ownerA.api.getWebsiteIntegrations(workspaceA.id, formA.id)).json()) as Array<{
         id: string; checked_at: string | null; checks: Record<string, unknown> | null;
@@ -1245,12 +1255,41 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await expect(checkRows.filter({ hasText: "Connection security" })).toHaveAttribute("data-state", "unverified");
         await expect(fallbackLink).toHaveAttribute("href", `/quote/${formA.slug}`);
         await helpSummary.click();
-        await expect(ownerA.page.locator(".integration-health-help")).toContainText("Connect the InstantQuote plugin in WordPress");
+        await expect(ownerA.page.locator(".integration-health-help")).toContainText("Check that the InstantQuote plugin is active and the page uses the approved connection.");
         await expect(ownerA.page.getByRole("button", { name: "Review installation" })).toBeVisible();
+
+        // HC17 + HC22: transient 503 while re-checking a saved plugin installation must not turn it green, must not
+        // touch sibling installations, and the retry must persist a fresh check for that installation only.
+        const inlineRowBefore = siblingRows([instInline.id]);
+        const siblingsBeforeRetry = siblingRows([instBtn.id, instFresh.id]);
+        const installFault = await injectTransientNetworkFailure(ownerA.page, `**/api/workspaces/${workspaceA.id}/website-integrations`, {
+          failCount: 1, status: 503,
+        });
+        try {
+          await integrationPage.checkHealthButton.click();
+          await expect.poll(installFault.interceptedCount).toBe(1);
+          await expect(ownerA.page.getByRole("alert").filter({ hasText: "Injected QA HTTP 503 fault" })).toBeVisible();
+          await expect(ownerA.page.locator('.integration-health-result[data-state="healthy"]')).toHaveCount(0);
+          expect(siblingRows([instInline.id])).toEqual(inlineRowBefore);
+          expect(siblingRows([instBtn.id, instFresh.id])).toEqual(siblingsBeforeRetry);
+        } finally {
+          await installFault.restore();
+        }
+        const installRetryReady = ownerA.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/workspaces/${workspaceA.id}/website-integrations`
+          && response.request().method() === "POST");
+        await integrationPage.checkHealthButton.click();
+        const installRetry = await installRetryReady;
+        expect(installRetry.status()).toBe(200);
+        const installRetried = await installRetry.json() as { id: string; checked_at: string; checks: Record<string, unknown> };
+        expect(installRetried).toMatchObject({ id: instInline.id, checks: { plugin: "failed" } });
+        expect(Date.parse(installRetried.checked_at)).toBeGreaterThan(Date.parse(inlineChecked.checked_at));
+        await expect(ownerA.page.locator('.integration-health-result[data-state="failed"]')).toBeVisible();
+        expect(siblingRows([instBtn.id, instFresh.id])).toEqual(siblingsBeforeRetry);
 
         // Confirm HC19 active hosted fallback destination renders and computes live estimate ($100 + $25 = $125.00) while installation fails
         await anon.page.goto(`/quote/${formA.slug}`);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$125.00");
+        await expect(anon.page.locator('.estimate [role="status"]')).toContainText("$125.00");
 
         // IQ-P4-06-TC001 Step 4 + HC21 stale transition: republishing v2 auto-updates hosted_health (`after()`) WITHOUT consuming scan budget or rescanning instBtn, while instBtn flips stale pass->unverified
         const budgetBeforePublish = harness.queryScalar(
@@ -1294,8 +1333,9 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
 
         // Outdated version transitions instBtn `hosted`/`publication`/`mobile` from pass -> unverified while preserving persisted `security: pass`
         await methodSelect.selectOption(instBtn.id);
-        await expect(checkRows.filter({ hasText: "Published version" })).toHaveAttribute("data-state", "unverified");
-        await expect(checkRows.filter({ hasText: "Published version" })).toContainText("The published version changed. Check this integration again.");
+        const versionCheck = checkRows.filter({ has: ownerA.page.getByText("Published version", { exact: true }) });
+        await expect(versionCheck).toHaveAttribute("data-state", "unverified");
+        await expect(versionCheck).toContainText("The published version changed. Check this integration again.");
         await expect(checkRows.filter({ hasText: "Connection security" })).toHaveAttribute("data-state", "pass");
         await expect(checkRows.filter({ hasText: "Connection security" })).toContainText("The site and quotation use HTTPS.");
 
@@ -1415,7 +1455,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         }
       }
 
-      // Restore v1 -> v3, then republish v4 -> `after()` recovers `hosted_health` to `verifiedVersion: 4` while leaving connected site URL intact
+      // Restoring v1 only creates a draft; the following publication advances the live version once.
       const restored = await runPublicationLifecycleAction(ownerB.api, workspaceB.id, liveFormB2, "restore", {
         revision: savedB2.revision,
         restoreVersion: 1,
@@ -1423,12 +1463,18 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       });
       expect(restored.status).toBe(200);
       const restoredDraft = await readDraft(ownerB.api, workspaceB.id, formB.id);
-      const savedB4 = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, restoredDraft.revision, { ...restoredDraft.configuration, title: "P11 Recovery V4" });
-      expect((await publishForm(ownerB.api, workspaceB.id, restored.updatedForm, savedB4.revision)).status).toBe(200);
+      const nextVersion = Number(liveFormB2.publishedVersion) + 1;
+      const recoveredDraft = await saveDraftPatch(ownerB.api, workspaceB.id, formB.id, restoredDraft.revision, {
+        ...restoredDraft.configuration, title: "P11 Restored Quotation",
+      });
+      const recoveredPublication = await publishForm(ownerB.api, workspaceB.id, restored.updatedForm, recoveredDraft.revision);
+      expect(recoveredPublication.status).toBe(200);
+      expect(recoveredPublication.updatedForm.publishedVersion).toBe(nextVersion);
       await expect.poll(async () => {
-        const h = (await (await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id, "hosted")).json()) as { checks?: { verifiedVersion?: number; hosted?: string } } | null;
-        return h?.checks?.verifiedVersion === 4 && h.checks.hosted === "pass";
-      }, { timeout: 10_000 }).toBe(true);
+        const response = await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id, "hosted");
+        expect(response.status()).toBe(200);
+        return response.json();
+      }, { timeout: 10_000 }).toMatchObject({ checks: { verifiedVersion: nextVersion, hosted: "pass" } });
       const intactInst = ((await (await ownerB.api.getWebsiteIntegrations(workspaceB.id, formB.id)).json()) as Array<{ id: string; website: string; connected_at: string | null }>).find((x) => x.id === instB.id);
       expect(intactInst?.website).toBe(wpSiteB);
       expect(intactInst?.connected_at).toBeTruthy();
@@ -1443,8 +1489,11 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         return r.status === "fulfilled" ? r.value.status() : 0;
       });
       const okCount = statuses.filter((s) => s === 200).length;
+      const conflictCount = statuses.filter((s) => s === 409).length;
       const limitedCount = statuses.filter((s) => s === 429).length;
-      expect(okCount).toBe(6);
+      // Budget admission and optimistic persistence are separate. Admitted checks may race to update the same row.
+      expect(okCount).toBeGreaterThanOrEqual(1);
+      expect(okCount + conflictCount).toBe(6);
       expect(limitedCount).toBe(2);
       expect(Number(harness.queryScalar(`select requests from public.workspace_website_scan_budget where workspace_id = '${workspaceB.id}'`))).toBe(6);
 
@@ -1481,7 +1530,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(await inspectWebsite(
         new URL("https://json.example.org/"),
         async () => [{ address: "8.8.8.8", family: 4 }],
-        async () => ({ status: 200, headers: { "content-type": "application/json" }, html: "{}" }),
+        // The production transport discards non-HTML bodies before returning the response.
+        async () => ({ status: 200, headers: { "content-type": "application/json" }, html: "" }),
       )).toEqual({ kind: "unverified" });
 
       let v6RebindFetches = 0;

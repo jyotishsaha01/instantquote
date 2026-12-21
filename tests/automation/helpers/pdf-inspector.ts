@@ -24,24 +24,25 @@ function parseToUnicodeCmap(cmapText: string): Map<number, string> {
   };
 
   for (const block of cmapText.matchAll(/beginbfchar([\s\S]*?)endbfchar/gu)) {
-    for (const pair of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/giu)) {
+    for (const pair of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f\s]+)>/giu)) {
       map.set(Number.parseInt(pair[1], 16), decodeUtf16Hex(pair[2]));
     }
   }
   for (const block of cmapText.matchAll(/beginbfrange([\s\S]*?)endbfrange/gu)) {
-    for (const range of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/giu)) {
+    for (const range of block[1].matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f\s]+)>|\[([^\]]*)\])/giu)) {
       const start = Number.parseInt(range[1], 16);
       const end = Number.parseInt(range[2], 16);
       if (start > 0xffff || end > 0xffff) continue;
       if (range[4] !== undefined) {
-        const glyphs = [...range[4].matchAll(/<([0-9a-f]+)>/giu)];
+        const glyphs = [...range[4].matchAll(/<([0-9a-f\s]+)>/giu)];
         for (let offset = 0; offset < glyphs.length && start + offset <= end; offset += 1) {
           map.set(start + offset, decodeUtf16Hex(glyphs[offset][1]));
         }
       } else {
-        const initial = BigInt("0x" + range[3]);
+        const destination = range[3].replace(/\s+/gu, "");
+        const initial = BigInt("0x" + destination);
         for (let code = start; code <= end; code += 1) {
-          const target = (initial + BigInt(code - start)).toString(16).padStart(range[3].length, "0");
+          const target = (initial + BigInt(code - start)).toString(16).padStart(destination.length, "0");
           map.set(code, decodeUtf16Hex(target));
         }
       }

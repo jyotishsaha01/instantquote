@@ -14,7 +14,7 @@ import {
   injectTransientNetworkFailure,
   runSynchronizedRace,
 } from "../../helpers/resilience.ts";
-import { syntheticEmail } from "../../factories/test-data.ts";
+import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { LeadsAndQuotationsPage } from "../../pages/leads-quotations.page.ts"; import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -303,6 +303,21 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       const diagnostic = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, action: "health" });
       expect(diagnostic.status()).toBe(200);
       expect(await diagnostic.json()).toMatchObject({ checks: { publication: "pass", hosted: "pass", verifiedVersion: 1 } });
+      // Saved website installations (button and inline) are diagnosed through `verify`, which is also a diagnostic:
+      // it may persist its own health row but must create no customer, outbox or conversion records.
+      for (const [method, platform, site] of [
+        ["button", "shopify", "https://es32-button.example.com/"],
+        ["inline", "wordpress", "https://es32-inline.example.com/"],
+      ] as const) {
+        const installation = await owner.api.postWebsiteIntegration(workspace.id, buildWebsiteIntegrationPayload(form.id, {
+          action: "save", method, platform, step: "verify", website: site,
+        }));
+        expect(installation.status()).toBe(201);
+        const { id } = await installation.json() as { id: string };
+        const verified = await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id, action: "verify" });
+        expect(verified.status()).toBe(200);
+        expect(await verified.json()).toMatchObject({ id, checks: { publication: "pass", hosted: "pass", verifiedVersion: 1 } });
+      }
       const afterConversion = await conversion();
       expect(afterConversion.status()).toBe(200);
       expect(await afterConversion.json()).toEqual(originalReport);

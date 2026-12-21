@@ -566,6 +566,9 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
         title: "UK Bespoke Clean Estimate — Café Edition",
+        conditions: undefined,
+        pricingModel: undefined,
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", showLogo: true },
         fields: [
           { id: "package", label: "Cleaning package", kind: "select", required: true, rate: 0, options: manyOptions },
@@ -592,7 +595,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           await assertInteractiveGeometryAndNoOverlap(
             anon.page.locator("form.customer-form"),
             width,
-            anon.page.locator("form.customer-form button[type='submit']"),
+            anon.page.getByRole("button", { name: "Continue", exact: true }),
           );
         }
 
@@ -626,11 +629,31 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         }
         expect(visitedTags.some((t) => t.startsWith("SELECT") || t.startsWith("INPUT"))).toBe(true);
 
-        // Label association & actionable consent validation error check
+        // Interactive pricing update without backend repricing round-trips (HP05)
+        const pricingRequests: string[] = [];
+        anon.page.on("request", (request) => {
+          const path = new URL(request.url()).pathname;
+          const recordedView = request.method() === "POST" && path === `/api/public-quotes/${form.slug}/traffic`;
+          if (request.isNavigationRequest() || (path.startsWith("/api/") && !recordedView)) {
+            pricingRequests.push(request.url());
+          }
+        });
+        await anon.page.getByLabel("Cleaning package").selectOption("opt-2");
+        await anon.page.getByLabel("Number of rooms").fill("3");
+        await expect(anon.page.locator('.estimate [role="status"]')).toContainText("£95.00");
+
+        expect(pricingRequests).toEqual([]);
+        await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
+
+        // Label association & actionable consent validation error check (HP06/CE07)
         await anon.page.getByLabel("Your name").fill("Keyboard Visitor");
         await anon.page.getByLabel("Email address").fill(syntheticEmail("kbd"));
         await anon.page.locator("form.customer-form button[type='submit']").click();
         await expect(anon.page.locator("[role='alert'], :invalid").first()).toBeVisible();
+        const consent = anon.page.getByLabel("I agree to share my details for this enquiry");
+        await expect(consent).not.toBeChecked();
+        await expect(consent).toHaveAttribute("aria-invalid", "true");
+        await expect(anon.page.locator(".enquiry-submit .enquiry-field-error")).toBeVisible();
 
         // Hide/remove logo -> republish -> logo <img> must disappear & logo endpoint returns 404 (HP04)
         const savedNoLogo = await saveDraftPatch(owner.api, workspace.id, form.id, saved.revision, {
@@ -687,7 +710,14 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       const secretCustEmail = syntheticEmail("hp10-secret-customer");
       const secretNote = `CUSTOMER-PRIVATE-NOTE-${uniqueNonce("sec")}`;
-      const businessNote = `BUSINESS-PRIVATE-NOTE-${uniqueNonce("sec")}`;
+      // Private commercial controls (cost, markup, margin) are populated on the owner-only follow-up record
+      // and must stay absent from every anonymous projection of the same form.
+      const privateCommercial = {
+        cost: `PRIVATE-COST-${uniqueNonce("cost")}`,
+        markup: `PRIVATE-MARKUP-${uniqueNonce("markup")}`,
+        margin: `PRIVATE-MARGIN-${uniqueNonce("margin")}`,
+      };
+      const businessNote = `BUSINESS-PRIVATE-NOTE-${uniqueNonce("sec")} ${Object.values(privateCommercial).join(" ")}`;
       const secretDraftTitle = `SECRET-UNPUBLISHED-DRAFT-${uniqueNonce("draft")}`;
       const issuedTitle = `PRIVATE-ISSUED-${uniqueNonce("quote")}`;
       const issued = await createIssuedPrivateQuotation(ownerA.api, workspaceA.id, {
@@ -773,6 +803,25 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         expect(body).not.toContain(issuedTitle);
         expect(body).not.toContain(issued.quotationId);
         expect(body).not.toContain(issued.token);
+
+        // Every anonymous projection of the form (embed, embed preview, attributed hosted visit)
+        // must exclude private commercial values, owner follow-up notes and tenant identifiers.
+        const forbidden = [
+          ...Object.values(privateCommercial), businessNote, secretNote, secretCustEmail, secretDraftTitle,
+          workspaceA.id, ownerA.user.email, issued.quotationId, issued.token,
+        ];
+        const publicProjections = {
+          "embed page": await anon.api.getPublicEmbedPage(formA.slug),
+          "embed preview": await anon.api.getPublicEmbedPage(formA.slug, { placement: "preview" }),
+          "attributed hosted page": await anon.api.getPublicQuotePage(formA.slug, "hp10-privacy-probe"),
+        };
+        for (const [surface, response] of Object.entries(publicProjections)) {
+          expect(response.status(), `${surface} must render a real public document`).toBe(200);
+          const text = await response.text();
+          for (const secret of forbidden) {
+            expect(text, `${surface} leaked a private value`).not.toContain(secret);
+          }
+        }
 
         const hiddenLogoRes = await anon.api.getPublicQuoteLogo(formA.slug, 1);
         expect(hiddenLogoRes.status()).toBe(404);

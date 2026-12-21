@@ -420,19 +420,20 @@ test("only a complete clean execution of every selected variation can be reporte
 
 test("PDF inspection resolves per-page font maps with colliding glyph IDs", () => {
   const cmap = (hex) => `<< >>\nstream\n1 beginbfrange\n<0001> <0001> [<${hex}>]\nendbfrange\nendstream`;
+  const ligatureCmap = "<< >>\nstream\n1 beginbfrange\n<0001> <0003> [<0024> <0066 0069> <0032>]\nendbfrange\nendstream";
   const objects = [
     "<< /Type /Page /Contents 2 0 R /Resources 3 0 R >>",
-    "<< >>\nstream\nBT /F1 10 Tf [<0001>] TJ /F2 11 Tf [<0001>] TJ ET\nendstream",
+    "<< >>\nstream\nBT /F1 10 Tf [<000100020003>] TJ /F2 11 Tf [<0001>] TJ ET\nendstream",
     "<< /Font << /F1 4 0 R /F2 5 0 R >> >>",
     "<< /Type /Font /ToUnicode 6 0 R >>",
     "<< /Type /Font /ToUnicode 7 0 R >>",
-    cmap("0024"),
+    ligatureCmap,
     cmap("0032"),
     "<< /Type /Page /Contents 8 0 R /Resources 3 0 R >>",
   ];
   const pdf = Buffer.from("%PDF-1.4\n" + objects.map((body, i) =>
     `${i + 1} 0 obj\n${body}\nendobj\n`).join("") + "%%EOF\n");
-  assert.deepEqual(inspectPdfBuffer(pdf).pagesText, ["$ 2", ""]);
+  assert.deepEqual(inspectPdfBuffer(pdf).pagesText, ["$fi2 2", ""]);
 });
 
 test("Phase 3 launch options preserve pipeline headed mode and validated slow motion", () => {

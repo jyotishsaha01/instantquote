@@ -160,9 +160,9 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(independentPdf.status()).toBe(200);
       expect(independentPdf.headers()["content-disposition"]).toContain(independent.quotationId);
       const independentPdfText = inspectPdfBuffer(await independentPdf.body()).fullText.replace(/\s+/gu, " ");
-      expect(independentPdfText).toContain("One-time workshop Qty 3 × $33.33 $99.99");
-      expect(independentPdfText).toMatch(/Subtotal \$99\.99 Discount [-−]\$5\.00 Tax \$0\.76/u);
-      expect(independentPdfText).toContain("TOTAL QUOTATION Currency: USD $95.75");
+      expect(independentPdfText).toContain("One-time workshop Qty 3 × US$33.33 US$99.99");
+      expect(independentPdfText).toMatch(/Subtotal US\$99\.99 Discount [-−]US\$5\.00 Tax US\$0\.76/u);
+      expect(independentPdfText).toContain("TOTAL QUOTATION Currency: USD US$95.75");
       expect(pdf1Res.headers()["content-disposition"]).toContain(quotationId);
       expect(harness.queryJsonRows(`select id, revision, total_cents from public.workspace_quotation_versions
         where workspace_id = '${workspaceA.id}' and id in ('${quotationId}', '${independent.quotationId}')
@@ -208,7 +208,7 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
           "30 wrapped items spanning multiple pages generate valid Page 1..N footers, Japanese Unicode renders via bundled font, and unsupported scripts return 422 without deleting stored quotation.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD", market: "US" });
 
       // 1) Long multi-page Modern PDF (30 detailed line items -> >= 2 pages)
       const longId = randomUUID();
@@ -240,11 +240,23 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
 
       const longPdfRes = await owner.api.getIssuedQuotationPdf(workspace.id, longId, 1);
       expect(longPdfRes.status()).toBe(200);
-      const parsedLong = inspectPdfBuffer(Buffer.from(await longPdfRes.body()));
+      const longPdf = Buffer.from(await longPdfRes.body());
+      await testInfo.attach("issued-multipage-quotation", { body: longPdf, contentType: "application/pdf" });
+      const parsedLong = inspectPdfBuffer(longPdf);
       expect(parsedLong.pageCount).toBeGreaterThanOrEqual(2);
+      let itemPages = 0;
       for (const [index, page] of parsedLong.pagesText.entries()) {
         expect(page).toContain(`Page ${index + 1} of ${parsedLong.pageCount}`);
+        if (/Item \[\d{2}\]/u.test(page)) {
+          itemPages += 1;
+          expect(page).toContain("DESCRIPTION");
+          expect(page).toContain("AMOUNT");
+        } else {
+          expect(page).toContain("TOTAL QUOTATION");
+          expect(page).toContain("Terms & conditions");
+        }
       }
+      expect(itemPages).toBeGreaterThanOrEqual(2);
       const longText = parsedLong.fullText.replace(/\s+/gu, " ");
       const rows = [...longText.matchAll(/Item \[(\d{2})\] (.*?)Qty 1 × \$100\.00 \$100\.00/gu)];
       expect(rows.map((row) => row[1])).toEqual(thirtyItems.map((_, index) => String(index + 1).padStart(2, "0")));

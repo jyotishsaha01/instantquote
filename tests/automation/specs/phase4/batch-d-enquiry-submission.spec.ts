@@ -386,7 +386,9 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
           "All 4 contact policies (email, email-only, phone, either) enforce UI/API boundaries with phone normalization; conditional industry fields & breakdown summary support Edit my selections; full v1 snapshot survives v2 republish untouched; exact 403/400/422/409/404 tamper codes leave zero DB rows; confirmation shows exact UUID/amount/Awaiting business response; lost-201, offline abort, live stale-409 & pause-404 recover safely in browser UI.",
       });
 
-      const { workspaceA, workspaceB, ownerA, ownerB } = await provisionTenantPair({ planA: "growth", planB: "free" });
+      const { workspaceA, workspaceB, ownerA, ownerB } = await provisionTenantPair({ planA: "agency", planB: "free" });
+      // Functional tax and discount inputs use the synthetic pricing fixture; entitlement tests retain their plan fixtures.
+      harness.setWorkspaceFunctionalPricingPlan(workspaceA.id, "agency");
       const formA = await createFormFromTemplate(ownerA.api, workspaceA.id, "TPL-EVT-001");
       const draftA = await readDraft(ownerA.api, workspaceA.id, formA.id);
 
@@ -477,12 +479,12 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await custPage.continueButton.click();
         await expect(anon.page.locator(".quote-estimate-hint")).toBeVisible();
 
-        await anon.page.getByLabel("Package").selectOption("premium");
+        await anon.page.getByRole("radio", { name: /^Premium\b/u }).check();
         await expect(anon.page.getByLabel("Venue name")).toBeVisible();
         await anon.page.getByLabel("Venue name").fill("Grand Botanical Hall");
         await anon.page.getByLabel("Event date").fill("2027-06-15");
         await anon.page.getByLabel("Hours").fill("2");
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$319.00");
+        await expect(anon.page.locator('.estimate [role="status"]')).toContainText("$319.00");
 
         await custPage.continueButton.click();
         await expect(anon.page.getByText("Details shared strictly for this event quote.")).toBeVisible();
@@ -514,7 +516,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(anon.page.getByLabel("Event date")).toHaveValue("2027-06-15");
         await anon.page.getByLabel("Hours").fill("3");
         await anon.page.getByLabel("Ambient lighting").check();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$401.50");
+        await expect(anon.page.locator('.estimate [role="status"]')).toContainText("$401.50");
         await custPage.continueButton.click();
         await expect(summaryEstimate).toContainText("Ambient lighting");
         await expect(summaryEstimate).toContainText("$401.50");
@@ -525,6 +527,9 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await anon.page.getByLabel(/Phone number/u).fill("+1 (555) 234-5678");
         await anon.page.getByLabel(/Anything else we should know\?/u).fill("Call after 5pm please.");
         await anon.page.getByLabel(/marketing updates \(optional\)/iu).check();
+        await expect(anon.page.locator("p.estimate-note")).toContainText(
+          "This is an estimate. The business confirms the final price and any booking.",
+        );
         const elenaReqWait = anon.page.waitForResponse(
           (res) => new URL(res.url()).pathname === `/api/public-quotes/${formA.slug}/enquiries` && res.request().method() === "POST",
         );
@@ -542,6 +547,9 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(anon.page.locator(".enquiry-confirmation")).toContainText("$401.50");
         await expect(anon.page.locator(".enquiry-confirmation")).toContainText("Awaiting business response");
         await expect(anon.page.locator(".enquiry-success")).not.toContainText(/Booking confirmed|Card charged/iu);
+
+        // A successful enquiry alone must not show an issued quotation link.
+        await expect(anon.page.locator("a.formal-quotation-link")).toHaveCount(0);
 
         // ES15: Full durable v1 DB snapshot reconciliation + immunity to v2 republish
         const enquirySnapshot = () => harness.queryJsonRows<{
@@ -631,7 +639,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
           ["whitespace name", { ...validV2Base, submissionKey: randomUUID(), name: "   " }, 400, { contactField: "name" }],
           ["overlong name 101", { ...validV2Base, submissionKey: randomUUID(), name: "N".repeat(101) }, 400, { contactField: "name" }],
           ["bad phone", { ...validV2Base, submissionKey: randomUUID(), phone: "123" }, 400, { contactField: "phone" }],
-          ["missing consent", { ...validV2Base, submissionKey: randomUUID(), consent: false }, 400, { contactField: "consent" }],
+          ["missing consent", { ...validV2Base, submissionKey: randomUUID(), consent: false }, 400, { error: "Check your contact details and confirm you want to share them." }],
           [
             "hidden conditional field venue on standard",
             { ...validV2Base, submissionKey: randomUUID(), answers: { package: "standard", venue: "Secret Hall", event_date: "2027-07-01", hours: "2" } },

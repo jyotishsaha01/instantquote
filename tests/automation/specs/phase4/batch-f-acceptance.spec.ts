@@ -68,6 +68,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         const pdfRes = await anon.api.postPublicQuotationAccess({ token: issued.token, action: "pdf" });
         expect(pdfRes.status()).toBe(200);
         const originalPdfBytes = await pdfRes.body();
+        await testInfo.attach("original-issued-quotation", { body: originalPdfBytes, contentType: "application/pdf" });
         const parsedPdf = inspectPdfBuffer(originalPdfBytes);
         expect(parsedPdf.imageCount).toBeGreaterThan(0);
         expect(parsedPdf.fullText).toContain(terms);
@@ -86,6 +87,13 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         await expect(anon.page.locator(".private-quote-facts time")).toHaveAttribute("datetime", "2099-12-31");
         await expect(anon.page.getByText(terms, { exact: true })).toBeVisible();
 
+        // QA18: Prohibited customer actions (Reject, Decline, Counteroffer, Request change) are absent from UI
+        await expect(customerPage.prohibitedActionButtons).toHaveCount(0);
+
+        // QA19: Payment isolation — zero payment inputs, card entry fields or checkout buttons
+        await expect(anon.page.locator("input[name*='card'], input[name*='cvv'], #stripe-element")).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: /Pay now|Checkout|Credit card/iu })).toHaveCount(0);
+
         // Negative UI guard: accept requires explicit terms confirmation step
         await customerPage.acceptButton.click();
         const ackBox = anon.page.getByLabel("I have reviewed the quotation and its terms");
@@ -100,6 +108,12 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         expect(acceptance.status()).toBe(200);
         const { acceptedAt } = await acceptance.json() as { acceptedAt: string };
         await expect(customerPage.titleHeading).toHaveText("Thank you, Alex!");
+
+        // QA01/QA20: Accept button is hidden/inactive post-acceptance
+        await expect(customerPage.acceptButton).toHaveCount(0);
+
+        // QA18/QA19: Prohibited actions and payment controls remain absent post-acceptance
+        await expect(customerPage.prohibitedActionButtons).toHaveCount(0);
 
         const history = await owner.api.getQuotationRevisions(workspace.id, issued.quotationId);
         expect(history.status()).toBe(200);
