@@ -1,5 +1,58 @@
 import { randomUUID } from "node:crypto";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+
+async function assertRegionBounds(locator: Locator, maxW: number, label: string): Promise<void> {
+  const box = await locator.boundingBox();
+  expect(box, `${label} must have a bounding box at ${maxW}px`).toBeTruthy();
+  expect(box!.width).toBeGreaterThan(0);
+  expect(box!.height).toBeGreaterThan(0);
+  expect(box!.x).toBeGreaterThanOrEqual(-1);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(maxW + 2);
+}
+
+async function assertControlsFitInViewport(
+  container: Locator,
+  maxW: number,
+  options: { selector: string; requiredLabels?: string[]; minCount?: number; label: string },
+): Promise<void> {
+  const issue = await container.evaluate((el, opts) => {
+    const items = Array.from(el.querySelectorAll(opts.selector))
+      .map((node) => ({
+        tag: node.tagName,
+        text: (node as HTMLElement).innerText?.trim() || (node as HTMLElement).getAttribute("aria-label") || "",
+        r: node.getBoundingClientRect(),
+      }))
+      .filter(({ r }) => r.width > 0 && r.height > 0);
+    if (opts.minCount !== undefined && items.length < opts.minCount) {
+      return `Expected >= ${opts.minCount} visible controls/links, found ${items.length}`;
+    }
+    const labels = items.map((i) => i.text);
+    for (const required of opts.requiredLabels ?? []) {
+      if (!labels.includes(required)) {
+        return `Missing expected action "${required}" at ${opts.maxW}px: ${labels.join(", ")}`;
+      }
+    }
+    for (const item of items) {
+      if (item.r.left < -1 || item.r.right > opts.maxW + 2) {
+        return `Control ${item.tag}(${item.text.slice(0, 24)}) clipped: left=${item.r.left}, right=${item.r.right}, maxW=${opts.maxW}`;
+      }
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      for (let j = i + 1; j < items.length; j += 1) {
+        const a = items[i].r;
+        const b = items[j].r;
+        const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        if (ix > 2 && iy > 2) {
+          return `Overlapping controls ${items[i].tag}(${items[i].text.slice(0, 24)}) & ${items[j].tag}(${items[j].text.slice(0, 24)})`;
+        }
+      }
+    }
+    return null;
+  }, { ...options, maxW });
+  expect(issue, issue ?? options.label).toBeNull();
+}
 import {
   createFormFromTemplate,
   createIssuedPrivateQuotation,
@@ -379,6 +432,12 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
           buildBookingRequestInput({ token: shareJson.token, date: "2099-03-08" }),
         );
         expect(disabledSubmit.status()).toBe(409);
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where workspace_id = '${workspace.id}' and quotation_id = '${q1Id}'`),
+        ).toBe("1");
+        expect(
+          harness.queryScalar(`select count(*)::int from public.workspace_booking_requests where workspace_id = '${workspace.id}' and quotation_id = '${q1Id}'`),
+        ).toBe("0");
 
         // BR01 + BR02: Owner UI infers 'cleaning' defaults -> enables in UI -> toggles off/on -> customer reflects changes
         await owner.page.goto(`/app/quotations?quote=${q1Id}`);
@@ -534,6 +593,17 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         await anon.page.getByRole("button", { name: "Review booking request" }).click();
         await expect(anon.page.locator("#booking-request-title")).toHaveText("Review your booking request");
         await expect(anon.page.locator(".customer-booking-review")).toContainText("Evening · America/New York");
+        // BR17: Verify customer review step at 320px (containment, overflow, visible Submit/Edit controls, zero overlap)
+        const reviewCard = anon.page.locator("section.customer-booking");
+        await anon.page.setViewportSize({ width: 320, height: 850 });
+        await assertNoHorizontalOverflow(anon.page);
+        await assertInteractiveGeometryAndNoOverlap(reviewCard, 320);
+        await assertControlsFitInViewport(reviewCard, 320, {
+          selector: "button",
+          requiredLabels: ["Submit booking request", "Edit details"],
+          label: "Customer review actions must fit cleanly at 320px",
+        });
+        await assertRegionBounds(anon.page.locator(".customer-booking-review"), 320, "Customer review summary");
         await anon.page.getByRole("button", { name: "Edit details" }).click();
         await expect(anon.page.getByLabel("Service location (optional)")).toHaveValue(maxLocation);
         await anon.page.getByLabel("Time preference (optional)").selectOption("");
@@ -561,12 +631,17 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         const bookingStatusRegion = anon.page.getByRole("region", { name: "Booking status" });
         await expect(bookingStatusRegion).toHaveAttribute("data-booking-status", "pending");
         await expect(bookingStatusRegion).toContainText("Awaiting confirmation");
+        await expect(bookingStatusRegion).toContainText("Preferred cleaning date");
+        await expect(bookingStatusRegion).toContainText("March 8, 2099");
+        await expect(bookingStatusRegion).toContainText("Any time");
         await expect(bookingStatusRegion).toContainText("The business will review your preferred date and follow up to confirm availability.");
 
-        // BR20: Verify zero payment/card entry controls on booking confirmation screen
+        // BR17 + BR20: Verify zero payment/card entry controls and 320px bounds on booking confirmation screen
         await expect(anon.page.locator("input[name*='card'], #stripe-element")).toHaveCount(0);
         await expect(anon.page.getByRole("button", { name: /Pay now|Checkout/iu })).toHaveCount(0);
+        await anon.page.setViewportSize({ width: 320, height: 850 });
         await assertNoHorizontalOverflow(anon.page);
+        await assertRegionBounds(bookingStatusRegion, 320, "Booking status region");
 
         const savedRows = harness.queryJsonRows<{ id: string; preferred_date: string; time_preference: string | null; location: string; notes: string }>(`
           select id, preferred_date::text as preferred_date, time_preference, location, notes
@@ -584,15 +659,63 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         await notifPage.bookingsList.getByRole("listitem").filter({ hasText: "Clara Oswald" }).getByRole("button", { name: "View request", exact: true }).click();
         const ownerDetail = owner.page.getByRole("region", { name: "Booking details" });
         await expect(ownerDetail).toContainText("Check your actual availability before confirming this request.");
+        await expect(ownerDetail).toContainText("Cleaning visit");
+        await expect(ownerDetail).toContainText("Preferred cleaning date");
+        await expect(ownerDetail).toContainText("March 8, 2099");
+        await expect(ownerDetail).toContainText("Any time · America/New York");
+        await expect(ownerDetail).toContainText(maxLocation);
+        await expect(ownerDetail).toContainText(maxNotes);
         for (const width of [320, 1440]) {
           await owner.page.setViewportSize({ width, height: 850 });
           await assertNoHorizontalOverflow(owner.page);
+          await assertInteractiveGeometryAndNoOverlap(ownerDetail, width);
+          await assertControlsFitInViewport(ownerDetail, width, {
+            selector: "a[href], button",
+            minCount: 4,
+            label: `Owner booking detail controls/links must fit at ${width}px`,
+          });
         }
-        await ownerDetail.getByRole("button", { name: "Confirm booking" }).click();
+        const enquiryLink = ownerDetail.getByRole("link", { name: enquiryId });
+        const confirmBookingBtn = ownerDetail.getByRole("button", { name: "Confirm booking" });
+        await enquiryLink.focus();
+        await owner.page.keyboard.press("Tab");
+        await expect(confirmBookingBtn).toBeFocused();
+        await owner.page.keyboard.press("Shift+Tab");
+        await expect(enquiryLink).toBeFocused();
+        await owner.page.keyboard.press("Tab");
+        await expect(confirmBookingBtn).toBeFocused();
+        expect(
+          await confirmBookingBtn.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return s.outlineStyle !== "none" || s.boxShadow !== "none";
+          }),
+          "Confirm booking button must show a visible focus indicator",
+        ).toBe(true);
+        await owner.page.keyboard.press("Enter");
         await expect(ownerDetail.getByRole("status")).toHaveText("Confirmed");
+        // BR17: Verify post-confirmation owner cancellation dialog and booking history at 320px
+        await owner.page.setViewportSize({ width: 320, height: 850 });
         await ownerDetail.getByRole("button", { name: "Cancel booking" }).click();
+        await expect(ownerDetail).toContainText("Cancel this confirmed booking?");
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(ownerDetail, 320);
+        await assertControlsFitInViewport(ownerDetail, 320, {
+          selector: "button",
+          requiredLabels: ["Confirm cancellation", "Keep booking"],
+          label: "Owner cancellation dialog must fit cleanly at 320px",
+        });
+        const historyRegion = owner.page.getByRole("region", { name: "Booking history" });
+        await expect(historyRegion).toBeVisible();
+        await expect(historyRegion.getByRole("listitem")).toHaveCount(2);
+        await assertRegionBounds(historyRegion, 320, "Booking history");
         await ownerDetail.getByRole("button", { name: "Confirm cancellation" }).click();
         await expect(ownerDetail.getByRole("status")).toHaveText("Cancelled");
+        await expect(historyRegion.getByRole("listitem")).toHaveCount(3);
+        await expect(historyRegion).toContainText("Awaiting confirmation");
+        await expect(historyRegion).toContainText("Confirmed");
+        await expect(historyRegion).toContainText("Cancelled");
+        await assertNoHorizontalOverflow(owner.page);
+        await assertRegionBounds(historyRegion, 320, "Updated booking history");
         expect(
           harness.queryJsonRows(`
             select version, status from public.workspace_booking_events
@@ -646,15 +769,23 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         });
         expect(pastBookingRes.status()).toBe(201);
         const pastBookingId = ((await pastBookingRes.json()) as { request: { id: string } }).request.id;
+        expect(
+          harness.queryJsonRows<{ time_preference: string | null; location: string | null; notes: string | null }>(`
+            select time_preference, location, notes from public.workspace_booking_requests where workspace_id = '${workspace.id}' and id = '${pastBookingId}'
+          `),
+        ).toEqual([{ time_preference: null, location: null, notes: null }]);
         harness.queryScalar(`update public.workspace_booking_requests set preferred_date = '2000-01-01' where id = '${pastBookingId}'`);
         expect((await owner.api.patchBooking(workspace.id, { booking: pastBookingId, version: 1, status: "confirmed" })).status()).toBe(422);
         expect((await owner.api.patchBooking(workspace.id, { booking: pastBookingId, version: 1, status: "unavailable" })).status()).toBe(200);
 
         // BR15 + BR19: Verify Starter, Growth & Agency paid plans deliver booking-business & booking-customer Mailpit alerts and sync in-app status
-        for (const [plan, customerDate] of [
-          ["starter", todayDate], // same-day boundary in business TZ
-          ["growth", "2099-11-01"], // fall-back DST boundary
-          ["agency", "2096-02-29"], // leap-year boundary
+        const longMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const [ty, tm, td] = todayDate.split("-").map(Number);
+        const expectedTodayLong = `${longMonths[tm - 1]} ${td}, ${ty}`;
+        for (const [plan, customerDate, expectedDisplayDate] of [
+          ["starter", todayDate, expectedTodayLong], // same-day boundary in business TZ
+          ["growth", "2099-11-01", "November 1, 2099"], // fall-back DST boundary
+          ["agency", "2096-02-29", "February 29, 2096"], // leap-year boundary
         ] as const) {
           const { workspace: pWs, owner: pOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD", market: "US" });
           expect(
@@ -705,12 +836,30 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
             details: { date: customerDate, time: "afternoon", location: `${plan} Office`, notes: null },
           });
           expect(bRes.status()).toBe(201);
-          const bId = ((await bRes.json()) as { request: { id: string } }).request.id;
+          const bResJson = (await bRes.json()) as {
+            request: { id: string; kind: string; status: string; version: number; date: string; time: string | null; location: string | null; notes: string | null };
+          };
+          const bId = bResJson.request.id;
+          expect(bResJson.request).toMatchObject({
+            kind: "consultation",
+            status: "pending",
+            version: 1,
+            date: customerDate,
+            time: "afternoon",
+            location: `${plan} Office`,
+            notes: null,
+          });
           const pending = {
             id: bId, revision: 1, status: "pending", version: 1,
             preferred_date: customerDate, time_preference: "afternoon", location: `${plan} Office`,
           };
           expect(planBookings(), plan).toEqual([pending]);
+          await customerPage.gotoQuotation(pQuote.token);
+          const pBookingPending = anon.page.getByRole("region", { name: "Booking status" });
+          await expect(pBookingPending).toHaveAttribute("data-booking-status", "pending");
+          await expect(pBookingPending).toContainText("Preferred consultation date");
+          await expect(pBookingPending).toContainText(expectedDisplayDate);
+          await expect(pBookingPending).toContainText("Afternoon");
           await harness.runWorkspaceNotificationBatch(pWs.id);
           const received = await harness.mailpit.waitForTransactionalEmail(pOwner.user.email, "New booking request from");
           expect(received.Text).toContain(`Reference: ${bId}`);
@@ -723,7 +872,11 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
           expect(confirmation.Text).toContain("Confirmed date:");
 
           await customerPage.gotoQuotation(pQuote.token);
-          await expect(anon.page.getByRole("region", { name: "Booking status" })).toHaveAttribute("data-booking-status", "confirmed");
+          const pBookingStatus = anon.page.getByRole("region", { name: "Booking status" });
+          await expect(pBookingStatus).toHaveAttribute("data-booking-status", "confirmed");
+          await expect(pBookingStatus).toContainText("Booking date");
+          await expect(pBookingStatus).toContainText(expectedDisplayDate);
+          await expect(pBookingStatus).toContainText("Afternoon");
         }
 
         const { workspace: blankWorkspace, owner: blankOwner } = await provisionWorkspaceWithPlan({
