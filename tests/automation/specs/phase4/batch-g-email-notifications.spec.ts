@@ -735,7 +735,8 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const aliasV1 = sentV1.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
       expect(aliasV1).toBeTruthy();
 
-      // EN04 + EN08: Rebrand workspace & issue rev 2 -> rev 1 link retains original GBP/brand while rev 2 sends updated brand & new alias
+      // EN04 + EN08: Workspace rebranding must not mutate an issued quotation's versioned appearance.
+      // Revision 2 keeps that snapshot while updating its terms and private alias.
       expect(
         (
           await owner.api.patchWorkspace(workspace.id, {
@@ -793,8 +794,10 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Your quotation is ready");
       const sentV2 = allMsgsV2.find((m) => m.Text.includes("Quotation version: 2"));
       expect(sentV2).toBeDefined();
-      expect(sentV2!.HTML).toContain("#7c3aed");
-      expect(sentV2!.HTML).toContain("Rebranded Studio Ltd");
+      expect(sentV2!.HTML).toContain("#14532d");
+      expect(sentV2!.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
+      expect(sentV2!.HTML).not.toContain("#7c3aed");
+      expect(sentV2!.HTML).not.toContain("Rebranded Studio Ltd");
       const aliasV2 = sentV2!.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
       expect(aliasV2).toBeTruthy();
       expect(aliasV2).not.toBe(aliasV1);

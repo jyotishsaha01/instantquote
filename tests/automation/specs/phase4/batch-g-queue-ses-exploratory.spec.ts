@@ -150,7 +150,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         bookings: true,
         version: 0,
       });
-      const form1 = await createFormFromTemplate(downgradeOwner.api, downgradeWs.id, "cleaning");
+      const form1 = await createFormFromTemplate(downgradeOwner.api, downgradeWs.id, "blank");
       const draft1 = await readDraft(downgradeOwner.api, downgradeWs.id, form1.id);
       const savedDraft1 = await saveDraftPatch(downgradeOwner.api, downgradeWs.id, form1.id, draft1.revision, {
         ...draft1.configuration,
@@ -204,7 +204,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
           bookings: true,
           version: 0,
         });
-        const form2 = await createFormFromTemplate(bulkOwner.api, bulkWs.id, "cleaning");
+        const form2 = await createFormFromTemplate(bulkOwner.api, bulkWs.id, "blank");
         const draft2 = await readDraft(bulkOwner.api, bulkWs.id, form2.id);
         const savedDraft2 = await saveDraftPatch(bulkOwner.api, bulkWs.id, form2.id, draft2.revision, {
           ...draft2.configuration,
