@@ -1,0 +1,715 @@
+{
+  "config": {
+    "argv": [
+      "/Users/jyotishsaha/.nvm/versions/node/v24.23.0/bin/node",
+      "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "tests/automation/playwright.config.ts",
+      "tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+      "--project=chromium",
+      "--workers=1",
+      "--headed",
+      "--grep",
+      "TC006|P05-WIZARD|P07-COEXISTENCE|P08-POPUP",
+      "--output=reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results",
+      "--reporter=json"
+    ],
+    "configFile": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/playwright.config.ts",
+    "rootDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "qaRunId": "r05-c-batch-c-fix4-headed-20261222T1630",
+      "qaAppCommit": "d1ea2cf",
+      "qaCommit": "d1ea2cf",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r05-c-batch-c-fix4-headed-20261222T1630",
+          "qaAppCommit": "d1ea2cf",
+          "qaCommit": "d1ea2cf",
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r05-c-batch-c-fix4-headed-20261222T1630",
+          "qaAppCommit": "d1ea2cf",
+          "qaCommit": "d1ea2cf",
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r05-c-batch-c-fix4-headed-20261222T1630",
+          "qaAppCommit": "d1ea2cf",
+          "qaCommit": "d1ea2cf",
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/scripts/start-test-app.mjs\"",
+      "url": "http://127.0.0.1:3016",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "INSTANTQUOTE_ENV": "local",
+        "INSTANTQUOTE_APP_ORIGIN": "http://127.0.0.1:3016",
+        "PW_BASE_URL": "http://127.0.0.1:3016"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "phase4/batch-c-integrations-popup.spec.ts",
+      "file": "phase4/batch-c-integrations-popup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widget (IE01–IE70, PW01–PW22)",
+          "file": "phase4/batch-c-integrations-popup.spec.ts",
+          "line": 49,
+          "column": 6,
+          "specs": [
+            {
+              "title": "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004: Inline/popup widget switching, customization, multi-widget host isolation & keyboard focus @phase4 @integration",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "integration"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.4 Popup Widget & Multi-Widget Embed"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE18,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22,ES02,ES17,BA06"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Inline <-> Popup Switching, Floating Button & Isolated Multi-Widget Rendering"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-03-TC006,IQ-P4-03-TC008,IQ-P4-04-TC001,IQ-P4-04-TC002,IQ-P4-04-TC003,IQ-P4-04-TC004"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Same connector switches inline <-> popup; button validation enforces <=40 chars/hex; two coexisting host widgets operate independently without parent CSS bleed; popup opens only on click, retains selections on close, restores focus on Escape, and offers hosted fallback on frame block."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "C"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@integration"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16741,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:764:66",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                          "column": 66,
+                          "line": 764
+                        },
+                        "snippet": "  762 |         expect(priceRequests).toEqual([]);\n  763 |         for (const frame of [inlineFrame.contentFrame(), popup]) {\n> 764 |           await expect(frame.getByRole(\"heading\", { level: 1 })).toBeVisible();\n      |                                                                  ^\n  765 |           await assertNoEmbedAds(frame);\n  766 |         }\n  767 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                            "column": 66,
+                            "line": 764
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().getByRole('heading', { level: 1 })\u001b[22m\n\n\n  762 |         expect(priceRequests).toEqual([]);\n  763 |         for (const frame of [inlineFrame.contentFrame(), popup]) {\n> 764 |           await expect(frame.getByRole(\"heading\", { level: 1 })).toBeVisible();\n      |                                                                  ^\n  765 |           await assertNoEmbedAds(frame);\n  766 |         }\n  767 |\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:764:66"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T12:37:53.148Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.4 Popup Widget & Multi-Widget Embed"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "IE04,IE05,IE06,IE07,IE08,IE11,IE12,IE13,IE16,IE17,IE18,IE19,IE20,IE21,IE22,IE28,IE31,IE46,IE53,IE54,IE55,IE56,IE57,PW01,PW02,PW03,PW04,PW05,PW06,PW07,PW08,PW09,PW10,PW11,PW12,PW13,PW14,PW15,PW16,PW17,PW18,PW19,PW20,PW21,PW22,ES02,ES17,BA06"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Inline <-> Popup Switching, Floating Button & Isolated Multi-Widget Rendering"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-03-TC006,IQ-P4-03-TC008,IQ-P4-04-TC001,IQ-P4-04-TC002,IQ-P4-04-TC003,IQ-P4-04-TC004"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Same connector switches inline <-> popup; button validation enforces <=40 chars/hex; two coexisting host widgets operate independently without parent CSS bleed; popup opens only on click, retains selections on close, restores focus on Escape, and offers hosted fallback on frame block."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "C"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@integration"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "parent-navigation-timing",
+                          "contentType": "application/json",
+                          "body": "eyJlbnZpcm9ubWVudCI6InNpbmdsZSBjb250cm9sbGVkIGJyb3dzZXIgbmF2aWdhdGlvbiIsImNvbnRyb2wiOnsiaW50ZXJhY3RpdmVNcyI6MTMuMjAwMDAwMDAyOTgwMjMyLCJjb250ZW50TG9hZGVkTXMiOjEzLjIwMDAwMDAwMjk4MDIzMiwiaGVhZGluZ1RvcCI6MjguMDU0Njg3NX0sImludGVncmF0ZWQiOnsiaW50ZXJhY3RpdmVNcyI6Ny4yOTk5OTk5OTcwMTk3NjgsImNvbnRlbnRMb2FkZWRNcyI6MCwiaGVhZGluZ1RvcCI6MjguMDU0Njg3NX19"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-9cce6-rd-focus-phase4-integration-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-9cce6-rd-focus-phase4-integration-chromium/test-failed-2.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-9cce6-rd-focus-phase4-integration-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-9cce6-rd-focus-phase4-integration-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                        "column": 66,
+                        "line": 764
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "eb3cd817d4a572fd0080-ae7a649074f47f13e7ee",
+              "file": "phase4/batch-c-integrations-popup.spec.ts",
+              "line": 518,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY: Scoped CSP/CORS headers, popup postMessage spoof guard, full authorize wizard, no-code flows, privacy attribution & multi-method verify @phase4 @integration @security",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "integration",
+                "security"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.3 Website Integration (P05 Security, Wizard & Attribution)"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "IE17,IE18,IE19,IE20,IE22,IE23,IE24,IE25,IE28,IE29,IE30"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Frame/Widget Security Headers, Auth Wizard, No-Code Flows & Attribution"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Embed/manifest/private routes emit exact CSP & CORS headers; forged popup postMessages and http:// parents are rejected; authorize wizard enforces scoped permissions & Back decline without credential creation; shared/button/unknown attributions reconcile without PII; verify checks distinguish pass/unverified/failed honestly."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "C"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@integration,@security"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6077,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T12:38:12.414Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.3 Website Integration (P05 Security, Wizard & Attribution)"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "IE17,IE18,IE19,IE20,IE22,IE23,IE24,IE25,IE28,IE29,IE30"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Frame/Widget Security Headers, Auth Wizard, No-Code Flows & Attribution"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-03-P05-WIZARD-ENTITLEMENTS-SECURITY"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Embed/manifest/private routes emit exact CSP & CORS headers; forged popup postMessages and http:// parents are rejected; authorize wizard enforces scoped permissions & Back decline without credential creation; shared/button/unknown attributions reconcile without PII; verify checks distinguish pass/unverified/failed honestly."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "C"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@integration,@security"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb3cd817d4a572fd0080-ca1e9f593f25e403ac8a",
+              "file": "phase4/batch-c-integrations-popup.spec.ts",
+              "line": 1744,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX: Same-form coexisting methods, UI method swap, centralized lead inbox, Free allowance, progressive disclosure, no-jargon/no-support self-serve & failed setup preservation @phase4 @integration",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "integration"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.3 Website Integration (P07 Coexistence, Detection & UX)"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "IE05,IE08,IE17,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70,PW11,PW18,PW22"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Single Free generator coexists across shared link, button, inline and popup widgets, recording identical oracle totals ($150.00) in one workspace inbox with accurate per-source attribution; UI toggles inline <-> popup and removes button cleanly; no-website + failed-integration workspace keeps core quotation/leads intact; details/advanced disclosures default closed; zero jargon or paid AI dependencies exist."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "C"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@integration"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 14049,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCSS\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('iframe[title=\"WordPress resizing quotation\"]')\nExpected: \u001b[32m\"\u001b[7m715\u001b[27mpx\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m697\u001b[27mpx\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCSS\" locator('iframe[title=\"WordPress resizing quotation\"]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('iframe[title=\"WordPress resizing quotation\"]')\u001b[22m\n\u001b[2m    24 × locator resolved to <iframe height=\"760\" data-instantquote-frame=\"\" data-qa-observed-height=\"715\" title=\"WordPress resizing quotation\" src=\"https://p07-quotation.example.test/embed/q-6448e2744f2f4e38a88e5da861dc92a9?installation=f4e98de1-3e55-44fe-9349-d4f853cd2b7e&parent=https%3A%2F%2Fp07-coexist.example.com&instance=dd47b685-3793-43e3-b1fc-91ab48981562\"></iframe>\u001b[22m\n\u001b[2m       - unexpected value \"697px\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCSS\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('iframe[title=\"WordPress resizing quotation\"]')\nExpected: \u001b[32m\"\u001b[7m715\u001b[27mpx\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m697\u001b[27mpx\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCSS\" locator('iframe[title=\"WordPress resizing quotation\"]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('iframe[title=\"WordPress resizing quotation\"]')\u001b[22m\n\u001b[2m    24 × locator resolved to <iframe height=\"760\" data-instantquote-frame=\"\" data-qa-observed-height=\"715\" title=\"WordPress resizing quotation\" src=\"https://p07-quotation.example.test/embed/q-6448e2744f2f4e38a88e5da861dc92a9?installation=f4e98de1-3e55-44fe-9349-d4f853cd2b7e&parent=https%3A%2F%2Fp07-coexist.example.com&instance=dd47b685-3793-43e3-b1fc-91ab48981562\"></iframe>\u001b[22m\n\u001b[2m       - unexpected value \"697px\"\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2569:35",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                          "column": 35,
+                          "line": 2569
+                        },
+                        "snippet": "  2567 |         const observedHeight = await parentFrame.getAttribute(\"data-qa-observed-height\");\n  2568 |         expect(observedHeight).toMatch(/^\\d+$/u);\n> 2569 |         await expect(parentFrame).toHaveCSS(\"height\", `${observedHeight}px`);\n       |                                   ^\n  2570 |         expect((await parentFrame.boundingBox())?.height).toBeLessThanOrEqual(2400);\n  2571 |         expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);\n  2572 |"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                            "column": 35,
+                            "line": 2569
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCSS\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('iframe[title=\"WordPress resizing quotation\"]')\nExpected: \u001b[32m\"\u001b[7m715\u001b[27mpx\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m697\u001b[27mpx\"\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCSS\" locator('iframe[title=\"WordPress resizing quotation\"]') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('iframe[title=\"WordPress resizing quotation\"]')\u001b[22m\n\u001b[2m    24 × locator resolved to <iframe height=\"760\" data-instantquote-frame=\"\" data-qa-observed-height=\"715\" title=\"WordPress resizing quotation\" src=\"https://p07-quotation.example.test/embed/q-6448e2744f2f4e38a88e5da861dc92a9?installation=f4e98de1-3e55-44fe-9349-d4f853cd2b7e&parent=https%3A%2F%2Fp07-coexist.example.com&instance=dd47b685-3793-43e3-b1fc-91ab48981562\"></iframe>\u001b[22m\n\u001b[2m       - unexpected value \"697px\"\u001b[22m\n\n\n  2567 |         const observedHeight = await parentFrame.getAttribute(\"data-qa-observed-height\");\n  2568 |         expect(observedHeight).toMatch(/^\\d+$/u);\n> 2569 |         await expect(parentFrame).toHaveCSS(\"height\", `${observedHeight}px`);\n       |                                   ^\n  2570 |         expect((await parentFrame.boundingBox())?.height).toBeLessThanOrEqual(2400);\n  2571 |         expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);\n  2572 |\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:2569:35"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T12:38:19.056Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.3 Website Integration (P07 Coexistence, Detection & UX)"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "IE05,IE08,IE17,IE19,IE31,IE53,IE54,IE55,IE56,IE57,IE58,IE59,IE60,IE62,IE63,IE69,IE70,PW11,PW18,PW22"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Coexisting Methods on Same Form, UI Method Switch, Centralized Inbox & Progressive UX"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Single Free generator coexists across shared link, button, inline and popup widgets, recording identical oracle totals ($150.00) in one workspace inbox with accurate per-source attribution; UI toggles inline <-> popup and removes button cleanly; no-website + failed-integration workspace keeps core quotation/leads intact; details/advanced disclosures default closed; zero jargon or paid AI dependencies exist."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "C"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@integration"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-d9922-ervation-phase4-integration-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-d9922-ervation-phase4-integration-chromium/test-failed-2.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-d9922-ervation-phase4-integration-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-d9922-ervation-phase4-integration-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                        "column": 35,
+                        "line": 2569
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "eb3cd817d4a572fd0080-a598e89d5aa99c54acb8",
+              "file": "phase4/batch-c-integrations-popup.spec.ts",
+              "line": 2300,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-04-P08-POPUP-FULL-MATRIX: Existing site CTA trigger, customizer defaults/styles/Navy+reset, boundary rejections, 320/390/768/1440 long-form dialog scroll, scrollY restoration, bundle size budget, Free+member entitlements, popup<->inline lifecycle & blocked-frame hosted handoff @phase4 @integration @security",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "integration",
+                "security"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.4 Popup Widget (P08 Complete Matrix & Boundaries)"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "PW03,PW04,PW07,PW11,PW13,PW14,PW15,PW17,PW18,PW19,PW20,PW21,PW22"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Popup Trigger Compatibility, Visual Customization, Multi-Viewport Dialog, Scroll Preservation, Lifecycle & Blocked Fallback Handoff"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-04-P08-POPUP-FULL-MATRIX"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Free workspace configures all popup text/icon/color/position options with zero code and single connection row; existing outside <a href='/quote/slug'> triggers popup and restores focus+scrollY; invalid/control-char popup settings reject 400 and member rejects 403; dialog adapts cleanly across 320/390/768/1440px with long-form scroll; asset bundles remain lightweight without duplication; blocked popup hands off via real target=_blank link to hosted form and persists DB enquiry; mode switch & Remove keep form and leads intact."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "C"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@integration,@security"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 15577,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\nExpected substring: \u001b[32m\"$175.00\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first() with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\u001b[22m\n\u001b[2m    24 × locator resolved to <p role=\"status\" class=\"quote-field-error\" id=\"_R_259einpfivb_-error\"></p>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\nExpected substring: \u001b[32m\"$175.00\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first() with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\u001b[22m\n\u001b[2m    24 × locator resolved to <p role=\"status\" class=\"quote-field-error\" id=\"_R_259einpfivb_-error\"></p>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:3015:69",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                          "column": 69,
+                          "line": 3015
+                        },
+                        "snippet": "  3013 |         await popupFrame.getByLabel(\"Cleaning package\").selectOption(\"deep\");\n  3014 |         await popupFrame.getByLabel(\"Extra windows\").fill(\"1\");\n> 3015 |         await expect(popupFrame.locator('[role=\"status\"]').first()).toContainText(\"$175.00\");\n       |                                                                     ^\n  3016 |         const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }, { cents: 2500 }] });\n  3017 |         expect(oracle.totalCents).toBe(17_500);\n  3018 |         await popupFrame.getByRole(\"button\", { name: \"Continue\", exact: true }).click();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                            "column": 69,
+                            "line": 3015
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\nExpected substring: \u001b[32m\"$175.00\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\nTimeout: 10000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first() with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('dialog.iq-quotation-dialog').locator('iframe.iq-popup-frame').contentFrame().locator('[role=\"status\"]').first()\u001b[22m\n\u001b[2m    24 × locator resolved to <p role=\"status\" class=\"quote-field-error\" id=\"_R_259einpfivb_-error\"></p>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n\n  3013 |         await popupFrame.getByLabel(\"Cleaning package\").selectOption(\"deep\");\n  3014 |         await popupFrame.getByLabel(\"Extra windows\").fill(\"1\");\n> 3015 |         await expect(popupFrame.locator('[role=\"status\"]').first()).toContainText(\"$175.00\");\n       |                                                                     ^\n  3016 |         const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }, { cents: 2500 }] });\n  3017 |         expect(oracle.totalCents).toBe(17_500);\n  3018 |         await popupFrame.getByRole(\"button\", { name: \"Continue\", exact: true }).click();\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts:3015:69"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T12:38:33.828Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.4 Popup Widget (P08 Complete Matrix & Boundaries)"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "PW03,PW04,PW07,PW11,PW13,PW14,PW15,PW17,PW18,PW19,PW20,PW21,PW22"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Popup Trigger Compatibility, Visual Customization, Multi-Viewport Dialog, Scroll Preservation, Lifecycle & Blocked Fallback Handoff"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-04-P08-POPUP-FULL-MATRIX"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Free workspace configures all popup text/icon/color/position options with zero code and single connection row; existing outside <a href='/quote/slug'> triggers popup and restores focus+scrollY; invalid/control-char popup settings reject 400 and member rejects 403; dialog adapts cleanly across 320/390/768/1440px with long-form scroll; asset bundles remain lightweight without duplication; blocked popup hands off via real target=_blank link to hosted form and persists DB enquiry; mode switch & Remove keep form and leads intact."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "C"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@integration,@security"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/test-failed-2.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/test-failed-3.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/test-failed-4.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r05-c-20261222T1719-d1ea2cf/phase4-c-fix4-headed/test-results/phase4-batch-c-integration-958c2-phase4-integration-security-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-c-integrations-popup.spec.ts",
+                        "column": 69,
+                        "line": 3015
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "eb3cd817d4a572fd0080-2c02e25e7ccf4ea5332e",
+              "file": "phase4/batch-c-integrations-popup.spec.ts",
+              "line": 2759,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-22T12:37:51.699Z",
+    "duration": 58650.512,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

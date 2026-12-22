@@ -144,6 +144,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const dUsd = await readDraft(owner.api, workspace.id, usdForm.id);
       const sUsd = await saveDraftPatch(owner.api, workspace.id, usdForm.id, dUsd.revision, {
         ...dUsd.configuration,
+        conditions: undefined,
         currencyOverride: "USD",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 12_000, minimum: 12_000, surcharge: 0, discount: 0 },
@@ -155,6 +156,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const dGbp = await readDraft(owner.api, workspace.id, gbpForm.id);
       const sGbp = await saveDraftPatch(owner.api, workspace.id, gbpForm.id, dGbp.revision, {
         ...dGbp.configuration,
+        conditions: undefined,
         currencyOverride: "GBP",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 9500, minimum: 9500, surcharge: 0, discount: 0 },
@@ -283,6 +285,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: true },
         pricing: { base: 6000, minimum: 6000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
@@ -601,10 +604,14 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         testCaseId: "IQ-P4-08-TC001,IQ-P4-08-TC002,IQ-P4-08-TC003,IQ-P4-08-TC004",
         tags: ["@phase4", "@enquiry", "@security"],
         expectedResult:
-          "Hosted/inline/popup/unknown source labels and workspace timezone timestamps match DB & Asia/Tokyo update; invalid date ranges alert cleanly; Member hides export and removed member returns 404; 320/390/768/1440px pass zero overflow across empty, filtered, error-retry & detail states; losing UI tab recovers from 409 follow-up conflict preserving typed note.",
+          "Hosted/inline/popup/unknown source labels and approved workspace timezone timestamps match DB across updates; invalid date ranges alert cleanly; Member hides export and removed member returns 404; 320/390/768/1440px pass zero overflow across empty, filtered, error-retry & detail states; losing UI tab recovers from 409 follow-up conflict preserving typed note.",
       });
 
-      const { workspace, owner, manager, member } = await provisionRoleMatrix({ currency: "USD", market: "US" });
+      const { workspace, owner, manager, member } = await provisionRoleMatrix({
+        currency: "USD",
+        market: "US",
+        workspaceAllowance: 2,
+      });
       harness.queryScalar(`update public.workspaces set time_zone = 'America/New_York' where id = '${workspace.id}'`);
 
       // Separate clean empty workspace owned by the same owner for empty-state & workspace-switch isolation
@@ -677,13 +684,14 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         await anon.context.close();
       }
 
-      // LM06: Verify all 4 source labels, source filter dropdown, America/New_York vs Asia/Tokyo timestamp formatting & invalid date error
+      // LM06: Verify all 4 source labels, source filter dropdown, approved US timezone formatting & invalid date error
       const tsUrl = new URL("../../../../src/domain/workspace-timestamps.ts", import.meta.url);
       const { formatWorkspaceTimestamp } = (await import(tsUrl.href)) as {
         formatWorkspaceTimestamp: (ts: string, settings: { locale: string; timeZone: string }) => string;
       };
 
       const leadsPage = new LeadsAndQuotationsPage(owner.page);
+      expect((await owner.api.activateWorkspace(workspace.id)).status()).toBe(200);
       await leadsPage.gotoLeads();
       for (const entry of sourceSubs) {
         await leadsPage.leadSourceFilter.selectOption(entry.sourceKey);
@@ -696,20 +704,22 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       }
       await leadsPage.leadSourceFilter.selectOption("");
 
-      // Switch workspace time_zone to Asia/Tokyo -> displayed <time> switches to JST/Tokyo cleanly
-      harness.queryScalar(`update public.workspaces set time_zone = 'Asia/Tokyo' where id = '${workspace.id}'`);
+      // Switch to another approved US time zone and verify that displayed timestamps update.
+      harness.queryScalar(`update public.workspaces set time_zone = 'America/Los_Angeles' where id = '${workspace.id}'`);
       await owner.page.reload();
       const firstRowCreated = harness.queryScalar(`select created_at from public.workspace_quote_enquiries where id = '${sourceSubs[0].ref}'`).trim();
-      const expectedTokyo = formatWorkspaceTimestamp(firstRowCreated, { locale: "en-US", timeZone: "Asia/Tokyo" });
+      const expectedLosAngeles = formatWorkspaceTimestamp(firstRowCreated, { locale: "en-US", timeZone: "America/Los_Angeles" });
       await expect(
         leadsPage.leadList.getByRole("button", { name: new RegExp(`^Open enquiry from ${sourceSubs[0].name}$`) }).locator("time"),
-      ).toHaveText(expectedTokyo);
+      ).toHaveText(expectedLosAngeles);
 
       // Invalid UI date range shows alert & clears cleanly
       await owner.page.getByRole("button", { name: "Date range", exact: true }).click();
       await owner.page.getByLabel("From date").fill("2026-12-20");
       await owner.page.getByLabel("Through date").fill("2026-12-10");
-      await expect(owner.page.getByRole("alert")).toContainText("The start date must be on or before the end date.");
+      await expect(owner.page.locator(".enquiry-search [role='alert']")).toContainText(
+        "The start date must be on or before the end date.",
+      );
       await owner.page.getByRole("button", { name: "Clear dates" }).click();
 
       // LM14: Member UI hides export; independent plan-tier export is covered by the LM18 matrix.
@@ -742,7 +752,8 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       const errFault = await injectTransientNetworkFailure(owner.page, `**/api/workspaces/${workspace.id}/enquiries*`, { failCount: 1, status: 503 });
       await owner.page.goto("/app/leads");
       await expect.poll(errFault.interceptedCount).toBe(1);
-      await expect(owner.page.getByRole("alert")).toContainText("Enquiries couldn’t be loaded.");
+      await expect(owner.page.locator(".enquiry-dashboard .notice.error-notice[role='alert']"))
+        .toContainText("Enquiries couldn’t be loaded.");
       await assertNoHorizontalOverflow(owner.page);
       await errFault.restore();
       await owner.page.getByRole("button", { name: "Try again" }).click();
@@ -752,7 +763,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await leadsPage.leadSearchInput.fill("NoSuchCustomerMatchXYZ");
       await expect(leadsPage.leadList.getByRole("heading", { name: "No matching enquiries" })).toBeVisible();
       await assertNoHorizontalOverflow(owner.page);
-      await leadsPage.leadList.getByRole("button", { name: "Clear filters" }).click();
+      await owner.page.locator(".enquiry-result-tools").getByRole("button", { name: "Clear filters" }).click();
       await expect(leadsPage.leadList.locator("li")).toHaveCount(4);
 
       // Detail at 320px + IQ-P4-08-TC004 Browser 409 conflict reload preserving unsaved owner note

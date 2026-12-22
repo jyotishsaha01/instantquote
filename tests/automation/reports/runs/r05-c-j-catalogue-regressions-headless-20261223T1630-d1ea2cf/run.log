@@ -1,0 +1,48 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:17:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-REG-TC007 IQ-P4-E2E-TC026: Public 35/70 catalogue reconciliation, artwork health, intelligent search & regional unit defaults @phase4 @regression @pricing (4.9s)
+  ✘  2 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression (11.1s)
+  ✓  3 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:298:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › RT05 IQ-P4-REG-TC008: Free/Starter/Growth/Agency publication, notifications, Pricing Studio and authorized copying @phase4 @regression @security (1.5s)
+  ✓  4 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:406:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › RT13 IQ-P4-REG-TC008: Updating a reusable service preserves other drafts and the published version @phase4 @regression (969ms)
+  ✓  5 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:524:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › RT05 IQ-P4-REG-TC008: Free private-template limit and atomic last slot @phase4 @regression (831ms)
+
+
+  1) [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[role="status"]').first()
+    Expected substring: "$1,499.00"
+    Received string:    ""
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" locator('[role="status"]').first() with timeout 10000ms
+      - waiting for locator('[role="status"]').first()
+        24 × locator resolved to <p role="status" class="quote-field-error" id="_R_459einpfivb_-error"></p>
+           - unexpected value ""
+
+
+      285 |
+      286 |           await anon.page.goto(`/quote/${form.slug}`);
+    > 287 |           await expect(anon.page.locator('[role="status"]').first()).toContainText(entry.expectedDisplay);
+          |                                                                      ^
+      288 |           await entry.mutate();
+      289 |           await expect(anon.page.locator('[role="status"]').first()).toContainText(entry.expectedAfterMutate);
+      290 |           await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "archive");
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:287:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c-j-catalogue-regressions-headless-20261223T1630-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c-j-catalogue-regressions-headless-20261223T1630-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: tests/automation/reports/runs/r05-c-j-catalogue-regressions-headless-20261223T1630-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression 
+  4 passed (21.7s)

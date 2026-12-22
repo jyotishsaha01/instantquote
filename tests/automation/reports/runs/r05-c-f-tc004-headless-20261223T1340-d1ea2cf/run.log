@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-f-acceptance.spec.ts:362:3 › Batch F — Phase 4.11 Quotation Acceptance & Customer Communication (QA01–QA20) › IQ-P4-11-TC004: Configured customer communication actions (email/phone/WhatsApp) validation & manual handoff @phase4 @conversion (2.3s)
+
+  1 passed (4.1s)

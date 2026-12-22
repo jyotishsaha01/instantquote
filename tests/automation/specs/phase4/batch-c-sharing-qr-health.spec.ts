@@ -385,7 +385,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       // Whitespace-only input falls back cleanly to defaultMsg; HTML/control-char input stays plain text capped <= 500 chars
       const personalizeCheck = owner.page.getByLabel("Personalize sharing message");
       await personalizeCheck.check();
-      const msgBox = owner.page.getByLabel("Sharing message");
+      const msgBox = owner.page.getByRole("textbox", { name: "Sharing message", exact: true });
       await expect(msgBox).toHaveValue(defaultMsg);
       await expect(msgBox).toHaveAttribute("maxlength", "500");
       await msgBox.fill("   \t  ");
@@ -560,6 +560,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await anon.page.goto(qrPath);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "3");
         await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+        await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
         const restoredEmail = syntheticEmail("sq01-restored");
         await anon.page.getByLabel("Your name").fill("Restored QR Visitor");
         await anon.page.getByLabel("Email address").fill(restoredEmail);
@@ -567,14 +568,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await anon.page.locator("form.customer-form button[type='submit']").click();
         await expect(anon.page.locator(".enquiry-reference")).toBeVisible();
         const history = () => harness.queryJsonRows(`
-          select id, quote_version, total_cents, currency, source, answers, line_items
+          select id, quote_version, total_cents, currency, source, analytics_source, answers, line_items
           from public.workspace_quote_enquiries
           where workspace_id = '${workspace.id}' and form_id = '${formA.id}' order by id
         `);
         const restoredSnapshot = history();
         expect(restoredSnapshot).toMatchObject([{
           id: await anon.page.locator(".enquiry-reference").textContent(),
-          quote_version: 3, total_cents: 10_000, currency: "USD", source: "qr",
+          quote_version: 3, total_cents: 10_000, currency: "USD", source: "hosted", analytics_source: "qr",
         }]);
 
         // Archive -> BOTH `?via=shared` & `?via=qr` block forms & direct API POST returns 404 preserving DB count at 1

@@ -260,14 +260,15 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       const pubA = await publishForm(owner.api, workspace.id, formA, savedA.revision);
       expect(pubA.status).toBe(200);
 
-      const formB = await createFormFromTemplate(owner.api, workspace.id, "wedding");
+      const formB = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
       const draftB = await readDraft(owner.api, workspace.id, formB.id);
       const savedB = await saveDraftPatch(owner.api, workspace.id, formB.id, draftB.revision, {
         ...draftB.configuration,
         title: "Beta Generator",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
       });
-      expect((await publishForm(owner.api, workspace.id, formB, savedB.revision)).status).toBe(200);
+      const publishedB = await publishForm(owner.api, workspace.id, formB, savedB.revision);
+      expect(publishedB.status).toBe(200);
 
       // Non-bot visitor context ensures traffic & real enquiries are counted (BA02/BA03/BA06)
       const cleanContext = await browser.newContext({ baseURL: qaEnv.baseURL, userAgent: CLEAN_VISITOR_UA });
@@ -349,7 +350,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         expect(r90B.views).toBe(1);
 
         // Pausing formB preserves its historical analytics in both API & generator dropdown (BA08)
-        const pausedB = await runPublicationLifecycleAction(owner.api, workspace.id, formB, "pause");
+        const pausedB = await runPublicationLifecycleAction(owner.api, workspace.id, publishedB.updatedForm, "pause");
         expect(pausedB.status).toBe(200);
         const r90PausedB = (
           await (await owner.api.getConversionAnalytics(workspace.id, { days: 90, form: formB.id })).json()
@@ -674,7 +675,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
               (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
                quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
             values
-              ('${planWs.id}', '${f.id}', 1, gen_random_uuid(), 'h-${plan}', 'Buyer ${plan}', '${plan}@example.test',
+              ('${planWs.id}', '${f.id}', 1, gen_random_uuid(), md5('h-${plan}') || md5('h2-${plan}'), 'Buyer ${plan}', '${plan}@example.test',
                '${plan} Analytics', '[]'::jsonb, '[]'::jsonb, 18500, '${currency}', 1, 'shared', clock_timestamp() - interval '1 hour')
             returning id
           ),
@@ -750,7 +751,8 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
         ...draftArchived.configuration,
         title: "Archived Historical Form",
       });
-      expect((await publishForm(owner.api, workspace.id, formArchived, savedArchived.revision)).status).toBe(200);
+      const pubArchived = await publishForm(owner.api, workspace.id, formArchived, savedArchived.revision);
+      expect(pubArchived.status).toBe(200);
 
       // Derive calendar boundaries independently of the reporting endpoint.
       const zone = "America/New_York";
@@ -789,7 +791,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
             insert into public.workspace_quote_enquiries
               (workspace_id, form_id, quote_version, submission_key, request_hash, customer_name, customer_email,
                quote_title, answers, line_items, total_cents, currency, pricing_engine_version, analytics_source, created_at)
-            select '${workspace.id}', '${formId}', 1, gen_random_uuid(), 'req-${tag}', 'PII Secret ${tag}', '${tag}@secret.example.test',
+            select '${workspace.id}', '${formId}', 1, gen_random_uuid(), md5('req-${tag}') || md5('req2-${tag}'), 'PII Secret ${tag}', '${tag}@secret.example.test',
               'Active Boundary Form', '[]'::jsonb, '[]'::jsonb, 12000, 'USD', 1, '${source}', at_ts from ts
             returning id, created_at
           )
@@ -830,7 +832,7 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       `);
       // Seed 1 historical visit/enquiry inside 7d on archived form and archive it (BA10 retention)
       seedAtOffset(formArchived.id, "shared", b7, 120, false, "arch-7d");
-      expect((await runPublicationLifecycleAction(owner.api, workspace.id, formArchived, "archive")).status).toBe(200);
+      expect((await runPublicationLifecycleAction(owner.api, workspace.id, pubArchived.updatedForm, "archive")).status).toBe(200);
 
       // Reconcile 7d / 30d / 90d for formActive + verify PII absence & zero DB mutations on read
       const readReportState = () => harness.queryJsonRows(`

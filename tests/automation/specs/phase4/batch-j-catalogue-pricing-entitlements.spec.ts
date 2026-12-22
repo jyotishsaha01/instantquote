@@ -284,9 +284,11 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
           expect(pub.status).toBe(200);
 
           await anon.page.goto(`/quote/${form.slug}`);
-          await expect(anon.page.locator('[role="status"]').first()).toContainText(entry.expectedDisplay);
+          const estimate = anon.page.getByRole("status").filter({ hasText: "Estimated total" });
+          await expect(estimate).toHaveCount(1);
+          await expect(estimate).toContainText(entry.expectedDisplay);
           await entry.mutate();
-          await expect(anon.page.locator('[role="status"]').first()).toContainText(entry.expectedAfterMutate);
+          await expect(estimate).toContainText(entry.expectedAfterMutate);
           await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "archive");
         }
       } finally {

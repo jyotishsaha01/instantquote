@@ -145,6 +145,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: false },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
@@ -189,6 +190,13 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       ]);
       const statuses = race.map((r) => (r as PromiseFulfilledResult<number>).value).sort();
       expect(statuses).toEqual([200, 409]);
+      const racedStatus = harness.queryScalar(`
+        select follow_up_status from public.workspace_quote_enquiries
+        where workspace_id = '${workspace.id}' and id = '${enquiryId}'
+      `).trim();
+      expect(["contacted", "lost"]).toContain(racedStatus);
+      const expectedStatusEvents = [{ previous_status: "new", status: racedStatus }];
+      let previousStatus = racedStatus;
 
       // Seed-412 deterministic sequential status transitions with DB audit check
       const rng = createSeededPrng(DEFAULT_PHASE4_SEED);
@@ -201,6 +209,10 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
           name: `seeded-followup-${idx + 1}`,
           run: async () => {
             const nextStatus = pickSeeded(rng, allLeadStatuses);
+            if (nextStatus !== previousStatus) {
+              expectedStatusEvents.push({ previous_status: previousStatus, status: nextStatus });
+            }
+            previousStatus = nextStatus;
             const res = await owner.api.patchEnquiryFollowUp(workspace.id, enquiryId, {
               version: currentVersion,
               status: nextStatus,
@@ -214,10 +226,10 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
       );
       expect(steps).toHaveLength(5);
 
-      const eventsCount = Number(
-        harness.queryScalar(`select count(*)::int from public.workspace_enquiry_status_events where enquiry_id = '${enquiryId}'`),
-      );
-      expect(eventsCount).toBe(currentVersion - 1);
+      expect(harness.queryJsonRows(`
+        select previous_status, status from public.workspace_enquiry_status_events
+        where workspace_id = '${workspace.id}' and enquiry_id = '${enquiryId}' order by version
+      `)).toEqual(expectedStatusEvents);
 
       // Browser fault-injection recovery on /app/leads: initial 503 list fetch fails cleanly, retry recovers list
       const leadsPage = new LeadsAndQuotationsPage(owner.page);
@@ -226,7 +238,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         status: 503,
       });
       await leadsPage.gotoLeads();
-      expect(fault.interceptedCount()).toBe(1);
+      await expect.poll(fault.interceptedCount).toBe(1);
       await fault.restore();
       await owner.page.reload();
       await expect(leadsPage.leadList).toContainText("Concurrent Target Lead");

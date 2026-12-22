@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-e-pdf-generation.spec.ts:211:3 › Batch E — Phase 4.10 Professional PDF Generation & Security (PDF01–PDF18) › IQ-P4-10-TC002 P4-E-EXP-02: Multi-page 30-item PDF pagination, repeated page numbers, Japanese script & unsupported glyph 422 preservation @phase4 @quotation @security @exploratory (1.9s)
+
+  1 passed (3.4s)

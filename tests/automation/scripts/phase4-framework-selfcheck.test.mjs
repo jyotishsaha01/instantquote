@@ -456,7 +456,13 @@ test("continuation register classifies every pinned requirement and preserves un
     assert.deepEqual(rows.map((row) => row.id), expected.map((row) => row[key]));
     for (const row of rows) {
       assert.ok(allowed.has(row.coverage), row.id + " must have a reviewed classification");
-      assert.equal(row.execution, "Not Run", row.id + " must retain the application execution restriction");
+      const retainedR05bEvidence = row.id === "RT13"
+        && row.execution === "R05-B: Phase 3 PC21..PC32 runtime matrix passed 48/48 cases. Full Phase 1–4 automation was not run.";
+      const completedR05cScenario = ["IQ-P4-E2E-TC016", "IQ-P4-REG-TC009", "IQ-P4-REG-TC010", "IQ-P4-REG-TC011"].includes(row.id)
+        && row.execution.startsWith("Passed headed and headless: r05-c-j-");
+      if (retainedR05bEvidence) assert.match(row.execution, /Full Phase 1–4 automation was not run\./u);
+      else if (completedR05cScenario) assert.match(row.execution, /^Passed headed and headless: r05-c-j-/u);
+      else assert.equal(row.execution, "Not Run", row.id + " must retain the application execution restriction");
       assert.ok(row.assessment?.length, row.id + " must describe the assertion or gap");
       if (row.coverage === "Complete automated assertion coverage") assert.ok(row.candidateTests.length, row.id);
     }

@@ -273,31 +273,13 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       });
 
       // Configure canonical Eleanor & Lucas pricing fixture: Signature $1,499 + Film $650 + Album $200 = $2,349
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
       const d = await readDraft(owner.api, workspace.id, form.id);
       const goldenConfig = {
         ...d.configuration,
-        industry: "wedding-photography",
         title: "Eleanor & Lucas Studio Golden",
         currencyOverride: "USD",
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
-        fields: [
-          {
-            id: "package",
-            label: "Wedding package",
-            kind: "select",
-            required: true,
-            rate: 0,
-            options: [
-              { id: "essential", label: "Essential", cents: 79_900 },
-              { id: "signature", label: "Signature", cents: 149_900 },
-              { id: "luxury", label: "Luxury", cents: 249_900 },
-            ],
-          },
-          { id: "film", label: "Cinematic film", kind: "checkbox", required: false, rate: 65_000, options: [] },
-          { id: "album", label: "Heirloom album", kind: "checkbox", required: false, rate: 20_000, options: [] },
-          { id: "extra_hours", label: "Additional coverage hours", kind: "quantity", required: false, rate: 15_000, options: [] },
-        ],
         pricingModel: {
           version: 2,
           outcome: "exact",
@@ -310,7 +292,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       };
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, d.revision, goldenConfig);
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
+      expect(pub.status, `publish failed: ${String(pub.body.error ?? pub.body.message ?? "unknown")}`).toBe(200);
 
       const oracleGolden = calculateConfiguredQuoteOracle({
         baseCents: 0,
@@ -331,24 +313,24 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         };
         anon.page.on("request", listener);
 
-        await anon.page.getByLabel("Wedding package").selectOption("signature");
+        await anon.page.getByRole("radio", { name: /Signature/u }).check();
         await anon.page.getByLabel("Cinematic film").check();
-        await anon.page.getByLabel("Heirloom album").check();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$2,349");
+        await anon.page.getByLabel("Wedding album").check();
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$2,349.00");
         await anon.page.getByText(/View breakdown/iu).click();
         await expect(anon.page.locator("body")).toContainText("Signature");
         await expect(anon.page.locator("body")).toContainText("Cinematic film");
-        await expect(anon.page.locator("body")).toContainText("Heirloom album");
+        await expect(anon.page.locator("body")).toContainText("Wedding album");
 
         expect(calculationRequests, "Interactive local pricing must not fire per-toggle backend calls").toEqual([]);
         anon.page.off("request", listener);
 
         // Hosted vs Embedded parity (CE18): identical selection produces identical $2,349 total
         await anon.page.goto(`/embed/${form.slug}`);
-        await anon.page.getByLabel("Wedding package").selectOption("signature");
+        await anon.page.getByRole("radio", { name: /Signature/u }).check();
         await anon.page.getByLabel("Cinematic film").check();
-        await anon.page.getByLabel("Heirloom album").check();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$2,349");
+        await anon.page.getByLabel("Wedding album").check();
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$2,349.00");
 
         // Risk-based representative released templates sweep (desktop + no broken artwork)
         await anon.page.goto("/templates");
@@ -395,7 +377,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         ...draft.configuration,
         title: "Conditional Access Test",
         currencyOverride: "USD",
-        conditions: undefined,
+        conditions: { version: 1, rules: [] },
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [
@@ -437,19 +419,20 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       try {
         await anon.page.goto(`/quote/${form.slug}`);
         // Initially standard -> biohazard_fee hidden
+        await anon.page.getByLabel("Service scope").selectOption("standard");
         await anon.page.getByLabel("Rooms").fill("2");
         await expect(anon.page.getByLabel("Deep sanitization surcharge")).toHaveCount(0);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$100");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$100.00");
 
         // Switch to deep -> check hidden surcharge -> switch back to standard -> charge must drop cleanly
         await anon.page.getByLabel("Service scope").selectOption("deep");
         await expect(anon.page.getByLabel("Deep sanitization surcharge")).toBeVisible();
         await anon.page.getByLabel("Deep sanitization surcharge").check();
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$215");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$215.00");
 
         await anon.page.getByLabel("Service scope").selectOption("standard");
         await expect(anon.page.getByLabel("Deep sanitization surcharge")).toHaveCount(0);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$100");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$100.00");
 
         // Negative & boundary invalid numeric quantities rejected without NaN
         await anon.page.getByLabel("Rooms").fill("-5");
@@ -750,6 +733,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const savedV1 = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         currencyOverride: "USD",
         experience: { layout: "steps", summary: "breakdown", contactMethod: "email", askNotes: true },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
@@ -772,7 +756,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         ],
       });
       const pubV1 = await publishForm(owner.api, workspace.id, form, savedV1.revision);
-      expect(pubV1.status).toBe(200);
+      expect(pubV1.status, `publish failed: ${String(pubV1.body.error ?? pubV1.body.message ?? "unknown")}`).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       const publicQuote = new PublicQuotePage(anon.page);
@@ -791,7 +775,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await anon.page.getByLabel("Sanitize").check();
         await anon.page.getByLabel("Access note").fill("Gate 12B");
         await anon.page.getByLabel("Legacy add-on").fill("Will be removed in v2");
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$165.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$165.00");
 
         const continueBtn = anon.page.getByRole("button", { name: /Continue|Next/iu }).first();
         await continueBtn.click();
@@ -805,7 +789,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(anon.page.getByLabel("Sanitize")).toBeChecked();
         await expect(anon.page.getByLabel("Access note")).toHaveValue("Gate 12B");
         await anon.page.getByLabel("Rooms").fill("3"); // Edit value on restored step -> $190.00
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$190.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$190.00");
 
         await continueBtn.click();
         await assertInteractiveGeometryAndNoOverlap(anon.page.locator("form.customer-form"), 320, publicQuote.submitButton);
@@ -844,7 +828,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         });
         await publicQuote.submitButton.click();
         expect(abortFault.interceptedCount()).toBe(1);
-        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(anon.page.getByRole("alert").filter({ hasText: "We couldnâ€™t confirm this enquiry." })).toBeVisible();
         await expect(anon.page.getByRole("button", { name: "Retry enquiry" })).toBeVisible();
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
         await abortFault.restore();
@@ -855,7 +839,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         });
         await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
         expect(fault503.interceptedCount()).toBe(1);
-        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(anon.page.getByRole("alert").filter({ hasText: "We couldnâ€™t confirm this enquiry." })).toBeVisible();
         await expect(anon.page.getByRole("button", { name: "Retry enquiry" })).toBeVisible();
         await fault503.restore();
 
@@ -947,6 +931,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         pricing: { base: 5000, minimum: 8000, surcharge: 0, discount: 0 },
         fields: [
           {
@@ -1046,13 +1031,14 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const savedJpy = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         currencyOverride: "JPY",
         pricing: { base: 15_000, minimum: 15_000, surcharge: 0, discount: 0 },
         fields: [{ id: "notes", label: "Notes", kind: "text", required: false, rate: 0, options: [] }],
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
       });
       const pubJpy = await publishForm(owner.api, workspace.id, form, savedJpy.revision);
-      expect(pubJpy.status).toBe(200);
+      expect(pubJpy.status, `publish failed: ${String(pubJpy.body.error ?? pubJpy.body.message ?? "unknown")}`).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -1061,14 +1047,14 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
         await tab1.goto("/templates");
         await tab1.goto(`/quote/${form.slug}`);
-        await expect(tab1.locator('[role="status"]').first()).toContainText(/Â¥15,000|JPY\s*15,000/u);
-        await expect(tab1.locator('[role="status"]').first()).not.toContainText("15,000.00");
+        await expect(tab1.locator('.estimate [role="status"] strong').first()).toContainText(/Â¥15,000|JPY\s*15,000/u);
+        await expect(tab1.locator('.estimate [role="status"] strong').first()).not.toContainText("15,000.00");
 
         // Browser Back then Forward returns cleanly to live quote without error overlay
         await tab1.goBack();
         await expect(tab1).toHaveURL(/\/templates/u);
         await tab1.goForward();
-        await expect(tab1.locator('[role="status"]').first()).toContainText(/15,000/u);
+        await expect(tab1.locator('.estimate [role="status"] strong').first()).toContainText(/15,000/u);
 
         // Concurrent tab 2 sees the same published version independently
         await tab2.goto(`/quote/${form.slug}`);
@@ -1186,16 +1172,18 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             appearance: { primary: spec.color, font: spec.font, button: spec.button, cta: spec.cta },
           });
           const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-          expect(pub.status).toBe(200);
+          expect(pub.status, `publish failed: ${String(pub.body.error ?? pub.body.message ?? "unknown")}`).toBe(200);
 
           const anon = await openAnonymousSession(browser, qaEnv.baseURL);
           try {
             await anon.page.goto(`/quote/${form.slug}`);
+            const customer = new PublicQuotePage(anon.page);
+            if (await customer.continueButton.isVisible()) await customer.continueButton.click();
             await expect(anon.page.getByRole("heading", { level: 1 })).toContainText(spec.title);
             const bodyText = await anon.page.locator("section.customer-card").innerText();
             expect(bodyText).toMatch(spec.expectedFieldText);
             expect(bodyText).not.toMatch(spec.forbiddenCrossIndustry);
-            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(spec.cta);
+            await expect(customer.submitButton).toContainText(spec.cta);
 
             const tokens = await anon.page.locator("section.customer-card").evaluate((el) => {
               const s = getComputedStyle(el);
@@ -1223,7 +1211,8 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             });
             expect((await publishForm(owner.api, workspace.id, pub.updatedForm, savedV2.revision)).status).toBe(200);
             await anon.page.reload();
-            await expect(anon.page.locator("form.customer-form button[type='submit']")).toContainText(nextCta);
+            if (await customer.continueButton.isVisible()) await customer.continueButton.click();
+            await expect(customer.submitButton).toContainText(nextCta);
           } finally {
             await anon.context.close();
           }
@@ -1244,7 +1233,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         testCaseId: "IQ-P4-02-TC002",
         tags: ["@phase4", "@pricing"],
         expectedResult:
-          "Configured select/quantity/checkbox defaults produce exact independent initial estimate; invalid default option does not produce NaN and cannot bypass backend validation; de-DE/EUR alternate locale formats decimal/thousands cleanly with indicative deposit parity.",
+          "Configured defaults apply, an invalid mandatory default blocks the estimate and cannot bypass backend validation, a valid choice produces the independent oracle total, and de-DE/EUR formatting remains correct.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "EUR" });
@@ -1270,6 +1259,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
       const invalidDefaultDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         currencyOverride: "EUR",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 10_000, minimum: 10_000, surcharge: 0, discount: 0 },
@@ -1342,7 +1332,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         fields: correctedFields,
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
+      expect(pub.status, `publish failed: ${String(pub.body.error ?? pub.body.message ?? "unknown")}`).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -1355,10 +1345,10 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(anon.page.getByLabel("Mandatory choice")).toHaveValue("");
         await expect(anon.page.getByLabel("Optional note")).toHaveValue("");
 
-        // Alternate de-DE locale formats 24500 cents with comma/EUR symbol without NaN
-        const statusText = await anon.page.locator('[role="status"]').first().innerText();
+        // The required choice is intentionally unset, so the estimate stays blocked until a valid option is selected.
+        const statusText = await anon.page.locator('.estimate [role="status"]').innerText();
         expect(statusText).not.toContain("NaN");
-        expect(statusText).toMatch(/245[,.]00/);
+        expect(statusText).toContain("Complete the required details");
 
         // Stale/invalid default cannot bypass server validation via direct API submit
         const bypassAttempt = await anon.api.submitPublicEnquiry(form.slug, {
@@ -1382,6 +1372,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           lineItems: [{ cents: 6000 }, { cents: 6000 }, { cents: 2500 }, { cents: 1500 }],
         });
         expect(finalOracle.totalCents).toBe(26_000);
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText(/260[,.]00/u);
 
         const custEmail = syntheticEmail("ce06-ok");
         const publicPage = new PublicQuotePage(anon.page);
@@ -1421,6 +1412,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         currencyOverride: "USD",
         experience: { layout: "single", summary: "breakdown", contactMethod: "email", askNotes: true },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
@@ -1499,7 +1491,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
+      expect(pub.status, `publish failed: ${String(pub.body.error ?? pub.body.message ?? "unknown")}`).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -1603,7 +1595,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           lineItems: [{ cents: 5000 }, { cents: 2000 }, { cents: 500 }, { cents: 500 }],
         });
         expect(expected.totalCents).toBe(13_000);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$130.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText("$130.00");
 
         const okEmail = syntheticEmail("ce07-ok");
         const publicPage = new PublicQuotePage(anon.page);

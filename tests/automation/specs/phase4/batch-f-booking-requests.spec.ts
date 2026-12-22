@@ -95,6 +95,8 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
       const s = await saveDraftPatch(owner.api, workspace.id, form.id, d.revision, {
         ...d.configuration,
         pricing: { base: 149_900, minimum: 149_900, surcharge: 0, discount: 0 },
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
+        conditions: { version: 1, rules: [] },
         fields: [
           { id: "wedding-date", label: "Event date", kind: "date", required: false, rate: 0, options: [] },
           { id: "wedding-venue", label: "Venue", kind: "text", required: false, rate: 0, options: [] },
@@ -122,17 +124,42 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         expect(conv.status()).toBe(200);
         const { id: quotationId } = (await conv.json()) as { id: string };
         const qRec = (await (await owner.api.getQuotationRecord(workspace.id, quotationId)).json()) as { version: number };
+        const savedDraft = await owner.api.saveManualQuotation(workspace.id, quotationId, {
+          version: qRec.version,
+          draft: {
+            title: "Wedding photography booking quotation",
+            customerName: "Jordan Taylor",
+            customerEmail: guestEmail,
+            validUntil: "2099-12-31",
+            terms: "Please confirm availability after accepting this quotation.",
+            currency: "USD",
+            discountCents: 0,
+            taxCents: 0,
+            items: [{ label: "Wedding photography package", quantity: 1, unitCents: 149_900 }],
+          },
+        });
+        expect(savedDraft.status()).toBe(200);
+        const savedRecord = (await savedDraft.json()) as { version: number };
         const { review } = (await (await owner.api.getQuotationDraftPreview(workspace.id, quotationId)).json()) as { review: string };
-        expect((await owner.api.issueManualQuotation(workspace.id, quotationId, qRec.version, review)).status()).toBe(201);
+        expect((await owner.api.issueManualQuotation(workspace.id, quotationId, savedRecord.version, review)).status()).toBe(201);
 
         const shareJson = (await (
           await owner.api.postQuotationShare(workspace.id, quotationId, { action: "create", generation: null })
         ).json()) as { token: string; generation: string };
+        const acceptanceConfig = await owner.api.patchQuotationShare(workspace.id, quotationId, {
+          generation: shareJson.generation,
+          acceptanceEnabled: true,
+          email: null,
+          phone: null,
+          whatsapp: null,
+        });
+        expect(acceptanceConfig.status()).toBe(200);
+        const { generation: activeGeneration } = (await acceptanceConfig.json()) as { generation: string };
 
         expect(
           (
             await owner.api.patchQuotationShare(workspace.id, quotationId, {
-              generation: shareJson.generation,
+              generation: activeGeneration,
               booking: { enabled: true, kind: "wedding", time: true, location: true, notes: true },
             })
           ).status(),
@@ -159,9 +186,11 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         // Prefill metadata returns inquiry's preferredDate and preferredLocation
         const prefillRes = await anon.api.postPublicQuotationBooking({ token: shareJson.token });
         expect(prefillRes.status()).toBe(200);
-        const prefillJson = (await prefillRes.json()) as { preferredDate?: string; preferredLocation?: string };
-        expect(prefillJson.preferredDate).toBe("2099-10-12");
-        expect(prefillJson.preferredLocation).toBe("Rosewood Gardens");
+        const { offer: prefillOffer } = (await prefillRes.json()) as {
+          offer: { preferredDate?: string; preferredLocation?: string };
+        };
+        expect(prefillOffer.preferredDate).toBe("2099-10-12");
+        expect(prefillOffer.preferredLocation).toBe("Rosewood Gardens");
 
         // Submit booking request cleanly
         const bookRes = await anon.api.postPublicQuotationBooking(

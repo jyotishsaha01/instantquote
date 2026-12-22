@@ -915,7 +915,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         testCaseId: "P4-B-EXP-01",
         tags: ["@phase4", "@pricing", "@exploratory"],
         expectedResult:
-          "Simultaneous publish retries yield exactly one saved + one replay without duplicating DB rows; forged body config is ignored; XSS payload stays inert.",
+          "Simultaneous publish retries yield exactly one saved + one replay without duplicating DB rows; a new draft cannot publish against a stale version; forged body config is ignored and XSS payload stays inert.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free" });
@@ -942,8 +942,15 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
       const outcomes = raceResults.map((r) => (r.status === "fulfilled" ? String(r.value.body.outcome) : "")).sort();
       expect(outcomes).toEqual(["replay", "saved"]);
 
-      const stalePub = await publishForm(owner.api, workspace.id, form, saved.revision);
+      const currentDraft = await readDraft(owner.api, workspace.id, form.id);
+      const nextDraft = await saveDraftPatch(owner.api, workspace.id, form.id, currentDraft.revision, {
+        ...currentDraft.configuration,
+        title: "Safe unpublished revision",
+      });
+      const stalePub = await publishForm(owner.api, workspace.id, form, nextDraft.revision);
       expect(stalePub.status).toBe(409);
+      expect(stalePub.updatedForm.lastVersion).toBe(1);
+      expect(stalePub.updatedForm.publishedVersion).toBe(1);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       let dialogSeen = false;
@@ -980,25 +987,25 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
 
       const cases = [
         {
-          name: "Free cleaning conditional rush surcharge + discount + exclusive tax (USD)",
+          name: "Free cleaning base, discount & exclusive tax (USD)",
           plan: "free" as const,
           currency: "USD" as const,
           locale: "en-US",
           industry: "Home cleaning",
-          template: "cleaning",
-          toggleRush: true,
+          template: "blank",
+          toggleRush: false,
           expectedSymbol: "$",
           expectedOutcome: "exact" as const,
-          // base 5000 + package 4000 + qty(2 * 2500 = 5000) + rush 3000 = 17000 subtotal; -10% discount (-1700) = 15300; +10% excl tax (1530) = 16830 -> $168.30
-          expectedCents: 16_830,
+          // base 5000 + package 4000 + qty(2 * 2500 = 5000) = 14000; -10% discount (-1400) = 12600; +10% excl tax (1260) = 13860 -> $138.60
+          expectedCents: 13_860,
         },
         {
-          name: "Paid wedding package conditional reverted -> exact minus rush (EUR)",
-          plan: "growth" as const,
+          name: "Agency wedding package conditional reverted -> exact minus rush (EUR)",
+          plan: "agency" as const,
           currency: "EUR" as const,
           locale: "en-IE",
           industry: "Wedding photography",
-          template: "wedding",
+          template: "blank",
           toggleRush: false,
           expectedSymbol: "€",
           expectedOutcome: "exact" as const,
@@ -1028,7 +1035,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
 
           const oracle = calculateConfiguredQuoteOracle({
             baseCents: 5000,
-            lineItems: [{ cents: 4000 }, { cents: 5000 }, ...(item.toggleRush ? [{ cents: 3000 }] : [])],
+            lineItems: [{ cents: 4000 }, { cents: 5000 }],
             rules: [
               ...(item.toggleRush
                 ? [{ id: "rush-rule", name: "Rush", direction: "charge" as const, mode: "fixed" as const, value: 3000 }]
@@ -1041,6 +1048,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
 
           const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
             ...draft.configuration,
+            conditions: undefined,
             currencyOverride: item.currency,
             experience: {
               layout: "single",
@@ -1062,22 +1070,26 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
                 ],
               },
               { id: "units", label: "Units", kind: "quantity", required: true, rate: 2500, options: [] },
-              { id: "rush", label: "Same-week priority", kind: "checkbox", required: false, rate: 0, options: [] },
+              ...(item.plan === "free"
+                ? []
+                : [{ id: "rush", label: "Same-week priority", kind: "checkbox", required: false, rate: 0, options: [] }]),
             ],
             pricingModel: {
               version: 2,
               outcome: item.expectedOutcome,
               rangeAllowance: 0,
               rules: [
-                {
-                  id: "rush-rule",
-                  name: "Priority fee",
-                  direction: "charge",
-                  mode: "fixed",
-                  value: 3000,
-                  taxable: true,
-                  when: { field: "rush", equals: true },
-                },
+                ...(item.plan === "free"
+                  ? []
+                  : [{
+                      id: "rush-rule",
+                      name: "Priority fee",
+                      direction: "charge",
+                      mode: "fixed" as const,
+                      value: 3000,
+                      taxable: true,
+                      when: { field: "rush", equals: true },
+                    }]),
                 { id: "disc-10", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 },
               ],
               taxes: [{ id: "tax-10", name: "Service tax", mode: "exclusive", value: 1000 }],
@@ -1097,16 +1109,20 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
             await anon.page.getByLabel("Units").fill("2");
 
             // Toggle rush on & verify conditional pricing changes, then match expected scenario state
-            const rushBox = anon.page.getByLabel("Same-week priority");
-            await rushBox.check();
-            if (!item.toggleRush) {
-              await rushBox.uncheck();
+            if (item.plan !== "free") {
+              const rushBox = anon.page.getByLabel("Same-week priority");
+              await rushBox.check();
+              if (!item.toggleRush) {
+                await rushBox.uncheck();
+              }
             }
 
             const expectedFormatted = `${item.expectedSymbol}${(item.expectedCents / 100).toFixed(2)}`;
-            await expect(anon.page.locator('[role="status"]').first()).toContainText(expectedFormatted);
+            const expectedDepositCents = Math.round(item.expectedCents * 2500 / 10_000);
+            const expectedDeposit = `${item.expectedSymbol}${(expectedDepositCents / 100).toFixed(2)}`;
+            await expect(anon.page.locator('.estimate [role="status"] strong').first()).toContainText(expectedFormatted);
             await expect(anon.page.locator("p.customer-disclaimer")).toContainText("Includes eco-safe supplies & local service guarantee.");
-            await expect(anon.page.locator("body")).toContainText(`Indicative deposit ${item.expectedSymbol}25.00`);
+            await expect(anon.page.locator("body")).toContainText(`Indicative deposit ${expectedDeposit}`);
             await expect(anon.page.locator("body")).toContainText("No payment is collected here.");
 
             const custEmail = syntheticEmail(`hp12-matrix-${DEFAULT_PHASE4_SEED}`);

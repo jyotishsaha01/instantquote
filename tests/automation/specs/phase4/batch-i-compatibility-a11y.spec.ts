@@ -46,9 +46,10 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
         ...draft.configuration,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
-      await publishForm(owner.api, workspace.id, form, configured.revision);
+      expect((await publishForm(owner.api, workspace.id, form, configured.revision)).status).toBe(200);
       const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, { currency: "USD" });
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);

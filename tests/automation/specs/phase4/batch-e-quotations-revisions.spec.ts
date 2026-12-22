@@ -501,7 +501,7 @@ test.describe("Batch E — Phase 4.9 Quotation Management & Revisions (QM01–QM
           ["Signature", "$1,499.00"],
           ["Cinematic film", "$650.00"],
           ["Heirloom album", "$200.00"],
-          ["Discount", "−$50.00"],
+          ["Discount", "-$50.00"],
           ["Tax", "$22.50"],
         ]);
         await expect(docPaper.locator(".quotation-paper-total")).toContainText("USD");

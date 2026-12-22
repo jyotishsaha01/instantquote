@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-i-performance.spec.ts:255:3 › Batch I — Phase 4.15 Performance Profiling, Cache Invalidation & Latency Budgets (SP15–SP18, SP23) › IQ-P4-15-P21-WIDGET-CACHE-INDEX-OVERLOAD: Widget JS/CSS payload budgets, embed single-traffic dedup, hot-path pg_indexes + local EXPLAIN plan & overload zero-corruption guard @phase4 @performance (1.7s)
+
+  1 passed (3.3s)

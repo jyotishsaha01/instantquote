@@ -171,7 +171,7 @@ test.describe("Batch E — Quotation Concurrency, Plan Limits, Fault Recovery & 
         status: 503,
       });
       await qPage.goto();
-      expect(fault.interceptedCount()).toBe(1);
+      await expect.poll(fault.interceptedCount).toBe(1);
       await fault.restore();
       await owner.page.reload();
       await expect(qPage.heading).toBeVisible();

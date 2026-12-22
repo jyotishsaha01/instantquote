@@ -309,9 +309,11 @@ test.describe("Batch C — Aggressive Security, SSRF & Seed-412 Exploratory Suit
       await integrationPage.goto({ form: form.id });
       await expect(integrationPage.installationsSection).toBeVisible();
       await integrationPage.goto({ form: form.id, health: true });
-      await owner.page.goBack();
-      await owner.page.goForward();
-      await owner.page.reload();
+      await owner.page.goBack({ waitUntil: "commit" });
+      await expect.poll(() => new URL(owner.page.url()).searchParams.get("health")).toBeNull();
+      await owner.page.goForward({ waitUntil: "commit" });
+      await expect.poll(() => new URL(owner.page.url()).searchParams.get("health")).toBe("1");
+      await owner.page.reload({ waitUntil: "domcontentloaded" });
 
       // Synchronized race between pause and hosted health diagnostic: neither may return 500 or corrupt pointer
       const race = await runSynchronizedRace<number>([

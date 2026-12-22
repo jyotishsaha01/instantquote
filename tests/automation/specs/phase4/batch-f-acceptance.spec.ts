@@ -1077,28 +1077,25 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         workspaceName: "Eleanor & Lucas",
         industry: "Wedding photography",
       });
-      expect(
-        (
-          await weddingOwner.api.patchWorkspace(weddingWs.id, {
-            ...buildBusinessProfile({
-              name: "Eleanor & Lucas",
-              industry: "Wedding photography",
-              contactEmail: weddingOwner.user.email,
-              currency: "USD",
-              color: "#806344",
-            }),
-            branding: {
-              primary: "#806344",
-              secondary: "#f4ece0",
-              background: "#faf6ef",
-              text: "#40352c",
-              font: "serif",
-              button: "pill",
-              cta: "Request my quotation",
-            },
-          })
-        ).status(),
-      ).toBe(200);
+      const weddingBrandingResponse = await weddingOwner.api.patchWorkspace(weddingWs.id, {
+        ...buildBusinessProfile({
+          name: "Eleanor & Lucas",
+          industry: "Wedding photography",
+          contactEmail: weddingOwner.user.email,
+          countryCode: "US",
+          currency: "USD",
+          color: "#806344",
+        }),
+        branding: {
+          secondary: "#f4ece0",
+          background: "#faf6ef",
+          text: "#40352c",
+          font: "serif",
+          button: "pill",
+          cta: "Request my quotation",
+        },
+      });
+      expect(weddingBrandingResponse.status(), await weddingBrandingResponse.text()).toBe(200);
       const weddingQuote = await createIssuedPrivateQuotation(weddingOwner.api, weddingWs.id, {
         currency: "USD",
         title: "Eleanor Wedding Photography Package",

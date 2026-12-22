@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts:358:3 › Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Release Readiness (IQ-P4-REG-TC001..012, RT01–RT18) › IQ-P4-REG-TC009..011: Pricing Studio staleness vs appearance preservation, draft conflict/recovery isolation & archive/restore safety @phase4 @regression @release (3.8s)
+
+
+  1) [chromium] › tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts:358:3 › Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Release Readiness (IQ-P4-REG-TC001..012, RT01–RT18) › IQ-P4-REG-TC009..011: Pricing Studio staleness vs appearance preservation, draft conflict/recovery isolation & archive/restore safety @phase4 @regression @release 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,8 +1,8 @@
+      Object {
+        "actual": Object {
+    -     "total": 12000,
+    +     "total": 7500,
+        },
+        "expected": Object {
+          "total": 999999,
+        },
+        "passed": false,
+
+      461 |       const failedScenario = ((await runMismatch.json()) as { scenarios: Array<{ id: string; result: { passed: boolean; actual: { total: number | null }; expected: { total: number } } }> })
+      462 |         .scenarios.find(({ id }) => id === mismatchScenario.id);
+    > 463 |       expect(failedScenario?.result).toMatchObject({ passed: false, expected: { total: 999_999 }, actual: { total: 12_000 } });
+          |                                      ^
+      464 |
+      465 |       const blockedPublish = await publishForm(owner.api, workspace.id, form, freshSave.revision);
+      466 |       expect(blockedPublish.status).toBe(422);
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts:463:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c-j-reg-tc009-fixture-headed-20261223T0900-d1ea2cf/test-results/phase4-batch-j-prior-regre-31822-y-phase4-regression-release-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: tests/automation/reports/runs/r05-c-j-reg-tc009-fixture-headed-20261223T0900-d1ea2cf/test-results/phase4-batch-j-prior-regre-31822-y-phase4-regression-release-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts:358:3 › Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Release Readiness (IQ-P4-REG-TC001..012, RT01–RT18) › IQ-P4-REG-TC009..011: Pricing Studio staleness vs appearance preservation, draft conflict/recovery isolation & archive/restore safety @phase4 @regression @release 

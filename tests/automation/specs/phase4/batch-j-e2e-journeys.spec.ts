@@ -524,7 +524,6 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         (
           await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
             generation: issued.generation,
-            acceptanceEnabled: true,
             booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
           })
         ).status(),
@@ -553,7 +552,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const submitBooking = anon.page.getByRole("button", { name: "Submit booking request" });
         const lostBooking = await loseFirstPostResponse(anon.page, "**/api/public-quotations/booking", (body) => Boolean(body.details));
         await submitBooking.click();
-        await expect(anon.page.getByRole("alert")).toHaveText("The request couldn’t be saved. Try again.");
+        await expect(
+          anon.page.getByRole("alert").filter({ hasText: "The request couldn’t be saved. Try again." }),
+        ).toHaveText("The request couldn’t be saved. Try again.");
         expect(lostBooking.committed()?.status()).toBe(201);
         await lostBooking.stop();
 
@@ -645,6 +646,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         ...d1.configuration,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         pricing: { base: 10_000, minimum: 10_000, surcharge: 0, discount: 0 },
+        conditions: { version: 1, rules: [] },
         fields: [],
       });
       const p1 = await publishForm(owner.api, workspace.id, form, s1.revision);

@@ -64,8 +64,9 @@ export async function saveDraftPatch(
   configuration: Record<string, unknown>,
 ): Promise<DraftRecord> {
   const res = await api.saveDraft(workspaceId, { revision, configuration }, formId);
-  expect(res.status(), `saveDraft ${formId}`).toBe(200);
-  return (await res.json()) as DraftRecord;
+  const body = await res.text();
+  expect(res.status(), `saveDraft ${formId}: ${body}`).toBe(200);
+  return JSON.parse(body) as DraftRecord;
 }
 
 export async function publishForm(

@@ -64,6 +64,7 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
         ...draft2.configuration,
         title: "Refreshed Branded Quote v2",
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", rate: 2500, required: true, options: [] }],
       });
       const pub2 = await publishForm(owner.api, workspace.id, pub1.updatedForm, saved2.revision);
@@ -101,7 +102,7 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
 
         const rooms = anon.page.getByRole("spinbutton", { name: /Rooms/u });
         await rooms.fill("3");
-        await expect(anon.page.locator(".estimate strong").first()).toHaveText("$75.00");
+        await expect(anon.page.locator(".estimate strong").first()).toHaveText(/^(?:US)?\$75\.00$/u);
         await publicPage.continueButton.click();
         await expect(anon.page.getByRole("heading", { name: "Where should we send your quotation?" })).toBeFocused();
         await anon.page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -213,9 +214,10 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         pricing: { base: 12_500, minimum: 12_500, surcharge: 0, discount: 0 },
         fields: [],
+        conditions: { version: 1, rules: [] },
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
-      expect(pub.status).toBe(200);
+      expect(pub.status, JSON.stringify(pub.body)).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
@@ -273,6 +275,7 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
         ...draft.configuration,
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [],
+        conditions: { version: 1, rules: [] },
       });
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(pub.status).toBe(200);

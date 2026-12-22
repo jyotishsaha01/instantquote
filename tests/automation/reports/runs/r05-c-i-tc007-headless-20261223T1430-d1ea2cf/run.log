@@ -1,0 +1,30 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/automation/specs/phase4/batch-i-performance.spec.ts:194:3 › Batch I — Phase 4.15 Performance Profiling, Cache Invalidation & Latency Budgets (SP15–SP18, SP23) › IQ-P4-15-TC007: Light bounded concurrent workload & failure-recovery exploratory verification @phase4 @performance (1.7s)
+
+
+  1) [chromium] › tests/automation/specs/phase4/batch-i-performance.spec.ts:194:3 › Batch I — Phase 4.15 Performance Profiling, Cache Invalidation & Latency Budgets (SP15–SP18, SP23) › IQ-P4-15-TC007: Light bounded concurrent workload & failure-recovery exploratory verification @phase4 @performance 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 422
+
+      217 |       });
+      218 |       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
+    > 219 |       expect(pub.status).toBe(200);
+          |                          ^
+      220 |
+      221 |       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      222 |       try {
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-i-performance.spec.ts:219:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c-i-tc007-headless-20261223T1430-d1ea2cf/test-results/phase4-batch-i-performance-93da3-fication-phase4-performance-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: tests/automation/reports/runs/r05-c-i-tc007-headless-20261223T1430-d1ea2cf/test-results/phase4-batch-i-performance-93da3-fication-phase4-performance-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-i-performance.spec.ts:194:3 › Batch I — Phase 4.15 Performance Profiling, Cache Invalidation & Latency Budgets (SP15–SP18, SP23) › IQ-P4-15-TC007: Light bounded concurrent workload & failure-recovery exploratory verification @phase4 @performance 

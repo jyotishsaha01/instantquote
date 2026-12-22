@@ -43,6 +43,7 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
         ...draft.configuration,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
       expect((await publishForm(owner.api, wsA.id, form, saved.revision)).status).toBe(200);
@@ -73,10 +74,9 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
         const publicQuote = new PublicQuotePage(anon.page);
         const rooms = anon.page.getByRole("spinbutton", { name: /Rooms/iu });
         const estimate = anon.page.locator(".estimate strong").first();
-        const usDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
         const setRooms = async (quantity: number) => {
           await rooms.fill(String(quantity));
-          await expect(estimate).toHaveText(usDollars.format(quantity * 25));
+          await expect(estimate).toHaveText(new RegExp(`^(?:US)?\\$${(quantity * 25).toFixed(2)}$`, "u"));
         };
 
         await publicQuote.gotoHosted(form.slug);
@@ -94,7 +94,7 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
                 await publicQuote.emailInput.fill(guestEmail);
                 await anon.page.getByRole("button", { name: "Edit my selections" }).click();
                 await expect(rooms).toHaveValue(String(quantity));
-                await expect(estimate).toHaveText(usDollars.format(quantity * 25));
+                await expect(estimate).toHaveText(new RegExp(`^(?:US)?\\$${(quantity * 25).toFixed(2)}$`, "u"));
               }
               if (action === "history-reload") {
                 await anon.page.goto("/templates");
@@ -163,14 +163,14 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       const customerPage = new CustomerConversionPage(anon.page);
       try {
-        // Inject transient 503 on first public-quotations/access accept POST, then let retry succeed
+        await customerPage.gotoQuotation(issued.token);
+        await expect(customerPage.titleHeading).toContainText("Fault Recovery Proposal");
+
+        // Inject transient 503 on the acceptance request, then let the retry succeed.
         const fault = await injectTransientNetworkFailure(anon.page, "**/api/public-quotations/access", {
           failCount: 1,
           status: 503,
         });
-
-        await customerPage.gotoQuotation(issued.token);
-        await expect(customerPage.titleHeading).toContainText("Fault Recovery Proposal");
 
         // Repeat PDF downloads rapidly via API while testing resilience
         const pdfRace = await runSynchronizedRace(

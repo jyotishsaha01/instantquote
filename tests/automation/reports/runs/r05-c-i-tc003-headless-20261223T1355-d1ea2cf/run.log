@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-i-security-authz.spec.ts:412:3 › Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & SSRF (SP01–SP14, SP22) › IQ-P4-15-TC003 P4-AUTO-SEC-01: Cross-origin CSRF denial (403), CSP/iframe isolation, forged postMessage clamp, SSRF metadata/IPv6 block & X-Forwarded-For rate-limit resistance @phase4 @security @ssrf (2.4s)
+
+  1 passed (5.2s)

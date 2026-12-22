@@ -210,7 +210,9 @@ test.describe("Batch F — Acceptance & Booking Concurrency, Tampering & Seed-41
           status: 503,
         });
         await customerPage.gotoQuotation(issued.token);
-        await expect(anon.page.getByRole("alert")).toHaveText("The quotation could not be loaded. Try again.");
+        await expect(
+          anon.page.getByRole("alert").filter({ hasText: "The quotation could not be loaded. Try again." }),
+        ).toHaveText("The quotation could not be loaded. Try again.");
         await expect.poll(fault.interceptedCount).toBe(1);
         const steps = await executeSeededActions(DEFAULT_PHASE4_SEED, [
           {

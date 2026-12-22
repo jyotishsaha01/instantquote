@@ -372,7 +372,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD" });
-      const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-CLN-001");
       const draft = await readDraft(owner.api, workspace.id, form.id);
 
       // Non-Agency/non-founder cannot access Pricing Studio (403)
@@ -423,9 +423,36 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       // TC009: Pricing Studio required mismatch ($9,999.99 vs $120.00) -> 422, corrected -> pass, appearance preserves pass, pricing change marks stale & blocks 422
       const studioRead = await owner.page.request.get(`${studioPath}?kind=form&source=${form.id}`);
       expect(studioRead.status()).toBe(200);
-      const studioConfig = (await studioRead.json()) as { revision: number };
+      const studioConfig = (await studioRead.json()) as {
+        revision: number;
+        presets: Array<{ name: string; answers: Record<string, string | boolean> }>;
+        input: { fields: Array<{ id: string; label: string; options: Array<{ id: string; label: string }> }> };
+      };
       expect(studioConfig.revision).toBe(freshSave.revision);
-      const answers = { bedrooms: "2", bathrooms: "1", cleaning_type: "standard", frequency: "one_time" };
+      const baselinePreset = studioConfig.presets.find(({ name }) => name === "Standard scope at current rates");
+      expect(baselinePreset).toBeDefined();
+      if (!baselinePreset) throw new Error("Pricing Studio did not provide its baseline scenario.");
+      const field = (label: string) => {
+        const found = studioConfig.input.fields.find((item) => item.label === label);
+        expect(found, `Pricing Studio input "${label}". Available: ${studioConfig.input.fields.map(({ id, label: fieldLabel }) => `${id} (${fieldLabel})`).join(", ")}`)
+          .toBeDefined();
+        if (!found) throw new Error(`Pricing Studio input "${label}" was not found.`);
+        return found;
+      };
+      const bedrooms = field("Bedrooms");
+      const bathrooms = field("Bathrooms");
+      const cleaningType = field("Cleaning type").options.find(({ label }) => label === "Standard clean");
+      const frequency = field("Cleaning frequency").options.find(({ label }) => label === "One-time");
+      expect(cleaningType).toBeDefined();
+      expect(frequency).toBeDefined();
+      if (!cleaningType || !frequency) throw new Error("Pricing Studio did not expose the expected cleaning options.");
+      const answers = {
+        ...baselinePreset.answers,
+        [bedrooms.id]: "2",
+        [bathrooms.id]: "1",
+        [field("Cleaning type").id]: cleaningType.id,
+        [field("Cleaning frequency").id]: frequency.id,
+      };
       const scenarioBody = (rev: number, expected: { outcome: "exact"; total: number }, id?: string, scenarioRevision?: number) => ({
         action: "save",
         kind: "form",
@@ -442,8 +469,9 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         headers: { Origin: qaEnv.baseURL },
         data: scenarioBody(studioConfig.revision, { outcome: "exact", total: 999_999 }),
       });
-      expect(mismatchSave.status()).toBe(200);
-      const mismatchScenario = ((await mismatchSave.json()) as { scenarios: Array<{ id: string; revision: number; name: string }> })
+      const mismatchBody = await mismatchSave.json();
+      expect(mismatchSave.status(), JSON.stringify(mismatchBody)).toBe(200);
+      const mismatchScenario = ((mismatchBody) as { scenarios: Array<{ id: string; revision: number; name: string }> })
         .scenarios.find(({ name }) => name === "P22 required independent total")!;
       const runMismatch = await owner.page.request.post(studioPath, {
         headers: { Origin: qaEnv.baseURL },
@@ -453,7 +481,14 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       expect(runMismatch.status()).toBe(200);
       const failedScenario = ((await runMismatch.json()) as { scenarios: Array<{ id: string; result: { passed: boolean; actual: { total: number | null }; expected: { total: number } } }> })
         .scenarios.find(({ id }) => id === mismatchScenario.id);
-      expect(failedScenario?.result).toMatchObject({ passed: false, expected: { total: 999_999 }, actual: { total: 12_000 } });
+      expect(failedScenario?.result).toMatchObject({
+        passed: false,
+        expected: { total: 999_999 },
+        actual: { total: 12_000 },
+      });
+      const correctedTotal = failedScenario?.result.actual.total;
+      expect(correctedTotal).toBe(12_000);
+      if (correctedTotal !== 12_000) throw new Error("Pricing Studio did not match the independent $120.00 cleaning oracle.");
 
       const blockedPublish = await publishForm(owner.api, workspace.id, form, freshSave.revision);
       expect(blockedPublish.status).toBe(422);
@@ -461,8 +496,9 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
 
       const correctedSave = await owner.page.request.post(studioPath, {
         headers: { Origin: qaEnv.baseURL },
-        data: scenarioBody(studioConfig.revision, { outcome: "exact", total: 12_000 }, mismatchScenario.id, mismatchScenario.revision),
+        data: scenarioBody(studioConfig.revision, { outcome: "exact", total: correctedTotal }, mismatchScenario.id, mismatchScenario.revision),
       });
+      expect(correctedSave.status()).toBe(200);
       const correctedScenario = ((await correctedSave.json()) as { scenarios: Array<{ id: string; revision: number }> })
         .scenarios.find(({ id }) => id === mismatchScenario.id)!;
       const runCorrected = await owner.page.request.post(studioPath, {
@@ -470,6 +506,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         data: { action: "run", kind: "form", source: form.id, sourceRevision: studioConfig.revision,
           cases: [{ id: correctedScenario.id, revision: correctedScenario.revision }] },
       });
+      expect(runCorrected.status()).toBe(200);
       expect(((await runCorrected.json()) as { scenarios: Array<{ id: string; result: { passed: boolean } }> })
         .scenarios.find(({ id }) => id === correctedScenario.id)?.result.passed).toBe(true);
 
@@ -501,12 +538,24 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         ...afterStale.configuration,
         title: "Fresh Save Title",
       });
+      const restoredStudioRead = await owner.page.request.get(`${studioPath}?kind=form&source=${form.id}`);
+      expect(restoredStudioRead.status()).toBe(200);
+      const restoredStudio = (await restoredStudioRead.json()) as {
+        scenarios: Array<{ id: string; revision: number }>;
+      };
+      const scenarioToRerun = restoredStudio.scenarios.find(({ id }) => id === correctedScenario.id);
+      expect(scenarioToRerun).toBeDefined();
+      if (!scenarioToRerun) throw new Error("Pricing Studio scenario was not available after restoring pricing.");
       const rerunAfterRestore = await owner.page.request.post(studioPath, {
         headers: { Origin: qaEnv.baseURL },
         data: { action: "run", kind: "form", source: form.id, sourceRevision: restoredBase.revision,
-          cases: [{ id: correctedScenario.id, revision: correctedScenario.revision + 1 }] },
+          cases: [{ id: scenarioToRerun.id, revision: scenarioToRerun.revision }] },
       });
       expect(rerunAfterRestore.status()).toBe(200);
+      const rerunScenarios = ((await rerunAfterRestore.json()) as {
+        scenarios: Array<{ id: string; result: { passed: boolean } }>;
+      }).scenarios;
+      expect(rerunScenarios.find(({ id }) => id === scenarioToRerun.id)?.result.passed).toBe(true);
 
       // TC011: Publish v1 -> Pause/Resume -> v2 -> Restore v1->v3 -> Archive -> Stale customer enquiry 409/404
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
@@ -519,7 +568,10 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
 
         const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "pause");
         expect(paused.status).toBe(200);
-        expect((await anon.page.request.get(stableUrl)).status()).toBe(404);
+        const pausedPage = await anon.page.request.get(stableUrl);
+        expect(pausedPage.status()).toBe(200);
+        await anon.page.goto(stableUrl);
+        await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
         const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
         expect(resumed.status).toBe(200);
         expect((await anon.page.request.get(stableUrl)).status()).toBe(200);
@@ -564,7 +616,10 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         // Archive takes generator offline cleanly
         const archived = await runPublicationLifecycleAction(owner.api, workspace.id, pub3.updatedForm, "archive");
         expect(archived.status).toBe(200);
-        expect((await anon.page.request.get(stableUrl)).status()).toBe(404);
+        const archivedPage = await anon.page.request.get(stableUrl);
+        expect(archivedPage.status()).toBe(200);
+        await anon.page.goto(stableUrl);
+        await expect(anon.page.locator("form.customer-form")).toHaveCount(0);
       } finally {
         await anon.context.close();
       }

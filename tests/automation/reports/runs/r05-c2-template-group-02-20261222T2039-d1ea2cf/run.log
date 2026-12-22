@@ -1,0 +1,17 @@
+=== r05-c2-template-group-02-20261222T2039-d1ea2cf: TPL-WIN-001,TPL-WIN-002,TPL-MOVC-001,TPL-MOVC-002,TPL-WASH-001,TPL-WASH-002,TPL-CER-001,TPL-CER-002,TPL-LAND-001,TPL-LAND-002 ===
+
+Running 10 tests using 1 worker
+
+  ✓   1 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-WIN-001 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.3s)
+  ✓   2 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-WIN-002 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.1s)
+  ✓   3 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-MOVC-001 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.1s)
+  ✓   4 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-MOVC-002 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.0s)
+  ✓   5 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-WASH-001 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.0s)
+  ✓   6 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-WASH-002 sample, publication and persisted financial outcome @phase4 @pricing @regression (994ms)
+  ✓   7 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-CER-001 sample, publication and persisted financial outcome @phase4 @pricing @regression (984ms)
+  ✓   8 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-CER-002 sample, publication and persisted financial outcome @phase4 @pricing @regression (980ms)
+  ✓   9 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-LAND-001 sample, publication and persisted financial outcome @phase4 @pricing @regression (1.0s)
+  ✓  10 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:147:5 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: TPL-LAND-002 sample, publication and persisted financial outcome @phase4 @pricing @regression (979ms)
+
+  10 passed (11.7s)
+EXIT_CODE=0

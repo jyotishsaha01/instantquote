@@ -17,7 +17,7 @@ export class QuotationsPage {
   readonly backToListButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.heading = page.getByRole("heading", { level: 1, name: "Quotations" });
+    this.heading = page.getByRole("heading", { level: 1, name: "Quotation management" });
     this.newQuotationButton = page.getByRole("button", { name: "New quotation" });
     this.titleInput = page.getByLabel("Quotation title");
     this.customerNameInput = page.getByLabel("Customer name");

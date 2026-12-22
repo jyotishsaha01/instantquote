@@ -87,7 +87,11 @@ test.describe("Batch H — Phase 4.14 Analytics Concurrency, Timezone Boundaries
             return res.status();
           }),
         );
-        for (const status of raceResults) expect(status).toBe(204);
+        const statuses = raceResults.map((result) => {
+          if (result.status === "rejected") throw result.reason;
+          return result.value;
+        });
+        expect(statuses).toEqual(Array.from({ length: 6 }, () => 204));
 
         // Exactly 1 visit row created per visitId per day, upgraded to estimated=true
         const rows = harness.queryJsonRows<{ estimated: boolean }>(
@@ -99,7 +103,7 @@ test.describe("Batch H — Phase 4.14 Analytics Concurrency, Timezone Boundaries
         await anonCtx.close();
       }
 
-      // 3. Workspace timezone transition reflects immediately in report bounds (Pacific/Honolulu vs Asia/Tokyo)
+      // 3. Workspace timezone transition reflects immediately in report bounds within the US market
       const hawaiiReport = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7 })).json()) as {
         firstDate: string;
         lastDate: string;
@@ -107,20 +111,21 @@ test.describe("Batch H — Phase 4.14 Analytics Concurrency, Timezone Boundaries
       };
       expect(hawaiiReport.timeZone).toBe("Pacific/Honolulu");
 
-      await owner.api.patchWorkspace(
+      const timezoneUpdate = await owner.api.patchWorkspace(
         workspace.id,
         buildBusinessProfile({
           contactEmail: owner.user.email,
           currency: "USD",
-          countryCode: "JP",
+          countryCode: "US",
           locale: "en-US",
-          timeZone: "Asia/Tokyo",
+          timeZone: "America/Los_Angeles",
         }),
       );
-      const tokyoReport = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7 })).json()) as {
+      expect(timezoneUpdate.status()).toBe(200);
+      const laReport = (await (await owner.api.getConversionAnalytics(workspace.id, { days: 7 })).json()) as {
         timeZone: string;
       };
-      expect(tokyoReport.timeZone).toBe("Asia/Tokyo");
+      expect(laReport.timeZone).toBe("America/Los_Angeles");
 
       // 4. Rapid filter switching race + simulated delayed/503 recovery on /app/conversion
       const analyticsPage = new NotificationsAnalyticsPage(owner.page);
@@ -145,7 +150,8 @@ test.describe("Batch H — Phase 4.14 Analytics Concurrency, Timezone Boundaries
 
         // Trigger rapid filter switches: 7d (fails 503) -> 90d -> 7d recovery via Try again
         await owner.page.getByLabel("Date range").selectOption("7");
-        await expect(owner.page.getByRole("alert")).toContainText(/couldn’t be loaded|couldn't be loaded/iu);
+        const analyticsError = owner.page.getByRole("alert").filter({ hasText: /couldn’t be loaded|couldn't be loaded/iu });
+        await expect(analyticsError).toContainText(/couldn’t be loaded|couldn't be loaded/iu);
         await owner.page.getByRole("button", { name: "Try again" }).click();
         await expect(analyticsPage.performanceSummary).toContainText("1");
       } finally {

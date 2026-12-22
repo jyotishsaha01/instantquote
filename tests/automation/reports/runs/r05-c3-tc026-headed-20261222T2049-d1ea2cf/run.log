@@ -1,0 +1,52 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression (16.1s)
+
+
+  1) [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('status').filter({ hasText: 'Estimated total' })
+    Expected: 1
+    Received: 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('status').filter({ hasText: 'Estimated total' }) with timeout 10000ms
+      - waiting for getByRole('status').filter({ hasText: 'Estimated total' })
+        24 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      286 |           await anon.page.goto(`/quote/${form.slug}`);
+      287 |           const estimate = anon.page.getByRole("status").filter({ hasText: "Estimated total" });
+    > 288 |           await expect(estimate).toHaveCount(1);
+          |                                  ^
+      289 |           await expect(estimate).toContainText(entry.expectedDisplay);
+      290 |           await entry.mutate();
+      291 |           await expect(estimate).toContainText(entry.expectedAfterMutate);
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:288:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c3-tc026-headed-20261222T2049-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c3-tc026-headed-20261222T2049-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: tests/automation/reports/runs/r05-c3-tc026-headed-20261222T2049-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    tests/automation/reports/runs/r05-c3-tc026-headed-20261222T2049-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace tests/automation/reports/runs/r05-c3-tc026-headed-20261222T2049-d1ea2cf/test-results/phase4-batch-j-catalogue-p-2a8e0-s-phase4-pricing-regression-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-j-catalogue-pricing-entitlements.spec.ts:209:3 › Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & Entitlement Matrix › IQ-P4-E2E-TC026 RT04: Representative interactive hosted estimates across outcome archetypes @phase4 @pricing @regression 
+EXIT_CODE=1

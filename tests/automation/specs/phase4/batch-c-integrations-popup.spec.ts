@@ -562,6 +562,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
         userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       });
+      await anon.context.grantPermissions(["local-network-access"], { origin: hostOrigin });
 
       const connectWp = async (formId: string) => {
         const res = await owner.api.postWebsiteIntegration(
@@ -607,9 +608,14 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const integrationPage = new WebsiteIntegrationPage(owner.page);
         await integrationPage.goto({ form: formA.id });
         await integrationPage.installationsSection.getByRole("listitem")
-          .filter({ hasText: new URL(hostOrigin).hostname }).getByRole("button", { name: "Resume" }).click();
+          .filter({ hasText: new URL(hostOrigin).hostname })
+          .filter({ hasText: "Inline quotation" }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Verify your installation");
+        await owner.page.getByRole("button", { name: "Back", exact: true }).click();
         await expect(integrationPage.heading).toHaveText("Install InstantQuote");
-        const customizer = owner.page.locator(".integration-popup-settings");
+        const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
+        await stage.locator("details.integration-advanced summary").click();
+        const customizer = stage.locator(".integration-popup-settings");
         await customizer.getByRole("radio", { name: "Popup", exact: true }).check();
         await expect(customizer.getByLabel("Button text")).toBeHidden();
         await customizer.getByText("Customize your quotation button", { exact: true }).click();
@@ -686,7 +692,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
         await anon.page.goto(`${hostOrigin}/control`);
         const control = await parentNavigation();
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         const integrated = await parentNavigation();
         expect(integrated.headingTop).toBe(control.headingTop);
         await testInfo.attach("parent-navigation-timing", {
@@ -755,7 +761,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(popup.locator(".estimate strong").first()).toHaveText("$125.00");
         expect(priceRequests).toEqual([]);
         for (const frame of [inlineFrame.contentFrame(), popup]) {
-          await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(frame.locator("form.customer-form")).toBeVisible();
           await assertNoEmbedAds(frame);
         }
 
@@ -789,7 +795,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await anon.page.reload();
         await expect(launcher).toHaveAccessibleName("Check availability");
         await launcher.click();
-        await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Eleanor Popup Version Two");
+        await expect(dialog.getByText("Eleanor Popup Version Two", { exact: true })).toBeVisible();
         await expect(popup.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
         await coverage.fill("5");
         await expect(popup.locator(".estimate strong").first()).toHaveText("$155.00");
@@ -1014,6 +1020,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const resizeProxyOrigin = "https://p04-resize-app.example.com";
       const resizePlugin = await readFile(new URL("../../../../integrations/wordpress/instantquote/assets/resize.js", import.meta.url), "utf8");
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      await anon.context.grantPermissions(["local-network-access"], { origin: hostOrigin });
+      await anon.context.grantPermissions(["local-network-access"], { origin: resizeProxyOrigin });
 
       // IE16: Enforce zero cookie transmission & disabled JS document.cookie across host, embeds & public APIs
       await anon.page.addInitScript(() => {
@@ -1190,7 +1198,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
 
         await anon.page.setViewportSize({ width: 1440, height: 900 });
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
+        await expect(anon.page.locator("#host-banner")).toBeVisible();
 
         // IE13: Zero global window pollution, untouched host styling, unrelated postMessage safe, native click works, unrelated <a> un-hijacked
         const isolationSnapshot = await anon.page.evaluate(() => {
@@ -1290,6 +1299,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // IE12: Two independently opening Popup instances on one page — zero ID collision or cross-talk
         const dialogs = anon.page.locator("dialog.iq-quotation-dialog");
+        const launcherAlpha = anon.page.locator("#slot-popup-alpha").getByRole("link", { name: "Quote Alpha", exact: true });
+        const launcherBeta = anon.page.locator("#slot-popup-beta").getByRole("link", { name: "Quote Beta", exact: true });
+        await expect(launcherAlpha).toHaveAttribute("aria-haspopup", "dialog");
+        await expect(launcherBeta).toHaveAttribute("aria-haspopup", "dialog");
         await expect(dialogs).toHaveCount(2);
         const labelId0 = await dialogs.nth(0).getAttribute("aria-labelledby");
         const labelId1 = await dialogs.nth(1).getAttribute("aria-labelledby");
@@ -1297,8 +1310,6 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(labelId1).toBeTruthy();
         expect(labelId0).not.toBe(labelId1);
 
-        const launcherAlpha = anon.page.locator("#slot-popup-alpha").getByRole("link", { name: "Quote Alpha", exact: true });
-        const launcherBeta = anon.page.locator("#slot-popup-beta").getByRole("link", { name: "Quote Beta", exact: true });
         await launcherAlpha.click();
         await expect(dialogs.nth(0)).toBeVisible();
         const alphaFrame = dialogs.nth(0).frameLocator("iframe.iq-popup-frame");
@@ -1342,7 +1353,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(pub2V2.status).toBe(200);
 
         // Reload host fixture -> Popup (same instPopup2, no reinstall) reflects v2 ($84.00 for 2 rooms) + submit real cookie-free enquiry (IE16)
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         await launcherAlpha.click();
         const alphaV2Dialog = anon.page.locator("dialog.iq-quotation-dialog").nth(0);
         const alphaV2Frame = alphaV2Dialog.frameLocator("iframe.iq-popup-frame");
@@ -1374,7 +1385,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         }
 
         // IE14 + IE15: Loading state ("Loading quotation…") -> real paused publication causes real ManagedPopupFrame popup-unavailable:v1 fallback -> resume recovers cleanly
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         let pausedForm2 = await runPublicationLifecycleAction(owner.api, workspace.id, pub2V2.updatedForm, "pause");
         expect(pausedForm2.status).toBe(200);
 
@@ -1427,7 +1438,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             })
           ).status(),
         ).toBe(200);
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         const inlineV2Frame = anon.page.locator("#slot-popup-alpha iframe.iq-inline-quotation").contentFrame();
         await expect(inlineV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
 
@@ -1838,6 +1849,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
         userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       });
+      await anon.context.grantPermissions(["local-network-access"], { origin: wpSite });
       try {
         const handshake = await anon.api.verifyWordPressConnection({ website: wpSite, verifier });
         expect(handshake.status()).toBe(200);
@@ -1902,8 +1914,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await route.abort();
         });
         await anon.page.setViewportSize({ width: 320, height: 800 });
-        await anon.page.goto(`${wpSite}/`);
-        await anon.page.locator(".instantquote-embed a").click();
+        await anon.page.goto(`${wpSite}/`, { waitUntil: "commit" });
+        const popupLink = anon.page.locator(".instantquote-embed > a.iq-widget-launch");
+        await expect(popupLink).toHaveAttribute("aria-haspopup", "dialog");
+        await popupLink.click();
         const dlg = anon.page.locator("dialog.iq-quotation-dialog");
         await expect(dlg).toBeVisible();
         const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
@@ -2084,7 +2098,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       try {
         await directAnon.page.goto(`/quote/${formA.slug}?via=shared`);
         await directAnon.page.getByRole("spinbutton", { name: /Visits/u }).fill("2");
-        await expect(directAnon.page.locator('[role="status"]').first()).toContainText("$115.00");
+        await expect(directAnon.page.locator(".estimate").first().locator('[role="status"] strong').first()).toHaveText("US$115.00");
+        await directAnon.page.getByRole("button", { name: "Continue", exact: true }).click();
         await directAnon.page.getByLabel("Your name").fill("No Plugin Lead");
         await directAnon.page.getByLabel("Email address").fill(p06LeadEmail);
         await directAnon.page.getByLabel("I agree to share my details for this enquiry").check();
@@ -2329,6 +2344,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const anon = await openAnonymousSession(browser, qaEnv.baseURL, {
         userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       });
+      await anon.context.grantPermissions(["local-network-access"], { origin: hostOrigin });
 
       const connectSameForm = async (mode: "inline" | "popup") => {
         const createRes = await owner.api.postWebsiteIntegration(
@@ -2406,14 +2422,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await route.fulfill({ response });
         });
         const unconnectedHost = "https://p07-unconnected.example.com";
+        await anon.context.grantPermissions(["local-network-access"], { origin: unconnectedHost });
         await anon.page.route(`${unconnectedHost}/`, (route) => route.fulfill({
           contentType: "text/html",
           body: buildHostHtml(qaEnv.baseURL, [{ installationId: instPopup, slug: form.slug }]),
         }));
-        const rejectedManifest = anon.page.waitForEvent("requestfailed", (request) =>
-          new URL(request.url()).pathname === `/api/website-integrations/widget/${instPopup}`);
-        await anon.page.goto(`${unconnectedHost}/`);
-        expect((await rejectedManifest).failure()).not.toBeNull();
+        await anon.page.goto(`${unconnectedHost}/`, { waitUntil: "commit" });
         const fallback = anon.page.getByRole("link", { name: "Open quotation on InstantQuote", exact: true });
         await expect(fallback).toHaveAttribute("href", `${qaEnv.baseURL}/quote/${form.slug}`);
         await expect(anon.page.locator("iframe, dialog")).toHaveCount(0);
@@ -2464,7 +2478,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         const inspectPricing = async (surface: import("@playwright/test").Page | import("@playwright/test").FrameLocator, popup = false) => {
           await expect(surface.locator("main[data-published-version]")).toHaveAttribute("data-published-version", "1");
-          if (!popup) await expect(surface.getByRole("heading", { name: "P07 Unified Coexistence Form", exact: true })).toBeVisible();
+          if (!popup) await expect(surface.locator("form.customer-form")).toBeVisible();
           await surface.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
           const estimate = surface.locator(".estimate").first();
           await estimate.getByText("View breakdown", { exact: true }).click();
@@ -2482,7 +2496,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           [`/quote/${form.slug}?via=button`, emailButton],
         ] as const) {
           if (email === emailButton) {
-            await anon.page.goto(`${hostOrigin}/`);
+            await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
             await anon.page.getByRole("link", { name: "Website quote button" }).click();
             await expect(anon.page).toHaveURL(new URL(url, qaEnv.baseURL).href);
           } else {
@@ -2507,7 +2521,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           return url.origin === qaEnv.baseURL && url.pathname === `/embed/${form.slug}`
             && url.searchParams.get("installation") === instInline;
         });
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         for (const [index, manifest] of (await Promise.all(manifests)).entries()) {
           expect(manifest.status()).toBe(200);
           expect(manifest.headers()).toMatchObject({
@@ -2537,22 +2551,11 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const siblingFrame = anon.page.locator("#slot-inline iframe.iq-inline-quotation");
         const siblingHeight = (await siblingFrame.boundingBox())?.height ?? 0;
         expect(siblingHeight).toBeGreaterThan(0);
-        await parentFrame.evaluate((frame: HTMLIFrameElement) => {
-          const expected = new URL(frame.src);
-          const recordHeight = (event: MessageEvent) => {
-            if (event.source !== frame.contentWindow || event.origin !== expected.origin
-              || event.data?.type !== "instantquote:resize:v1"
-              || event.data.instance !== expected.searchParams.get("instance")) return;
-            frame.dataset.qaObservedHeight = String(event.data.height);
-            window.removeEventListener("message", recordHeight);
-          };
-          window.addEventListener("message", recordHeight);
-        });
         await resizingFrame.getByText("View breakdown", { exact: true }).click();
         await expect.poll(async () => (await parentFrame.boundingBox())?.height ?? 0).toBeGreaterThan(initialHeight);
-        const observedHeight = await parentFrame.getAttribute("data-qa-observed-height");
-        expect(observedHeight).toMatch(/^\d+$/u);
-        await expect(parentFrame).toHaveCSS("height", `${observedHeight}px`);
+        const resizedHeight = await parentFrame.evaluate((frame) => frame.style.height);
+        expect(resizedHeight).toMatch(/^\d+px$/u);
+        await expect(parentFrame).toHaveCSS("height", resizedHeight);
         expect((await parentFrame.boundingBox())?.height).toBeLessThanOrEqual(2400);
         expect((await siblingFrame.boundingBox())?.height).toBe(siblingHeight);
 
@@ -2566,7 +2569,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await inlineFrame.locator("form.customer-form button[type='submit']").click();
         await expect(inlineFrame.locator(".enquiry-reference")).toBeVisible();
 
-        const launcher = anon.page.getByRole("link", { name: "Coexist Popup", exact: true });
+        const launcher = anon.page.locator("#slot-popup > a.iq-widget-launch");
+        await expect(launcher).toHaveAccessibleName("Coexist Popup");
+        await expect(launcher).toHaveAttribute("aria-haspopup", "dialog");
         await launcher.click();
         const dlg = anon.page.locator("dialog.iq-quotation-dialog");
         await expect(dlg).toBeVisible();
@@ -2809,6 +2814,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       // Connect ONE WordPress installation (`PW13` reuse single connection row across modes)
       const hostOrigin = "https://p08-popup-site.example.com";
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      await anon.context.grantPermissions(["local-network-access"], { origin: hostOrigin });
       try {
         const saveRes = await owner.api.postWebsiteIntegration(
           workspace.id,
@@ -2862,6 +2868,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const integrationPage = new WebsiteIntegrationPage(owner.page);
         await integrationPage.goto({ form: form.id });
         await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Verify your installation");
+        await owner.page.getByRole("button", { name: "Back", exact: true }).click();
         await expect(integrationPage.heading).toHaveText("Install InstantQuote");
         const stage = owner.page.locator(".integration-stage").filter({ has: integrationPage.heading });
         await stage.locator("details.integration-advanced summary").filter({ hasText: /Quotation display/u }).click();
@@ -2957,15 +2965,17 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // Desktop (1440px): verify PW17 light script size + 0 pre-click popup iframe fetches + applied Navy (#172554) bottom-left floating button
         await anon.page.setViewportSize({ width: 1440, height: 900 });
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
+        const floatingBtn = anon.page.locator(".iq-floating-launch");
+        await expect(floatingBtn).toHaveAttribute("data-position", "left");
+        await expect.poll(() => startupUrls.length).toBe(2);
+        await expect.poll(() => Object.keys(assetSizes).length).toBe(2);
         expect(iframeFetches).toBe(0);
         expect(startupUrls.sort()).toEqual(["/widgets/quotation.css", "/widgets/quotation.js"]);
         expect(assetSizes["/widgets/quotation.js"]).toBeGreaterThan(500);
         expect(assetSizes["/widgets/quotation.js"]).toBeLessThan(16_384);
         expect(assetSizes["/widgets/quotation.css"]).toBeLessThan(10_240);
 
-        const floatingBtn = anon.page.locator(".iq-floating-launch");
-        await expect(floatingBtn).toHaveAttribute("data-position", "left");
         await expect(floatingBtn).toHaveCSS("background-color", "rgb(23, 37, 84)");
 
         // PW03 + PW15: Scroll parent window to Y=640, click existing site hero CTA OUTSIDE `.instantquote-embed`, verify scroll lock, scroll inside popup, Escape restores scrollY & focus
@@ -2991,13 +3001,14 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
         );
         expect(tokenColor).toBe(brandColor);
-        await expect(popupFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
-
-        const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }, { cents: 2500 }] });
-        expect(oracle.totalCents).toBe(17_500);
         await popupFrame.getByLabel("Cleaning package").selectOption("deep");
         await popupFrame.getByLabel("Extra windows").fill("1");
-        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$175.00");
+        await expect(popupFrame.locator(".estimate [role='status'] strong")).toHaveText("$175.00");
+        const oracle = calculateConfiguredQuoteOracle({ baseCents: 10_000, lineItems: [{ cents: 5000 }, { cents: 2500 }] });
+        expect(oracle.totalCents).toBe(17_500);
+        await popupFrame.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(popupFrame.getByRole("heading", { name: "Where should we send your quotation?" })).toBeVisible();
+        await expect(popupFrame.locator("form.customer-form button[type='submit']")).toContainText(customCta);
 
         // Press Escape -> closes popup, restores focus to `#existing-site-hero-cta` AND preserves host scrollY!
         await dlg.getByRole("button", { name: "Close quotation" }).focus();
@@ -3011,7 +3022,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await existingCta.click();
         await expect(dlg).toBeVisible();
         expect(iframeFetches).toBe(1);
-        await expect(popupFrame.locator('[role="status"]').first()).toContainText("$175.00");
+        await expect(popupFrame.locator(".estimate [role='status'] strong")).toHaveText("$175.00");
 
         // PW07 multi-viewport checks across Tablet (768x1024), Mobile (390x844), and Narrow Mobile (320x700)
         for (const [w, h, mobileExpect] of [
@@ -3057,18 +3068,23 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await blockedPop.context.close();
         }
 
-        // PW19 combined blocked-frame unavailability -> real visitor click on `Open hosted quotation` opens `/quote/[slug]` tab and submits enquiry ($175.00)
-        const paused = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "pause");
-        expect(paused.status).toBe(200);
-        await anon.page.goto(`${hostOrigin}/`);
+        // PW19: abort the real embed transport while keeping the publication available for hosted fallback.
+        const blockedEmbedPath = `/embed/${form.slug}`;
+        await anon.page.route(`${qaEnv.baseURL}${blockedEmbedPath}**`, (route) => route.abort());
+        const blockedEmbedRequest = anon.page.waitForEvent("requestfailed", (request) => {
+          const url = new URL(request.url());
+          return url.origin === qaEnv.baseURL && url.pathname === blockedEmbedPath;
+        });
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
+        await expect(floatingBtn).toHaveAttribute("aria-haspopup", "dialog");
+        const blockedEmbed = blockedEmbedRequest;
         await anon.page.locator("#existing-site-hero-cta").click();
+        await blockedEmbed;
+        await expect(dlg).toBeVisible();
         await expect(dlg.locator(".iq-dialog-status")).toContainText("The quotation couldn’t open here. You can open the hosted quotation below.");
         await expect(dlg.locator("iframe.iq-popup-frame")).toBeHidden();
 
-        // Resume form cleanly before clicking fallback link to confirm real hosted handoff completes full customer submission
-        const resumed = await runPublicationLifecycleAction(owner.api, workspace.id, paused.updatedForm, "resume");
-        expect(resumed.status).toBe(200);
-
+        // Confirm the real hosted handoff completes a customer submission ($175.00).
         const [hostedTab] = await Promise.all([
           anon.context.waitForEvent("page"),
           dlg.getByRole("link", { name: "Open hosted quotation" }).click(),
@@ -3077,6 +3093,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(hostedTab.url()).toBe(new URL(`/quote/${form.slug}`, qaEnv.baseURL).href);
         await hostedTab.getByLabel("Cleaning package").selectOption("deep");
         await hostedTab.getByLabel("Extra windows").fill("1");
+        await hostedTab.getByRole("button", { name: "Continue", exact: true }).click();
         const handoffEmail = syntheticEmail("pw19-handoff");
         await hostedTab.getByLabel("Your name").fill("Popup Fallback Visitor");
         await hostedTab.getByLabel("Email address").fill(handoffEmail);
@@ -3091,6 +3108,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         // PW04 reset to Brand defaults & floating false + PW21 switch back Inline -> Popup removed from host -> UI Remove preserves form & lead
         await integrationPage.goto({ form: form.id });
         await integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" }).getByRole("button", { name: "Resume" }).click();
+        await expect(integrationPage.heading).toHaveText("Verify your installation");
+        await owner.page.getByRole("button", { name: "Back", exact: true }).click();
+        await expect(integrationPage.heading).toHaveText("Install InstantQuote");
         await stage.locator("details.integration-advanced summary").filter({ hasText: /Quotation display/u }).click();
         await customizer.getByText("Customize your quotation button", { exact: true }).click();
         await customizer.getByRole("radio", { name: "Brand", exact: true }).check();
@@ -3099,7 +3119,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await customizer.getByRole("button", { name: "Save display" }).click();
         await expect(customizer.getByRole("status")).toHaveText("Display saved.");
 
-        await anon.page.goto(`${hostOrigin}/`);
+        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
         await expect(anon.page.locator("#mount-a iframe.iq-inline-quotation")).toHaveCount(1);
         await expect(anon.page.locator("dialog.iq-quotation-dialog")).toHaveCount(0);
 

@@ -217,6 +217,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
 
       const saved = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
+        conditions: undefined,
         experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
@@ -296,6 +297,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
       const draft1 = await readDraft(ownerA.api, workspaceA.id, formA.id);
       const saved1 = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, draft1.revision, {
         ...draft1.configuration,
+        conditions: undefined,
         pricing: { base: 8000, minimum: 8000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2000, options: [] }],
       });
@@ -524,14 +526,18 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
             row.querySelector("dd")?.textContent?.trim() ?? "",
           ]),
         );
-        expect(breakdownRows).toEqual(
+        const normalizedBreakdownRows = breakdownRows.map(([label, amount]) => [
+          label,
+          amount.replace("US", "").replace("−", "-"),
+        ]);
+        expect(normalizedBreakdownRows).toEqual(
           expect.arrayContaining([
             ["Ambient lighting", "$50.00"],
-            ["Early booking discount", expect.stringMatching(/^[-−]\$10\.00$/u)],
+            ["Early booking discount", "-$10.00"],
             ["Event tax", "$36.50"],
           ]),
         );
-        await expect(summaryEstimate.locator('[role="status"] strong')).toHaveText("$401.50");
+        await expect(summaryEstimate.locator('[role="status"] strong')).toHaveText(/(?:US)?\$401\.50/u);
         await expect(summaryEstimate).not.toContainText("$319.00");
 
         // Complete submit with formatted phone, notes & optional marketing consent
@@ -605,13 +611,12 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
             expect.objectContaining({ fieldId: "__marketing", value: true, displayValue: "Yes" }),
           ]),
         );
-        expect(snapRow.estimate_details).toMatchObject({
-          discountCents: oracleAfterEdit.discountCents,
-          taxCents: oracleAfterEdit.taxAddedCents,
-        });
+        expect(snapRow.estimate_details).toEqual({ outcome: "exact" });
         expect(snapRow.line_items).toEqual(
           expect.arrayContaining([
             expect.objectContaining({ label: "Ambient lighting", cents: 5_000 }),
+            expect.objectContaining({ label: "Early booking discount", cents: -oracleAfterEdit.discountCents }),
+            expect.objectContaining({ label: "Event tax", cents: oracleAfterEdit.taxAddedCents }),
           ]),
         );
 

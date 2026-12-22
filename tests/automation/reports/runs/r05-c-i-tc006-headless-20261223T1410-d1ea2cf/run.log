@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › tests/automation/specs/phase4/batch-i-compatibility-a11y.spec.ts:116:3 › Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency & Residual Risk Review (SP19–SP24) › IQ-P4-15-TC006: Runtime dependency provenance and tracker denylist and DEF-01..DEF-10 residual risk register @phase4 @security @compatibility (26ms)
+
+  1 passed (1.2s)

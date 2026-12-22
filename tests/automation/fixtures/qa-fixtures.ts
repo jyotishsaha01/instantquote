@@ -37,6 +37,7 @@ type QaFixtures = {
   signInActor: (user: ProvisionedUser) => Promise<ActorSession>;
   provisionRoleMatrix: (overrides?: {
     workspaceName?: string;
+    workspaceAllowance?: number;
     market?: "US";
     currency?: "USD" | "GBP" | "EUR" | "AUD";
   }) => Promise<RoleMatrixFixture>;
@@ -98,7 +99,7 @@ export const test = base.extend<QaFixtures>({
   provisionRoleMatrix: async ({ harness, signInActor }, use) => {
     await use(async (overrides) => {
       const [ownerUser, managerUser, memberUser] = await Promise.all([
-        harness.createConfirmedUser(),
+        harness.createConfirmedUser({ workspaceAllowance: overrides?.workspaceAllowance }),
         harness.createConfirmedUser(),
         harness.createConfirmedUser(),
       ]);
