@@ -98,11 +98,24 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
         if (testInfo.project.name === "chromium") expect(vitals.lcpProxyMs).not.toBeNull();
         if (vitals.lcpProxyMs !== null) expect(vitals.lcpProxyMs).toBeLessThanOrEqual(2500);
         const tracksLayoutShifts = await anon.page.evaluate(() => PerformanceObserver.supportedEntryTypes.includes("layout-shift"));
+        if (testInfo.project.name === "chromium") expect(tracksLayoutShifts).toBe(true);
         if (tracksLayoutShifts) expect(vitals.cls).toBeLessThanOrEqual(0.1);
 
+        const repricingRequests: string[] = [];
+        anon.page.on("request", (request) => {
+          const pathname = new URL(request.url()).pathname;
+          if (
+            (request.resourceType() === "fetch" || request.resourceType() === "xhr")
+            && pathname.startsWith(`/api/public-quotes/${form.slug}/`)
+            && !pathname.endsWith("/traffic")
+          ) {
+            repricingRequests.push(pathname);
+          }
+        });
         const rooms = anon.page.getByRole("spinbutton", { name: /Rooms/u });
         await rooms.fill("3");
         await expect(anon.page.locator(".estimate strong").first()).toHaveText(/^(?:US)?\$75\.00$/u);
+        expect(repricingRequests).toEqual([]);
         await publicPage.continueButton.click();
         await expect(anon.page.getByRole("heading", { name: "Where should we send your quotation?" })).toBeFocused();
         await anon.page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
@@ -110,6 +123,10 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
           qaInteractionTiming: { supported: boolean; durations: number[] };
         }).qaInteractionTiming);
         const longestObservedMs = interaction.durations.length ? Math.max(...interaction.durations) : null;
+        if (testInfo.project.name === "chromium") {
+          expect(interaction.supported).toBe(true);
+          expect(longestObservedMs).not.toBeNull();
+        }
         if (longestObservedMs !== null) expect(longestObservedMs).toBeLessThanOrEqual(200);
         await testInfo.attach("local-browser-vitals", {
           contentType: "application/json",
@@ -361,11 +378,27 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
       expect(hotIndexes).toBe(3);
 
       const explainJson = harness.queryScalar(`
-        explain (format json)
+        explain (analyze, format json)
         select id, created_at from public.workspace_quote_enquiries
         where workspace_id = '${workspace.id}' order by created_at desc limit 20;
       `);
-      expect(explainJson).toContain('"Plan"');
+      type ExplainNode = {
+        "Node Type"?: string;
+        "Index Name"?: string;
+        "Index Cond"?: string;
+        "Actual Rows"?: number;
+        Plans?: ExplainNode[];
+      };
+      const [explain] = JSON.parse(explainJson) as Array<{ Plan: ExplainNode }>;
+      expect(explain.Plan["Node Type"]).toBe("Limit");
+      const findNodes = (node: ExplainNode): ExplainNode[] => [
+        node,
+        ...(node.Plans ?? []).flatMap(findNodes),
+      ];
+      const workspaceIndexScan = findNodes(explain.Plan).find((node) => node["Index Name"] === "quote_enquiries_inbox");
+      expect(workspaceIndexScan, "Workspace enquiry query must use its composite inbox index").toBeDefined();
+      expect(workspaceIndexScan?.["Index Cond"]).toContain("workspace_id");
+      expect(workspaceIndexScan?.["Actual Rows"]).toBeLessThanOrEqual(20);
     },
   );
 });

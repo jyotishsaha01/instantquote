@@ -50,8 +50,8 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
   const [selected, setSelected] = useState<WorkspaceEnquiry>();
   const heading = useRef<HTMLHeadingElement>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);
-  const selectedButton = useRef<HTMLButtonElement>(null);
-  const returning = useRef(false);
+  const listView = useRef<HTMLDivElement>(null);
+  const returningReference = useRef<string | undefined>(undefined);
   const { filters, cursor } = request;
   const dateError = Boolean((filters.from && !isEnquiryDate(filters.from))
     || (filters.until && !isEnquiryDate(filters.until)) || (filters.from && filters.until && filters.from > filters.until));
@@ -91,14 +91,19 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
     return () => controller.abort();
   }, [workspaceId, request, filters, cursor, dateError]);
 
+  const selectedReference = selected?.reference;
   useEffect(() => {
-    if (selected) heading.current?.focus();
-    if (!selected && returning.current) {
-      returning.current = false;
-      const target = selectedButton.current?.isConnected ? selectedButton.current : listHeading.current;
-      target?.focus();
-    }
-  }, [selected?.reference]);
+    if (selectedReference) heading.current?.focus();
+  }, [selectedReference]);
+
+  useEffect(() => {
+    if (selectedReference || busy || !returningReference.current) return;
+    const row = listView.current?.querySelector<HTMLButtonElement>(
+      `[data-enquiry-reference="${CSS.escape(returningReference.current)}"]`,
+    );
+    returningReference.current = undefined;
+    (row ?? listHeading.current)?.focus();
+  }, [selectedReference, busy]);
 
   function change(patch: Partial<Filters>) {
     setRequest(({ filters: original }) => ({ filters: { ...original, q: search.trim(), ...patch }, cursor: null }));
@@ -118,7 +123,7 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
   }
 
   return <div className="enquiry-dashboard">
-    <div className="enquiry-list-view" hidden={Boolean(selected)}>
+    <div className="enquiry-list-view" ref={listView} hidden={Boolean(selected)}>
       <header className="view-heading enquiry-view-heading">
         <div className="enquiry-heading-title"><span className="enquiry-mark"><UsersRound size={24} aria-hidden="true" /></span>
           <div><h1 ref={listHeading} tabIndex={-1}>Customer enquiries</h1><p>{profile.name}</p></div>
@@ -173,10 +178,8 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
             {filtered && <button type="button" className="button button-outline" onClick={reset}>Clear filters</button>}
           </div> : <ul className="enquiry-list">
             {page.enquiries.map((item) => <li key={item.reference}>
-              <button type="button" className="panel enquiry-row" aria-label={`Open enquiry from ${item.name}`} onClick={(event) => {
-                selectedButton.current = event.currentTarget;
-                setSelected(item);
-              }}>
+              <button type="button" className="panel enquiry-row" aria-label={`Open enquiry from ${item.name}`}
+                data-enquiry-reference={item.reference} onClick={() => setSelected(item)}>
                 <span className="enquiry-avatar" aria-hidden="true">{enquiryInitials(item.name, profile.locale)}</span>
                 <span className="enquiry-row-main"><strong>{item.name}</strong><span>{item.quoteTitle}</span></span>
                 <span className="enquiry-row-meta">{enquirySourceLabels[item.source ?? "unknown"]}
@@ -194,6 +197,6 @@ export function WorkspaceEnquiryInbox({ workspaceId, profile, canExport }: {
       </section>
     </div>
     {selected && <EnquiryDetail key={selected.reference} item={selected} workspaceId={workspaceId} profile={profile}
-      heading={heading} onSaved={saved} close={() => { returning.current = true; setSelected(undefined); }} />}
+      heading={heading} onSaved={saved} close={() => { returningReference.current = selected.reference; setSelected(undefined); }} />}
   </div>;
 }

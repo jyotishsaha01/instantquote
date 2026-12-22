@@ -179,7 +179,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         await anon.page.goto("/qa-enquiry-parent");
         const inline = anon.page.frameLocator('iframe[title="Embedded quote"]');
         await expect(inline.locator(".estimate strong").first()).toHaveText("£95.00");
-        await inline.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(inline.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
         await inline.getByLabel("Your name").fill("Sterling Lead Beta");
         await inline.getByLabel("Email address").fill(syntheticEmail("gbp"));
         await inline.getByLabel("I agree to share my details for this enquiry").check();
@@ -256,6 +256,11 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await expect(leadsPage.leadStatusFilter).toHaveValue("new");
       await expect(leadsPage.leadSortSelect).toHaveValue("oldest");
       await expect(rows).toHaveText([/Sterling Lead Beta/u]);
+      await expect(rows.first()).toBeFocused();
+
+      await owner.page.keyboard.press("Enter");
+      await expect(detail.getByRole("heading", { name: "Sterling Lead Beta", exact: true })).toBeFocused();
+      await detail.getByRole("button", { name: "All enquiries" }).press("Enter");
       await expect(rows.first()).toBeFocused();
 
       await owner.page.getByRole("button", { name: "Date range", exact: true }).click();
@@ -685,10 +690,18 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       }
 
       // LM06: Verify all 4 source labels, source filter dropdown, approved US timezone formatting & invalid date error
-      const tsUrl = new URL("../../../../src/domain/workspace-timestamps.ts", import.meta.url);
-      const { formatWorkspaceTimestamp } = (await import(tsUrl.href)) as {
-        formatWorkspaceTimestamp: (ts: string, settings: { locale: string; timeZone: string }) => string;
-      };
+      const formatWorkspaceTimestamp = (
+        timestamp: string,
+        settings: { locale: string; timeZone: string },
+      ) => owner.page.evaluate(({ timestamp, locale, timeZone }) => new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+        timeZone,
+      }).format(new Date(timestamp)), { timestamp, ...settings });
 
       const leadsPage = new LeadsAndQuotationsPage(owner.page);
       expect((await owner.api.activateWorkspace(workspace.id)).status()).toBe(200);
@@ -699,7 +712,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         await expect(rowBtn).toBeVisible();
         await expect(rowBtn).toContainText(entry.expectedLabel);
         const createdAt = harness.queryScalar(`select created_at from public.workspace_quote_enquiries where id = '${entry.ref}'`).trim();
-        const expectedNy = formatWorkspaceTimestamp(createdAt, { locale: "en-US", timeZone: "America/New_York" });
+        const expectedNy = await formatWorkspaceTimestamp(createdAt, { locale: "en-US", timeZone: "America/New_York" });
         await expect(rowBtn.locator("time")).toHaveText(expectedNy);
       }
       await leadsPage.leadSourceFilter.selectOption("");
@@ -708,7 +721,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       harness.queryScalar(`update public.workspaces set time_zone = 'America/Los_Angeles' where id = '${workspace.id}'`);
       await owner.page.reload();
       const firstRowCreated = harness.queryScalar(`select created_at from public.workspace_quote_enquiries where id = '${sourceSubs[0].ref}'`).trim();
-      const expectedLosAngeles = formatWorkspaceTimestamp(firstRowCreated, { locale: "en-US", timeZone: "America/Los_Angeles" });
+      const expectedLosAngeles = await formatWorkspaceTimestamp(firstRowCreated, { locale: "en-US", timeZone: "America/Los_Angeles" });
       await expect(
         leadsPage.leadList.getByRole("button", { name: new RegExp(`^Open enquiry from ${sourceSubs[0].name}$`) }).locator("time"),
       ).toHaveText(expectedLosAngeles);

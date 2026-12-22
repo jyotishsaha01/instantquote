@@ -2518,6 +2518,7 @@ h1, h2, h3, p { margin: 0; }
 .quotation-pdf-options label { min-height: 35px; }
 .quotation-pdf-wording { padding-top: 7px; font-size: 13px; color: var(--muted); }
 .quotation-pdf-wording summary { color: var(--quotation-teal); cursor: pointer; }
+.quotation-pdf-wording:not([open]) > :not(summary) { display: none; }
 .quotation-pdf-wording label { margin-top: 8px; }
 .quotation-pdf-page-view { display: grid; gap: 10px; background: #edf3ef; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .quotation-pdf-page-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }

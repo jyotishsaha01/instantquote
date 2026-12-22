@@ -90,7 +90,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const contactSettings = enquiryContactSettings(experience, quote.fields);
   const contact = { name, email, phone: contactSettings.phoneVisible ? phone : "", notes: contactSettings.askNotes ? notes : "" };
   const finishTest = customerTest?.finish;
-  const layout = experience?.layout ?? quote.design?.layout ?? "single";
+  const configuredLayout = experience?.layout ?? quote.design?.layout;
+  const layout = configuredLayout ?? "single";
   const theme = resolveBrandTheme(quote.color, quote.branding);
   function toContact() {
     setContactStep(true);
@@ -136,8 +137,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
     return rule?.capability === "PC31" ? rule.inputUnit : undefined;
   };
   const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? activeTip(quote.pricingModel) : null;
-  const stepFlow = Boolean((publication || previewForm) && !setupTest);
-  const editorialEnquiry = stepFlow && !popup && quote.design?.artwork === eleanorLucasDesign.artwork;
+  const customerEnquiry = Boolean((publication || previewForm) && !setupTest);
+  const stepFlow = customerEnquiry && configuredLayout !== "single";
+  const editorialEnquiry = customerEnquiry && !popup && quote.design?.artwork === eleanorLucasDesign.artwork;
   const selectedTip = options && (tip === "none" || (tip === "custom" && options.customMaximum > 0)
     || options.fixed.some((amount) => tip === `fixed:${amount}`) || options.percentages.some((amount) => tip === `percent:${amount}`)) ? tip : "none";
   useEffect(() => {
@@ -465,8 +467,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
       }}>Start another quote</button>
     </div> : <>
       {!photoLed && !popup && !editorialEnquiry && introduction}
-      <form onSubmit={submit} ref={form} noValidate={stepFlow} className="customer-form" id={estimateAction ? optionsId : undefined} tabIndex={estimateAction ? -1 : undefined}>
-        {(!stepFlow || !contactStep) && (photoLed || stepFlow || popup) && <div className="customer-portfolio-quick-estimate">
+      <form onSubmit={submit} ref={form} noValidate={customerEnquiry} className="customer-form" id={estimateAction ? optionsId : undefined} tabIndex={estimateAction ? -1 : undefined}>
+        {(!stepFlow || !contactStep) && (photoLed || customerEnquiry || popup) && <div className="customer-portfolio-quick-estimate">
           <span>{popup && <small>{estimateHeading ?? "Estimated total"}</small>}{estimateValue}</span><a href={"#" + estimateId} onClick={(event) => followPreviewAnchor(event, estimateId)}>Estimate details</a>
         </div>}
         {stepFlow && !contactStep && <h2 className="sr-only" ref={estimateStep} tabIndex={-1}>Your quotation</h2>}
@@ -532,7 +534,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
             </div>}
             {testing && <p className="muted">Fictional contact details for this test</p>}
             <EnquiryContactFields id={contactId} values={customerTest ? { ...previewContact, phone: "+12025550117", notes: "" } : contact}
-              settings={stepFlow ? contactSettings : enquiryContactSettings({ contactMethod: "email-only" })}
+              settings={customerEnquiry ? contactSettings : enquiryContactSettings({ contactMethod: "email-only" })}
               experience={experience} issue={contactIssue} locked={inputLocked} readOnly={Boolean(customerTest)} change={changeContact} />
           </div>
           {stepFlow && estimatePanel}

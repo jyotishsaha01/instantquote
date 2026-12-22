@@ -457,15 +457,24 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const elegantPreview = await readPreviewPng();
       expect(elegantPreview.bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
 
-      // Responsive layout & interactive geometry checks for Customize PDF panel (320, 390, 1440)
+      // Verify both disclosure states at mobile, tablet and desktop widths
+      const wordingToggle = customizeSection.locator(".quotation-pdf-wording summary");
+      const introductionText = customizeSection.getByLabel("Introduction text");
       for (const viewport of [
         { width: 320, height: 700 },
         { width: 390, height: 844 },
+        { width: 768, height: 900 },
         { width: 1440, height: 900 },
       ]) {
         await owner.page.setViewportSize(viewport);
+        await expect(introductionText).toBeHidden();
         await assertNoHorizontalOverflow(owner.page);
         await assertInteractiveGeometryAndNoOverlap(customizeSection, viewport.width);
+        await wordingToggle.press("Enter");
+        await expect(introductionText).toBeVisible();
+        await assertNoHorizontalOverflow(owner.page);
+        await assertInteractiveGeometryAndNoOverlap(customizeSection, viewport.width);
+        await wordingToggle.press("Enter");
       }
 
       // Toggle Modern, custom #7c3aed swatch, hide logo & introduction, custom thank-you -> verify actual preview PNG bytes change -> Save -> Download draft PDF
@@ -474,7 +483,7 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       await swatchBtn.click();
       await expect(swatchBtn).toHaveAttribute("aria-pressed", "true");
       await customizeSection.getByLabel("Business logo").uncheck();
-      await customizeSection.getByLabel("Introduction").uncheck();
+      await customizeSection.getByRole("checkbox", { name: "Introduction", exact: true }).uncheck();
       await expect.poll(async () => (await readPreviewPng()).sha256).not.toBe(elegantPreview.sha256);
       expect(await previewImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
       expect((await readPreviewPng()).bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
@@ -509,7 +518,7 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       await customizeSection.getByRole("radio", { name: "Elegant" }).check();
       await customizeSection.getByRole("button", { name: "Use business colour" }).click();
       await customizeSection.getByLabel("Business logo").check();
-      await customizeSection.getByLabel("Introduction").check();
+      await customizeSection.getByRole("checkbox", { name: "Introduction", exact: true }).check();
       await customizeSection.getByLabel("Introduction text").fill("Tailored London home care proposal.");
       await customizeSection.getByRole("button", { name: "Save PDF appearance" }).click();
       await expect(customizeSection.getByText("Save the PDF appearance to include it in the issued version.")).toHaveCount(0);
@@ -589,26 +598,28 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(parsedIssued.fullText).toContain("Page 1 of 1");
       expect(parsedIssued.fullText).not.toContain("NOT ISSUED");
 
-      // Option-by-option revision isolation: create rev 2 hiding logo/intro/thankYou & Modern -> verify rev 1 stays unchanged!
-      expect(
-        (
-          await owner.api.postQuotationRevision(workspace.id, q1Id, {
-            revision: 1,
-            requestId: randomUUID(),
-            validUntil: q1Draft.validUntil,
-            terms: q1Draft.terms,
-            pricing: { items: q1Items, discountCents: 0, taxCents: 0 },
-            pdf: {
-              version: 1,
-              style: "modern",
-              color: "#172554",
-              showLogo: false,
-              showIntroduction: false,
-              showThankYou: false,
-            },
-          })
-        ).status(),
-      ).toBe(201);
+      // Appearance is revised in a draft and explicitly approved, leaving the issued PDF intact.
+      const revisionDraft = await owner.api.createQuotationFromSource(workspace.id, { quotation: q1Id, revision: 1 });
+      expect(revisionDraft.status()).toBe(200);
+      const { id: revisionDraftId } = (await revisionDraft.json()) as { id: string };
+      const record = await owner.api.getQuotationRecord(workspace.id, revisionDraftId);
+      expect(record.status()).toBe(200);
+      const { draft: revision, version: revisionVersion } = (await record.json()) as {
+        draft: Record<string, unknown>; version: number;
+      };
+      expect((await owner.api.saveManualQuotation(workspace.id, revisionDraftId, {
+        version: revisionVersion,
+        draft: { ...revision, discountCents: 0, taxCents: 0, pdf: {
+          version: 1, style: "modern", color: "#172554",
+          showLogo: false, showIntroduction: false, showThankYou: false,
+        } },
+      })).status()).toBe(200);
+      const reviewRevision = await owner.api.getQuotationDraftPreview(workspace.id, revisionDraftId);
+      expect(reviewRevision.status()).toBe(200);
+      const { version: reviewedVersion, review: revisionReview } = (await reviewRevision.json()) as {
+        version: number; review: string;
+      };
+      expect((await owner.api.issueManualQuotation(workspace.id, revisionDraftId, reviewedVersion, revisionReview)).status()).toBe(201);
 
       const rev1Bytes = Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).body());
       const rev1Preserved = inspectPdfBuffer(rev1Bytes);
@@ -643,11 +654,13 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         Buffer.from(await (await manager.api.getIssuedQuotationPdf(workspace.id, kwdQuote.quotationId, 1)).body()),
       );
       expect(kwdParsed.fullText).toContain("Currency: KWD");
-      expect(kwdParsed.fullText).toContain(`Qty 3 × ${formatMoney(412, "KWD", "en-GB", 3)}`);
-      expect(kwdParsed.fullText).toContain(formatMoney(1236, "KWD", "en-GB", 3));
-      expect(kwdParsed.fullText).toContain(formatMoney(-200, "KWD", "en-GB", 3));
-      expect(kwdParsed.fullText).toContain(formatMoney(52, "KWD", "en-GB", 3));
-      expect(kwdParsed.fullText).toContain(formatMoney(1088, "KWD", "en-GB", 3));
+      const kwdText = kwdParsed.fullText.replaceAll("\u00a0", " ");
+      const kwdAmount = (minorUnits: number) => formatMoney(minorUnits, "KWD", "en-GB", 3).replaceAll("\u00a0", " ");
+      expect(kwdText).toContain(`Qty 3 × ${kwdAmount(412)}`);
+      expect(kwdText).toContain(`Subtotal ${kwdAmount(1236)}`);
+      expect(kwdText).toContain(`Discount ${kwdAmount(-200)}`);
+      expect(kwdText).toContain(`Tax ${kwdAmount(52)}`);
+      expect(kwdText).toContain(`TOTAL QUOTATION Currency: KWD ${kwdAmount(1088)}`);
 
       const zeroItems = [{ label: "Credit-covered inspection", quantity: 1, unitCents: 5_000 }];
       const zeroOracle = calculateItemizedQuotation({ items: zeroItems, discountCents: 5_000, taxCents: 0 });
@@ -663,8 +676,8 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         Buffer.from(await (await manager.api.getIssuedQuotationPdf(workspace.id, zeroQuote.quotationId, 1)).body()),
       );
       expect(zeroParsed.fullText).toContain("Currency: USD");
-      expect(zeroParsed.fullText).toContain("$0.00");
-      expect(zeroParsed.fullText).toContain("-$50.00");
+      expect(zeroParsed.fullText).toContain(`TOTAL QUOTATION Currency: USD ${formatMoney(zeroOracle.totalCents, "USD", "en-GB")}`);
+      expect(zeroParsed.fullText).toContain(`Discount ${formatMoney(-zeroOracle.discountCents, "USD", "en-GB")}`);
 
       const multiId = randomUUID();
       const thirtyWrappedItems = Array.from({ length: 30 }, (_, idx) => {

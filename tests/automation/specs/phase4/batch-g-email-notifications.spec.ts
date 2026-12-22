@@ -13,6 +13,7 @@ import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
+import { formatMoney } from "../../../../src/domain/currency.ts";
 
 test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20)", () => {
   test(
@@ -680,7 +681,6 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       expect((await owner.api.postTransactionalEmail(workspace.id, { quote: noLinkId, revision: 1 })).status()).toBe(409);
 
       // Issued rev 1 with XSS/Unicode customer & business names + booking confirmation/unavailable alerts
-      await harness.mailpit.clearMessages();
       const custEmail = syntheticEmail("p19-unicode-xss");
       const q1 = await createIssuedPrivateQuotation(owner.api, workspace.id, {
         currency: "GBP",
@@ -699,14 +699,17 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         ).status(),
       ).toBe(200);
       expect((await owner.api.postTransactionalEmail(workspace.id, { quote: q1.quotationId, revision: 1 })).status()).toBe(202);
-      const run1 = harness.runNotificationWorkerOnce();
-      expect(run1.status).toBe(0);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
 
-      const sentV1 = await harness.mailpit.waitForTransactionalEmail(custEmail, "Your quotation is ready");
-      const outboxV1Id = harness.queryScalar(`
-        select id from public.workspace_transactional_email_outbox
+      const deliveredOutboxV1 = harness.queryJsonRows<{ id: string; state: string; provider: string; attempts: number }>(`
+        select id, state, provider, attempts from public.workspace_transactional_email_outbox
         where workspace_id = '${workspace.id}' and record_id = '${q1.quotationId}' and kind = 'quotation-issued'
       `);
+      expect(deliveredOutboxV1).toHaveLength(1);
+      expect(deliveredOutboxV1[0]).toMatchObject({ state: "captured", provider: "mailpit", attempts: 1 });
+      const outboxV1Id = deliveredOutboxV1[0].id;
+      const sentV1 = await harness.mailpit.waitForTransactionalEmail(custEmail, "Your quotation is ready");
+      const expectedV1Amount = formatMoney(q1.totalCents, q1.currency, "en-GB", "code");
       // EN01: Verify exact shared Message-ID format matching outbox job UUID + sender identity
       expect(sentV1.MessageID).toContain(`iq-${outboxV1Id}@notifications.instantquote.local`);
       expect(sentV1.From?.Address).toBe("notifications@instantquote.local");
@@ -722,12 +725,12 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       expect(sentV1.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
       expect(sentV1.HTML).toContain("Élodie &lt;script&gt;alert(1)&lt;/script&gt; 田中");
       expect(sentV1.HTML).toContain("Seasonal Manor Care");
-      expect(sentV1.HTML).toContain("£1,000.00");
+      expect(sentV1.HTML).toContain(expectedV1Amount);
       expect(sentV1.HTML).toContain("View quotation");
       expect(sentV1.HTML).not.toContain("<script>alert(1)</script>");
       expect(sentV1.HTML).not.toContain("<img src=x");
       expect(sentV1.Text).toContain("Seasonal Manor Care");
-      expect(sentV1.Text).toContain("£1,000.00");
+      expect(sentV1.Text).toContain(expectedV1Amount);
       expect(sentV1.Text).toContain("Quotation version: 1");
       expect(sentV1.Text).toContain("Powered by InstantQuote");
       expect(sentV1.ReplyTo?.map((r) => r.Address.toLowerCase())).toEqual([owner.user.email.toLowerCase()]);
@@ -821,25 +824,26 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       ).toBe(200);
 
       expect((await owner.api.postTransactionalEmail(workspace.id, { quote: q1.quotationId, revision: 2 })).status()).toBe(202);
-      expect(harness.runNotificationWorkerOnce().status).toBe(0);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
       const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Your quotation is ready");
       const sentV2 = allMsgsV2.find((m) => m.Text.includes("Quotation version: 2"));
       expect(sentV2).toBeDefined();
+      const expectedV2Amount = formatMoney(90_000, "GBP", "en-GB", "code");
       expect(sentV2!.HTML).toContain('<meta name="viewport"');
       expect(sentV2!.HTML).toContain("#14532d");
       expect(sentV2!.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
       expect(sentV2!.HTML).toContain("Seasonal Manor Care");
-      expect(sentV2!.HTML).toContain("£900.00");
+      expect(sentV2!.HTML).toContain(expectedV2Amount);
       expect(sentV2!.HTML).toContain("Updated terms v2");
       expect(sentV2!.HTML).not.toContain("#7c3aed");
       expect(sentV2!.HTML).not.toContain("Rebranded Studio Ltd");
-      expect(sentV2!.HTML).not.toContain("£1,000.00");
+      expect(sentV2!.HTML).not.toContain(expectedV1Amount);
       expect(sentV2!.HTML).not.toContain(aliasV1!);
       expect(sentV2!.Text).toContain("Seasonal Manor Care");
       expect(sentV2!.Text).toContain("Quotation version: 2");
-      expect(sentV2!.Text).toContain("£900.00");
+      expect(sentV2!.Text).toContain(expectedV2Amount);
       expect(sentV2!.Text).toContain("Updated terms v2");
-      expect(sentV2!.Text).not.toContain("£1,000.00");
+      expect(sentV2!.Text).not.toContain(expectedV1Amount);
       expect(sentV2!.Text).not.toContain(aliasV1!);
       const aliasV2 = sentV2!.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
       expect(aliasV2).toBeTruthy();
@@ -866,12 +870,12 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         );
         expect(bookRes.status()).toBe(201);
         const bookingId = ((await bookRes.json()) as { request: { id: string } }).request.id;
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(workspace.id);
         await harness.mailpit.waitForTransactionalEmail(custEmail, "We received your booking request");
         expect(await harness.mailpit.findMessagesFor(owner.user.email, "New booking request")).toHaveLength(0);
 
         expect((await owner.api.patchBooking(workspace.id, { booking: bookingId, status: "unavailable", version: 1 })).status()).toBe(200);
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(workspace.id);
         const unavailMail = await harness.mailpit.waitForTransactionalEmail(custEmail, "Your preferred booking date is unavailable");
         expect(unavailMail.Text).toContain(`Reference: ${bookingId}`);
         const bookAlias = unavailMail.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];

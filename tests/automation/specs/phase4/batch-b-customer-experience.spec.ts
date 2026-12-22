@@ -163,7 +163,12 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
         // Real submit WITHOUT checking optional marketing succeeds and advances to step 2 receipt
         const minCustEmail = syntheticEmail("ce15-min");
-        await publicPage.submitEnquiry("Minimal Contact Visitor", minCustEmail);
+        const [validSubmission] = await Promise.all([
+          anon.page.waitForRequest((request) =>
+            request.method() === "POST" && new URL(request.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`),
+          publicPage.submitEnquiry("Minimal Contact Visitor", minCustEmail),
+        ]);
+        const validAnswers = (validSubmission.postDataJSON() as { answers: Record<string, string | boolean> }).answers;
         await expect(publicPage.receiptHeading).toBeVisible();
         await expect(anon.page.locator("dl.enquiry-confirmation")).toContainText("Awaiting business response");
         const receiptHtml = await anon.page.content();
@@ -187,6 +192,8 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await anon.page.goto(`/quote/${form.slug}`);
         await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-layout", "single");
         await expect(anon.page.locator("ol.enquiry-steps")).toHaveCount(0);
+        await expect(anon.page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+        await expect(anon.page.locator(".enquiry-contact").getByRole("textbox", { name: /email/iu })).toBeVisible();
         await expect(anon.page.locator("form.customer-form")).toBeVisible();
         await expect(anon.page.locator(".estimate").first()).toBeVisible();
         await expect(anon.page.getByLabel(/marketing updates/iu)).toHaveCount(0);
@@ -207,7 +214,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
               name: "Phone Missing Probe",
               email: syntheticEmail("phone-req-fail"),
               consent: true,
-              answers: {},
+              answers: validAnswers,
             })
           ).status(),
         ).toBe(422);
@@ -218,7 +225,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           name: "Phone Only Visitor",
           phone: "+15550108877",
           consent: true,
-          answers: {},
+          answers: validAnswers,
         });
         expect([200, 201]).toContain(phoneOnlyRes.status());
         const phoneDb = harness.queryJsonRows<{ customer_email: string | null; customer_phone: string | null; customer_notes: string | null }>(
@@ -234,17 +241,18 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         });
         const pubEither = await publishForm(owner.api, workspace.id, pubPhone.updatedForm, savedEither.revision);
         expect(pubEither.status).toBe(200);
-        expect(
-          (
-            await anon.api.submitPublicEnquiry(form.slug, {
-              version: pubEither.updatedForm.publishedVersion,
-              submissionKey: randomUUID(),
-              name: "Blank Contact Probe",
-              consent: true,
-              answers: {},
-            })
-          ).status(),
-        ).toBe(422);
+        const blankContact = await anon.api.submitPublicEnquiry(form.slug, {
+          version: pubEither.updatedForm.publishedVersion,
+          submissionKey: randomUUID(),
+          name: "Blank Contact Probe",
+          consent: true,
+          answers: validAnswers,
+        });
+        expect(blankContact.status()).toBe(400);
+        await expect(blankContact.json()).resolves.toMatchObject({
+          contactField: "email",
+          error: "Enter an email address or phone number so the business can reply.",
+        });
       } finally {
         await anon.context.close();
       }

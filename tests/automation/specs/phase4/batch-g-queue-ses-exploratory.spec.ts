@@ -176,7 +176,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
 
         // Downgrade workspace to Free BEFORE worker executes
         harness.setWorkspacePlan(downgradeWs.id, "free");
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(downgradeWs.id);
 
         const downgradeStates = harness.queryJsonRows<{ kind: string; state: string }>(
           `select kind, state from public.workspace_transactional_email_outbox where workspace_id = '${downgradeWs.id}' and record_id = '${enq1.receipt.reference}';`,
@@ -214,6 +214,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         expect(pub2.status).toBe(200);
 
         const bulkEmails: string[] = [];
+        const bulkEnquiryIds: string[] = [];
         for (let i = 0; i < 6; i += 1) {
           const email = syntheticEmail(`iq-p4-13-bulk-${i}`);
           bulkEmails.push(email);
@@ -227,7 +228,30 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
             answers: {},
           });
           expect(res.status()).toBe(201);
+          const { receipt } = (await res.json()) as { receipt: { reference: string } };
+          bulkEnquiryIds.push(receipt.reference);
         }
+
+        const bulkRecordIds = bulkEnquiryIds.map((id) => `'${id}'`).join(", ");
+        harness.queryScalar(`
+          update public.workspace_transactional_email_outbox target
+          set due_at = (
+            select coalesce(min(other.due_at), now()) - interval '1 minute'
+            from public.workspace_transactional_email_outbox other
+            where other.workspace_id <> '${bulkWs.id}'
+              and other.state in ('queued', 'retrying', 'dispatching')
+              and other.due_at <= now()
+          )
+          where target.workspace_id = '${bulkWs.id}'
+            and target.record_id in (${bulkRecordIds})
+            and target.state = 'queued';
+        `);
+        expect(
+          Number(harness.queryScalar(`
+            select count(*)::int from public.workspace_transactional_email_outbox
+            where workspace_id = '${bulkWs.id}' and record_id in (${bulkRecordIds}) and state = 'queued';
+          `)),
+        ).toBe(bulkEnquiryIds.length * 2);
 
         // Launch two concurrent polling workers, then cleanly terminate with SIGTERM
         const workerA = harness.startNotificationWorker();
@@ -267,7 +291,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         });
         expect(subOff.status()).toBe(201);
         const enqOff = (await subOff.json()) as { receipt: { reference: string } };
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(bulkWs.id);
 
         await harness.mailpit.waitForTransactionalEmail(afterToggleEmail, "Thank you for your enquiry");
         const bizAlertsForOff = await harness.mailpit.findMessagesFor(
@@ -645,7 +669,6 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
       });
       expect((await publishForm(owner.api, workspace.id, form, savedDraft.revision)).status).toBe(200);
 
-      await harness.mailpit.clearMessages();
       const custEmail = syntheticEmail("p19-queue-safety");
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
