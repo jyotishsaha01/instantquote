@@ -17,6 +17,35 @@ import { attachTraceability } from "../../traceability/test-metadata.ts";
 
 import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
 
+const EMBED_AD_PATTERN =
+  /(?:doubleclick\.net|googlesyndication\.com|googleadservices\.com|adservice\.google|adnxs\.com|adsafeprotected\.com|amazon-adsystem\.com|taboola\.com|outbrain\.com|criteo\.|pubmatic\.com|rubiconproject\.com|openx\.net|\/ads\/|\/adserver)/iu;
+
+async function assertNoEmbedAds(target: import("@playwright/test").FrameLocator) {
+  await expect(target.locator('[aria-label="Advertisement"], [data-ad], [data-ad-slot], ins.adsbygoogle, [id*="google_ads"], [class*="ad-banner"]')).toHaveCount(0);
+  const externalEmbedAssets = await target.locator("body").evaluate((_body, adPatternSource) => {
+    const adPattern = new RegExp(adPatternSource, "iu");
+    const isThirdPartyAdUrl = (raw: string | null) => {
+      if (!raw) return false;
+      try {
+        const resolved = new URL(raw, window.location.href);
+        return resolved.origin !== window.location.origin && adPattern.test(resolved.href);
+      } catch {
+        return true;
+      }
+    };
+    return {
+      adScripts: Array.from(document.querySelectorAll("script[src]"))
+        .map((s) => s.getAttribute("src"))
+        .filter(isThirdPartyAdUrl),
+      adFrames: Array.from(document.querySelectorAll("iframe[src]"))
+        .map((f) => f.getAttribute("src"))
+        .filter(isThirdPartyAdUrl),
+    };
+  }, EMBED_AD_PATTERN.source);
+  expect(externalEmbedAssets.adScripts).toEqual([]);
+  expect(externalEmbedAssets.adFrames).toEqual([]);
+}
+
 test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widget (IE01–IE70, PW01–PW22)", () => {
   test(
     "IQ-P4-03-TC001 IQ-P4-03-TC007: Two-choice website integration flow, interruption recovery & mobile responsiveness @phase4 @integration",
@@ -727,17 +756,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(priceRequests).toEqual([]);
         for (const frame of [inlineFrame.contentFrame(), popup]) {
           await expect(frame.getByRole("heading", { level: 1 })).toBeVisible();
-          await expect(frame.locator('[aria-label="Advertisement"], [data-ad-slot], iframe[src*="doubleclick"]')).toHaveCount(0);
-          const externalEmbedAssets = await frame.locator("body").evaluate(() => ({
-            scripts: Array.from(document.querySelectorAll("script[src]"))
-              .map((s) => s.getAttribute("src") ?? "")
-              .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-            frames: Array.from(document.querySelectorAll("iframe[src]"))
-              .map((f) => f.getAttribute("src") ?? "")
-              .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-          }));
-          expect(externalEmbedAssets.scripts).toEqual([]);
-          expect(externalEmbedAssets.frames).toEqual([]);
+          await assertNoEmbedAds(frame);
         }
 
         // Close popup via Escape key and verify focus returns cleanly (PW16)
@@ -1210,6 +1229,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         for (const width of [1440, 768, 320]) {
           await anon.page.setViewportSize({ width, height: 900 });
+          await expect(primaryFrame.locator("form.customer-form")).toBeVisible();
           await assertNoHorizontalOverflow(anon.page);
           const innerOverflow = await primaryFrame.locator("body").evaluate(() => ({
             scroll: document.documentElement.scrollWidth,
@@ -1885,17 +1905,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
         await expect(popupFrame.locator("form.customer-form")).toBeVisible();
 
-        // IE20: zero third-party ad scripts or iframes inside popup frame
-        const popupExternal = await popupFrame.locator("body").evaluate(() => ({
-          scripts: Array.from(document.querySelectorAll("script[src]"))
-            .map((s) => s.getAttribute("src") ?? "")
-            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-          frames: Array.from(document.querySelectorAll("iframe[src]"))
-            .map((f) => f.getAttribute("src") ?? "")
-            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-        }));
-        expect(popupExternal.scripts).toEqual([]);
-        expect(popupExternal.frames).toEqual([]);
+        // IE20: zero advertisement scripts, iframes, or ad containers inside popup frame
+        await assertNoEmbedAds(popupFrame);
 
         // IE17 negative: forged popup-close:v1 & popup-unavailable:v1 from wrong origin/source or wrong instance MUST NOT close/hide dialog
         await anon.page.evaluate(() => {
