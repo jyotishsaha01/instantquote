@@ -1,0 +1,14 @@
+✔ renders a branded plain-text subject and body without recursively substituting customer text (4.044875ms)
+✔ rejects unknown or malformed placeholders and missing quotation link (1.302291ms)
+✔ rejects unsafe substitution values and unexpected link formats (0.314083ms)
+✔ enforces template and rendered length limits (0.102959ms)
+✔ EN02–09 · renders the entire matrix as branded HTML and text with safe unique actions (3.117875ms)
+✔ EN14–17 · checks the signed SNS envelope, bound topic and certificate URL before accepting feedback (99.430666ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 386.663292

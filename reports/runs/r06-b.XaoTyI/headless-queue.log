@@ -1,0 +1,53 @@
+
+Running 3 tests using 1 worker
+
+(node:99769) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:19:3 › Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20) › IQ-P4-13-TC001: Paid vs Free enquiry notification queueing, branded customer/business Mailpit HTML & plain text, and Free essential auth isolation @phase4 @email @e2e (19.6s)
+(node:1481) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [chromium] › tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:351:3 › Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Webhooks & Exploratory (EN01–EN20) › IQ-P4-13-TC006 / P4-G-EXP-02: Provider SNS webhook security, monotone state transitions (bounce/complaint suppression), header injection & Seed-412 fault retry @phase4 @email @security @exploratory (4.3s)
+  ✓  3 [chromium] › tests/automation/specs/phase4/batch-g-queue-ses-exploratory.spec.ts:521:3 › Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Webhooks & Exploratory (EN01–EN20) › EN12: Provider failure schedules a retry, recovery delivers once and exhaustion stays terminal @phase4 @email (3.8s)
+
+
+  1) [chromium] › tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:19:3 › Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20) › IQ-P4-13-TC001: Paid vs Free enquiry notification queueing, branded customer/business Mailpit HTML & plain text, and Free essential auth isolation @phase4 @email @e2e 
+
+    TimeoutError: locator.getAttribute: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Quotation sharing').getByRole('link', { name: 'Email', exact: true })
+
+
+      189 |         await sharePage.goto({ form: freeForm.id, share: true });
+      190 |         const emailLink = sharePage.shareSection.getByRole("link", { name: "Email", exact: true });
+    > 191 |         const shareHref = await emailLink.getAttribute("href");
+          |                                           ^
+      192 |         expect(shareHref).toMatch(/^mailto:/u);
+      193 |         const mail = new URL(shareHref!);
+      194 |         expect(mail.searchParams.get("subject")).toBe("Cleaning estimate");
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:191:43
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-b.XaoTyI/headless-queue-artifacts/phase4-batch-g-email-notif-4df50--isolation-phase4-email-e2e-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-g-email-notifications.spec.ts:19:3 › Batch G — Phase 4.13 Transactional Email Notifications & Templates (EN01–EN20) › IQ-P4-13-TC001: Paid vs Free enquiry notification queueing, branded customer/business Mailpit HTML & plain text, and Free essential auth isolation @phase4 @email @e2e 
+  2 passed (30.0s)

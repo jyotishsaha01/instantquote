@@ -1,0 +1,34 @@
+✔ empty execution produces zero NaN/undefined and marks suites not-run (111.822208ms)
+✔ complete Phase 1-3 execution reconciles 1,233 granular + 654 reqs + 17 stages without double counting (94.649416ms)
+✔ partial batch execution ignores stale unselected batch JSON files (71.549959ms)
+✔ failed, blocked, and deferred statuses are tracked separately and never counted as passed (77.482125ms)
+✔ Phase 4 manifest keeps all 122 cases Not Run, 381 reqs UNVERIFIED, and preserves DEF-01..DEF-10 (100.558917ms)
+✔ stale Phase 4 results for mismatched commit SHA are rejected and forced back to Not Run (74.981875ms)
+✔ Phase 4 linked runner results are counted once and cannot pass an entire workbook case (111.127458ms)
+✔ dashboard refuses a matching-run passing subset as complete release evidence (37.378584ms)
+✔ env safety blocks production, hosted supabase, and non-loopback targets unless allowlisted (2.021042ms)
+✔ financial oracle & analytics calculations match independent golden expectations (111.543375ms)
+✔ phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Section 14.4 Batch B (30 reqs / 11 cases), HC17, DEF-01..DEF-10, unresolved validation (1.750542ms)
+✔ independent QR decoder rejects malformed SVGs/PNGs safely (20.927125ms)
+✔ independent PDF inspector validates PDF headers, rejects malformed bytes, and parses synthetic pages/text (2.18875ms)
+✔ pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests (2328.8645ms)
+✔ workload profiles enforce bounded limits and accurate p95 latency calculation (0.290125ms)
+✔ selection intersects batches, browser and tags and excludes opt-in workloads by default (0.4035ms)
+✔ Phase 4 evidence is blocked when selected checks are skipped, unstarted, flaky, or interrupted (0.620292ms)
+✔ release evidence matches the exact selected spec and browser list independently of row order (0.807208ms)
+✔ release evidence rejects missing or mismatched run identity, commits, and report-level errors (0.1935ms)
+✔ release evidence rejects every nonclean outcome even if every selected identity is present (0.18275ms)
+✔ only a complete clean execution of every selected variation can be reported as passed (0.203416ms)
+✔ PDF inspection resolves per-page font maps with colliding glyph IDs (0.71125ms)
+✔ Phase 3 launch options preserve pipeline headed mode and validated slow motion (0.121125ms)
+✔ continuation register classifies every pinned requirement and preserves unrun application evidence (9.431875ms)
+✔ workspace plan fixtures use distinct workspace and purpose keys and reject invalid inputs (1.86425ms)
+✔ workspace plan fixture writes against the pinned policy migrations in disposable PostgreSQL (3245.573542ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3509.623458

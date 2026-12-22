@@ -30783,5 +30783,504 @@
       ]
     },
     "preserved": "Existing R05 records, classifications, unresolved investigations, release gates and evidence remain in place."
+  },
+  "r06B": {
+    "baseline": "5a41bf1123ea829e7419dc7eae8c7a4a3bc12f73",
+    "queueFromR05H": {
+      "R06-B": {
+        "failed": [
+          "IQ-P4-13-TC001",
+          "IQ-P4-13-TC006"
+        ],
+        "partial": [
+          "IQ-P4-13-TC005",
+          "IQ-P4-E2E-TC017"
+        ]
+      },
+      "R06-C": {
+        "failed": [
+          "IQ-P4-08-TC001"
+        ],
+        "partial": [
+          "IQ-P4-02-TC001",
+          "IQ-P4-E2E-TC011"
+        ],
+        "next": "Carry forward R06-A focus/layout passes. Reconcile remaining exact workbook steps, the single-fixture lost-response sequence and booking P18."
+      },
+      "R06-D": {
+        "failed": [],
+        "partial": [
+          "IQ-P4-05-TC002",
+          "IQ-P4-E2E-TC026"
+        ],
+        "next": "Separate physical/native sharing under DEF-06; diagnose representative catalogue navigation without rerunning the 70-template matrix."
+      },
+      "R06-E": {
+        "failed": [
+          "IQ-P4-REG-TC005",
+          "IQ-P4-REG-TC006"
+        ],
+        "partial": [
+          "IQ-P4-E2E-TC010"
+        ],
+        "next": "Resolve RT04/ES12 contract before changing behaviour and exercise exact $2,349-to-$2,374 stale-version fixture. These REG cases are pricing, not email."
+      },
+      "R06-F": {
+        "next": "Reconcile remaining gates after C–E. Retain external provider and observability evidence, real email clients, devices and independent approval."
+      }
+    },
+    "findings": [
+      {
+        "id": "TC001/TC006",
+        "classification": "automation and environment isolation",
+        "rootCause": "Global claims are capped at eight jobs across all workspaces. Retained shared backlog and queued target rows are consistent with starvation; historical claim order is unavailable. The customer assertion also expected a symbol rather than the configured currency code.",
+        "fix": "Workspace-scoped worker, current loopback app origin, exact persisted states and correct currency code. No global Mailpit clear."
+      },
+      {
+        "id": "PDF16 handoff",
+        "classification": "automation defect",
+        "rootCause": "The route returns 202 for queue acceptance; the default subject is Your quotation is ready. Tests expected 201 and searched for the quotation title as the subject. Later fixture used obsolete enquiry submission and issue contracts.",
+        "fix": "Assert 202, queued then captured, receipt and branded title, emailed alias PDF parity, zero attachments, revocation, the current enquiry contract and workspace permissions.",
+        "evidence": [
+          "reports/runs/r06-b.XaoTyI/ui-final.log",
+          "reports/runs/r06-b.XaoTyI/ui-headless-final.log"
+        ]
+      },
+      {
+        "id": "EN20 manual email",
+        "classification": "application accessibility and automation locator",
+        "rootCause": "The email link appeared unnamed in the browser accessibility tree. The test searched the tablist rather than its active panel.",
+        "fix": "Explicit accessible Email name and correct panel-based selector; verify mailto encoding and fallback without opening an external composer.",
+        "evidence": [
+          "reports/runs/r06-b.XaoTyI/ui-final.log",
+          "reports/runs/r06-b.XaoTyI/ui-headless-final.log",
+          "reports/runs/r06-b.XaoTyI/webkit-free-email.log"
+        ]
+      },
+      {
+        "id": "EN12–EN17",
+        "classification": "local assertion gap",
+        "fix": "Actual worker and durable outbox with simulated accepted/lost response, no blind resend, signed synthetic feedback through production verifier and parser, separate sent and delivered state transitions, duplicate/late event handling and future-send suppression.",
+        "evidence": [
+          "reports/runs/r06-b.XaoTyI/headless-queue.log",
+          "reports/runs/r06-b.XaoTyI/integration-signed-local.log"
+        ]
+      }
+    ],
+    "retainedPartial": [
+      {
+        "id": "EN09",
+        "unverified": "Actual Outlook, Apple Mail and Gmail rendering and client-transformed contrast/accessibility.",
+        "assessment": "R05-G responsive previews, Mailpit HTML/plain-text, semantic CTA, local numeric contrast and the tested event matrix supply local evidence. A browser and Mailpit cannot stand in for these clients.",
+        "dependency": "DEF-02 real email clients and manual accessibility."
+      },
+      {
+        "id": "EN14",
+        "unverified": "Live provider acceptance, delivery callback and ISP outcome.",
+        "assessment": "Local capture, simulated accepted/lost-response, and separately signed sent then delivered events persisted against a real job.",
+        "dependency": "DEF-03 approved AWS configuration and actual production evidence."
+      },
+      {
+        "id": "EN17 / IQ-P4-13-TC006 / IQ-P4-E2E-TC017",
+        "unverified": "Enabled SNS HTTP ingress with actual signing certificate chain, configured topic and live bounce/complaint feedback.",
+        "assessment": "Verified local HTTP rejection; verified synthetic signed events and applied them to database state with replay, monotonicity, recipient mismatch and suppression checks. The endpoint is deliberately unavailable in local mode. No true provider callback inferred.",
+        "dependency": "DEF-03 separately authorized SES/SNS environment."
+      }
+    ],
+    "validation": {
+      "browserAttempts": {
+        "headed": {
+          "passed": 1,
+          "failed": 2,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/headed.log"
+        },
+        "headed-retest": {
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/headed-retest.log"
+        },
+        "headless-queue": {
+          "passed": 2,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/headless-queue.log"
+        },
+        "ui-final": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/ui-final.log"
+        },
+        "ui-headless-final": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/ui-headless-final.log"
+        },
+        "webkit-free-email": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "evidence": "reports/runs/r06-b.XaoTyI/webkit-free-email.log"
+        }
+      },
+      "integration": "Two selected leaf checks and their parent passed. No-match attempts were not counted as test-body passes.",
+      "unit": "6 passed",
+      "framework": "26 passed",
+      "typeScript": "Passed",
+      "evidence": [
+        "reports/runs/r06-b.XaoTyI/integration-signed-local.log",
+        "reports/runs/r06-b.XaoTyI/unit.log",
+        "reports/runs/r06-b.XaoTyI/framework.log",
+        "reports/runs/r06-b.XaoTyI/typescript-final.log"
+      ]
+    },
+    "coverage": {
+      "requirements381": {
+        "source": "requirements[].id and coverage; all static classifications unchanged. Generated runtime fields remain historical.",
+        "staticCounts": {
+          "Complete automated assertion coverage": 315,
+          "Partial": 52,
+          "External": 8,
+          "Manual-only": 5,
+          "Deferred": 1
+        }
+      },
+      "workbook122": {
+        "before": {
+          "passed": 109,
+          "partially-executed": 7,
+          "external": 1,
+          "failed": 5
+        },
+        "after": {
+          "passed": 111,
+          "partially-executed": 7,
+          "external": 1,
+          "failed": 3
+        },
+        "r05HExternalPlaceholder": "IQ-P4-03-TC009 is external in the workbook, skipped in Playwright.",
+        "overrides": {
+          "IQ-P4-13-TC001": {
+            "before": "failed",
+            "after": "passed",
+            "reason": "Paid delivery and preferences, phone-only persistence, Free core and manual email, and essential recovery passed.",
+            "evidence": [
+              "reports/runs/r06-b.XaoTyI/ui-final.log",
+              "reports/runs/r06-b.XaoTyI/ui-headless-final.log",
+              "reports/runs/r06-b.XaoTyI/webkit-free-email.log"
+            ]
+          },
+          "IQ-P4-13-TC005": {
+            "before": "partially-executed",
+            "after": "passed",
+            "reason": "R05-G concurrency plus tested local transient/exhausted retry, durable records, accepted/lost response with no resend and distinct sent/delivered states.",
+            "evidence": [
+              "reports/runs/r06-b.XaoTyI/headless-queue.log",
+              "reports/runs/r06-b.XaoTyI/integration-signed-local.log"
+            ]
+          },
+          "IQ-P4-13-TC006": {
+            "before": "failed",
+            "after": "partially-executed",
+            "reason": "Scoped suppression and local HTTP rejection passed. Signed synthetic feedback was verified and applied to actual outbox rows. Enabled SES/SNS HTTP ingress and real sender/domain readiness remain external.",
+            "evidence": [
+              "reports/runs/r06-b.XaoTyI/headed.log",
+              "reports/runs/r06-b.XaoTyI/headless-queue.log",
+              "reports/runs/r06-b.XaoTyI/integration-signed-local.log"
+            ]
+          },
+          "IQ-P4-E2E-TC017": {
+            "before": "partially-executed",
+            "after": "partially-executed",
+            "reason": "Existing journey plus local signed feedback verifies projected state and suppression. Authenticated live HTTP ingress and actual provider delivery remain unverified.",
+            "evidence": [
+              "reports/runs/r06-b.XaoTyI/integration-signed-local.log",
+              "reports/runs/r06-b.XaoTyI/headless-queue.log"
+            ]
+          }
+        },
+        "runtimeById": {
+          "IQ-P4-01-TC001": "passed",
+          "IQ-P4-01-TC002": "passed",
+          "IQ-P4-01-TC003": "passed",
+          "IQ-P4-01-TC004": "passed",
+          "IQ-P4-01-TC005": "passed",
+          "IQ-P4-02-TC001": "partially-executed",
+          "IQ-P4-02-TC002": "passed",
+          "IQ-P4-02-TC003": "passed",
+          "IQ-P4-02-TC004": "passed",
+          "IQ-P4-02-TC005": "passed",
+          "IQ-P4-02-TC006": "passed",
+          "IQ-P4-03-TC001": "passed",
+          "IQ-P4-03-TC002": "passed",
+          "IQ-P4-03-TC003": "passed",
+          "IQ-P4-03-TC004": "passed",
+          "IQ-P4-03-TC005": "passed",
+          "IQ-P4-03-TC006": "passed",
+          "IQ-P4-03-TC007": "passed",
+          "IQ-P4-03-TC008": "passed",
+          "IQ-P4-03-TC009": "external",
+          "IQ-P4-03-TC010": "passed",
+          "IQ-P4-03-TC011": "passed",
+          "IQ-P4-04-TC001": "passed",
+          "IQ-P4-04-TC002": "passed",
+          "IQ-P4-04-TC003": "passed",
+          "IQ-P4-04-TC004": "passed",
+          "IQ-P4-05-TC001": "passed",
+          "IQ-P4-05-TC002": "partially-executed",
+          "IQ-P4-05-TC003": "passed",
+          "IQ-P4-05-TC004": "passed",
+          "IQ-P4-06-TC001": "passed",
+          "IQ-P4-06-TC002": "passed",
+          "IQ-P4-06-TC003": "passed",
+          "IQ-P4-07-TC001": "passed",
+          "IQ-P4-07-TC002": "passed",
+          "IQ-P4-07-TC003": "passed",
+          "IQ-P4-07-TC004": "passed",
+          "IQ-P4-07-TC005": "passed",
+          "IQ-P4-07-TC006": "passed",
+          "IQ-P4-07-TC007": "passed",
+          "IQ-P4-08-TC001": "failed",
+          "IQ-P4-08-TC002": "passed",
+          "IQ-P4-08-TC003": "passed",
+          "IQ-P4-08-TC004": "passed",
+          "IQ-P4-09-TC001": "passed",
+          "IQ-P4-09-TC002": "passed",
+          "IQ-P4-09-TC003": "passed",
+          "IQ-P4-09-TC004": "passed",
+          "IQ-P4-09-TC005": "passed",
+          "IQ-P4-10-TC001": "passed",
+          "IQ-P4-10-TC002": "passed",
+          "IQ-P4-10-TC003": "passed",
+          "IQ-P4-10-TC004": "passed",
+          "IQ-P4-11-TC001": "passed",
+          "IQ-P4-11-TC002": "passed",
+          "IQ-P4-11-TC003": "passed",
+          "IQ-P4-11-TC004": "passed",
+          "IQ-P4-11-TC005": "passed",
+          "IQ-P4-12-TC001": "passed",
+          "IQ-P4-12-TC002": "passed",
+          "IQ-P4-12-TC003": "passed",
+          "IQ-P4-12-TC004": "passed",
+          "IQ-P4-12-TC005": "passed",
+          "IQ-P4-13-TC001": "passed",
+          "IQ-P4-13-TC002": "passed",
+          "IQ-P4-13-TC003": "passed",
+          "IQ-P4-13-TC004": "passed",
+          "IQ-P4-13-TC005": "passed",
+          "IQ-P4-13-TC006": "partially-executed",
+          "IQ-P4-13-TC007": "passed",
+          "IQ-P4-13-TC008": "passed",
+          "IQ-P4-14-TC001": "passed",
+          "IQ-P4-14-TC002": "passed",
+          "IQ-P4-14-TC003": "passed",
+          "IQ-P4-15-TC001": "passed",
+          "IQ-P4-15-TC002": "passed",
+          "IQ-P4-15-TC003": "passed",
+          "IQ-P4-15-TC004": "passed",
+          "IQ-P4-15-TC005": "passed",
+          "IQ-P4-15-TC006": "passed",
+          "IQ-P4-15-TC007": "passed",
+          "IQ-P4-E2E-TC001": "passed",
+          "IQ-P4-E2E-TC002": "passed",
+          "IQ-P4-E2E-TC003": "passed",
+          "IQ-P4-E2E-TC004": "passed",
+          "IQ-P4-E2E-TC005": "passed",
+          "IQ-P4-E2E-TC006": "passed",
+          "IQ-P4-E2E-TC007": "passed",
+          "IQ-P4-E2E-TC008": "passed",
+          "IQ-P4-E2E-TC009": "passed",
+          "IQ-P4-E2E-TC010": "partially-executed",
+          "IQ-P4-E2E-TC011": "partially-executed",
+          "IQ-P4-E2E-TC012": "passed",
+          "IQ-P4-E2E-TC013": "passed",
+          "IQ-P4-E2E-TC014": "passed",
+          "IQ-P4-E2E-TC015": "passed",
+          "IQ-P4-E2E-TC016": "passed",
+          "IQ-P4-E2E-TC017": "partially-executed",
+          "IQ-P4-E2E-TC018": "passed",
+          "IQ-P4-E2E-TC019": "passed",
+          "IQ-P4-E2E-TC020": "passed",
+          "IQ-P4-E2E-TC021": "passed",
+          "IQ-P4-E2E-TC022": "passed",
+          "IQ-P4-E2E-TC023": "passed",
+          "IQ-P4-E2E-TC024": "passed",
+          "IQ-P4-E2E-TC025": "passed",
+          "IQ-P4-E2E-TC026": "partially-executed",
+          "IQ-P4-E2E-TC027": "passed",
+          "IQ-P4-E2E-TC028": "passed",
+          "IQ-P4-E2E-TC029": "passed",
+          "IQ-P4-REG-TC001": "passed",
+          "IQ-P4-REG-TC002": "passed",
+          "IQ-P4-REG-TC003": "passed",
+          "IQ-P4-REG-TC004": "passed",
+          "IQ-P4-REG-TC005": "failed",
+          "IQ-P4-REG-TC006": "failed",
+          "IQ-P4-REG-TC007": "passed",
+          "IQ-P4-REG-TC008": "passed",
+          "IQ-P4-REG-TC009": "passed",
+          "IQ-P4-REG-TC010": "passed",
+          "IQ-P4-REG-TC011": "passed",
+          "IQ-P4-REG-TC012": "passed"
+        }
+      },
+      "priority61": {
+        "before": {
+          "partial": 40,
+          "passed": 9,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1,
+          "failed": 1
+        },
+        "after": {
+          "partial": 41,
+          "passed": 9,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1
+        },
+        "runtimeById": {
+          "HP11": "partial",
+          "CE12": "partial",
+          "IE03": "partial",
+          "IE11": "passed",
+          "IE12": "passed",
+          "IE13": "passed",
+          "IE18": "partial",
+          "IE26": "passed",
+          "IE27": "external",
+          "IE28": "passed",
+          "IE34": "manual-only",
+          "IE36": "partial",
+          "IE38": "partial",
+          "IE39": "external",
+          "IE41": "external",
+          "IE42": "deferred",
+          "IE47": "external",
+          "IE48": "partial",
+          "PW07": "partial",
+          "PW15": "passed",
+          "PW16": "passed",
+          "PW17": "partial",
+          "SQ03": "partial",
+          "SQ04": "partial",
+          "SQ05": "partial",
+          "SQ06": "partial",
+          "SQ11": "partial",
+          "SQ19": "partial",
+          "SQ21": "partial",
+          "SQ22": "partial",
+          "SQ24": "external",
+          "HC08": "partial",
+          "HC09": "partial",
+          "HC11": "passed",
+          "HC12": "partial",
+          "HC13": "partial",
+          "HC17": "partial",
+          "ES30": "partial",
+          "LM12": "passed",
+          "PDF11": "partial",
+          "QA15": "partial",
+          "EN09": "partial",
+          "EN14": "partial",
+          "EN16": "external",
+          "EN17": "partial",
+          "BA15": "partial",
+          "SP14": "partial",
+          "SP15": "partial",
+          "SP16": "partial",
+          "SP18": "partial",
+          "SP19": "partial",
+          "SP23": "partial",
+          "RT01": "partial",
+          "RT03": "partial",
+          "RT04": "partial",
+          "RT07": "partial",
+          "RT08": "partial",
+          "RT09": "external",
+          "RT10": "partial",
+          "RT11": "manual-only",
+          "RT18": "external"
+        }
+      },
+      "mandatoryE2E25": {
+        "counts": {
+          "passed": 15,
+          "failed": 0,
+          "partial": 4,
+          "external": 3,
+          "manualOnly": 3,
+          "blocked": 0,
+          "notRun": 0,
+          "skipped": 0,
+          "total": 25
+        },
+        "runtimeById": {
+          "IQ-P4-E2E-TC001": "passed",
+          "IQ-P4-E2E-TC002": "passed",
+          "IQ-P4-E2E-TC003": "passed",
+          "IQ-P4-E2E-TC004": "external",
+          "IQ-P4-E2E-TC005": "external",
+          "IQ-P4-E2E-TC006": "external",
+          "IQ-P4-E2E-TC007": "passed",
+          "IQ-P4-E2E-TC008": "passed",
+          "IQ-P4-E2E-TC009": "manual-only",
+          "IQ-P4-E2E-TC010": "partial",
+          "IQ-P4-E2E-TC011": "partial",
+          "IQ-P4-E2E-TC012": "passed",
+          "IQ-P4-E2E-TC013": "passed",
+          "IQ-P4-E2E-TC014": "passed",
+          "IQ-P4-E2E-TC015": "passed",
+          "IQ-P4-E2E-TC016": "passed",
+          "IQ-P4-E2E-TC017": "partial",
+          "IQ-P4-E2E-TC018": "passed",
+          "IQ-P4-E2E-TC019": "passed",
+          "IQ-P4-E2E-TC020": "manual-only",
+          "IQ-P4-E2E-TC021": "passed",
+          "IQ-P4-E2E-TC022": "passed",
+          "IQ-P4-E2E-TC023": "passed",
+          "IQ-P4-E2E-TC024": "manual-only",
+          "IQ-P4-E2E-TC025": "partial"
+        }
+      },
+      "previousPhaseRegression12": {
+        "counts": {
+          "passed": 10,
+          "failed": 2,
+          "partial": 0,
+          "external": 0,
+          "manualOnly": 0,
+          "deferred": 0,
+          "blocked": 0,
+          "notRun": 0,
+          "total": 12
+        },
+        "runtimeById": {
+          "IQ-P4-REG-TC001": "passed",
+          "IQ-P4-REG-TC002": "passed",
+          "IQ-P4-REG-TC003": "passed",
+          "IQ-P4-REG-TC004": "passed",
+          "IQ-P4-REG-TC005": "failed",
+          "IQ-P4-REG-TC006": "failed",
+          "IQ-P4-REG-TC007": "passed",
+          "IQ-P4-REG-TC008": "passed",
+          "IQ-P4-REG-TC009": "passed",
+          "IQ-P4-REG-TC010": "passed",
+          "IQ-P4-REG-TC011": "passed",
+          "IQ-P4-REG-TC012": "passed"
+        }
+      }
+    },
+    "preserved": "Original audit, R05-A–H, R06-A, prior evidence and DEF-01–DEF-10. No production access, database reset, commit, push, or subsequent stage."
   }
 }

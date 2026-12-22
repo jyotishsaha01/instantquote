@@ -1,0 +1,10 @@
+✔ phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Section 14.4 Batch B (30 reqs / 11 cases), HC17, DEF-01..DEF-10, unresolved validation (2.842375ms)
+✔ continuation register classifies every pinned requirement and preserves unrun application evidence (7.05375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.511125

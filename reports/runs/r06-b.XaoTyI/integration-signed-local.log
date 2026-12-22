@@ -1,0 +1,13 @@
+Selected: ['TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together', 'EN01–20 · paid event matrix, secure links, provider recovery, suppression and entitlement recheck'] | excluded sibling titles: 33
+▶ published quote enquiries
+  ✔ TC-M11-R02-01 recalculates the estimate and commits contact, version, consent and notification together (311.924125ms)
+  ✔ EN01–20 · paid event matrix, secure links, provider recovery, suppression and entitlement recheck (2537.069625ms)
+✔ published quote enquiries (4223.642958ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4492.3235

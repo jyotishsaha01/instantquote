@@ -319,6 +319,7 @@ export class SupabaseTestHarness {
     return {
       ...process.env,
       INSTANTQUOTE_ENV: "local",
+      INSTANTQUOTE_APP_ORIGIN: this.env.baseURL,
       INSTANTQUOTE_EMAIL_PROVIDER: "",
       INSTANTQUOTE_SES_SEND_ENABLED: "0",
       INSTANTQUOTE_MAILPIT_URL: this.env.mailpitUrl,

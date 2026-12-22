@@ -1,9 +1,10 @@
 import { emailDigest, processTransactionalEmailBatch, transactionalMessageId } from "../src/server/transactional-email-jobs.ts";
 import { mailpitTransactionalTransport } from "../src/server/transactional-email-delivery.ts";
+import { sesDeliveryEvent, snsCanonical, verifiedSnsEnvelope } from "../src/server/ses-feedback.ts";
 import { test } from "node:test";
 import { performanceFixture, seedBusinessPerformance } from "./business-performance-fixture.mjs";
 import assert from "node:assert/strict";
-import { createHash, createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import sharp from "sharp";
@@ -2721,19 +2722,52 @@ test("published quote enquiries", async (t) => {
     const pending=await issue(suppressAddress);
     assert.equal((await studio.actor.tab.save(prefsPath,"POST",{quote:pending.quotation.id,revision:1})).status,202);
     let attempts=0;
-    const ambiguous={provider:"ses",send:async()=>{attempts++;return {state:"unconfirmed"};}};
+    const providerAcceptances = [];
+    const ambiguous={provider:"ses",send:async({eventId})=>{
+      attempts++;
+      providerAcceptances.push(eventId); // The simulated provider accepted the message but its response was lost.
+      return {state:"unconfirmed"};
+    }};
     await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
     await processTransactionalEmailBatch(fixtures,ambiguous,studio.id);
     assert.equal(attempts,1);
     const unresolved=(await jobs()).find((job)=>job.record_id===pending.quotation.id);
     assert.equal(unresolved.state,"unconfirmed");
+    assert.deepEqual(providerAcceptances,[unresolved.id]);
     const feedback={p_id:unresolved.id,p_receipt:"fixture-accepted",p_recipient:emailDigest(suppressAddress),p_status:"bounced",p_suppress:true};
     assert.equal((await studio.actor.client.rpc("record_transactional_email_event",feedback)).error?.code,"42501");
+    const {privateKey,publicKey} = generateKeyPairSync("rsa",{modulusLength:2048});
+    const topic = {arn:"arn:aws:sns:us-east-1:123456789012:instantquote-test",hostname:"sns.us-east-1.amazonaws.com"};
+    async function applyProviderFeedback(eventType) {
+      const event = {
+        eventType, bounce:{bounceType:"Permanent"},
+        mail:{messageId:feedback.p_receipt,destination:[suppressAddress],tags:{instantquote_job:[unresolved.id]}},
+      };
+      const envelope = {
+        Type:"Notification",Message:JSON.stringify(event),MessageId:randomUUID(),Timestamp:new Date().toISOString(),
+        TopicArn:topic.arn,SignatureVersion:"2",SigningCertURL:`https://${topic.hostname}/SimpleNotificationService-localfixture.pem`,
+      };
+      const signature = sign("RSA-SHA256",Buffer.from(snsCanonical(envelope)),privateKey).toString("base64");
+      assert.equal(await verifiedSnsEnvelope({...envelope,Signature:signature},topic,async()=>publicKey),true);
+      const decoded = sesDeliveryEvent(envelope.Message);
+      assert.ok(decoded);
+      const result = await fixtures.rpc("record_transactional_email_event",{
+        p_id:decoded.id,p_receipt:decoded.receipt,p_recipient:emailDigest(decoded.address),
+        p_status:decoded.status,p_suppress:decoded.suppress,
+      });
+      assert.equal(result.error,null);
+      assert.equal(result.data,true);
+    }
+    await applyProviderFeedback("Send");
+    assert.equal((await jobs()).find((job)=>job.id===unresolved.id).state,"sent");
+    await applyProviderFeedback("Delivery");
+    await applyProviderFeedback("Delivery");
+    assert.equal((await jobs()).find((job)=>job.id===unresolved.id).state,"delivered");
     assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_recipient:emailDigest(customerEmail)})).data,false);
-    assert.equal((await fixtures.rpc("record_transactional_email_event",feedback)).data,true);
-    assert.equal((await fixtures.rpc("record_transactional_email_event",feedback)).data,true);
-    assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_status:"complained"})).data,true);
-    assert.equal((await fixtures.rpc("record_transactional_email_event",{...feedback,p_status:"delivered",p_suppress:false})).data,true);
+    await applyProviderFeedback("Bounce");
+    await applyProviderFeedback("Bounce");
+    await applyProviderFeedback("Complaint");
+    await applyProviderFeedback("Delivery");
     assert.equal((await jobs()).find((job)=>job.id===unresolved.id).state,"complained");
     const suppressed=await issue(suppressAddress);
     assert.equal((await studio.actor.tab.save(prefsPath,"POST",{quote:suppressed.quotation.id,revision:1})).status,202);

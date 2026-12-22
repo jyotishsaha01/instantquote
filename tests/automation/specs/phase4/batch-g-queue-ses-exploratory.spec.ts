@@ -473,7 +473,7 @@ test.describe("Batch G — Phase 4.13 Queue Resilience, Worker Recovery, SES Web
         revision: secondQuote.revision,
       });
       expect(suppressedQueueRes.status()).toBe(202);
-      expect(harness.runNotificationWorkerOnce().status).toBe(0);
+      await harness.runWorkspaceNotificationBatch(workspace.id);
       expect(
         harness.queryScalar(
           `select state from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${secondQuote.quotationId}';`,

@@ -762,7 +762,6 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(parsedMulti.fullText).toContain(formatMoney(multiOracle.totalCents, "GBP", "en-GB"));
 
       // 3) PDF16 + PDF18: Paid Email Handoff (private link, zero raw attachments), Enquiry PDF Shared Engine, Revocation & Member RBAC
-      await harness.mailpit.clearMessages();
       const prefs = (await (await owner.api.getTransactionalEmail(workspace.id)).json()) as { version: number };
       expect(
         (
@@ -781,9 +780,15 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const { token: q1Token, generation: q1Gen } = (await shareCreate.json()) as { token: string; generation: string };
 
       const sendMailRes = await owner.api.postTransactionalEmail(workspace.id, { quote: q1Id, revision: 2 });
-      expect(sendMailRes.status()).toBe(201);
-      expect(harness.runNotificationWorkerOnce().status).toBe(0);
-      const sentMail = await harness.mailpit.waitForTransactionalEmail(q1CustomerEmail, "End of Tenancy Deep Clean");
+      expect(sendMailRes.status()).toBe(202);
+      expect(await sendMailRes.json()).toEqual({ queued: true });
+      const pdfHandoffState = () => harness.queryScalar(`select state from public.workspace_transactional_email_outbox
+        where workspace_id = '${workspace.id}' and record_id = '${q1Id}' and revision = 2 and kind = 'quotation-issued';`);
+      expect(pdfHandoffState()).toBe("queued");
+      await harness.runWorkspaceNotificationBatch(workspace.id);
+      expect(pdfHandoffState()).toBe("captured");
+      const sentMail = await harness.mailpit.waitForTransactionalEmail(q1CustomerEmail, "Your quotation is ready");
+      expect(sentMail.Text).toContain("End of Tenancy Deep Clean");
       const aliasMatch = sentMail.Text.match(/\/quotation#([A-Za-z0-9_-]+)/u);
       expect(aliasMatch).not.toBeNull();
       const emailAliasToken = aliasMatch![1];
@@ -827,22 +832,26 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const formDraft = await readDraft(owner.api, workspace.id, form.id);
       const savedFormDraft = await saveDraftPatch(owner.api, workspace.id, form.id, formDraft.revision, {
         ...formDraft.configuration,
+        pricingModel: undefined, conditions: undefined,
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
       });
       const published = await publishForm(owner.api, workspace.id, form, savedFormDraft.revision);
       expect(published.status).toBe(200);
       const enqRes = await owner.api.submitPublicEnquiry(published.updatedForm.slug, {
-        customerName: "Enquiry PDF Client",
-        customerEmail: syntheticEmail("enq-pdf"),
-        answers: { rooms: 2 },
+        version: published.updatedForm.publishedVersion,
+        submissionKey: randomUUID(),
+        consent: true,
+        name: "Enquiry PDF Client",
+        email: syntheticEmail("enq-pdf"),
+        answers: { rooms: "2" },
       });
       expect(enqRes.status()).toBe(201);
-      const { receipt } = (await enqRes.json()) as { receipt: { id: string } };
-      const convRes = await owner.api.createEnquiryQuotation(workspace.id, receipt.id);
+      const { receipt } = (await enqRes.json()) as { receipt: { reference: string } };
+      const convRes = await owner.api.createEnquiryQuotation(workspace.id, receipt.reference, { validUntil: q1Draft.validUntil, terms: "" });
       expect(convRes.status()).toBe(201);
       const { quotation: convQuote } = (await convRes.json()) as { quotation: { id: string } };
-      const enqPdf = await owner.api.getEnquiryQuotationPdf(workspace.id, receipt.id);
+      const enqPdf = await owner.api.getEnquiryQuotationPdf(workspace.id, receipt.reference);
       expect(enqPdf.status()).toBe(200);
       expect(inspectPdfBuffer(Buffer.from(await enqPdf.body()))).toEqual(
         inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, convQuote.id, 1)).body())),
@@ -850,7 +859,7 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
 
       // Member role is forbidden (403) from issued quotation PDF endpoints
       expect((await member.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).status()).toBe(403);
-      expect((await member.api.getEnquiryQuotationPdf(workspace.id, receipt.id)).status()).toBe(403);
+      expect((await member.api.getEnquiryQuotationPdf(workspace.id, receipt.reference)).status()).toBe(403);
 
       // 4) PDF18 Concurrency burst protection in isolated starter workspace (concurrentLimit = 4 -> 6 parallel requests yield 200 PDF or 429 Retry-After, zero 500s)
       const { workspace: burstWs, owner: burstOwner } = await provisionWorkspaceWithPlan({ plan: "starter", currency: "USD" });

@@ -94,15 +94,14 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         ]);
 
         // Worker processes outbox into local Mailpit
-        const workerRun = harness.runNotificationWorkerOnce();
-        expect(workerRun.status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(growthWs.id);
 
         const custMail = await harness.mailpit.waitForTransactionalEmail(customerEmail, "Thank you for your enquiry");
         expect(custMail.Text).toContain("Morgan Hayes");
         expect(custMail.Text).toContain("Powered by InstantQuote");
         expect(custMail.HTML).toContain("<!doctype html>");
         expect(custMail.HTML).toContain("Thank you for considering us");
-        expect(custMail.Text).toContain("Estimated amount: $125.00");
+        expect(custMail.Text.replaceAll("\u00a0", " ")).toContain("Estimated amount: USD 125.00");
         expect(custMail.ReplyTo?.map((recipient) => recipient.Address.toLowerCase())).toEqual([growthOwner.user.email.toLowerCase()]);
 
         const bizMail = await harness.mailpit.waitForTransactionalEmail(
@@ -176,7 +175,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
           select total_cents, currency from public.workspace_quote_enquiries
           where workspace_id = '${freeWs.id}' and form_id = '${freeForm.id}' and id = '${freeReceipt.reference}'
         `)).toEqual([{ total_cents: 7500, currency: "USD" }]);
-        expect(harness.runNotificationWorkerOnce().status).toBe(0);
+        await harness.runWorkspaceNotificationBatch(freeWs.id);
 
         const freeOutboxCount = Number(
           harness.queryScalar(
@@ -188,7 +187,8 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
 
         const sharePage = new WebsiteIntegrationPage(freeOwner.page);
         await sharePage.goto({ form: freeForm.id, share: true });
-        const emailLink = sharePage.shareSection.getByRole("link", { name: "Email", exact: true });
+        const sharePanel = freeOwner.page.getByRole("tabpanel", { name: "Share link", exact: true });
+        const emailLink = sharePanel.getByRole("link", { name: "Email", exact: true });
         const shareHref = await emailLink.getAttribute("href");
         expect(shareHref).toMatch(/^mailto:/u);
         const mail = new URL(shareHref!);
@@ -197,7 +197,7 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
         expect(mail.searchParams.get("body")?.split("\r\n").at(-1)).toBe(sharedUrl.href);
         await emailLink.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault(), { once: true }));
         await emailLink.click();
-        await expect(sharePage.shareSection.getByText("If your email app didn’t open, copy your message and link.")).toBeVisible();
+        await expect(sharePanel.getByText("If your email app didn’t open, copy your message and link.")).toBeVisible();
 
         await anon.page.goto("/forgot-password");
         await anon.page.getByLabel("Email address").fill(freeOwner.user.email);

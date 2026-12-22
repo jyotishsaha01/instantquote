@@ -76,7 +76,7 @@ export function GeneratorShareCard({ detail, onCopied }: { detail: GeneratorShar
           <a href={content.facebook} target="_blank" rel="noopener noreferrer">
             <span className="generator-share-app-icon" data-app="facebook" aria-hidden="true">f</span>Facebook
           </a>
-          <a href={content.email} onClick={() => setFallback("email")}><span className="generator-share-app-icon"><Mail size={21} aria-hidden="true" /></span>Email</a>
+          <a href={content.email} aria-label="Email" onClick={() => setFallback("email")}><span className="generator-share-app-icon"><Mail size={21} aria-hidden="true" /></span>Email</a>
         </div>
         <span id={id + "-instagram-hint"} className="sr-only">Choose Instagram from your device’s share menu when available.</span>
         <button type="button" className="button button-outline generator-more-apps" onClick={() => void openShare("system")} disabled={opening}>
