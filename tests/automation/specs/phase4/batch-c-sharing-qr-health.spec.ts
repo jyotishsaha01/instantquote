@@ -11,7 +11,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { decodePngQr, decodeSvgQr } from "../../helpers/qr-decoder.ts";
-import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure, runSynchronizedRace } from "../../helpers/resilience.ts";
+import { assertAccessibilityBaseline, assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow, injectTransientNetworkFailure, runSynchronizedRace } from "../../helpers/resilience.ts";
 import { buildWebsiteIntegrationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -56,7 +56,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         Object.defineProperty(navigator, "share", {
           configurable: true,
           value: async (data: { title: string; text: string; url: string }) => {
+            document.documentElement.dataset.qaShareCalls = String(Number(document.documentElement.dataset.qaShareCalls ?? "0") + 1);
             document.documentElement.dataset.qaSharePayload = JSON.stringify(data);
+            if (document.documentElement.dataset.qaShareSucceed === "true") {
+              await Promise.resolve();
+              document.documentElement.dataset.qaShareResolved = "true";
+              return;
+            }
+            document.documentElement.dataset.qaShareResolved = "false";
             throw new DOMException("Share cancelled by user", "AbortError");
           },
         });
@@ -73,6 +80,11 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await expect(integrationPage.shareSection).toBeVisible();
       const url = new URL(`/quote/${form.slug}?via=shared`, qaEnv.baseURL).href;
       const html = owner.page.locator("html");
+      expect(await html.getAttribute("data-qa-share-payload")).toBeNull();
+      const openQuoteLink = owner.page.locator("a.generator-open-link");
+      await expect(openQuoteLink).toHaveAttribute("href", url);
+      await expect(openQuoteLink).toHaveAttribute("target", "_blank");
+      await expect(openQuoteLink).toHaveAttribute("rel", /noopener/u);
       const copyLink = owner.page.getByRole("button", { name: "Copy link", exact: true });
       await copyLink.click();
       await expect(html).toHaveAttribute("data-qa-copied", url);
@@ -99,10 +111,13 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await owner.page.getByLabel("Sharing message").fill(unicodeMsg);
 
       const waLink = owner.page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]').first();
+      await expect(waLink).toHaveAttribute("target", "_blank");
+      await expect(waLink).toHaveAttribute("rel", /noopener/u);
       const waHref = await waLink.getAttribute("href");
       expect(waHref).toBeTruthy();
-      expect(decodeURIComponent(waHref!)).toContain(unicodeMsg);
-      expect(decodeURIComponent(waHref!)).toContain(`/quote/${form.slug}?via=shared`);
+      const waUrl = new URL(waHref!);
+      expect(waUrl.origin).toBe("https://wa.me");
+      expect(waUrl.searchParams.get("text")).toBe(`${unicodeMsg}\n\n${url}`);
 
       const mailLink = owner.page.locator('a[href^="mailto:"]').first();
       const mailHref = await mailLink.getAttribute("href");
@@ -111,15 +126,49 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(email.protocol).toBe("mailto:");
       expect(email.searchParams.get("subject")).toBe(shareTitle);
       expect(email.searchParams.get("body")).toBe(`${unicodeMsg}\r\n\r\n${url}`);
-      const facebook = await owner.page.getByRole("link", { name: "Facebook" }).getAttribute("href");
-      expect(new URL(facebook!).searchParams.get("u")).toBe(url);
+      const fbLink = owner.page.getByRole("link", { name: "Facebook" });
+      await expect(fbLink).toHaveAttribute("target", "_blank");
+      await expect(fbLink).toHaveAttribute("rel", /noopener/u);
+      const fbUrl = new URL((await fbLink.getAttribute("href"))!);
+      expect(fbUrl.origin).toBe("https://www.facebook.com");
+      expect(fbUrl.pathname).toBe("/sharer/sharer.php");
+      expect(fbUrl.searchParams.get("u")).toBe(url);
 
-      // Cancelled navigator.share on Instagram / More apps triggers manual copy fallback without hanging button (SQ21)
-      await owner.page.getByRole("button", { name: /Instagram/iu }).click();
-      await expect(owner.page.getByRole("status").filter({ hasText: /Instagram|copy/iu })).toBeVisible();
-      await html.evaluate((node) => node.removeAttribute("data-qa-share-payload"));
+      // Successful navigator.share on More apps resolves observably, invokes once, and shows zero fallback notice (SQ03/SQ22)
+      await html.evaluate((node) => {
+        node.removeAttribute("data-qa-share-payload");
+        node.removeAttribute("data-qa-share-calls");
+        node.removeAttribute("data-qa-share-resolved");
+        node.setAttribute("data-qa-share-succeed", "true");
+      });
       await owner.page.getByRole("button", { name: /More apps/iu }).click();
-      await expect.poll(async () => JSON.parse((await html.getAttribute("data-qa-share-payload")) ?? "null")).toEqual({
+      await expect(html).toHaveAttribute("data-qa-share-resolved", "true");
+      await expect(html).toHaveAttribute("data-qa-share-calls", "1");
+      expect(JSON.parse((await html.getAttribute("data-qa-share-payload")) ?? "null")).toEqual({
+        title: shareTitle, text: unicodeMsg, url,
+      });
+      await expect(owner.page.getByRole("status").filter({ hasText: /copy your message and link/iu })).toHaveCount(0);
+
+      // Reset mock state before cancelled navigator.share scenarios on Instagram / More apps (SQ21/SQ22)
+      await html.evaluate((node) => {
+        node.removeAttribute("data-qa-share-succeed");
+        node.removeAttribute("data-qa-share-payload");
+        node.removeAttribute("data-qa-share-calls");
+        node.removeAttribute("data-qa-share-resolved");
+      });
+      await owner.page.getByRole("button", { name: /Instagram/iu }).click();
+      await expect(html).toHaveAttribute("data-qa-share-calls", "1");
+      await expect(html).toHaveAttribute("data-qa-share-resolved", "false");
+      await expect(owner.page.getByRole("status").filter({ hasText: /Instagram|copy/iu })).toBeVisible();
+      await html.evaluate((node) => {
+        node.removeAttribute("data-qa-share-payload");
+        node.removeAttribute("data-qa-share-calls");
+        node.removeAttribute("data-qa-share-resolved");
+      });
+      await owner.page.getByRole("button", { name: /More apps/iu }).click();
+      await expect(html).toHaveAttribute("data-qa-share-calls", "1");
+      await expect(html).toHaveAttribute("data-qa-share-resolved", "false");
+      expect(JSON.parse((await html.getAttribute("data-qa-share-payload")) ?? "null")).toEqual({
         title: shareTitle, text: unicodeMsg, url,
       });
       await expect(owner.page.getByRole("button", { name: /Copy message and link/iu })).toBeVisible();
@@ -341,20 +390,27 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await msgBox.fill("   \t  ");
       await expect(owner.page.locator(".generator-share-message")).toHaveText(defaultMsg);
 
-      const xssSpecial = `<img src=x onerror=alert(1)> A&B – café 日本 ✨ ${"Z".repeat(480)}`;
+      const xssPrefix = "<img src=x onerror=alert(1)> A&B – café 日本 ✨ ";
+      const expectedTruncatedMsg = `${xssPrefix}${"Z".repeat(500 - xssPrefix.length)}`;
+      expect(expectedTruncatedMsg.length).toBe(500);
+      const xssSpecial = `${xssPrefix}${"Z".repeat(480)}`;
       await msgBox.fill(xssSpecial);
-      const previewText = (await owner.page.locator(".generator-share-message").textContent()) ?? "";
-      expect(previewText.length).toBeLessThanOrEqual(500);
-      expect(previewText).toContain("<img src=x onerror=alert(1)>");
-      expect(previewText).toContain("A&B – café 日本 ✨");
+      await expect(owner.page.locator(".generator-share-message")).toHaveText(expectedTruncatedMsg);
       await expect(owner.page.locator(".generator-share-preview img")).toHaveCount(0);
 
-      // Encoded special characters (&, Unicode) in WhatsApp & Mailto links
+      // Encoded special characters (&, Unicode) in WhatsApp & Mailto links + uncheck personalization reverts to default (SQ04/SQ07)
       const waCustom = new URL((await owner.page.locator('a[href*="wa.me"]').first().getAttribute("href"))!);
-      expect(waCustom.searchParams.get("text")).toContain("A&B – café 日本 ✨");
+      expect(waCustom.origin).toBe("https://wa.me");
+      expect(waCustom.searchParams.get("text")).toBe(`${expectedTruncatedMsg}\n\n${sharedUrl}`);
       const mailCustom = new URL((await owner.page.locator('a[href^="mailto:"]').first().getAttribute("href"))!);
       expect(mailCustom.searchParams.get("subject")).toBe("P09 Clean & Shine v1");
-      expect(mailCustom.searchParams.get("body")).toContain("A&B – café 日本 ✨");
+      expect(mailCustom.searchParams.get("body")).toBe(`${expectedTruncatedMsg}\r\n\r\n${sharedUrl}`);
+
+      await personalizeCheck.uncheck();
+      const waReverted = new URL((await owner.page.locator('a[href*="wa.me"]').first().getAttribute("href"))!);
+      expect(waReverted.searchParams.get("text")).toBe(`${defaultMsg}\n\n${sharedUrl}`);
+      await personalizeCheck.check();
+      await msgBox.fill(xssSpecial);
 
       // SQ19 + SQ21 + SQ22 + SQ14: Email fallback, canShare=false, missing navigator.share & multiline clipboard denial fallback
       const htmlEl = owner.page.locator("html");
@@ -362,7 +418,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await moreApps.click();
       await expect(owner.page.getByRole("status").filter({ hasText: /copy your message and link/iu })).toBeVisible();
       const cancelledPayload = await htmlEl.getAttribute("data-qa-share-payload");
-      expect(JSON.parse(cancelledPayload ?? "{}")).toMatchObject({ title: "P09 Clean & Shine v1", text: previewText, url: sharedUrl });
+      expect(JSON.parse(cancelledPayload ?? "{}")).toMatchObject({ title: "P09 Clean & Shine v1", text: expectedTruncatedMsg, url: sharedUrl });
       await htmlEl.evaluate((n) => {
         n.removeAttribute("data-qa-share-payload");
         n.setAttribute("data-qa-can-share", "false");
@@ -384,7 +440,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await owner.page.getByRole("button", { name: /Copy message and link/iu }).click();
       const manualMultiline = owner.page.getByLabel("Copy this message and link");
       await expect(manualMultiline).toBeFocused();
-      await expect(manualMultiline).toHaveValue(`${previewText}\n\n${sharedUrl}`);
+      await expect(manualMultiline).toHaveValue(`${expectedTruncatedMsg}\n\n${sharedUrl}`);
 
       // SQ14: Keyboard End & ArrowLeft tabs + aria-controls + multi-viewport geometry (320 / 768 / 1440px)
       const shareTab = owner.page.getByRole("tab", { name: "Share link" });
@@ -397,6 +453,21 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       await owner.page.keyboard.press("ArrowLeft");
       await expect(shareTab).toHaveAttribute("aria-selected", "true");
       await owner.page.keyboard.press("End");
+      await expect(qrTab).toBeFocused();
+      await expect(qrTab).toHaveAttribute("aria-selected", "true");
+      const qrTabFocus = await qrTab.evaluate((el) => {
+        const s = getComputedStyle(el);
+        const outlinePx = Number.parseFloat(s.outlineWidth || "0");
+        const isTransparent = !s.outlineColor || s.outlineColor === "transparent" || /^rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/iu.test(s.outlineColor);
+        return el.matches(":focus-visible") && s.outlineStyle !== "none" && outlinePx > 0 && !isTransparent;
+      });
+      expect(qrTabFocus, "Keyboard End traversal must focus QR tab with :focus-visible outline").toBe(true);
+      const qrPanelId = await qrTab.getAttribute("aria-controls");
+      expect(qrPanelId).toBeTruthy();
+      const qrPanel = owner.page.locator(`[id="${qrPanelId}"]`);
+      await expect(qrPanel).toBeVisible();
+      await expect(qrPanel.getByRole("heading", { name: "Scan to get a quote" })).toBeVisible();
+      await assertAccessibilityBaseline(owner.page, qrPanel);
 
       for (const width of [320, 768, 1440]) {
         await owner.page.setViewportSize({ width, height: 840 });
