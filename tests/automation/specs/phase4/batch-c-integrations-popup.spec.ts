@@ -2824,6 +2824,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           (await owner.api.postWebsiteIntegration(workspace.id, { form: form.id, id: instId, action: "authorize", website: `${hostOrigin}/`, challenge })).status(),
         ).toBe(200);
         expect((await anon.api.verifyWordPressConnection({ website: hostOrigin, verifier })).status()).toBe(200);
+        const initialConnection = harness.queryJsonRows<{ id: string; widget_mode: string; connected_at: string | null }>(
+          `select id, widget_mode, connected_at::text as connected_at from public.workspace_website_integrations where workspace_id = '${workspace.id}' and form_id = '${form.id}' and id = '${instId}'`,
+        )[0];
+        expect(initialConnection?.connected_at).toBeTruthy();
 
         // PW04 + PW22 negative validation: member role 403 denied; malformed/control-char/extra-key/oversized settings rejected 400
         expect(
@@ -2893,10 +2897,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await customizer.getByRole("button", { name: "Save display" }).click();
         await expect(customizer.getByRole("status")).toHaveText("Display saved.");
 
-        // Confirm PW13: still ONLY 1 installation row in PostgreSQL after switching Inline -> Popup
+        // Confirm PW13: still ONLY 1 installation row (preserving exact original instId & connected_at) in PostgreSQL after switching Inline -> Popup
         expect(
-          Number(harness.queryScalar(`select count(*)::int from public.workspace_website_integrations where workspace_id = '${workspace.id}' and form_id = '${form.id}'`)),
-        ).toBe(1);
+          harness.queryJsonRows<{ id: string; widget_mode: string; connected_at: string | null }>(
+            `select id, widget_mode, connected_at::text as connected_at from public.workspace_website_integrations where workspace_id = '${workspace.id}' and form_id = '${form.id}'`,
+          ),
+        ).toEqual([{ id: instId, widget_mode: "popup", connected_at: initialConnection.connected_at }]);
 
         // Build scrollable host page with an EXISTING website CTA button outside `.instantquote-embed` (`PW03` + `PW15`)
         const assetSizes: Record<string, number> = {};
@@ -2976,6 +2982,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         // PW11: Renderer & calculation parity inside popup against oracle ($100 + $50 + $25 = $175.00)
         const popupFrame = dlg.frameLocator("iframe.iq-popup-frame");
         await expect(popupFrame.locator("form.customer-form")).toBeVisible();
+        await assertNoEmbedAds(popupFrame);
         const tokenColor = await popupFrame.locator("section.customer-card").evaluate((el) =>
           getComputedStyle(el).getPropertyValue("--brand-color").trim().toLowerCase(),
         );
@@ -3028,6 +3035,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
             expect(metrics.widthShare).toBeGreaterThanOrEqual(0.9);
             expect(metrics.heightShare).toBeGreaterThanOrEqual(0.9);
           }
+          await expect(popupFrame.locator("form.customer-form")).toBeVisible();
           const innerOverflow = await popupFrame.locator("body").evaluate(() => ({
             scroll: document.documentElement.scrollWidth,
             inner: window.innerWidth,
@@ -3098,8 +3106,15 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(integrationPage.installationsSection.getByRole("listitem").filter({ hasText: "p08-popup-site.example.com" })).toHaveCount(0);
         expect((await anon.api.getPublicQuotePage(form.slug)).status()).toBe(200);
         expect(
-          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${handoffEmail}'`)),
-        ).toBe(1);
+          harness.queryJsonRows<{ id: string; slug: string; published_version: number }>(
+            `select id, slug, published_version from public.workspace_quote_forms where workspace_id = '${workspace.id}' and id = '${form.id}'`,
+          ),
+        ).toEqual([{ id: form.id, slug: form.slug, published_version: 1 }]);
+        expect(
+          harness.queryJsonRows<{ form_id: string; total_cents: number }>(
+            `select form_id, total_cents from public.workspace_quote_enquiries where workspace_id = '${workspace.id}' and lower(customer_email) = '${handoffEmail}'`,
+          ),
+        ).toEqual([{ form_id: form.id, total_cents: 17_500 }]);
       } finally {
         await anon.context.close();
       }
