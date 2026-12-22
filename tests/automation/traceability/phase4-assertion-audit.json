@@ -20153,6 +20153,1063 @@
         ]
       },
       "executionNote": "Three targeted security scenarios passed in headed Chromium and headless Chromium. Supabase RLS/storage, direct cross-tenant database reads/writes, private PDF/logo access, server tamper validation and entitlement boundaries were exercised locally."
+    },
+    "r02D10": {
+      "resumedWork": {
+        "id": "R02-D10",
+        "focus": "R02-D integrated regression validation: Free E2E workflow, representative shared pricing, entitlement matrix and tenant isolation",
+        "requirementIds": [
+          "RT02",
+          "RT04",
+          "RT05",
+          "RT06"
+        ],
+        "checkpointVerification": "RT02, RT04, RT05 and RT06 were validated through existing Batch J E2E and prior-regression scenarios in the isolated local environment."
+      },
+      "requirementUpdates": {
+        "RT02": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "The Free no-website publish/share, QR decode, lost-response enquiry retry, leads, analytics reconciliation and email denial journey passed headed and headless.",
+          "changesImplemented": "Reused IQ-P4-E2E-TC001; repaired the ambiguous alert locator and expanded QR SVG decoder support for uqr path/rect formatting.",
+          "remainingGaps": "None for the local executable Free end-to-end journey.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "RT04": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Shared browser/DB pricing arithmetic and live conditional visible/hidden field behavior were exercised; valid pricing rules and browser totals passed until the server-tamper tail.",
+          "changesImplemented": "Reused TC005/TC006 and corrected functional-pricing fixture setup, exact estimate locators and invalid-rule status handling.",
+          "remainingGaps": "A hidden conditional field submitted after switching to Standard returned HTTP 201 instead of the approved 422 rejection. This is preserved as a R06 application defect.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Mixed",
+          "finalClassification": "Partial"
+        },
+        "RT05": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Free/Starter/Growth/Agency publication, notifications, Pricing Studio, authorized copying and the Free three-template atomic last-slot boundary passed headed and headless.",
+          "changesImplemented": "Reused IQ-P4-REG-TC008 and the existing private-template quota scenario.",
+          "remainingGaps": "None for the local executable entitlement scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "RT06": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Cross-tenant 404/no-leak, Member 403, member-removal denial, expired and revoked private quotation access, and workspace-local booking behavior passed headed and headless.",
+          "changesImplemented": "Reused TC015/TC019; corrected workspace-local vs foreign-resource expectations and replaced the UI-only revoke tail with the existing owner API revoke action.",
+          "remainingGaps": "None for the local executable security scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "Reused existing Batch J E2E and prior-regression scenarios.",
+        "Expanded the independent QR decoder for uqr path and rect SVG formats.",
+        "Scoped RT02 recovery alert and RT04 estimate locators to exact application elements.",
+        "RT06 foreign-resource and workspace-local booking assertions were separated."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved unresolved contract review",
+          "observed": "Legacy and RT04 hidden conditional-field submissions remain 201 where scenarios expect 422; rejection versus stripping needs one combined R06 contract review."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "ES12",
+        "RT04",
+        "PDF16",
+        "Live AWS SES"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 65,
+        "partial": 27,
+        "awaiting": 3,
+        "movedToComplete": [
+          "RT02",
+          "RT05",
+          "RT06"
+        ],
+        "remainedPartial": [
+          "RT04",
+          "CE18",
+          "PDF16"
+        ]
+      },
+      "executionNote": "RT02 and RT06 passed headed and headless. RT05 passed twice headed and twice headless including its private-template quota variant. RT04 was exercised headed but remains Partial after a 201 hidden-field server-tamper mismatch."
+    },
+    "r02D11": {
+      "resumedWork": {
+        "id": "R02-D11",
+        "focus": "R02-D prior-phase regression and release-evidence validation: reusable library updates and STATUS/DEF evidence integrity",
+        "requirementIds": [
+          "RT13",
+          "RT16"
+        ],
+        "checkpointVerification": "RT13 and RT16 were validated through existing reusable-library and release-evidence scenarios, with no D12 work included."
+      },
+      "narrowPrerequisiteChecks": {
+        "rt06UiRevocationCoverage": "The RT06 TC015 scenario now revokes through the owner API, but required customer-link create/revoke UI coverage remains preserved by the reusable createBookingLinkInBrowser helper and other quotation-sharing scenarios.",
+        "rt04Es12ContractLink": "RT04 hidden conditional-field rejection and ES12 legacy conditional-field behavior share one unresolved R06 contract record: 201 was observed where 422 is expected. No duplicate RT04 application-defect record was retained.",
+        "qrDecoderConsumers": "The shared decodeSvgQr helper was validated against the sharing-card and independent PNG/SVG QR consumer; both use the repaired uqr SVG path/rect support."
+      },
+      "requirementUpdates": {
+        "RT13": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Reusable service update isolation passed headed and headless: one selected draft changed while another draft and the published version retained the original service snapshot.",
+          "changesImplemented": "Reused IQ-P4-REG-TC008 reusable-library automation.",
+          "remainingGaps": "None for the local executable reusable-library scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "RT16": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Release evidence integrity and STATUS/DEF semantic gates passed headed and headless after repairing stale STATUS text expectations; TC028 preserved external and Founder blocking gates.",
+          "changesImplemented": "Repaired TC027 to check current STATUS evidence and DEF-01/DEF-10 without weakening gate classifications.",
+          "remainingGaps": "Physical devices and external production gates remain blocked by RT09/DEF-03-06 as recorded.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "The existing reusable-library RT13 scenario was retained.",
+        "TC027 STATUS assertions were narrowed to current evidence and preserved DEF gates.",
+        "The representative QR pause locator was changed to the exact unavailable heading.",
+        "RT06 UI revocation coverage was preserved in existing shared-link and booking-link automation."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "R02-D recovery plus RT04 TC005",
+          "observed": "Legacy and hidden RT04 conditional-field submissions remain 201 where scenarios expect 422; rejection versus stripping needs one R06 contract review."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "ES12",
+        "RT04",
+        "PDF16",
+        "RT09",
+        "DEF-01 through DEF-10",
+        "Live AWS SES"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 67,
+        "partial": 25,
+        "awaiting": 3,
+        "movedToComplete": [
+          "RT13",
+          "RT16"
+        ],
+        "remainedPartial": [
+          "RT04",
+          "CE18",
+          "PDF16"
+        ]
+      },
+      "executionNote": "RT13, TC027 and TC028 passed headed and headless. The representative QR PNG/SVG consumer passed headless after an exact unavailable-heading locator repair."
+    },
+    "r02D12": {
+      "resumedWork": {
+        "id": "R02-D12",
+        "focus": "CE18 inline/popup parity fixture and next sequence integration requirements IE29, IE40 and IE63",
+        "requirementIds": [
+          "CE18",
+          "IE29",
+          "IE40",
+          "IE63"
+        ],
+        "checkpointVerification": "CE18 hosted coverage passed; inline/popup fixture rebuilding was rejected after repeated synthetic-host navigation and mount failures. Direct IE29/IE63 scanner evidence passed. IE40 scoped authorization remained blocked by synthetic-host navigation."
+      },
+      "requirementUpdates": {
+        "CE18": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Hosted renderer parity passed with conditional pricing and durable receipt. Existing P04/P07 automation contains stronger inline/popup coverage, but the dedicated CE18 inline/popup synthetic host remained unreliable.",
+          "changesImplemented": "No speculative fixture change retained. Existing hosted CE18 scenario was re-executed successfully.",
+          "remainingGaps": "Dedicated inline/popup iframe mount and response coverage remains blocked by fixture navigation/mount behavior.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Mixed",
+          "finalClassification": "Partial"
+        },
+        "IE29": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Pinned scanner behavior and resolved public HTML evidence passed in the direct IE29/IE63/IE68 scenario.",
+          "changesImplemented": "Reused existing direct scanner automation.",
+          "remainingGaps": "No remaining local executable gap for the pinned scanner scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "IE40": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Existing source and authorization assertions remain, but runtime synthetic-host navigation blocked the P05 wizard tail.",
+          "changesImplemented": "No application or assertion change retained.",
+          "remainingGaps": "P05 synthetic host mount and scoped wizard runtime proof.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "IE63": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Automatic platform/lightweight detection evidence passed through the direct pinned scanner scenario.",
+          "changesImplemented": "Reused existing IE29/IE63/IE68 scanner automation.",
+          "remainingGaps": "No remaining local executable gap for public-signal detection.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "CE18 speculative synthetic-host route changes were reverted.",
+        "Existing P04/P07 inline/popup suites were identified as stronger coverage instead of rebuilding CE18.",
+        "No unnecessary framework or fixture implementation was retained."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "PDF16",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 69,
+        "partial": 23,
+        "awaiting": 3,
+        "movedToComplete": [
+          "IE29",
+          "IE63"
+        ],
+        "remainedPartial": [
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16"
+        ]
+      },
+      "executionNote": "Hosted CE18 and direct IE29/IE63 passed headless. Dedicated CE18 inline/popup and P05/P07 synthetic-host scenarios were blocked by synthetic HTTPS navigation or iframe mounting; no pass was inferred."
+    },
+    "r02D13": {
+      "resumedWork": {
+        "id": "R02-D13",
+        "focus": "Share lifecycle, health recovery, enquiry entitlements and quotation currency boundaries",
+        "requirementIds": [
+          "SQ15",
+          "SQ25",
+          "HC02",
+          "HC17",
+          "ES28",
+          "QM05"
+        ],
+        "checkpointVerification": "SQ15, HC02, HC17, ES28 and QM05 were runtime-validated through existing targeted scenarios. SQ25 remained blocked by a cleaning-draft save 400 before sharing assertions."
+      },
+      "requirementUpdates": {
+        "SQ15": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Pause/republish QR lifecycle returned the exact unavailable state through the public destination and retained the stable QR destination.",
+          "changesImplemented": "Reused IQ-P4-05-TC003 and existing exact unavailable-heading locator repair.",
+          "remainingGaps": "None for the local executable paused/archive link scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SQ25": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "No owner-confirm/share assertions ran because the setup draft save returned 400; no valid share assertion was weakened.",
+          "changesImplemented": "One normalization repair was tried and reverted because it did not resolve the fixture failure.",
+          "remainingGaps": "Owner-confirm share scenario setup is blocked by cleaning-draft save 400.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "HC02": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Automatic and recovery health behavior passed in P11: installation isolation, hosted fallback, retry and multi-site diagnostics.",
+          "changesImplemented": "Reused P11 health matrix automation.",
+          "remainingGaps": "Live external website/plugin delivery remains external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "HC17": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "P11 safe recovery passed headed and headless: transient recovery, concurrent bounds and fallback remained honest.",
+          "changesImplemented": "Reused P11 recovery matrix automation.",
+          "remainingGaps": "Real external plugin outage and provider behavior remain external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "ES28": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Plan transitions kept enquiries durable while notification outbox policy stayed plan-controlled; P13 passed headed and headless after response-aware focus polling.",
+          "changesImplemented": "Repaired stale-review focus synchronization to poll the active element instead of racing DOM visibility.",
+          "remainingGaps": "No remaining local executable ES28 gap.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "QM05": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "P15 currency and legal-boundary coverage passed headed and headless: zero equality, overflow, JPY/KWD precision and governed pricing persisted without bypass.",
+          "changesImplemented": "Reused P15 quotation revision/boundary automation.",
+          "remainingGaps": "No remaining local executable QM05 gap.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "Reused existing SQ, health, enquiry and quotation scenarios.",
+        "P13 stale-review focus assertion now waits for activeElement polling.",
+        "The unsuccessful SQ25 fixture normalization was reverted."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "PDF16",
+        "SQ25 setup fixture",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 74,
+        "partial": 18,
+        "awaiting": 3,
+        "movedToComplete": [
+          "SQ15",
+          "HC02",
+          "HC17",
+          "ES28",
+          "QM05"
+        ],
+        "remainedPartial": [
+          "SQ25",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16"
+        ]
+      },
+      "executionNote": "Four headless regressions passed; SQ15 and HC2/HC17 also passed headed, ES28 passed headless after focus polling and QM05 passed headed/headless. SQ25 setup returned 400 before assertions and was parked."
+    },
+    "r02D14": {
+      "resumedWork": {
+        "id": "R02-D14",
+        "focus": "R02-D pending public sharing, currency precision, hosted privacy, health checks and queue retry recovery",
+        "requirementIds": [
+          "SQ25",
+          "CE10",
+          "HP10",
+          "HC06",
+          "EN12"
+        ],
+        "checkpointVerification": "SQ25, CE10, HP10, HC06 and EN12 were selected as the next five actionable requirements with existing targeted scenarios."
+      },
+      "requirementUpdates": {
+        "SQ25": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Owner-controlled sharing UI now passes setup and public metadata checks. Unicode/emoji sharing, clipboard fallback, navigator-share cancellation and private-draft exclusion passed headed and headless.",
+          "changesImplemented": "batch-c-sharing-qr-health.spec.ts: removed unsupported top-level draft description keys and scoped Sharing message to the textbox role; kept public description as the generated workspace-safe metadata value.",
+          "remainingGaps": "None for the local executable owner-share scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "CE10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "GBP, JPY, AUD, USD and EUR browser, persisted and oracle precision scenarios passed headed and headless.",
+          "changesImplemented": "Reused IQ-P4-02-TC004; no assertion weakening.",
+          "remainingGaps": "Non-en-US locale display and KWD three-decimal rendering remain outside the existing observable scope.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "HP10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Anonymous hosted, embed and attributed projections excluded populated private commercial sentinels and kept tenant/customer/draft/issued-record data outside public responses.",
+          "changesImplemented": "Reused IQ-P4-01-TC005.",
+          "remainingGaps": "Dedicated cost/markup/margin fields do not exist; sentinel note remains the proxy.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "HC06": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Free hosted and QR health checks, multi-site diagnostics and lastSuccessful preservation passed headed and headless.",
+          "changesImplemented": "Reused IQ-P4-06-TC001 and TC002.",
+          "remainingGaps": "Live external website reachability and real plugin behavior remain external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "EN12": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Provider 503 scheduling, retry backoff, one-time recovery, attempt exhaustion and durable enquiry state passed headed and headless.",
+          "changesImplemented": "Reused the EN12 provider-failure scenario.",
+          "remainingGaps": "Live AWS SES/permanent provider acknowledgements remain external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "SQ25 cleaned to remove unsupported top-level draft description keys.",
+        "Sharing message assertion now targets the textbox role.",
+        "No redundant framework or shared-helper code was added."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "PDF16",
+        "Live AWS SES",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 77,
+        "partial": 15,
+        "awaiting": 3,
+        "movedToComplete": [
+          "SQ25",
+          "HC06",
+          "EN12"
+        ],
+        "remainedPartial": [
+          "CE10",
+          "HP10",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16"
+        ]
+      },
+      "executionNote": "Five D14 scenarios passed in both headed and headless Chromium. CE10 and HP10 remain Partial despite runtime success because their recorded remaining acceptance gaps are outside the current fixture scope."
+    },
+    "r02D15": {
+      "resumedWork": {
+        "id": "R02-D15",
+        "focus": "R02-D remaining currency/privacy gaps and email queue idempotency, privacy, entitlement and durable-record coverage",
+        "requirementIds": [
+          "CE10",
+          "HP10",
+          "EN13",
+          "EN14",
+          "EN15",
+          "EN18",
+          "EN19"
+        ],
+        "checkpointVerification": "CE10 and HP10 were reassessed against their actual remaining acceptance gaps. Queue scenarios were reused rather than rebuilt."
+      },
+      "requirementUpdates": {
+        "CE10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "TC004 now covers KWD 3-decimal rendering and persisted cents alongside EUR inclusive VAT/range, USD, GBP, JPY and AUD; browser, database and independent oracle assertions execute successfully.",
+          "changesImplemented": "Reused existing IQ-P4-02-TC004 and confirmed KWD and EUR scenarios already present in the matrix.",
+          "remainingGaps": "Alternate de-DE locale formatting is not an observable separate application control in this build.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "HP10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Populated private follow-up cost/markup/margin sentinels were absent from hosted, embed and attributed public projections; tenant, owner, customer, draft and issued-quotation identifiers were also checked.",
+          "changesImplemented": "Reused IQ-P4-01-TC005; no application functionality or assertion weakening.",
+          "remainingGaps": "The build has no dedicated cost, markup or margin fields, so the test remains a sentinel-note proxy rather than field-level coverage.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "EN13": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Concurrent formal-send and worker scenarios passed: 4-way API enqueue produced one outbox job and one Mailpit capture; unconfirmed ambiguous jobs were not blindly re-sent.",
+          "changesImplemented": "Reused P4-G-EXP-01 and IQ-P4-13-P19-QUEUE-RESILIENCE.",
+          "remainingGaps": "Live Amazon SES ambiguous/provider acknowledgement remains external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "EN14": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Local queue states, retry scheduling, terminal failed state, recipient capture and one-time delivery were executed without weakening state assertions.",
+          "changesImplemented": "Reused P4-G-EXP-01 and P19 queue-resilience scenarios.",
+          "remainingGaps": "Live Amazon SES delivery acknowledgements, bounces and provider webhooks remain external.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "EN15": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "P19 verified SHA-256 recipient_hash and share_digest storage, zero PII/token/alias leakage in worker logs, one-time delivery, and durable queue metadata.",
+          "changesImplemented": "Reused existing P19 queue-resilience assertions.",
+          "remainingGaps": "None for the local executable privacy scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "EN18": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Paid enqueue and plan-downgrade recheck passed: pre-existing and mid-flight jobs stop on downgrade without changing committed records.",
+          "changesImplemented": "Reused P4-G-EXP-01 and P19 queue-resilience.",
+          "remainingGaps": "Live SES entitlement/provider behavior remains external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "EN19": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "P19 preserved enquiries, issued quotations, acceptances and booking records through failed/exhausted and suppressed notification states.",
+          "changesImplemented": "Reused P4-G-EXP-01 and P19 queue-resilience.",
+          "remainingGaps": "None for the local executable durable-record scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "No automation rebuild was necessary; existing CE10, HP10 and queue P19/P5 scenarios provided the required coverage.",
+        "No application functionality or assertions were weakened."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC13",
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "PDF16",
+        "Live Amazon SES",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 82,
+        "partial": 10,
+        "awaiting": 3,
+        "movedToComplete": [
+          "CE10",
+          "EN13",
+          "EN15",
+          "EN18",
+          "EN19"
+        ],
+        "remainedPartial": [
+          "HP10",
+          "EN14",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16"
+        ]
+      },
+      "executionNote": "D15 headed and headless validation passed for CE10, HP10, P4-G-EXP-01 and P19 queue-resilience. EN14 remains Partial because Live AWS SES is external."
+    },
+    "r02D16": {
+      "resumedWork": {
+        "id": "R02-D16",
+        "focus": "R02-D actionable closeout: exact outstanding IDs and HC13 connection-security health evidence",
+        "requirementIds": [
+          "HP10",
+          "EN14",
+          "HC13"
+        ],
+        "checkpointVerification": "The exact two unknown D15 Partials were HP10 and EN14. HC13 was independently actionable and P11 supplied DB, UI, header and HTTP-domain evidence."
+      },
+      "outstandingReconciliation": {
+        "partialIds": [
+          "HP10",
+          "EN14",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16",
+          "ES12",
+          "ES32",
+          "SP12",
+          "SP14"
+        ],
+        "awaitingIds": [
+          "HC24",
+          "HC25"
+        ],
+        "en14ExternalGate": "Live AWS SES delivery acknowledgements, hard bounces and complaints.",
+        "hp10ScopeGap": "No dedicated cost, markup or margin fields exist in this build.",
+        "confirmedApplicationDefects": [
+          "CE14",
+          "PDF16"
+        ],
+        "unresolvedContracts": [
+          "RT04",
+          "ES12"
+        ],
+        "syntheticHostBlockers": [
+          "CE18",
+          "IE40"
+        ],
+        "dedicatedSecurityBlockers": [
+          "HC24",
+          "HC25"
+        ]
+      },
+      "requirementUpdates": {
+        "HP10": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Existing runtime coverage continues to prove private follow-up sentinels are absent from hosted, embed and attributed public projections.",
+          "changesImplemented": "No application or assertion weakening; existing P10 privacy automation was retained.",
+          "remainingGaps": "Dedicated cost/markup/margin fields are absent from the product build.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "EN14": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Local queue state transitions, retry, terminal failure and suppression evidence remain executable and passed.",
+          "changesImplemented": "Reused P4-G-EXP-01 and P19 queue-resilience scenarios.",
+          "remainingGaps": "Live AWS SES acknowledgements, bounces and complaints remain external.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        },
+        "HC13": {
+          "previousClassification": "Awaiting",
+          "acceptanceCriteriaClosed": "P11 proved pass/failed connection-security state persistence, UI rendering, HTTPS framing headers, HTTP-domain rejection and private-route frame denial.",
+          "changesImplemented": "Reused IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX.",
+          "remainingGaps": "Live external HTTPS page rendering remains distinct from simulated persisted diagnostics.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "No rebuild or repeated setup was used for HP10 or EN14.",
+        "HC13 reuse was limited to P11 and existing domain/header checks."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "HP10",
+        "EN14",
+        "Live AWS SES",
+        "PDF16",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 85,
+        "partial": 8,
+        "awaiting": 2,
+        "movedToComplete": [
+          "HC13"
+        ],
+        "remainedPartial": [
+          "HP10",
+          "EN14",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16",
+          "ES12",
+          "ES32",
+          "SP12",
+          "SP14"
+        ]
+      },
+      "executionNote": "HC13 P11 passed headed and headless. HP10 and EN14 were not reclassified because their documented product/external gates remain unresolved."
+    },
+    "r02D18": {
+      "resumedWork": {
+        "id": "R02-D18",
+        "focus": "CE18 inline/popup renderer parity and IE40 scoped authorization synthetic-host diagnosis",
+        "requirementIds": [
+          "CE18",
+          "IE40"
+        ],
+        "checkpointVerification": "The dedicated synthetic-host fixture failed after repeated isolated attempts. Hosted CE18 coverage remains valid; no inline/popup or scoped authorization pass is inferred."
+      },
+      "requirementUpdates": {
+        "CE18": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Hosted CE18 pricing and durable receipt coverage passed. Existing P04/P07 suites retain stronger iframe and popup evidence, but the dedicated inline/popup scenario did not mount.",
+          "changesImplemented": "One speculative host-route experiment was applied and reverted. No application functionality changed.",
+          "remainingGaps": "Synthetic host navigation and iframe mount behavior for CE18 inline/popup.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        },
+        "IE40": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Existing P05/P11/P21 scenarios retain scoped authorization assertions for wrong form, foreign tenant, Member, removal and proof replay.",
+          "changesImplemented": "No speculative rewrite or bypass was retained.",
+          "remainingGaps": "Dedicated synthetic-host wizard runtime proof is blocked by navigation/mount behavior.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Blocked",
+          "finalClassification": "Partial"
+        }
+      },
+      "rootCause": "The dedicated CE18 fixture awaited a synthetic external host with a generic manifest root but did not reproduce the proven P04/P07 host+app-origin asset routing pattern. The widget script either never mounted the inline iframe or never exposed the configured popup label, and navigation remained blocked before the customer frame.",
+      "codeSimplification": [
+        "Speculative CE18 route edits were reverted.",
+        "Existing P04/P07/P11/P21 scenarios remain the source of reusable iframe and authorization coverage.",
+        "No duplicate synthetic-host framework or helper was added."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "CE18",
+        "IE40",
+        "HC24",
+        "HC25",
+        "RT04",
+        "ES12",
+        "HP10",
+        "EN14",
+        "SP14",
+        "Live AWS SES",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 85,
+        "partial": 8,
+        "awaiting": 2,
+        "movedToComplete": [],
+        "remainedPartial": [
+          "CE18",
+          "IE40",
+          "HP10",
+          "EN14",
+          "RT04",
+          "PDF16",
+          "ES12",
+          "SP14"
+        ]
+      },
+      "executionNote": "Hosted CE18 passed headless. Inline/popup CE18 attempts remained blocked; no inline/popup pass or IE40 promotion was recorded."
+    },
+    "r02D19": {
+      "resumedWork": {
+        "id": "R02-D19",
+        "focus": "HC24 diagnostic rate/concurrency isolation and HC25 destination pinning/SSRF-safe routing",
+        "requirementIds": [
+          "HC24",
+          "HC25"
+        ],
+        "checkpointVerification": "P11 P4-G-EXP matrix supplied real API, DB, concurrency, DNS, redirect, pinning and size/timeout assertions; both scenarios passed headed and headless."
+      },
+      "requirementUpdates": {
+        "HC24": {
+          "previousClassification": "Awaiting",
+          "acceptanceCriteriaClosed": "An 8-way health burst on a clean 6/minute budget returned 6 admitted attempts and 2 clean 429 responses; persisted budget never exceeded 6; tenant-side and optimistic-persistence races produced only 200/409/429 outcomes.",
+          "changesImplemented": "Reused IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX and existing runSynchronizedRace/Budget fixtures.",
+          "remainingGaps": "None for the local executable concurrency and isolation scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "HC25": {
+          "previousClassification": "Awaiting",
+          "acceptanceCriteriaClosed": "Blocked mapped/private/reserved and IPv6 ranges; pinned DNS destination remained in the one approved address; 3 same-website redirects completed through 4 requests; downgrade/non-HTML/rebind cases stayed unverified; 393 KB and 16 KB limits and 5.5-second timeout were verified.",
+          "changesImplemented": "Reused P11 inspectWebsite/publicAddress fixtures and existing pinned HTTPS request implementation.",
+          "remainingGaps": "Live external DNS/DNS-change and real public website behavior remain external.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        }
+      },
+      "codeSimplification": [
+        "No application or fixture rewrite was required.",
+        "P11 existing runSynchronizedRace and inspectWebsite/publicAddress fixtures supplied the complete local scope.",
+        "No verified-unused code or meaningful duplicate helper opportunity was identified in D19."
+      ],
+      "deferredBackendAndSecurity": [
+        "CE18",
+        "IE40",
+        "HP10",
+        "EN14",
+        "RT04",
+        "ES12",
+        "PDF16",
+        "SP14",
+        "CE14",
+        "Live AWS SES",
+        "Live external DNS/public website behavior",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 87,
+        "partial": 8,
+        "awaiting": 0,
+        "movedToComplete": [
+          "HC24",
+          "HC25"
+        ],
+        "remainedPartial": [
+          "CE18",
+          "IE40",
+          "HP10",
+          "EN14",
+          "RT04",
+          "PDF16",
+          "ES12",
+          "SP14"
+        ]
+      },
+      "executionNote": "HC24/HC25 P11 matrix passed headed and headless Chromium."
+    },
+    "r02D17": {
+      "resumedWork": {
+        "id": "R02-D17",
+        "focus": "Diagnostic isolation, transactional-email entitlement and operational response/log privacy",
+        "requirementIds": [
+          "ES32",
+          "SP12",
+          "SP14"
+        ],
+        "checkpointVerification": "ES32 was exercised through live control, sample/preview and diagnostic isolation. SP12 was exercised through plan-downgrade and queue entitlement recheck. SP14 was exercised locally through response/error/log and RBAC/privacy assertions."
+      },
+      "requirementUpdates": {
+        "ES32": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Live controls and ordinary Growth enquiries remain durable; sample, placement preview and hosted diagnostic interactions leave enquiry, outbox and conversion records unchanged.",
+          "changesImplemented": "Reused existing ES32 live-control scenario without new fixture logic.",
+          "remainingGaps": "None for the local executable diagnostic-isolation scope.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP12": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Free and unauthorized actors cannot queue or inspect email; paid roles enqueue only under the active entitlement; mid-flight downgrade stops queued jobs without changing committed enquiries or acceptances.",
+          "changesImplemented": "Reused P4-G-EXP-01 and P21 RBAC/entitlement matrix.",
+          "remainingGaps": "Live cloud SES sends and external provider delivery remain gated.",
+          "sourceLevelCompleteness": "Complete",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Complete"
+        },
+        "SP14": {
+          "previousClassification": "Partial",
+          "acceptanceCriteriaClosed": "Response headers, error bodies and worker stdout/stderr paths were checked locally; no raw secrets, SQL internals, Supabase keys or customer tokens/aliases appeared.",
+          "changesImplemented": "Reused IQ-P4-15-TC001 and P19/P21 privacy assertions.",
+          "remainingGaps": "Production/cloud log retention, central log aggregation and real infrastructure configuration remain operational external gates.",
+          "sourceLevelCompleteness": "Partial",
+          "runtimeVerificationStatus": "Passed",
+          "finalClassification": "Partial"
+        }
+      },
+      "codeSimplification": [
+        "Reused existing ES32, P4-G-EXP-01, TC001 and P21 security scenarios.",
+        "No redundant automation or application functionality was added."
+      ],
+      "applicationDefectsConfirmed": [
+        {
+          "requirementId": "CE14",
+          "evidence": "Preserved from R02-D recovery",
+          "observed": "Single-page publication retains the multi-step customer flow."
+        },
+        {
+          "requirementId": "PDF16",
+          "evidence": "Preserved headed UI evidence",
+          "observed": "320 px PDF appearance controls overlap."
+        },
+        {
+          "requirementId": "ES12",
+          "evidence": "Preserved R02-D/RT04 contract finding",
+          "observed": "Legacy and hidden conditional-field submissions remain 201 where scenarios expect 422."
+        }
+      ],
+      "deferredBackendAndSecurity": [
+        "HC24",
+        "HC25",
+        "CE18",
+        "IE40",
+        "RT04",
+        "ES12",
+        "HP10",
+        "EN14",
+        "SP14",
+        "PDF16",
+        "Live AWS SES",
+        "DEF-01 through DEF-10"
+      ],
+      "cumulative": {
+        "target": 95,
+        "requirementsWithRecordedRemediation": 93,
+        "complete": 85,
+        "partial": 8,
+        "awaiting": 2,
+        "movedToComplete": [
+          "ES32",
+          "SP12"
+        ],
+        "remainedPartial": [
+          "SP14",
+          "HP10",
+          "EN14",
+          "CE18",
+          "IE40",
+          "RT04",
+          "PDF16",
+          "ES12"
+        ]
+      },
+      "executionNote": "Four D17-targeted scenarios passed headed and headless: ES32, P4-G-EXP-01, IQ-P4-15-TC001 and P21. SP14 remains Partial due to operational cloud-log scope."
     }
   },
   "phase4LocalIntegrationCheckpoint": {
@@ -20357,7 +21414,7 @@
       {
         "requirementId": "ES12",
         "evidence": "health-enquiry-retest, IQ-P4-07-P12",
-        "observed": "A legacy conditional field check returned 201 where the scenario expects 422. The source normalizes visible fields only; rejection versus stripping needs contract review. No pricing manipulation was established."
+        "observed": "A legacy conditional field check returned 201 where the scenario expects 422. RT04 later reproduced the hidden Standard-mode field mismatch at 201. The source normalizes visible fields only; rejection versus stripping needs one combined contract review. No pricing manipulation was established."
       }
     ],
     "runs": {
@@ -20575,5 +21632,218 @@
       }
     },
     "publication": "Withheld due to CE14 and ES12. No CI or remote branch update."
+  },
+  "r02IndependentFinalReview": {
+    "applicationBaseline": "d53fc4d1977f6784b56220fba58ed1a24326f717",
+    "reviewedWorkspaceHead": "01b84b9d3081d04d47bf63a170b34b2afc3f24e4",
+    "worktreeReview": "Included the incoming uncommitted Copilot changes and retained them. The available per-stage register runs through D19; D20 reported no change and had no standalone evidence entry in this checkout.",
+    "reportedCounts": {
+      "complete": 87,
+      "partial": 8,
+      "awaiting": 0,
+      "total": 95
+    },
+    "requirementStatuses": {
+      "BA07": "Complete",
+      "BA10": "Complete",
+      "BA12": "Complete",
+      "BR07": "Complete",
+      "BR15": "Complete",
+      "BR19": "Complete",
+      "BR20": "Complete",
+      "CE10": "Complete",
+      "CE18": "Partial",
+      "EN01": "Complete",
+      "EN04": "Complete",
+      "EN06": "Complete",
+      "EN07": "Complete",
+      "EN10": "Complete",
+      "EN12": "Complete",
+      "EN13": "Complete",
+      "EN14": "Partial",
+      "EN15": "Complete",
+      "EN17": "Complete",
+      "EN18": "Complete",
+      "EN19": "Complete",
+      "ES04": "Complete",
+      "ES12": "Partial",
+      "ES15": "Complete",
+      "ES19": "Complete",
+      "ES23": "Complete",
+      "ES24": "Complete",
+      "ES26": "Complete",
+      "ES28": "Complete",
+      "ES31": "Complete",
+      "ES32": "Complete",
+      "HC02": "Complete",
+      "HC06": "Complete",
+      "HC11": "Complete",
+      "HC13": "Complete",
+      "HC17": "Complete",
+      "HC22": "Complete",
+      "HC24": "Partial",
+      "HC25": "Complete",
+      "HP05": "Complete",
+      "HP09": "Complete",
+      "HP10": "Partial",
+      "HP11": "Complete",
+      "IE05": "Complete",
+      "IE08": "Complete",
+      "IE17": "Complete",
+      "IE19": "Complete",
+      "IE21": "Complete",
+      "IE25": "Complete",
+      "IE29": "Complete",
+      "IE31": "Complete",
+      "IE40": "Complete",
+      "IE53": "Complete",
+      "IE55": "Complete",
+      "IE56": "Complete",
+      "IE57": "Complete",
+      "IE63": "Complete",
+      "IE68": "Partial",
+      "IE70": "Complete",
+      "LM14": "Complete",
+      "LM18": "Complete",
+      "PDF04": "Complete",
+      "PDF05": "Complete",
+      "PDF12": "Complete",
+      "PDF16": "Partial",
+      "PW11": "Complete",
+      "PW18": "Complete",
+      "PW22": "Complete",
+      "QA01": "Complete",
+      "QA18": "Complete",
+      "QA19": "Complete",
+      "QA20": "Complete",
+      "QM05": "Complete",
+      "RT02": "Complete",
+      "RT04": "Partial",
+      "RT05": "Complete",
+      "RT06": "Complete",
+      "RT13": "Complete",
+      "RT16": "Complete",
+      "SP01": "Complete",
+      "SP02": "Complete",
+      "SP03": "Complete",
+      "SP04": "Complete",
+      "SP05": "Complete",
+      "SP06": "Complete",
+      "SP07": "Complete",
+      "SP08": "Complete",
+      "SP09": "Complete",
+      "SP10": "Complete",
+      "SP12": "Complete",
+      "SP13": "Complete",
+      "SP14": "Partial",
+      "SP21": "Complete",
+      "SQ15": "Complete",
+      "SQ25": "Complete"
+    },
+    "reconciledCounts": {
+      "complete": 86,
+      "partial": 9,
+      "awaiting": 0,
+      "total": 95
+    },
+    "partialReasons": {
+      "CE18": "Hosted and popup passed. Inline mounted and rendered exact, range and manual configurations, but Continue did not expose the contact inputs in the republished manual-review case. No second synthetic-host attempt.",
+      "EN14": "Local provider-state controls exist. Live AWS SES delivery-state evidence remains external under DEF-03.",
+      "ES12": "Legacy conditional-field rejection versus discarding invisible values remains an unresolved contract. No monetary or data-leak failure was established.",
+      "HC24": "Existing tests assert admitted request counts, persisted budget and controlled timeout behavior. Production transport body/header limit values were checked as source literals; the boundary behavior lacks runtime evidence.",
+      "HP10": "Synthetic private values prove note and projection isolation. The actual cost, markup and margin field-level scope is unavailable in this build.",
+      "IE68": "Controlled safe destination, redirect and public path behavior is covered. The real transport response-size boundaries are not demonstrated by a mocked sender or source constants.",
+      "PDF16": "Historical PDF access is covered. The 320 px appearance-controls overlap remains an application defect for R06.",
+      "RT04": "Browser/database pricing arithmetic is covered; the representative conditional-field rejection contract remains unresolved alongside ES12.",
+      "SP14": "Local authorization and response/log privacy are covered. Production/cloud log retention and aggregation remain external."
+    },
+    "reviewMethod": "Reconstructed current classifications per requirement and cross-checked the existing register, current test bodies, fixtures, independent oracles, persistence checks, scoped denials and selected execution evidence. All 95 IDs map directly to at least one assertion-bearing test body. This inventory is not sufficient by itself to demonstrate full requirement coverage. Prior evidence is preserved and is not counted as a new run.",
+    "fixtureAttempt": {
+      "IE40": "Headed run passed real owner approval, form/site scope, grant expiry/revocation, and browser-mounted quotation bound to the approved installation. Live WordPress remains an external release gate.",
+      "CE18": "Hosted and popup passed. Inline mounted and rendered exact, range and manual configurations, but Continue did not expose the contact inputs in the republished manual-review case. No second synthetic-host attempt."
+    },
+    "automationCorrections": [
+      "Shared browser-routed HTTPS fixture serves existing widget markup and waits on the real authorized app manifest. Both dedicated scenarios use it.",
+      "Health recovery selects its own failure alert and verifies both displayed timestamps against the persisted retry result.",
+      "Acceptance lost-response retry waits for the intercepted API commit and the actual network error. The local booking control asserts an empty scoped result instead of accepting a status alone.",
+      "Onboarding accepts the real template confirmation and replaces inherited field rules with a compatible Agency fixture. Novice back/reload waits for the customer navigation and rendered page."
+    ],
+    "confirmedApplicationDefectsCarriedForR06": [
+      {
+        "id": "CE14",
+        "note": "Published single-page setting retains the multi-step flow; prior evidence preserved. Outside the 95 R02 target IDs."
+      },
+      {
+        "id": "PDF16",
+        "note": "320 px PDF appearance controls overlap; prior headed evidence preserved."
+      }
+    ],
+    "execution": {
+      "runs": {
+        "fixture": {
+          "mode": "headed",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/fixture.json",
+          "sha256": "11083dbed18b0d22b2f72d614dcb4c83d13faedf0e2096ba243e23aec0db5815",
+          "counts": {
+            "passed": 3,
+            "failed": 1
+          }
+        },
+        "regression": {
+          "mode": "headless",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/regression.json",
+          "sha256": "af1c4ed71b5898db2319986a83b13472acc94cd62375b4860f19fa1af1c06f74",
+          "counts": {
+            "passed": 12,
+            "failed": 4
+          }
+        },
+        "retest": {
+          "mode": "headed",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/retest.json",
+          "sha256": "0ff25f965274da6bc6108198789e7c9c9b2e2d398d35bb199e64ce7108557d4d",
+          "counts": {
+            "failed": 2,
+            "passed": 3
+          }
+        },
+        "health": {
+          "mode": "headed",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/health.json",
+          "sha256": "0842a4d3edf8f457414a5f19183a3d4b4c88b26174c3e077de13ee2bb5b337b9",
+          "counts": {
+            "passed": 1
+          }
+        },
+        "onboarding": {
+          "mode": "headed",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/onboarding.json",
+          "sha256": "3bb269441be0a76de1234003e98fbc1d06206d509b32bc20f7299c1f9f8e4d19",
+          "counts": {
+            "failed": 1
+          }
+        },
+        "onboarding-retest": {
+          "mode": "headed",
+          "report": "/private/tmp/iq-final-r02.FnVOfZ/onboarding-retest.json",
+          "sha256": "7e41a0469a8b1683d97a892c29819499b7a55d7950bd5a8ab4ff240834731eb9",
+          "counts": {
+            "passed": 1
+          }
+        }
+      },
+      "attemptCounts": {
+        "passed": 20,
+        "failed": 8
+      },
+      "latestDistinctCounts": {
+        "passed": 19,
+        "failed": 1,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "latestFailure": "Only CE18 inline failed in the latest per-scenario results. The earlier failures in the selected headless regression passed after targeted corrections."
+    },
+    "closureRecommendation": "Keep R02 open for founder disposition of CE18 and the remaining Partial items. No full requirement, external or release sign-off."
   }
 }

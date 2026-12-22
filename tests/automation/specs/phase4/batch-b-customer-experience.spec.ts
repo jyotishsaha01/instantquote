@@ -21,7 +21,7 @@ import {
   injectTransientNetworkFailure,
 } from "../../helpers/resilience.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, syntheticPngBuffer } from "../../factories/test-data.ts";
-import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
+import { openConnectedWidgetHost } from "../../helpers/phase4-widget-host.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
@@ -1656,10 +1656,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             expect(authorize.status()).toBe(200);
             const connected = await anon.api.verifyWordPressConnection({ website: host, verifier });
             expect(connected.status()).toBe(200);
-            await anon.page.route(host + "/", (route) => route.fulfill({
-              contentType: "text/html", body: buildHostHtml(qaEnv.baseURL, [{ installationId: id, slug: form.slug }]),
-            }));
-            await anon.page.goto(host + "/");
+            await openConnectedWidgetHost(anon.page, qaEnv.baseURL, host, { installationId: id, slug: form.slug });
             if (channel === "popup") {
               await anon.page.getByRole("link", { name: "Open parity quotation", exact: true }).click();
             }

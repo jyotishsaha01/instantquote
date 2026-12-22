@@ -445,7 +445,7 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         expect((await staleResponse).status()).toBe(409);
         const changeNotice = anon.page.locator(".enquiry-change-notice");
         await expect(changeNotice).toBeVisible();
-        await expect(changeNotice).toBeFocused();
+        await expect.poll(() => changeNotice.evaluate((element) => element === document.activeElement)).toBe(true);
         await expect(anon.page.getByLabel("Rooms")).toHaveValue("4");
         await expect(anon.page.getByLabel("Legacy polish")).toHaveCount(0);
         await expect(anon.page.getByLabel("Finish level")).toHaveValue("standard");

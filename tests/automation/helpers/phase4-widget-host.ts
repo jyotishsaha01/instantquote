@@ -1,3 +1,5 @@
+import { expect, type Page } from "@playwright/test";
+
 export function buildHostHtml(appOrigin: string, widgets: Array<{ installationId: string; slug: string }>) {
   const widgetDivs = widgets
     .map(
@@ -28,4 +30,22 @@ export function buildHostHtml(appOrigin: string, widgets: Array<{ installationId
     ${widgets.length ? `<script defer src="${appOrigin}/widgets/quotation.js"></script>` : ""}
   </body>
 </html>`;
+}
+
+export async function openConnectedWidgetHost(
+  page: Page, appOrigin: string, website: string, widget: { installationId: string; slug: string },
+) {
+  const host = new URL(website);
+  await page.route(`${host.origin}/**`, async (route) => {
+    if (route.request().url() === host.href) {
+      await route.fulfill({ status: 200, contentType: "text/html", body: buildHostHtml(appOrigin, [widget]) });
+      return;
+    }
+    await route.abort();
+  });
+  const manifestUrl = new URL(`/api/website-integrations/widget/${widget.installationId}`, appOrigin).href;
+  const manifestReady = page.waitForResponse((response) => response.url() === manifestUrl, { timeout: 10_000 });
+  const [manifest] = await Promise.all([manifestReady, page.goto(host.href)]);
+  expect(manifest.status()).toBe(200);
+  expect(manifest.headers()["access-control-allow-origin"]).toBe(host.origin);
 }

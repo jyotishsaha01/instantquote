@@ -311,19 +311,29 @@ export function decodeSvgQr(svgDataUriOrXml: string): DecodedQrResult {
 
   const vbMatch = xml.match(/viewBox="0 0 (\d+) (\d+)"/u);
   if (!vbMatch) throw new Error("SVG QR missing integer viewBox.");
-  const totalDim = Number(vbMatch[1]);
+  let totalDim = Number(vbMatch[1]);
 
   // Parse path or rect dark coordinates
   const coords: Array<[number, number]> = [];
   const pathMatch = xml.match(/<path[^>]*d="([^"]+)"/u);
+  let moduleSize = 1;
   if (pathMatch) {
-    for (const m of pathMatch[1].matchAll(/M(\d+),?(\d+)h1v1h-1z/giu)) {
-      coords.push([Number(m[1]), Number(m[2])]);
+    for (const m of pathMatch[1].matchAll(/M(\d+)[,](\d+)h(\d+)v(\d+)h-\d+z/giu)) {
+      moduleSize = Number(m[3]);
+      coords.push([Number(m[1]) / moduleSize, Number(m[2]) / moduleSize]);
     }
   }
-  for (const m of xml.matchAll(/<rect\b[^>]*x="(\d+)"[^>]*y="(\d+)"[^>]*fill="(?:#000|black|#000000)"/giu)) {
-    coords.push([Number(m[1]), Number(m[2])]);
+  for (const rect of xml.matchAll(/<rect\b[^>]*>/giu)) {
+    const tag = rect[0];
+    const xMatch = tag.match(/\bx="(\d+)"/u);
+    const yMatch = tag.match(/\by="(\d+)"/u);
+    const fillMatch = tag.match(/\bfill="([^"]+)"/u);
+    const fill = fillMatch?.[1].toLowerCase();
+    if (xMatch && yMatch && (!fill || ["#000", "black", "#000000"].includes(fill))) {
+      coords.push([Number(xMatch[1]), Number(yMatch[1])]);
+    }
   }
+  if (moduleSize > 1) totalDim /= moduleSize;
   if (!coords.length) throw new Error("SVG QR contains no recognizable dark modules.");
 
   const minCoord = Math.min(...coords.map(([x, y]) => Math.min(x, y)));

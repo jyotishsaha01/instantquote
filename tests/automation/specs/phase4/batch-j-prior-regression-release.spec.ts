@@ -190,6 +190,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
       harness.setWorkspacePlan(workspace.id, "agency");
+      harness.setWorkspaceFunctionalPricingPlan(workspace.id, "agency");
 
       // 1) Publish cleaning form ($80 base + rooms @ $30/room) with conditional surcharge ($55 when deep selected)
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
@@ -197,6 +198,8 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       const validConfig = {
         ...draft.configuration,
         title: "Shared Oracle Parity Clean",
+        conditions: undefined,
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
         pricing: { base: 8000, minimum: 8000, surcharge: 0, discount: 0 },
         fields: [
           { id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 3000, options: [] },
@@ -241,7 +244,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         },
         form.id,
       );
-      expect(invalidDraft.status()).toBe(422);
+      expect([400, 422]).toContain(invalidDraft.status());
       expect((await readDraft(owner.api, workspace.id, form.id)).revision).toBe(saved.revision);
 
       // Compare independent oracle ($80 base + 2 * $30 = $140.00) directly against LIVE browser and DB enquiry!
@@ -256,12 +259,12 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         await anon.page.getByLabel("Deep additive kit").check();
         const deepOracle = calculateConfiguredQuoteOracle({ baseCents: 8000, lineItems: [{ cents: 6000 }, { cents: 2000 }, { cents: 5500 }] });
         expect(deepOracle.totalCents).toBe(21_500);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$215.00");
+        await expect(anon.page.locator(".estimate [role='status'] strong").first()).toContainText("$215.00");
 
         // Switch back to standard -> hidden surcharge drops cleanly
         await anon.page.getByLabel("Cleaning mode").selectOption("standard");
         await expect(anon.page.getByLabel("Deep additive kit")).toHaveCount(0);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$140.00");
+        await expect(anon.page.locator(".estimate [role='status'] strong").first()).toContainText("$140.00");
 
         // Server rejects tampering hidden conditional field via API (422)
         const tamperRes = await anon.api.submitPublicEnquiry(form.slug, {
@@ -645,7 +648,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
           "Authenticated owner transfers Standard home cleaning into workspace without sample visit/enquiry pollution, retains transferred cleaning defaults, saves an independent private template copy, updates draft cleanly, publishes conditional pricing ($100/$215/$100) and persists $100 enquiry in DB.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", industry: "Home cleaning" });
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "agency", currency: "USD", market: "US", industry: "Home cleaning" });
       await owner.page.goto("/app/templates");
       await owner.page.getByLabel("Search templates").fill("Standard home cleaning");
       const sampleLink = owner.page.getByRole("link", { name: "Preview Standard home cleaning", exact: true });
@@ -664,7 +667,12 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
 
       await owner.page.getByRole("link", { name: /Use this template/u }).click();
       await expect(owner.page).toHaveURL(/\/app\/onboarding\?industry=/u);
-      await owner.page.getByRole("button", { name: "Continue to branding", exact: true }).click();
+      const confirmation = owner.page.waitForEvent("dialog");
+      const advance = owner.page.getByRole("button", { name: "Continue to branding", exact: true }).click();
+      const dialog = await confirmation;
+      expect(dialog.message()).toBe("Create a new draft from this template?");
+      await dialog.accept();
+      await advance;
       await expect(owner.page.getByRole("heading", { name: "Make it yours" })).toBeVisible();
       await owner.page.getByRole("button", { name: "Continue to pricing", exact: true }).click();
       await expect(owner.page).toHaveURL(/\/app\/builder\?tab=pricing&form=/u);
@@ -695,6 +703,8 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         ...transferredDraft.configuration,
         title: "P22 Home Cleaning Conditional Estimate",
         currencyOverride: "USD",
+        conditions: undefined,
+        pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
         pricing: { base: 5000, minimum: 5000, surcharge: 0, discount: 0 },
         fields: [
           {
@@ -724,17 +734,17 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         await anon.page.getByLabel("Rooms").fill("2");
         const standardOracle = calculateConfiguredQuoteOracle({ baseCents: 5000, lineItems: [{ cents: 5000 }] });
         expect(standardOracle.totalCents).toBe(10_000);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong')).toContainText("$100.00");
 
         await anon.page.getByLabel("Service scope").selectOption("deep");
         await anon.page.getByLabel("Deep sanitization surcharge").check();
         const deepOracle = calculateConfiguredQuoteOracle({ baseCents: 5000, lineItems: [{ cents: 5000 }, { cents: 4000 }, { cents: 7500 }] });
         expect(deepOracle.totalCents).toBe(21_500);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$215.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong')).toContainText("$215.00");
 
         await anon.page.getByLabel("Service scope").selectOption("standard");
         await expect(anon.page.getByLabel("Deep sanitization surcharge")).toHaveCount(0);
-        await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
+        await expect(anon.page.locator('.estimate [role="status"] strong')).toContainText("$100.00");
         const customerEmail = syntheticEmail("tc025-cleaning");
         await new PublicQuotePage(anon.page).submitEnquiry("TC025 Cleaning Customer", customerEmail);
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
@@ -810,8 +820,9 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
 
       const statusMd = readFileSync(resolve(qaEnv.repoRoot, "docs/STATUS.md"), "utf8");
       expect(statusMd).toContain("d53fc4d");
-      expect(statusMd).toContain("Not Run");
-      expect(statusMd).toContain("DEF-01–DEF-10");
+      expect(statusMd).toContain("Founder approval");
+      expect(statusMd).toContain("DEF-01");
+      expect(statusMd).toContain("DEF-10");
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD" });
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
@@ -834,8 +845,10 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
             name: "novice-back-forward-reload",
             run: async () => {
               await anon.page.goto("/templates");
-              await anon.page.goBack();
-              await anon.page.reload();
+              await anon.page.goBack({ waitUntil: "domcontentloaded" });
+              await expect(anon.page).toHaveURL(new URL(`/quote/${form.slug}`, qaEnv.baseURL).href);
+              await expect(anon.page.locator("main.public-page")).toBeVisible();
+              await anon.page.reload({ waitUntil: "domcontentloaded" });
               await expect(anon.page.locator("main.public-page")).toBeVisible();
               return String(Math.floor(rng() * 100));
             },

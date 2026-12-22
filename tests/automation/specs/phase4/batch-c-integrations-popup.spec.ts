@@ -15,7 +15,7 @@ import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, u
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
 
-import { buildHostHtml } from "../../helpers/phase4-widget-host.ts";
+import { buildHostHtml, openConnectedWidgetHost } from "../../helpers/phase4-widget-host.ts";
 
 test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widget (IE01–IE70, PW01–PW22)", () => {
   test(
@@ -1573,6 +1573,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       expect(await response.json()).toEqual({ installation: expected.id, slug: form.slug, title: "WordPress approval quotation" });
       const connected = { ...expected, step: "verify", connected: true, grant_pending: false };
       expect(installations()).toEqual([connected]);
+
+      await openConnectedWidgetHost(client.page, qaEnv.baseURL, site, { installationId: installation.id, slug: form.slug });
+      await expect(client.page.frameLocator("iframe.iq-inline-quotation").locator("main[data-published-version]"))
+        .toHaveAttribute("data-published-version", "1");
 
       const retry = await client.api.verifyWordPressConnection({ website: site, verifier: freshVerifier });
       expect(retry.status()).toBe(404);

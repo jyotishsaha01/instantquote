@@ -36,16 +36,16 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const shareTitle = "Studio cleaning estimate";
-      const shareDescription = "Choose the cleaning services you need to see your estimate.";
+      const shareDescription = `Choose your services and get a personalized quotation from ${workspace.name}.`;
       const publishedDraft = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
-        ...draft.configuration, title: shareTitle, description: shareDescription,
+        ...draft.configuration, title: shareTitle,
       });
       const pub = await publishForm(owner.api, workspace.id, form, publishedDraft.revision);
       expect(pub.status).toBe(200);
       const privateMarker = "Private unpublished draft marker";
       const afterPublish = await readDraft(owner.api, workspace.id, form.id);
       await saveDraftPatch(owner.api, workspace.id, form.id, afterPublish.revision, {
-        ...afterPublish.configuration, title: privateMarker, description: privateMarker,
+        ...afterPublish.configuration, title: privateMarker,
       });
 
       const integrationPage = new WebsiteIntegrationPage(owner.page);
@@ -96,7 +96,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       const personalizeCheck = owner.page.getByLabel("Personalize sharing message");
       await personalizeCheck.check();
       const unicodeMsg = "Hi café ✨ — check your bespoke 日本 clean estimate!";
-      await owner.page.getByLabel("Sharing message").fill(unicodeMsg);
+      await owner.page.getByRole("textbox", { name: "Sharing message", exact: true }).fill(unicodeMsg);
 
       const waLink = owner.page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]').first();
       const waHref = await waLink.getAttribute("href");
@@ -231,7 +231,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         // Pause -> same QR URL displays customer unavailable state instead of 404/500 crash
         await runPublicationLifecycleAction(owner.api, workspace.id, pubV2.updatedForm, "pause");
         await anon.page.reload();
-        await expect(anon.page.getByText(/isn’t accepting quote requests|unavailable/iu)).toBeVisible();
+        await expect(anon.page.getByRole("heading", { name: "Quote unavailable", exact: true })).toBeVisible();
       } finally {
         await anon.context.close();
       }
@@ -897,7 +897,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       try {
         await checkBtn.click();
         await expect.poll(fault.interceptedCount).toBe(1);
-        await expect(owner.page.getByRole("alert")).toContainText("Injected QA HTTP 503 fault");
+        await expect(owner.page.getByRole("alert").filter({ hasText: "Injected QA HTTP 503 fault" })).toBeVisible();
         expect(readHealth()).toEqual(automatic);
       } finally {
         await fault.restore();
@@ -915,7 +915,10 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(readHealth()).toEqual({ published_version: 2, hosted_health: confirmed });
       const healthy = owner.page.locator('.integration-health-result[data-state="healthy"]');
       await expect(healthy).toBeVisible();
-      await expect(healthy.locator("time")).toHaveAttribute("datetime", confirmed.checked_at);
+      await expect(healthy.locator("p").filter({ hasText: "Hosted link and QR code" }).locator("time"))
+        .toHaveAttribute("datetime", confirmed.checked_at);
+      await expect(healthy.locator("p").filter({ hasText: "Last successful check" }).locator("time"))
+        .toHaveAttribute("datetime", confirmed.checked_at);
 
       // 5) HC28: Zero unintended enquiries, bookings, notification outbox emails, or traffic views created
       const counts = harness.queryJsonRows<{ enquiries: number; outbox: number; bookings: number; traffic: number }>(`
