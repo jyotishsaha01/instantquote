@@ -187,12 +187,33 @@ test.describe("Batch H — Phase 4.14 Basic Business Analytics & Source Reconcil
       await expect(analyticsPage.performanceSummary).toContainText("13.9%");
       await expect(analyticsPage.performanceSummary).toContainText("74");
       await expect(analyticsPage.sourcesSection).toBeVisible();
-      await expect(owner.page.locator("table")).toContainText("Shared links");
-      await expect(owner.page.locator("table")).toContainText("Direct / unknown");
+      const barItems = analyticsPage.sourcesSection.locator("li");
+      await expect(barItems).toHaveCount(6);
+      await expect(barItems.nth(0)).toContainText("Shared links");
+      await expect(barItems.nth(0)).toContainText("60");
+      await expect(barItems.nth(5)).toContainText("Direct / unknown");
+      await expect(barItems.nth(5)).toContainText("6");
+      const barWidths = await analyticsPage.sourcesSection.locator(".performance-track span").evaluateAll((spans) =>
+        spans.map((el) => Number.parseFloat((el as HTMLElement).style.width || "0")),
+      );
+      expect(barWidths[0]).toBe(100);
+      expect(barWidths[5]).toBe(10); // 6 / 60 * 100
+
+      const perfTable = owner.page.locator('table[aria-labelledby="performance-table"]');
+      await expect(perfTable.locator("tbody tr")).toHaveCount(6);
+      const tableRows = await perfTable.locator("tbody tr").evaluateAll((rows) =>
+        rows.map((tr) => Array.from(tr.querySelectorAll("th, td")).map((cell) => cell.textContent?.trim() ?? "")),
+      );
+      expect(tableRows[0]).toEqual(["Shared links", "450", "60", "13.3%"]);
+      expect(tableRows[5]).toEqual(["Direct / unknown", "55", "6", "10.9%"]);
+      const footerRow = await perfTable.locator("tfoot tr th, tfoot tr td").allInnerTexts();
+      expect(footerRow.map((s) => s.trim())).toEqual(["Total", "1,350", "187", "13.9%"]);
       await expect(owner.page.locator(".performance-insight")).toContainText("Shared links");
       await assertNoHorizontalOverflow(owner.page);
 
       await owner.page.setViewportSize({ width: 320, height: 780 });
+      await expect(analyticsPage.sourcesSection).toBeVisible();
+      await expect(perfTable).toBeVisible();
       await assertNoHorizontalOverflow(owner.page);
 
       // BA08: Filter by specific generator matches independently

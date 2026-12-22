@@ -518,8 +518,21 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await anon.page.getByLabel("Ambient lighting").check();
         await expect(anon.page.locator('.estimate [role="status"]')).toContainText("$401.50");
         await custPage.continueButton.click();
-        await expect(summaryEstimate).toContainText("Ambient lighting");
-        await expect(summaryEstimate).toContainText("$401.50");
+        const breakdownRows = await summaryEstimate.locator("dl .estimate-line").evaluateAll((rows) =>
+          rows.map((row) => [
+            row.querySelector("dt")?.textContent?.trim() ?? "",
+            row.querySelector("dd")?.textContent?.trim() ?? "",
+          ]),
+        );
+        expect(breakdownRows).toEqual(
+          expect.arrayContaining([
+            ["Ambient lighting", "$50.00"],
+            ["Early booking discount", expect.stringMatching(/^[-−]\$10\.00$/u)],
+            ["Event tax", "$36.50"],
+          ]),
+        );
+        await expect(summaryEstimate.locator('[role="status"] strong')).toHaveText("$401.50");
+        await expect(summaryEstimate).not.toContainText("$319.00");
 
         // Complete submit with formatted phone, notes & optional marketing consent
         const elenaEmail = syntheticEmail("p12-elena");
@@ -592,6 +605,15 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
             expect.objectContaining({ fieldId: "__marketing", value: true, displayValue: "Yes" }),
           ]),
         );
+        expect(snapRow.estimate_details).toMatchObject({
+          discountCents: oracleAfterEdit.discountCents,
+          taxCents: oracleAfterEdit.taxAddedCents,
+        });
+        expect(snapRow.line_items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ label: "Ambient lighting", cents: 5_000 }),
+          ]),
+        );
 
         // Republish v2 doubling base price & renaming "Hours" -> "Studio Hours", verify v1 snapshot & Leads API remain intact
         const savedA2 = await saveDraftPatch(ownerA.api, workspaceA.id, formA.id, savedA1.revision, {
@@ -652,8 +674,11 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         ] as const) {
           const r = await anon.api.submitPublicEnquiry(formA.slug, body);
           expect(r.status(), label).toBe(expectedStatus);
+          const errJson = (await r.json()) as { error?: string };
+          expect(typeof errJson.error, label).toBe("string");
+          expect(errJson.error!.length, label).toBeGreaterThan(0);
           if (Object.keys(matchObj).length > 0) {
-            expect(await r.json(), label).toMatchObject(matchObj);
+            expect(errJson, label).toMatchObject(matchObj);
           }
         }
         expect((await anon.api.submitPublicEnquiry("q-00000000000000000000000000000000", validV2Base)).status()).toBe(404);
@@ -719,8 +744,24 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await anon.page.getByLabel(/Your name/u).fill("Either Email Visitor");
         await anon.page.getByLabel(/Email address/u).fill(eitherEmail);
         await custPage.consentCheckbox.check();
+        const eitherWait = anon.page.waitForResponse(
+          (res) => new URL(res.url()).pathname === `/api/public-quotes/${formA.slug}/enquiries` && res.request().method() === "POST",
+        );
         await custPage.submitButton.click();
+        const eitherResp = await eitherWait;
+        expect(eitherResp.status()).toBe(201);
+        const eitherId = ((await eitherResp.json()) as { receipt: { reference: string } }).receipt.reference;
         await expect(anon.page.locator(".enquiry-confirmation")).toContainText("Awaiting business response");
+        expect(
+          harness.queryJsonRows(
+            `select customer_email, customer_phone, customer_notes from public.workspace_quote_enquiries
+             where workspace_id = '${workspaceA.id}' and form_id = '${formA.id}' and id = '${eitherId}'`,
+          )[0],
+        ).toEqual({
+          customer_email: eitherEmail,
+          customer_phone: null,
+          customer_notes: null,
+        });
 
         // ES20 + ES02 (Workspace B): Lost 201 after DB save -> Retry idempotency; Offline abort retention; Stale 409 input retention; Pause 404 transition
         const formB = await createFormFromTemplate(ownerB.api, workspaceB.id, "cleaning");

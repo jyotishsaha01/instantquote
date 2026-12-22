@@ -398,9 +398,23 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         await anon.page.keyboard.press("Enter");
         await expect(anon.page.getByRole("heading", { name: "Where should we send your quotation?" })).toBeFocused();
 
-        // ES30 invalid contact keyboard focus + aria-invalid/aria-describedby verification
+        // ES30 invalid contact keyboard focus + Tab order + aria-invalid/aria-describedby verification
         await anon.page.keyboard.press("Tab");
         await expect(custPage.nameInput).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(custPage.emailInput).toBeFocused();
+        const emailFocus = await custPage.emailInput.evaluate((el) => {
+          const s = getComputedStyle(el);
+          const outlinePx = Number.parseFloat(s.outlineWidth || "0");
+          const isTransparent = (c: string) =>
+            !c || c === "transparent" || /^rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/iu.test(c);
+          return {
+            focusVisible: el.matches(":focus-visible"),
+            hasVisibleOutline: s.outlineStyle !== "none" && outlinePx > 0 && !isTransparent(s.outlineColor),
+          };
+        });
+        expect(emailFocus.focusVisible, "Tab navigation must trigger :focus-visible").toBe(true);
+        expect(emailFocus.hasVisibleOutline, "Focused email input must render a non-zero, non-transparent outline").toBe(true);
         const compatEmail = syntheticEmail("p13-compat");
         await custPage.nameInput.fill("Keyboard Retry Guest");
         await custPage.emailInput.fill("bad-format");
@@ -479,12 +493,25 @@ test.describe("Batch D — Enquiry & Lead Concurrency, Idempotency, Volume & See
         await expect(anon.page.locator(".enquiry-confirmation")).not.toContainText(/Formal quotation ready|Booking confirmed|Card charged/iu);
         await expect(anon.page.getByRole("link", { name: /View formal quotation/iu })).toHaveCount(0);
         await assertNoHorizontalOverflow(anon.page);
+        await assertInteractiveGeometryAndNoOverlap(anon.page.locator("main"), 320);
 
-        const compatDb = harness.queryJsonRows<{ answers: Array<{ fieldId: string; value?: string | boolean }>; total_cents: number; analytics_excluded: boolean }>(
-          `select answers, total_cents, analytics_excluded from public.workspace_quote_enquiries where id = '${compatJson.receipt.reference}'`,
+        const compatDb = harness.queryJsonRows<{
+          customer_email: string | null;
+          customer_phone: string | null;
+          customer_notes: string | null;
+          answers: Array<{ fieldId: string; value?: string | boolean }>;
+          total_cents: number;
+          analytics_excluded: boolean;
+        }>(
+          `select customer_email, customer_phone, customer_notes, answers, total_cents, analytics_excluded
+           from public.workspace_quote_enquiries
+           where workspace_id = '${workspace.id}' and form_id = '${form.id}' and id = '${compatJson.receipt.reference}'`,
         )[0];
         expect(compatDb.total_cents).toBe(18_000); // 8,000 + 4 * 2,500
         expect(compatDb.analytics_excluded).toBe(false);
+        expect(compatDb.customer_email).toBe(compatEmail);
+        expect(compatDb.customer_phone).toBe("+15558880101");
+        expect(compatDb.customer_notes).toBe("Preserve across removed field");
         expect(compatDb.answers.some((a) => a.fieldId === "legacy_extra")).toBe(false);
         expect(compatDb.answers.some((a) => a.fieldId === "finish" && a.value === "legacy_gold")).toBe(false);
         expect(compatDb.answers).toEqual(expect.arrayContaining([expect.objectContaining({ fieldId: "rooms", value: "4" })]));

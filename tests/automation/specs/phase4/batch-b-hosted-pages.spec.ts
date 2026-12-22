@@ -166,8 +166,18 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           });
         }
         await owner.page.goto(`/app/builder?form=${form.id}`);
-        const canonicalHref = owner.page.locator(`a[href*="/quote/${form.slug}"]`).first();
-        await expect(canonicalHref).toBeVisible();
+        const openPublicLink = owner.page.getByRole("link", { name: "Open public link", exact: true });
+        await expect(openPublicLink).toBeVisible();
+        await expect(openPublicLink).toHaveAttribute("href", `/quote/${form.slug}`);
+        await expect(openPublicLink).toHaveAttribute("target", "_blank");
+        await expect(openPublicLink).toHaveAttribute("rel", /noopener/u);
+        const [openedPublicTab] = await Promise.all([
+          owner.context.waitForEvent("page"),
+          openPublicLink.click(),
+        ]);
+        await expect(openedPublicTab).toHaveURL(new RegExp(`/quote/${form.slug}$`, "u"));
+        await expect(openedPublicTab.getByText(publishedTitle)).toBeVisible();
+        await openedPublicTab.close();
 
         const copyBtn = owner.page.getByRole("button", { name: /Copy public link/iu }).first();
         await expect(copyBtn).toBeVisible();
@@ -588,14 +598,41 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
           await expect(anon.page.locator(".customer-brand")).toContainText(longBusinessName);
           await expect(anon.page.locator("p.estimate-note")).toContainText("This is an estimate. The business confirms the final price");
           await expect(anon.page.locator("body")).toContainText("£");
-          await expect(anon.page.locator("body")).not.toContainText(/Pay now|Card charged|Book immediately/iu);
+          await expect(anon.page.locator("body")).not.toContainText(/Pay now|Card charged|Book immediately|Booking confirmed/iu);
+          const thirdPartyAds = await anon.page.evaluate(() => {
+            const adPattern = /(?:doubleclick\.net|googlesyndication\.com|googleadservices\.com|adservice\.google|adnxs\.com|adsafeprotected\.com|amazon-adsystem\.com|taboola\.com|outbrain\.com|criteo\.|pubmatic\.com|rubiconproject\.com|openx\.net|\/ads\/|\/adserver)/iu;
+            const isThirdPartyAdUrl = (raw: string | null) => {
+              if (!raw) return false;
+              try {
+                const resolved = new URL(raw, window.location.href);
+                return resolved.origin !== window.location.origin && adPattern.test(resolved.href);
+              } catch {
+                return true;
+              }
+            };
+            return {
+              adScripts: Array.from(document.querySelectorAll("script[src]"))
+                .map((s) => s.getAttribute("src"))
+                .filter(isThirdPartyAdUrl),
+              adFrames: Array.from(document.querySelectorAll("iframe[src]"))
+                .map((f) => f.getAttribute("src"))
+                .filter(isThirdPartyAdUrl),
+              adContainers: document.querySelectorAll('[data-ad], [data-ad-slot], ins.adsbygoogle, [id*="google_ads"], [class*="ad-banner"]').length,
+            };
+          });
+          expect(thirdPartyAds.adScripts).toEqual([]);
+          expect(thirdPartyAds.adFrames).toEqual([]);
+          expect(thirdPartyAds.adContainers).toBe(0);
           await assertNoHorizontalOverflow(anon.page);
 
           // Reuse shared HP06/CE09 geometry check: non-overlapping controls, no clipping, >=42px submit CTA
+          const continueBtnAtWidth = anon.page.getByRole("button", { name: "Continue", exact: true });
+          await expect(continueBtnAtWidth).toBeVisible();
+          expect(await continueBtnAtWidth.boundingBox()).toBeTruthy();
           await assertInteractiveGeometryAndNoOverlap(
             anon.page.locator("form.customer-form"),
             width,
-            anon.page.getByRole("button", { name: "Continue", exact: true }),
+            continueBtnAtWidth,
           );
         }
 
@@ -615,19 +652,36 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         const logoLoaded = await anon.page.locator(".brand-icon img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
         expect(logoLoaded).toBe(true);
 
-        // Complete keyboard traversal through controls -> validation alert check (HP06)
+        // Complete keyboard traversal through essential controls in exact DOM order -> :focus-visible outline + Step 1 320px geometry + validation alert check (HP06)
         await anon.page.setViewportSize({ width: 1280, height: 840 });
-        const visitedTags: string[] = [];
-        for (let step = 0; step < 10; step += 1) {
+        const reachedControls: Array<{ name: string; visibleOutline: boolean }> = [];
+        for (let step = 0; step < 12; step += 1) {
           await anon.page.keyboard.press("Tab");
-          const active = await anon.page.evaluate(() => ({
-            tag: document.activeElement?.tagName ?? "",
-            type: (document.activeElement as HTMLInputElement | null)?.type ?? "",
-          }));
-          if (active.tag) visitedTags.push(`${active.tag}:${active.type}`);
-          if (active.tag === "BUTTON" && active.type === "submit") break;
+          const active = await anon.page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el) return { name: "", visibleOutline: false };
+            const s = getComputedStyle(el);
+            const outlinePx = Number.parseFloat(s.outlineWidth || "0");
+            const isTransparent = !s.outlineColor || s.outlineColor === "transparent" || /^rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)$/iu.test(s.outlineColor);
+            const visibleOutline = el.matches(":focus-visible") && s.outlineStyle !== "none" && outlinePx > 0 && !isTransparent;
+            const labelEl = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
+            const name = el.tagName === "BUTTON"
+              ? (el.textContent?.trim() ?? "")
+              : (labelEl?.textContent?.trim() || el.getAttribute("aria-label") || el.tagName);
+            return { name, visibleOutline };
+          });
+          if (active.name) reachedControls.push(active);
+          if (active.name === "Continue") break;
         }
-        expect(visitedTags.some((t) => t.startsWith("SELECT") || t.startsWith("INPUT"))).toBe(true);
+        const packageIdx = reachedControls.findIndex((c) => c.name.startsWith("Cleaning package"));
+        const roomsIdx = reachedControls.findIndex((c) => c.name.startsWith("Number of rooms"));
+        const continueIdx = reachedControls.findIndex((c) => c.name === "Continue");
+        expect(packageIdx, "Cleaning package must be keyboard-reachable").toBeGreaterThanOrEqual(0);
+        expect(roomsIdx, "Number of rooms must follow Cleaning package in Tab order").toBeGreaterThan(packageIdx);
+        expect(continueIdx, "Continue button must follow Number of rooms in Tab order").toBeGreaterThan(roomsIdx);
+        expect(reachedControls[packageIdx].visibleOutline, "Cleaning package must render :focus-visible outline").toBe(true);
+        expect(reachedControls[roomsIdx].visibleOutline, "Number of rooms must render :focus-visible outline").toBe(true);
+        expect(reachedControls[continueIdx].visibleOutline, "Continue button must render :focus-visible outline").toBe(true);
 
         // Interactive pricing update without backend repricing round-trips (HP05)
         const pricingRequests: string[] = [];
@@ -654,6 +708,17 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await expect(consent).not.toBeChecked();
         await expect(consent).toHaveAttribute("aria-invalid", "true");
         await expect(anon.page.locator(".enquiry-submit .enquiry-field-error")).toBeVisible();
+        await anon.page.setViewportSize({ width: 320, height: 840 });
+        await assertNoHorizontalOverflow(anon.page);
+        const submitBtnAt320 = anon.page.locator("form.customer-form button[type='submit']");
+        await expect(submitBtnAt320).toBeVisible();
+        expect(await submitBtnAt320.boundingBox()).toBeTruthy();
+        await assertInteractiveGeometryAndNoOverlap(
+          anon.page.locator("form.customer-form"),
+          320,
+          submitBtnAt320,
+        );
+        await anon.page.setViewportSize({ width: 1280, height: 840 });
 
         // Hide/remove logo -> republish -> logo <img> must disappear & logo endpoint returns 404 (HP04)
         const savedNoLogo = await saveDraftPatch(owner.api, workspace.id, form.id, saved.revision, {

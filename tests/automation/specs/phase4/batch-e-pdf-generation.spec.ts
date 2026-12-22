@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { inflateSync } from "node:zlib";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
@@ -25,6 +26,20 @@ import {
   syntheticPngBuffer,
 } from "../../factories/test-data.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
+
+function inflatePdfStreams(buf: Buffer): string {
+  const latin = buf.toString("latin1");
+  const out: string[] = [];
+  for (const [, body] of latin.matchAll(/(?:^|\n)\d+ 0 obj\r?\n([\s\S]*?)\r?\nendobj\b/gu)) {
+    const match = /^(.*?)\r?\nstream\r?\n([\s\S]*)\r?\nendstream$/su.exec(body);
+    if (!match) continue;
+    const raw = Buffer.from(match[2], "latin1");
+    out.push(/\/FlateDecode\b/u.test(match[1])
+      ? inflateSync(raw, { maxOutputLength: 16 * 1024 * 1024 }).toString("latin1")
+      : match[2]);
+  }
+  return out.join("\n");
+}
 
 test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PDF01–PDF18)", () => {
   test(
@@ -430,6 +445,17 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const previewImg = customizeSection.locator(".quotation-pdf-page-view img");
       await expect(previewImg).toBeVisible();
       expect(await previewImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      // PDF09: Capture actual Elegant preview PNG bytes & SHA-256 hash before switching to Modern + #7c3aed
+      const readPreviewPng = async (): Promise<{ bytes: Buffer; sha256: string }> => {
+        const arr = await previewImg.evaluate(async (img: HTMLImageElement) => {
+          const res = await fetch(img.src);
+          return Array.from(new Uint8Array(await res.arrayBuffer()));
+        });
+        const bytes = Buffer.from(arr);
+        return { bytes, sha256: createHash("sha256").update(bytes).digest("hex") };
+      };
+      const elegantPreview = await readPreviewPng();
+      expect(elegantPreview.bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
 
       // Responsive layout & interactive geometry checks for Customize PDF panel (320, 390, 1440)
       for (const viewport of [
@@ -442,13 +468,16 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         await assertInteractiveGeometryAndNoOverlap(customizeSection, viewport.width);
       }
 
-      // Toggle Modern, custom #7c3aed swatch, hide logo & introduction, custom thank-you -> Save PDF appearance -> one-click Download draft PDF
+      // Toggle Modern, custom #7c3aed swatch, hide logo & introduction, custom thank-you -> verify actual preview PNG bytes change -> Save -> Download draft PDF
       await customizeSection.getByRole("radio", { name: "Modern" }).check();
       const swatchBtn = customizeSection.getByRole("button", { name: "Use #7c3aed" });
       await swatchBtn.click();
       await expect(swatchBtn).toHaveAttribute("aria-pressed", "true");
       await customizeSection.getByLabel("Business logo").uncheck();
       await customizeSection.getByLabel("Introduction").uncheck();
+      await expect.poll(async () => (await readPreviewPng()).sha256).not.toBe(elegantPreview.sha256);
+      expect(await previewImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      expect((await readPreviewPng()).bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
       await customizeSection.locator("details.quotation-pdf-wording summary").click();
       await customizeSection.getByLabel("Thank-you text").fill("Custom Modern Signoff");
       await customizeSection.getByRole("button", { name: "Save PDF appearance" }).click();
@@ -473,6 +502,8 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(parsedDraftUi.fullText).toContain("DRAFT");
       expect(parsedDraftUi.fullText).toContain("Custom Modern Signoff");
       expect(parsedDraftUi.fullText).not.toContain("Here are the proposed services");
+      // PDF09: Verify custom #7c3aed (124/255=0.48627..., 58/255=0.22745..., 237/255=0.92941...) DeviceRGB scn/SCN operator in decoded PDF stream
+      expect(inflatePdfStreams(draftBytes)).toMatch(/\/DeviceRGB\s+(?:cs|CS)\s+0\.486\d*\s+0\.227\d*\s+0\.929\d*\s+(?:scn|SCN)/u);
 
       // Switch back to Elegant, inherit business colour, enable logo & introduction -> save appearance -> issue rev 1 -> one-click Download PDF
       await customizeSection.getByRole("radio", { name: "Elegant" }).check();
@@ -505,8 +536,11 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(issuedRaw).toContain("/Height 40");
       expect(issuedRaw).toContain("SourceSerif");
       expect(issuedRaw).toContain("/MediaBox [0 0 595.28 841.89]");
+      // PDF02: Verify inherited #14532d (20/255=0.07843..., 83/255=0.32549..., 45/255=0.17647...) DeviceRGB scn/SCN operator in decoded PDF stream
+      const issuedStreams = inflatePdfStreams(issuedBytes);
+      expect(issuedStreams).toMatch(/\/DeviceRGB\s+(?:cs|CS)\s+0\.078\d*\s+0\.325\d*\s+0\.176\d*\s+(?:scn|SCN)/u);
 
-      // PDF03: Full business, industry & customer identity
+      // PDF03: Full business, industry & customer identity + absence of internal workspace/user IDs
       expect(parsedIssued.fullText).toContain("CleanCraft London Ltd");
       expect(parsedIssued.fullText).toContain("HOME CLEANING");
       expect(parsedIssued.fullText).toContain(owner.user.email);
@@ -516,6 +550,8 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(parsedIssued.fullText).toContain("PREPARED FOR");
       expect(parsedIssued.fullText).toContain("Charlotte Bronte");
       expect(parsedIssued.fullText).toContain(q1CustomerEmail);
+      expect(parsedIssued.fullText).not.toContain(workspace.id);
+      expect(parsedIssued.fullText).not.toContain(owner.user.id);
 
       // PDF04 + PDF05: Line-by-line qty, unit price, line subtotal, Subtotal, Discount, Tax, Currency, Total
       expect(parsedIssued.pagesText[0]).toContain("DESCRIPTION");
@@ -536,11 +572,19 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect(parsedIssued.fullText).toContain("Currency: GBP");
       expect(parsedIssued.fullText).toContain(formatMoney(q1Oracle.totalCents, "GBP", "en-GB"));
 
-      // PDF06: Quotation reference, revision, issued/validity dates, footer
+      // PDF06: Quotation reference, revision, exact issued timestamp from DB, exact en-GB validity date, footer
+      const issuedAtDb = harness.queryScalar(
+        `select issued_at::text from public.workspace_quotation_versions where workspace_id = '${workspace.id}' and id = '${q1Id}' and revision = 1`,
+      ).trim();
+      const expectedIssuedDate = new Intl.DateTimeFormat("en-GB", {
+        year: "numeric", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit", timeZoneName: "short",
+        timeZone: "Europe/London",
+      }).format(new Date(issuedAtDb));
       expect(parsedIssued.fullText).toContain("QUOTATION · VERSION 1");
       expect(parsedIssued.fullText).toContain(q1Id);
-      expect(parsedIssued.fullText).toContain("Issued ");
-      expect(parsedIssued.fullText).toContain("Valid through ");
+      expect(parsedIssued.fullText).toContain(`Issued ${expectedIssuedDate}`);
+      expect(parsedIssued.fullText).toContain("Valid through 15 Nov 2099");
       expect(parsedIssued.fullText).toContain(`${q1Id} · V1`);
       expect(parsedIssued.fullText).toContain("Page 1 of 1");
       expect(parsedIssued.fullText).not.toContain("NOT ISSUED");
@@ -566,11 +610,15 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         ).status(),
       ).toBe(201);
 
-      const rev1Preserved = inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).body()));
+      const rev1Bytes = Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 1)).body());
+      const rev1Preserved = inspectPdfBuffer(rev1Bytes);
       expect(rev1Preserved.imageCount).toBeGreaterThanOrEqual(1);
       expect(rev1Preserved.fullText).toContain("Tailored London home care proposal.");
       expect(rev1Preserved.fullText).toContain("QUOTATION · VERSION 1");
       expect(rev1Preserved.fullText).toContain(formatMoney(q1Oracle.totalCents, "GBP", "en-GB"));
+      expect(rev1Preserved).toEqual(parsedIssued);
+      // PDF02: Confirm decoded graphic streams (including color/layout operators) stayed unchanged across rev 2
+      expect(inflatePdfStreams(rev1Bytes)).toBe(issuedStreams);
 
       const rev2Parsed = inspectPdfBuffer(Buffer.from(await (await owner.api.getIssuedQuotationPdf(workspace.id, q1Id, 2)).body()));
       expect(rev2Parsed.imageCount).toBe(0);
@@ -663,13 +711,22 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       ]) {
         await manager.page.setViewportSize(viewport);
         await assertNoHorizontalOverflow(manager.page);
+        await assertInteractiveGeometryAndNoOverlap(mgrPdfSection, viewport.width);
       }
 
+      const multiGenStarted = Date.now();
       const [multiDl] = await Promise.all([
         manager.page.waitForEvent("download"),
         mgrPdfSection.getByRole("button", { name: "Download PDF" }).click(),
       ]);
-      const multiBytes = readFileSync((await multiDl.path())!);
+      const multiPath = await multiDl.path();
+      const multiGenMs = Date.now() - multiGenStarted;
+      expect(multiPath).toBeTruthy();
+      const multiBytes = readFileSync(multiPath!);
+      // PDF18: Local regression guardrails (NOT approved production performance criteria) over completed download
+      expect(multiGenMs, `Local guardrail: 30-item completed PDF download took ${multiGenMs}ms`).toBeLessThan(15_000);
+      expect(multiBytes.byteLength).toBeGreaterThan(0);
+      expect(multiBytes.byteLength).toBeLessThan(2_000_000);
       const parsedMulti = inspectPdfBuffer(multiBytes);
       expect(parsedMulti.pageCount).toBeGreaterThanOrEqual(2);
       expect(parsedMulti.pagesText[0]).toContain("DESCRIPTION");
@@ -731,9 +788,10 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
         const customerQuote = new CustomerConversionPage(customer.page);
         await customerQuote.gotoQuotation(emailAliasToken);
         await expect(customerQuote.titleHeading).toContainText("End of Tenancy Deep Clean");
-        for (const width of [390, 1440]) {
+        for (const width of [320, 390, 1440]) {
           await customer.page.setViewportSize({ width, height: 850 });
           await assertNoHorizontalOverflow(customer.page);
+          await assertInteractiveGeometryAndNoOverlap(customer.page.locator("main.private-quotation-shell"), width);
         }
         const [custDl] = await Promise.all([
           customer.page.waitForEvent("download"),

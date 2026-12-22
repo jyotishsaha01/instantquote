@@ -1,5 +1,62 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
+
+async function assertVisibleFocus(locator: Locator, label: string): Promise<void> {
+  expect(
+    await locator.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return s.outlineStyle !== "none" || s.boxShadow !== "none";
+    }),
+    `${label} must show a visible focus indicator`,
+  ).toBe(true);
+}
+
+async function assertControlsFitInViewport(
+  container: Locator,
+  maxW: number,
+  options: { selector: string; requiredLabels?: string[]; minCount?: number; minLinkHeight?: number; label: string },
+): Promise<void> {
+  const issue = await container.evaluate((el, opts) => {
+    const items = Array.from(el.querySelectorAll(opts.selector))
+      .map((node) => ({
+        tag: node.tagName,
+        text: (node as HTMLElement).innerText?.trim() || (node as HTMLElement).getAttribute("aria-label") || node.getAttribute("type") || "",
+        r: node.getBoundingClientRect(),
+      }))
+      .filter(({ r }) => r.width > 0 && r.height > 0);
+    if (opts.minCount !== undefined && items.length < opts.minCount) {
+      return `Expected >= ${opts.minCount} visible interactive controls, found ${items.length}`;
+    }
+    const labels = items.map((i) => i.text);
+    for (const required of opts.requiredLabels ?? []) {
+      if (!labels.includes(required)) {
+        return `Missing required control "${required}" at ${opts.maxW}px: ${labels.join(", ")}`;
+      }
+    }
+    for (const item of items) {
+      if (opts.minLinkHeight !== undefined && item.tag === "A" && item.r.height < opts.minLinkHeight) {
+        return `Link ${item.text.slice(0, 24)} height ${item.r.height} < ${opts.minLinkHeight}px`;
+      }
+      if (item.r.left < -1 || item.r.right > opts.maxW + 2) {
+        return `Control ${item.tag}(${item.text.slice(0, 24)}) clipped: left=${item.r.left}, right=${item.r.right}, maxW=${opts.maxW}`;
+      }
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      for (let j = i + 1; j < items.length; j += 1) {
+        const a = items[i].r;
+        const b = items[j].r;
+        const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        if (ix > 2 && iy > 2) {
+          return `Overlapping controls ${items[i].tag}(${items[i].text.slice(0, 24)}) & ${items[j].tag}(${items[j].text.slice(0, 24)})`;
+        }
+      }
+    }
+    return null;
+  }, { ...options, maxW });
+  expect(issue, issue ?? options.label).toBeNull();
+}
 import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
 import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
@@ -345,9 +402,61 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
       try {
         const customerPage = new CustomerConversionPage(anon.page);
         await customerPage.gotoQuotation(issued.token);
-        await expect(anon.page.locator('a[href^="mailto:studio-desk"]')).toBeVisible();
-        await expect(anon.page.locator('a[href="tel:+15550192834"]')).toBeVisible();
-        await expect(anon.page.locator('a[href*="wa.me/15550192834"]')).toBeVisible();
+        await anon.page.getByRole("button", { name: "Discuss with us" }).click();
+        const initialMailLink = anon.page.locator('a[href^="mailto:"]');
+        await expect(initialMailLink).toBeVisible();
+        const initialMailHref = await initialMailLink.getAttribute("href");
+        expect(initialMailHref).toBeTruthy();
+        const initialMailUrl = new URL(initialMailHref!);
+        expect(initialMailUrl.protocol).toBe("mailto:");
+        expect(initialMailUrl.pathname).toBe("studio-desk@example.com");
+        expect([...initialMailUrl.searchParams.keys()]).toEqual(["subject", "body"]);
+        expect(initialMailUrl.searchParams.get("subject")).toBe(`Quotation ${issued.quotationId} · Version 1`);
+        expect(initialMailUrl.searchParams.get("body")).toBe(`Hello, I’d like to discuss quotation ${issued.quotationId}, version 1. Thank you.`);
+        const initialTelLink = anon.page.locator('a[href^="tel:"]');
+        await expect(initialTelLink).toBeVisible();
+        await expect(initialTelLink).toHaveAttribute("href", "tel:+15550192834");
+        const initialWaLink = anon.page.locator('a[href^="https://wa.me/"]');
+        await expect(initialWaLink).toBeVisible();
+        const initialWaHref = await initialWaLink.getAttribute("href");
+        expect(initialWaHref).toBeTruthy();
+        const initialWaUrl = new URL(initialWaHref!);
+        expect(initialWaUrl.protocol).toBe("https:");
+        expect(initialWaUrl.hostname).toBe("wa.me");
+        expect(initialWaUrl.pathname).toBe("/15550192834");
+        expect([...initialWaUrl.searchParams.keys()]).toEqual(["text"]);
+        expect(initialWaUrl.searchParams.get("text")).toBe(`Hello, I’d like to discuss quotation ${issued.quotationId}, version 1. Thank you.`);
+
+        // Selective channel update: phone + WhatsApp only hides mailto and encodes custom message in exact WhatsApp URL
+        const latestGen = ((await (await owner.api.getQuotationShare(workspace.id, issued.quotationId)).json()) as { generation: string }).generation;
+        expect(
+          (
+            await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
+              generation: latestGen,
+              acceptanceEnabled: true,
+              email: null,
+              phone: "+15550192834",
+              whatsapp: "+15550192834",
+            })
+          ).status(),
+        ).toBe(200);
+        await anon.page.reload();
+        await anon.page.getByRole("button", { name: "Discuss with us" }).click();
+        await expect(anon.page.locator('a[href^="mailto:"]')).toHaveCount(0);
+        const updatedTelLink = anon.page.locator('a[href^="tel:"]');
+        await expect(updatedTelLink).toBeVisible();
+        await expect(updatedTelLink).toHaveAttribute("href", "tel:+15550192834");
+        await anon.page.getByLabel("Your message").fill("Confirming morning slot");
+        const updatedWaLink = anon.page.locator('a[href^="https://wa.me/"]');
+        await expect(updatedWaLink).toBeVisible();
+        const updatedWaHref = await updatedWaLink.getAttribute("href");
+        expect(updatedWaHref).toBeTruthy();
+        const updatedWaUrl = new URL(updatedWaHref!);
+        expect(updatedWaUrl.protocol).toBe("https:");
+        expect(updatedWaUrl.hostname).toBe("wa.me");
+        expect(updatedWaUrl.pathname).toBe("/15550192834");
+        expect([...updatedWaUrl.searchParams.keys()]).toEqual(["text"]);
+        expect(updatedWaUrl.searchParams.get("text")).toBe("Confirming morning slot");
       } finally {
         await anon.context.close();
       }
@@ -575,21 +684,215 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           ).status(),
         ).toBe(200);
 
+        // Monitor requests across reload first so monitoring is proven live/non-vacuous before checking Discuss side effects
+        const observedApiRequests: string[] = [];
+        const recordedMutations: string[] = [];
+        const trackNetwork = (req: { method(): string; url(): string }) => {
+          const url = req.url();
+          if (url.includes("/api/")) {
+            observedApiRequests.push(`${req.method()} ${url}`);
+            if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method())) {
+              recordedMutations.push(`${req.method()} ${url}`);
+            }
+          }
+        };
+        anon.page.on("request", trackNetwork);
         await anon.page.reload();
         await expect(customerPage.acceptButton).toBeVisible();
+        expect(
+          observedApiRequests.some((entry) => entry.includes("/api/public-quotations/access")),
+          "Request monitor must observe the quotation load API call",
+        ).toBe(true);
 
-        // QA15: Email-only Discuss hides tel:/wa.me links, updates mailto URL with custom message & supports copy status
+        // QA15 + QA16: Before/after durable snapshots, genuine Tab/Shift+Tab navigation, exact mailto URL, clipboard payload & 320px anchor geometry
+        const outboxCount = () =>
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}' and record_id = '${qId}'`));
+        const acceptanceCount = () =>
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where workspace_id = '${workspace.id}' and quotation_id = '${qId}'`));
+        const mutationsBeforeDiscuss = recordedMutations.length;
+        const outboxBefore = outboxCount();
+        const acceptancesBefore = acceptanceCount();
+        const ownerMailBefore = (await harness.mailpit.findMessagesFor(owner.user.email)).length;
+        const deskMailBefore = (await harness.mailpit.findMessagesFor("desk@atelier.example.test")).length;
+
         const discussBtn = anon.page.getByRole("button", { name: "Discuss with us" });
-        await discussBtn.click();
+        await customerPage.acceptButton.focus();
+        await anon.page.keyboard.press("Tab");
+        await expect(discussBtn).toBeFocused();
+        await assertVisibleFocus(discussBtn, "Discuss with us button");
+        await anon.page.keyboard.press("Enter");
         await expect(customerPage.contactHeading).toBeFocused();
-        const mailtoLink = anon.page.locator('a[href^="mailto:desk@atelier.example.test"]');
+
+        const mailtoLink = anon.page.locator('a[href^="mailto:"]');
         await expect(mailtoLink).toBeVisible();
         await expect(anon.page.locator('a[href^="tel:"]')).toHaveCount(0);
         await expect(anon.page.locator('a[href*="wa.me/"]')).toHaveCount(0);
-        await anon.page.getByLabel("Your message").fill("Question on kitchen scope");
-        await expect(mailtoLink).toHaveAttribute("href", /Question%20on%20kitchen%20scope/u);
-        await anon.page.getByRole("button", { name: "Copy message" }).click();
-        await expect(anon.page.locator(".private-quote-contact p[role='status']")).toBeVisible();
+        const messageField = anon.page.getByLabel("Your message");
+        await anon.page.keyboard.press("Tab");
+        await expect(mailtoLink).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(messageField).toBeFocused();
+        await messageField.fill("Question on kitchen scope");
+        const parsedMailHref = await mailtoLink.getAttribute("href");
+        expect(parsedMailHref).toBeTruthy();
+        const parsedMailUrl = new URL(parsedMailHref!);
+        expect(parsedMailUrl.protocol).toBe("mailto:");
+        expect(parsedMailUrl.pathname).toBe("desk@atelier.example.test");
+        expect([...parsedMailUrl.searchParams.keys()]).toEqual(["subject", "body"]);
+        expect(parsedMailUrl.searchParams.get("subject")).toBe(`Quotation ${qId} · Version 1`);
+        expect(parsedMailUrl.searchParams.get("body")).toBe("Question on kitchen scope");
+
+        const isChromium = browser.browserType().name() === "chromium";
+        if (isChromium) {
+          await anon.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: qaEnv.baseURL });
+        } else {
+          await anon.page.evaluate(() => {
+            (window as unknown as { __qaCopied?: string }).__qaCopied = undefined;
+            Object.defineProperty(navigator, "clipboard", {
+              configurable: true,
+              value: {
+                writeText: async (text: string) => {
+                  (window as unknown as { __qaCopied?: string }).__qaCopied = text;
+                },
+              },
+            });
+          });
+        }
+        const copyBtn = anon.page.getByRole("button", { name: "Copy message" });
+        await anon.page.keyboard.press("Tab");
+        await expect(copyBtn).toBeFocused();
+        await anon.page.keyboard.press("Shift+Tab");
+        await expect(messageField).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(copyBtn).toBeFocused();
+        await assertVisibleFocus(copyBtn, "Copy message button");
+        await anon.page.keyboard.press("Enter");
+        await expect(anon.page.locator(".private-quote-contact p[role='status']")).toHaveText("Message copied.");
+        const copiedMessage = isChromium
+          ? await anon.page.evaluate(() => navigator.clipboard.readText())
+          : await anon.page.evaluate(() => (window as unknown as { __qaCopied?: string }).__qaCopied);
+        expect(copiedMessage).toBe("Question on kitchen scope");
+
+        // QA15: Safe contact-link activation interception verifies exact mailto navigation intent without launching an external mail app (DEF-06 preserved)
+        await anon.page.evaluate(() => {
+          (window as unknown as { __qaClickedMail?: { href: string; defaultPrevented: boolean }[] }).__qaClickedMail = [];
+          const anchor = document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
+          if (!anchor) throw new Error("Missing mailto anchor for click interception");
+          anchor.addEventListener(
+            "click",
+            (event) => {
+              event.preventDefault();
+              (window as unknown as { __qaClickedMail: { href: string; defaultPrevented: boolean }[] }).__qaClickedMail.push({
+                href: anchor.getAttribute("href") ?? "",
+                defaultPrevented: event.defaultPrevented,
+              });
+            },
+            { once: true },
+          );
+        });
+        await mailtoLink.click();
+        const clickedMail = await anon.page.evaluate(
+          () => (window as unknown as { __qaClickedMail?: { href: string; defaultPrevented: boolean }[] }).__qaClickedMail ?? [],
+        );
+        expect(clickedMail).toEqual([{ href: parsedMailHref, defaultPrevented: true }]);
+
+        // QA15: Deterministic clipboard rejection fallback verifies exact message, focused textarea & full text selection
+        await anon.page.evaluate(() => {
+          const w = window as unknown as { __qaOrigClipboard?: Clipboard };
+          w.__qaOrigClipboard = navigator.clipboard;
+          Object.defineProperty(navigator, "clipboard", {
+            configurable: true,
+            value: {
+              writeText: async () => {
+                throw new DOMException("Clipboard write denied", "NotAllowedError");
+              },
+            },
+          });
+        });
+        try {
+          await copyBtn.click();
+          await expect(anon.page.locator(".private-quote-contact p[role='status']"))
+            .toHaveText("Copy the selected message, or use the contact options above.");
+          await expect(messageField).toBeFocused();
+          const selection = await messageField.evaluate((el) => {
+            const ta = el as HTMLTextAreaElement;
+            return { start: ta.selectionStart, end: ta.selectionEnd, value: ta.value };
+          });
+          expect(selection).toEqual({
+            start: 0,
+            end: "Question on kitchen scope".length,
+            value: "Question on kitchen scope",
+          });
+        } finally {
+          await anon.page.evaluate(() => {
+            const w = window as unknown as { __qaOrigClipboard?: Clipboard };
+            if (w.__qaOrigClipboard !== undefined) {
+              Object.defineProperty(navigator, "clipboard", { configurable: true, value: w.__qaOrigClipboard });
+              delete w.__qaOrigClipboard;
+            }
+          });
+        }
+
+        // Verify all visible contact interactive controls (including <a> links) fit and do not overlap at 320px
+        await anon.page.setViewportSize({ width: 320, height: 850 });
+        await assertNoHorizontalOverflow(anon.page);
+        await assertInteractiveGeometryAndNoOverlap(anon.page.locator(".private-quote-contact"), 320);
+        await assertControlsFitInViewport(anon.page.locator(".private-quote-contact"), 320, {
+          selector: "a[href], button, textarea, input:not([type='hidden'])",
+          minCount: 3,
+          minLinkHeight: 40,
+          label: "Contact controls and links must fit cleanly at 320px",
+        });
+
+        // Drain notification queue deterministically and verify zero side effects from Discuss interaction
+        await harness.runWorkspaceNotificationBatch(workspace.id);
+        anon.page.off("request", trackNetwork);
+        expect(recordedMutations.slice(mutationsBeforeDiscuss)).toEqual([]);
+        expect(outboxCount()).toBe(outboxBefore);
+        expect(outboxBefore).toBe(0);
+        expect(acceptanceCount()).toBe(acceptancesBefore);
+        expect(acceptancesBefore).toBe(0);
+        expect((await harness.mailpit.findMessagesFor(owner.user.email)).length).toBe(ownerMailBefore);
+        expect((await harness.mailpit.findMessagesFor("desk@atelier.example.test")).length).toBe(deskMailBefore);
+
+        // QA16: Verify View PDF / Download PDF natural keyboard traversal & 320px PDF preview before responsive shell loop
+        const viewPdfBtn = anon.page.getByRole("button", { name: "View PDF" });
+        const downloadPdfBtn = anon.page.getByRole("button", { name: "Download PDF" });
+        await discussBtn.focus();
+        await anon.page.keyboard.press("Tab");
+        await expect(viewPdfBtn).toBeFocused();
+        await assertVisibleFocus(viewPdfBtn, "View PDF button");
+        await anon.page.keyboard.press("Enter");
+        const pdfSection = anon.page.locator("section.private-quote-pdf");
+        const pdfHeading = pdfSection.getByRole("heading", { name: "Issued quotation PDF" });
+        await expect(pdfHeading).toBeFocused();
+        await assertNoHorizontalOverflow(anon.page);
+        const pdfIframeBox = await pdfSection.locator('iframe[title="Issued quotation PDF"]').boundingBox();
+        expect(pdfIframeBox, "PDF preview iframe must have a bounding box at 320px").toBeTruthy();
+        expect(pdfIframeBox!.width).toBeGreaterThan(0);
+        expect(pdfIframeBox!.height).toBeGreaterThan(0);
+        expect(pdfIframeBox!.x).toBeGreaterThanOrEqual(-1);
+        expect(pdfIframeBox!.x + pdfIframeBox!.width).toBeLessThanOrEqual(322);
+        await assertControlsFitInViewport(pdfSection, 320, {
+          selector: "a[href], button",
+          requiredLabels: ["Open PDF in a new tab", "Close PDF"],
+          label: "PDF preview controls must fit cleanly at 320px",
+        });
+        await anon.page.keyboard.press("Tab");
+        await expect(pdfSection.getByRole("link", { name: "Open PDF in a new tab" })).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(pdfSection.getByRole("button", { name: "Close PDF" })).toBeFocused();
+        await anon.page.keyboard.press("Enter");
+        await expect(pdfSection).toHaveCount(0);
+        await expect(viewPdfBtn).toBeFocused();
+        await anon.page.keyboard.press("Tab");
+        await expect(downloadPdfBtn).toBeFocused();
+        await assertVisibleFocus(downloadPdfBtn, "Download PDF button");
+        const [pdfDownload] = await Promise.all([
+          anon.page.waitForEvent("download"),
+          anon.page.keyboard.press("Enter"),
+        ]);
+        expect(pdfDownload.suggestedFilename()).toBe(`quotation-${qId}-r1.pdf`);
 
         // QA16: Responsive viewports (320, 390, 768, 1440) + keyboard-only flow + QA18/QA19 state checks
         const docShell = anon.page.locator("main.private-quotation-shell");
@@ -602,18 +905,27 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         await expect(anon.page.getByRole("link", { name: unsupportedControlPattern })).toHaveCount(0);
         await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
 
-        // Keyboard activate Accept -> Verify focus on confirm heading -> Go back restores focus to Accept button
+        // QA16: Verify Confirm your acceptance at 320px via keyboard activation -> Go back restores focus
+        await anon.page.setViewportSize({ width: 320, height: 850 });
         await customerPage.acceptButton.focus();
         await anon.page.keyboard.press("Enter");
         await expect(customerPage.titleHeading).toHaveText("Confirm your acceptance");
         await expect(customerPage.titleHeading).toBeFocused();
+        await assertNoHorizontalOverflow(anon.page);
+        const confirmCard = anon.page.locator("section.private-quote-confirm");
+        await assertInteractiveGeometryAndNoOverlap(confirmCard, 320);
+        await assertControlsFitInViewport(confirmCard, 320, {
+          selector: "button, input[type='checkbox']",
+          requiredLabels: ["Confirm acceptance", "Go back", "checkbox"],
+          label: "Confirm your acceptance controls must fit cleanly at 320px",
+        });
         await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
         await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
 
         await anon.page.getByRole("button", { name: "Go back" }).click();
         await expect(customerPage.acceptButton).toBeFocused();
 
-        // Re-enter Confirm, test transient 503 failure recovery without creating DB rows, then confirm cleanly
+        // Re-enter Confirm, test transient 503 failure recovery without creating DB rows, then confirm cleanly at 320px
         await customerPage.acceptButton.click();
         await anon.page.getByLabel("I have reviewed the quotation and its terms").focus();
         await anon.page.keyboard.press("Space");
@@ -632,6 +944,14 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         await anon.page.getByRole("button", { name: "Confirm acceptance", exact: true }).click();
         await expect(customerPage.titleHeading).toHaveText("Thank you, Jane!");
         await expect(customerPage.titleHeading).toBeFocused();
+        await assertNoHorizontalOverflow(anon.page);
+        const thanksCard = anon.page.locator("section.private-quote-thanks");
+        await assertInteractiveGeometryAndNoOverlap(thanksCard, 320);
+        await assertControlsFitInViewport(thanksCard, 320, {
+          selector: "button",
+          requiredLabels: ["Discuss with us", "View PDF", "Download PDF"],
+          label: "Thank You screen actions must fit cleanly at 320px",
+        });
         await expect(anon.page.getByRole("button", { name: unsupportedControlPattern })).toHaveCount(0);
         await expect(anon.page.getByRole("button", { name: paymentControlPattern })).toHaveCount(0);
 
@@ -661,8 +981,14 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
       }
 
       // Every approved tier supports acceptance. Only paid tiers may create transactional email jobs.
-      for (const plan of ["free", "starter", "growth", "agency"] as const) {
-        const { workspace: planWs, owner: planOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD" });
+      // Independent QA03 monogram expectations (not derived from app logic) also cover single-word fallback.
+      for (const { plan, workspaceName, expectedMonogram } of [
+        { plan: "free", workspaceName: "Harbor Light", expectedMonogram: "HL" },
+        { plan: "starter", workspaceName: "Maple Crest Studio", expectedMonogram: "MC" },
+        { plan: "growth", workspaceName: "Northwind Events", expectedMonogram: "NE" },
+        { plan: "agency", workspaceName: "Solstice", expectedMonogram: "S" },
+      ] as const) {
+        const { workspace: planWs, owner: planOwner } = await provisionWorkspaceWithPlan({ plan, currency: "USD", workspaceName });
         const planItems = [{ label: `${plan} package`, quantity: 2, unitCents: 15_000 }];
         const planOracle = calculateItemizedQuotation({ items: planItems, discountCents: 2_500, taxCents: 2_750 });
         expect(planOracle.totalCents).toBe(30_250);
@@ -681,9 +1007,11 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           const customerView = new CustomerConversionPage(customer.page);
           await customerView.gotoQuotation(issued.token);
           await expect(customerView.titleHeading).toContainText(`${plan} Tier Acceptance Quote`);
-          // Contrast check for QA03: workspace without uploaded logo renders monogram initials instead of logo <img>
+          // Contrast check for QA03: workspace without uploaded logo/cover renders independently expected monogram initials
           await expect(customer.page.locator("img.private-quote-logo")).toHaveCount(0);
+          await expect(customer.page.locator("img.private-quote-cover")).toHaveCount(0);
           await expect(customer.page.locator(".private-quote-monogram")).toBeVisible();
+          await expect(customer.page.locator(".private-quote-monogram")).toHaveText(expectedMonogram);
 
           await customerView.acceptButton.click();
           await customer.page.getByLabel("I have reviewed the quotation and its terms").check();
@@ -740,6 +1068,76 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         } finally {
           await customer.context.close();
         }
+      }
+
+      // QA03: Wedding-specific Eleanor & Lucas branding (independently defined ivory/gold tokens, serif/pill style, tagline & E&L monogram)
+      const { workspace: weddingWs, owner: weddingOwner } = await provisionWorkspaceWithPlan({
+        plan: "free",
+        currency: "USD",
+        workspaceName: "Eleanor & Lucas",
+        industry: "Wedding photography",
+      });
+      expect(
+        (
+          await weddingOwner.api.patchWorkspace(weddingWs.id, {
+            ...buildBusinessProfile({
+              name: "Eleanor & Lucas",
+              industry: "Wedding photography",
+              contactEmail: weddingOwner.user.email,
+              currency: "USD",
+              color: "#806344",
+            }),
+            branding: {
+              primary: "#806344",
+              secondary: "#f4ece0",
+              background: "#faf6ef",
+              text: "#40352c",
+              font: "serif",
+              button: "pill",
+              cta: "Request my quotation",
+            },
+          })
+        ).status(),
+      ).toBe(200);
+      const weddingQuote = await createIssuedPrivateQuotation(weddingOwner.api, weddingWs.id, {
+        currency: "USD",
+        title: "Eleanor Wedding Photography Package",
+        customerName: "Grace Kelly",
+        customerEmail: syntheticEmail("qa03-wedding"),
+      });
+      const weddingAnon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const weddingPage = new CustomerConversionPage(weddingAnon.page);
+        await weddingPage.gotoQuotation(weddingQuote.token);
+        const weddingShell = weddingAnon.page.locator("main.private-quotation-shell");
+        await expect(weddingShell).toHaveAttribute("data-wedding", "true");
+        const weddingTokens = await weddingShell.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return {
+            color: s.getPropertyValue("--brand-color").trim().toLowerCase(),
+            secondary: s.getPropertyValue("--brand-secondary").trim().toLowerCase(),
+            background: s.getPropertyValue("--brand-background").trim().toLowerCase(),
+            text: s.getPropertyValue("--brand-text").trim().toLowerCase(),
+            font: s.getPropertyValue("--brand-font").trim().toLowerCase(),
+            radius: s.getPropertyValue("--brand-radius").trim(),
+          };
+        });
+        expect(weddingTokens).toEqual({
+          color: "#806344",
+          secondary: "#f4ece0",
+          background: "#faf6ef",
+          text: "#40352c",
+          font: 'georgia, "times new roman", serif',
+          radius: "999px",
+        });
+        await expect(weddingAnon.page.locator("img.private-quote-logo")).toHaveCount(0);
+        await expect(weddingAnon.page.locator(".private-quote-monogram")).toBeVisible();
+        await expect(weddingAnon.page.locator(".private-quote-monogram")).toHaveText("E&L");
+        await expect(weddingAnon.page.locator(".private-quote-brand")).toContainText("Eleanor & Lucas");
+        await expect(weddingAnon.page.locator(".private-quote-brand")).toContainText("Wedding & event photography");
+        await expect(weddingAnon.page.locator(".private-quote-brand em")).toHaveText("Every moment, beautifully remembered.");
+      } finally {
+        await weddingAnon.context.close();
       }
     },
   );

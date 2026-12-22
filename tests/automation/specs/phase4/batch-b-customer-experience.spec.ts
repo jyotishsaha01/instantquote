@@ -86,17 +86,31 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         expect(step0Html).not.toContain(ownerOnlyFormalTerm);
         expect(step0Html).not.toMatch(/Pay now|Card charged|Booking confirmed/iu);
 
-        // CE17: Zero external ad scripts, zero third-party ad iframes
-        const externalAssets = await anon.page.evaluate(() => ({
-          scripts: Array.from(document.querySelectorAll("script[src]"))
-            .map((s) => s.getAttribute("src") ?? "")
-            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-          frames: Array.from(document.querySelectorAll("iframe[src]"))
-            .map((f) => f.getAttribute("src") ?? "")
-            .filter((src) => /^https?:\/\//iu.test(src) && !src.startsWith(window.location.origin)),
-        }));
-        expect(externalAssets.scripts).toEqual([]);
-        expect(externalAssets.frames).toEqual([]);
+        // CE17: Zero third-party advertisement scripts, zero advertisement iframes, zero ad containers
+        const externalAssets = await anon.page.evaluate(() => {
+          const adPattern = /(?:doubleclick\.net|googlesyndication\.com|googleadservices\.com|adservice\.google|adnxs\.com|adsafeprotected\.com|amazon-adsystem\.com|taboola\.com|outbrain\.com|criteo\.|pubmatic\.com|rubiconproject\.com|openx\.net|\/ads\/|\/adserver)/iu;
+          const isThirdPartyAdUrl = (raw: string | null) => {
+            if (!raw) return false;
+            try {
+              const resolved = new URL(raw, window.location.href);
+              return resolved.origin !== window.location.origin && adPattern.test(resolved.href);
+            } catch {
+              return true;
+            }
+          };
+          return {
+            adScripts: Array.from(document.querySelectorAll("script[src]"))
+              .map((s) => s.getAttribute("src"))
+              .filter(isThirdPartyAdUrl),
+            adFrames: Array.from(document.querySelectorAll("iframe[src]"))
+              .map((f) => f.getAttribute("src"))
+              .filter(isThirdPartyAdUrl),
+            adContainers: document.querySelectorAll('[data-ad], [data-ad-slot], ins.adsbygoogle, [id*="google_ads"], [class*="ad-banner"]').length,
+          };
+        });
+        expect(externalAssets.adScripts).toEqual([]);
+        expect(externalAssets.adFrames).toEqual([]);
+        expect(externalAssets.adContainers).toBe(0);
 
         // Advance Step 0 -> Step 1: step 0 marked complete, step 1 current, summary still persistent, contact at end, least-data enforced
         await anon.page.getByRole("button", { name: /Continue|Next/iu }).first().click();
@@ -809,6 +823,17 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await publicQuote.submitButton.click();
         await expect(anon.page.locator("[role='alert']").first()).toBeVisible();
         await expect(publicQuote.emailInput).toHaveAttribute("aria-invalid", "true");
+        const emailDescribedBy = await publicQuote.emailInput.getAttribute("aria-describedby");
+        const describedIds = (emailDescribedBy ?? "").trim().split(/\s+/u).filter(Boolean);
+        expect(describedIds.length, "Invalid email input must reference an error element via aria-describedby").toBeGreaterThan(0);
+        const visibleEmailErrorTexts: string[] = [];
+        for (const errId of describedIds) {
+          const el = anon.page.locator(`[id="${errId}"]`);
+          if ((await el.count()) > 0 && (await el.first().isVisible())) {
+            visibleEmailErrorTexts.push((await el.first().innerText()).trim());
+          }
+        }
+        expect(visibleEmailErrorTexts.join(" ")).toContain("Enter a valid email address, such as name@example.com.");
         await expect(publicQuote.nameInput).toHaveValue(unicodeName);
 
         // Fix email, inject offline abort fault + transient 503 fault -> verify retry button retains state and uses idempotent key
@@ -876,6 +901,9 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await publicQuote.submitButton.click();
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
         await expect(anon.page.locator(".enquiry-success")).toContainText("$320.00");
+        await anon.page.setViewportSize({ width: 320, height: 760 });
+        await assertNoHorizontalOverflow(anon.page);
+        await anon.page.setViewportSize({ width: 1280, height: 760 });
 
         // Graceful unavailable recovery (CE16): opening a form that gets paused mid-session transitions to QuoteUnavailableMessage cleanly
         await anon.page.goto(`/quote/${form.slug}`);
@@ -1458,6 +1486,15 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             options: [],
             settings: { preset: "checkbox" },
           },
+          {
+            id: "opt_note",
+            label: "Optional note",
+            kind: "text",
+            required: false,
+            rate: 0,
+            options: [],
+            settings: { preset: "shortText" },
+          },
         ],
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
       });
@@ -1524,15 +1561,41 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
         ).toBe(0);
 
-        // Browser flow corrects to upper valid boundaries (qty=5, 2 addons m1+m2, exact 12-char code) -> persists 1 row
+        // Browser flow: verify Required & Optional field indicators, Package-scoped required error, and isolated below-min quantity error
         await anon.page.goto(`/quote/${form.slug}`);
-        await anon.page.getByLabel(/Units/iu).fill("5"); // 5*1000 = 5000
-        await anon.page.getByLabel("Package").selectOption("b"); // +2000
+        await expect(anon.page.locator('[data-estimate-field="qty_b"] .quote-field-requirement')).toHaveText("Required");
+        await expect(anon.page.locator('[data-estimate-field="pkg_b"] .quote-field-requirement')).toHaveText("Required");
+        await expect(anon.page.locator('[data-estimate-field="opt_note"] .quote-field-requirement')).toHaveText("Optional");
+
+        await anon.page.getByRole("button", { name: /Continue|Next|Request|Submit/iu }).first().click();
+        const pkgSelect = anon.page.getByLabel("Package");
+        await expect(pkgSelect).toHaveAttribute("aria-invalid", "true");
+        const pkgErrorId = ((await pkgSelect.getAttribute("aria-describedby")) ?? "").trim().split(/\s+/u).find((id) => id.endsWith("-error"));
+        expect(pkgErrorId, "Package select must reference its field error via aria-describedby").toBeTruthy();
+        await expect(anon.page.locator(`[id="${pkgErrorId}"]`)).toBeVisible();
+        await expect(anon.page.locator(`[id="${pkgErrorId}"]`)).toHaveText("Enter a value for this field.");
+
+        // Populate all other required fields validly so only Units ("1" < min 2) is invalid
+        const unitsInput = anon.page.getByLabel(/Units/iu);
+        await unitsInput.fill("1");
+        await pkgSelect.selectOption("b"); // +2000
         await anon.page.getByRole("checkbox", { name: /M1/u }).check(); // +500
         await anon.page.getByRole("checkbox", { name: /M2/u }).check(); // +500
         await anon.page.getByLabel(/Project code/iu).fill("BOUNDARY-123"); // exactly 12 chars
         await anon.page.getByLabel(/Preferred date/iu).fill("2099-06-15");
         await anon.page.getByLabel(/Confirm access/iu).check();
+        await anon.page.getByRole("button", { name: /Continue|Next|Request|Submit/iu }).first().click();
+        await expect(unitsInput).toHaveAttribute("aria-invalid", "true");
+        const unitsErrorId = ((await unitsInput.getAttribute("aria-describedby")) ?? "").trim().split(/\s+/u).find((id) => id.endsWith("-error"));
+        expect(unitsErrorId, "Units input must reference its field error via aria-describedby").toBeTruthy();
+        await expect(anon.page.locator(`[id="${unitsErrorId}"]`)).toBeVisible();
+        await expect(anon.page.locator(`[id="${unitsErrorId}"]`)).toHaveText("Use the supported range and increments.");
+        expect(
+          Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`)),
+        ).toBe(0);
+
+        // Correct Units to upper valid boundary (qty=5 -> 5*1000 = 5000) -> persists 1 row
+        await unitsInput.fill("5");
 
         // Expected total: base 5000 + qty 5000 + beta 2000 + m1 500 + m2 500 = 13000 ($130.00)
         const expected = calculateConfiguredQuoteOracle({
