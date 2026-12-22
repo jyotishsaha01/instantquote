@@ -762,6 +762,15 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await expect(detail.getByText("Website inline", { exact: true })).toBeVisible();
       await expect(detail.locator(".enquiry-detail-total strong")).toContainText("$2,349.00");
       await assertNoHorizontalOverflow(owner.page);
+      await assertInteractiveGeometryAndNoOverlap(detail, 320);
+      for (const btnLabel of ["All enquiries", "Save note"]) {
+        const btn = owner.page.getByRole("button", { name: btnLabel, exact: true });
+        await expect(btn).toBeVisible();
+        const box = await btn.boundingBox();
+        expect(box, `${btnLabel} must have a bounding box at 320px`).toBeTruthy();
+        expect(box!.x).toBeGreaterThanOrEqual(-1);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(322);
+      }
 
       // Concurrent Manager follow-up bumps version 1 -> 2 behind Owner's open tab
       const mgrSave = await manager.api.patchEnquiryFollowUp(workspace.id, sourceSubs[1].ref, {

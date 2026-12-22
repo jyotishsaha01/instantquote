@@ -721,8 +721,13 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       expect(sentV1.HTML).toContain("#14532d");
       expect(sentV1.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
       expect(sentV1.HTML).toContain("Élodie &lt;script&gt;alert(1)&lt;/script&gt; 田中");
+      expect(sentV1.HTML).toContain("Seasonal Manor Care");
+      expect(sentV1.HTML).toContain("£1,000.00");
+      expect(sentV1.HTML).toContain("View quotation");
       expect(sentV1.HTML).not.toContain("<script>alert(1)</script>");
       expect(sentV1.HTML).not.toContain("<img src=x");
+      expect(sentV1.Text).toContain("Seasonal Manor Care");
+      expect(sentV1.Text).toContain("£1,000.00");
       expect(sentV1.Text).toContain("Quotation version: 1");
       expect(sentV1.Text).toContain("Powered by InstantQuote");
       expect(sentV1.ReplyTo?.map((r) => r.Address.toLowerCase())).toEqual([owner.user.email.toLowerCase()]);
@@ -734,6 +739,32 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
 
       const aliasV1 = sentV1.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
       expect(aliasV1).toBeTruthy();
+      const expectedOrigin = new URL(qaEnv.baseURL).origin;
+      const assertEmailCtaAndContrast = (html: string, expectedAlias: string) => {
+        const ctaMatch = html.match(/<td\b[^>]*bgcolor="(#[0-9a-f]{6})"[^>]*>\s*<a\b[^>]*href="([^"]+)"[^>]*style="[^"]*color:(#[0-9a-f]{6})[^"]*"[^>]*>View quotation<\/a>/iu);
+        expect(ctaMatch, "Email HTML must contain View quotation CTA anchor with bgcolor and text color").not.toBeNull();
+        const ctaUrl = new URL(ctaMatch![2]);
+        expect(ctaUrl.origin).toBe(expectedOrigin);
+        expect(ctaUrl.pathname).toBe("/quotation");
+        expect(ctaUrl.hash).toBe(`#${expectedAlias}`);
+
+        const cardMatch = html.match(/style="background:(#[0-9a-f]{6});color:(#[0-9a-f]{6});border:1px solid/iu);
+        expect(cardMatch, "Email HTML must contain summary card background and text colors").not.toBeNull();
+        const luminance = (hex: string) => {
+          const [r, g, b] = [1, 3, 5].map((i) => {
+            const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const contrastRatio = (hexA: string, hexB: string) => {
+          const [la, lb] = [luminance(hexA), luminance(hexB)];
+          return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+        };
+        expect(contrastRatio(ctaMatch![1], ctaMatch![3]), "CTA button contrast must meet WCAG AA >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(cardMatch![1], cardMatch![2]), "Summary card text contrast must meet WCAG AA >= 4.5:1").toBeGreaterThanOrEqual(4.5);
+      };
+      assertEmailCtaAndContrast(sentV1.HTML, aliasV1!);
 
       // EN04 + EN08: Workspace rebranding must not mutate an issued quotation's versioned appearance.
       // Revision 2 keeps that snapshot while updating its terms and private alias.
@@ -794,13 +825,26 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
       const allMsgsV2 = await harness.mailpit.findMessagesFor(custEmail, "Your quotation is ready");
       const sentV2 = allMsgsV2.find((m) => m.Text.includes("Quotation version: 2"));
       expect(sentV2).toBeDefined();
+      expect(sentV2!.HTML).toContain('<meta name="viewport"');
       expect(sentV2!.HTML).toContain("#14532d");
       expect(sentV2!.HTML).toContain("Atelier Studio &amp; &lt;Sparks&gt;");
+      expect(sentV2!.HTML).toContain("Seasonal Manor Care");
+      expect(sentV2!.HTML).toContain("£900.00");
+      expect(sentV2!.HTML).toContain("Updated terms v2");
       expect(sentV2!.HTML).not.toContain("#7c3aed");
       expect(sentV2!.HTML).not.toContain("Rebranded Studio Ltd");
+      expect(sentV2!.HTML).not.toContain("£1,000.00");
+      expect(sentV2!.HTML).not.toContain(aliasV1!);
+      expect(sentV2!.Text).toContain("Seasonal Manor Care");
+      expect(sentV2!.Text).toContain("Quotation version: 2");
+      expect(sentV2!.Text).toContain("£900.00");
+      expect(sentV2!.Text).toContain("Updated terms v2");
+      expect(sentV2!.Text).not.toContain("£1,000.00");
+      expect(sentV2!.Text).not.toContain(aliasV1!);
       const aliasV2 = sentV2!.Text.match(/\/quotation#(E[A-Za-z0-9_-]{20,})/u)?.[1];
       expect(aliasV2).toBeTruthy();
       expect(aliasV2).not.toBe(aliasV1);
+      assertEmailCtaAndContrast(sentV2!.HTML, aliasV2!);
 
       // EN06 + EN07: With bookings:false, booking-business stays suppressed while booking-customer/unavailable deliver with working #alias & zero Free sends
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
