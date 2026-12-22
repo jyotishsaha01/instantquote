@@ -1823,9 +1823,14 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
             await expect(customerSurface.locator("main[data-published-version]")).toHaveAttribute("data-published-version", String(item.version));
             await expect(customerSurface.locator(".estimate [role='status'] strong").first()).toHaveText(item.amount);
 
+            const nextCustomer = new PublicQuotePage(customerSurface);
+            if (channel === "inline" && item.outcome === "manual") {
+              await expect(nextCustomer.continueButton).toBeVisible();
+              await nextCustomer.continueButton.click();
+              await expect(nextCustomer.nameInput).toBeVisible();
+            }
             const nextResponse = anon.page.waitForResponse((res) =>
               new URL(res.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && res.request().method() === "POST");
-            const nextCustomer = new PublicQuotePage(customerSurface);
             await nextCustomer.submitEnquiry("Outcome Customer", syntheticEmail(`parity-${channel}-${item.outcome}`));
             const outcomeResponse = await nextResponse;
             expect(outcomeResponse.status()).toBe(201);

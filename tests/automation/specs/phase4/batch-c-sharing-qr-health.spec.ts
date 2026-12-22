@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { connect } from "node:net";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConfiguredQuoteOracle } from "../../helpers/financial-oracle.ts";
 import {
@@ -710,7 +711,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         module: "4.6 Integration Health Checker",
         requirementId: "HC23,HC24,HC25,HC26",
         scenarioId: "Hosted health entitlements, bounded checks and authorization",
-        testCaseId: "IQ-P4-06-TC001,IQ-P4-06-TC002",
+        testCaseId: "IQ-P4-06-TC001,IQ-P4-06-TC002,IQ-P4-06-TC003",
         expectedResult: "All plans can check health, and denied or over-budget checks leave health records unchanged.",
       });
 
@@ -789,6 +790,30 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
           where workspace_id = '${workspace.id}'`);
         expect((await owner.api.postWebsiteIntegration(workspace.id, check)).status()).toBe(200);
         expect(budget()).toBe("1");
+
+        await test.step("Enforce the health route request body limit without consuming rejected work", async () => {
+          const json = JSON.stringify(check);
+          const post = (bytes: number) => {
+            const payload = json.padEnd(bytes, " ");
+            expect(Buffer.byteLength(payload)).toBe(bytes);
+            return owner.context.request.post(`/api/workspaces/${workspace.id}/website-integrations`, {
+              headers: { "content-type": "application/json", origin: qaEnv.baseURL },
+              data: payload,
+            });
+          };
+          for (const bytes of [4095, 4096]) {
+            const response = await post(bytes);
+            expect(response.status()).toBe(200);
+            expect(await response.json()).toMatchObject({ checks: { hosted: "pass", verifiedVersion: 1 } });
+          }
+          const allowed = await (await health()).json();
+          expect(budget()).toBe("3");
+
+          expect((await post(4097)).status()).toBe(400);
+          expect(budget()).toBe("3");
+          expect(await (await health()).json()).toEqual(allowed);
+          expect(await readInstallations()).toEqual(saved);
+        });
       } finally {
         await guest.context.close();
       }
@@ -1649,5 +1674,62 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       { type: "testCaseId", description: "IQ-P4-05-TC002" },
     ] },
     () => {},
+  );
+
+  test(
+    "HC24: Next server enforces its inbound request-header boundary over loopback HTTP @phase4 @integration",
+    async ({ qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "C",
+        module: "4.6 Integration Health Checker",
+        requirementId: "HC24",
+        scenarioId: "Actual local HTTP request-header boundary",
+        testCaseId: "IQ-P4-06-TC003",
+        tags: ["@phase4", "@integration"],
+        expectedResult: "The largest accepted request header and its one-byte-larger neighbor are measured against the actual 16 KiB server parser boundary; the latter receives 431.",
+      });
+
+      const target = new URL(qaEnv.baseURL);
+      expect(target.protocol).toBe("http:");
+      expect(target.hostname).toBe("127.0.0.1");
+      async function responseStatusFor(headerBytes: number) {
+        const base = `Host: ${target.host}\r\nX-Pad: \r\nConnection: close\r\n\r\n`;
+        const paddingBytes = headerBytes - Buffer.byteLength(base);
+        if (paddingBytes < 0) throw new Error("Requested request header is smaller than its fixed fields.");
+        const headers = base.replace("X-Pad: \r\n", `X-Pad: ${"x".repeat(paddingBytes)}\r\n`);
+        return new Promise<number>((resolve, reject) => {
+          const socket = connect(Number(target.port || 80), target.hostname);
+          let response = "";
+          socket.setTimeout(5000, () => socket.destroy(new Error("Local request-header boundary probe timed out.")));
+          socket.on("data", (chunk) => { response += chunk.toString("latin1"); });
+          socket.once("error", reject);
+          socket.once("close", () => {
+            const status = /^HTTP\/1\.[01] (\d{3})\b/u.exec(response);
+            if (!status) reject(new Error("Local server returned no valid HTTP status."));
+            else resolve(Number(status[1]));
+          });
+          socket.once("connect", () => socket.write(`GET /widgets/quotation.js HTTP/1.1\r\n${headers}`));
+        });
+      }
+
+      let acceptedBytes = 16_000;
+      let rejectedBytes = 16_448;
+      expect(await responseStatusFor(acceptedBytes)).toBe(200);
+      expect(await responseStatusFor(rejectedBytes)).toBe(431);
+      while (rejectedBytes - acceptedBytes > 1) {
+        const midpoint = Math.floor((acceptedBytes + rejectedBytes) / 2);
+        const status = await responseStatusFor(midpoint);
+        expect([200, 431]).toContain(status);
+        if (status === 431) rejectedBytes = midpoint;
+        else acceptedBytes = midpoint;
+      }
+      expect(acceptedBytes).toBeLessThan(16_384);
+      expect(rejectedBytes).toBeLessThanOrEqual(16_384);
+      expect(rejectedBytes - acceptedBytes).toBe(1);
+      expect(await responseStatusFor(acceptedBytes)).toBe(200);
+      expect(await responseStatusFor(rejectedBytes)).toBe(431);
+      console.info(`HC24 request-header boundary: ${acceptedBytes} bytes accepted; ${rejectedBytes} bytes rejected.`);
+    },
   );
 });

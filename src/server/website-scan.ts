@@ -27,7 +27,7 @@ export function publicAddress(address: string) {
 type Destination = { address: string; family: number };
 type ScanResponse = { status: number; headers: Record<string, string | string[] | undefined>; html: string };
 
-async function pinnedRequest(url: URL, destination: Destination, signal: AbortSignal): Promise<ScanResponse> {
+export async function pinnedRequest(url: URL, destination: Destination, signal: AbortSignal): Promise<ScanResponse> {
   const request = url.protocol === "https:" ? httpsRequest : httpRequest;
   return new Promise((resolve, reject) => {
     const pending = request(url, {

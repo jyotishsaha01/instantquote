@@ -1,15 +1,87 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createServer, type AddressInfo } from "node:net";
 import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 import { embedParent, quoteIntegrationPath, websiteAddress } from "../src/domain/website-integration.ts";
 import { defaultQuotationPopup, quotationPopupSettings, resolveQuotationPopup } from "../src/domain/quotation-popup.ts";
 import { websiteHealthRows, websiteHealthStatus } from "../src/domain/website-health.ts";
-import { inspectWebsite, quotationPlacement, linksToQuotation, platformFromPage, publicAddress, scanWebsite } from "../src/server/website-scan.ts";
+import { inspectWebsite, linksToQuotation, pinnedRequest, platformFromPage, publicAddress, quotationPlacement, scanWebsite } from "../src/server/website-scan.ts";
+import { readJsonObject } from "../src/server/request-json.ts";
 
 const website = new URL("https://business.example.org/");
 const publicDns = [{ address: "8.8.8.8", family: 4 }];
 const ok = { status: 200, headers: { "content-type": "text/html" }, html: "<html></html>" };
+
+async function pinnedLocalResponse({ headerBytes, bodyBytes = 0 }: { headerBytes?: number; bodyBytes?: number }) {
+  const body = Buffer.alloc(bodyBytes, 120);
+  const template = `HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${body.length}\r\nConnection: close\r\nX-Pad: \r\n\r\n`;
+  const targetHeaderBytes = headerBytes ?? Buffer.byteLength(template);
+  const paddingBytes = targetHeaderBytes - Buffer.byteLength(template);
+  if (paddingBytes < 0) throw new Error("Requested response header is smaller than its fixed fields.");
+  const head = Buffer.from(template.replace("X-Pad: \r\n", `X-Pad: ${"x".repeat(paddingBytes)}\r\n`));
+  const response = Buffer.concat([head, body]);
+  const server = createServer((socket) => {
+    let request = "";
+    socket.on("data", (chunk) => {
+      request += chunk.toString("latin1");
+      if (request.includes("\r\n\r\n")) socket.end(response);
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("Local response fixture did not bind a TCP port.");
+  try {
+    return await pinnedRequest(
+      new URL(`http://127.0.0.1:${(address as AddressInfo).port}/`),
+      { address: "127.0.0.1", family: 4 },
+      AbortSignal.timeout(5000),
+    );
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+}
+
+test("HC24 · JSON request parser accepts bodies at and below its byte limit and rejects the first oversized body", async () => {
+  const requestWithBytes = (byteLength: number) => {
+    const empty = JSON.stringify({ padding: "" });
+    const body = JSON.stringify({ padding: "x".repeat(byteLength - Buffer.byteLength(empty)) });
+    assert.equal(Buffer.byteLength(body), byteLength);
+    return new Request("http://127.0.0.1/api/website-integrations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    });
+  };
+  for (const byteLength of [4095, 4096]) {
+    assert.deepEqual(await readJsonObject(requestWithBytes(byteLength), 4096), {
+      padding: "x".repeat(byteLength - Buffer.byteLength(JSON.stringify({ padding: "" }))),
+    });
+  }
+  assert.equal(await readJsonObject(requestWithBytes(4097), 4096), null);
+});
+
+test("IE68 · pinned HTTP transport enforces response header and body byte limits", async () => {
+  // Wire lengths include status-line and framing bytes that Node excludes from its header cap.
+  const withinHeaderLimit = await pinnedLocalResponse({ headerBytes: 16_416 });
+  assert.equal(withinHeaderLimit.status, 200);
+  await assert.rejects(
+    () => pinnedLocalResponse({ headerBytes: 16_417 }),
+    (error: NodeJS.ErrnoException) => error.code === "HPE_HEADER_OVERFLOW",
+  );
+
+  for (const bodyBytes of [393_215, 393_216]) {
+    const result = await pinnedLocalResponse({ bodyBytes });
+    assert.equal(Buffer.byteLength(result.html), bodyBytes);
+  }
+  await assert.rejects(
+    () => pinnedLocalResponse({ bodyBytes: 393_217 }),
+    /Website exceeds scan size/u,
+  );
+});
 
 test("IE37/IE68 · website addresses are restricted to public web destinations", () => {
   assert.equal(websiteAddress(" www.business.example.org/contact#top ")?.href, "https://www.business.example.org/contact");

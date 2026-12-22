@@ -479,7 +479,7 @@
         "batch-b-hosted-pages.spec.ts:218",
         "batch-b-hosted-pages.spec.ts:708",
         "batch-j-e2e-journeys.spec.ts:244",
-        "batch-j-prior-regression-release.spec.ts:328"
+        "batch-j-prior-regression-release.spec.ts:356"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -514,7 +514,7 @@
         "batch-b-hosted-pages.spec.ts:609",
         "batch-i-performance.spec.ts:22",
         "batch-j-e2e-journeys.spec.ts:244",
-        "batch-j-prior-regression-release.spec.ts:328"
+        "batch-j-prior-regression-release.spec.ts:356"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -576,7 +576,7 @@
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:347",
         "batch-b-customer-experience.spec.ts:832",
-        "batch-j-prior-regression-release.spec.ts:176"
+        "batch-j-prior-regression-release.spec.ts:204"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:345",
       "proves": "Changing the parent selection reveals the dependent surcharge, then clears its visibility and price contribution.",
@@ -654,8 +654,8 @@
         "batch-b-customer-experience.spec.ts:932",
         "batch-b-customer-experience.spec.ts:1128",
         "batch-b-customer-experience.spec.ts:1285",
-        "batch-j-prior-regression-release.spec.ts:176",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:204",
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -668,7 +668,7 @@
         "batch-b-customer-experience.spec.ts:347",
         "batch-b-customer-experience.spec.ts:443",
         "batch-b-customer-experience.spec.ts:832",
-        "batch-j-prior-regression-release.spec.ts:176"
+        "batch-j-prior-regression-release.spec.ts:204"
       ],
       "evidence": "batch-b-customer-experience.spec.ts:441",
       "proves": "Exact, bounded range and manual-review outcomes have distinct expected prices or outcome text.",
@@ -752,13 +752,13 @@
       "id": "CE18",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-b-customer-experience.spec.ts:226",
-        "batch-b-customer-experience.spec.ts:651",
-        "batch-b-customer-experience.spec.ts:1469"
+        "batch-b-customer-experience.spec.ts:1623",
+        "batch-b-customer-experience.spec.ts:1829",
+        "batch-b-customer-experience.spec.ts:1832"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "IQ-P4-02-CE18-PARITY registers real connected WordPress inline and popup installations alongside hosted /quote/[slug], asserting identical --brand-color/--brand-font/--brand-radius CSS tokens, CTA text, disclaimer, oracle pricing ($100->$215->$100), and popup DB submission (21500 cents)."
+      "assessment": "The connected hosted/inline/popup parity scenario asserts shared brand tokens, CTA, disclaimer, oracle pricing and durable submissions after publication changes. For republished inline manual review it now explicitly asserts that Continue reveals the customer name field; runtime execution remains separate."
     },
     {
       "id": "IE01",
@@ -969,7 +969,7 @@
         "batch-c-integrations-popup.spec.ts:473",
         "batch-c-integrations-popup.spec.ts:1410"
       ],
-      "gap": "No measured host-page loading or interaction impact test.",
+      "gap": "Local navigation timing is recorded and parent layout stability is asserted. External host and device performance, including field interaction impact, remains unverified.",
       "priority": true,
       "coverage": "Partial",
       "assessment": "Parent-only vs integrated navigation timing, stable parent heading top, lazy inline iframe attribute, single quotation.css+quotation.js asset loads, zero pre-click popup iframe requests, and 320px popup host loading are asserted. Real-world external host & device load thresholds stay external (IQ-P4-03-TC009).",
@@ -1566,11 +1566,12 @@
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
         "batch-c-security-exploratory.spec.ts:18",
-        "batch-c-sharing-qr-health.spec.ts:695"
+        "batch-c-sharing-qr-health.spec.ts:1583",
+        "tests/website-integration.test.ts:67"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "IQ-P4-03-TC010 verifies full publicAddress IPv4/IPv6 CIDR denylist (loopback, CGNAT 100.64/10, 169.254.169.254, 168.63.129.16, fe80/fc00/2001:db8), mid-redirect DNS rebinding abort before hop-2 fetch, 3-redirect loop cap, cross-domain/protocol downgrade block, 410/oversized stream guards, per-workspace 429 rate limits, maxHeaderSize/384KiB/5.5s caps and zero credential headers."
+      "assessment": "Existing assertions cover safe destination selection, redirects, scoped authorization and bounded checks. The production pinned HTTP transport accepted 16416 and rejected 16417 wire header bytes with the controlled framing. It accepted 393215 and 393216 body bytes and rejected 393217. The transport test uses loopback; it does not assert live external or HTTPS transport behavior."
     },
     {
       "id": "IE69",
@@ -2385,31 +2386,27 @@
     },
     {
       "id": "HC23",
-      "assertion": "No direct mapping",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:601"
+        "batch-c-sharing-qr-health.spec.ts:706"
       ],
-      "gap": "Free is exercised; the full plan matrix is not explicitly asserted.",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "The same hosted check succeeds under Free, Starter, Growth and Agency, with expected hosted/QR/version, last-success timestamp and persisted response.",
-      "execution": "Not Run",
-      "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:601"
-      ]
+      "assessment": "The same hosted health check is explicitly run under Free, Starter, Growth and Agency; each response and persisted health record includes hosted/QR/version status and the matching successful-check timestamp.",
+      "execution": "Not Run"
     },
     {
       "id": "HC24",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:601",
-        "batch-c-sharing-qr-health.spec.ts:695",
-        "batch-c-sharing-qr-health.spec.ts:1036",
-        "batch-c-security-exploratory.spec.ts:18"
+        "batch-c-sharing-qr-health.spec.ts:706",
+        "batch-c-sharing-qr-health.spec.ts:1565",
+        "batch-c-sharing-qr-health.spec.ts:1656",
+        "tests/website-integration.test.ts:48"
       ],
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Asserts 6-check/min DB scan budget (sequential and 8-request concurrent race enforcing 6 pass + 2 x 429), sibling workspace isolation, 61s window reset, >=5s DNS timeout aborting with 0 transports, exact 3-hop redirect pass vs 4-redirect cutoff, non-HTML/410/oversized stream guards, and scanner/probe bounds (maxHeaderSize: 16384, 393216B scan cap, 5500ms scan timeout, 1048576B/4500ms probe cap).",
+      "assessment": "Production request parsing, an authenticated health POST and the live loopback HTTP parser exercise the body and header limits. The healthy application-backed concurrency scenario verifies admitted requests, 429 responses and the persisted six-check budget. Rejection at 4097 body bytes leaves hosted health, installations and budget unchanged.",
       "execution": "Not Run",
-      "evidence": "batch-c-sharing-qr-health.spec.ts:601,695,1036; batch-c-security-exploratory.spec.ts:18"
+      "evidence": "batch-c-sharing-qr-health.spec.ts:706,1565,1656; tests/website-integration.test.ts:48"
     },
     {
       "id": "HC25",
@@ -2427,17 +2424,13 @@
     },
     {
       "id": "HC26",
-      "assertion": "No direct mapping",
+      "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-c-sharing-qr-health.spec.ts:601"
+        "batch-c-sharing-qr-health.spec.ts:706"
       ],
-      "gap": "Related isolation checks exist; the required complete authorization matrix is not proven by the health fixture alone.",
       "coverage": "Complete automated assertion coverage",
-      "assessment": "Anonymous 401, Member 403, foreign owner 404, manager 200 and no unauthorized mutation/budget consumption are asserted for the covered diagnostic endpoints.",
-      "execution": "Not Run",
-      "additionalTests": [
-        "batch-c-sharing-qr-health.spec.ts:601"
-      ]
+      "assessment": "The hosted diagnostic matrix denies anonymous, member and foreign-owner access across health reads, health actions and verification. Manager access is verified for health reads/actions, while denials preserve installation/health state and consume no scan budget.",
+      "execution": "Not Run"
     },
     {
       "id": "HC27",
@@ -2686,7 +2679,7 @@
         "batch-d-enquiry-submission.spec.ts:17",
         "batch-d-enquiry-submission.spec.ts:190",
         "batch-j-e2e-journeys.spec.ts:100",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "evidence": "batch-j-e2e-journeys.spec.ts:100",
       "proves": "Owner opens the received enquiry through the inbox and verifies its original estimate and reference.",
@@ -2811,7 +2804,7 @@
       "candidateTests": [
         "batch-d-enquiry-submission.spec.ts:190",
         "batch-d-concurrency-exploratory.spec.ts:232",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3017,7 +3010,7 @@
         "batch-d-concurrency-exploratory.spec.ts:124",
         "batch-d-lead-management.spec.ts:321",
         "batch-d-lead-management.spec.ts:429",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3259,7 +3252,7 @@
         "batch-e-quotations-revisions.spec.ts:15",
         "batch-e-quotations-revisions.spec.ts:204",
         "batch-e-quotations-revisions.spec.ts:352",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3654,7 +3647,7 @@
         "batch-f-concurrency-exploratory.spec.ts:14",
         "batch-f-acceptance.spec.ts:16",
         "batch-j-e2e-journeys.spec.ts:700",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -3857,7 +3850,7 @@
         "batch-f-booking-requests.spec.ts:149",
         "batch-f-concurrency-exploratory.spec.ts:97",
         "batch-f-booking-requests.spec.ts:252",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4493,7 +4486,7 @@
         "batch-i-security-authz.spec.ts:446",
         "batch-j-e2e-journeys.spec.ts:700",
         "batch-j-prior-regression-release.spec.ts:50",
-        "batch-j-prior-regression-release.spec.ts:544"
+        "batch-j-prior-regression-release.spec.ts:572"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4799,8 +4792,8 @@
         "batch-b-customer-experience.spec.ts:981",
         "batch-j-catalogue-pricing-entitlements.spec.ts:17",
         "batch-j-catalogue-pricing-entitlements.spec.ts:146",
-        "batch-j-prior-regression-release.spec.ts:633",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:661",
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4820,8 +4813,8 @@
         "batch-j-e2e-journeys.spec.ts:244",
         "batch-j-e2e-journeys.spec.ts:442",
         "batch-j-e2e-journeys.spec.ts:538",
-        "batch-j-prior-regression-release.spec.ts:633",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:661",
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -4859,8 +4852,8 @@
         "batch-b-customer-experience.spec.ts:981",
         "batch-j-catalogue-pricing-entitlements.spec.ts:17",
         "batch-j-catalogue-pricing-entitlements.spec.ts:146",
-        "batch-j-prior-regression-release.spec.ts:176",
-        "batch-j-prior-regression-release.spec.ts:633"
+        "batch-j-prior-regression-release.spec.ts:204",
+        "batch-j-prior-regression-release.spec.ts:661"
       ],
       "priority": true,
       "coverage": "Complete automated assertion coverage",
@@ -4901,7 +4894,7 @@
         "batch-j-catalogue-pricing-entitlements.spec.ts:283",
         "batch-j-e2e-journeys.spec.ts:700",
         "batch-j-prior-regression-release.spec.ts:50",
-        "batch-j-prior-regression-release.spec.ts:544"
+        "batch-j-prior-regression-release.spec.ts:572"
       ],
       "execution": "Not Run",
       "coverage": "Complete automated assertion coverage",
@@ -4919,7 +4912,7 @@
         "batch-i-performance.spec.ts:22",
         "batch-i-performance.spec.ts:193",
         "batch-i-performance.spec.ts:253",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4940,7 +4933,7 @@
         "batch-b-customer-experience.spec.ts:981",
         "batch-j-catalogue-pricing-entitlements.spec.ts:17",
         "batch-j-e2e-journeys.spec.ts:838",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4956,7 +4949,7 @@
       "id": "RT09",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "gap": "Viewport automation cannot verify physical devices.",
       "releaseGate": "Blocked",
@@ -4971,7 +4964,7 @@
       "candidateTests": [
         "batch-i-compatibility-a11y.spec.ts:115",
         "batch-j-e2e-journeys.spec.ts:838",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "priority": true,
       "coverage": "Partial",
@@ -4987,7 +4980,7 @@
       "id": "RT11",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "gap": "Section 22 text and local CSS/DOM evidence do not establish visual equivalence to the original demonstrations.",
       "priority": true,
@@ -5003,7 +4996,7 @@
         "batch-g-email-notifications.spec.ts:18",
         "batch-g-email-notifications.spec.ts:221",
         "batch-j-e2e-journeys.spec.ts:244",
-        "batch-j-prior-regression-release.spec.ts:755"
+        "batch-j-prior-regression-release.spec.ts:783"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -5026,14 +5019,15 @@
         "batch-j-catalogue-pricing-entitlements.spec.ts:17",
         "batch-j-catalogue-pricing-entitlements.spec.ts:283",
         "batch-j-prior-regression-release.spec.ts:50",
-        "batch-j-prior-regression-release.spec.ts:176",
-        "batch-j-prior-regression-release.spec.ts:328",
-        "batch-j-prior-regression-release.spec.ts:544",
-        "batch-j-prior-regression-release.spec.ts:633"
+        "batch-j-prior-regression-release.spec.ts:105",
+        "batch-j-prior-regression-release.spec.ts:204",
+        "batch-j-prior-regression-release.spec.ts:356",
+        "batch-j-prior-regression-release.spec.ts:572",
+        "batch-j-prior-regression-release.spec.ts:661"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
-      "assessment": "Decomposed and remediated IQ-P4-REG-TC001..012: fixed REG-TC005 oracle-only pricing defect, completed auth/invite/last-owner/export (TC001..004), 70-template matrix & regional units (TC007), selective multi-draft reusable apply & slot race (TC008), Pricing Studio stale vs appearance digest & draft recovery isolation (TC009..010), archive/stale submission (TC011) and Founder TOTP AAL2 MFA sandbox isolation (TC012). Keeps Partial for PC21-32 full capability runtime matrix in Phase 3 scripts and password-reset mail flow.",
+      "assessment": "Decomposed and remediated IQ-P4-REG-TC001..012: fixed REG-TC005 oracle-only pricing defect, completed auth/invite/last-owner/export (TC001..004) including the Mailpit password-reset, prior-credential rejection and new-credential sign-in flow, 70-template matrix & regional units (TC007), selective multi-draft reusable apply & slot race (TC008), Pricing Studio stale vs appearance digest & draft recovery isolation (TC009..010), archive/stale submission (TC011) and Founder TOTP AAL2 MFA sandbox isolation (TC012). Keeps Partial for the PC21..PC32 full capability runtime matrix in Phase 3 scripts.",
       "codexOriginal": {
         "coverage": "Partial",
         "assessment": "Reviewed prior-phase UI suites and their matching regression assertions for authentication, workspace switching, role controls, branding, pricing, fields, catalogue, reusable libraries, pricing studio, stale writes and publication history. Several broad matrix items remain Partial and all application suites remain Not Run; this is not regression sign-off."
@@ -5044,8 +5038,8 @@
       "id": "RT14",
       "assertion": "Reviewed direct assertion",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:755",
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:783",
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -5060,7 +5054,7 @@
       "id": "RT15",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -5073,8 +5067,8 @@
         "scripts/phase4-framework-selfcheck.test.mjs:354",
         "scripts/phase4-framework-selfcheck.test.mjs:266",
         "scripts/phase4-framework-selfcheck.test.mjs:299",
-        "batch-j-prior-regression-release.spec.ts:755",
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:783",
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "execution": "Not Run",
       "coverage": "Partial",
@@ -5089,8 +5083,8 @@
       "id": "RT17",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:755",
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:783",
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "execution": "Not Run",
       "coverage": "Manual-only",
@@ -5100,7 +5094,7 @@
       "id": "RT18",
       "assertion": "Mapped only",
       "candidateTests": [
-        "batch-j-prior-regression-release.spec.ts:852"
+        "batch-j-prior-regression-release.spec.ts:880"
       ],
       "gap": "Founder progression approval cannot be inferred from a passing test or STATUS.md.",
       "releaseGate": "Blocked",
@@ -21845,5 +21839,419 @@
       "latestFailure": "Only CE18 inline failed in the latest per-scenario results. The earlier failures in the selected headless regression passed after targeted corrections."
     },
     "closureRecommendation": "Keep R02 open for founder disposition of CE18 and the remaining Partial items. No full requirement, external or release sign-off."
+  },
+  "r04C01": {
+    "branch": "phase4-qa-integration",
+    "reviewedHead": "cc1ca31e06153d02ea986e3d8e7e91f1e3647b58",
+    "worktreeAtStart": "Dirty; five existing R04-C01 files were present before this runtime-only resumption.",
+    "scope": ["HC23", "HC26", "CE18", "HC24", "IE68"],
+    "classificationCounts": {
+      "requirements": 381,
+      "Complete automated assertion coverage": 314,
+      "Partial": 53,
+      "External": 8,
+      "Manual-only": 5,
+      "Deferred": 1
+    },
+    "requirementResults": {
+      "HC23": {
+        "previousCoverage": "Complete automated assertion coverage",
+        "currentCoverage": "Complete automated assertion coverage",
+        "previousAssertionMapping": "No direct mapping",
+        "currentAssertionMapping": "Reviewed direct assertion",
+        "remainingGap": "The post-restoration headless plan-matrix and role-authorization scenario passed; no remaining local automation gap was identified."
+      },
+      "HC26": {
+        "previousCoverage": "Complete automated assertion coverage",
+        "currentCoverage": "Complete automated assertion coverage",
+        "previousAssertionMapping": "No direct mapping",
+        "currentAssertionMapping": "Reviewed direct assertion",
+        "remainingGap": "The post-restoration headless plan-matrix and role-authorization scenario passed; no remaining local automation gap was identified."
+      },
+      "CE18": {
+        "previousCoverage": "Complete automated assertion coverage",
+        "currentCoverage": "Complete automated assertion coverage",
+        "historicalR02Disposition": "Partial; retained in r02IndependentFinalReview.",
+        "remainingGap": "After the Chromium synthetic-host permission fix, the original range-then-manual sequence remained nondeterministic: the final headed run passed while the final headless run failed at Continue on manual version 3. A temporary manual-first diagnostic passed both modes but was reverted; retain the headless failure as an unresolved R06 candidate. Static assertion coverage and runtime outcome remain distinct."
+      },
+      "HC24": {
+        "previousCoverage": "Complete automated assertion coverage",
+        "currentCoverage": "Complete automated assertion coverage",
+        "historicalR02Disposition": "Partial; retained in r02HighRiskRemediation.",
+        "remainingGap": "The headless plan/authorization and P11 concurrent application-backed regressions passed; the request parser and actual local HTTP header boundary checks also passed."
+      },
+      "IE68": {
+        "previousCoverage": "Complete automated assertion coverage",
+        "currentCoverage": "Complete automated assertion coverage",
+        "historicalR02Disposition": "Partial; retained in r02HighRiskRemediation.",
+        "remainingGap": "The actual pinned transport boundary tests passed; the broader app-backed scanner journey was not run."
+      }
+    },
+    "execution": {
+      "localNodeTests": {
+        "command": "node --conditions=react-server --disable-warning=ExperimentalWarning --test tests/website-integration.test.ts",
+        "exitCode": 0,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "durationMs": 164
+      },
+      "headedRequestHeaderBoundary": {
+        "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts --grep 'Next server enforces its inbound request-header boundary' --project=chromium --headed --workers=1",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "acceptedHeaderBytes": 16372,
+        "rejectedHeaderBytes": 16373,
+        "rejectionStatus": 431
+      },
+      "ce18Headed": {
+        "exitCode": 1,
+        "status": "Blocked before assertions",
+        "reason": "Failed to create synthetic test user: fetch failed."
+      },
+      "ce18Headless": {
+        "exitCode": 1,
+        "status": "Blocked before assertions",
+        "reason": "Failed to create synthetic test user: fetch failed."
+      },
+      "hc23Hc26Headless": {
+        "exitCode": 1,
+        "status": "Blocked before assertions",
+        "reason": "Failed to create synthetic test user: fetch failed."
+      },
+      "restoredRuntime": {
+        "localSupabase": {
+          "startup": "Reused the isolated stack with npm run backend:start; no reset or deletion was performed.",
+          "health": "Auth, REST and local PostgreSQL were reachable."
+        },
+        "manualServerDiagnostic": "A temporary PW_REUSE_SERVER run used a directly launched Next server without INSTANTQUOTE_APP_ORIGIN set to the test port; the login server action rejected its Origin. The repository start-test-app launcher sets the correct origin, and subsequent Playwright-managed runs authenticated successfully. This was not a Supabase user-setup failure.",
+        "chromiumSyntheticHost": {
+          "browser": "Chromium 153.0.8010.12",
+          "diagnosis": "HTTPS synthetic hosts could not load HTTP loopback widget assets (net::ERR_FAILED, local-network-access denied).",
+          "automationCorrection": "Grant local-network-access only to the synthetic host origin in Chromium."
+        },
+        "ce18HeadedOriginalSequence": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-b-customer-experience.spec.ts --grep 'CE18-PARITY: inline renderer' --project=chromium --headed --workers=1",
+          "attempts": 2,
+          "latestExitCode": 0,
+          "latestPassed": 1,
+          "latestFailed": 0,
+          "latestDurationMs": 13100,
+          "priorExitCode": 1,
+          "priorDurationMs": 23300,
+          "priorFailure": "Reached the republished inline manual-review quote; after clicking Continue, getByLabel('Your name') remained unavailable."
+        },
+        "ce18HeadlessOriginalSequence": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-b-customer-experience.spec.ts --grep 'CE18-PARITY: inline renderer' --project=chromium --workers=1",
+          "attempts": 3,
+          "latestExitCode": 1,
+          "latestPassed": 0,
+          "latestFailed": 1,
+          "latestDurationMs": 17100,
+          "result": "The original range-then-manual sequence reached manual version 3; after clicking Continue, getByLabel('Your name') remained unavailable.",
+          "retainedFailureEvidence": "test-results/r04-c01-ce18-sequential-headless/phase4-batch-b-customer-ex-669bb-able-receipt-phase4-pricing-chromium/"
+        },
+        "ce18ManualFirstDiagnosticHeaded": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-b-customer-experience.spec.ts --grep 'CE18-PARITY: inline renderer' --project=chromium --headed --workers=1 --output test-results/r04-c01-ce18-headed",
+          "exitCode": 0,
+          "passed": 1,
+          "failed": 0,
+          "durationMs": 16000,
+          "note": "Temporary manual-version-2-first ordering; not retained in the test."
+        },
+        "ce18ManualFirstDiagnosticHeadless": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-b-customer-experience.spec.ts --grep 'CE18-PARITY: inline renderer' --project=chromium --workers=1 --output test-results/r04-c01-ce18-headless",
+          "exitCode": 0,
+          "passed": 1,
+          "failed": 0,
+          "durationMs": 10800,
+          "note": "Temporary manual-version-2-first ordering; not retained in the test."
+        },
+        "hc23Hc26Headless": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts --grep 'Hosted health remains available across plans and scoped to authorized workspace roles|IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX' --project=chromium --workers=1",
+          "exitCode": 0,
+          "passed": 1,
+          "failed": 0,
+          "durationMs": 7600,
+          "result": "Plan matrix and workspace-role authorization assertions passed."
+        },
+        "hc24ApplicationBackedHeadless": {
+          "command": "npm exec -- playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-c-sharing-qr-health.spec.ts --grep 'Hosted health remains available across plans and scoped to authorized workspace roles|IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX' --project=chromium --workers=1",
+          "exitCode": 0,
+          "passed": 1,
+          "failed": 0,
+          "durationMs": 7700,
+          "result": "P11 application-backed concurrent 8-request health budget assertions passed (6 allowed; 2 rejected)."
+        }
+      },
+      "typecheck": {
+        "command": "npm run typecheck",
+        "exitCode": 0
+      },
+      "frameworkSelfcheck": {
+        "command": "node --conditions=react-server --test tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
+        "exitCode": 0,
+        "passed": 16,
+        "failed": 0
+      },
+      "jsonAndCounts": {
+        "exitCode": 0,
+        "note": "Audit and manifest JSON parse; 381 requirements preserve 314/53/8/5/1 classifications."
+      }
+    },
+    "failedAssertions": 1,
+    "failedAssertionNote": "One unique CE18 assertion remains intermittently failing in headless Chromium: the customer name field is not revealed after Continue in the retained range-then-manual republication sequence.",
+    "correctedAutomation": [
+      "Updated HC23/HC26 assertion references and removed inaccurate gap text; the existing plan/authorization scenario now records its TC003 mapping.",
+      "Strengthened CE18's republished inline manual-review step to assert Continue reveals the customer name field before submission.",
+      "Added actual 4095/4096/4097-byte request-parser checks, real loopback HTTP request-header enforcement, and local pinned-response header/body transport checks.",
+      "Adjusted the new inbound-header probe after its first run showed 16384 bytes already receives 431; the final run asserts adjacent 16372-byte acceptance and 16373-byte rejection.",
+      "Granted Chromium local-network-access only to the synthetic HTTPS host origin so it can load the local widget assets.",
+      "Moved the CE18 enquiry-response waiter behind the manual-review continuation assertion to avoid registering a request waiter before the journey is ready to submit. Kept the original range-then-manual sequence after a manual-first diagnostic showed the issue is sequence-dependent."
+    ],
+    "applicationDefectsConfirmedForR06": [],
+    "r06CandidatesForFollowup": [
+      {
+        "requirementId": "CE18",
+        "evidence": "Headless Chromium failure and artifacts retained under test-results/r04-c01-ce18-sequential-headless/phase4-batch-b-customer-ex-669bb-able-receipt-phase4-pricing-chromium/. A prior headed attempt failed at the same step; the final headed original-sequence run passed. Temporary manual-first runs passed in both modes.",
+        "observed": "In the retained range-then-manual sequence, headless Chromium failed to reveal the Your name field after Continue on republished manual-review version 3. A manual-first diagnostic passed, so this is sequence-dependent and not yet a confirmed application-only defect.",
+        "disposition": "Preserve the failing trace for R06 root-cause review; no application functionality was changed."
+      }
+    ],
+    "preserved": [
+      "No application behavior changed; pinnedRequest is exported only as a testability seam.",
+      "Existing R02 CE18 partial history and all named external, manual, product-contract, application-defect and DEF-01 through DEF-10 gates remain unchanged.",
+      "Phase 4 case execution fields remain Not Run; this entry records focused R04 evidence without implying full case execution.",
+      "The original pre-restoration Supabase-blocked attempts remain historical; the post-restoration focused results are recorded separately.",
+      "No requirement classifications or consolidated static coverage counts changed."
+    ],
+    "notRun": "Full Phase 1–4 automation and R05 validation."
+  },
+  "r04C02": {
+    "branch": "phase4-qa-integration",
+    "reviewedHead": "cc1ca31e06153d02ea986e3d8e7e91f1e3647b58",
+    "scope": "Reviewed the existing gap descriptions for all 53 Partial requirements; no full 381-requirement re-audit.",
+    "partialAssessment": {
+      "requirementsReviewed": 53,
+      "feasibleAutomationGapsIdentified": 1,
+      "automationGapsAddressed": 1,
+      "requirementClassificationsChanged": 0,
+      "remainingClassificationCounts": {
+        "Complete automated assertion coverage": 314,
+        "Partial": 53,
+        "External": 8,
+        "Manual-only": 5,
+        "Deferred": 1,
+        "total": 381
+      },
+      "addressedGap": {
+        "requirementId": "RT13",
+        "previousClassification": "Partial",
+        "currentClassification": "Partial",
+        "addedCoverage": "Extended the existing TC001..004 local regression to request a recovery email, follow its Mailpit token, set a replacement password, prove the previous password is rejected, and prove the replacement password authenticates.",
+        "remainingGap": "The existing PC21..PC32 Phase 3 pricing capability runtime matrix remains unexecuted. RT13 therefore remains Partial; the other 52 Partial records retain their existing per-requirement blockers."
+      }
+    },
+    "execution": {
+      "headedChromium": {
+        "command": "npx playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts --grep \"IQ-P4-REG-TC001..004\" --project=chromium --headed --workers=1",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "durationMs": 32600
+      },
+      "headlessChromium": {
+        "command": "npx playwright test --config tests/automation/playwright.config.ts tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts --grep \"IQ-P4-REG-TC001..004\" --project=chromium --workers=1",
+        "exitCode": 0,
+        "passed": 1,
+        "failed": 0,
+        "durationMs": 16500
+      },
+      "correctedAutomationIterations": [
+        {
+          "exitCode": 1,
+          "finding": "The password field label also matched its visibility-toggle button; the reset locators were narrowed to exact textbox roles."
+        },
+        {
+          "exitCode": 1,
+          "finding": "The account fixture retained its old password after recovery and later sign-in setup reused it; the fixture password is now synchronized after proving the old credential fails."
+        },
+        {
+          "exitCode": 1,
+          "finding": "The existing branding regression supplied IE, which is not an allowed launch market; its test fixture now uses GB. No application behavior was changed."
+        }
+      ],
+      "typecheck": {
+        "command": "npm run typecheck",
+        "exitCode": 0
+      },
+      "frameworkSelfcheck": {
+        "command": "node --conditions=react-server --test tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
+        "exitCode": 0,
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      "traceabilityManifestVerify": {
+        "command": "python3 tests/automation/scripts/generate-phase4-traceability.py --verify",
+        "exitCode": 0,
+        "result": "381 requirements and 122 Not Run cases verified."
+      },
+      "auditJsonAndCounts": {
+        "exitCode": 0,
+        "result": "Valid JSON; 381 unique IDs; classifications 314/53/8/5/1."
+      },
+      "notRun": [
+        "PC21..PC32 pricing runtime matrix: existing script has no subset selector and executing its batch would include unrelated PC01..PC20 cases; retained existing result artifact without overwriting it.",
+        "Full Phase 1..4 suite and R05."
+      ]
+    },
+    "automationDefectsCorrected": [
+      "Used exact textbox roles for reset password inputs to avoid matching password-visibility controls.",
+      "Updated the synthetic user fixture password after the verified reset so downstream setup signs in with current credentials.",
+      "Changed the pre-existing branding test fixture from unsupported IE to the supported GB launch market."
+    ],
+    "applicationDefectsConfirmedForR06": [],
+    "priorEvidenceCaveat": "The R04-C01 CE18 raw failure directory listed in that entry was absent after the C02 Playwright invocations used the shared configured test-results output directory. The C01 narrative, failure details and disposition remain in this register; the raw trace was not recovered or rerun.",
+    "preserved": [
+      "No application functionality changed.",
+      "The 314/53/8/5/1 consolidated classifications remain unchanged.",
+      "EN14, SP14, HP10, RT04/ES12, PDF16, CE14, HC17, DEF-01 through DEF-10, and CE18's unresolved sequence-dependent candidate retain their existing dispositions.",
+      "The existing Phase 3 pricing result artifact was not overwritten; no R05 execution was started."
+    ]
+  },
+  "r04IndependentReview": {
+    "reviewedHead": "cc1ca31e06153d02ea986e3d8e7e91f1e3647b58",
+    "scope": "R04-C01 and R04-C02 changes relative to cc1ca31 only. R02, R03 and prior evidence were preserved.",
+    "staticAssertionCounts": {
+      "Complete automated assertion coverage": 314,
+      "Partial": 53,
+      "External": 8,
+      "Manual-only": 5,
+      "Deferred": 1
+    },
+    "partialDispositionsReviewed": [
+      "BA15",
+      "BR17",
+      "CE02",
+      "CE09",
+      "CE12",
+      "EN09",
+      "EN14",
+      "EN17",
+      "ES30",
+      "HC08",
+      "HC09",
+      "HC12",
+      "HC13",
+      "HP04",
+      "HP06",
+      "HP11",
+      "IE03",
+      "IE18",
+      "IE30",
+      "IE36",
+      "IE38",
+      "IE48",
+      "IE59",
+      "PDF11",
+      "PW07",
+      "PW17",
+      "QA15",
+      "QA16",
+      "RT01",
+      "RT02",
+      "RT03",
+      "RT07",
+      "RT08",
+      "RT10",
+      "RT12",
+      "RT13",
+      "RT14",
+      "RT16",
+      "SP14",
+      "SP15",
+      "SP16",
+      "SP18",
+      "SP19",
+      "SP20",
+      "SP23",
+      "SQ03",
+      "SQ04",
+      "SQ05",
+      "SQ06",
+      "SQ11",
+      "SQ19",
+      "SQ21",
+      "SQ22"
+    ],
+    "classificationChanges": [],
+    "findings": {
+      "HC23": "The corrected TC003 mapping points to real requests and saved health checks on all four plans.",
+      "HC26": "The corrected mapping records anonymous, member and foreign-workspace denials, manager/owner success and unchanged health, installation and budget state after denial.",
+      "HC24": "Positive inbound-header enforcement now requires HTTP 200, not merely absence of 431. The selected wire-header framing accepted 16376 bytes and rejected 16377 with 431. The authenticated body limit admitted 4095 and 4096 but rejected 4097 with no new work or mutation. The independently executed P11 assertions verified six admissions, two 429 results and a persisted budget of six.",
+      "IE68": "The loopback fixture exercises the exported production transport rather than an injected sender. The export is the sole production source change. Adjacent response header observations were 16416 and 16417 wire bytes under the recorded framing; body acceptance was 393215 and 393216, and 393217 was rejected.",
+      "CE18": "The scoped Chromium permission is applied only to the routed synthetic site origin in its context, using the standard Playwright config. It does not alter browser-wide settings or application authorization. The test retains the range-then-manual sequence, asserts Continue reveals the customer name before registering the response waiter, and checks durable outcomes. One fresh headless pass does not resolve the historic intermittent failure. CE18 remains unresolved; its static assertion classification is unchanged.",
+      "RT13": "The existing local regression followed a Mailpit recovery link for its synthetic user, rejected the prior password and signed in with the replacement. The in-memory fixture is updated so subsequent sign-in uses the replacement, the browser context is closed, and the existing fixture cleanup deletes the synthetic account by ID. The independent run disabled tracing for the credential flow."
+    },
+    "runtime": {
+      "playwright": {
+        "health-ce18": {
+          "mode": "headless Chromium",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "report": "/private/tmp/iq-r04-review.PBJMTC/health-ce18.json",
+          "sha256": "5be6eb60a4a3a1a3e307228cc1c6b612a6820a70c838435a682666d2e9f95005",
+          "tests": [
+            "IQ-P4-02-CE18-PARITY: inline renderer, conditional pricing and durable receipt @phase4 @pricing",
+            "Hosted health remains available across plans and scoped to authorized workspace roles @phase4 @integration",
+            "HC24: Next server enforces its inbound request-header boundary over loopback HTTP @phase4 @integration"
+          ]
+        },
+        "recovery": {
+          "mode": "headless Chromium",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "report": "/private/tmp/iq-r04-review.PBJMTC/recovery.json",
+          "sha256": "4f1596665322617a992dd1db77dac14029702d9df70c25d0be9ae673e4e48696",
+          "tests": [
+            "IQ-P4-REG-TC001..004: Foundation routes, auth retry/logout, workspace switching, invitations, last-owner guard, branding reload & exports @phase4 @regression @security"
+          ]
+        },
+        "concurrency": {
+          "mode": "headless Chromium",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "report": "/private/tmp/iq-r04-review.PBJMTC/concurrency.json",
+          "sha256": "5e8c26f11181cd45847fe91eaee9c000918d33d269287ca1479117d3b2de6d92",
+          "tests": [
+            "IQ-P4-06-P11-RECOVERY-SECURITY-FALLBACK-MATRIX: Health states, active hosted fallback, multi-site isolation, mobile/framing security, HC17 recovery & concurrent bounds @phase4 @integration @security"
+          ]
+        }
+      },
+      "nodeTransportAndParser": {
+        "passed": 3,
+        "failed": 0
+      },
+      "frameworkSelfchecks": {
+        "passed": 26,
+        "failed": 0
+      }
+    },
+    "validation": {
+      "typescript": "Passed after the dev server exited",
+      "traceability": "381 requirements and 122 historical Not Run cases verified"
+    },
+    "evidencePreservation": {
+      "historicCE18": "The original C01 sequential headless failure directory was absent from the workspace and was not found in the nearby temporary evidence check. The narrative and caveat remain intact. The new passing run is separate evidence.",
+      "r05": "For individual Playwright runs, choose a new output directory under --output and use --reporter=list,json with PLAYWRIGHT_JSON_OUTPUT_FILE in the same run-specific directory. The current full pipeline cleans shared report files; archive existing reports and test-results separately before each pipeline invocation.",
+      "existingReport": "The pre-review reports/results.json remained byte-identical."
+    },
+    "carryForward": "EN14, SP14, HP10, RT04/ES12, PDF16, CE14, HC17, CE18 and DEF-01–DEF-10 retain their separate outstanding dispositions. Run the unexecuted PC21–PC32 pricing matrix in R05.",
+    "checkpoint": "Scoped R04 automation review is ready to conclude and checkpoint with the evidence caveats. R05 requires explicit approval. No commit, push or R05 execution was performed."
   }
 }

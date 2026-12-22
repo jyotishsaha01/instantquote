@@ -36,6 +36,10 @@ export async function openConnectedWidgetHost(
   page: Page, appOrigin: string, website: string, widget: { installationId: string; slug: string },
 ) {
   const host = new URL(website);
+  const context = page.context();
+  if (context.browser()?.browserType().name() === "chromium") {
+    await context.grantPermissions(["local-network-access"], { origin: host.origin });
+  }
   await page.route(`${host.origin}/**`, async (route) => {
     if (route.request().url() === host.href) {
       await route.fulfill({ status: 200, contentType: "text/html", body: buildHostHtml(appOrigin, [widget]) });

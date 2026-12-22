@@ -14,7 +14,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { executeSeededActions } from "../../helpers/resilience.ts";
-import { buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
+import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../../factories/test-data.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
 function generateTotpCode(secretBase32: string): string {
@@ -59,7 +59,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         testCaseId: "IQ-P4-REG-TC001,IQ-P4-REG-TC002,IQ-P4-REG-TC003,IQ-P4-REG-TC004",
         tags: ["@phase4", "@regression", "@security"],
         expectedResult:
-          "Public/protected route gates enforce redirects; wrong login retains email, clears password and succeeds on retry; sign-out blocks /app/settings; invitations enforce target account; last-owner removal returns 409; branding reloads cleanly; account JSON and workspace CSV exports succeed.",
+          "Public/protected route gates enforce redirects; wrong login retains email, clears password and succeeds on retry; Mailpit password recovery updates credentials and invalidates the old password; sign-out blocks protected routes; invitations enforce target account; last-owner removal returns 409; branding reloads cleanly; account JSON and workspace CSV exports succeed.",
       });
 
       // TC001: Public entry points & unauthenticated protected route gates
@@ -101,6 +101,34 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         await authCtx.page.getByRole("button", { name: /Sign out/iu }).click();
         await authCtx.page.goto("/app/settings");
         await expect(authCtx.page).toHaveURL(/\/login/u);
+
+        await test.step("Complete Mailpit password recovery and verify credential replacement", async () => {
+          await authCtx.page.goto("/forgot-password");
+          await authCtx.page.getByLabel("Email address").fill(ownerUser.email);
+          await authCtx.page.getByRole("button", { name: "Send reset link" }).click();
+          await expect(authCtx.page).toHaveURL(/\/forgot-password\?notice=check-reset/u);
+          await expect(authCtx.page.getByRole("status")).toContainText("reset link will arrive shortly");
+
+          const recoveryLink = await harness.mailpit.waitForLink(ownerUser.email, "recovery");
+          await authCtx.page.goto(recoveryLink.toString());
+          await expect(authCtx.page).toHaveURL(/\/reset-password$/u);
+          const updatedPassword = syntheticPassword();
+          await authCtx.page.getByRole("textbox", { name: "New password", exact: true }).fill(updatedPassword);
+          await authCtx.page.getByRole("textbox", { name: "Confirm new password", exact: true }).fill(updatedPassword);
+          await authCtx.page.getByRole("button", { name: "Update password" }).click();
+          await expect(authCtx.page).toHaveURL(/\/login\?notice=password-updated/u);
+
+          await authCtx.page.getByLabel("Email address").fill(ownerUser.email);
+          await authCtx.page.getByLabel("Password", { exact: true }).fill(ownerUser.password);
+          await authCtx.page.getByRole("button", { name: "Sign in" }).click();
+          await expect(authCtx.page).toHaveURL(/\/login/u);
+          await expect(authCtx.page.getByText("We couldn’t sign you in. Check your credentials and verify your email.", { exact: true })).toBeVisible();
+
+          ownerUser.password = updatedPassword;
+          await authCtx.page.getByLabel("Password", { exact: true }).fill(ownerUser.password);
+          await authCtx.page.getByRole("button", { name: "Sign in" }).click();
+          await expect(authCtx.page).toHaveURL(/\/app$/u);
+        });
       } finally {
         await authCtx.context.close();
       }
@@ -155,7 +183,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       // TC004: Branding patch asserts 200, persists across reload, and account/workspace exports enforce private no-store headers
       const profileRes = await owner.api.patchWorkspace(
         workspace.id,
-        buildBusinessProfile({ contactEmail: owner.user.email, name: "Prior Reg Studio", currency: "EUR", locale: "en-IE", countryCode: "IE" }),
+        buildBusinessProfile({ contactEmail: owner.user.email, name: "Prior Reg Studio", currency: "GBP", locale: "en-GB", countryCode: "GB" }),
       );
       expect(profileRes.status()).toBe(200);
       await owner.page.goto("/app/settings");
