@@ -1,0 +1,584 @@
+{
+  "config": {
+    "argv": [
+      "/Users/jyotishsaha/.nvm/versions/node/v24.23.0/bin/node",
+      "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "tests/automation/playwright.config.ts",
+      "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+      "tests/automation/specs/phase4/batch-d-lead-management.spec.ts",
+      "--project=firefox",
+      "--project=webkit",
+      "--grep",
+      "IQ-P4-02-TC001|IQ-P4-08-TC001",
+      "--workers=1",
+      "--output=reports/runs/r06-c-functional-ff-webkit-20261223T1950/test-results",
+      "--reporter=line,json"
+    ],
+    "configFile": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/playwright.config.ts",
+    "rootDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "qaRunId": "r06-c-functional-ff-webkit-20261223T1950",
+      "qaAppCommit": "05335f7",
+      "qaCommit": "05335f7",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-functional-ff-webkit-20261223T1950/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-functional-ff-webkit-20261223T1950",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-functional-ff-webkit-20261223T1950/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-functional-ff-webkit-20261223T1950",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-functional-ff-webkit-20261223T1950/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-functional-ff-webkit-20261223T1950",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/scripts/start-test-app.mjs\"",
+      "url": "http://127.0.0.1:3016",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "INSTANTQUOTE_ENV": "local",
+        "INSTANTQUOTE_APP_ORIGIN": "http://127.0.0.1:3016",
+        "PW_BASE_URL": "http://127.0.0.1:3016"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "phase4/batch-b-customer-experience.spec.ts",
+      "file": "phase4/batch-b-customer-experience.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18)",
+          "file": "phase4/batch-b-customer-experience.spec.ts",
+          "line": 28,
+          "column": 6,
+          "specs": [
+            {
+              "title": "IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "pricing"
+              ],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.2 Customer Quotation Experience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "CE01,CE02,CE06,CE13,CE14,CE15,CE17"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Layouts, Disclaimers, Least-Data Contact & Ad-Free Marketing"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-02-TC001"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Multi-step advances 0->1->2 keeping persistent summary visible; owner formalTerms stay hidden while disclaimer/estimate-note render; email-only hides phone/notes and blocks injected phone (422); optional marketing defaults unchecked without blocking; zero external ads exist."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "B"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@pricing"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4566,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:41:10.998Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.2 Customer Quotation Experience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "CE01,CE02,CE06,CE13,CE14,CE15,CE17"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Layouts, Disclaimers, Least-Data Contact & Ad-Free Marketing"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-02-TC001"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Multi-step advances 0->1->2 keeping persistent summary visible; owner formalTerms stay hidden while disclaimer/estimate-note render; email-only hides phone/notes and blocks injected phone (422); optional marketing defaults unchecked without blocking; zero external ads exist."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "B"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@pricing"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "58b0f4775e599ab103e9-38671b1c29dd233af8a5",
+              "file": "phase4/batch-b-customer-experience.spec.ts",
+              "line": 29,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "pricing"
+              ],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.2 Customer Quotation Experience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "CE01,CE02,CE06,CE13,CE14,CE15,CE17"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Layouts, Disclaimers, Least-Data Contact & Ad-Free Marketing"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-02-TC001"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Multi-step advances 0->1->2 keeping persistent summary visible; owner formalTerms stay hidden while disclaimer/estimate-note render; email-only hides phone/notes and blocks injected phone (422); optional marketing defaults unchecked without blocking; zero external ads exist."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "B"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@pricing"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7256,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:41:23.204Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.2 Customer Quotation Experience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "CE01,CE02,CE06,CE13,CE14,CE15,CE17"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Layouts, Disclaimers, Least-Data Contact & Ad-Free Marketing"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-02-TC001"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Multi-step advances 0->1->2 keeping persistent summary visible; owner formalTerms stay hidden while disclaimer/estimate-note render; email-only hides phone/notes and blocks injected phone (422); optional marketing defaults unchecked without blocking; zero external ads exist."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "B"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@pricing"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "58b0f4775e599ab103e9-353d6a3bfe0d2e6d983d",
+              "file": "phase4/batch-b-customer-experience.spec.ts",
+              "line": 29,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "phase4/batch-d-lead-management.spec.ts",
+      "file": "phase4/batch-d-lead-management.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18)",
+          "file": "phase4/batch-d-lead-management.spec.ts",
+          "line": 17,
+          "column": 6,
+          "specs": [
+            {
+              "title": "IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "enquiry"
+              ],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.8 Lead Management Dashboard"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "LM01,LM02,LM03,LM04,LM05,LM06,LM08,LM09,LM10,LM15,LM16"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Summary Metrics, Filters & Currency Separation"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-08-TC001"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "D"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@enquiry"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3418,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:41:19.062Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.8 Lead Management Dashboard"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "LM01,LM02,LM03,LM04,LM05,LM06,LM08,LM09,LM10,LM15,LM16"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Summary Metrics, Filters & Currency Separation"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-08-TC001"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "D"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@enquiry"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9c46aceb267f9398d967-469196109d70dde1c285",
+              "file": "phase4/batch-d-lead-management.spec.ts",
+              "line": 125,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "enquiry"
+              ],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.8 Lead Management Dashboard"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "LM01,LM02,LM03,LM04,LM05,LM06,LM08,LM09,LM10,LM15,LM16"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Summary Metrics, Filters & Currency Separation"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-08-TC001"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "D"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@enquiry"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3623,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:41:31.680Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.8 Lead Management Dashboard"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "LM01,LM02,LM03,LM04,LM05,LM06,LM08,LM09,LM10,LM15,LM16"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Summary Metrics, Filters & Currency Separation"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-08-TC001"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Summary cards separate currencies (USD and GBP never summed together), search/status/source/date/order filters work, bad queries return 400, and detail-to-list preserves filters."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "D"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@enquiry"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9c46aceb267f9398d967-0ceb4b69471868658976",
+              "file": "phase4/batch-d-lead-management.spec.ts",
+              "line": 125,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-22T20:41:09.380Z",
+    "duration": 26008.877,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

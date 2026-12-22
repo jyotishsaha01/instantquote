@@ -1,0 +1,57 @@
+✔ env safety blocks production, hosted supabase, and non-loopback targets unless allowlisted (1.443792ms)
+✔ financial oracle & analytics calculations match independent golden expectations (13.344709ms)
+✔ phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Section 14.4 Batch B (30 reqs / 11 cases), HC17, DEF-01..DEF-10, unresolved validation (3.491042ms)
+✔ independent QR decoder rejects malformed SVGs/PNGs safely (7.32125ms)
+✔ independent PDF inspector validates PDF headers, rejects malformed bytes, and parses synthetic pages/text (0.901458ms)
+✔ pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests (1452.66175ms)
+✔ workload profiles enforce bounded limits and accurate p95 latency calculation (0.214791ms)
+✔ selection intersects batches, browser and tags and excludes opt-in workloads by default (0.372875ms)
+✔ Phase 4 evidence is blocked when selected checks are skipped, unstarted, flaky, or interrupted (0.412583ms)
+✔ release evidence matches the exact selected spec and browser list independently of row order (0.677542ms)
+✔ release evidence rejects missing or mismatched run identity, commits, and report-level errors (0.160459ms)
+✔ release evidence rejects every nonclean outcome even if every selected identity is present (0.164542ms)
+✔ only a complete clean execution of every selected variation can be reported as passed (0.194708ms)
+✔ PDF inspection resolves per-page font maps with colliding glyph IDs (0.687958ms)
+✔ Phase 3 launch options preserve pipeline headed mode and validated slow motion (0.108667ms)
+✖ continuation register classifies every pinned requirement and preserves unrun application evidence (9.593542ms)
+✔ workspace plan fixtures use distinct workspace and purpose keys and reject invalid inputs (0.973167ms)
+﹣ workspace plan fixture writes against the pinned policy migrations in disposable PostgreSQL (0.067083ms) # Set QA_PINNED_APP_CHECKOUT to a checkout containing the pinned application commit.
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1792.053334
+
+✖ failing tests:
+
+test at tests/automation/scripts/phase4-framework-selfcheck.test.mjs:446:1
+✖ continuation register classifies every pinned requirement and preserves unrun application evidence (9.593542ms)
+  AssertionError [ERR_ASSERTION]: workbookCoverage
+  + actual - expected
+  
+    {
+  +   'Complete automated assertion coverage': 54,
+  -   'Complete automated assertion coverage': 55,
+      'Manual-only': 5,
+      External: 11,
+  +   Partial: 52
+  -   Partial: 51
+    }
+  
+      at TestContext.<anonymous> (file:///Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/scripts/phase4-framework-selfcheck.test.mjs:490:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'Complete automated assertion coverage': 54, Partial: 52, External: 11, 'Manual-only': 5 },
+    expected: { 'Complete automated assertion coverage': 55, Partial: 51, External: 11, 'Manual-only': 5 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

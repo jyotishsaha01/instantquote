@@ -1,0 +1,7 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [chromium] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing
+[2/3] [chromium] › tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:337:3 › Batch F — Phase 4.12 Booking Requests & Independent Status Lifecycle (BR01–BR20) › IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory
+[3/3] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression
+  3 passed (27.1s)

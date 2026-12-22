@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/automation/specs/phase4/batch-d-lead-management.spec.ts:125:3 › Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18) › IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry
+  1 passed (5.2s)

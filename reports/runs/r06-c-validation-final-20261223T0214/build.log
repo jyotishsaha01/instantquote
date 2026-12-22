@@ -1,0 +1,98 @@
+
+> instantquote-prototype@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 76ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1288ms
+  Running TypeScript ...
+  Finished TypeScript in 1999ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/20) ...
+  Generating static pages using 7 workers (5/20) 
+  Generating static pages using 7 workers (10/20) 
+  Generating static pages using 7 workers (15/20) 
+✓ Generating static pages using 7 workers (20/20) in 221ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /[authPage]
+├ ƒ /api/account/export
+├ ƒ /api/catalogue-artwork/[asset]/[size]
+├ ƒ /api/founder/artwork
+├ ƒ /api/founder/mfa
+├ ƒ /api/founder/product
+├ ƒ /api/notifications/ses
+├ ƒ /api/public-quotations/access
+├ ƒ /api/public-quotations/booking
+├ ƒ /api/public-quotes/[slug]/cover
+├ ƒ /api/public-quotes/[slug]/enquiries
+├ ƒ /api/public-quotes/[slug]/logo
+├ ƒ /api/public-quotes/[slug]/traffic
+├ ƒ /api/sample
+├ ƒ /api/website-integrations/connection
+├ ƒ /api/website-integrations/widget/[id]
+├ ƒ /api/workspaces
+├ ƒ /api/workspaces/[id]
+├ ƒ /api/workspaces/[id]/active
+├ ƒ /api/workspaces/[id]/bookings
+├ ƒ /api/workspaces/[id]/conversion
+├ ƒ /api/workspaces/[id]/cover
+├ ƒ /api/workspaces/[id]/draft
+├ ƒ /api/workspaces/[id]/draft/recover
+├ ƒ /api/workspaces/[id]/enquiries
+├ ƒ /api/workspaces/[id]/enquiries/[enquiryId]/follow-up
+├ ƒ /api/workspaces/[id]/enquiries/[enquiryId]/quotation
+├ ƒ /api/workspaces/[id]/enquiries/[enquiryId]/quotation/pdf
+├ ƒ /api/workspaces/[id]/enquiries/[enquiryId]/quotation/share
+├ ƒ /api/workspaces/[id]/export
+├ ƒ /api/workspaces/[id]/forms
+├ ƒ /api/workspaces/[id]/logo
+├ ƒ /api/workspaces/[id]/membership
+├ ƒ /api/workspaces/[id]/pricing-projection
+├ ƒ /api/workspaces/[id]/pricing-studio
+├ ƒ /api/workspaces/[id]/pricing-usage
+├ ƒ /api/workspaces/[id]/quotation-email-template
+├ ƒ /api/workspaces/[id]/quotations
+├ ƒ /api/workspaces/[id]/quotations/[quotationId]
+├ ƒ /api/workspaces/[id]/quotations/[quotationId]/outcome
+├ ƒ /api/workspaces/[id]/quotations/[quotationId]/pdf
+├ ƒ /api/workspaces/[id]/quotations/[quotationId]/revisions
+├ ƒ /api/workspaces/[id]/quotations/[quotationId]/share
+├ ƒ /api/workspaces/[id]/quote-preview
+├ ƒ /api/workspaces/[id]/quote-setup
+├ ƒ /api/workspaces/[id]/sample
+├ ƒ /api/workspaces/[id]/service-library
+├ ƒ /api/workspaces/[id]/services
+├ ƒ /api/workspaces/[id]/services/[serviceId]
+├ ƒ /api/workspaces/[id]/team
+├ ƒ /api/workspaces/[id]/templates
+├ ƒ /api/workspaces/[id]/transactional-email
+├ ƒ /api/workspaces/[id]/website-integrations
+├ ƒ /api/workspaces/invitations/accept
+├ ƒ /app/[[...section]]
+├ ƒ /app/founder
+├ ƒ /app/sample
+├ ƒ /auth/account
+├ ƒ /auth/confirm
+├ ƒ /auth/session
+├ ƒ /demo/[[...section]]
+├ ƒ /embed/[slug]
+├ ƒ /invite
+├ ƒ /quotation
+├ ƒ /quote/[slug]
+├ ƒ /sample
+├ ƒ /templates
+└ ƒ /templates/[slug]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

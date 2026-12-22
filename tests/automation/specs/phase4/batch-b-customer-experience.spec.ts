@@ -150,16 +150,23 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(publicPage.receiptHeading).toHaveCount(0);
 
         // CE15 negative API guard: direct submission trying to inject disallowed `phone` fails 422
+        const injectedPhoneEmail = syntheticEmail("ce15-phone");
         const phoneInjectRes = await anon.api.submitPublicEnquiry(form.slug, {
           version: pubStep.updatedForm.publishedVersion,
           submissionKey: randomUUID(),
           name: "Least Data Probe",
-          email: syntheticEmail("ce15-phone"),
+          email: injectedPhoneEmail,
           phone: "+15550109999",
           consent: true,
           answers: {},
         });
-        expect([400, 422]).toContain(phoneInjectRes.status());
+        expect(phoneInjectRes.status()).toBe(422);
+        await expect(phoneInjectRes.json()).resolves.toMatchObject({
+          contactField: "phone",
+          error: "This form accepts email as the contact method.",
+        });
+        expect(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and customer_email = '${injectedPhoneEmail}'`)).toBe("0");
 
         // Real submit WITHOUT checking optional marketing succeeds and advances to step 2 receipt
         const minCustEmail = syntheticEmail("ce15-min");

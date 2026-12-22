@@ -396,7 +396,7 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await confirm.click();
         await expect.poll(() => lostAcceptance.committed()?.status()).toBe(200);
         await expect(anon.page.getByRole("alert").filter({
-          hasText: /Failed to fetch|The request could not be completed/iu,
+          hasText: /Failed to fetch|The request could not be completed|NetworkError|Load failed/iu,
         })).toBeVisible();
         const acceptance = (await lostAcceptance.committed()!.json()) as { acceptedAt: string };
         await lostAcceptance.stop();
@@ -492,54 +492,166 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         testCaseId: "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011",
         tags: ["@phase4", "@e2e", "@regression"],
         expectedResult:
-          "Customer accepts private quotation, submits booking with lost-response idempotent retry, views responsive Pending state across 320/768/1440px, and syncs through owner Confirm and Cancel transitions without mutating acceptance state.",
+          "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
-      const issued = await createIssuedPrivateQuotation(owner.api, workspace.id, {
-        currency: "USD",
-        items: [{ label: "Recurring Maintenance", quantity: 1, unitCents: 211_410 }],
-        discountCents: 0,
-        taxCents: 0,
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const draftForm = await readDraft(owner.api, workspace.id, form.id);
+      const configuredForm = await saveDraftPatch(owner.api, workspace.id, form.id, draftForm.revision, {
+        ...draftForm.configuration,
+        pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
+        fields: [{
+          id: "service-package",
+          label: "Service package",
+          kind: "select",
+          required: true,
+          rate: 0,
+          options: [
+            { id: "premium", label: "Premium", cents: 249_900 },
+            { id: "standard", label: "Standard", cents: 211_410 },
+          ],
+        }],
       });
-      expect(issued.totalCents).toBe(211_410);
-      const issuedVersions = () => harness.queryJsonRows(`
-        select revision, currency, total_cents, snapshot from public.workspace_quotation_versions
-        where workspace_id = '${workspace.id}' and id = '${issued.quotationId}' order by revision
-      `);
-      const originalVersion = issuedVersions();
-      expect(originalVersion).toMatchObject([{ revision: 1, currency: "USD", total_cents: 211_410 }]);
-      const acceptances = () => harness.queryJsonRows<{ accepted_at: string }>(`
-        select revision, currency, total_cents, terms_acknowledged, accepted_at
-        from public.workspace_quotation_acceptances
-        where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
-      `);
-      expect(acceptances()).toEqual([]);
-      const bookings = () => harness.queryJsonRows<{ id: string; revision: number; preferred_date: string; status: string; version: number }>(`
-        select id, revision, preferred_date, status, version from public.workspace_booking_requests
-        where workspace_id = '${workspace.id}' and quotation_id = '${issued.quotationId}'
-      `);
-      expect(bookings()).toEqual([]);
-      expect(
-        (
-          await owner.api.patchQuotationShare(workspace.id, issued.quotationId, {
-            generation: issued.generation,
-            booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
-          })
-        ).status(),
-      ).toBe(200);
+      const publication = await publishForm(owner.api, workspace.id, form, configuredForm.revision);
+      expect(publication.status).toBe(200);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
       try {
+        const publicQuote = new PublicQuotePage(anon.page);
+        await publicQuote.gotoHosted(form.slug);
+        await expect(anon.page.getByRole("radio", { name: /Premium/u })).toBeChecked();
+        await anon.page.getByRole("radio", { name: /Standard/u }).check();
+        await expect(anon.page.locator(".estimate strong").first()).toHaveText("$2,114.10");
+
+        const customerEmail = syntheticEmail("e2e-tc011");
+        const enquiryEndpoint = `/api/public-quotes/${form.slug}/enquiries`;
+        const lostEnquiry = await loseFirstPostResponse(anon.page, "**" + enquiryEndpoint);
+        await publicQuote.submitEnquiry("Jordan E2E Customer", customerEmail);
+        await expect(anon.page.getByRole("alert").filter({ hasText: "We couldn’t confirm this enquiry." })).toBeVisible();
+        await expect(publicQuote.nameInput).toHaveValue("Jordan E2E Customer");
+        await expect(publicQuote.emailInput).toHaveValue(customerEmail);
+        expect(lostEnquiry.committed()?.status()).toBe(201);
+        const committedReceipt = (await lostEnquiry.committed()!.json()) as {
+          receipt: { reference: string; totalCents: number; currency: string };
+        };
+        await lostEnquiry.stop();
+
+        const replayEnquiry = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === enquiryEndpoint && response.request().method() === "POST");
+        await anon.page.getByRole("button", { name: "Retry enquiry" }).click();
+        const enquiryResponse = await replayEnquiry;
+        expect(enquiryResponse.status()).toBe(200);
+        expect(enquiryResponse.request().postDataJSON()).toEqual(lostEnquiry.submitted());
+        const { receipt } = (await enquiryResponse.json()) as typeof committedReceipt;
+        expect(receipt).toEqual(committedReceipt.receipt);
+        expect(receipt).toMatchObject({ totalCents: 211_410, currency: "USD" });
+        await expect(publicQuote.receiptHeading).toHaveText("Thank you, Jordan!");
+        await expect(publicQuote.referenceText).toHaveText(receipt.reference);
+        expect(harness.queryJsonRows(`
+          select id, total_cents, currency, customer_name, customer_email
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and id = '${receipt.reference}'
+        `)).toEqual([{
+          id: receipt.reference,
+          total_cents: 211_410,
+          currency: "USD",
+          customer_name: "Jordan E2E Customer",
+          customer_email: customerEmail,
+        }]);
+
+        const conversion = await owner.api.createQuotationFromSource(workspace.id, { enquiry: receipt.reference });
+        expect(conversion.status()).toBe(200);
+        const { id: quotationId } = (await conversion.json()) as { id: string };
+        const quotationRecord = await owner.api.getQuotationRecord(workspace.id, quotationId);
+        expect(quotationRecord.status()).toBe(200);
+        const draftRecord = (await quotationRecord.json()) as {
+          version: number;
+          draft: Record<string, unknown>;
+          enquiry?: { reference: string; totalCents: number };
+        };
+        expect(draftRecord.enquiry).toMatchObject({ reference: receipt.reference, totalCents: 211_410 });
+        const savedDraft = await owner.api.saveManualQuotation(workspace.id, quotationId, {
+          version: draftRecord.version,
+          draft: { ...draftRecord.draft, validUntil: "2099-12-31", terms: "Please review and accept this quotation." },
+        });
+        expect(savedDraft.status()).toBe(200);
+        const { version: savedVersion } = (await savedDraft.json()) as { version: number };
+        const preview = await owner.api.getQuotationDraftPreview(workspace.id, quotationId);
+        expect(preview.status()).toBe(200);
+        const { review } = (await preview.json()) as { review: string };
+        const issue = await owner.api.issueManualQuotation(workspace.id, quotationId, savedVersion, review);
+        expect(issue.status()).toBe(201);
+        const issued = (await issue.json()) as {
+          quotation: { id: string; revision: number; totalCents: number; currency: string };
+        };
+        expect(issued.quotation).toMatchObject({
+          id: quotationId, revision: 1, totalCents: 211_410, currency: "USD",
+        });
+
+        const shareResponse = await owner.api.postQuotationShare(workspace.id, quotationId, {
+          action: "create", generation: null,
+        });
+        expect(shareResponse.status()).toBe(200);
+        const share = (await shareResponse.json()) as { token: string; generation: string };
+        const acceptanceOptions = await owner.api.patchQuotationShare(workspace.id, quotationId, {
+          generation: share.generation, acceptanceEnabled: true, email: null, phone: null, whatsapp: null,
+        });
+        expect(acceptanceOptions.status()).toBe(200);
+        const acceptedShare = (await acceptanceOptions.json()) as { generation: string };
+        const bookingOptions = await owner.api.patchQuotationShare(workspace.id, quotationId, {
+          generation: acceptedShare.generation,
+          booking: { enabled: true, kind: "service", time: false, location: false, notes: false },
+        });
+        expect(bookingOptions.status()).toBe(200);
+
+        const issuedVersions = () => harness.queryJsonRows(`
+          select revision, currency, total_cents, snapshot from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${quotationId}' order by revision
+        `);
+        const originalVersion = issuedVersions();
+        expect(originalVersion).toMatchObject([{ revision: 1, currency: "USD", total_cents: 211_410 }]);
+        const acceptances = () => harness.queryJsonRows<{ accepted_at: string }>(`
+          select revision, currency, total_cents, terms_acknowledged, accepted_at
+          from public.workspace_quotation_acceptances
+          where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
+        `);
+        const bookings = () => harness.queryJsonRows<{ id: string; revision: number; preferred_date: string; status: string; version: number }>(`
+          select id, revision, preferred_date, status, version from public.workspace_booking_requests
+          where workspace_id = '${workspace.id}' and quotation_id = '${quotationId}'
+        `);
+        expect(acceptances()).toEqual([]);
+        expect(bookings()).toEqual([]);
+
         const customerQuote = new CustomerConversionPage(anon.page);
-        await customerQuote.gotoQuotation(issued.token);
+        await customerQuote.gotoQuotation(share.token);
+        await expect(customerQuote.acceptButton).toBeVisible();
         await customerQuote.acceptButton.click();
+        const confirmAcceptance = anon.page.getByRole("button", { name: "Confirm acceptance", exact: true });
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
-        await anon.page.getByRole("button", { name: "Confirm acceptance" }).click();
+        const lostAcceptance = await loseFirstPostResponse(
+          anon.page, "**/api/public-quotations/access", (body) => body.action === "accept",
+        );
+        await confirmAcceptance.click();
+        await expect.poll(() => lostAcceptance.committed()?.status()).toBe(200);
+        await expect(anon.page.getByRole("alert").filter({
+          hasText: /Failed to fetch|The request could not be completed|NetworkError|Load failed/iu,
+        })).toBeVisible();
+        const acceptanceReceipt = await lostAcceptance.committed()!.json() as { acceptedAt: string };
+        await lostAcceptance.stop();
+        const retryAcceptance = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/public-quotations/access" && response.request().method() === "POST");
+        await confirmAcceptance.click();
+        const acceptanceResponse = await retryAcceptance;
+        expect(acceptanceResponse.status()).toBe(200);
+        expect(acceptanceResponse.request().postDataJSON()).toEqual(lostAcceptance.submitted());
+        expect(await acceptanceResponse.json()).toEqual(acceptanceReceipt);
         await expect(customerQuote.titleHeading).toContainText("Thank you");
+
         const accepted = acceptances();
         expect(accepted).toMatchObject([{ revision: 1, currency: "USD", total_cents: 211_410, terms_acknowledged: true }]);
         expect(Number.isFinite(Date.parse(accepted[0].accepted_at))).toBe(true);
+        expect(Date.parse(accepted[0].accepted_at)).toBe(Date.parse(acceptanceReceipt.acceptedAt));
         expect(bookings()).toEqual([]);
 
         await anon.page.setViewportSize({ width: 320, height: 850 });
@@ -619,10 +731,10 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         module: "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience",
         requirementId: "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11",
         scenarioId: "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email",
-        testCaseId: "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01",
+        testCaseId: "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01",
         tags: ["@phase4", "@e2e", "@regression", "@exploratory"],
         expectedResult:
-          "Growth GBP workspace detects stale form revision with £100->£250 focus review, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email.",
+          "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "GBP" });
@@ -658,7 +770,6 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         const customer = new PublicQuotePage(anon.page);
         await customer.gotoHosted(form.slug);
         await expect(anon.page.locator(".estimate strong").first()).toHaveText("£100.00");
-        await customer.continueButton.click();
         await customer.nameInput.fill("Taylor Paid GBP");
         await customer.emailInput.fill(custEmail);
         await customer.consentCheckbox.check();
@@ -685,16 +796,27 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(priceReview.locator("dd")).toHaveText(["£100.00", "£250.00"]);
 
         await priceReview.getByRole("button", { name: "Confirm updated estimate" }).click();
-        await customer.continueButton.click();
         await expect(customer.nameInput).toHaveValue("Taylor Paid GBP");
         await expect(customer.emailInput).toHaveValue(custEmail);
         await expect(customer.consentCheckbox).not.toBeChecked();
         await customer.consentCheckbox.check();
-        const acceptedResponse = awaitSubmission();
+        const lostPaidEnquiry = await loseFirstPostResponse(anon.page, `**/api/public-quotes/${form.slug}/enquiries`);
         await customer.submitButton.click();
+        await expect(anon.page.getByRole("alert").filter({
+          hasText: "We couldn’t confirm this enquiry.",
+        })).toBeVisible();
+        expect(lostPaidEnquiry.committed()?.status()).toBe(201);
+        const originalPaidReceipt = (await lostPaidEnquiry.committed()!.json()) as {
+          receipt: { reference: string; totalCents: number; currency: string };
+        };
+        await lostPaidEnquiry.stop();
+        const acceptedResponse = awaitSubmission();
+        await anon.page.getByRole("button", { name: "Retry enquiry", exact: true }).click();
         const accepted = await acceptedResponse;
-        expect(accepted.status()).toBe(201);
+        expect(accepted.status()).toBe(200);
+        expect(accepted.request().postDataJSON()).toEqual(lostPaidEnquiry.submitted());
         const { receipt } = (await accepted.json()) as { receipt: { reference: string; totalCents: number; currency: string } };
+        expect(receipt).toEqual(originalPaidReceipt.receipt);
         expect(receipt).toMatchObject({ totalCents: 25_000, currency: "GBP" });
         const enqId = receipt.reference;
 
@@ -719,6 +841,9 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
           expect(message.Text).toContain(`Reference: ${record}`);
           return message;
         };
+
+        expect(emailJobs(enqId, "enquiry-customer")).toHaveLength(1);
+        expect(emailJobs(enqId, "enquiry-business")).toHaveLength(1);
 
         // Idempotent replay returns the original receipt and preserves the stored enquiry.
         const duplicate = await anon.api.submitPublicEnquiry(form.slug, accepted.request().postDataJSON());
@@ -786,13 +911,38 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(privateQuote.itemizedPricingRegion.locator(".private-quote-total strong")).toHaveText("£250.00 GBP");
         await privateQuote.acceptButton.click();
         await anon.page.getByLabel("I have reviewed the quotation and its terms").check();
-        await anon.page.getByRole("button", { name: "Confirm acceptance" }).click();
+        const confirmAcceptance = anon.page.getByRole("button", { name: "Confirm acceptance", exact: true });
+        const lostPaidAcceptance = await loseFirstPostResponse(
+          anon.page,
+          "**/api/public-quotations/access",
+          (body) => body.action === "accept",
+        );
+        await confirmAcceptance.click();
+        await expect.poll(() => lostPaidAcceptance.committed()?.status()).toBe(200);
+        await expect(anon.page.getByRole("alert").filter({
+          hasText: /Failed to fetch|The request could not be completed|NetworkError|Load failed/iu,
+        })).toBeVisible();
+        const originalAcceptanceReceipt = await lostPaidAcceptance.committed()!.json() as { acceptedAt: string };
+        await lostPaidAcceptance.stop();
+        const acceptanceRetry = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/api/public-quotations/access" && response.request().method() === "POST");
+        await confirmAcceptance.click();
+        const retriedAcceptance = await acceptanceRetry;
+        expect(retriedAcceptance.status()).toBe(200);
+        expect(retriedAcceptance.request().postDataJSON()).toEqual(lostPaidAcceptance.submitted());
+        expect(await retriedAcceptance.json()).toEqual(originalAcceptanceReceipt);
         await expect(privateQuote.titleHeading).toHaveText("Thank you, Taylor!");
-        expect(harness.queryJsonRows(`
-          select revision, total_cents, currency, terms_acknowledged
+        const acceptedRows = harness.queryJsonRows<{ revision: number; total_cents: number; currency: string; terms_acknowledged: boolean; accepted_at: string }>(`
+          select revision, total_cents, currency, terms_acknowledged, accepted_at
           from public.workspace_quotation_acceptances
           where workspace_id = '${workspace.id}' and quotation_id = '${paidQuote.id}'
-        `)).toEqual([{ revision: 1, total_cents: 25_000, currency: "GBP", terms_acknowledged: true }]);
+        `);
+        expect(acceptedRows).toMatchObject([{
+          revision: 1, total_cents: 25_000, currency: "GBP", terms_acknowledged: true,
+        }]);
+        expect(Date.parse(acceptedRows[0].accepted_at)).toBe(Date.parse(originalAcceptanceReceipt.acceptedAt));
+        expect(emailJobs(paidQuote.id, "acceptance-customer")).toHaveLength(1);
+        expect(emailJobs(paidQuote.id, "acceptance-business")).toHaveLength(1);
         const analytics = await owner.api.getConversionAnalytics(workspace.id, { days: 30 });
         expect(analytics.status()).toBe(200);
         expect(await analytics.json()).toMatchObject({ enquiries: 1, accepted: 1 });
@@ -800,16 +950,52 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await anon.page.getByRole("button", { name: "Request a booking" }).click();
         await anon.page.getByLabel("Preferred service date").fill("2099-12-05");
         await anon.page.getByRole("button", { name: "Review booking request" }).click();
+        const submitBooking = anon.page.getByRole("button", { name: "Submit booking request", exact: true });
+        const lostPaidBooking = await loseFirstPostResponse(
+          anon.page,
+          "**/api/public-quotations/booking",
+          (body) => Boolean(body.details),
+        );
+        await submitBooking.click();
+        await expect(anon.page.getByRole("alert").filter({
+          hasText: "The request couldn’t be saved. Try again.",
+        })).toHaveText("The request couldn’t be saved. Try again.");
+        expect(lostPaidBooking.committed()?.status()).toBe(201);
+        const originalBookingReceipt = await lostPaidBooking.committed()!.json();
+        await lostPaidBooking.stop();
         const requestCreated = anon.page.waitForResponse((response) =>
           new URL(response.url()).pathname === "/api/public-quotations/booking"
-          && response.request().method() === "POST" && !!response.request().postDataJSON()?.details);
-        await anon.page.getByRole("button", { name: "Submit booking request" }).click();
+          && response.request().method() === "POST");
+        await submitBooking.click();
         const booked = await requestCreated;
-        expect(booked.status()).toBe(201);
+        expect(booked.status()).toBe(200);
+        expect(booked.request().postDataJSON()).toEqual(lostPaidBooking.submitted());
+        expect(await booked.json()).toEqual(originalBookingReceipt);
         const bookingId = ((await booked.json()) as { request: { id: string } }).request.id;
+        expect(emailJobs(bookingId, "booking-customer")).toHaveLength(1);
+        expect(emailJobs(bookingId, "booking-business")).toHaveLength(1);
+        expect(harness.queryJsonRows(`
+          select id, status, version from public.workspace_booking_requests
+          where workspace_id = '${workspace.id}' and quotation_id = '${paidQuote.id}'
+        `)).toMatchObject([{ id: bookingId, status: "pending", version: 1 }]);
         await harness.runWorkspaceNotificationBatch(workspace.id);
+        await harness.mailpit.waitForTransactionalEmail(custEmail, "Thank you for accepting your quotation");
+        await harness.mailpit.waitForTransactionalEmail(owner.user.email, "Taylor Paid GBP accepted your quotation");
+        expect(emailJobs(paidQuote.id, "acceptance-customer")).toMatchObject([
+          { revision: 1, provider: "mailpit", state: "captured" },
+        ]);
+        expect(emailJobs(paidQuote.id, "acceptance-business")).toMatchObject([
+          { revision: 1, provider: "mailpit", state: "captured" },
+        ]);
         const bookingAcknowledgement = await checkCapturedEmail(bookingId, "booking-customer", 1, "We received your booking request");
         expect(bookingAcknowledgement.Text).toContain("Preferred date:");
+        await harness.mailpit.waitForTransactionalEmail(owner.user.email, "New booking request from Taylor Paid GBP");
+        expect(emailJobs(bookingId, "booking-customer")).toMatchObject([
+          { revision: 1, provider: "mailpit", state: "captured" },
+        ]);
+        expect(emailJobs(bookingId, "booking-business")).toMatchObject([
+          { revision: 1, provider: "mailpit", state: "captured" },
+        ]);
 
         const businessBooking = await openBookingInBrowser(owner.page, bookingId);
         await businessBooking.bookingDetails.getByRole("button", { name: "Date unavailable", exact: true }).click();

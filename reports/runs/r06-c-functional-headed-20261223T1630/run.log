@@ -1,0 +1,89 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [chromium] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing
+  1) [chromium] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('ol.enquiry-steps')
+    Expected: 0
+    Received: 1
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('ol.enquiry-steps') with timeout 10000ms
+      - waiting for locator('ol.enquiry-steps')
+        24 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      199 |         await anon.page.goto(`/quote/${form.slug}`);
+      200 |         await expect(anon.page.locator("section.customer-card")).toHaveAttribute("data-layout", "single");
+    > 201 |         await expect(anon.page.locator("ol.enquiry-steps")).toHaveCount(0);
+          |                                                             ^
+      202 |         await expect(anon.page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+      203 |         await expect(anon.page.locator(".enquiry-contact").getByRole("textbox", { name: /email/iu })).toBeVisible();
+      204 |         await expect(anon.page.locator("form.customer-form")).toBeVisible();
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:201:61
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-b-customer-ex-2ae0c-al-marketing-phase4-pricing-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-b-customer-ex-2ae0c-al-marketing-phase4-pricing-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-b-customer-ex-2ae0c-al-marketing-phase4-pricing-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-b-customer-ex-2ae0c-al-marketing-phase4-pricing-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-b-customer-ex-2ae0c-al-marketing-phase4-pricing-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/3] [chromium] › tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:337:3 › Batch F — Phase 4.12 Booking Requests & Independent Status Lifecycle (BR01–BR20) › IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory
+[3/3] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression
+  2) [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression 
+
+    TimeoutError: locator.selectOption: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Service package')
+
+
+      518 |         const publicQuote = new PublicQuotePage(anon.page);
+      519 |         await publicQuote.gotoHosted(form.slug);
+    > 520 |         await anon.page.getByLabel("Service package").selectOption("standard");
+          |                                                       ^
+      521 |         await expect(anon.page.locator(".estimate strong").first()).toHaveText("$2,114.10");
+      522 |
+      523 |         const customerEmail = syntheticEmail("e2e-tc011");
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:520:55
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-j-e2e-journey-2f5d8-tuses-phase4-e2e-regression-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-j-e2e-journey-2f5d8-tuses-phase4-e2e-regression-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-j-e2e-journey-2f5d8-tuses-phase4-e2e-regression-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-j-e2e-journey-2f5d8-tuses-phase4-e2e-regression-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-functional-headed-20261223T1630/test-results/phase4-batch-j-e2e-journey-2f5d8-tuses-phase4-e2e-regression-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [chromium] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing 
+    [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression 
+  1 passed (1.2m)

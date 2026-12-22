@@ -57,6 +57,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const [unavailable, setUnavailable] = useState<QuoteUnavailable>();
   const [reviewRequired, setReviewRequired] = useState(false);
   const reviewNotice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reviewRequired) reviewNotice.current?.focus();
+  }, [reviewRequired]);
   const [sampleSaved, setSampleSaved] = useState(false);
   const [receipt, setReceipt] = useState<QuoteEnquiryReceipt>();
   const [retrySubmission, setRetrySubmission] = useState<QuoteEnquirySubmission>();
@@ -138,7 +141,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   };
   const options = !resolution.outcomes || resolution.outcomes.outcome === "exact" ? activeTip(quote.pricingModel) : null;
   const customerEnquiry = Boolean((publication || previewForm) && !setupTest);
-  const stepFlow = customerEnquiry && configuredLayout !== "single";
+  const stepFlow = customerEnquiry && layout !== "single";
   const editorialEnquiry = customerEnquiry && !popup && quote.design?.artwork === eleanorLucasDesign.artwork;
   const selectedTip = options && (tip === "none" || (tip === "custom" && options.customMaximum > 0)
     || options.fixed.some((amount) => tip === `fixed:${amount}`) || options.percentages.some((amount) => tip === `percent:${amount}`)) ? tip : "none";
@@ -291,7 +294,6 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
         setMarketing(false);
         setContactStep(false);
         setReviewRequired(true);
-        requestAnimationFrame(() => reviewNotice.current?.focus());
       } else if (response.status === 404 && result.code === "unavailable") {
         setUnavailable(quoteUnavailable(result.unavailable) ?? defaultUnavailable);
       } else {

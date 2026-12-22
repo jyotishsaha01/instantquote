@@ -1,0 +1,872 @@
+{
+  "config": {
+    "argv": [
+      "/Users/jyotishsaha/.nvm/versions/node/v24.23.0/bin/node",
+      "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "tests/automation/playwright.config.ts",
+      "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+      "--project=chromium",
+      "--project=firefox",
+      "--project=webkit",
+      "--grep",
+      "TC011",
+      "--workers=1",
+      "--output=reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results",
+      "--reporter=line,json"
+    ],
+    "configFile": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/playwright.config.ts",
+    "rootDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "qaRunId": "r06-c-tc011-cross-browser-final-20261223T1850",
+      "qaAppCommit": "05335f7",
+      "qaCommit": "05335f7",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-tc011-cross-browser-final-20261223T1850",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-tc011-cross-browser-final-20261223T1850",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-tc011-cross-browser-final-20261223T1850",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/scripts/start-test-app.mjs\"",
+      "url": "http://127.0.0.1:3016",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "INSTANTQUOTE_ENV": "local",
+        "INSTANTQUOTE_APP_ORIGIN": "http://127.0.0.1:3016",
+        "PW_BASE_URL": "http://127.0.0.1:3016"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "phase4/batch-j-e2e-journeys.spec.ts",
+      "file": "phase4/batch-j-e2e-journeys.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25)",
+          "file": "phase4/batch-j-e2e-journeys.spec.ts",
+          "line": 98,
+          "column": 6,
+          "specs": [
+            {
+              "title": "IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Booking Lifecycle"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4651,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:34:32.223Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Booking Lifecycle"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-78219ac488f62a6b0966",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 482,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression",
+                "exploratory"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression,@exploratory"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10711,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:34:37.771Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression,@exploratory"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-58a527c17b30bbf73a94",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 724,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Booking Lifecycle"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7086,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:34:49.021Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Booking Lifecycle"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-a288e824458d1cfc38c4",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 482,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression",
+                "exploratory"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression,@exploratory"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "firefox",
+                  "projectName": "firefox",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 13447,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.enquiry-change-notice')\nExpected: focused\nReceived: inactive\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.enquiry-change-notice') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.enquiry-change-notice')\u001b[22m\n\u001b[2m    24 × locator resolved to <div tabindex=\"-1\" class=\"notice enquiry-change-notice space-y-2\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.enquiry-change-notice')\nExpected: focused\nReceived: inactive\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.enquiry-change-notice') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.enquiry-change-notice')\u001b[22m\n\u001b[2m    24 × locator resolved to <div tabindex=\"-1\" class=\"notice enquiry-change-notice space-y-2\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:795:35",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                          "column": 35,
+                          "line": 795
+                        },
+                        "snippet": "  793 |         expect(await stale.json()).toMatchObject({ code: \"stale\", publication: { version: 2 } });\n  794 |         const priceReview = anon.page.locator(\".enquiry-change-notice\");\n> 795 |         await expect(priceReview).toBeFocused();\n      |                                   ^\n  796 |         await expect(priceReview.locator(\"dd\")).toHaveText([\"£100.00\", \"£250.00\"]);\n  797 |\n  798 |         await priceReview.getByRole(\"button\", { name: \"Confirm updated estimate\" }).click();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                            "column": 35,
+                            "line": 795
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeFocused\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('.enquiry-change-notice')\nExpected: focused\nReceived: inactive\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeFocused\" locator('.enquiry-change-notice') with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.enquiry-change-notice')\u001b[22m\n\u001b[2m    24 × locator resolved to <div tabindex=\"-1\" class=\"notice enquiry-change-notice space-y-2\">…</div>\u001b[22m\n\u001b[2m       - unexpected value \"inactive\"\u001b[22m\n\n\n  793 |         expect(await stale.json()).toMatchObject({ code: \"stale\", publication: { version: 2 } });\n  794 |         const priceReview = anon.page.locator(\".enquiry-change-notice\");\n> 795 |         await expect(priceReview).toBeFocused();\n      |                                   ^\n  796 |         await expect(priceReview.locator(\"dd\")).toHaveText([\"£100.00\", \"£250.00\"]);\n  797 |\n  798 |         await priceReview.getByRole(\"button\", { name: \"Confirm updated estimate\" }).click();\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:795:35"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:34:58.068Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression,@exploratory"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/test-failed-2.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                        "column": 35,
+                        "line": 795
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-145d5295deb2b962ac9e",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 724,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression",
+              "ok": true,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression"
+              ],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Booking Lifecycle"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4755,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:35:12.389Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Booking Lifecycle"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,QA19,BR01,BR05,BR10,BR11,BR12,BR13,BR14,BR15,BR16,BR17,BR20,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Responsive Booking Request, Idempotent Lost-Response Retry & Owner Confirm/Cancel State"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC016,IQ-P4-E2E-TC011"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "One anonymous customer recovers a lost enquiry response, the owner converts that persisted enquiry into a versioned private quotation, and the same customer recovers lost acceptance and booking responses. Booking status is responsive at 320/768/1440px and owner Confirm/Cancel transitions preserve the acceptance and quotation snapshots."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-d6ce367ffc02a885f60e",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 482,
+              "column": 3
+            },
+            {
+              "title": "IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression",
+                "exploratory"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression,@exploratory"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "webkit",
+                  "projectName": "webkit",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 16608,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:924:13",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                          "column": 13,
+                          "line": 924
+                        },
+                        "snippet": "  922 |         await expect(anon.page.getByRole(\"alert\").filter({\n  923 |           hasText: /Failed to fetch|The request could not be completed/iu,\n> 924 |         })).toBeVisible();\n      |             ^\n  925 |         const originalAcceptanceReceipt = await lostPaidAcceptance.committed()!.json() as { acceptedAt: string };\n  926 |         await lostPaidAcceptance.stop();\n  927 |         const acceptanceRetry = anon.page.waitForResponse((response) =>"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                            "column": 13,
+                            "line": 924
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })\u001b[22m\n\n\n  922 |         await expect(anon.page.getByRole(\"alert\").filter({\n  923 |           hasText: /Failed to fetch|The request could not be completed/iu,\n> 924 |         })).toBeVisible();\n      |             ^\n  925 |         const originalAcceptanceReceipt = await lostPaidAcceptance.committed()!.json() as { acceptedAt: string };\n  926 |         await lostPaidAcceptance.stop();\n  927 |         const acceptanceRetry = anon.page.waitForResponse((response) =>\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:924:13"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:35:18.384Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression,@exploratory"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/test-failed-2.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                        "column": 13,
+                        "line": 924
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-ac8c64a2fd11e726f1da",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 724,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-22T20:34:30.964Z",
+    "duration": 64267.648,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,26 @@
+✔ env safety blocks production, hosted supabase, and non-loopback targets unless allowlisted (1.483541ms)
+✔ financial oracle & analytics calculations match independent golden expectations (10.800791ms)
+✔ phase4 traceability manifest preserves 381 reqs, 122 Not Run cases, Section 14.4 Batch B (30 reqs / 11 cases), HC17, DEF-01..DEF-10, unresolved validation (2.477709ms)
+✔ independent QR decoder rejects malformed SVGs/PNGs safely (4.11425ms)
+✔ independent PDF inspector validates PDF headers, rejects malformed bytes, and parses synthetic pages/text (0.914ms)
+✔ pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests (1628.51125ms)
+✔ workload profiles enforce bounded limits and accurate p95 latency calculation (0.249875ms)
+✔ selection intersects batches, browser and tags and excludes opt-in workloads by default (0.32825ms)
+✔ Phase 4 evidence is blocked when selected checks are skipped, unstarted, flaky, or interrupted (0.394375ms)
+✔ release evidence matches the exact selected spec and browser list independently of row order (0.73875ms)
+✔ release evidence rejects missing or mismatched run identity, commits, and report-level errors (0.143375ms)
+✔ release evidence rejects every nonclean outcome even if every selected identity is present (0.147834ms)
+✔ only a complete clean execution of every selected variation can be reported as passed (0.176375ms)
+✔ PDF inspection resolves per-page font maps with colliding glyph IDs (0.628625ms)
+✔ Phase 3 launch options preserve pipeline headed mode and validated slow motion (0.104042ms)
+✔ continuation register classifies every pinned requirement and preserves unrun application evidence (7.253ms)
+✔ workspace plan fixtures use distinct workspace and purpose keys and reject invalid inputs (0.791416ms)
+﹣ workspace plan fixture writes against the pinned policy migrations in disposable PostgreSQL (0.063ms) # Set QA_PINNED_APP_CHECKOUT to a checkout containing the pinned application commit.
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2062.442875

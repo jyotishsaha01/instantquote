@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory
+  1 passed (21.7s)

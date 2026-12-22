@@ -900,7 +900,7 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
           expect(confirmation.Text).toContain(`Reference: ${bId}`);
           expect(confirmation.Text).toContain("Confirmed date:");
 
-          await customerPage.gotoQuotation(pQuote.token);
+          await anon.page.reload();
           const pBookingStatus = anon.page.getByRole("region", { name: "Booking status" });
           await expect(pBookingStatus).toHaveAttribute("data-booking-status", "confirmed");
           await expect(pBookingStatus).toContainText("Booking date");

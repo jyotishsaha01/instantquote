@@ -1,0 +1,99 @@
+
+Running 6 tests using 1 worker
+
+[1/6] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression
+[2/6] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory
+[3/6] [firefox] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression
+[4/6] [firefox] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory
+  1) [firefox] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('.enquiry-change-notice')
+    Expected: focused
+    Received: inactive
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('.enquiry-change-notice') with timeout 10000ms
+      - waiting for locator('.enquiry-change-notice')
+        24 × locator resolved to <div tabindex="-1" class="notice enquiry-change-notice space-y-2">…</div>
+           - unexpected value "inactive"
+
+
+      793 |         expect(await stale.json()).toMatchObject({ code: "stale", publication: { version: 2 } });
+      794 |         const priceReview = anon.page.locator(".enquiry-change-notice");
+    > 795 |         await expect(priceReview).toBeFocused();
+          |                                   ^
+      796 |         await expect(priceReview.locator("dd")).toHaveText(["£100.00", "£250.00"]);
+      797 |
+      798 |         await priceReview.getByRole("button", { name: "Confirm updated estimate" }).click();
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:795:35
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/6] [webkit] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:482:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC016 TC011: Booking request lifecycle (responsive, lost-response retry, confirm -> cancel) & independent statuses @phase4 @e2e @regression
+[6/6] [webkit] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory
+  2) [webkit] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' }) with timeout 10000ms
+      - waiting for getByRole('alert').filter({ hasText: '/Failed to fetch|The request could not be completed/iu' })
+
+
+      922 |         await expect(anon.page.getByRole("alert").filter({
+      923 |           hasText: /Failed to fetch|The request could not be completed/iu,
+    > 924 |         })).toBeVisible();
+          |             ^
+      925 |         const originalAcceptanceReceipt = await lostPaidAcceptance.committed()!.json() as { acceptedAt: string };
+      926 |         await lostPaidAcceptance.stop();
+      927 |         const acceptanceRetry = anon.page.waitForResponse((response) =>
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:924:13
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [firefox] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 
+    [webkit] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 
+  4 passed (1.1m)

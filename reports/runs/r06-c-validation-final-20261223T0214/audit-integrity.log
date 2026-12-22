@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "uniqueIds": "PASS",
+  "staticCounts": "PASS",
+  "requirements": 381,
+  "workbookCases": 122,
+  "priorityRequirements": 61,
+  "mandatoryE2E": 25,
+  "previousPhaseRegression": 12,
+  "releaseGates": 10,
+  "workbookRuntime": {
+    "passed": 113,
+    "partially-executed": 6,
+    "external": 1,
+    "failed": 2
+  },
+  "mandatoryRuntime": {
+    "passed": 16,
+    "external": 3,
+    "manual-only": 3,
+    "partial": 3
+  },
+  "evidenceReferences": 23,
+  "missingEvidence": 0
+}

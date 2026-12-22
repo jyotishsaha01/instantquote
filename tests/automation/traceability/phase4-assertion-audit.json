@@ -77,14 +77,14 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 54,
-      "Partial": 52,
+      "Complete automated assertion coverage": 55,
+      "Partial": 51,
       "External": 11,
       "Manual-only": 5
     },
     "mandatoryJourneyCoverage": {
-      "Partial": 15,
-      "Complete automated assertion coverage": 4,
+      "Partial": 14,
+      "Complete automated assertion coverage": 5,
       "External": 6
     },
     "supplementalCoverage": {
@@ -6035,10 +6035,11 @@
     {
       "id": "IQ-P4-E2E-TC011",
       "candidateTests": [
-        "batch-j-e2e-journeys.spec.ts:442"
+        "batch-j-e2e-journeys.spec.ts:483",
+        "batch-j-e2e-journeys.spec.ts:725"
       ],
-      "assessment": "The local Free browser loses real responses after enquiry, acceptance and booking commits and recovers the exact original data, one durable record and the original reference or timestamp. Acceptance retries also overlap. Paid outbox deduplication is covered separately; the combined paid fault matrix remains open.",
-      "coverage": "Partial",
+      "assessment": "Free and Growth paid browser journeys lose real responses after committed enquiry, acceptance, and booking submissions, then retry the exact original payload and recover the same receipt, timestamp, and single durable record. The paid journey verifies one outbox job per notification kind, actual customer and business Mailpit delivery, and unchanged quotation/enquiry snapshots.",
+      "coverage": "Complete automated assertion coverage",
       "execution": "Not Run"
     },
     {
@@ -31282,5 +31283,471 @@
       }
     },
     "preserved": "Original audit, R05-A–H, R06-A, prior evidence and DEF-01–DEF-10. No production access, database reset, commit, push, or subsequent stage."
+  },
+  "r06C": {
+    "baseline": "05335f7",
+    "branch": "phase4-qa-integration",
+    "recordedAt": "2026-12-23T02:20:20+05:30",
+    "status": "complete",
+    "scope": "R06-C only: quotation journeys, publication, routing, enquiry, acceptance, booking, and the exact R06-B carry-forward cases IQ-P4-08-TC001, IQ-P4-02-TC001, and IQ-P4-E2E-TC011.",
+    "queueFromR06B": {
+      "completed": [
+        "IQ-P4-08-TC001",
+        "IQ-P4-02-TC001",
+        "IQ-P4-E2E-TC011",
+        "IQ-P4-12-P18"
+      ],
+      "R06-D": {
+        "failed": [],
+        "partial": [
+          "IQ-P4-05-TC002",
+          "IQ-P4-E2E-TC026"
+        ],
+        "next": "Keep the 70 passing template checks; investigate the representative catalogue navigation and physical/native sharing under DEF-06."
+      },
+      "R06-E": {
+        "failed": [
+          "IQ-P4-REG-TC005",
+          "IQ-P4-REG-TC006"
+        ],
+        "partial": [
+          "IQ-P4-E2E-TC010"
+        ],
+        "next": "Resolve the RT04/ES12 hidden-field contract before changing behavior; exercise the exact $2,349-to-$2,374 stale-version fixture."
+      },
+      "R06-F": {
+        "next": "After C-E, reconcile the remaining release gates and evidence. Keep real providers, devices, clients, and independent approval as separate gates."
+      }
+    },
+    "investigatedCases": [
+      {
+        "id": "IQ-P4-08-TC001",
+        "requirements": [
+          "LM01",
+          "LM02",
+          "LM03",
+          "LM04",
+          "LM05",
+          "LM06",
+          "LM08",
+          "LM09",
+          "LM10",
+          "LM15",
+          "LM16"
+        ],
+        "staticBefore": "Complete automated assertion coverage",
+        "staticAfter": "Complete automated assertion coverage",
+        "runtimeBefore": "failed",
+        "runtimeAfter": "passed",
+        "finding": "The R06-A Chromium attempt timed out at the embedded form Continue locator; the exact queued case now passes in current Chromium, Firefox, and WebKit runs. No new lead-dashboard application defect was reproduced. The separate P14 row-focus finding remains open.",
+        "evidence": [
+          "reports/runs/r06-c-workbook-08-chromium-20261223T1735/run.log",
+          "reports/runs/r06-c-functional-ff-webkit-20261223T1950/run.log",
+          "reports/runs/r06-a.JW0krr/webkit-final/results.json"
+        ]
+      },
+      {
+        "id": "IQ-P4-02-TC001",
+        "requirements": [
+          "CE01",
+          "CE02",
+          "CE06",
+          "CE13",
+          "CE14",
+          "CE15",
+          "CE17"
+        ],
+        "staticBefore": "Partial",
+        "staticAfter": "Partial",
+        "runtimeBefore": "partially-executed",
+        "runtimeAfter": "partially-executed",
+        "automatedResult": "All applicable browser assertions passed in headed and headless Chromium and headless Firefox/WebKit. CE14 single-page rendering and CE15 phone-only rejection/no-persistence are covered.",
+        "remainingCriterion": "CE02 subjective visual theme/aesthetic approval across all 70 released templates requires human review; screenshots and automated layout assertions do not substitute for it.",
+        "dependency": "Manual visual review; prior 70-template passing evidence was reused and not rerun.",
+        "evidence": [
+          "reports/runs/r06-c-functional-headed-built-20261223T1710/run.log",
+          "reports/runs/r06-c-functional-headless-20261223T1730/run.log",
+          "reports/runs/r06-c-functional-ff-webkit-20261223T1950/run.log"
+        ]
+      },
+      {
+        "id": "IQ-P4-E2E-TC011",
+        "requirements": [
+          "RT02",
+          "QA19",
+          "BR01",
+          "BR05",
+          "BR10",
+          "BR11",
+          "BR12",
+          "BR13",
+          "BR14",
+          "BR15",
+          "BR16",
+          "BR17",
+          "BR20",
+          "SP11"
+        ],
+        "staticBefore": "Partial",
+        "staticAfter": "Complete automated assertion coverage",
+        "runtimeBefore": "partially-executed",
+        "runtimeAfter": "passed",
+        "resolvedCriterion": "The paid combined lost-response matrix is now exercised for committed enquiry, acceptance, and booking: retries use identical payloads, recover original receipts/timestamps, retain one durable record and one outbox job per notification kind, and verify customer/business Mailpit delivery.",
+        "retainedRequirementPartial": "RT02 remains Partial for the separate unassisted novice evaluation and live execution criterion associated with IQ-P4-E2E-TC029; TC011 coverage does not close that requirement-wide dependency.",
+        "evidence": [
+          "reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/run.log",
+          "reports/runs/r06-c-tc011-paid-headed-final2-20261223T2010/run.log",
+          "reports/runs/r06-c-tc011-paid-allbrowser-final2-20261223T2020/run.log"
+        ]
+      }
+    ],
+    "relatedInvestigation": {
+      "id": "IQ-P4-12-P18",
+      "requirements": [
+        "BR01",
+        "BR02",
+        "BR03",
+        "BR05",
+        "BR07",
+        "BR15",
+        "BR17",
+        "BR19",
+        "BR20"
+      ],
+      "classification": "automation defect resolved; not an application defect",
+      "rootCause": "The owner confirmation persisted, but the customer page was checked without reloading and therefore displayed its stale pending state.",
+      "correction": "Reload the customer page before asserting the confirmed status.",
+      "evidence": [
+        "reports/runs/r06-c-p18-headed-20261223T1618/run.log",
+        "reports/runs/r06-c-functional-headless-20261223T1730/run.log"
+      ]
+    },
+    "findings": [
+      {
+        "id": "R06-APP-CE14",
+        "classification": "confirmed application defect resolved",
+        "rootCause": "The form step-flow decision used configured layout rather than the resolved layout rendered to customers; a single-page fallback could retain step navigation.",
+        "fix": "Use the resolved layout to determine step flow.",
+        "evidence": [
+          "reports/runs/r06-c-functional-headed-built-20261223T1710/run.log",
+          "reports/runs/r06-c-functional-headless-20261223T1730/run.log",
+          "reports/runs/r06-c-functional-ff-webkit-20261223T1950/run.log"
+        ]
+      },
+      {
+        "id": "R06-APP-STALE-PRICE-FOCUS",
+        "classification": "confirmed application defect resolved",
+        "rootCause": "A requestAnimationFrame focus callback could run before React committed the newly rendered stale-price review notice; Firefox reproduced the notice without focus.",
+        "fix": "Move focus after the reviewRequired state has committed using the existing React effect pattern.",
+        "evidence": [
+          "reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/run.log",
+          "reports/runs/r06-c-tc011-paid-allbrowser-final2-20261223T2020/run.log"
+        ]
+      },
+      {
+        "id": "P18",
+        "classification": "automation defect resolved",
+        "resolution": "Customer status is checked after reload; the persisted owner-confirmed status and customer view agree.",
+        "evidence": [
+          "reports/runs/r06-c-p18-headed-20261223T1618/run.log",
+          "reports/runs/r06-c-functional-headless-20261223T1730/run.log"
+        ]
+      },
+      {
+        "id": "TC011-browser-error-copy",
+        "classification": "automation assertion defect resolved",
+        "resolution": "The lost-response assertion accepts the observed browser-native network failures (Failed to fetch, NetworkError, and Load failed) while still requiring a visible error and successful exact-payload retry.",
+        "evidence": [
+          "reports/runs/r06-c-tc011-cross-browser-20261223T1830/run.log",
+          "reports/runs/r06-c-tc011-paid-allbrowser-final2-20261223T2020/run.log"
+        ]
+      },
+      {
+        "id": "TC011-single-layout-locator",
+        "classification": "automation locator defect resolved",
+        "resolution": "Removed obsolete Continue clicks from a journey explicitly configured as single-page; customer inputs remain asserted before and after stale-price reconfirmation.",
+        "evidence": [
+          "reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/run.log",
+          "reports/runs/r06-c-tc011-paid-headed-final2-20261223T2010/run.log"
+        ]
+      },
+      {
+        "id": "R06-APP-P14",
+        "classification": "confirmed application defect retained",
+        "remaining": "Returning from enquiry detail leaves the previously opened enquiry row visible but unfocused. This standalone P14 finding was not changed or claimed resolved by the TC001 filter-return result.",
+        "evidenceSource": "r05H.r06Queue.confirmedApplicationDefects"
+      },
+      {
+        "id": "R06-APP-PDF16",
+        "classification": "confirmed application defect retained",
+        "remaining": "PDF appearance controls overlap at narrow width; no PDF source changes were made in R06-C.",
+        "evidenceSource": "r05H.r06Queue.confirmedApplicationDefects"
+      }
+    ],
+    "coverage": {
+      "requirements381": {
+        "total": 381,
+        "staticBefore": {
+          "completeAutomated": 315,
+          "partial": 52,
+          "external": 8,
+          "manualOnly": 5,
+          "deferred": 1
+        },
+        "staticAfter": {
+          "completeAutomated": 315,
+          "partial": 52,
+          "external": 8,
+          "manualOnly": 5,
+          "deferred": 1
+        },
+        "requirementIdsUpgraded": [],
+        "runtimeNote": "Requirement[].execution remains historical Not Run/UNVERIFIED; R06-C runtime changes are represented in workbook and E2E ledgers below."
+      },
+      "workbookCases122": {
+        "total": 122,
+        "staticBefore": {
+          "completeAutomated": 54,
+          "partial": 52,
+          "external": 11,
+          "manualOnly": 5
+        },
+        "staticAfter": {
+          "completeAutomated": 55,
+          "partial": 51,
+          "external": 11,
+          "manualOnly": 5
+        },
+        "runtimeBefore": {
+          "passed": 111,
+          "partiallyExecuted": 7,
+          "external": 1,
+          "failed": 3
+        },
+        "runtimeAfter": {
+          "passed": 113,
+          "partiallyExecuted": 6,
+          "external": 1,
+          "failed": 2
+        },
+        "staticOverrides": {
+          "IQ-P4-E2E-TC011": {
+            "before": "Partial",
+            "after": "Complete automated assertion coverage"
+          }
+        },
+        "runtimeOverrides": {
+          "IQ-P4-02-TC001": {
+            "before": "partially-executed",
+            "after": "partially-executed",
+            "reason": "Automated criteria pass; CE02 all-template visual approval remains manual."
+          },
+          "IQ-P4-08-TC001": {
+            "before": "failed",
+            "after": "passed"
+          },
+          "IQ-P4-E2E-TC011": {
+            "before": "partially-executed",
+            "after": "passed"
+          }
+        },
+        "runtimeMapSource": "Inherit r06B.coverage.workbook122.runtimeById and apply the three R06-C runtimeOverrides above."
+      },
+      "priorityRequirements61": {
+        "total": 61,
+        "staticBeforeAndAfter": {
+          "completeAutomated": 11,
+          "partial": 39,
+          "external": 8,
+          "manualOnly": 2,
+          "deferred": 1
+        },
+        "runtimeBeforeAndAfter": {
+          "passed": 9,
+          "failed": 0,
+          "partial": 41,
+          "external": 8,
+          "manualOnly": 2,
+          "deferred": 1
+        },
+        "changedRequirementIds": [],
+        "runtimeMapSource": "The 61 unchanged runtimeById entries remain in r06B.coverage.priority61.runtimeById."
+      },
+      "mandatoryE2EJourneys25": {
+        "total": 25,
+        "staticBefore": {
+          "completeAutomated": 4,
+          "partial": 15,
+          "external": 6
+        },
+        "staticAfter": {
+          "completeAutomated": 5,
+          "partial": 14,
+          "external": 6
+        },
+        "before": {
+          "passed": 15,
+          "failed": 0,
+          "partial": 4,
+          "external": 3,
+          "manualOnly": 3,
+          "blocked": 0,
+          "notRun": 0,
+          "skipped": 0
+        },
+        "after": {
+          "passed": 16,
+          "failed": 0,
+          "partial": 3,
+          "external": 3,
+          "manualOnly": 3,
+          "blocked": 0,
+          "notRun": 0,
+          "skipped": 0
+        },
+        "runtimeOverride": {
+          "IQ-P4-E2E-TC011": {
+            "before": "partial",
+            "after": "passed"
+          }
+        },
+        "runtimeMapSource": "Inherit unchanged IDs from r06B.coverage.mandatoryE2E25.runtimeById."
+      },
+      "previousPhaseRegression12": {
+        "total": 12,
+        "staticBeforeAndAfter": {
+          "completeAutomated": 9,
+          "partial": 3
+        },
+        "beforeAndAfter": {
+          "passed": 10,
+          "failed": 2,
+          "partial": 0,
+          "external": 0,
+          "manualOnly": 0,
+          "deferred": 0,
+          "blocked": 0,
+          "notRun": 0
+        },
+        "runtimeById": {
+          "IQ-P4-REG-TC001": "passed",
+          "IQ-P4-REG-TC002": "passed",
+          "IQ-P4-REG-TC003": "passed",
+          "IQ-P4-REG-TC004": "passed",
+          "IQ-P4-REG-TC005": "failed",
+          "IQ-P4-REG-TC006": "failed",
+          "IQ-P4-REG-TC007": "passed",
+          "IQ-P4-REG-TC008": "passed",
+          "IQ-P4-REG-TC009": "passed",
+          "IQ-P4-REG-TC010": "passed",
+          "IQ-P4-REG-TC011": "passed",
+          "IQ-P4-REG-TC012": "passed"
+        },
+        "evidenceSource": "r05H.finalReconciliation.previousPhaseRegression12; R06-C did not execute the R06-E pricing regressions."
+      },
+      "releaseGates10": {
+        "total": 10,
+        "passed": 0,
+        "openOrDeferred": 10,
+        "dispositionsChanged": [],
+        "evidenceSource": "r05H.finalReconciliation.releaseGates10; DEF-01–DEF-10 preserved."
+      }
+    },
+    "changes": {
+      "applicationSourceFiles": [
+        "src/features/quote-form.tsx"
+      ],
+      "automationSourceFiles": [
+        "tests/automation/specs/phase4/batch-b-customer-experience.spec.ts",
+        "tests/automation/specs/phase4/batch-f-booking-requests.spec.ts",
+        "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts"
+      ],
+      "sourceFilesAdded": [],
+      "sourceFilesRemoved": [],
+      "auditFilesChanged": [
+        "tests/automation/traceability/phase4-assertion-audit.json"
+      ],
+      "testsStrengthened": [
+        "IQ-P4-02-TC001",
+        "IQ-P4-12-P18",
+        "IQ-P4-E2E-TC011 paid/free lost-response journeys"
+      ],
+      "uniqueAcceptanceCoverageRemoved": []
+    },
+    "validation": {
+      "commands": [
+        "npm run typecheck",
+        "npm run build",
+        "node --test tests/automation/scripts/phase4-framework-selfcheck.test.mjs tests/automation/scripts/workspace-plan-fixture-contract.test.mjs",
+        "npx playwright test ... --project=chromium --headed --grep 'IQ-P4-E2E-TC002 TC010 TC011 TC017'",
+        "npx playwright test ... --project=chromium --project=firefox --project=webkit --grep 'IQ-P4-E2E-TC002 TC010 TC011 TC017'",
+        "npx playwright test ... --project=firefox --project=webkit --grep 'IQ-P4-02-TC001|IQ-P4-08-TC001'"
+      ],
+      "browserOutcomes": {
+        "Chromium": "TC01, TC02, Free TC011, and paid TC011 passed; paid TC011 also passed headed. P18 passed headed and headless.",
+        "Firefox": "TC01, TC02, Free TC011, and paid TC011 passed headless.",
+        "WebKit": "TC01, TC02, Free TC011, and paid TC011 passed headless."
+      },
+      "build": "passed after application source edits.",
+      "typecheck": "passed after final test/source edits.",
+      "frameworkAndFixtureSelfChecks": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 1,
+        "skipReason": "Pinned-policy-migration fixture self-check requires QA_PINNED_APP_CHECKOUT; no pinned checkout was configured."
+      },
+      "traceability": "Framework manifest self-check passed. Audit JSON IDs, static/runtime totals, and all referenced evidence paths passed validation; git diff --check passed. Logs are retained in reports/runs/r06-c-validation-final-20261223T0214/.",
+      "historicalFailures": [
+        "The first headed paid TC011 attempt exposed obsolete Continue clicks in a single-page scenario; the locator flow was corrected.",
+        "Initial Firefox/WebKit attempts exposed browser-native network error text differences and a real stale-price focus timing defect; the assertion and application focus timing were corrected.",
+        "The first final framework self-check caught stale aggregate workbook and mandatory-journey static counters after the TC011 coverage upgrade; the register totals were corrected and the rerun passed.",
+        "Those failed attempts remain preserved in their run directories and are superseded by the passing final runs."
+      ],
+      "evidence": [
+        "reports/runs/r06-c-functional-headed-built-20261223T1710/run.log",
+        "reports/runs/r06-c-functional-headless-20261223T1730/run.log",
+        "reports/runs/r06-c-workbook-08-chromium-20261223T1735/run.log",
+        "reports/runs/r06-c-functional-ff-webkit-20261223T1950/run.log",
+        "reports/runs/r06-c-tc011-cross-browser-final-20261223T1850/run.log",
+        "reports/runs/r06-c-tc011-paid-headed-final2-20261223T2010/run.log",
+        "reports/runs/r06-c-tc011-paid-allbrowser-final2-20261223T2020/run.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/typecheck.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/build.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/framework-selfcheck-final2.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/framework-selfcheck-final3.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/framework-selfcheck-final4.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/audit-integrity.log",
+        "reports/runs/r06-c-validation-final-20261223T0214/git-diff-check.log"
+      ]
+    },
+    "remaining": {
+      "partialCase": {
+        "id": "IQ-P4-02-TC001",
+        "criterion": "CE02 subjective visual theme/aesthetic approval across all 70 released templates.",
+        "dependency": "Manual human review; no local automation can validly make the subjective approval decision."
+      },
+      "requirementPartial": {
+        "id": "RT02",
+        "criterion": "Unassisted human novice evaluation and live execution for IQ-P4-E2E-TC029 remain open."
+      },
+      "confirmedApplicationDefects": [
+        "R06-APP-P14",
+        "R06-APP-PDF16"
+      ],
+      "carriedFindings": [
+        "CE18",
+        "HP10",
+        "RT04/ES12",
+        "HC17",
+        "EN09",
+        "EN14",
+        "EN17",
+        "SP14",
+        "IQ-P4-13-TC006",
+        "DEF-01–DEF-10"
+      ],
+      "nextStage": "R06-C complete; do not start R06-D, R06-E, R06-F, or Phase 5 without founder approval."
+    },
+    "preserved": "Historical R05-A–H and R06-A/B records, all prior run evidence, independent partial/manual/external gates, P14, PDF16, DEF-01–DEF-10, and the unrelated R06-D/E queues remain intact. No database reset, production connection, commit, push, merge, or branch switch."
   }
 }

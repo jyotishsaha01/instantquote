@@ -1,0 +1,54 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:337:3 › Batch F — Phase 4.12 Booking Requests & Independent Status Lifecycle (BR01–BR20) › IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory
+  1) [chromium] › tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:337:3 › Batch F — Phase 4.12 Booking Requests & Independent Status Lifecycle (BR01–BR20) › IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('region', { name: 'Booking status' })
+    Expected: "confirmed"
+    Received: "pending"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('region', { name: 'Booking status' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Booking status' })
+        24 × locator resolved to <section aria-label="Booking status" data-booking-status="pending" class="private-quote-card private-quote-thanks customer-booking">…</section>
+           - unexpected value "pending"
+
+
+      903 |           await customerPage.gotoQuotation(pQuote.token);
+      904 |           const pBookingStatus = anon.page.getByRole("region", { name: "Booking status" });
+    > 905 |           await expect(pBookingStatus).toHaveAttribute("data-booking-status", "confirmed");
+          |                                        ^
+      906 |           await expect(pBookingStatus).toContainText("Booking date");
+      907 |           await expect(pBookingStatus).toContainText(expectedDisplayDate);
+      908 |           await expect(pBookingStatus).toContainText("Afternoon");
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:905:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-p18-headed-20261223T1618/test-results/phase4-batch-f-booking-req-300e1-ersion-security-exploratory-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-f-booking-requests.spec.ts:337:3 › Batch F — Phase 4.12 Booking Requests & Independent Status Lifecycle (BR01–BR20) › IQ-P4-12-P18: Optional booking toggle, all-7 industry terminology, configurable fields, timezone/leap/DST boundaries, lost-response recovery, 4-plan Mailpit/in-app lifecycle & responsive no-guarantee checks @phase4 @conversion @security @exploratory 

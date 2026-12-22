@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory
+  1) [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Continue', exact: true })
+
+
+      771 |         await customer.gotoHosted(form.slug);
+      772 |         await expect(anon.page.locator(".estimate strong").first()).toHaveText("£100.00");
+    > 773 |         await customer.continueButton.click();
+          |                                       ^
+      774 |         await customer.nameInput.fill("Taylor Paid GBP");
+      775 |         await customer.emailInput.fill(custEmail);
+      776 |         await customer.consentCheckbox.check();
+        at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:773:39
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:724:3 › Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25) › IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory 

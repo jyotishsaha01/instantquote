@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] [firefox] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing
+[2/4] [firefox] › tests/automation/specs/phase4/batch-d-lead-management.spec.ts:125:3 › Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18) › IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry
+[3/4] [webkit] › tests/automation/specs/phase4/batch-b-customer-experience.spec.ts:29:3 › Batch B — Phase 4.2 Public Customer Quotation Experience (CE01–CE18) › IQ-P4-02-TC001: Layouts & step progression, terms/disclaimers, minimal-data contact placement & no-ads/optional marketing @phase4 @pricing
+[4/4] [webkit] › tests/automation/specs/phase4/batch-d-lead-management.spec.ts:125:3 › Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM01–LM18) › IQ-P4-08-TC001: Lead metrics, currency-separated open value, search/status/source/date filters & return preservation @phase4 @enquiry
+  4 passed (26.0s)

@@ -1,0 +1,304 @@
+{
+  "config": {
+    "argv": [
+      "/Users/jyotishsaha/.nvm/versions/node/v24.23.0/bin/node",
+      "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "tests/automation/playwright.config.ts",
+      "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+      "--project=chromium",
+      "--headed",
+      "--grep",
+      "IQ-P4-E2E-TC002 TC010 TC011 TC017",
+      "--workers=1",
+      "--output=reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results",
+      "--reporter=line,json"
+    ],
+    "configFile": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/playwright.config.ts",
+    "rootDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "qaRunId": "r06-c-paid-fault-matrix-headed-20261223T1800",
+      "qaAppCommit": "05335f7",
+      "qaCommit": "05335f7",
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-paid-fault-matrix-headed-20261223T1800",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-paid-fault-matrix-headed-20261223T1800",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "qaRunId": "r06-c-paid-fault-matrix-headed-20261223T1800",
+          "qaAppCommit": "05335f7",
+          "qaCommit": "05335f7",
+          "actualWorkers": 1
+        },
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui\\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\\/phase3-suite|phase4\\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\\/.*|e2e\\/.*))\\.spec\\.ts/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/scripts/start-test-app.mjs\"",
+      "url": "http://127.0.0.1:3016",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "INSTANTQUOTE_ENV": "local",
+        "INSTANTQUOTE_APP_ORIGIN": "http://127.0.0.1:3016",
+        "PW_BASE_URL": "http://127.0.0.1:3016"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "phase4/batch-j-e2e-journeys.spec.ts",
+      "file": "phase4/batch-j-e2e-journeys.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Batch J — Phase 4.16 Complete End-to-End Business & Customer Journeys (E2E-01..E2E-25)",
+          "file": "phase4/batch-j-e2e-journeys.spec.ts",
+          "line": 98,
+          "column": 6,
+          "specs": [
+            {
+              "title": "IQ-P4-E2E-TC002 TC010 TC011 TC017 P4-AUTO-RESIL-01: Paid GBP lifecycle, Mailpit receipts, worker lease recovery, stale price 409 & unavailable booking @phase4 @e2e @regression @exploratory",
+              "ok": false,
+              "tags": [
+                "phase4",
+                "e2e",
+                "regression",
+                "exploratory"
+              ],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [
+                    {
+                      "type": "module",
+                      "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                    },
+                    {
+                      "type": "requirementId",
+                      "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                    },
+                    {
+                      "type": "scenarioId",
+                      "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                    },
+                    {
+                      "type": "testCaseId",
+                      "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                    },
+                    {
+                      "type": "expectedResult",
+                      "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                    },
+                    {
+                      "type": "phase",
+                      "description": "4"
+                    },
+                    {
+                      "type": "batch",
+                      "description": "J"
+                    },
+                    {
+                      "type": "tags",
+                      "description": "@phase4,@e2e,@regression,@exploratory"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 20654,
+                      "error": {
+                        "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Continue', exact: true })\u001b[22m\n",
+                        "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Continue', exact: true })\u001b[22m\n\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:773:39",
+                        "location": {
+                          "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                          "column": 39,
+                          "line": 773
+                        },
+                        "snippet": "  771 |         await customer.gotoHosted(form.slug);\n  772 |         await expect(anon.page.locator(\".estimate strong\").first()).toHaveText(\"£100.00\");\n> 773 |         await customer.continueButton.click();\n      |                                       ^\n  774 |         await customer.nameInput.fill(\"Taylor Paid GBP\");\n  775 |         await customer.emailInput.fill(custEmail);\n  776 |         await customer.consentCheckbox.check();"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                            "column": 39,
+                            "line": 773
+                          },
+                          "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Continue', exact: true })\u001b[22m\n\n\n  771 |         await customer.gotoHosted(form.slug);\n  772 |         await expect(anon.page.locator(\".estimate strong\").first()).toHaveText(\"£100.00\");\n> 773 |         await customer.continueButton.click();\n      |                                       ^\n  774 |         await customer.nameInput.fill(\"Taylor Paid GBP\");\n  775 |         await customer.emailInput.fill(custEmail);\n  776 |         await customer.consentCheckbox.check();\n    at /Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts:773:39"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-22T20:29:38.591Z",
+                      "annotations": [
+                        {
+                          "type": "module",
+                          "description": "4.16 Integrated E2E — Paid Notifications, Stale Price & Resilience"
+                        },
+                        {
+                          "type": "requirementId",
+                          "description": "RT02,RT05,CE16,ES09,ES10,ES11,ES14,ES15,ES22,EN01,EN04,EN05,EN06,EN07,EN08,EN13,EN14,EN15,EN19,BR13,SP11"
+                        },
+                        {
+                          "type": "scenarioId",
+                          "description": "Paid GBP Stale Price Reconfirmation, Mailpit Worker Lease Recovery & Unavailable Booking Email"
+                        },
+                        {
+                          "type": "testCaseId",
+                          "description": "IQ-P4-E2E-TC002,IQ-P4-E2E-TC010,IQ-P4-E2E-TC011,IQ-P4-E2E-TC017,P4-AUTO-RESIL-01"
+                        },
+                        {
+                          "type": "expectedResult",
+                          "description": "Growth GBP workspace detects stale form revision with £100->£250 focus review, recovers lost paid enquiry, acceptance, and booking responses without duplicate records or outbox jobs, delivers Mailpit receipts once across expired outbox lease recovery, issues formal £250 email, accepts, and delivers unavailable booking email."
+                        },
+                        {
+                          "type": "phase",
+                          "description": "4"
+                        },
+                        {
+                          "type": "batch",
+                          "description": "J"
+                        },
+                        {
+                          "type": "tags",
+                          "description": "@phase4,@e2e,@regression,@exploratory"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/test-failed-2.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/reports/runs/r06-c-paid-fault-matrix-headed-20261223T1800/test-results/phase4-batch-j-e2e-journey-b9559--e2e-regression-exploratory-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/Users/jyotishsaha/.codex/worktrees/phase4-qa-integration/InstantQuote/tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+                        "column": 39,
+                        "line": 773
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "9577ea51e205d8e2f5d5-58a527c17b30bbf73a94",
+              "file": "phase4/batch-j-e2e-journeys.spec.ts",
+              "line": 724,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-22T20:29:35.212Z",
+    "duration": 26820.572,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}
