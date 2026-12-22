@@ -1166,11 +1166,13 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveCount(0);
         await ownerA.page.unroute(apiPattern);
 
-        // Switch method dropdown -> Connected Popup (`plugin: "unverified"`, `rendering: "unverified"`), Pending Inline (`plugin: "failed"`), Hosted & QR (`pass`)
+        // Switch method dropdown -> Connected Popup (`plugin: "unverified"`, `rendering: "unverified"`, `website: "unverified"`, `mobile: "unverified"`), Pending Inline (`plugin: "failed"`), Hosted & QR (`pass`)
         await methodSelect.selectOption(wpInstId);
         await expect(ownerA.page.locator(".integration-health-result")).toContainText("Popup quotation");
         await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveAttribute("data-state", "unverified");
         await expect(btnCheckRows.filter({ hasText: "Quotation functionality" })).toHaveAttribute("data-state", "unverified");
+        await expect(btnCheckRows.filter({ hasText: "Business website" })).toHaveAttribute("data-state", "unverified");
+        await expect(btnCheckRows.filter({ hasText: "Mobile layout" })).toHaveAttribute("data-state", "unverified");
 
         await methodSelect.selectOption(wpPendingId);
         await expect(btnCheckRows.filter({ hasText: "Plugin connection" })).toHaveAttribute("data-state", "failed");
@@ -1446,11 +1448,17 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await assertInteractiveGeometryAndNoOverlap(ownerA.page.locator(".integration-health"), 320, integrationPage.checkHealthButton);
         await ownerA.page.setViewportSize({ width: 1280, height: 800 });
 
-        await anon.page.setViewportSize({ width: 375, height: 740 });
-        await anon.page.goto(`/quote/${formA.slug}`);
-        await assertNoHorizontalOverflow(anon.page);
-        await anon.page.goto(`/embed/${formA.slug}?preview=1`);
-        await assertNoHorizontalOverflow(anon.page);
+        for (const width of [320, 375]) {
+          await anon.page.setViewportSize({ width, height: 740 });
+          await anon.page.goto(`/quote/${formA.slug}`);
+          await expect(anon.page.locator("form.customer-form")).toBeVisible();
+          await expect(anon.page.locator('.estimate [role="status"]')).toBeVisible();
+          await assertNoHorizontalOverflow(anon.page);
+          await anon.page.goto(`/embed/${formA.slug}?preview=1`);
+          await expect(anon.page.locator("form.customer-form")).toBeVisible();
+          await expect(anon.page.locator('.estimate [role="status"]')).toBeVisible();
+          await assertNoHorizontalOverflow(anon.page);
+        }
         await anon.page.setViewportSize({ width: 1280, height: 800 });
 
         // Pause `formA` -> hosted link hidden, Help me fix this reveals `Open quote builder` fallback link
