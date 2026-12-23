@@ -208,32 +208,36 @@ test("independent PDF inspector validates PDF headers, rejects malformed bytes, 
 
 test("pipeline CLI --validate-selection rejects invalid scope, invalid batch, and zero Playwright tests", () => {
   const runner = resolve(repoRoot, "tests/automation/scripts/run-qa-pipeline.mjs");
+  const cliEnv = { ...process.env };
+  delete cliEnv.QA_CI_LEVEL;
+  delete cliEnv.QA_RUN_ID;
+  delete cliEnv.QA_APP_COMMIT;
 
   const badScope = spawnSync(process.execPath, [runner, "--validate-selection"], {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, QA_SCOPE: "invalid-phase" },
+    env: { ...cliEnv, QA_SCOPE: "invalid-phase" },
   });
   assert.notEqual(badScope.status, 0);
 
   const badBatch = spawnSync(process.execPath, [runner, "--validate-selection"], {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, QA_SCOPE: "phase4", QA_PHASE4_BATCH: "Z" },
+    env: { ...cliEnv, QA_SCOPE: "phase4", QA_PHASE4_BATCH: "Z" },
   });
   assert.notEqual(badBatch.status, 0);
 
   const emptyGrep = spawnSync(process.execPath, [runner, "--validate-selection"], {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, QA_SCOPE: "phase4", QA_PW_GREP: "@definitely-nonexistent-tag-999" },
+    env: { ...cliEnv, QA_SCOPE: "phase4", QA_PW_GREP: "@definitely-nonexistent-tag-999" },
   });
   assert.notEqual(emptyGrep.status, 0);
 
   const validPhase4 = spawnSync(process.execPath, [runner, "--validate-selection"], {
     cwd: repoRoot,
     encoding: "utf8",
-    env: { ...process.env, QA_SCOPE: "phase4", QA_PHASE4_BATCH: "all", QA_PW_GREP: "@all" },
+    env: { ...cliEnv, QA_SCOPE: "phase4", QA_PHASE4_BATCH: "all", QA_PW_GREP: "@all" },
   });
   assert.equal(validPhase4.status, 0, validPhase4.stderr);
   assert.match(validPhase4.stdout, /Discovery preflight found [1-9]\d* runnable Playwright variations/u);
