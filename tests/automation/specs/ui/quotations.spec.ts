@@ -56,8 +56,9 @@ test.describe("Quotation Data Persistence and Guest Flow @phase2 @smoke @regress
     });
 
     await test.step("Issue formal quotation and verify issued snapshot state", async () => {
+      await quotations.reviewButton.click();
       await quotations.issueButton.click();
-      await expect(owner.page.getByRole("button", { name: "All manual quotations" })).toBeVisible();
+      await expect(owner.page.getByRole("button", { name: "All quotations" })).toBeVisible();
       await quotations.backToListButton.click();
       await expect(owner.page.getByText(payload.title)).toBeVisible();
       await expect(owner.page.getByText(/Issued ·/u)).toBeVisible();
@@ -111,7 +112,7 @@ test.describe("Quotation Data Persistence and Guest Flow @phase2 @smoke @regress
         await publicQuote.gotoHosted(slug);
         await publicQuote.submitEnquiry("Taylor Guest", syntheticEmail("guest"));
         await expect(publicQuote.receiptHeading).toBeVisible();
-        await expect(publicQuote.referenceText).toContainText("Reference");
+        await expect(publicQuote.referenceText).toHaveText(/^[0-9a-f-]{36}$/iu);
       } finally {
         await guestContext.close();
       }

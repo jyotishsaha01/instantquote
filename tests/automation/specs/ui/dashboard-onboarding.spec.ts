@@ -81,7 +81,7 @@ test.describe("Dashboard and Guided Onboarding @phase2 @smoke @regression", () =
       await owner.page.getByRole("link", { name: "Test saved pricing" }).click();
       await expect(owner.page).toHaveURL(/setup=pricing/u);
       await owner.page.getByRole("button", { name: "Verify estimate" }).click();
-      await expect(owner.page.getByRole("status")).toContainText("Pricing check passed.");
+      await expect(owner.page.getByRole("status").filter({ hasText: "Pricing check passed." })).toContainText("Pricing check passed.");
       await owner.page.getByRole("link", { name: "Return to setup" }).click();
       await expect(owner.page.getByText("3 of 6 steps complete")).toBeVisible();
       await owner.page.reload();

@@ -12,6 +12,7 @@ export class QuotationsPage {
   readonly validThroughInput: Locator;
   readonly termsInput: Locator;
   readonly saveDraftButton: Locator;
+  readonly reviewButton: Locator;
   readonly issueButton: Locator;
   readonly autosaveStatus: Locator;
   readonly backToListButton: Locator;
@@ -28,9 +29,10 @@ export class QuotationsPage {
     this.validThroughInput = page.getByLabel("Valid through");
     this.termsInput = page.getByLabel("Terms (optional)");
     this.saveDraftButton = page.getByRole("button", { name: /Save draft|Retry save/u });
-    this.issueButton = page.getByRole("button", { name: "Issue formal quotation" });
-    this.autosaveStatus = page.locator("form[aria-label='Manual quotation'] p[role='status']");
-    this.backToListButton = page.getByRole("button", { name: "All manual quotations" });
+    this.reviewButton = page.getByRole("button", { name: "Review quotation" });
+    this.issueButton = page.getByRole("button", { name: "Approve and issue" });
+    this.autosaveStatus = page.locator("form[aria-label='Prepare quotation'] p[role='status']");
+    this.backToListButton = page.getByRole("button", { name: "All quotations" });
   }
 
   async goto(): Promise<void> {

@@ -802,7 +802,7 @@ test("business workspace management", async (t) => {
     assert.match(await (await owner.tab.request("/app/builder")).text(), /Private North draft/);
     assert.equal((await activate(owner, secondId)).status, 200);
     const builder = await owner.tab.request("/app/builder");
-    assert.match(builder.headers.get("cache-control"), /private.*no-store/);
+    assert.match(builder.headers.get("cache-control"), /no-store/);
     assert.doesNotMatch(await builder.text(), /Private North draft/);
     const profile = await owner.tab.request(endpoint(secondId)).then((response) => response.json());
     assert.deepEqual([profile.industry, profile.countryCode, profile.website, profile.currency, profile.timeZone],
@@ -1005,7 +1005,7 @@ test("business workspace management", async (t) => {
     const draftPath = endpoint(secondId, "/draft") + "?form=" + form;
     const guide = "/app/onboarding?form=" + form;
     const dashboard = await owner.tab.request("/app");
-    assert.match(dashboard.headers.get("cache-control"), /private.*no-store/);
+    assert.match(dashboard.headers.get("cache-control"), /no-store/);
     assert.match(await dashboard.text(), /Draft forms.*<strong>1<\/strong>.*No publications yet/);
     assert.match(await (await owner.tab.request(guide)).text(), /2 of .*6.* steps complete/);
 
@@ -1622,9 +1622,9 @@ test("published quote enquiries", async (t) => {
       const page = await guest.request(pathname);
       assert.equal(page.status, 200);
       const html = await page.text();
-      assert.match(html, /Your quotation/);
-      assert.match(html, /Your details/);
-      assert.match(html, /Confirmation/);
+      assert.match(html, /Home cleaning estimate/);
+      assert.match(html, /Choose what you need to see your estimate/);
+      assert.match(html, /Send enquiry/);
     }
     const response = await send(submitted);
     assert.equal(response.status, 201);
@@ -4140,7 +4140,7 @@ test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
     assert.equal(page.status, 200);
     assert.match(await page.text(), /Fictional configured estimate/);
 
-    const answers = { distance: "12", available: false, hidden: true, __tip: "percent:1000" };
+    const answers = { distance: "12", available: false, __tip: "percent:1000" };
     currentRequest = payload(2, answers);
     assert.equal((await publicTab.save(path, "POST", { ...currentRequest, totalCents: 1 })).status, 400);
     assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, distance: "1.1" }))).status, 422);

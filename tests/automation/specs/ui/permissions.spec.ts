@@ -25,7 +25,7 @@ test.describe("Role Permissions and Team Administration @phase2 @smoke @workspac
       await expect(ownerShell.navLink("Team")).toBeVisible();
       await expect(ownerShell.navLink("Templates")).toBeVisible();
       await expect(ownerShell.navLink("Quotations")).toBeVisible();
-      await expect(ownerShell.navLink("Conversion")).toBeVisible();
+      await expect(ownerShell.navLink("Business performance")).toBeVisible();
       const ownerSettings = new BusinessSettingsPage(owner.page);
       await ownerSettings.goto();
       await expect(ownerSettings.saveButton).toBeEnabled();
@@ -51,7 +51,7 @@ test.describe("Role Permissions and Team Administration @phase2 @smoke @workspac
       const memberShell = new OwnerShellComponent(member.page);
       await expect(memberShell.navLink("Team")).toBeHidden();
       await expect(memberShell.navLink("Templates")).toBeVisible();
-      await expect(memberShell.navLink("Conversion")).toBeHidden();
+      await expect(memberShell.navLink("Business performance")).toBeHidden();
       await expect(memberShell.navLink("Quotations")).toBeVisible();
       await expect(member.page.getByRole("link", { name: "Guided setup" })).toBeHidden();
 
