@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
 import { calculateConfiguredQuoteOracle } from "../../helpers/financial-oracle.ts";
 import {
@@ -104,6 +106,19 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
             }).toBe(true);
           }
         }
+      } catch (error) {
+        const catalogue = new URL(anon.page.url());
+        if (process.env.QA_CI_LEVEL && catalogue.origin === qaEnv.baseURL
+          && catalogue.pathname === "/templates" && !catalogue.search && !catalogue.hash) {
+          const folder = resolve(qaEnv.repoRoot, "test-results/ci-public");
+          await mkdir(folder, { recursive: true }).then(() => anon.page.locator("main").screenshot({
+            path: resolve(folder, `catalogue-${testInfo.project.name}.png`),
+            mask: [anon.page.locator("input, select, textarea")],
+            animations: "disabled",
+            timeout: 3000,
+          })).catch(() => undefined);
+        }
+        throw error;
       } finally {
         await anon.context.close();
       }
@@ -224,6 +239,8 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
         const liveShowcase = [
           {
             id: "TPL-EVT-002",
+            heading: "Estimated total",
+            headingAfterMutate: "Estimated total",
             expectedDisplay: "$1,499.00",
             mutate: async () => {
               // Selecting Luxury ($2,499.00) + Wedding album (+$200.00) => $2,699.00 (independent oracle)
@@ -236,6 +253,8 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
           },
           {
             id: "TPL-COM-001",
+            heading: "Estimated range",
+            headingAfterMutate: "Estimated range",
             expectedDisplay: "$183.00 – $233.00",
             mutate: async () => {
               await anon.page.getByLabel("Extra sanitising").check();
@@ -250,15 +269,24 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
           },
           {
             id: "TPL-PEST-001",
-            expectedDisplay: /Manual review|request/iu,
-            mutate: async () => {},
-            expectedAfterMutate: /Manual review|request/iu,
+            heading: "Quotation outcome",
+            headingAfterMutate: "Quotation outcome",
+            expectedDisplay: "Manual review",
+            mutate: async () => {
+              const rodents = anon.page.getByRole("radio", { name: "Rodents", exact: true });
+              await rodents.check();
+              await expect(rodents).toBeChecked();
+              await anon.page.getByLabel("Request priority inspection").check();
+            },
+            expectedAfterMutate: "Manual review",
           },
           {
             id: "TPL-HVAC-002",
+            heading: "Estimated range",
+            headingAfterMutate: "Installation budget",
             expectedDisplay: "$2,200.00 – $2,800.00",
             mutate: async () => {
-              await anon.page.getByLabel("Site details").selectOption("validated");
+              await anon.page.getByRole("radio", { name: "Standard scope already assessed", exact: true }).check();
               // 2 * ($900 + $250 assessed labour) = 230,000 exact (outcome switches from range -> exact)
               const oracle = calculateConfiguredQuoteOracle({
                 baseCents: 0, lineItems: [{ cents: 180_000 }, { cents: 50_000 }], outcome: "exact",
@@ -270,26 +298,36 @@ test.describe("Batch J — Phase 4.16 Catalogue (35/70), Independent Pricing & E
         ];
 
         for (const entry of liveShowcase) {
-          const spec = OFFICIAL_TEMPLATE_MATRIX.find((t) => t.id === entry.id)!;
-          await anon.page.goto(`/templates/${spec.slug}`);
-          await expect(anon.page.locator("main.sample-shell")).toBeVisible();
-          const brokenSampleImgs = await anon.page.evaluate(() =>
-            Array.from(document.querySelectorAll("img")).filter((img) => img.complete && img.naturalWidth === 0).length,
-          );
-          expect(brokenSampleImgs, `${spec.id} sample images`).toBe(0);
+          await test.step(entry.id, async () => {
+            const spec = OFFICIAL_TEMPLATE_MATRIX.find((row) => row.id === entry.id)!;
+            await anon.page.goto(`/templates/${spec.slug}`);
+            const artwork = anon.page.locator("main.sample-shell .template-photo img").first();
+            await expect(artwork).toBeVisible();
+            await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
 
-          const form = await createFormFromTemplate(owner.api, workspace.id, entry.id);
-          const draft = await readDraft(owner.api, workspace.id, form.id);
-          const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
-          expect(pub.status).toBe(200);
+            const form = await createFormFromTemplate(owner.api, workspace.id, entry.id);
+            const draft = await readDraft(owner.api, workspace.id, form.id);
+            const pub = await publishForm(owner.api, workspace.id, form, draft.revision);
+            expect(pub.status).toBe(200);
 
-          await anon.page.goto(`/quote/${form.slug}`);
-          const estimate = anon.page.getByRole("status").filter({ hasText: "Estimated total" });
-          await expect(estimate).toHaveCount(1);
-          await expect(estimate).toContainText(entry.expectedDisplay);
-          await entry.mutate();
-          await expect(estimate).toContainText(entry.expectedAfterMutate);
-          await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "archive");
+            const url = new URL(`/quote/${form.slug}`, qaEnv.baseURL);
+            const response = await anon.page.goto(url.href);
+            expect(response?.status()).toBe(200);
+            await expect(anon.page).toHaveURL(url.href);
+            const hosted = anon.page.locator("main.public-page");
+            await expect(hosted).toHaveAttribute("data-published-version", String(pub.updatedForm.publishedVersion));
+            const estimate = hosted.locator(".estimate").getByRole("status");
+            await expect(estimate).toHaveCount(1);
+            await expect(estimate.locator("span")).toHaveText(entry.heading);
+            await expect(estimate.locator("strong")).toHaveText(entry.expectedDisplay);
+
+            await entry.mutate();
+            await expect(estimate.locator("span")).toHaveText(entry.headingAfterMutate);
+            await expect(estimate.locator("strong")).toHaveText(entry.expectedAfterMutate);
+            const archived = await runPublicationLifecycleAction(owner.api, workspace.id, pub.updatedForm, "archive");
+            expect(archived.status).toBe(200);
+            expect(archived.updatedForm.publishedVersion).toBeNull();
+          });
         }
       } finally {
         await anon.context.close();

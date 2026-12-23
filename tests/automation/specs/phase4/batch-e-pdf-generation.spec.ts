@@ -297,7 +297,11 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       expect((await owner.api.saveManualQuotation(workspace.id, jpId, { version: 0, draft: jpDraft })).status()).toBe(201);
       const { review: jpReview } = (await (await owner.api.getQuotationDraftPreview(workspace.id, jpId)).json()) as { review: string };
       expect((await owner.api.issueManualQuotation(workspace.id, jpId, 1, jpReview)).status()).toBe(201);
-      expect((await owner.api.getIssuedQuotationPdf(workspace.id, jpId, 1)).status()).toBe(200);
+      const japanesePdf = await owner.api.getIssuedQuotationPdf(workspace.id, jpId, 1);
+      expect(japanesePdf.status()).toBe(200);
+      const japaneseText = inspectPdfBuffer(Buffer.from(await japanesePdf.body())).fullText;
+      expect(japaneseText).toContain("結婚式フォト見積書");
+      expect(japaneseText).toContain("撮影プラン一式");
 
       // 3) DEF-07: Unsupported glyph (Arabic/Emoji) returns 422 cleanly & leaves DB quotation intact
       const badGlyphId = randomUUID();
@@ -312,14 +316,18 @@ test.describe("Batch E — Phase 4.10 Professional PDF Generation & Security (PD
       const { review: badReview } = (await (await owner.api.getQuotationDraftPreview(workspace.id, badGlyphId)).json()) as { review: string };
       expect((await owner.api.issueManualQuotation(workspace.id, badGlyphId, 1, badReview)).status()).toBe(201);
 
+      const storedVersion = () => harness.queryJsonRows(`
+        select revision, currency, total_cents, snapshot from public.workspace_quotation_versions
+        where workspace_id = '${workspace.id}' and id = '${badGlyphId}'
+      `);
+      const issuedBeforeExport = storedVersion();
+      expect(issuedBeforeExport).toMatchObject([{ revision: 1, currency: "USD", total_cents: 5000 }]);
       const errPdf = await owner.api.getIssuedQuotationPdf(workspace.id, badGlyphId, 1);
       expect(errPdf.status()).toBe(422);
-
-      // Stored quotation in PostgreSQL remains completely intact despite PDF font error
-      const storedCount = Number(
-        harness.queryScalar(`select count(*)::int from public.workspace_quotation_versions where id = '${badGlyphId}'`),
-      );
-      expect(storedCount).toBe(1);
+      expect(await errPdf.json()).toEqual({
+        error: "The PDF font cannot display some characters in this quotation. The issued record is still available.",
+      });
+      expect(storedVersion()).toEqual(issuedBeforeExport);
     },
   );
 

@@ -1,0 +1,101 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { playwrightVariations } from "./playwright-evidence.mjs";
+
+export const quickGrep = "@smoke|IQ-P4-01-TC005 P4-B-EXP-02:|IQ-P4-07-TC003 IQ-P4-07-TC005:|RT05 IQ-P4-REG-TC008:";
+
+const browserExclusions = [
+  ["batch-c-integrations-popup", "IQ-P4-03-TC009 IQ-P4-03-MANUAL-GATES:", "static-skip", "DEF-04/IE39"],
+  ["batch-c-sharing-qr-health", "IQ-P4-05-MANUAL-GATES:", "static-skip", "DEF-06 / SQ24"],
+  ["batch-f-acceptance", "IQ-P4-11-TC004:", "executed-blocked", "DEF-06 / QA15"],
+  ["batch-g-email-notifications", "IQ-P4-13-TC007 & TC008:", "executed-blocked", "EN16 (DEF-03)"],
+  ["batch-j-prior-regression-release", "IQ-P4-E2E-TC028:", "executed-blocked", "RT09 / RT18 / DEF-01..DEF-10"],
+];
+
+export function approvedBrowserExclusion(selection, test) {
+  const rule = browserExclusions.find(([file, title]) =>
+    selection.file === `phase4/${file}.spec.ts` && selection.title.startsWith(title));
+  if (!rule || !test.annotations?.some(({type, description}) => type === "blocked" && description?.includes(rule[3]))) {
+    return undefined;
+  }
+  const attempts = test.results ?? [];
+  if (rule[2] === "static-skip" && test.expectedStatus === "skipped" && test.status === "skipped"
+    && (attempts.length === 0 || (attempts.length === 1 && attempts[0].status === "skipped"))) return rule[3];
+  if (rule[2] === "executed-blocked" && test.expectedStatus === "passed" && test.status === "expected"
+    && attempts.length === 1 && attempts[0].status === "passed") return rule[3];
+  return undefined;
+}
+
+export function assertCiBrowserSelection(level, report) {
+  const rows = playwrightVariations(report);
+  const browsers = level === "quick" ? ["chromium"] : ["chromium", "firefox", "webkit"];
+  const groups = Object.groupBy(rows, ({selection}) => selection.projectName);
+  if (Object.keys(groups).length !== browsers.length) throw new Error("Unexpected browser project inventory.");
+  const needs = (name, predicate) => {
+    if (!predicate) throw new Error(`Missing required Playwright selection: ${name}.`);
+  };
+  if (level === "full") {
+    const all = readdirSync(resolve(import.meta.dirname, "../specs"), { recursive: true })
+      .filter((file) => file.endsWith(".spec.ts") && file !== "phase4/batch-i-stress-endurance.spec.ts");
+    const chromiumFiles = new Set((groups.chromium ?? []).map(({selection}) => selection.file));
+    for (const file of all) needs(`Chromium spec ${file}`, chromiumFiles.has(file));
+  }
+  for (const browser of browsers) {
+    const items = groups[browser] ?? [];
+    const has = (file, title = "") => items.some(({selection}) =>
+      selection.file.startsWith(file) && selection.title.startsWith(title));
+    needs(`${browser}: Phase 2 UI`, has("ui/"));
+    if (browser === "chromium") {
+      needs("Phase 2 authorization", has("api/auth-and-roles.spec.ts"));
+      needs("Phase 2 tenant isolation", has("api/tenant-isolation.spec.ts"));
+    }
+    if (level === "quick") {
+      needs("Phase 4 publication privacy", has("phase4/batch-b-hosted-pages.spec.ts", "IQ-P4-01-TC005 "));
+      needs("Phase 4 enquiry and stale publication", has("phase4/batch-d-enquiry-submission.spec.ts", "IQ-P4-07-TC003 IQ-P4-07-TC005:"));
+      needs("Phase 4 subscription entitlements", has("phase4/batch-j-catalogue-pricing-entitlements.spec.ts", "RT05 IQ-P4-REG-TC008:"));
+      continue;
+    }
+    needs(`${browser}: Phase 3 compatibility`, has("phase3/"));
+    for (const batch of "abcdefghij") needs(`${browser}: Phase 4 batch ${batch}`, has(`phase4/batch-${batch}-`));
+    for (const [file, title] of browserExclusions) needs(`${browser}: ${title}`, has(`phase4/${file}.spec.ts`, title));
+  }
+}
+
+export const phase3Reports = {
+  pricing: ["batch2-pricing", "Pricing cases"],
+  fields: ["batch3-fields", "Field cases"],
+  templates: ["batch4-templates", "Template cases"],
+  regional: ["batch5-regional", "Regional cases"],
+  entitlements: ["batch6-entitlements", "Entitlement cases"],
+  security: ["batch7-security", "Security cases"],
+  e2e: ["batch8-10-e2e", "E2E and manual"],
+  release: ["batch11-release", "Release and quality"],
+};
+
+const supplementalPhase3 = {
+  regional: ["001","002","003","004","005","006","007","008","009"].map((suffix) => `P3-SRCH-${suffix}`),
+  release: ["P3-CB-CHR", "P3-CB-FFX", "P3-CB-WKT", "P3-REL-PERF", "P3-REL-EMBED", "P3-REL-BUILDER", "P3-GOV-STATUS"],
+};
+
+export function expectedPhase3Cases(batch, manifest) {
+  const cases = (manifest?.cases ?? []).filter(({sheet}) => sheet === phase3Reports[batch]?.[1]);
+  if (!cases.length) return [];
+  return [...cases.map(({caseId}) => caseId), ...(supplementalPhase3[batch] ?? [])];
+}
+
+const priorExclusions = {
+  "IQ-ENT-0118": ["Deferred", "DEF-10 billing"],
+  "IQ-E2E-0034": ["Blocked", "DEF-01 downgrade policy"],
+  "IQ-REL-0021": ["Blocked", "Phase 3 release decision with remaining manual or deferred obligations"],
+  ...Object.fromEntries([1,2,3,4,5,6,7,8,9,11,16,17].map((n) => [
+    `IQ-REL-${String(n).padStart(4, "0")}`, ["Blocked", "Native host, accessibility or participant verification"],
+  ])),
+};
+
+export function phase3Disposition({caseId, status}) {
+  const permitted = priorExclusions[caseId];
+  if (permitted?.[0] === status) return {outcome: status.toLowerCase(), obligation: permitted[1]};
+  if (status === "Pass") return {outcome: "passed"};
+  if (status === "Fail") return {outcome: "failed"};
+  return {outcome: "blocked", unexpected: true};
+}

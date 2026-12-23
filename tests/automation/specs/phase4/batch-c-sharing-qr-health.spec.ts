@@ -108,7 +108,7 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       // Personalize sharing message with Unicode, accents, and emoji -> verify preview & encoded WhatsApp/Email links
       const personalizeCheck = owner.page.getByLabel("Personalize sharing message");
       await personalizeCheck.check();
-      const unicodeMsg = "Hi café ✨ — check your bespoke 日本 clean estimate!";
+      const unicodeMsg = "Hi café ✨ — check your bespoke 日本 clean & shine estimate!";
       await owner.page.getByRole("textbox", { name: "Sharing message", exact: true }).fill(unicodeMsg);
 
       const waLink = owner.page.locator('a[href*="wa.me"], a[href*="api.whatsapp.com"]').first();
@@ -134,6 +134,36 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
       expect(fbUrl.origin).toBe("https://www.facebook.com");
       expect(fbUrl.pathname).toBe("/sharer/sharer.php");
       expect(fbUrl.searchParams.get("u")).toBe(url);
+
+      // Confirm a click dispatches each web handoff while intercepting navigation locally.
+      const context = owner.page.context();
+      const external = (target: URL) => target.origin !== new URL(qaEnv.baseURL).origin;
+      const webHandoffs = [waUrl.href, fbUrl.href];
+      const observedHandoffs: string[] = [];
+      const interceptHandoff = async (route: import("@playwright/test").Route) => {
+        const request = route.request();
+        if (request.isNavigationRequest() && webHandoffs.includes(request.url())) {
+          observedHandoffs.push(request.url());
+          await route.fulfill({ contentType: "text/plain", body: "Synthetic share destination" });
+        } else {
+          await route.abort();
+        }
+      };
+      await context.route(external, interceptHandoff);
+      try {
+        for (const [link, destination] of [[waLink, waUrl.href], [fbLink, fbUrl.href]] as const) {
+          const [popup] = await Promise.all([owner.page.waitForEvent("popup"), link.click()]);
+          try {
+            await expect(popup).toHaveURL(destination);
+            await expect(popup.locator("body")).toHaveText("Synthetic share destination");
+          } finally {
+            await popup.close();
+          }
+        }
+        expect(observedHandoffs).toEqual(webHandoffs);
+      } finally {
+        await context.unroute(external, interceptHandoff);
+      }
 
       // Successful navigator.share on More apps resolves observably, invokes once, and shows zero fallback notice (SQ03/SQ22)
       await html.evaluate((node) => {
@@ -173,6 +203,14 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         title: shareTitle, text: unicodeMsg, url,
       });
       await expect(owner.page.getByRole("button", { name: /Copy message and link/iu })).toBeVisible();
+      // A mailto action must retain its prepared payload and offer recovery without a local composer.
+      await mailLink.evaluate((element) => element.addEventListener("click", (event) => {
+        event.preventDefault();
+        document.documentElement.dataset.qaMailto = (element as HTMLAnchorElement).href;
+      }, { once: true }));
+      await mailLink.click();
+      await expect(html).toHaveAttribute("data-qa-mailto", email.href);
+      await expect(owner.page.getByRole("status").filter({ hasText: /email app didn’t open/iu })).toBeVisible();
       await owner.page.setViewportSize({ width: 320, height: 840 });
       await assertNoHorizontalOverflow(owner.page);
 
@@ -560,7 +598,8 @@ test.describe("Batch C — Phase 4.5 Sharing & QR Codes and Phase 4.6 Health Che
         await anon.page.goto(qrPath);
         await expect(anon.page.locator("main.public-page")).toHaveAttribute("data-published-version", "3");
         await expect(anon.page.locator('[role="status"]').first()).toContainText("$100.00");
-        await anon.page.getByRole("button", { name: "Continue", exact: true }).click();
+        await expect(anon.page.locator(".customer-card")).toHaveAttribute("data-layout", "single");
+        await expect(anon.page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
         const restoredEmail = syntheticEmail("sq01-restored");
         await anon.page.getByLabel("Your name").fill("Restored QR Visitor");
         await anon.page.getByLabel("Email address").fill(restoredEmail);

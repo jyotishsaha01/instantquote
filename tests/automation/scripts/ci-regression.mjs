@@ -1,0 +1,292 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, relative, resolve } from "node:path";
+import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
+import { approvedBrowserExclusion, expectedPhase3Cases, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
+import { playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
+
+const root = resolve(import.meta.dirname, "../../..");
+const output = resolve(root, "reports/ci");
+const scratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-private");
+const { QA_CI_LEVEL: level, QA_RUN_ID: runId, QA_APP_COMMIT: commit } = process.env;
+const phases = ["select", "build", "types", "framework", "pipeline"];
+const packageScripts = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).scripts;
+const summaryFile = resolve(scratch, "instantquote-execution.json");
+
+function readJson(file) {
+  try { return JSON.parse(readFileSync(file, "utf8")); }
+  catch (error) {
+    if (error.code !== "ENOENT" && !(error instanceof SyntaxError)) throw error;
+    return undefined;
+  }
+}
+
+function json(file, value) {
+  writeFileSync(resolve(output, file), JSON.stringify(value, null, 2) + "\n", { mode: 0o600 });
+}
+
+function safeEndpoint(raw, protocol, name) {
+  const url = assertSafeLocalTarget(raw, name);
+  if (url.protocol !== protocol || url.hostname !== "127.0.0.1" || !url.port) {
+    throw new Error(`Unexpected local protocol or host for ${name}.`);
+  }
+  return url;
+}
+
+async function ready() {
+  if (process.env.INSTANTQUOTE_ENV !== "local" || process.env.INSTANTQUOTE_SES_SEND_ENABLED !== "0") {
+    throw new Error("CI requires local mode with SES explicitly disabled.");
+  }
+  process.loadEnvFile(resolve(root, ".env.local"));
+  const blocked = ["INSTANTQUOTE_EMAIL_PROVIDER", "INSTANTQUOTE_SES_FROM", "INSTANTQUOTE_SES_TOPIC_ARN",
+    "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE", "SUPABASE_ACCESS_TOKEN",
+    "QA_ALLOWED_ORIGINS"];
+  if (blocked.some((name) => process.env[name])) throw new Error("CI refuses inherited external service configuration.");
+  const env = loadQaEnvironment({ discoveryOnly: false });
+  const api = safeEndpoint(env.supabaseUrl, "http:", "Supabase");
+  const mail = safeEndpoint(env.mailpitUrl, "http:", "Mailpit");
+  safeEndpoint(env.testDbUrl, "postgresql:", "PostgreSQL");
+  const sql = spawnSync("psql", ["-XAt", "--dbname", env.testDbUrl, "-v", "ON_ERROR_STOP=1", "-c",
+    "select version from supabase_migrations.schema_migrations"], {
+    cwd: root, encoding: "utf8", env: { ...process.env, PGCONNECT_TIMEOUT: "5" }, timeout: 12_000,
+  });
+  const applied = new Set(sql.stdout?.trim().split(/\s+/u));
+  const migrations = readdirSync(resolve(root, "supabase/migrations")).filter((file) => /^\d+_.*\.sql$/u.test(file));
+  if (sql.status !== 0 || !migrations.length || migrations.some((file) => !applied.has(file.split("_")[0]))) {
+    throw new Error("The disposable database is not ready or is missing tracked migrations.");
+  }
+  const [auth, inbox] = await Promise.all([
+    fetch(new URL("/auth/v1/health", api), { headers: { apikey: env.supabasePublishableKey }, signal: AbortSignal.timeout(5000) }),
+    fetch(new URL("/api/v1/messages?limit=1", mail), { signal: AbortSignal.timeout(5000) }),
+  ]);
+  if (!auth.ok || !inbox.ok) throw new Error("Local Supabase Auth or Mailpit failed its readiness check.");
+  console.log(`Ready: ${migrations.length} migrations, local Supabase Auth and Mailpit. SES disabled.`);
+}
+
+function run() {
+  if (!["quick", "full"].includes(level) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+    throw new Error("Missing CI level, run identity or exact candidate commit.");
+  }
+  if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
+    throw new Error("The worktree does not match the selected commit.");
+  }
+  const records = { runId, commit, stages: Object.fromEntries(phases.map((name) => [name, "not-run"])) };
+  const save = () => writeFileSync(summaryFile, JSON.stringify(records), { mode: 0o600 });
+  save();
+  function stage(name, command, args, env = {}, acceptable = () => true) {
+    records.stages[name] = "started";
+    save();
+    const log = openSync(resolve(scratch, `instantquote-${name}.log`), "w", 0o600);
+    let child;
+    try {
+      child = spawnSync(command, args, { cwd: root, env: { ...process.env, ...env }, stdio: ["ignore", log, log] });
+    } finally { closeSync(log); }
+    const passed = child.status === 0 && acceptable();
+    records.stages[name] = passed ? "passed" : "failed";
+    save();
+    console.log(`${name}: ${records.stages[name]}.`);
+    return passed;
+  }
+  const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
+  const validation = stage("select", process.execPath, [runner, "--validate-selection"]);
+  const framework = stage("framework", process.execPath, [
+    "--test", "--test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs",
+    "--test-reporter-destination=./reports/ci-framework-private.json",
+    "tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
+    "tests/automation/scripts/workspace-plan-fixture-contract.test.mjs",
+    "tests/automation/scripts/dashboard-aggregation.test.mjs",
+    "tests/automation/scripts/ci-policy.test.mjs",
+  ], {}, () => cleanNodeReport(readJson(resolve(root, "reports/ci-framework-private.json"))));
+  const lint = !packageScripts.lint || stage("lint", "npm", ["run", "lint"]);
+  if (!validation || !framework || !lint || !stage("build", "npm", ["run", "build", "--", "--webpack"])
+    || !stage("types", "npm", ["run", "typecheck"])) {
+    process.exitCode = 1;
+    return;
+  }
+  if (!stage("pipeline", process.execPath, [runner], { QA_TYPECHECK_PASSED: "1", QA_BUILD_PASSED: "1" })) {
+    process.exitCode = 1;
+  }
+}
+
+function cleanNodeReport(report, expectedFiles = []) {
+  const counts = report?.summary;
+  const files = new Set(report?.tests?.map(({file}) => file));
+  return expectedFiles.every((file) => files.has(file)) && Array.isArray(report?.tests) && counts?.total > 0 && counts.total === report.tests.length
+    && counts.total === counts.passed && counts.failed === 0 && counts.skipped === 0
+    && report.tests.every(({status}) => status === "passed");
+}
+
+function safeFile(file) {
+  const path = typeof file === "string" ? relative(root, resolve(root, file)).replaceAll("\\", "/") : "";
+  return /^(?:tests|app|src)\/[A-Za-z0-9_./\[\]()-]+\.(?:[cm]?[jt]sx?)$/u.test(path) ? path : undefined;
+}
+
+function countOutcomes(rows) {
+  const counts = { passed: 0, failed: 0, skipped: 0, blocked: 0, "not-run": 0, deferred: 0 };
+  for (const {outcome} of rows) counts[outcome]++;
+  return counts;
+}
+
+function attemptOutcome(test, expectedIdentity) {
+  if (!expectedIdentity || !test) return "not-run";
+  if (test.status === "unexpected" || test.status === "flaky"
+    || test.results?.some(({status}) => ["failed", "timedOut", "interrupted"].includes(status))) return "failed";
+  if (test.annotations?.some(({type}) => type === "blocked")) return "blocked";
+  if (test.status === "skipped" || test.expectedStatus === "skipped") return "skipped";
+  return test.results?.length === 1 && test.results[0].status === "passed" ? "passed" : "not-run";
+}
+
+// Structural events retain useful call sites without exposing arguments, cookies, DOM, or network payloads.
+function stepTrace(steps, depth = 0) {
+  if (depth >= 5) return [];
+  return (steps ?? []).slice(0, 100).map((step) => ({
+    kind: ["expect", "hook", "fixture", "pw:api", "test.step"].includes(step.category) ? step.category : "step",
+    durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
+    failed: Boolean(step.error),
+    file: safeFile(step.location?.file),
+    line: Number.isSafeInteger(step.location?.line) ? step.location.line : undefined,
+    ...(step.steps?.length && { children: stepTrace(step.steps, depth + 1) }),
+  }));
+}
+
+function readBrowserReport(pipeline, found) {
+  const results = readJson(resolve(root, "reports/results.json"));
+  const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
+  const proof = reconcilePlaywrightEvidence(results, inventory, { runId, appCommit: commit, qaCommit: commit }, approvedBrowserExclusion);
+  const actual = new Map(playwrightVariations(results).map(({selection, test}) => [JSON.stringify([selection.id, selection.projectName]), test]));
+  const matching = results != null && proof.identityMismatches.length === 0;
+  const browser = Object.groupBy(inventory.map((selection) => {
+    const test = actual.get(JSON.stringify([selection.id, selection.projectName]));
+    const outcome = attemptOutcome(test, matching);
+    const external = matching && test ? approvedBrowserExclusion(selection, test) : undefined;
+    return {
+      ...selection, outcome, ...(external && { obligation: external }),
+      ...(matching && outcome !== "passed" && !external && {
+        trace: (test?.results ?? []).map(({status, steps, error}) => ({
+          status, steps: stepTrace(steps),
+          ...(error?.location && { failureAt: { file: safeFile(error.location.file), line: error.location.line } }),
+        })),
+      }),
+    };
+  }), ({projectName}) => projectName);
+  return {
+    projects: Object.fromEntries(Object.entries(browser).map(([project, rows]) => [project, { counts: countOutcomes(rows), rows }])),
+    gate: proof.completePass,
+    missing: proof.missing.length,
+    unexpected: proof.unexpected.length,
+    identityMismatches: proof.identityMismatches,
+    approvedExternal: proof.approvedExternal,
+    runnerErrors: proof.reportErrors,
+  };
+}
+
+function readPhase3(current) {
+  const summary = current && readJson(resolve(root, "reports/phase3-results.json"));
+  const sameCommit = summary && summary.runId === runId && summary.appCommit === commit;
+  const manifest = readJson(resolve(root, "reports/phase3/manifest.json"));
+  const results = Object.fromEntries(Object.entries(phase3Reports).map(([batch, [name]]) => {
+    const report = sameCommit && readJson(resolve(root, `reports/phase3/${name}-results.json`));
+    const reported = sameCommit && summary.batches?.some((row) => row.batch === batch && row.status === "passed");
+    const rows = report?.commit === commit && Array.isArray(report.cases) ? report.cases.map((row) => ({
+      caseId: row.caseId,
+      ...phase3Disposition(row),
+    })) : [];
+    const expected = new Set(expectedPhase3Cases(batch, manifest));
+    const actual = new Set(rows.map(({caseId}) => caseId));
+    const missing = [...expected].filter((id) => !actual.has(id));
+    const valid = expected.size > 0 && actual.size === rows.length && expected.size === actual.size
+      && !missing.length && rows.every(({outcome, unexpected}) => outcome !== "failed" && !unexpected)
+      && !report.defects?.length;
+    return [batch, {
+      status: valid && reported ? "passed" : rows.length ? "failed" : "not-run",
+      counts: countOutcomes([...rows, ...missing.map(() => ({outcome: "not-run"}))]), missing, rows,
+    }];
+  }));
+  return results;
+}
+
+function publish() {
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const stagesFile = readJson(summaryFile);
+  const stages = stagesFile?.runId === runId && stagesFile.commit === commit ? stagesFile.stages : {};
+  const candidate = readJson(resolve(root, "reports/pipeline-summary.json"));
+  const pipeline = candidate?.runId === runId && candidate.commit === commit && candidate.qaCommit === commit ? candidate : undefined;
+  const discovery = readJson(resolve(root, "reports/ci-discovery-private.json"));
+  const found = discovery?.runId === runId && discovery.commit === commit ? discovery : undefined;
+  const browser = readBrowserReport(pipeline, found);
+  const phase3 = level === "full" ? readPhase3(pipeline) : undefined;
+  if (existsSync(resolve(root, ".env.local"))) process.loadEnvFile(resolve(root, ".env.local"));
+  const secrets = collectSensitiveSecrets();
+  const tests = {};
+  for (const [name, file, executed] of [
+    ["framework", "ci-framework-private.json", Boolean(stages.framework)],
+    ["unit", "unit-results.json", Boolean(pipeline?.suites.unit.exitCode != null)],
+    ["integration", "integration-results.json", Boolean(pipeline?.suites.integration.exitCode != null && pipeline.suites.integration.status !== "blocked")],
+  ]) {
+    const report = executed ? readJson(resolve(root, "reports", file)) : undefined;
+    const rows = (report?.tests ?? []).map(({name: label, file: path, line, status}) => ({
+      name: redactSensitive(label, secrets), file: safeFile(path), line,
+      outcome: ["passed", "failed", "skipped"].includes(status) ? status : "not-run",
+    }));
+    const expected = name === "framework" ? [] : readdirSync(resolve(root, "tests"))
+      .filter((file) => file.endsWith(name === "unit" ? ".test.ts" : ".integration.mjs")).map((file) => `tests/${file}`);
+    const missingFiles = expected.filter((file) => !rows.some((row) => row.file === file));
+    tests[name] = {
+      status: cleanNodeReport(report, expected) ? "passed" : rows.length ? "failed" : "not-run",
+      counts: countOutcomes(rows), missingFiles, rows,
+    };
+    json(`${name}.json`, tests[name]);
+  }
+  const manifest = readJson(resolve(root, "tests/automation/traceability/phase4-traceability.json"));
+  const successful = process.env.QA_EXECUTION_OUTCOME === "success"
+    && phases.every((name) => stages[name] === "passed")
+    && (!packageScripts.lint || stages.lint === "passed") && pipeline?.overallStatus === "passed"
+    && browser.gate && Object.values(tests).every(({status}) => status === "passed")
+    && (!phase3 || Object.values(phase3).every(({status}) => status === "passed"));
+  json("execution.json", {
+    runId, commit, level, result: successful ? "passed" : "failed", stages,
+    approvedExternal: browser.approvedExternal, missingBrowserVariations: browser.missing,
+    unexpectedBrowserVariations: browser.unexpected, identityMismatches: browser.identityMismatches,
+    openReleaseGates: manifest?.releaseGates,
+  });
+  for (const [project, result] of Object.entries(browser.projects)) {
+    if (["chromium", "firefox", "webkit"].includes(project)) json(`playwright-${project}.json`, result);
+  }
+  if (phase3) json("phase3.json", phase3);
+  const captures = resolve(root, "test-results/ci-public");
+  if (existsSync(captures)) for (const item of readdirSync(captures, {withFileTypes: true})) {
+    if (item.isFile() && /^catalogue-(chromium|firefox|webkit)\.png$/u.test(item.name)) {
+      copyFileSync(resolve(captures, item.name), resolve(output, basename(item.name)));
+    }
+  }
+  const lines = [
+    "## InstantQuote automated regression",
+    "",
+    `Candidate \`${commit}\` · run \`${runId}\` · ${level} · **${successful ? "passed" : "failed"}**`,
+    "",
+    "| Suite | Passed | Failed | Skipped | Blocked | Not run | Deferred |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, {counts}]) =>
+      `| ${name} | ${Object.values(counts).join(" | ")} |`),
+    "",
+    ...phases.map((name) => `- ${name}: ${stages[name] ?? "not-run"}`),
+    `- Lint: ${stages.lint ?? (packageScripts.lint ? "not-run" : "no package script")}`,
+    `- Approved browser exclusions recorded: ${browser.approvedExternal.length}. They do not count as passes.`,
+    `- Browser result identity mismatches: ${browser.identityMismatches.length}. Missing: ${browser.missing}. Unexpected: ${browser.unexpected}.`,
+    "- Suites without discovery or execution evidence have unknown test totals.",
+    "- Manual, physical-device, external, production and founder release gates remain open.",
+    "- Download the per-suite and per-browser JSON for safe failure traces. Raw logs, authenticated screenshots and raw Playwright traces stay on the disposable runner.",
+    "",
+  ];
+  writeFileSync(resolve(output, "summary.md"), lines.join("\n"), { mode: 0o600 });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+  if (!successful) process.exitCode = 1;
+}
+
+switch (process.argv[2]) {
+  case "--ready": await ready(); break;
+  case "--run": await ready(); run(); break;
+  case "--publish": publish(); break;
+  default: throw new Error("Use --ready, --run or --publish.");
+}

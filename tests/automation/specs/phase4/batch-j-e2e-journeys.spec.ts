@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { APIResponse, Page, Route } from "@playwright/test";
 import { expect, test } from "../../fixtures/qa-fixtures.ts";
@@ -715,6 +716,170 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         expect(harness.queryJsonRows(`
           select id from public.workspace_transactional_email_outbox where workspace_id = '${workspace.id}'
         `)).toEqual([]);
+      } finally {
+        await anon.context.close();
+      }
+    },
+  );
+
+  test(
+    "IQ-P4-E2E-TC010: Eleanor & Lucas requires reconfirmation after a published price change @phase4 @e2e @pricing",
+    async ({ browser, harness, provisionWorkspaceWithPlan, qaEnv }, testInfo) => {
+      attachTraceability(testInfo, {
+        phase: "4",
+        batch: "J",
+        module: "4.16 Integrated E2E — Published Price Change",
+        requirementId: "RT02,CE16,ES09,ES11,ES12,ES21",
+        scenarioId: "Eleanor & Lucas Published Price Reconfirmation",
+        testCaseId: "IQ-P4-E2E-TC010",
+        tags: ["@phase4", "@e2e", "@pricing"],
+        expectedResult: "The same URL rejects a stale request with 409 and no new enquiry. The customer sees both totals, retains valid answers and contact details, and reconfirms the v2 price. The v1 enquiry and issued quotation remain unchanged.",
+      });
+
+      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "free", currency: "USD", market: "US" });
+      const form = await createFormFromTemplate(owner.api, workspace.id, "TPL-EVT-001");
+      const draft = await readDraft(owner.api, workspace.id, form.id);
+      const guided = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
+        ...draft.configuration,
+        experience: { ...(draft.configuration.experience as object), layout: "steps", contactMethod: "email-only" },
+      });
+      const first = await publishForm(owner.api, workspace.id, form, guided.revision);
+      expect(first.status).toBe(200);
+      expect(first.updatedForm.publishedVersion).toBe(1);
+
+      const originalLines = [
+        { label: "Signature", cents: 149_900 },
+        { label: "Cinematic film", cents: 65_000 },
+        { label: "Wedding album", cents: 20_000 },
+      ];
+      const updatedLines = [{ label: "Signature", cents: 152_400 }, ...originalLines.slice(1)];
+      const expectedV1 = calculateConfiguredQuoteOracle({ baseCents: 0, lineItems: originalLines }).totalCents;
+      const expectedV2 = calculateConfiguredQuoteOracle({ baseCents: 0, lineItems: updatedLines }).totalCents;
+      expect([expectedV1, expectedV2]).toEqual([234_900, 237_400]);
+
+      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      try {
+        const selected = { package: "wedding", "wedding-film": true, "wedding-album": true, "wedding-hours": "0" };
+        const existing = await anon.api.submitPublicEnquiry(form.slug, {
+          version: 1, submissionKey: randomUUID(), name: "Earlier Customer", email: syntheticEmail("tc010-earlier"),
+          consent: true, answers: selected,
+        });
+        expect(existing.status()).toBe(201);
+        const { receipt: v1Receipt } = (await existing.json()) as { receipt: { reference: string; totalCents: number; currency: string } };
+        expect(v1Receipt).toMatchObject({ totalCents: expectedV1, currency: "USD" });
+        const issued = await owner.api.createEnquiryQuotation(workspace.id, v1Receipt.reference, {
+          validUntil: "2099-12-31", terms: "Original wedding coverage terms",
+        });
+        expect(issued.status()).toBe(201);
+        const { quotation } = (await issued.json()) as { quotation: { id: string; totalCents: number; currency: string } };
+        expect(quotation).toMatchObject({ totalCents: expectedV1, currency: "USD" });
+        const issuedVersions = () => harness.queryJsonRows(`
+          select revision, total_cents, currency, snapshot from public.workspace_quotation_versions
+          where workspace_id = '${workspace.id}' and id = '${quotation.id}'
+        `);
+        const enquiries = () => harness.queryJsonRows(`
+          select id, quote_version, total_cents, currency, customer_name, customer_email, answers, line_items
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by quote_version
+        `);
+        const v1Issued = issuedVersions();
+        const v1Enquiries = enquiries();
+        expect(v1Issued).toMatchObject([{ revision: 1, total_cents: expectedV1, currency: "USD" }]);
+        expect(v1Enquiries).toMatchObject([{ id: v1Receipt.reference, quote_version: 1, total_cents: expectedV1, currency: "USD" }]);
+
+        const customer = new PublicQuotePage(anon.page);
+        const hostedUrl = new URL(`/quote/${form.slug}`, qaEnv.baseURL).href;
+        await customer.gotoHosted(form.slug);
+        await expect(anon.page).toHaveURL(hostedUrl);
+        const signature = anon.page.getByRole("radio", { name: /Signature/u });
+        const film = anon.page.getByLabel("Cinematic film");
+        const album = anon.page.getByLabel("Wedding album");
+        const albumMessage = anon.page.getByRole("textbox", { name: /^Album cover or message/u });
+        await signature.check();
+        await film.check();
+        await album.check();
+        await albumMessage.fill("June wedding");
+        const total = anon.page.locator(".estimate [role='status'] strong").first();
+        await expect(total).toHaveText("$2,349.00");
+        await assertNoHorizontalOverflow(anon.page);
+        await customer.continueButton.click();
+        const customerEmail = syntheticEmail("tc010-updated");
+        await customer.nameInput.fill("Jordan Price");
+        await customer.emailInput.fill(customerEmail);
+        await customer.consentCheckbox.check();
+
+        const latest = await readDraft(owner.api, workspace.id, form.id);
+        const fields = latest.configuration.fields as Array<{
+          id: string; options: Array<{ id: string; cents: number }>;
+        }>;
+        const v2Draft = await saveDraftPatch(owner.api, workspace.id, form.id, latest.revision, {
+          ...latest.configuration,
+          fields: fields.map((field) => field.id !== "package" ? field : {
+            ...field, options: field.options.map((option) =>
+              option.id === "wedding" ? { ...option, cents: 152_400 } : option),
+          }),
+        });
+        const second = await publishForm(owner.api, workspace.id, first.updatedForm, v2Draft.revision);
+        expect(second.status).toBe(200);
+        expect(second.updatedForm).toMatchObject({ slug: form.slug, publishedVersion: 2 });
+
+        const submissionResponse = () => anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
+          && response.request().method() === "POST");
+        const pendingStale = submissionResponse();
+        await customer.submitButton.click();
+        const stale = await pendingStale;
+        expect(stale.status()).toBe(409);
+        expect(stale.request().postDataJSON()).toMatchObject({ version: 1, answers: selected });
+        expect(await stale.json()).toMatchObject({ code: "stale", publication: { version: 2 } });
+        expect(enquiries()).toEqual(v1Enquiries);
+        await expect(anon.page).toHaveURL(hostedUrl);
+
+        const review = anon.page.locator(".enquiry-change-notice");
+        await expect(review).toBeFocused();
+        await expect(review.locator("dd")).toHaveText(["$2,349.00", "$2,374.00"]);
+        await anon.page.setViewportSize({ width: 390, height: 780 });
+        await assertNoHorizontalOverflow(anon.page);
+        await expect(customer.continueButton).toBeDisabled();
+        await expect(customer.submitButton).toHaveCount(0);
+        await expect(signature).toBeChecked();
+        await expect(film).toBeChecked();
+        await expect(album).toBeChecked();
+        await expect(albumMessage).toHaveValue("June wedding");
+        await review.getByRole("button", { name: "Confirm updated estimate" }).click();
+        await expect(total).toHaveText("$2,374.00");
+        await customer.continueButton.click();
+        await expect(customer.nameInput).toHaveValue("Jordan Price");
+        await expect(customer.emailInput).toHaveValue(customerEmail);
+        await expect(customer.consentCheckbox).not.toBeChecked();
+        await customer.consentCheckbox.check();
+        const pendingAccepted = submissionResponse();
+        await customer.submitButton.click();
+        const accepted = await pendingAccepted;
+        expect(accepted.status()).toBe(201);
+        expect(accepted.request().postDataJSON()).toMatchObject({ version: 2, answers: selected });
+        const { receipt } = (await accepted.json()) as { receipt: { reference: string; totalCents: number; currency: string } };
+        expect(receipt).toMatchObject({ totalCents: expectedV2, currency: "USD" });
+        await expect(customer.receiptHeading).toHaveText("Thank you, Jordan!");
+        await expect(customer.referenceText).toContainText(receipt.reference);
+
+        const persisted = enquiries();
+        expect(persisted).toHaveLength(2);
+        expect(persisted[0]).toEqual(v1Enquiries[0]);
+        expect(persisted[1]).toMatchObject({
+          id: receipt.reference, quote_version: 2, total_cents: expectedV2, currency: "USD",
+          customer_name: "Jordan Price", customer_email: customerEmail,
+          answers: expect.arrayContaining(Object.entries({ ...selected, "album-details": "June wedding" }).map(
+            ([fieldId, value]) => expect.objectContaining({ fieldId, value }),
+          )),
+          line_items: expect.arrayContaining(updatedLines.map((line) => expect.objectContaining(line))),
+        });
+        expect(issuedVersions()).toEqual(v1Issued);
+        const leads = await owner.api.getEnquiries(workspace.id);
+        expect(leads.status()).toBe(200);
+        expect((await leads.json()).enquiries).toEqual(expect.arrayContaining([
+          expect.objectContaining({ reference: receipt.reference, quoteVersion: 2, totalCents: expectedV2, currency: "USD" }),
+        ]));
       } finally {
         await anon.context.close();
       }

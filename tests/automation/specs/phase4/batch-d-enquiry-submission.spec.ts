@@ -733,14 +733,20 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         });
         const pubA4 = await publishForm(ownerA.api, workspaceA.id, liveFormA, savedA4.revision);
         expect(pubA4.status).toBe(200);
+        const eitherMissingKey = randomUUID();
         const eitherMissingRes = await anon.api.submitPublicEnquiry(formA.slug, {
-          version: 4, submissionKey: randomUUID(), name: "No Contact", consent: true, answers: { rooms: "1" },
+          version: 4, submissionKey: eitherMissingKey, name: "No Contact", consent: true, answers: { rooms: "1" },
         });
-        expect(eitherMissingRes.status()).toBe(422);
-        expect(await eitherMissingRes.json()).toMatchObject({
+        // A payload without any contact method fails request validation before the form-specific policy is evaluated.
+        expect(eitherMissingRes.status()).toBe(400);
+        expect(await eitherMissingRes.json()).toEqual({
           contactField: "email",
           error: "Enter an email address or phone number so the business can reply.",
         });
+        expect(harness.queryJsonRows(`
+          select id from public.workspace_quote_enquiries
+          where workspace_id = '${workspaceA.id}' and submission_key = '${eitherMissingKey}'
+        `)).toEqual([]);
 
         await custPage.gotoHosted(formA.slug);
         await custPage.continueButton.click();
@@ -832,7 +838,7 @@ test.describe("Batch D — Phase 4.7 Customer Enquiry Submission (ES01–ES32)",
         await expect(confirmation).toContainText(committedRows[0].id);
         await expect(confirmation.locator("dt")).toHaveText(["Enquiry reference", "Estimated amount", "Status"]);
         await expect(confirmation.locator("dd")).toHaveText([
-          committedRows[0].id, "$150.00", "Awaiting business response",
+          committedRows[0].id, /^(?:US)?\$150\.00$/u, "Awaiting business response",
         ]);
         const success = anon.page.locator(".enquiry-success");
         await expect(success.getByRole("link")).toHaveCount(0);

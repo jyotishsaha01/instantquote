@@ -761,16 +761,32 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
       await expect(owner.page.getByRole("link", { name: /Export enquiries/iu })).toBeVisible();
       await assertInteractiveGeometryAndNoOverlap(owner.page.locator(".enquiry-dashboard"), 320);
 
-      // 503 error recovery state at 320px -> Try again restores list without overflow
-      const errFault = await injectTransientNetworkFailure(owner.page, `**/api/workspaces/${workspace.id}/enquiries*`, { failCount: 1, status: 503 });
-      await owner.page.goto("/app/leads");
-      await expect.poll(errFault.interceptedCount).toBe(1);
-      await expect(owner.page.locator(".enquiry-dashboard .notice.error-notice[role='alert']"))
-        .toContainText("Enquiries couldn’t be loaded.");
-      await assertNoHorizontalOverflow(owner.page);
-      await errFault.restore();
-      await owner.page.getByRole("button", { name: "Try again" }).click();
+      // Fault an explicit sort request after mount. Initial effects may be replayed by React in development.
       await expect(leadsPage.leadList.locator("li")).toHaveCount(4);
+      const sort = owner.page.getByRole("combobox", { name: "Sort enquiries" });
+      await expect(sort).toHaveValue("newest");
+      const sortedRequest = new RegExp(`/api/workspaces/${workspace.id}/enquiries\\?order=oldest$`, "u");
+      const sortedResponse = () => owner.page.waitForResponse((response) =>
+        sortedRequest.test(response.url()) && response.request().method() === "GET");
+      const errFault = await injectTransientNetworkFailure(owner.page, sortedRequest, { failCount: 1, status: 503 });
+      try {
+        const failedSort = sortedResponse();
+        await sort.selectOption("oldest");
+        expect((await failedSort).status()).toBe(503);
+        expect(errFault.interceptedCount()).toBe(1);
+        await expect(owner.page.locator(".enquiry-dashboard .notice.error-notice[role='alert']"))
+          .toContainText("Enquiries couldn’t be loaded.");
+        await assertNoHorizontalOverflow(owner.page);
+      } finally {
+        await errFault.restore();
+      }
+      const retriedSort = sortedResponse();
+      await owner.page.getByRole("button", { name: "Try again" }).click();
+      expect((await retriedSort).status()).toBe(200);
+      await expect(leadsPage.leadList.locator("li")).toHaveCount(4);
+      await expect(sort).toHaveValue("oldest");
+      await expect(owner.page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+      await assertNoHorizontalOverflow(owner.page);
 
       // Filtered empty state at 320px -> Clear filters restores
       await leadsPage.leadSearchInput.fill("NoSuchCustomerMatchXYZ");

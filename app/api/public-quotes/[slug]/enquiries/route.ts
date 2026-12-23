@@ -32,7 +32,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       const invalidContact = enquiryContactIssue(submission, enquiryContactSettings(quote.experience, quote.fields));
       if (invalidContact) return json({ contactField: invalidContact.fieldId, error: invalidContact.error }, 422);
       const resolved = resolveQuoteConditions(quote, submission.answers);
-      if (quote.conditions || quote.fields.some(({ settings }) => settings?.serviceAddressFor || settings?.pricingInputFor)) {
+      if (quote.conditions || quote.fields.some(({ when, settings }) =>
+        when || settings?.serviceAddressFor || settings?.pricingInputFor)) {
         const available = new Set(resolved.fields.filter(({ kind }) => kind !== "content").map(({ id }) => id));
         for (const rule of quote.pricingModel?.library?.rules ?? []) {
           if (rule.enabled && rule.capability === "PC28" && resolved.allowsRule(rule.id)) available.add(groupPrefix + rule.id);

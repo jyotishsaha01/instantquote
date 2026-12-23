@@ -40,7 +40,7 @@ export function discoverPlaywrightInventory(report) {
   return entries;
 }
 
-export function reconcilePlaywrightEvidence(report, expectedEntries, identity) {
+export function reconcilePlaywrightEvidence(report, expectedEntries, identity, approveExternal = () => undefined) {
   const expected = inventory(expectedEntries ?? []);
   const rows = playwrightVariations(report);
   const actual = inventory(rows.map(({ selection }) => selection));
@@ -66,14 +66,16 @@ export function reconcilePlaywrightEvidence(report, expectedEntries, identity) {
     && !expected.duplicates.length && !actual.duplicates.length && !expected.malformed && !actual.malformed
     && !missing.length && !unexpected.length && !mismatched.length;
   const reportErrors = Array.isArray(report?.errors) ? report.errors.length : Number(report?.errors != null);
-  const uncleanResults = rows.map(({ selection, test }) => ({
-    ...selection,
-    expectedStatus: test.expectedStatus,
-    outcome: test.status,
-    attempts: Array.isArray(test.results) ? test.results.map((attempt) => attempt?.status) : [],
-    blocked: Array.isArray(test.annotations) && test.annotations.some((annotation) => annotation?.type === "blocked"),
-  })).filter(({ expectedStatus, outcome, attempts, blocked }) =>
-    expectedStatus !== "passed" || outcome !== "expected" || attempts.length !== 1 || attempts[0] !== "passed" || blocked);
+  const approvedExternal = [];
+  const uncleanResults = [];
+  for (const { selection, test } of rows) {
+    const attempts = Array.isArray(test.results) ? test.results.map((attempt) => attempt?.status) : [];
+    const blocked = Array.isArray(test.annotations) && test.annotations.some((annotation) => annotation?.type === "blocked");
+    if (test.expectedStatus === "passed" && test.status === "expected" && attempts.length === 1 && attempts[0] === "passed" && !blocked) continue;
+    const obligation = approveExternal(selection, test);
+    if (obligation) approvedExternal.push({ ...selection, obligation });
+    else uncleanResults.push({ ...selection, expectedStatus: test.expectedStatus, outcome: test.status, attempts, blocked });
+  }
 
   return {
     inventoryMatches,
@@ -86,6 +88,7 @@ export function reconcilePlaywrightEvidence(report, expectedEntries, identity) {
     malformedExpected: expected.malformed,
     malformedActual: actual.malformed,
     reportErrors,
+    approvedExternal,
     uncleanResults,
     completePass: inventoryMatches && !identityMismatches.length && !reportErrors && !uncleanResults.length,
   };

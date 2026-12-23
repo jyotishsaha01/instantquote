@@ -77,14 +77,14 @@
       "Deferred": 1
     },
     "workbookCoverage": {
-      "Complete automated assertion coverage": 55,
-      "Partial": 51,
+      "Complete automated assertion coverage": 59,
+      "Partial": 47,
       "External": 11,
       "Manual-only": 5
     },
     "mandatoryJourneyCoverage": {
-      "Partial": 14,
-      "Complete automated assertion coverage": 5,
+      "Partial": 12,
+      "Complete automated assertion coverage": 7,
       "External": 6
     },
     "supplementalCoverage": {
@@ -5384,7 +5384,7 @@
         "batch-c-sharing-qr-health.spec.ts:241"
       ],
       "coverage": "External",
-      "assessment": "URI links, canShare=false/missing-API/cancelled Web Share, Email fallback, zero social login, and zero automatic DB/network sends are asserted; physical native installed apps stay External (SQ24/DEF-06).",
+      "assessment": "Local clicks dispatch the exact WhatsApp and Facebook web handoff URLs under interception; mailto payload/fallback, Web Share invocation/cancellation and missing API/clipboard fallback are asserted. Physical native or missing application behavior and installed composers remain external under SQ24 and DEF-06.",
       "execution": "Not Run"
     },
     {
@@ -6023,10 +6023,11 @@
       "id": "IQ-P4-E2E-TC010",
       "candidateTests": [
         "batch-b-customer-experience.spec.ts:651",
-        "batch-j-e2e-journeys.spec.ts:538"
+        "batch-j-e2e-journeys.spec.ts:538",
+        "batch-j-e2e-journeys.spec.ts:725"
       ],
-      "assessment": "Browser focus, \u00a3100/\u00a3250 review, explicit acceptance of new price, preserved contact/fresh consent, and one exact GBP record are asserted. The specific $2,374 workbook configuration and all preserved choices remain separate cases.",
-      "coverage": "Partial",
+      "assessment": "The exact Eleanor & Lucas workbook case verifies $2,349 to $2,374 on a stable URL, stale 409 with no new lead, an accessible explicit review, retained choices and details, renewed consent, a v2 business lead and customer receipt, and immutable v1 enquiry and issued quotation snapshots. Desktop and 390 px mobile layout exercised.",
+      "coverage": "Complete automated assertion coverage",
       "execution": "Not Run",
       "additionalTests": [
         "batch-j-e2e-journeys.spec.ts:660"
@@ -6185,8 +6186,8 @@
       "candidateTests": [
         "phase4/batch-j-prior-regression-release.spec.ts:633"
       ],
-      "assessment": "Preserves sample-to-enquiry conditional $100/$215/$100 flow while adding zero sample pollution assertions, Standard home cleaning transferred default field verification, private template copy and revision increment; runtime execution of step 4 remains Not Run.",
-      "coverage": "Partial",
+      "assessment": "Preserves $100/$215/$100 pricing, with no sample/preview writes, transferred defaults, independently retrieved private copy, browser autosave, stable publish and persisted enquiry. R06-F executed current foundation auth/invites/branding, true draft conflict/recovery, publication restoration and release evidence checks. See r06F for explicit step 4 results versus retained R05-D and R06-E evidence. The full R07 regression is separate.",
+      "coverage": "Complete automated assertion coverage",
       "execution": "Not Run",
       "codexOriginal": {
         "coverage": "Partial",
@@ -6200,8 +6201,8 @@
         "batch-j-catalogue-pricing-entitlements.spec.ts:17",
         "batch-j-catalogue-pricing-entitlements.spec.ts:146"
       ],
-      "assessment": "Verifies all 70 official templates & 35 industries in gallery + zero broken images + server enquiry calculation parity across all 70 templates + 4 live browser archetypes; all-70 interactive browser walkthroughs and executed 381-row reconciliation remain open.",
-      "coverage": "Partial",
+      "assessment": "The released inventory and 70 browser preview/server financial cases pass in retained R05 evidence. R06-D verified the four real hosted outcome archetypes across Chromium, Firefox and WebKit and reconciled their approved links against the dispositioned RTM. RT04 calls for representative pricing configurations and all released template validations, and does not require every interaction on every template. All-template aesthetic approval and the broader RT01 release gate remain separate.",
+      "coverage": "Complete automated assertion coverage",
       "execution": "Not Run",
       "codexOriginal": {
         "coverage": "Partial",
@@ -6304,10 +6305,13 @@
         "phase4/batch-b-customer-experience.spec.ts:443",
         "phase4/batch-b-customer-experience.spec.ts:832",
         "phase3/batch2-pricing.mjs:1",
-        "phase4/batch-j-prior-regression-release.spec.ts:176"
+        "phase4/batch-j-prior-regression-release.spec.ts:176",
+        "phase4/batch-j-prior-regression-release.spec.ts:204",
+        "tests/foundation.integration.mjs:4812",
+        "tests/foundation.integration.mjs:6250"
       ],
-      "assessment": "Fixed Codex oracle-only defect; asserts real browser $140/$215, tax/discount parity and all 70 official templates against independent oracle. Full PC21-32 authoring capability combinations stay in Phase 3 scripts.",
-      "coverage": "Partial",
+      "assessment": "Independent pricing fixtures and the retained PC01–PC32 runtime matrix are paired with live $140/$215 conditional pricing, $228.32 tax and discount, receipt/line-item/database agreement, normal-plan preset use, advanced authoring gates and Pricing Studio permissions. The PC33–PC40 deferred boundary is unchanged.",
+      "coverage": "Complete automated assertion coverage",
       "execution": "Not Run",
       "codexOriginal": {
         "coverage": "Partial",
@@ -6320,9 +6324,12 @@
         "phase4/batch-b-customer-experience.spec.ts:347",
         "phase4/batch-b-customer-experience.spec.ts:832",
         "phase3/batch3-fields.mjs:1",
-        "phase4/batch-j-prior-regression-release.spec.ts:176"
+        "phase4/batch-j-prior-regression-release.spec.ts:176",
+        "phase4/batch-j-prior-regression-release.spec.ts:204",
+        "phase4/batch-d-enquiry-submission.spec.ts:375",
+        "tests/foundation.integration.mjs:4812"
       ],
-      "assessment": "Covers conditional field visibility, hidden $0 exclusion, API 422 tamper rejection and duplicate/invalid rule 422 preservation of existing valid draft.",
+      "assessment": "Live controlling-input changes and a persisted no-code visibility edit prove required/optional dependency behavior while the previous publication stays unchanged. Current-version hidden answers return 422 with no write. Duplicate, cyclic, conflicting and missing-dependency saves preserve the valid draft and publication.",
       "coverage": "Complete automated assertion coverage",
       "execution": "Not Run",
       "codexOriginal": {
@@ -31749,5 +31756,1376 @@
       "nextStage": "R06-C complete; do not start R06-D, R06-E, R06-F, or Phase 5 without founder approval."
     },
     "preserved": "Historical R05-A–H and R06-A/B records, all prior run evidence, independent partial/manual/external gates, P14, PDF16, DEF-01–DEF-10, and the unrelated R06-D/E queues remain intact. No database reset, production connection, commit, push, merge, or branch switch."
+  },
+  "r06D": {
+    "baseline": "d94b27dcf0b13528f8a7a385675ad816e66ca8a3",
+    "branch": "phase4-qa-integration",
+    "scope": {
+      "IQ-P4-E2E-TC026": [
+        "RT01",
+        "RT04"
+      ],
+      "IQ-P4-05-TC002": [
+        "SQ03",
+        "SQ04",
+        "SQ05",
+        "SQ06",
+        "SQ19",
+        "SQ20",
+        "SQ21",
+        "SQ22",
+        "SQ23",
+        "SQ24",
+        "SQ25"
+      ],
+      "regression": "IQ-P4-05-P09-SHARING-QR-BOUNDARIES"
+    },
+    "findings": [
+      {
+        "case": "IQ-P4-E2E-TC026",
+        "classification": "automation defect",
+        "cause": "Customer trace and HTTP logs show the canonical quote route rendered Estimated range for Commercial cleaning. The test hunted for Estimated total regardless of outcome. Business overview was from the separate owner page. The representative manual fixture was a no-op and two configured radio-card controls were treated as dropdowns.",
+        "fix": "Bind to the customer URL, published version, loaded artwork and estimate status. Require exact outcome labels and amounts, including manual review without a fabricated total and HVAC range-to-exact change. Use real radio-card and add-on actions."
+      },
+      {
+        "case": "IQ-P4-05-TC002",
+        "classification": "missing feasible local assertions",
+        "fix": "Click the exact WhatsApp/Facebook links, intercept and verify resulting new-page navigation, and exercise the encoded Email action and its recovery without opening any external service. Check native API success/cancel and unsupported/denied fallbacks with the existing coverage."
+      },
+      {
+        "case": "IQ-P4-05-P09-SHARING-QR-BOUNDARIES",
+        "classification": "automation regression locator",
+        "cause": "Restoration returned the intended single-page form after R06-A. The test still clicked a guided-flow Continue button.",
+        "fix": "Require restored single-page configuration and absence of Continue before verifying the QR submission, attribution and persisted snapshot."
+      }
+    ],
+    "defectRegisterOverrides": [
+      {
+        "id": "R06-APP-P14",
+        "disposition": "Application focus defect corrected and verified locally.",
+        "reason": "R06-C reused the historical R05-H queue rather than reporting a new focus reproduction. Standalone P14 passed headed and headless Chromium in R06-A; TC001 focus passed WebKit and R06-C passed TC001 across all three engines. The inbox source was not changed in R06-C. The separate broad WebKit 503-intercept count remains a harness qualification for R06-F if retested.",
+        "evidence": [
+          "reports/runs/r06-a.JW0krr/headed-after/run.log",
+          "reports/runs/r06-a.JW0krr/headless-after/run.log",
+          "reports/runs/r06-a.JW0krr/webkit-final/run.log"
+        ]
+      },
+      {
+        "id": "R06-APP-PDF16",
+        "disposition": "Application layout defect corrected and verified locally; full local P16 later passed R06-B.",
+        "reason": "R06-C retained pre-fix R05-H language. The PDF source did not change in R06-C. Expanded and collapsed geometry passed R06-A at 320/390/768/1440 px; the separate mail queue expectation was fixed and P16 passed headed and headless Chromium in R06-B. DEF-07 and real email gates stay assigned to R06-F.",
+        "evidence": [
+          "reports/runs/r06-a.JW0krr/pdf16-before/run.log",
+          "reports/runs/r06-b.XaoTyI/ui-final.log",
+          "reports/runs/r06-b.XaoTyI/ui-headless-final.log"
+        ]
+      }
+    ],
+    "retainedPartialOrExternal": [
+      {
+        "ids": [
+          "SQ03",
+          "SQ22"
+        ],
+        "remaining": "Actual Android/iOS share sheet and user cancellation; supported, cancelled and unsupported API branches were exercised locally.",
+        "dependency": "DEF-02 and DEF-06 real devices, assigned R06-F."
+      },
+      {
+        "ids": [
+          "SQ04",
+          "SQ05",
+          "SQ06",
+          "SQ19",
+          "SQ21",
+          "SQ24",
+          "IQ-P4-05-TC002"
+        ],
+        "remaining": "Native installed and missing WhatsApp, Facebook, Instagram and email composer behavior on Android/iOS and supported desktop configurations. Intercepted direct web navigation, Unicode/ampersand payload, mailto/copy fallback and no unintended application-side sends were checked locally. The runner cannot confirm installed apps or physical handoff results.",
+        "dependency": "DEF-06 authorized devices and installed or absent apps, assigned R06-F."
+      },
+      {
+        "ids": [
+          "RT01"
+        ],
+        "remaining": "Complete release-level adjudication of remaining external/manual and contract-dependent rows. All 381 registered identities were matched and both assigned cases were checked against their approved RTM links without treating pending rows as passes.",
+        "dependency": "R06-F release reconciliation and gated evidence."
+      }
+    ],
+    "coverage": {
+      "requirements381": {
+        "beforeAndAfter": {
+          "Complete automated assertion coverage": 315,
+          "Partial": 52,
+          "External": 8,
+          "Manual-only": 5,
+          "Deferred": 1
+        },
+        "runtime": "Historical requirement execution fields preserved."
+      },
+      "workbook122": {
+        "staticBefore": {
+          "Complete automated assertion coverage": 55,
+          "Partial": 51,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "staticAfter": {
+          "Complete automated assertion coverage": 56,
+          "Partial": 50,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "runtimeBefore": {
+          "passed": 113,
+          "partially-executed": 6,
+          "external": 1,
+          "failed": 2
+        },
+        "runtimeAfter": {
+          "passed": 114,
+          "partially-executed": 5,
+          "external": 1,
+          "failed": 2
+        },
+        "runtimeMapSource": "R06-B runtimeById plus R06-C workbook overrides, then apply the override below.",
+        "runtimeOverride": {
+          "IQ-P4-E2E-TC026": {
+            "before": "partially-executed",
+            "after": "passed"
+          }
+        },
+        "externalHandoff": {
+          "IQ-P4-05-TC002": "Static External and runtime partially-executed remain."
+        }
+      },
+      "priority61": "Unchanged",
+      "mandatoryE2E25": "Unchanged. TC026 is outside the 25 mandatory journeys.",
+      "previousPhaseRegression12": "Unchanged; retained IQ-P4-REG-TC007 used."
+    },
+    "validation": {
+      "browserAttempts": {
+        "before-chromium": {
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/before-chromium.log",
+          "result": "reports/runs/r06-d.n0g8xh/before-chromium.json"
+        },
+        "after-chromium-headed": {
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/after-chromium-headed.log",
+          "result": "reports/runs/r06-d.n0g8xh/after-chromium-headed.json"
+        },
+        "tc026-chromium-final": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/tc026-chromium-final.log",
+          "result": "reports/runs/r06-d.n0g8xh/tc026-chromium-final.json"
+        },
+        "chromium-headless": {
+          "passed": 2,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/chromium-headless.log",
+          "result": "reports/runs/r06-d.n0g8xh/chromium-headless.json"
+        },
+        "firefox-focused": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/firefox-focused.log",
+          "result": "reports/runs/r06-d.n0g8xh/firefox-focused.json"
+        },
+        "webkit-focused": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/webkit-focused.log",
+          "result": "reports/runs/r06-d.n0g8xh/webkit-focused.json"
+        },
+        "p09-chromium-final": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/p09-chromium-final.log",
+          "result": "reports/runs/r06-d.n0g8xh/p09-chromium-final.json"
+        },
+        "p09-webkit-final": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "log": "reports/runs/r06-d.n0g8xh/p09-webkit-final.log",
+          "result": "reports/runs/r06-d.n0g8xh/p09-webkit-final.json"
+        }
+      },
+      "browserTotals": {
+        "passed": 11,
+        "failed": 3,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "unit": "13 passed",
+      "typeScript": "Passed after the final spec edits",
+      "traceability": "Two checks passed after the final audit update",
+      "framework": "26 passed",
+      "evidence": [
+        "reports/runs/r06-d.n0g8xh/scope-evidence.log",
+        "reports/runs/r06-d.n0g8xh/unit.log",
+        "reports/runs/r06-d.n0g8xh/typecheck.log",
+        "reports/runs/r06-d.n0g8xh/framework.log",
+        "reports/runs/r06-d.n0g8xh/typecheck-final.log",
+        "reports/runs/r06-d.n0g8xh/traceability-final.log"
+      ]
+    },
+    "preserved": [
+      "CE02",
+      "RT02",
+      "CE18",
+      "HP10",
+      "RT04/ES12",
+      "HC17",
+      "EN09",
+      "EN14",
+      "EN17",
+      "SP14",
+      "IQ-P4-13-TC006",
+      "DEF-01–DEF-10"
+    ],
+    "nextAssignments": {
+      "R06-E": [
+        "IQ-P4-REG-TC005",
+        "IQ-P4-REG-TC006",
+        "IQ-P4-E2E-TC010",
+        "RT04/ES12 contract"
+      ],
+      "R06-F": [
+        "SQ24/DEF-06 physical and native handoffs",
+        "Release and independent evidence",
+        "Existing PDF font and external email gates",
+        "Separate P14 WebKit fault fixture qualification if applicable"
+      ]
+    },
+    "status": "R06-D local checks complete for review; no application change, full matrix rerun, database reset, commit, push or later stage."
+  },
+  "r06E": {
+    "baseline": "d94b27dcf0b13528f8a7a385675ad816e66ca8a3",
+    "branch": "phase4-qa-integration",
+    "scope": [
+      "IQ-P4-REG-TC005",
+      "IQ-P4-REG-TC006",
+      "IQ-P4-E2E-TC010",
+      "RT04",
+      "ES12",
+      "IQ-P4-07-P12-CONTACT-REVIEW-SNAPSHOT-RECOVERY"
+    ],
+    "decision": {
+      "queueId": "R06-DEC-RT04-ES12",
+      "disposition": "Resolved in the local application and verified for the scoped validation defect, pending founder review of this checkpoint.",
+      "approvedReferences": [
+        "resources/product/InstantQuote_Phase_4_Implementation_Addendum.md:110 (CE04), 468–471 (ES09–ES12), 480 (ES21), 497 (§11.2), 863 (RT04)",
+        "docs/InstantQuote_Phase_4_QA_Test_Plan.md:397 (applicable fields, authoritative pricing and reconfirmation)",
+        "tests/automation/traceability/phase4-traceability.json (IQ-P4-07-TC003 and IQ-P4-15-TC002 acceptance criteria)"
+      ],
+      "contract": "Hidden inputs are excluded from calculation. If an explicit answer is inapplicable to the current published version, the existing invalid-answer response is HTTP 422 with no persisted enquiry. Stale submissions use the existing 409 reconfirmation flow and compatible answers are retained. No change to policy, price calculations, or the validity of legitimate legacy configurations.",
+      "rootCause": "The public POST resolved legacy Field.when visibility correctly, but did not run the existing applicability guard unless the quotation used modern conditions or a mapped pricing/address field. Before correction both legacy negatives returned 201 rather than 422. The public route now includes legacy field conditions in the existing guard.",
+      "sourceFiles": [
+        "app/api/public-quotes/[slug]/enquiries/route.ts:35"
+      ]
+    },
+    "findings": [
+      {
+        "case": "IQ-P4-REG-TC005",
+        "disposition": "passed",
+        "correction": "Asserts the live preview and independently calculated persisted $140 total, deep browser $215, rejection with no write, and the $228.32 discounted/taxed browser/API/DB total with exact −$23.49 and +$16.91 lines. Reused the retained 140-case Phase 3 pricing run, including 48/48 PC21–PC32, and reran relevant Phase 3 permissions and condition suites locally."
+      },
+      {
+        "case": "IQ-P4-REG-TC006",
+        "disposition": "passed",
+        "correction": "Checks valid controls, changing visibility in the no-code builder and persisted draft-only results. Duplicate pricing rules and cyclic, conflicting or missing condition dependencies are rejected while the draft revision and posted quotation stay usable."
+      },
+      {
+        "case": "IQ-P4-E2E-TC010",
+        "disposition": "passed",
+        "correction": "Original workbook fixture was absent. Added a real two-session Eleanor & Lucas journey. Captured a real 409 with no new enquiry, confirmed both amounts and focus, retained selected services and customer details, reset consent, matched v2 receipt, business lead, persisted lines and values, and verified earlier issued snapshots unchanged. First run corrected a locator to the rendered accessible field name."
+      },
+      {
+        "case": "IQ-P4-07-P12-CONTACT-REVIEW-SNAPSHOT-RECOVERY",
+        "disposition": "passed",
+        "correction": "After the legacy rejection fix the broader scenario exposed two automation mismatches. The generic missing-contact payload fails parsing with HTTP 400 before evaluation of the publication contact policy. Check precise error and zero persisted rows. A localized USD receipt may prefix US; verify the exact amount, persisted currency and receipt identity."
+      }
+    ],
+    "coverage": {
+      "requirements381": {
+        "staticBeforeAndAfter": {
+          "Complete automated assertion coverage": 315,
+          "Partial": 52,
+          "External": 8,
+          "Manual-only": 5,
+          "Deferred": 1
+        },
+        "runtimeNote": "RT04 and ES12 scoped runtime evidence supersedes the historical ambiguity. Historical per-row execution fields remain unchanged."
+      },
+      "workbook122": {
+        "staticBefore": {
+          "Complete automated assertion coverage": 56,
+          "Partial": 50,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "staticAfter": {
+          "Complete automated assertion coverage": 58,
+          "Partial": 48,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "staticOverrides": {
+          "IQ-P4-E2E-TC010": {
+            "before": "Partial",
+            "after": "Complete automated assertion coverage"
+          },
+          "IQ-P4-REG-TC005": {
+            "before": "Partial",
+            "after": "Complete automated assertion coverage"
+          }
+        },
+        "runtimeBefore": {
+          "passed": 114,
+          "partially-executed": 5,
+          "external": 1,
+          "failed": 2
+        },
+        "runtimeAfter": {
+          "passed": 117,
+          "partially-executed": 4,
+          "external": 1
+        },
+        "runtimeOverride": {
+          "IQ-P4-REG-TC005": {
+            "before": "failed",
+            "after": "passed"
+          },
+          "IQ-P4-REG-TC006": {
+            "before": "failed",
+            "after": "passed"
+          },
+          "IQ-P4-E2E-TC010": {
+            "before": "partially-executed",
+            "after": "passed"
+          }
+        },
+        "runtimeMapSource": "R06-B runtimeById plus R06-C, R06-D and then R06-E overrides.",
+        "outstanding": {
+          "IQ-P4-02-TC001": "partially-executed",
+          "IQ-P4-03-TC009": "external",
+          "IQ-P4-05-TC002": "partially-executed",
+          "IQ-P4-13-TC006": "partially-executed",
+          "IQ-P4-E2E-TC017": "partially-executed"
+        }
+      },
+      "priority61": {
+        "staticBeforeAndAfter": {
+          "Partial": 39,
+          "Complete automated assertion coverage": 11,
+          "External": 8,
+          "Manual-only": 2,
+          "Deferred": 1
+        },
+        "runtimeBefore": {
+          "partial": 41,
+          "passed": 9,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1
+        },
+        "runtimeAfter": {
+          "partial": 40,
+          "passed": 10,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1
+        },
+        "runtimeOverride": {
+          "RT04": {
+            "before": "partial",
+            "after": "passed",
+            "basis": "R06-D retained 70 official template results and verified interactive outcomes. R06-E rechecked six representative conditional/pricing templates and resolved the recorded current-version rejection gap. This is a local runtime disposition."
+          }
+        }
+      },
+      "mandatoryE2E25": {
+        "staticBefore": {
+          "Partial": 14,
+          "Complete automated assertion coverage": 5,
+          "External": 6
+        },
+        "staticAfter": {
+          "Partial": 13,
+          "Complete automated assertion coverage": 6,
+          "External": 6
+        },
+        "runtimeBefore": {
+          "passed": 16,
+          "failed": 0,
+          "partial": 3,
+          "external": 3,
+          "manualOnly": 3,
+          "blocked": 0,
+          "notRun": 0,
+          "skipped": 0
+        },
+        "runtimeAfter": {
+          "passed": 17,
+          "external": 3,
+          "manual-only": 3,
+          "partial": 2
+        },
+        "runtimeOverride": {
+          "IQ-P4-E2E-TC010": {
+            "before": "partial",
+            "after": "passed"
+          }
+        }
+      },
+      "previousPhaseRegression12": {
+        "staticBefore": {
+          "completeAutomated": 9,
+          "partial": 3
+        },
+        "staticAfter": {
+          "Complete automated assertion coverage": 10,
+          "Partial": 2
+        },
+        "runtimeBefore": {
+          "passed": 10,
+          "failed": 2,
+          "partial": 0,
+          "external": 0,
+          "manualOnly": 0,
+          "deferred": 0,
+          "blocked": 0,
+          "notRun": 0
+        },
+        "runtimeAfter": {
+          "passed": 12
+        },
+        "runtimeOverride": {
+          "IQ-P4-REG-TC005": {
+            "before": "failed",
+            "after": "passed"
+          },
+          "IQ-P4-REG-TC006": {
+            "before": "failed",
+            "after": "passed"
+          }
+        }
+      },
+      "releaseGates10": {
+        "openOrDeferred": 10,
+        "dispositionsChanged": []
+      }
+    },
+    "validation": {
+      "baselineReproduction": "Two grouped headed Chromium scenarios failed on the same 201 vs 422 contract. Historical failures and intermediate test repair attempts remain in separate directories.",
+      "targetedBrowserVerification": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "evidence": [
+          "headed-chromium-verified",
+          "builder-headed",
+          "targeted-headless",
+          "targeted-webkit"
+        ]
+      },
+      "browserAttempts": {
+        "before-chromium": {
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/before-chromium.json",
+          "log": "reports/runs/r06-e.X5RWVF/before-chromium.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/before-chromium-artifacts"
+        },
+        "corrected-chromium": {
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/corrected-chromium.json",
+          "log": "reports/runs/r06-e.X5RWVF/corrected-chromium.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/corrected-chromium-artifacts"
+        },
+        "tc010-chromium": {
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/tc010-chromium.json",
+          "log": "reports/runs/r06-e.X5RWVF/tc010-chromium.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/tc010-chromium-artifacts"
+        },
+        "headed-final": {
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/headed-final.json",
+          "log": "reports/runs/r06-e.X5RWVF/headed-final.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/headed-final-artifacts"
+        },
+        "headed-chromium-verified": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/headed-chromium-verified.json",
+          "log": "reports/runs/r06-e.X5RWVF/headed-chromium-verified.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/headed-chromium-verified-artifacts"
+        },
+        "targeted-headless": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/targeted-headless.json",
+          "log": "reports/runs/r06-e.X5RWVF/targeted-headless.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/targeted-headless-artifacts"
+        },
+        "builder-headed": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/builder-headed.json",
+          "log": "reports/runs/r06-e.X5RWVF/builder-headed.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/builder-headed-artifacts"
+        },
+        "targeted-webkit": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-e.X5RWVF/targeted-webkit.json",
+          "log": "reports/runs/r06-e.X5RWVF/targeted-webkit.log",
+          "artifacts": "reports/runs/r06-e.X5RWVF/targeted-webkit-artifacts"
+        }
+      },
+      "unit": {
+        "passed": 21,
+        "failed": 0,
+        "log": "reports/runs/r06-e.X5RWVF/unit.log"
+      },
+      "previousPhaseIntegration": {
+        "nodePassCount": 8,
+        "failed": 0,
+        "detail": "Two suites and six subtests. Phase 3.5 condition design/entitlements and Phase 3.12 Pricing Studio only.",
+        "log": "reports/runs/r06-e.X5RWVF/prior-integration.log"
+      },
+      "retainedPhase3Pricing": "reports/runs/r05-b-20261222T1654-d1ea2cf/pricing/reports/phase3/batch2-pricing-results.json",
+      "retainedCatalogue": "r06D local TC026 evidence, including the prior 70-template financial matrix and representative interactive outcomes.",
+      "typeScript": {
+        "status": "passed",
+        "log": "reports/runs/r06-e.X5RWVF/typecheck-final.log"
+      },
+      "frameworkAndTraceability": {
+        "status": "passed",
+        "log": "reports/runs/r06-e.X5RWVF/framework-final.log"
+      }
+    },
+    "changedAutomationFiles": [
+      "tests/automation/specs/phase4/batch-d-enquiry-submission.spec.ts",
+      "tests/automation/specs/phase4/batch-j-e2e-journeys.spec.ts",
+      "tests/automation/specs/phase4/batch-j-prior-regression-release.spec.ts"
+    ],
+    "preserved": [
+      "CE02 all-template founder visual approval",
+      "RT02 remaining independent and external journey validation",
+      "CE18 inline manual-review progression",
+      "HP10 field-level product scope",
+      "HC17 external installation evidence",
+      "EN09",
+      "EN14",
+      "EN17",
+      "SP14",
+      "IQ-P4-13-TC006",
+      "R06-A P14 and PDF16 correction evidence",
+      "DEF-01–DEF-10"
+    ],
+    "r06FAssignments": [
+      "SQ24 and DEF-06 physical QR scan, native sharing and real installed/unavailable application handoffs.",
+      "Qualify the separate WebKit fault-injection 503-intercept discrepancy without reopening the verified P14 keyboard focus and PDF16 responsive geometry fixes.",
+      "Carry DEF-07 extended PDF character/font support as deferred and retain current limitations.",
+      "Retain real email-client checks and gated production SES delivery, callbacks, sender/domain verification and production observability evidence for EN09/EN14/EN17, IQ-P4-13-TC006, IQ-P4-E2E-TC017, SP14 and DEF-03.",
+      "Reconcile remaining manual, external and independent release evidence, all DEF-01–DEF-10, and outstanding workbook journeys. No production activation or new commercial-policy decisions are authorized."
+    ],
+    "status": "R06-E local validation complete for founder review. R06-D work and evidence retained. R06-F has not started."
+  },
+  "r06F": {
+    "baseline": "d94b27dcf0b13528f8a7a385675ad816e66ca8a3",
+    "branch": "phase4-qa-integration",
+    "status": "R06-F local remediation and evidence reconciliation complete. R06 files and test evidence await independent review and founder approval. R07 was not started.",
+    "locallyResolved": {
+      "IQ-P4-E2E-TC025": {
+        "priorEvidence": [
+          "r05D E2E-25 disposition: sample transfer and persistence passed; standalone fixture was not full TC025 evidence",
+          "r06E coverage.previousPhaseRegression12"
+        ],
+        "passedSteps": [
+          "Fresh Chromium foundation regression verified authentication, workspace switching, invitations, branding reload and role restrictions.",
+          "Headed Chromium verified template transfer, distinct private copy with original fields, actual browser autosave/revision, draft preview inside the scoped iframe with no live views/enquiries, independent pricing and one durable $100 enquiry.",
+          "Fresh Chromium execution verified a draft revision conflict, existing recovery behavior, and the publish/pause/resume/restore lifecycle.",
+          "Ran the exact TC025, IQ-P4-REG-TC001..004, IQ-P4-REG-TC009..011 and IQ-P4-01-TC002/IQ-P4-E2E-TC022 selection against d94b27d plus local R06 changes and compared against R05-C and R06-E evidence. The grouped earlier run had a REG-TC009..011 failure already corrected; current affected selection passed. This verifies required current-candidate regression evidence for TC025 without claiming comprehensive R07 execution."
+        ],
+        "finalResult": "Complete automated workbook assertion coverage; mandatory E2E runtime passed. The independent workbook runtime already credited this ID as passed, so its workbook pass count remains unchanged.",
+        "evidence": [
+          "reports/runs/r06-f.4wsuPj/chromium-tc025-final.log",
+          "reports/runs/r06-f.4wsuPj/chromium-r06f-regression.log",
+          "reports/runs/r05-c-j-20261223T0700-d1ea2cf/run.log"
+        ]
+      },
+      "P14 WebKit fault fixture": {
+        "cause": "A loose route intercepted two listing GETs after navigation in WebKit. The trace showed the aborted mount request and a replacement for the same list; the harness counted both and only faulted the first. The app aborts a superseded fetch during effect cleanup. The assertion measured development mount timing rather than the user's 503/retry outcome.",
+        "fix": "Target the unique mounted sort interaction and match its listing request. Require actual 503, user-visible error, one injected request, actual 200 on Try again, persisted sort and recovered list, plus the existing layout and focus assertions.",
+        "result": "Failure reproduced in WebKit; corrected broad P14 passed in WebKit and Chromium. No product change and prior P14 focus and PDF16 fixes are retained.",
+        "evidence": [
+          "reports/runs/r06-f.4wsuPj/webkit-p14-before.log",
+          "reports/runs/r06-f.4wsuPj/webkit-p14-after.log",
+          "reports/runs/r06-f.4wsuPj/chromium-r06f-regression.log"
+        ]
+      },
+      "DEF-07 local boundary": {
+        "result": "Verified Japanese text in actual PDF bytes. Unsupported Arabic/emoji sample returns 422 with the explicit glyph message and leaves the full issued snapshot, revision, currency and amount unchanged. Font expansion remains deferred.",
+        "evidence": [
+          "reports/runs/r06-f.4wsuPj/chromium-r06f-regression.log"
+        ]
+      }
+    },
+    "retainedWorkbookObligations": {
+      "IQ-P4-02-TC001": {
+        "runtime": "partially-executed",
+        "reason": "Local layout, price, fields, privacy/marketing and no-ads checks retained in R06-C.",
+        "remaining": "Independent and founder cross-template visual quality review, all 70 templates.",
+        "actionProfile": "design",
+        "requirements": [
+          "CE02",
+          "RT11"
+        ]
+      },
+      "IQ-P4-05-TC002": {
+        "runtime": "partially-executed",
+        "reason": "R06-D verified concrete web handoff URLs, Unicode and cancellation/fallback locally.",
+        "remaining": "Real installed and unavailable app/composer handoffs on physical devices. Printed and native camera verification remains with SQ11/DEF-06.",
+        "actionProfile": "native",
+        "requirements": [
+          "SQ03",
+          "SQ04",
+          "SQ05",
+          "SQ06",
+          "SQ11",
+          "SQ19",
+          "SQ21",
+          "SQ22",
+          "SQ24"
+        ]
+      },
+      "IQ-P4-13-TC006": {
+        "runtime": "partially-executed",
+        "reason": "R06-B verified local callback rejection, controlled signed feedback, monotone states, matching jobs and suppression.",
+        "remaining": "Verify approved sender/domain/environment separation, enabled authenticated SNS ingress, real provider delivery and bounce/complaint, and redacted logs/authorized links.",
+        "actionProfile": "provider",
+        "requirements": [
+          "EN14",
+          "EN16",
+          "EN17",
+          "SP14"
+        ]
+      },
+      "IQ-P4-E2E-TC017": {
+        "runtime": "partially-executed",
+        "reason": "R06-B verified bounded retry, ambiguous provider result, no blind resend, suppression and durable business records.",
+        "remaining": "Genuine SES acknowledgement and signed ISP feedback on an authorized deployed path and reconciled event logs.",
+        "actionProfile": "provider",
+        "requirements": [
+          "EN14",
+          "EN17"
+        ]
+      },
+      "IQ-P4-03-TC009": {
+        "runtime": "external",
+        "reason": "See local IE18 load and IE36 layout evidence; scripts cannot measure unaided use or actual external editors.",
+        "remaining": "Observed unaided tasks and mobile/desktop editor load impact. Report completion and deviations from >=90%, share ~10 s, button ~1 min, widget 2–3 min and publish <=5 min targets.",
+        "actionProfile": "novice",
+        "requirements": [
+          "IE18",
+          "IE34",
+          "IE36",
+          "IE47"
+        ]
+      }
+    },
+    "retainedFindings": {
+      "CE02": "Founder visual acceptance remains open; representative DOM/fixture checks and the 70-template release matrix are retained.",
+      "RT02": "The scoped E2E corrections are verified. Independent complete workflow execution, external journeys and genuine novice E2E-TC029 remain open.",
+      "CE18": "Retain the intermittent inline manual-review progression finding and the missing historic raw artifact caveat. Later per-context runs passed; there is no confirmed current defect. R07 should preserve its actual sequence evidence.",
+      "HP10": "Public projection and tenant isolation pass locally. Dedicated cost/markup/margin fields are an open product-scope gap. Founder must decide supported scope before a field-specific acceptance assertion can run.",
+      "HC17": "Later local automatic recovery passed. Real CMS connectivity/mobile evidence remains open under DEF-02/04/05.",
+      "EN09": "Local HTML/plain text, numeric contrast and Mailpit evidence retained. Real Outlook/Apple Mail/Gmail results remain unverified.",
+      "EN14": "Local job-state transition and controlled feedback verified. Live SES acknowledgement and ISP delivery evidence remain unverified.",
+      "EN17": "Local rejection, monotone state and controlled signed feedback verified. Enabled live SNS signature and genuine delivery/bounce/complaint remain unverified.",
+      "SP14": "Local response/header and worker redaction verified earlier. Production sinks, access, redaction and retention remain unverified.",
+      "CE14": "R06-A source fix and focused single-vs-multi-step results retained.",
+      "PDF16": "R06-A geometry and R06-B complete local P16 preserved. Native viewers and DEF-07 remain separate.",
+      "P14": "R06-A source/focus correction retained. R06-F verified the separate WebKit automation discrepancy.",
+      "RT04/ES12": "R06-E legacy applicable-field source fix and scoped evidence retained for independent QA."
+    },
+    "remainingPartialReview": {
+      "reviewed": 52,
+      "actionProfiles": {
+        "design": [
+          "Browser checks establish contents, loading and geometry. A person must judge visual fidelity.",
+          "Founder or independent reviewer compares screenshots and real rendered screens against section 22 and signs off on the recorded scope.",
+          "Full design acceptance remains open."
+        ],
+        "physical": [
+          "Browser viewport and input emulation cannot establish real touch or OS behavior.",
+          "Independent tester uses supported physical iOS/Android devices and relevant desktop OS, records device, OS, browser, input method and outcome.",
+          "Physical-device acceptance remains open under DEF-02."
+        ],
+        "accessibility": [
+          "DOM focus and ARIA checks cannot establish native speech, readability or complete WCAG conformance.",
+          "Independent accessibility tester checks VoiceOver and NVDA or supported equivalents, announcements, keyboard flow, contrast and touch.",
+          "Manual accessibility acceptance remains open under DEF-02."
+        ],
+        "native": [
+          "Deterministic browser tests can validate the dispatched URI and fallback but cannot observe an OS-level handoff.",
+          "Authorized tester uses physical Android/iOS and applicable desktop with installed and absent handlers, records versions and cancels without sending.",
+          "Native sharing acceptance remains open under DEF-06."
+        ],
+        "cms": [
+          "Local synthetic hosts do not provide vendor editors, their platform plans or external HTTPS responses.",
+          "Authorized site owner tests the enabled platform features and site/editor versions on public HTTPS, retaining actual rendering and diagnostics.",
+          "Applicable live installation and integration acceptance remains open under DEF-04/05 or DEF-02."
+        ],
+        "novice": [
+          "Synthetic scripted steps cannot show comprehension, timing or unaided completion.",
+          "Independent facilitator recruits non-technical participants, provides only approved tasks, records help, errors, times and completion against workbook targets.",
+          "Novice usability acceptance remains open under DEF-02."
+        ],
+        "fieldPerf": [
+          "Loopback lab evidence does not establish production CDN, real-user or multi-tenant scale performance.",
+          "Authorized operator measures the precise metric on approved real hosts/devices or production-equivalent workload with environment and sampling recorded.",
+          "Release performance sign-off remains open under DEF-02."
+        ],
+        "emailClient": [
+          "Mailpit HTML, local preview and numeric contrast do not show rendering in native or web mail clients.",
+          "Authorized testers open synthetic messages in Outlook, Apple Mail and Gmail on relevant platforms and record layout, contrast, CTA and plain-text behavior.",
+          "Real-client notification acceptance remains open under DEF-02."
+        ],
+        "provider": [
+          "Local jobs and controlled feedback fixtures cannot establish actual provider authorization, delivery or callback handling.",
+          "After separate approval, operator uses an authorized SES/SNS configuration, controlled recipients and redacted real delivery and failure evidence.",
+          "Production transactional email remains gated by DEF-03."
+        ],
+        "cloud": [
+          "Local SQL, worker and HTTP evidence cannot show deployed sink settings, access, retention or production telemetry.",
+          "Authorized operations owner inspects deployed configuration and redacted samples using read-only access and records the result.",
+          "Production operational sign-off remains open."
+        ],
+        "legal": [
+          "Advisory and license metadata checks do not decide legal compatibility or notice obligations.",
+          "Authorized reviewer resolves the manifest gaps and checks the full lockfile against approved licenses and required notices.",
+          "Dependency license sign-off remains open."
+        ],
+        "r07": [
+          "This bounded remediation retained targeted evidence; the consolidated candidate run is a separately approved task.",
+          "After founder approval, independent QA pins the consolidated candidate and reconciles execution, artifacts and unresolved rows from the planned R07 matrix.",
+          "Integrated technical sign-off remains pending."
+        ],
+        "signoff": [
+          "Local execution and traceability checks cannot approve release or establish independent human decisions.",
+          "Independent QA and founder review the residual risk, actual artifact set and required approvals.",
+          "The relevant approval gate remains open."
+        ]
+      },
+      "conditions": {
+        "HP04": [
+          "design",
+          "Approve published free and paid hosted appearance and brand application across representative industries."
+        ],
+        "HP06": [
+          "accessibility",
+          "Verify touch use and native screen-reader output on hosted generators and their validation errors."
+        ],
+        "HP11": [
+          "fieldPerf",
+          "Measure deployed cache behavior, CDN TTFB and real-user INP across publication and invalidation."
+        ],
+        "CE02": [
+          "design",
+          "Confirm industry-specific image, theme, wording, layout and CTA quality across all 70 official templates."
+        ],
+        "CE09": [
+          "physical",
+          "Confirm phone touch geometry, orientation and interaction across responsive quotation states."
+        ],
+        "CE12": [
+          "accessibility",
+          "Verify live estimate, field error and focus announcements during real screen-reader navigation."
+        ],
+        "IE03": [
+          "cms",
+          "Match platform-specific instructions and placement against real CMS editors."
+        ],
+        "IE18": [
+          "fieldPerf",
+          "Measure baseline versus integrated page load and lazy widget behavior on actual third-party hosts and devices."
+        ],
+        "IE30": [
+          "cms",
+          "Match plain-language installation steps with the actual external editor workflow."
+        ],
+        "IE36": [
+          "cms",
+          "Complete the install and preview workflow in supported physical mobile CMS editors."
+        ],
+        "IE38": [
+          "cms",
+          "Verify actual WordPress/Elementor destinations and supported external administration handoffs."
+        ],
+        "IE48": [
+          "cms",
+          "Confirm actual CMS plan, role, editor and device limitations match instructions and fallback."
+        ],
+        "IE59": [
+          "novice",
+          "Confirm non-technical users understand the wizard wording and errors without coaching."
+        ],
+        "PW07": [
+          "physical",
+          "Verify popup use, scrolling, closing and retained selections with real phone touch."
+        ],
+        "PW17": [
+          "fieldPerf",
+          "Measure real widget asset and opening cost on hosted external pages at representative network speeds."
+        ],
+        "SQ03": [
+          "native",
+          "Observe Android/iOS native share sheets and cancellation with no message sent."
+        ],
+        "SQ04": [
+          "native",
+          "Observe installed WhatsApp composer and exact link/message prefill."
+        ],
+        "SQ05": [
+          "native",
+          "Observe supported Facebook and Instagram handoffs and their actual unavailable-app fallback."
+        ],
+        "SQ06": [
+          "native",
+          "Inspect a real email composer subject, Unicode body and URL; cancel without sending."
+        ],
+        "SQ11": [
+          "native",
+          "Scan a printed 32 mm QR on physical Android and iOS cameras and verify the actual stable destination."
+        ],
+        "SQ19": [
+          "native",
+          "Observe the sharing app launch or supported native fallback after a real share action."
+        ],
+        "SQ21": [
+          "native",
+          "Verify missing-app and clipboard/native-share fallback on actual devices."
+        ],
+        "SQ22": [
+          "native",
+          "Open More apps in the actual OS share sheet, inspect payload and cancel."
+        ],
+        "HC08": [
+          "cms",
+          "Verify inline markup and rendering diagnostics on live installed public CMS pages."
+        ],
+        "HC09": [
+          "cms",
+          "Verify popup script and rendering diagnostics on live installed public CMS pages."
+        ],
+        "HC12": [
+          "cms",
+          "Verify real mobile inline/popup placement on supported externally hosted pages."
+        ],
+        "HC13": [
+          "cms",
+          "Confirm verified HTTPS and frame diagnostics against real third-party HTTPS/header behavior."
+        ],
+        "ES30": [
+          "accessibility",
+          "Verify phone enquiry progression, errors, receipt and focus with native screen reader and touch."
+        ],
+        "PDF11": [
+          "physical",
+          "Open and download issued PDFs using actual native mobile/desktop PDF viewers."
+        ],
+        "QA15": [
+          "native",
+          "Verify configured phone, WhatsApp and mail handoffs on native apps without external sends."
+        ],
+        "QA16": [
+          "accessibility",
+          "Validate quotation/acceptance touch and native screen-reader navigation on physical phones."
+        ],
+        "BR17": [
+          "accessibility",
+          "Use real phone touch and assistive technology to complete booking and inspect all status states."
+        ],
+        "EN09": [
+          "emailClient",
+          "Verify client-transformed branded HTML and plain text, contrast and CTA readability."
+        ],
+        "EN14": [
+          "provider",
+          "Capture actual SES acceptance and ISP delivery feedback with matching redacted job identity and distinct states."
+        ],
+        "EN17": [
+          "provider",
+          "Capture genuinely signed SNS delivery, bounce and complaint events; verify callback/replay/suppression on the authorized deployed ingress."
+        ],
+        "BA15": [
+          "cloud",
+          "Check production multi-month analytics retention and production-scale query plans and reconciliation."
+        ],
+        "SP14": [
+          "cloud",
+          "Review production log sinks, RBAC, retention, redaction and representative private-route/worker samples without exposing secrets or PII."
+        ],
+        "SP15": [
+          "fieldPerf",
+          "Measure production CDN TTFB and field Web Vitals with actual published and embedded traffic."
+        ],
+        "SP16": [
+          "fieldPerf",
+          "Verify hot-path query plans and latency on a representative production-scale multi-tenant dataset."
+        ],
+        "SP18": [
+          "fieldPerf",
+          "Record production field RUM/INP and agreed staging scale/load benchmarks separately from lab checks."
+        ],
+        "SP19": [
+          "accessibility",
+          "Validate approved device/browser matrix on physical phones and native screen readers."
+        ],
+        "SP20": [
+          "legal",
+          "Resolve the missing installed license metadata and uninstalled lockfile manifests; approve compatibility and required notices."
+        ],
+        "SP23": [
+          "fieldPerf",
+          "Check deployed CDN optimization against production visual and interaction acceptance, including native/mobile experience."
+        ],
+        "RT01": [
+          "r07",
+          "Reconcile all 381 requirements with consolidated execution and independent/manual/external evidence."
+        ],
+        "RT02": [
+          "r07",
+          "Run the complete approved business/customer matrix and obtain independent novice TC029 and external journey evidence."
+        ],
+        "RT03": [
+          "cms",
+          "Verify actual WordPress and Wix distribution plus native sharing and physical QR integration gates."
+        ],
+        "RT07": [
+          "fieldPerf",
+          "Measure approved production SLOs, field-user performance and true device timings."
+        ],
+        "RT08": [
+          "r07",
+          "Re-discover and execute the supported candidate browser matrix; obtain physical Safari/iOS/Android and relevant desktop checks separately."
+        ],
+        "RT10": [
+          "accessibility",
+          "Perform independent manual WCAG AA, native screen-reader, contrast and ergonomic checks of all critical workflows."
+        ],
+        "RT12": [
+          "physical",
+          "Check actual native PDF viewers and real mail clients; retain provider verification and deferred font expansion under DEF-03/07."
+        ],
+        "RT14": [
+          "signoff",
+          "Complete independent human review TC028 of required risk/evidence dispositions and all outstanding gates."
+        ],
+        "RT16": [
+          "r07",
+          "Reconcile stable execution identities, original outcomes and evidence completeness, then obtain independent evidence review."
+        ]
+      },
+      "result": "No additional missing feasible local assertions were identified within R06-F across these 52 rows. Candidate R07 execution/reconciliation is explicitly assigned and remains locally executable after approval; the known external/manual/policy conditions still prevent full classification upgrades."
+    },
+    "otherNoncompleteRequirements": [
+      {
+        "id": "IE27",
+        "coverage": "External",
+        "remaining": "Local WordPress/Elementor connection proof and manifest responses do not exercise native editor drag and drop. CMS installation remains external."
+      },
+      {
+        "id": "IE34",
+        "coverage": "Manual-only",
+        "remaining": "Independent unaided installation timing and completion require non-technical participants. A seeded script cannot provide this evidence."
+      },
+      {
+        "id": "IE39",
+        "coverage": "External",
+        "remaining": "Connection proof and scoped manifest assertions do not verify WordPress directory approval and installation."
+      },
+      {
+        "id": "IE41",
+        "coverage": "External",
+        "remaining": "Saved website state and registration proof do not exercise available editor locations or live placement."
+      },
+      {
+        "id": "IE42",
+        "coverage": "Deferred",
+        "remaining": "Optional dedicated-page creation remains deferred pending platform support and approval."
+      },
+      {
+        "id": "IE47",
+        "coverage": "External",
+        "remaining": "External iOS and Android editor installation remains manual device work."
+      },
+      {
+        "id": "SQ24",
+        "coverage": "External",
+        "remaining": "Physical device scanning and installed applications remain manual/external. The explicit skip preserves this gate and local browser variants provide partial support evidence."
+      },
+      {
+        "id": "EN16",
+        "coverage": "External",
+        "remaining": "Local address validation and feedback simulations cannot establish production provider, verified domain or sender authorization."
+      },
+      {
+        "id": "SP24",
+        "coverage": "Manual-only",
+        "remaining": "Test evidence can support the risk report and DEF preservation. The actual release risk review is a separate human assessment."
+      },
+      {
+        "id": "RT09",
+        "coverage": "External",
+        "remaining": "Actual physical device coverage is a separate manual release gate."
+      },
+      {
+        "id": "RT11",
+        "coverage": "Manual-only",
+        "remaining": "Browser DOM checks inspect some ordered controls and brand-led labels; founder visual comparison of the demonstrations is a distinct review."
+      },
+      {
+        "id": "RT15",
+        "coverage": "Manual-only",
+        "remaining": "Actual release-blocker triage and resolution depends on full execution and human review. Static evidence or a passing manifest cannot close it."
+      },
+      {
+        "id": "RT17",
+        "coverage": "Manual-only",
+        "remaining": "Status and restricted branch changes can be reviewed in Git, but automated test code cannot confirm organizational approval of a checkpoint."
+      },
+      {
+        "id": "RT18",
+        "coverage": "External",
+        "remaining": "Founder approval is an external decision. Documentation or test execution cannot grant progression."
+      }
+    ],
+    "releaseGates": {
+      "openOrDeferred": 10,
+      "closed": 0,
+      "items": {
+        "DEF-01": {
+          "classification": "Unresolved policy",
+          "obligation": "Subscription downgrade, grace periods, premium live forms and entitlement transitions. Obtain approval before commercial activation."
+        },
+        "DEF-02": {
+          "classification": "Outstanding verification",
+          "obligation": "Independent QA, physical iOS/Android, external website rendering and mobile installation, Safari/Firefox hosted interactions, manual accessibility and screen readers, real-user onboarding and production performance."
+        },
+        "DEF-03": {
+          "classification": "Outstanding production readiness and verification",
+          "obligation": "Amazon SES production access and credentials, verified sender, domain authentication, production configuration set, signed SNS and production deliverability."
+        },
+        "DEF-04": {
+          "classification": "Outstanding release and verification",
+          "obligation": "WordPress directory listing and end-to-end installation on a public HTTPS business site (plugin 0.2.0 required for popup switching)."
+        },
+        "DEF-05": {
+          "classification": "Outstanding verification",
+          "obligation": "Live Wix editor placement, rendering and responsive behavior on a public site."
+        },
+        "DEF-06": {
+          "classification": "Outstanding verification",
+          "obligation": "Physical Android/iOS and printed QR scans, installed sharing targets, actual email composers and native WhatsApp and telephone handoffs."
+        },
+        "DEF-07": {
+          "classification": "Deferred implementation",
+          "obligation": "Extend PDF character and font coverage. Unsupported characters return a clear export error and leave the stored quotation intact."
+        },
+        "DEF-08": {
+          "classification": "Unresolved policy and verification",
+          "obligation": "Review private quotation validity (up to 30 days) and continued booking access in Phase 4.16."
+        },
+        "DEF-09": {
+          "classification": "Unresolved workflow",
+          "obligation": "Review structured alternative-date flow in Phase 4.16; customers currently discuss alternatives directly with the business."
+        },
+        "DEF-10": {
+          "classification": "Scheduled future development",
+          "obligation": "Live payment provider integration and commercial billing in Phase 6."
+        }
+      }
+    },
+    "coverage": {
+      "requirements381": {
+        "Complete automated assertion coverage": 315,
+        "Partial": 52,
+        "External": 8,
+        "Manual-only": 5,
+        "Deferred": 1
+      },
+      "workbook122": {
+        "staticBefore": {
+          "Complete automated assertion coverage": 58,
+          "Partial": 48,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "staticAfter": {
+          "Complete automated assertion coverage": 59,
+          "Partial": 47,
+          "External": 11,
+          "Manual-only": 5
+        },
+        "runtimeBeforeAndAfter": {
+          "passed": 117,
+          "partially-executed": 4,
+          "external": 1,
+          "failed": 0
+        }
+      },
+      "priority61": {
+        "staticBeforeAndAfter": {
+          "Partial": 39,
+          "Complete automated assertion coverage": 11,
+          "External": 8,
+          "Manual-only": 2,
+          "Deferred": 1
+        },
+        "runtimeBeforeAndAfter": {
+          "partial": 40,
+          "passed": 10,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1
+        }
+      },
+      "mandatoryE2E25": {
+        "staticBefore": {
+          "Partial": 13,
+          "Complete automated assertion coverage": 6,
+          "External": 6
+        },
+        "staticAfter": {
+          "Partial": 12,
+          "Complete automated assertion coverage": 7,
+          "External": 6
+        },
+        "runtimeBefore": {
+          "passed": 17,
+          "external": 3,
+          "manual-only": 3,
+          "partial": 2
+        },
+        "runtimeAfter": {
+          "passed": 18,
+          "external": 3,
+          "manual-only": 3,
+          "partial": 1
+        },
+        "override": {
+          "IQ-P4-E2E-TC025": {
+            "before": "partial",
+            "after": "passed"
+          }
+        }
+      },
+      "previousPhaseRegression12": {
+        "staticBeforeAndAfter": {
+          "Complete automated assertion coverage": 10,
+          "Partial": 2
+        },
+        "runtimeBeforeAndAfter": {
+          "passed": 12
+        }
+      }
+    },
+    "validation": {
+      "environment": "Isolated loopback Next.js development server, Supabase/PostgreSQL and Mailpit. SES disabled. No database reset, production connection or external messages. Run-scoped results preserve prior evidence.",
+      "browserAttempts": {
+        "webkit-p14-before": {
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/webkit-p14-before.json",
+          "log": "reports/runs/r06-f.4wsuPj/webkit-p14-before.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/webkit-p14-before-artifacts"
+        },
+        "chromium-tc025": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/chromium-tc025.json",
+          "log": "reports/runs/r06-f.4wsuPj/chromium-tc025.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/chromium-tc025-artifacts"
+        },
+        "webkit-p14-after": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/webkit-p14-after.json",
+          "log": "reports/runs/r06-f.4wsuPj/webkit-p14-after.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/webkit-p14-after-artifacts"
+        },
+        "chromium-tc025-improved": {
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/chromium-tc025-improved.json",
+          "log": "reports/runs/r06-f.4wsuPj/chromium-tc025-improved.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/chromium-tc025-improved-artifacts"
+        },
+        "chromium-tc025-final": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/chromium-tc025-final.json",
+          "log": "reports/runs/r06-f.4wsuPj/chromium-tc025-final.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/chromium-tc025-final-artifacts"
+        },
+        "chromium-r06f-regression": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "result": "reports/runs/r06-f.4wsuPj/chromium-r06f-regression.json",
+          "log": "reports/runs/r06-f.4wsuPj/chromium-r06f-regression.log",
+          "artifacts": "reports/runs/r06-f.4wsuPj/chromium-r06f-regression-artifacts"
+        }
+      },
+      "targetedFinal": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "allAttempts": {
+        "passed": 9,
+        "failed": 2,
+        "skipped": 0,
+        "blocked": 0
+      },
+      "typeScript": "reports/runs/r06-f.4wsuPj/typecheck-final.log",
+      "frameworkAndTraceability": "reports/runs/r06-f.4wsuPj/framework-final.log",
+      "focusedDiscovery": "reports/runs/r06-f.4wsuPj/discovery.log"
+    },
+    "sourceChanges": [],
+    "r07Prerequisites": [
+      "Obtain separate founder approval, then pin the reviewed consolidated d94b27d plus R06 changes as a uniquely identified candidate before executing suites.",
+      "Verify disposable loopback database, Mailpit, synthetic accounts, SES disabled, dependencies and Playwright browser binaries. Preserve all previous evidence and use distinct run IDs and outputs with the existing evidence runner.",
+      "Use npm run qa:all and the approved R05-H suite matrix, reconcile exact discovered identities and selected projects before execution; include existing Phase 1 unit/integration, Phase 2, Phase 3 and Phase 4 Chromium/Firefox/WebKit scopes and any separately approved stress/endurance workloads.",
+      "Run independent semantic reconciliation across 381 requirements and 122 workbook cases; contrast local automated results with external/manual obligations and do not overwrite the historical Not Run tracker.",
+      "Collect founder design review, independent novice and accessibility/device checks, genuine native share/QR and external CMS/editor checks, authorized email/provider and cloud evidence, and unresolved policy/legal decisions. Retain all ten DEF gates and approved limitations until actual resolution."
+    ]
+  },
+  "r07A": {
+    "baseline": "d94b27dcf0b13528f8a7a385675ad816e66ca8a3",
+    "branch": "phase4-qa-integration",
+    "workflow": "R07-A local implementation and validation only",
+    "quick": {
+      "requiredCheck": "InstantQuote Quick Required",
+      "triggers": "PRs to main and pushes to phase4-qa-integration",
+      "browser": "Chromium",
+      "runnableDiscovered": 23,
+      "phase4Runnable": 5
+    },
+    "full": {
+      "requiredCheck": "InstantQuote Full Required",
+      "triggers": "workflow_dispatch, workflow_call, or explicitly created phase4-rc-* candidate tag",
+      "scheduleEnabled": false,
+      "browsers": [
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ],
+      "runnableDiscovered": 637,
+      "phase4Runnable": 594,
+      "staticManualPlaceholders": 6,
+      "phase3WorkbookAndSupplementalIdentities": 1108
+    },
+    "gates": "Exact identities and authorized manual/external exclusions are checked separately. Missing suites, mismatched evidence and unexpected skipped, blocked or failed automated results do not pass. DEF-01–DEF-10 and all R06 classifications are unchanged.",
+    "environment": "Ubuntu 24.04, Node 24.23.0, locked deps and Playwright. Disposable native loopback Supabase/PostgreSQL and Mailpit, tracked migrations and run-owned fixtures; SES disabled. No GitHub repository secrets or variables required.",
+    "artifacts": "Seven-day retention for safe report projections, browser status/step traces and eligible anonymous catalogue failure screenshots. Native Playwright HTML, raw traces and credential-bearing captures stay on the runner.",
+    "localVerification": {
+      "workflowYamlAndActionlint": "Passed",
+      "typeScript": "Passed",
+      "productionBuild": "Passed locally",
+      "unit": {
+        "passed": 248,
+        "failed": 0,
+        "skipped": 0
+      },
+      "framework": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      },
+      "chromiumSmoke": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "localStack": "57 tracked migrations present; Auth and Mailpit ready; SES disabled.",
+      "publisher": "Synthetic contract verification accepted matching successful evidence and rejected skip, failed or wrong-run evidence. Credential-like sentinel withheld.",
+      "evidence": [
+        "reports/runs/r07-a.3xU51M/quick-selection.log",
+        "reports/runs/r07-a.3xU51M/full-selection.log",
+        "reports/runs/r07-a.3xU51M/unit.json",
+        "reports/runs/r07-a.3xU51M/framework.log",
+        "reports/runs/r07-a.3xU51M/smoke.log",
+        "reports/runs/r07-a.3xU51M/build-local.log",
+        "reports/runs/r07-a.3xU51M/readiness.log",
+        "reports/runs/r07-a.3xU51M/yaml.log"
+      ]
+    },
+    "remoteExecution": "Not run. No remote configuration, Actions dispatch, merge or push.",
+    "next": "After founder approval, pin and publish the consolidated candidate on phase4-qa-integration. Verify Quick CI on that SHA, then invoke Full from the exact approved phase4-rc-* tag or an approved reusable caller. Reconcile actual outputs and open gates in R07-B."
   }
 }

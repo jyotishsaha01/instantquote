@@ -1,3 +1,4 @@
+import { approvedBrowserExclusion } from "./ci-policy.mjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -1065,7 +1066,8 @@ export function generateDashboard(options = {}) {
   const browserMetadata = candidatePlaywrightResults?.config?.metadata;
   const inventoryRecorded = Array.isArray(recordedSummary?.playwrightSelection);
   const browserEvidence = inventoryRecorded && reconcilePlaywrightEvidence(candidatePlaywrightResults,
-    recordedSummary.playwrightSelection, { runId: recordedSummary.runId, appCommit: recordedSummary.commit, qaCommit: recordedSummary.qaCommit });
+    recordedSummary.playwrightSelection, { runId: recordedSummary.runId, appCommit: recordedSummary.commit, qaCommit: recordedSummary.qaCommit },
+    recordedSummary.ciLevel ? approvedBrowserExclusion : undefined);
   let pipelineSummary = recordedSummary;
   if (inventoryRecorded && !browserEvidence.completePass) {
     const suites = { ...recordedSummary.suites };

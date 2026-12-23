@@ -213,7 +213,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         testCaseId: "IQ-P4-REG-TC005,IQ-P4-REG-TC006",
         tags: ["@phase4", "@regression", "@pricing"],
         expectedResult:
-          "Shared pricing oracle totals ($140.00 rooms quote and $228.32 discounted+tax quote) match live browser output and persisted DB enquiries; hidden conditional charges drop to $0 and fail 422 on API tamper; duplicate/invalid pricing rules reject 422 leaving published form intact.",
+          "Shared pricing oracle totals ($140.00 rooms quote and $228.32 discounted+tax quote) match live browser output and persisted DB enquiries; hidden conditional charges drop to $0 and invalid answers return 422 without persistence; duplicate, cyclic, conflicting and missing dependencies are rejected without changing the draft or publication.",
       });
 
       const { workspace, owner } = await provisionWorkspaceWithPlan({ currency: "USD", market: "US" });
@@ -249,7 +249,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       const pub = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(pub.status).toBe(200);
 
-      // Invalid duplicate rule save attempt must reject 422 without disturbing existing published form or draft revision
+      // Invalid configurations must leave the saved revision and live quote intact.
       const invalidDraft = await owner.api.saveDraft(
         workspace.id,
         {
@@ -273,6 +273,33 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         form.id,
       );
       expect([400, 422]).toContain(invalidDraft.status());
+      const showKit = {
+        id: "show-kit",
+        name: "Show kit for deep clean",
+        when: { field: "mode", operator: "eq", value: "deep" },
+        then: { action: "show", target: "deep_surcharge" },
+      };
+      for (const { rule, diagnostic } of [
+        {
+          rule: { ...showKit, id: "loop", name: "Loop", when: { field: "deep_surcharge", operator: "eq", value: true }, then: { action: "show", target: "mode" } },
+          diagnostic: /form a loop/u,
+        },
+        {
+          rule: { ...showKit, id: "hide-kit", name: "Hide kit for deep clean", then: { action: "hide", target: "deep_surcharge" } },
+          diagnostic: /conflicts with another condition/u,
+        },
+        {
+          rule: { ...showKit, id: "missing-trigger", name: "Missing trigger", when: { ...showKit.when, field: "removed_choice" } },
+          diagnostic: /Restore the field/u,
+        },
+      ]) {
+        const response = await owner.api.saveDraft(workspace.id, {
+          revision: saved.revision,
+          configuration: { ...validConfig, conditions: { version: 1, rules: [showKit, rule] } },
+        }, form.id);
+        expect(response.status(), rule.name).toBe(422);
+        expect((await response.json()).error, rule.name).toMatch(diagnostic);
+      }
       expect((await readDraft(owner.api, workspace.id, form.id)).revision).toBe(saved.revision);
 
       // Compare independent oracle ($80 base + 2 * $30 = $140.00) directly against LIVE browser and DB enquiry!
@@ -295,6 +322,17 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         await expect(anon.page.locator(".estimate [role='status'] strong").first()).toContainText("$140.00");
 
         // Server rejects tampering hidden conditional field via API (422)
+        const enquiries = () => harness.queryJsonRows<{
+          quote_version: number;
+          total_cents: number;
+          currency: string;
+          answers: Array<{ fieldId: string }>;
+          line_items: Array<{ label: string; cents: number }>;
+        }>(`
+          select quote_version, total_cents, currency, answers, line_items
+          from public.workspace_quote_enquiries
+          where workspace_id = '${workspace.id}' and form_id = '${form.id}' order by quote_version
+        `);
         const tamperRes = await anon.api.submitPublicEnquiry(form.slug, {
           version: pub.updatedForm.publishedVersion,
           submissionKey: randomUUID(),
@@ -304,17 +342,42 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
           answers: { rooms: "2", mode: "standard", deep_surcharge: true },
         });
         expect(tamperRes.status()).toBe(422);
+        expect(await tamperRes.json()).toEqual({
+          error: "Some answers are no longer applicable. Check the current form and try again.",
+        });
+        expect(enquiries()).toEqual([]);
 
         const custEmail = syntheticEmail("reg-tc005-ok");
         await new PublicQuotePage(anon.page).submitEnquiry("TC005 Oracle Verify", custEmail);
         await expect(anon.page.locator(".enquiry-success")).toBeVisible();
-        const persistedTotal = Number(
-          harness.queryScalar(`
-            select total_cents from public.workspace_quote_enquiries
-            where workspace_id = '${workspace.id}' and lower(customer_email) = '${custEmail}'
-          `),
-        );
-        expect(persistedTotal).toBe(roomsOracle.totalCents);
+        const [standardEnquiry] = enquiries();
+        expect(enquiries()).toHaveLength(1);
+        expect(standardEnquiry).toMatchObject({ quote_version: 1, currency: "USD", total_cents: roomsOracle.totalCents });
+        expect(standardEnquiry.answers.map(({ fieldId }) => fieldId)).not.toContain("deep_surcharge");
+        expect(standardEnquiry.line_items.map(({ label }) => label)).not.toContain("Deep additive kit");
+
+        await owner.page.goto(`/app/builder?form=${form.id}`);
+        await owner.page.getByRole("button", { name: "Form fields", exact: true }).click();
+        const kitToggle = owner.page.getByRole("button", { name: /^Deep additive kit/u });
+        await kitToggle.click();
+        const kitEditor = owner.page.locator(".field-editor").filter({ has: kitToggle });
+        await kitEditor.getByText("Default answer and visibility", { exact: true }).click();
+        const visibility = kitEditor.getByLabel("Show field when");
+        await expect(visibility.locator("option:checked")).toHaveText("Cleaning mode · Deep");
+        await visibility.selectOption({ label: "Cleaning mode · Standard" });
+        await expect.poll(async () => {
+          const savedFields = (await readDraft(owner.api, workspace.id, form.id)).configuration.fields as Array<{
+            id: string; when?: { field: string; equals: string };
+          }>;
+          return savedFields.find(({ id }) => id === "deep_surcharge")?.when;
+        }).toEqual({ field: "mode", equals: "standard" });
+
+        // The no-code edit updates only the draft. The published condition still hides the kit for Standard.
+        await anon.page.reload();
+        await anon.page.getByLabel("Rooms").fill("2");
+        await anon.page.getByLabel("Cleaning mode").selectOption("standard");
+        await expect(anon.page.getByLabel("Deep additive kit")).toHaveCount(0);
+        await expect(anon.page.locator(".estimate [role='status'] strong").first()).toHaveText("$140.00");
 
         // Discount + exclusive tax parity check against independent oracle ($234.90 base - 10% + 8% tax = $228.32)
         const taxOracle = calculateConfiguredQuoteOracle({
@@ -322,6 +385,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
           rules: [{ id: "d10", name: "Bundle discount", direction: "discount", mode: "percent", value: 1000 }],
           taxes: [{ id: "t8", name: "Sales Tax", mode: "exclusive", value: 800 }],
         });
+        expect(taxOracle.totalCents).toBe(22_832);
         const curDraft = await readDraft(owner.api, workspace.id, form.id);
         const taxSaved = await saveDraftPatch(owner.api, workspace.id, form.id, curDraft.revision, {
           ...curDraft.configuration,
@@ -339,16 +403,24 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         });
         const pubTax = await publishForm(owner.api, workspace.id, pub.updatedForm, taxSaved.revision);
         expect(pubTax.status).toBe(200);
-        const taxSubmit = await anon.api.submitPublicEnquiry(form.slug, {
-          version: pubTax.updatedForm.publishedVersion,
-          submissionKey: randomUUID(),
-          name: "Tax Oracle Buyer",
-          email: syntheticEmail("reg-tax"),
-          consent: true,
-          answers: {},
-        });
+        expect(pubTax.updatedForm.publishedVersion).toBe(2);
+        await anon.page.reload();
+        await expect(anon.page.locator(".estimate [role='status'] strong").first()).toHaveText("$228.32");
+        const taxResponse = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries`
+          && response.request().method() === "POST");
+        await new PublicQuotePage(anon.page).submitEnquiry("Tax Oracle Buyer", syntheticEmail("reg-tax"));
+        const taxSubmit = await taxResponse;
         expect(taxSubmit.status()).toBe(201);
-        expect(((await taxSubmit.json()) as { receipt: { totalCents: number } }).receipt.totalCents).toBe(taxOracle.totalCents);
+        expect(await taxSubmit.json()).toMatchObject({ receipt: { totalCents: taxOracle.totalCents, currency: "USD" } });
+        const persisted = enquiries();
+        expect(persisted).toHaveLength(2);
+        expect(persisted[0]).toEqual(standardEnquiry);
+        expect(persisted[1]).toMatchObject({ quote_version: 2, currency: "USD", total_cents: 22_832 });
+        expect(persisted[1].line_items).toEqual(expect.arrayContaining([
+          expect.objectContaining({ label: "Bundle discount", cents: -2349 }),
+          expect.objectContaining({ label: "Sales Tax", cents: 1691 }),
+        ]));
       } finally {
         await anon.context.close();
       }
@@ -766,8 +838,10 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       const transferredDraft = await readDraft(owner.api, workspace.id, form.id);
 
       // Verify transferred sample preserved Standard home cleaning defaults before customization
-      const transferredFieldIds = ((transferredDraft.configuration.fields as Array<{ id: string }>) ?? []).map((f) => f.id);
-      expect(transferredFieldIds).toEqual(expect.arrayContaining(["bedrooms", "bathrooms", "cleaning_type", "frequency"]));
+      const transferredFields = transferredDraft.configuration.fields as Array<{ id: string }>;
+      expect(transferredFields.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(["bedrooms", "bathrooms", "cleaning_type", "frequency"]),
+      );
 
       // Save transferred template as an independent private template copy & verify distinct copy ID
       const origin = new URL(owner.page.url()).origin;
@@ -781,10 +855,31 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         },
       });
       expect(savePriv.status()).toBe(201);
+      const { id: privateTemplateId } = (await savePriv.json()) as { id: string };
+      expect(privateTemplateId).toMatch(/^[\da-f-]{36}$/u);
+      expect(privateTemplateId).not.toBe(form.id);
+      const readCopy = async () => {
+        const response = await owner.page.request.get(`/api/workspaces/${workspace.id}/templates?template=${privateTemplateId}`);
+        expect(response.status()).toBe(200);
+        return response.json();
+      };
+      const originalCopy = await readCopy();
+      expect(originalCopy).toMatchObject({
+        name: "TC025 Reusable Copy", revision: 1, archived: false,
+        configuration: { title: transferredDraft.configuration.title, fields: transferredFields },
+      });
 
-      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, transferredDraft.revision, {
-        ...transferredDraft.configuration,
-        title: "P22 Home Cleaning Conditional Estimate",
+      const title = "P22 Home Cleaning Conditional Estimate";
+      await owner.page.getByRole("button", { name: "Form fields", exact: true }).click();
+      await owner.page.getByLabel("Quote title", { exact: true }).fill(title);
+      await expect(owner.page.getByRole("status").filter({ hasText: "Draft saved." })).toBeVisible();
+      const autosaved = await readDraft(owner.api, workspace.id, form.id);
+      expect(autosaved.revision).toBe(transferredDraft.revision + 1);
+      expect(autosaved.configuration.title).toBe(title);
+      expect((await getFormRecord(owner.api, workspace.id, form.id)).publishedVersion).toBeNull();
+
+      const saved = await saveDraftPatch(owner.api, workspace.id, form.id, autosaved.revision, {
+        ...autosaved.configuration,
         currencyOverride: "USD",
         conditions: undefined,
         pricingModel: { version: 2, outcome: "exact", rangeAllowance: 0, rules: [], taxes: [], deposit: 0, tip: null },
@@ -805,7 +900,21 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
           { id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] },
         ],
       });
-      expect(saved.revision).toBeGreaterThan(transferredDraft.revision);
+      expect(saved.revision).toBe(autosaved.revision + 1);
+      await owner.page.reload();
+      await owner.page.getByRole("button", { name: "Preview quote", exact: true }).click();
+      const preview = owner.page.getByRole("region", { name: "Customer preview" });
+      await expect(preview.getByText("Draft preview · Current edits", { exact: true })).toBeVisible();
+      await preview.getByRole("button", { name: "Test as customer", exact: true }).click();
+      const previewFrame = preview.frameLocator('iframe[title="Mobile customer preview"]');
+      await previewFrame.getByLabel("Rooms").fill("2");
+      await previewFrame.getByLabel("Service scope").selectOption("deep");
+      await previewFrame.getByLabel("Deep sanitization surcharge").check();
+      await expect(previewFrame.locator('.estimate [role="status"] strong')).toHaveText("$215.00");
+      expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`))).toBe(0);
+      expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`))).toBe(0);
+      expect(await readCopy()).toEqual(originalCopy);
+
       const publication = await publishForm(owner.api, workspace.id, form, saved.revision);
       expect(publication.status).toBe(200);
 
@@ -838,6 +947,7 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         `);
         expect(persisted).toHaveLength(1);
         expect(persisted[0]).toMatchObject({ total_cents: 10_000, currency: "USD", customer_email: customerEmail });
+        expect(await readCopy()).toEqual(originalCopy);
       } finally {
         await anon.context.close();
       }

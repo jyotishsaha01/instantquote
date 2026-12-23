@@ -1,0 +1,98 @@
+name: InstantQuote isolated regression
+description: Run the existing regression pipeline against an isolated local application.
+inputs:
+  level:
+    description: Quick or full regression
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '24.23.0'
+        cache: npm
+    - name: Install locked dependencies
+      shell: bash
+      run: npm ci
+    - name: Provision local test tools
+      shell: bash
+      env:
+        QA_LEVEL: ${{ inputs.level }}
+      run: |
+        set -euo pipefail
+        case "$QA_LEVEL" in
+          quick) browsers=(chromium) ;;
+          full) browsers=(chromium firefox webkit) ;;
+          *) exit 2 ;;
+        esac
+        pg_bin="$(pg_config --bindir 2>/dev/null || true)"
+        if [[ ! -x "$pg_bin/initdb" || ! -x "$pg_bin/pg_ctl" || ! -x "$pg_bin/psql" ]]; then
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql libpq-dev
+          pg_bin="$(pg_config --bindir)"
+        fi
+        test -x "$pg_bin/initdb" && test -x "$pg_bin/pg_ctl" && test -x "$pg_bin/psql"
+        echo "$pg_bin" >> "$GITHUB_PATH"
+        ./node_modules/.bin/playwright install --with-deps "${browsers[@]}"
+    - name: Start disposable Supabase and Mailpit
+      shell: bash
+      env:
+        INSTANTQUOTE_ENV: local
+        INSTANTQUOTE_SES_SEND_ENABLED: '0'
+      run: |
+        set -euo pipefail
+        umask 077
+        test ! -e .env.local
+        if ! npm run backend:start > "$RUNNER_TEMP/instantquote-backend.log" 2>&1; then
+          echo "::error::Local Supabase/Mailpit setup failed. No test evidence is inferred."
+          exit 1
+        fi
+        node tests/automation/scripts/ci-regression.mjs --ready
+    - name: Build, validate and execute regression
+      id: execute
+      shell: bash
+      env:
+        CI: 'true'
+        NEXT_TELEMETRY_DISABLED: '1'
+        AWS_EC2_METADATA_DISABLED: 'true'
+        INSTANTQUOTE_ENV: local
+        INSTANTQUOTE_APP_ORIGIN: http://127.0.0.1:3014
+        INSTANTQUOTE_SES_SEND_ENABLED: '0'
+        PW_BASE_URL: http://127.0.0.1:3014
+        PW_REUSE_SERVER: '0'
+        QA_PINNED_APP_CHECKOUT: ${{ github.workspace }}
+        QA_CI_LEVEL: ${{ inputs.level }}
+        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}
+        QA_APP_COMMIT: ${{ github.sha }}
+        QA_FRAMEWORK_COMMIT: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        umask 077
+        test "$(git rev-parse HEAD)" = "$QA_APP_COMMIT"
+        node tests/automation/scripts/ci-regression.mjs --run
+    - name: Publish sanitized evidence and enforce the gate
+      if: always()
+      shell: bash
+      env:
+        QA_CI_LEVEL: ${{ inputs.level }}
+        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}
+        QA_APP_COMMIT: ${{ github.sha }}
+        QA_EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
+      run: node tests/automation/scripts/ci-regression.mjs --publish
+    - name: Stop disposable Supabase services
+      if: always()
+      shell: bash
+      run: |
+        if [[ -f .supabase-local/runtime-home ]]; then
+          npm run backend:stop > "$RUNNER_TEMP/instantquote-stop.log" 2>&1 || {
+            echo "::warning::Local stack cleanup did not complete before runner disposal."
+          }
+        fi
+    - name: Upload sanitized CI evidence
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: reports/ci/
+        if-no-files-found: error
+        retention-days: 7

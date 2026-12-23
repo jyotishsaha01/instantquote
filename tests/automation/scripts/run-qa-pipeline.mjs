@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import net from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { approvedBrowserExclusion, assertCiBrowserSelection, quickGrep } from "./ci-policy.mjs";
 import { generateDashboard } from "./generate-dashboard.mjs";
 import { discoverPlaywrightInventory, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
@@ -140,12 +141,22 @@ export function buildPlaywrightSelection(scope, opts, phase4Batches) {
 function parsePipelineOptions() {
   const args = process.argv.slice(2);
   const env = { ...process.env };
+  const ciLevel = env.QA_CI_LEVEL;
+  const validateOnly = args.includes("--validate-selection");
+  if (ciLevel) {
+    if (!["quick", "full"].includes(ciLevel)) throw new Error("Unknown CI regression level.");
+    return {
+      validateOnly, ciLevel, scope: "all", rawGrep: ciLevel === "quick" ? quickGrep : "", phase3Batch: "all",
+      phase4Batch: "all", headed: false, slowMo: "", browser: ciLevel === "quick" ? "chromium" : "",
+      workload: "", qaSource: "native",
+    };
+  }
   const readVal = (flag) => {
     const match = args.find((a) => a.startsWith(`${flag}=`));
     return match ? match.slice(flag.length + 1) : undefined;
   };
   return {
-    validateOnly: args.includes("--validate-selection"),
+    validateOnly,
     scope: (readVal("--scope") || env.QA_SCOPE || "phase2").toLowerCase(),
     rawGrep: readVal("--grep") ?? env.QA_PW_GREP,
     phase3Batch: readVal("--phase3-batch") || env.QA_PHASE3_BATCH || "all",
@@ -167,7 +178,7 @@ function listPlaywrightSelection(args, env) {
   });
   if (res.status !== 0) throw new Error(`Playwright discovery failed: ${res.stderr || res.stdout || res.error}`);
   const report = JSON.parse(res.stdout);
-  return { ...summarizePlaywrightSelection(report), inventory: discoverPlaywrightInventory(report) };
+  return { report, ...summarizePlaywrightSelection(report), inventory: discoverPlaywrightInventory(report) };
 }
 
 export function summarizePlaywrightSelection(report) {
@@ -224,7 +235,7 @@ async function main() {
   const qaSource = opts.qaSource;
   const pwGrep = opts.rawGrep || "@all";
   const runPlaywright = scope === "phase2" || scope === "phase3" || scope === "phase4" || scope === "all";
-  const runPhase3 = scope === "phase3" || scope === "all";
+  const runPhase3 = opts.ciLevel !== "quick" && (scope === "phase3" || scope === "all");
   const runPhase4 = scope === "phase4" || scope === "all";
   const phase4Batches = runPhase4 ? validatePhase4BatchInput(opts.phase4Batch) : [];
   if (opts.browser && !["chromium", "firefox", "webkit"].includes(opts.browser)) {
@@ -241,7 +252,9 @@ async function main() {
     QA_WORKLOAD_PROFILE: opts.workload,
   };
   const pwArgs = buildPlaywrightSelection(scope, opts, phase4Batches);
+  if (opts.ciLevel) pwArgs.push("--retries=0");
   const discovered = runPlaywright ? listPlaywrightSelection(pwArgs, browserEnv) : null;
+  if (opts.ciLevel) assertCiBrowserSelection(opts.ciLevel, discovered.report);
   if (discovered) {
     if (!discovered.variations || (scope === "phase4" && !discovered.phase4Variations)) {
       throw new Error("Playwright selected zero runnable tests for the requested scope, batch, browser and suite.");
@@ -250,6 +263,12 @@ async function main() {
   }
 
   if (validateOnly) {
+    if (opts.ciLevel) {
+      mkdirSync(reportsDir, { recursive: true });
+      writeFileSync(resolve(reportsDir, "ci-discovery-private.json"), JSON.stringify({
+        runId, commit: process.env.QA_APP_COMMIT, playwrightSelection: discovered.inventory,
+      }), { mode: 0o600 });
+    }
     console.log(
       `Selection validation passed cleanly (scope=${scope}, grep=${pwGrep || "@all"}, phase4Batches=${phase4Batches.join(",") || "none"}, headed=${opts.headed}, browser=${opts.browser || "all"}). No application tests were executed.`,
     );
@@ -390,7 +409,8 @@ async function main() {
         console.error("Playwright results could not be parsed.");
       }
       const counts = summarizePlaywrightSelection(report);
-      const evidence = reconcilePlaywrightEvidence(report, discovered.inventory, { runId, appCommit, qaCommit });
+      const evidence = reconcilePlaywrightEvidence(report, discovered.inventory, { runId, appCommit, qaCommit },
+        opts.ciLevel ? approvedBrowserExclusion : undefined);
       const runnerStatus = suites.playwright.status;
       const canAttribute = evidence.inventoryMatches && !evidence.identityMismatches.length;
       suites.playwright.evidence = evidence;
@@ -404,7 +424,8 @@ async function main() {
         suites.playwright.reason = `Playwright evidence: ${evidence.missing.length} missing, ${evidence.unexpected.length} unexpected, ${evidence.duplicateActual.length} duplicate, ${evidence.mismatched.length} descriptor mismatches, ${evidence.malformedActual} malformed, ${evidence.identityMismatches.length} run or commit mismatches, ${evidence.reportErrors} runner errors, ${evidence.uncleanResults.length} unclean results.`;
       }
       if (discovered.phase4Variations) {
-        let status = canAttribute ? counts.phase4Status : "blocked";
+        const ciPassed = opts.ciLevel && runnerStatus === "passed" && evidence.completePass;
+        let status = ciPassed ? "passed" : canAttribute ? counts.phase4Status : "blocked";
         if (runnerStatus === "interrupted") status = "interrupted";
         else if (status === "passed" && (!evidence.completePass || runnerStatus !== "passed")) status = "blocked";
         suites.phase4 = {
@@ -413,6 +434,7 @@ async function main() {
           durationMs: 0,
           command: "Phase 4 subset of Playwright (counted once)",
           executedVariations: canAttribute ? counts.phase4Executed : 0,
+          ...(opts.ciLevel && { approvedExternal: evidence.approvedExternal.length }),
         };
       }
     }
@@ -452,6 +474,7 @@ async function main() {
     const summaryPayload = {
       runId,
       scope,
+      ...(opts.ciLevel && { ciLevel: opts.ciLevel }),
       qaSource,
       browser: opts.browser || null,
       headed: opts.headed,
