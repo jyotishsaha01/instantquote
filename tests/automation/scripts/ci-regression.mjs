@@ -5,6 +5,8 @@ import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
 import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import { buildPlaywrightSelection } from "./run-qa-pipeline.mjs";
+import { accountForSecuritySelection, defensiveGrep } from "./security-ci-policy.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -69,7 +71,7 @@ async function ready() {
 }
 
 async function run() {
-  if ((!widgetDiagnostic && !["quick", "full", "functional"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+  if ((!widgetDiagnostic && !["quick", "full", "functional", "security"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
@@ -117,6 +119,10 @@ async function run() {
   if (widgetDiagnostic) {
     if (!/^[1-5]$/u.test(diagnosticAttempt ?? "")) throw new Error("Invalid widget diagnostic attempt.");
     if (!await runWidgetDiagnostic(stage)) process.exitCode = 1;
+    return;
+  }
+  if (level === "security") {
+    if (!await runDefensiveSecurity(stage)) process.exitCode = 1;
     return;
   }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
@@ -208,6 +214,67 @@ function publishWidgetDiagnostic() {
     "",
     `Both widget submission observations captured: **${hasBothSubmissions ? "yes" : "no"}**.`,
     "All other coverage and release gates remain **Unverified** by this diagnostic.",
+    "",
+  ].join("\n");
+  writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  if (!success) process.exitCode = 1;
+}
+
+async function runDefensiveSecurity(stage) {
+  const executable = "node_modules/.bin/playwright";
+  const fullArgs = buildPlaywrightSelection("all", { ciLevel: "full", rawGrep: "" }, ["all"]);
+  const scopedArgs = buildPlaywrightSelection("all", { rawGrep: defensiveGrep }, ["all"]);
+  const full = resolve(scratch, "security-full-discovery.json");
+  const scoped = resolve(scratch, "security-scoped-discovery.json");
+  const env = { QA_HEADED: "0", QA_TRACE_MODE: "off" };
+  const list = (name, args, file, validate) => stage(name, process.execPath, [
+    executable, ...args, "--list", "--reporter=json",
+  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: file }, validate);
+  if (!await list("inventory", fullArgs, full) || !await list("select", scopedArgs, scoped, () => {
+    const selection = accountForSecuritySelection(readJson(full), readJson(scoped), readJson(resolve(root, "reports/phase3/manifest.json")));
+    writeFileSync(resolve(scratch, "security-selection.json"), JSON.stringify({ runId, commit, ...selection }), { mode: 0o600 });
+    return true;
+  })) return false;
+  if (!await stage("build", "npm", ["run", "build", "--", "--webpack"])) return false;
+  return stage("pipeline", process.execPath, [
+    executable, ...scopedArgs, "--workers=1", "--retries=0", "--reporter=./tests/automation/reporters/ci-progress.ts,json",
+  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "reports/results.json") });
+}
+
+function publishDefensiveSecurity() {
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const execution = readJson(summaryFile);
+  const inventory = readJson(resolve(scratch, "security-selection.json"));
+  const current = (record) => record?.runId === runId && record?.commit === commit;
+  const selection = current(inventory) ? inventory : undefined;
+  const stages = current(execution) ? execution.stages : {};
+  const browser = readBrowserReport(undefined, selection, [], true);
+  const success = process.env.QA_EXECUTION_OUTCOME === "success" &&
+    ["inventory", "select", "build", "pipeline"].every((step) => stages[step] === "passed") && browser.gate;
+  json("security-coverage.json", {
+    runId, commit, stages, result: success ? "passed" : "failed",
+    releaseGates: "Unverified by this execution",
+    inventoryStatus: selection ? "reconciled" : "Unverified",
+    baseline: { phase3: 87, chromium: 47, firefox: 42, webkit: 42 },
+    missing: browser.missing, unexpected: browser.unexpected, identityMismatches: browser.identityMismatches,
+    runnerErrors: browser.runnerErrors, projects: browser.projects,
+    unverifiedBrowser: selection?.unverifiedBrowser,
+    unverifiedPhase3: selection?.unverifiedPhase3,
+  });
+  const summary = [
+    "## InstantQuote defensive security",
+    "",
+    `Candidate \`${commit}\` · ${runId} · selected checks **${success ? "passed" : "failed"}**`,
+    "",
+    ...Object.entries(browser.projects).map(([project, {counts}]) =>
+      `- ${project}: ${counts.passed} passed, ${counts.failed} failed, ${counts.skipped} skipped, ${counts.blocked} blocked, ${counts["not-run"]} not run.`),
+    ...(selection ? [
+      `- Browser variations outside the approved execution scope: **${selection.unverifiedBrowser.length} Unverified**.`,
+      `- Phase 3 security cases: **${selection.unverifiedPhase3.length} Unverified**. The mixed batch was outside this execution scope.`,
+    ] : ["- Inventory did not reconcile. All 218 baseline instances remain **Unverified** by this run."]),
+    "- Dependency provenance checks cover direct pinned dependencies and the tracker denylist. Advisory and transitive licence review remain Unverified.",
+    "- Full Regression and release gates remain **Unverified** by this execution.",
     "",
   ].join("\n");
   writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
@@ -567,6 +634,6 @@ function publish() {
 switch (process.argv[2]) {
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
-  case "--publish": widgetDiagnostic ? publishWidgetDiagnostic() : publish(); break;
+  case "--publish": widgetDiagnostic ? publishWidgetDiagnostic() : level === "security" ? publishDefensiveSecurity() : publish(); break;
   default: throw new Error("Use --ready, --run or --publish.");
 }

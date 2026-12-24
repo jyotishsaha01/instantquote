@@ -9,11 +9,12 @@ on:
         type: string
 
       mode:
-        description: Temporary R07-B4.3 WebKit diagnostic or standard Functional Regression
+        description: Functional Regression, defensive security checks, or WebKit diagnostics
         type: choice
         default: functional
         options:
           - functional
+          - security
           - widget-only
           - widget-with-wizard
 
@@ -22,7 +23,7 @@ permissions:
 
 jobs:
   functional:
-    name: ${{ matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
+    name: ${{ inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +48,11 @@ jobs:
             echo "::error::Checkout does not match the selected commit. No tests ran."
             exit 1
           fi
-          if [[ "$QA_MODE" != functional && ( "$GITHUB_REF" != refs/heads/phase4-qa-integration || -z "$EXPECTED_SHA" ) ]]; then
+          if [[ "$QA_MODE" == security && "$GITHUB_REF" != refs/heads/phase4-qa-integration ]]; then
+            echo "::error::Select phase4-qa-integration for defensive security. No tests ran."
+            exit 1
+          fi
+          if [[ "$QA_MODE" == widget-* && ( "$GITHUB_REF" != refs/heads/phase4-qa-integration || -z "$EXPECTED_SHA" ) ]]; then
             echo "::error::For a diagnostic run, select phase4-qa-integration and supply expected_sha. No tests ran."
             exit 1
           fi

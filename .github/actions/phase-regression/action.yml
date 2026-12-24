@@ -2,7 +2,7 @@ name: InstantQuote isolated regression
 description: Run the existing regression pipeline against an isolated local application.
 inputs:
   level:
-    description: Quick, functional, full or the temporary WebKit widget diagnostics
+    description: Quick, functional, full, defensive security, or the temporary WebKit widget diagnostics
     required: true
   diagnostic-attempt:
     description: Independent hosted attempt number for the WebKit widget diagnostics
@@ -27,7 +27,7 @@ runs:
         case "$QA_LEVEL" in
           quick) browsers=(chromium) ;;
           widget-only|widget-with-wizard) browsers=(webkit) ;;
-          full|functional) browsers=(chromium firefox webkit) ;;
+          full|functional|security) browsers=(chromium firefox webkit) ;;
           *) exit 2 ;;
         esac
         pg_bin="$(pg_config --bindir 2>/dev/null || true)"
