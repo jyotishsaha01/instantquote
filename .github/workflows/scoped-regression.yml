@@ -194,8 +194,8 @@ jobs:
           )
           browser_skipped = sum(1 for _, row in browser_rows if row.get("status") == "skipped")
           browser_failed = len(browser_rows) - browser_passed - browser_skipped
-          pricing_duration = int(os.environ.get("PRICING_DURATION_SECONDS", "0"))
-          browser_duration = int(os.environ.get("BROWSER_DURATION_SECONDS", "0"))
+          pricing_duration = int(os.environ.get("PRICING_DURATION_SECONDS", "0") or "0")
+          browser_duration = int(os.environ.get("BROWSER_DURATION_SECONDS", "0") or "0")
           result = {
               "scope": "scoped regression",
               "commit": os.environ["GITHUB_SHA"],
