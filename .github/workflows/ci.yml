@@ -1,0 +1,36 @@
+name: InstantQuote Quick CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [phase4-qa-integration]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instantquote-quick-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: InstantQuote Quick Required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0 # The fixture contract reads the pinned Phase 4 migration commit.
+          persist-credentials: false
+      - name: Verify selected ref includes the shared regression runner
+        shell: bash
+        run: |
+          if [[ ! -f .github/actions/phase-regression/action.yml ]]; then
+            echo "::error::Select a ref containing the shared regression runner (for example phase4-qa-integration). No tests ran."
+            exit 1
+          fi
+      - uses: ./.github/actions/phase-regression
+        with:
+          level: quick

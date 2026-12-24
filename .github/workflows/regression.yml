@@ -1,0 +1,35 @@
+name: InstantQuote Full Regression
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  # An explicitly created candidate tag also works before this workflow reaches the default branch.
+  push:
+    tags: ['phase4-rc-*']
+  # Enable only after confirming Actions allowances and cost for this repository.
+  # schedule:
+  #   - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: InstantQuote Full Required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify selected ref includes the shared regression runner
+        shell: bash
+        run: |
+          if [[ ! -f .github/actions/phase-regression/action.yml ]]; then
+            echo "::error::Select a ref containing the shared regression runner (for example phase4-qa-integration). No tests ran."
+            exit 1
+          fi
+      - uses: ./.github/actions/phase-regression
+        with:
+          level: full
