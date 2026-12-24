@@ -16,6 +16,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import {
+  tabToPageControl,
   assertInteractiveGeometryAndNoOverlap,
   assertNoHorizontalOverflow,
   injectTransientNetworkFailure,
@@ -579,7 +580,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         conditions: undefined,
         pricingModel: undefined,
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", showLogo: true },
+        experience: { layout: "steps", summary: "breakdown", contactMethod: "email-only", showLogo: true },
         fields: [
           { id: "package", label: "Cleaning package", kind: "select", required: true, rate: 0, options: manyOptions },
           { id: "rooms", label: "Number of rooms", kind: "quantity", required: true, rate: 1500, options: [] },
@@ -656,7 +657,7 @@ test.describe("Batch B — Phase 4.1 Hosted Quotation Pages (HP01–HP12)", () =
         await anon.page.setViewportSize({ width: 1280, height: 840 });
         const reachedControls: Array<{ name: string; visibleOutline: boolean }> = [];
         for (let step = 0; step < 12; step += 1) {
-          await anon.page.keyboard.press("Tab");
+          await tabToPageControl(anon.page);
           const active = await anon.page.evaluate(() => {
             const el = document.activeElement as HTMLElement | null;
             if (!el) return { name: "", visibleOutline: false };

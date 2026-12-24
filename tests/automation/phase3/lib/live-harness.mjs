@@ -5,6 +5,10 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 
+export function phase3Artifact(name) {
+  return resolve(process.env.QA_PHASE3_ARTIFACTS || "reports/phase3", name);
+}
+
 export function phase3BrowserOptions(env = process.env, args = process.argv) {
   const headless = !(env.QA_HEADED === "1" || args.includes("--headed"));
   const slowMoOption = args.find((arg) => arg.startsWith("--slow-mo="));

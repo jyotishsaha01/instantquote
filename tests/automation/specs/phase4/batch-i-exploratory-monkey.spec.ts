@@ -41,7 +41,7 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
       const draft = await readDraft(owner.api, wsA.id, form.id);
       const saved = await saveDraftPatch(owner.api, wsA.id, form.id, draft.revision, {
         ...draft.configuration,
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only", askNotes: true },
+        experience: { layout: "steps", summary: "breakdown", contactMethod: "email-only", askNotes: true },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],
@@ -191,7 +191,7 @@ test.describe("Batch I — Phase 4.15 Aggressive Exploratory Monkey Walk & Fault
           if (await ackBox.isVisible()) await ackBox.check();
           const confirmBtn = anon.page.getByRole("button", { name: /Confirm acceptance|Accept/iu }).last();
           await confirmBtn.click();
-          await expect(anon.page.getByRole("alert")).toBeVisible();
+          await expect(anon.page.getByRole("alert").filter({ hasText: "Injected QA HTTP 503 fault" })).toBeVisible();
           await confirmBtn.click();
           await expect(anon.page.getByRole("heading", { name: /Thank you/iu })).toBeVisible();
         }

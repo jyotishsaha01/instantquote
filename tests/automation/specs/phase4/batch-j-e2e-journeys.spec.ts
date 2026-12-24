@@ -161,7 +161,8 @@ test.describe("Batch J — Phase 4.16 Complete End-to-End Business & Customer Jo
         await expect(anon.page.getByRole("heading", { name: "Free E2E Cleaning Service" })).toBeVisible();
         await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
         await expect(anon.page.locator(".estimate strong").first()).toHaveText("$100.00");
-        await publicQuote.continueButton.click();
+        await expect(publicQuote.stepIndicators).toHaveCount(0);
+        await expect(publicQuote.nameInput).toBeVisible();
         await expect(anon.page.getByText(privacyNotice, { exact: true })).toBeVisible();
         await expect(anon.page.getByLabel("Phone number")).toHaveCount(0);
         await expect(anon.page.getByLabel("Anything else we should know?")).toHaveCount(0);

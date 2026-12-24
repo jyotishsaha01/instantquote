@@ -44,7 +44,7 @@ test.describe("Batch I — Phase 4.15 Cross-Browser, Accessibility, Dependency &
       const draft = await readDraft(owner.api, workspace.id, form.id);
       const configured = await saveDraftPatch(owner.api, workspace.id, form.id, draft.revision, {
         ...draft.configuration,
-        experience: { layout: "single", summary: "breakdown", contactMethod: "email-only" },
+        experience: { layout: "steps", summary: "breakdown", contactMethod: "email-only" },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", required: true, rate: 2500, options: [] }],

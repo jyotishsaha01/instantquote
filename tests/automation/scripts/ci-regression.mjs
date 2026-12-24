@@ -183,10 +183,11 @@ function readBrowserReport(pipeline, found) {
 
 function readPhase3(current) {
   const summary = current && readJson(resolve(root, "reports/phase3-results.json"));
-  const sameCommit = summary && summary.runId === runId && summary.appCommit === commit;
+  const sameCommit = summary && summary.runId === runId && summary.appCommit === commit &&
+    /^reports\/runs\/phase3-[A-Za-z0-9]+$/.test(summary.artifacts ?? "");
   const manifest = readJson(resolve(root, "reports/phase3/manifest.json"));
   const results = Object.fromEntries(Object.entries(phase3Reports).map(([batch, [name]]) => {
-    const report = sameCommit && readJson(resolve(root, `reports/phase3/${name}-results.json`));
+    const report = sameCommit && readJson(resolve(root, summary.artifacts, `${name}-results.json`));
     const reported = sameCommit && summary.batches?.some((row) => row.batch === batch && row.status === "passed");
     const rows = report?.commit === commit && Array.isArray(report.cases) ? report.cases.map((row) => ({
       caseId: row.caseId,

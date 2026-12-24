@@ -17,6 +17,7 @@ except ImportError:
     openpyxl = None
 
 REPO = Path(__file__).resolve().parents[3]
+ARTIFACTS = Path(os.environ.get("QA_PHASE3_ARTIFACTS", REPO / "reports/phase3"))
 WB_PATH = REPO / "reports/phase3/InstantQuote_Phase_3_Comprehensive_QA_Test_Cases.xlsx"
 MANIFEST_PATH = REPO / "reports/phase3/manifest.json"
 EVIDENCE_MAP_PATH = REPO / "tests/automation/traceability/phase3-requirement-evidence-map.json"
@@ -145,7 +146,7 @@ def load_batch_cases() -> tuple[dict[str, dict], dict[str, dict]]:
         ("Release and quality", "reports/phase3/batch11-release-results.json"),
     ]
     for sname, rel in batch_files:
-        data = read_json(REPO / rel)
+        data = read_json(ARTIFACTS / Path(rel).name)
         counts = {"Pass": 0, "Fail": 0, "Blocked": 0, "Deferred": 0, "Not run": 0}
         for c in (data or {}).get("cases", []):
             cid = c.get("caseId")
@@ -316,7 +317,7 @@ def main():
             ws_map.cell(r_idx, 8, info["verdict"])
             ws_map.cell(r_idx, 9, info["links"])
             ws_map.cell(r_idx, 10, info["gap"])
-        wb.save(WB_PATH)
+        wb.save(ARTIFACTS / WB_PATH.name)
     else:
         for c in (manifest or {}).get("cases", []):
             if c.get("sheet") != "Requirement checks":
@@ -333,7 +334,7 @@ def main():
         "requirementMapVerdicts": verdict_counts,
         "batchTotalsWithSupplemental": batch_pack_totals,
     }
-    (REPO / "reports/phase3/reconciliation-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (ARTIFACTS / "reconciliation-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print("Reconciliation complete (workbookSaved=" + str(bool(wb)) + "):")
     print(json.dumps(summary, indent=2))
 

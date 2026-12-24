@@ -62,7 +62,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBookingRequestInput, buildBusinessProfile, syntheticEmail } from "../../factories/test-data.ts";
-import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { tabToPageControl, assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { CustomerConversionPage } from "../../pages/customer-conversion.page.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -707,11 +707,11 @@ test.describe("Batch F — Phase 4.12 Booking Requests & Independent Status Life
         const enquiryLink = ownerDetail.getByRole("link", { name: enquiryId });
         const confirmBookingBtn = ownerDetail.getByRole("button", { name: "Confirm booking" });
         await enquiryLink.focus();
-        await owner.page.keyboard.press("Tab");
+        await tabToPageControl(owner.page);
         await expect(confirmBookingBtn).toBeFocused();
-        await owner.page.keyboard.press("Shift+Tab");
+        await tabToPageControl(owner.page, true);
         await expect(enquiryLink).toBeFocused();
-        await owner.page.keyboard.press("Tab");
+        await tabToPageControl(owner.page);
         await expect(confirmBookingBtn).toBeFocused();
         expect(
           await confirmBookingBtn.evaluate((el) => {

@@ -907,10 +907,13 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       await expect(preview.getByText("Draft preview · Current edits", { exact: true })).toBeVisible();
       await preview.getByRole("button", { name: "Test as customer", exact: true }).click();
       const previewFrame = preview.frameLocator('iframe[title="Mobile customer preview"]');
+      await expect(previewFrame.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", /(?:^|;\s*)script-src 'none'(?:;|$)/u);
+      const previewTotal = previewFrame.locator('.estimate [role="status"] strong');
       await previewFrame.getByLabel("Rooms").fill("2");
+      await expect(previewTotal).toHaveText("$100.00");
       await previewFrame.getByLabel("Service scope").selectOption("deep");
       await previewFrame.getByLabel("Deep sanitization surcharge").check();
-      await expect(previewFrame.locator('.estimate [role="status"] strong')).toHaveText("$215.00");
+      await expect(previewTotal).toHaveText("$215.00");
       expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_enquiries where workspace_id = '${workspace.id}'`))).toBe(0);
       expect(Number(harness.queryScalar(`select count(*)::int from public.workspace_quote_form_visits where workspace_id = '${workspace.id}'`))).toBe(0);
       expect(await readCopy()).toEqual(originalCopy);

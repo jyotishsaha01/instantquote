@@ -10,6 +10,8 @@ import { discoverPlaywrightInventory, playwrightVariations, reconcilePlaywrightE
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 const reportsDir = resolve(repoRoot, "reports");
+const appOrigin = "http://127.0.0.1:3014";
+const appEnv = { PW_BASE_URL: appOrigin, PLAYWRIGHT_BASE_URL: appOrigin, INSTANTQUOTE_APP_ORIGIN: appOrigin };
 const runId = process.env.QA_RUN_ID || randomUUID();
 const startedAt = new Date().toISOString();
 const startMs = Date.now();
@@ -44,11 +46,12 @@ function isPortListening(host, port) {
 async function waitForServer(url, child, timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) {
-      throw new Error(`Test application exited early with code ${child.exitCode}.`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`Test application exited early with code ${child.exitCode ?? child.signalCode}.`);
     }
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(2000) });
+      await response.body?.cancel();
       if (response.status < 500) return;
     } catch {
       // Wait for server startup
@@ -56,6 +59,28 @@ async function waitForServer(url, child, timeoutMs = 90_000) {
     await new Promise((r) => setTimeout(r, 400));
   }
   throw new Error(`Timed out waiting for test application at ${url}.`);
+}
+
+export async function startPipelineApplication() {
+  if (!existsSync(resolve(repoRoot, ".env.local"))) {
+    return { reason: "Missing .env.local. Start the isolated local Supabase stack with `npm run backend:start`." };
+  }
+  if (await isPortListening("127.0.0.1", 3014)) {
+    return { reason: "Port 127.0.0.1:3014 is occupied. Free it before running this pipeline so it can own and verify the application." };
+  }
+  const { loadQaEnvironment } = await import("../config/env.ts");
+  loadQaEnvironment({ discoveryOnly: false });
+  const server = spawn(process.execPath, [resolve(repoRoot, "tests/automation/scripts/start-test-app.mjs")], {
+    cwd: repoRoot,
+    env: { ...process.env, ...appEnv, INSTANTQUOTE_ENV: "local" },
+    stdio: "inherit",
+  });
+  try {
+    await waitForServer(appOrigin, server);
+    return { server };
+  } catch (error) {
+    return { server, reason: error.message };
+  }
 }
 
 function runCommand(command, args, env = {}) {
@@ -249,7 +274,7 @@ async function main() {
     QA_HEADED: opts.headed ? "1" : "0",
     QA_SLOW_MO: opts.slowMo,
     QA_BROWSER: opts.browser,
-    QA_WORKLOAD_PROFILE: opts.workload,
+    QA_WORKLOAD_PROFILE: opts.workload.trim() || "light",
   };
   const pwArgs = buildPlaywrightSelection(scope, opts, phase4Batches);
   if (opts.ciLevel) pwArgs.push("--retries=0");
@@ -299,8 +324,17 @@ async function main() {
   const appCommit = process.env.QA_APP_COMMIT || gitInfo(["rev-parse", "HEAD"]);
   const qaCommit = process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "HEAD"]);
   let managedServer = null;
-  let playwrightBaseUrl = process.env.PW_BASE_URL || "http://127.0.0.1:3016";
-  let playwrightReuse = process.env.PW_REUSE_SERVER === "1" ? "1" : "0";
+  let serverFailure;
+  const block = (suite, reason) => Object.assign(suites[suite], { status: "blocked", exitCode: 1, reason });
+  const checkServer = async () => {
+    if (serverFailure) return serverFailure;
+    try {
+      await waitForServer(appOrigin, managedServer, 3_000);
+    } catch (error) {
+      serverFailure = error.message;
+    }
+    return serverFailure;
+  };
   let interrupted = false;
 
   const onSignal = () => {
@@ -326,79 +360,38 @@ async function main() {
     ]);
 
     console.log("\n=== [2/3] Running Integration & Database Tests ===");
-    const envLocalPath = resolve(repoRoot, ".env.local");
-    if (existsSync(envLocalPath)) {
-      const { loadQaEnvironment } = await import("../config/env.ts");
-      loadQaEnvironment({ discoveryOnly: false });
-    }
-    if (!existsSync(envLocalPath)) {
-      const reason = "Missing .env.local. Run `npm run backend:start` to start the isolated local Supabase stack.";
-      console.warn(`Integration suite blocked: ${reason}`);
-      suites.integration = {
-        status: "blocked",
-        exitCode: 1,
-        durationMs: 0,
-        command: "npm run test:integration",
-        reason,
-      };
+    const owned = await startPipelineApplication();
+    managedServer = owned.server;
+    serverFailure = owned.reason;
+    if (serverFailure) {
+      console.warn(`Application-dependent suites blocked: ${serverFailure}`);
+      block("integration", serverFailure);
     } else {
-      const integrationOrigin = "http://127.0.0.1:3014";
-      const portBusy = await isPortListening("127.0.0.1", 3014);
-
-      if (portBusy && process.env.PW_REUSE_SERVER !== "1") {
-        const reason =
-          "Port 127.0.0.1:3014 is already in use and PW_REUSE_SERVER!=1; integration suite marked blocked to avoid hitting an unverified development server.";
-        console.warn(`Integration suite blocked: ${reason}`);
-        suites.integration = {
-          status: "blocked",
-          exitCode: 1,
-          durationMs: 0,
-          command: "npm run test:integration",
-          reason,
-        };
-      } else {
-        if (!portBusy) {
-          managedServer = spawn(
-            process.execPath,
-            [resolve(repoRoot, "tests/automation/scripts/start-test-app.mjs")],
-            {
-              cwd: repoRoot,
-              env: {
-                ...process.env,
-                INSTANTQUOTE_ENV: "local",
-                INSTANTQUOTE_APP_ORIGIN: integrationOrigin,
-                PW_BASE_URL: integrationOrigin,
-              },
-              stdio: "inherit",
-            },
-          );
-          await waitForServer(integrationOrigin, managedServer);
-        }
-        playwrightBaseUrl = integrationOrigin;
-        playwrightReuse = "1";
-
-        suites.integration = runCommand(process.execPath, [
-          "--conditions=react-server",
-          "--env-file=.env.local",
-          "--test",
-          "--test-reporter=spec",
-          "--test-reporter-destination=stdout",
-          "--test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs",
-          "--test-reporter-destination=./reports/integration-results.json",
-          "tests/*.integration.mjs",
-        ]);
-      }
+      suites.integration = runCommand(process.execPath, [
+        "--conditions=react-server",
+        "--env-file=.env.local",
+        "--test",
+        "--test-reporter=spec",
+        "--test-reporter-destination=stdout",
+        "--test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs",
+        "--test-reporter-destination=./reports/integration-results.json",
+        "tests/*.integration.mjs",
+      ], appEnv);
     }
 
-    if (runPlaywright) {
+    const browserBlock = runPlaywright && await checkServer();
+    if (browserBlock) {
+      block("playwright", browserBlock);
+      if (runPhase4) block("phase4", browserBlock);
+    } else if (runPlaywright) {
       console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
       suites.playwright = runCommand(resolve(repoRoot, "node_modules/.bin/playwright"), pwArgs, {
         ...browserEnv,
         QA_RUN_ID: runId,
         QA_APP_COMMIT: appCommit,
         QA_FRAMEWORK_COMMIT: qaCommit,
-        PW_BASE_URL: playwrightBaseUrl,
-        PW_REUSE_SERVER: playwrightReuse,
+        ...appEnv,
+        PW_REUSE_SERVER: "1",
       });
       const resultPath = resolve(reportsDir, "results.json");
       let report = null;
@@ -439,15 +432,19 @@ async function main() {
       }
     }
 
-    if (runPhase3) {
+    const phase3Block = runPhase3 && await checkServer();
+    if (phase3Block) {
+      block("phase3", phase3Block);
+    } else if (runPhase3) {
       console.log("\n=== [4/4] Running Phase 3 Comprehensive Suite ===");
       suites.phase3 = runCommand(
         process.execPath,
         [resolve(repoRoot, "tests/automation/phase3/run-phase3.mjs"), `--batch=${opts.phase3Batch}`],
         {
-          PW_BASE_URL: playwrightBaseUrl,
-          PLAYWRIGHT_BASE_URL: playwrightBaseUrl,
-          INSTANTQUOTE_APP_ORIGIN: playwrightBaseUrl,
+          ...appEnv,
+          QA_PHASE3_COMPLETE_BROWSER_EVIDENCE: scope === "all" && !opts.rawGrep && !opts.browser
+            && phase4Batches.includes("all") && suites.playwright.status === "passed"
+            && suites.playwright.evidence?.completePass ? "1" : "0",
           QA_PHASE3_BATCH: opts.phase3Batch,
           QA_TYPECHECK_PASSED: typecheckPassed ? "1" : "0",
           QA_BUILD_PASSED: buildPassed ? "1" : "0",
@@ -496,7 +493,7 @@ async function main() {
       },
       environment: {
         runner: process.env.GITHUB_ACTIONS ? "GitHub Actions (ubuntu-latest)" : "Local host",
-        appOrigin: playwrightBaseUrl,
+        appOrigin,
         nodeVersion: process.version,
         isolatedBackend: existsSync(resolve(repoRoot, ".env.local")),
       },
@@ -505,10 +502,12 @@ async function main() {
       suites,
     };
 
-    if (runPhase3 && existsSync(resolve(repoRoot, "tests/automation/scripts/reconcile-phase3-requirements.py"))) {
+    const phase3SummaryFile = resolve(reportsDir, "phase3-results.json");
+    if (runPhase3 && existsSync(phase3SummaryFile) && existsSync(resolve(repoRoot, "tests/automation/scripts/reconcile-phase3-requirements.py"))) {
+      const { artifacts } = JSON.parse(readFileSync(phase3SummaryFile, "utf8"));
       spawnSync("python3", [resolve(repoRoot, "tests/automation/scripts/reconcile-phase3-requirements.py")], {
         cwd: repoRoot,
-        env: { ...process.env, QA_APP_COMMIT: summaryPayload.commit },
+        env: { ...process.env, QA_APP_COMMIT: summaryPayload.commit, QA_PHASE3_ARTIFACTS: resolve(repoRoot, artifacts) },
         stdio: "inherit",
       });
     }

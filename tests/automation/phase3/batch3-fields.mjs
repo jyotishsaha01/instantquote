@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
@@ -320,7 +320,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B3-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch3-fields-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch3-fields-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, severity, repro, expected, actual, caseIds) => {
     const id = `P3-FDEF-${String(defectCounter++).padStart(3, "0")}`;
@@ -458,7 +458,7 @@ async function run() {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await page.goto(`${harness.env.baseURL}/quote/${uiForm.slug}`, { waitUntil: "networkidle" });
       await page.waitForSelector("input, select, button", { timeout: 10000 });
-      await page.screenshot({ path: "reports/phase3/evidence/batch3-fields-ui.png", fullPage: true });
+      await page.screenshot({ path: phase3Artifact("evidence/batch3-fields-ui.png"), fullPage: true });
     } finally {
       await browser.close();
     }
@@ -469,7 +469,7 @@ async function run() {
   const pass = cases.filter((c) => c.status === "Pass").length;
   const fail = cases.filter((c) => c.status === "Fail").length;
   const out = { batch: "Batch 3: Field cases (104)", commit: COMMIT, summary: { total: cases.length, pass, fail, defects: defects.length }, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch3-fields-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch3-fields-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 3 Fields complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 15), null, 2));
 }

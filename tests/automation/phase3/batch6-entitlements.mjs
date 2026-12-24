@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 
 const COMMIT = resolveAppCommit();
 const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014");
@@ -37,7 +37,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B6-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch6-entitlements-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch6-entitlements-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, severity, repro, expected, actual, caseIds) => {
     const id = `P3-EDEF-${String(defectCounter++).padStart(3, "0")}`;
@@ -295,7 +295,7 @@ async function run() {
   const fail = cases.filter((c) => c.status === "Fail").length;
   const deferred = cases.filter((c) => c.status === "Deferred").length;
   const out = { batch: "Batch 6: Entitlement cases (137)", commit: COMMIT, summary: { total: cases.length, pass, fail, deferred, defects: defects.length }, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch6-entitlements-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch6-entitlements-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 6 Entitlements complete: total=${cases.length}, pass=${pass}, fail=${fail}, deferred=${deferred}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 10), null, 2));
 }

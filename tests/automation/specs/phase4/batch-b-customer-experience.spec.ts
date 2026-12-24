@@ -1574,7 +1574,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await expect(anon.page.locator('[data-estimate-field="pkg_b"] .quote-field-requirement')).toHaveText("Required");
         await expect(anon.page.locator('[data-estimate-field="opt_note"] .quote-field-requirement')).toHaveText("Optional");
 
-        await anon.page.getByRole("button", { name: /Continue|Next|Request|Submit/iu }).first().click();
+        await new PublicQuotePage(anon.page).submitButton.click();
         const pkgSelect = anon.page.getByLabel("Package");
         await expect(pkgSelect).toHaveAttribute("aria-invalid", "true");
         const pkgErrorId = ((await pkgSelect.getAttribute("aria-describedby")) ?? "").trim().split(/\s+/u).find((id) => id.endsWith("-error"));
@@ -1591,7 +1591,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
         await anon.page.getByLabel(/Project code/iu).fill("BOUNDARY-123"); // exactly 12 chars
         await anon.page.getByLabel(/Preferred date/iu).fill("2099-06-15");
         await anon.page.getByLabel(/Confirm access/iu).check();
-        await anon.page.getByRole("button", { name: /Continue|Next|Request|Submit/iu }).first().click();
+        await new PublicQuotePage(anon.page).submitButton.click();
         await expect(unitsInput).toHaveAttribute("aria-invalid", "true");
         const unitsErrorId = ((await unitsInput.getAttribute("aria-describedby")) ?? "").trim().split(/\s+/u).find((id) => id.endsWith("-error"));
         expect(unitsErrorId, "Units input must reference its field error via aria-describedby").toBeTruthy();
@@ -1832,9 +1832,10 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
 
             const nextCustomer = new PublicQuotePage(customerSurface);
             if (channel === "inline" && item.outcome === "manual") {
-              await expect(nextCustomer.continueButton).toBeVisible();
-              await nextCustomer.continueButton.click();
+              await expect(nextCustomer.continueButton).toHaveCount(0);
+              await expect(nextCustomer.stepIndicators).toHaveCount(0);
               await expect(nextCustomer.nameInput).toBeVisible();
+              await expect(nextCustomer.submitButton).toHaveText(customCta);
             }
             const nextResponse = anon.page.waitForResponse((res) =>
               new URL(res.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && res.request().method() === "POST");

@@ -441,10 +441,10 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
         <iframe id="private-app" src="${qaEnv.baseURL}/app"></iframe>
       `);
       await expect(owner.page.frameLocator("#public-embed").locator("main.public-embed")).toBeVisible();
-      await expect.poll(
-        () => framePolicyErrors.some((message) => message.includes("frame-ancestors 'none'")),
-        { timeout: 10_000 },
-      ).toBe(true);
+      const privateHeaders = (await owner.page.request.get("/app")).headers();
+      expect(privateHeaders["content-security-policy"]).toMatch(/(?:^|;\s*)frame-ancestors 'none'(?:;|$)/u);
+      await expect.poll(() => framePolicyErrors.some((message) => /frame-ancestors|x-frame-options/iu.test(message))).toBe(true);
+      await expect(owner.page.frameLocator("#private-app").getByRole("navigation")).toHaveCount(0);
 
       // 1. Cross-Origin CSRF rejection (SP06): foreign Origin on cookie-authenticated POST/PUT/PATCH must return 403
       const csrfAttempt = await owner.page.request.post(`/api/workspaces/${workspace.id}/forms`, {
@@ -911,7 +911,7 @@ test.describe("Batch I — P21 Security Matrices, Plugin Revocation, CSP/SSRF & 
         const fault = await injectTransientNetworkFailure(anon.page, `**/api/public-quotes/${form.slug}/enquiries`, { failCount: 1, status: 503 });
         await anon.page.goto(`/quote/${form.slug}`);
         await anon.page.getByRole("spinbutton", { name: /Rooms/iu }).fill("2");
-        await anon.page.getByRole("button", { name: /Continue|Next/iu }).click();
+        await expect(anon.page.getByLabel("Your name")).toBeVisible();
         await anon.page.getByLabel("Your name").fill("Fault Friendly Guest");
         await anon.page.getByLabel("Email address").fill(syntheticEmail("friendly-503"));
         await anon.page.getByRole("checkbox").check();

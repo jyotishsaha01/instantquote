@@ -63,6 +63,7 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
       const saved2 = await saveDraftPatch(owner.api, workspace.id, form.id, draft2.revision, {
         ...draft2.configuration,
         title: "Refreshed Branded Quote v2",
+        experience: { ...draft2.configuration.experience as object, layout: "steps" },
         pricing: { base: 0, minimum: 0, surcharge: 0, discount: 0 },
         conditions: { version: 1, rules: [] },
         fields: [{ id: "rooms", label: "Rooms", kind: "quantity", rate: 2500, required: true, options: [] }],
@@ -377,10 +378,29 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
       );
       expect(hotIndexes).toBe(3);
 
-      const explainJson = harness.queryScalar(`
+      // With only five rows the planner may correctly prefer a sequential scan.
+      // Verify the production index shape, then measure that same index on an isolated, selective workload.
+      const indexDefinition = harness.queryScalar(`
+        select indexdef from pg_indexes where schemaname = 'public'
+          and tablename = 'workspace_quote_enquiries' and indexname = 'quote_enquiries_inbox';
+      `);
+      expect(indexDefinition).toMatch(/\(workspace_id, created_at DESC, id DESC\)$/u);
+      const livePlan = harness.queryScalar(`
         explain (analyze, format json)
         select id, created_at from public.workspace_quote_enquiries
-        where workspace_id = '${workspace.id}' order by created_at desc limit 20;
+        where workspace_id = '${workspace.id}' order by created_at desc, id desc limit 20;
+      `);
+      const explainJson = harness.queryScalar(`
+        create temporary table inbox_plan_fixture (workspace_id uuid, created_at timestamptz, id uuid);
+        create index inbox_plan_fixture_idx on inbox_plan_fixture (workspace_id, created_at desc, id desc);
+        insert into inbox_plan_fixture
+        select case when n <= 30 then '${workspace.id}'::uuid else gen_random_uuid() end,
+          timestamp with time zone '2026-01-01 00:00:00+00' + (n * interval '1 second'), gen_random_uuid()
+        from generate_series(1, 3000) n;
+        analyze inbox_plan_fixture;
+        explain (analyze, format json)
+        select id, created_at from inbox_plan_fixture
+        where workspace_id = '${workspace.id}' order by created_at desc, id desc limit 20;
       `);
       type ExplainNode = {
         "Node Type"?: string;
@@ -395,10 +415,17 @@ test.describe("Batch I — Phase 4.15 Performance Profiling, Cache Invalidation 
         node,
         ...(node.Plans ?? []).flatMap(findNodes),
       ];
-      const workspaceIndexScan = findNodes(explain.Plan).find((node) => node["Index Name"] === "quote_enquiries_inbox");
+      const workspaceIndexScan = findNodes(explain.Plan).find((node) => node["Index Name"] === "inbox_plan_fixture_idx");
       expect(workspaceIndexScan, "Workspace enquiry query must use its composite inbox index").toBeDefined();
       expect(workspaceIndexScan?.["Index Cond"]).toContain("workspace_id");
-      expect(workspaceIndexScan?.["Actual Rows"]).toBeLessThanOrEqual(20);
+      expect(workspaceIndexScan?.["Actual Rows"]).toBeLessThanOrEqual(30);
+      expect(explain.Plan["Actual Rows"]).toBe(20);
+      const [live] = JSON.parse(livePlan) as Array<{ Plan: ExplainNode }>;
+      expect(live.Plan["Actual Rows"]).toBe(5);
+      await testInfo.attach("inbox-live-and-selective-plans", {
+        contentType: "application/json",
+        body: JSON.stringify({ live: live.Plan, selective: explain.Plan }),
+      });
     },
   );
 });

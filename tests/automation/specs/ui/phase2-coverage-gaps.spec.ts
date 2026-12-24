@@ -21,19 +21,26 @@ test.describe("Phase 2 Feasible Gap Automation @phase2 @regression", () => {
     const owner = await signInActor(ownerUser);
 
     await owner.page.goto("/app/conversion", { waitUntil: "networkidle" });
-    await expect(owner.page.getByRole("heading", { name: "Conversion" })).toBeVisible();
-    await expect(owner.page.getByText("Form views")).toBeVisible();
-    await expect(owner.page.getByText("One per browser tab and form each day.")).toBeVisible();
-    await expect(owner.page.getByText("Successfully saved customer enquiries.")).toBeVisible();
-    await expect(owner.page.getByText("Online acceptance rate")).toBeVisible();
+    await expect(owner.page.getByRole("heading", { name: "Business performance" })).toBeVisible();
+    const summary = owner.page.getByLabel("Performance summary");
+    await expect(summary.locator("article > div > span:first-child")).toHaveText([
+      "Quotation views", "Customer enquiries", "Enquiries per view", "Quotations accepted",
+    ]);
+    await expect(summary.getByText("Recorded views of your public generators.")).toBeVisible();
+    await expect(summary.getByText("Enquiries customers submitted and we saved.")).toBeVisible();
+    await expect(summary.getByText("Enquiries divided by views for this period.")).toBeVisible();
 
-    const periodSelect = owner.page.getByLabel("Reporting period");
-    await periodSelect.selectOption("7");
-    await expect(periodSelect).toHaveValue("7");
-    await expect(owner.page.getByText("Form views")).toBeVisible();
-
-    await periodSelect.selectOption("90");
-    await expect(periodSelect).toHaveValue("90");
+    const periodSelect = owner.page.getByLabel("Date range");
+    await expect(periodSelect).toHaveValue("30");
+    for (const days of ["7", "90"]) {
+      const loaded = owner.page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return url.pathname === `/api/workspaces/${workspace.id}/conversion` && url.searchParams.get("days") === days;
+      });
+      await periodSelect.selectOption(days);
+      expect((await loaded).status()).toBe(200);
+      await expect(periodSelect).toHaveValue(days);
+    }
 
     // Confirm another tenant's conversion API endpoint is denied
     const foreignRes = await owner.page.request.get(`/api/workspaces/${otherWorkspace.id}/conversion?days=30`);
@@ -59,10 +66,13 @@ test.describe("Phase 2 Feasible Gap Automation @phase2 @regression", () => {
 
     await owner.page.route(`**/api/workspaces/${workspace.id}/conversion**`, (route) => route.abort("failed"));
     await owner.page.goto("/app/conversion", { waitUntil: "domcontentloaded" });
-    await expect(owner.page.locator("p.error-notice[role='alert']")).toContainText("The conversion report is unavailable");
+    await expect(owner.page.getByRole("alert").filter({ hasText: "Business performance couldn’t be loaded." })).toBeVisible();
     await expect(owner.page.getByRole("button", { name: "Try again" })).toBeVisible();
-    await expect(owner.page.getByText("Online acceptance rate")).toHaveCount(0);
+    await expect(owner.page.getByLabel("Performance summary")).toHaveCount(0);
     await owner.page.unroute(`**/api/workspaces/${workspace.id}/conversion**`);
+    await owner.page.getByRole("button", { name: "Try again" }).click();
+    await expect(owner.page.getByLabel("Performance summary")).toBeVisible();
+    await expect(owner.page.getByRole("alert").filter({ hasText: "Business performance couldn’t be loaded." })).toHaveCount(0);
   });
 
   test("TC-F28-08-01 contextual self-service help and policy notices render on owner views", async ({
@@ -93,6 +103,6 @@ test.describe("Phase 2 Feasible Gap Automation @phase2 @regression", () => {
     ).toBeVisible();
 
     await owner.page.goto("/app/conversion", { waitUntil: "networkidle" });
-    await expect(owner.page.getByText("Estimates reflect the quotation amount when your team marked it won.")).toBeVisible();
+    await expect(owner.page.getByText("Formal quotations customers accepted.")).toBeVisible();
   });
 });

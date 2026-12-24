@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 
@@ -22,7 +22,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B7-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch7-security-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch7-security-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, severity, repro, expected, actual, caseIds) => {
     const id = `P3-SDEF-${String(defectCounter++).padStart(3, "0")}`;
@@ -287,7 +287,7 @@ async function run() {
   const pass = cases.filter((c) => c.status === "Pass").length;
   const fail = cases.filter((c) => c.status === "Fail").length;
   const out = { batch: "Batch 7: Security cases (87)", commit: COMMIT, summary: { total: cases.length, pass, fail, defects: defects.length }, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch7-security-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch7-security-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 7 Security complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 15), null, 2));
 }

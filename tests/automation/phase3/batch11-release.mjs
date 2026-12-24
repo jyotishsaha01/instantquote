@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
-import { Phase3LiveHarness, launchPhase3Browser, phase3BrowserOptions, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, launchPhase3Browser, phase3BrowserOptions, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
@@ -89,7 +89,7 @@ async function run() {
       status,
       actual,
       defectId,
-      evidence: `reports/phase3/batch11-release-results.json @ ${COMMIT}`,
+      evidence: `${phase3Artifact("batch11-release-results.json")} @ ${COMMIT}`,
     });
 
   const results = new Map();
@@ -316,24 +316,21 @@ async function run() {
         tscDetail = "tsc --noEmit failed";
       }
     }
-    if (!unitRes?.summary || !intRes?.summary) {
-      results.set("IQ-REL-0019", {
-        status: "Blocked",
-        note: `Blocked: unit/integration report JSONs missing (${tscDetail}; unit=${Boolean(unitRes)}, integration=${Boolean(intRes)}). Run via run-qa-pipeline.mjs.`,
-      });
-    } else {
-      const uPass = unitRes.summary.passed ?? 0;
-      const uFail = unitRes.summary.failed ?? 0;
-      const iPass = intRes.summary.passed ?? 0;
-      const iFail = intRes.summary.failed ?? 0;
-      const pFailed = pwRes?.stats?.unexpected ?? 0;
-      const pExpected = pwRes?.stats?.expected ?? 0;
-      const regOk = tscOk && uFail === 0 && iFail === 0 && pFailed === 0 && uPass > 0 && iPass > 0;
-      results.set("IQ-REL-0019", {
-        status: regOk ? "Pass" : "Fail",
-        note: `${tscDetail}; unit=${uPass}/${unitRes.summary.total} (fail=${uFail}); integration=${iPass}/${intRes.summary.total} (fail=${iFail}); playwright=${pExpected} unexpected=${pFailed}`,
-      });
-    }
+    const uPass = unitRes?.summary?.passed ?? 0;
+    const uFail = unitRes?.summary?.failed ?? 0;
+    const iPass = intRes?.summary?.passed ?? 0;
+    const iFail = intRes?.summary?.failed ?? 0;
+    const pFailed = pwRes?.stats?.unexpected ?? 0;
+    const pExpected = pwRes?.stats?.expected ?? 0;
+    const browserCurrent = Boolean(process.env.QA_RUN_ID) && pwRes?.config?.metadata?.qaRunId === process.env.QA_RUN_ID
+      && pwRes?.config?.metadata?.qaAppCommit === COMMIT;
+    const hasRegression = uPass > 0 && iPass > 0 && pExpected > 0 && browserCurrent
+      && process.env.QA_PHASE3_COMPLETE_BROWSER_EVIDENCE === "1";
+    const regressionFailed = uFail > 0 || iFail > 0 || (browserCurrent && pFailed > 0) || !tscOk;
+    results.set("IQ-REL-0019", {
+      status: regressionFailed ? "Fail" : hasRegression ? "Pass" : "Blocked",
+      note: `${tscDetail}; unit=${uPass} failed=${uFail}; integration=${iPass} failed=${iFail}; playwright=${pExpected} unexpected=${pFailed}; complete current regression=${hasRegression}`,
+    });
 
     // IQ-REL-0020: Dynamic scope boundaries (verify clean app/src/supabase working tree and branch boundary without silent catch pass)
     try {
@@ -362,21 +359,25 @@ async function run() {
 
     // IQ-REL-0021: Dynamic release gate evaluation (NEVER auto-pass when blockers or defects remain!)
     const otherBatches = [
-      "reports/phase3/batch2-pricing-results.json",
-      "reports/phase3/batch3-fields-results.json",
-      "reports/phase3/batch4-templates-results.json",
-      "reports/phase3/batch5-regional-results.json",
-      "reports/phase3/batch6-entitlements-results.json",
-      "reports/phase3/batch7-security-results.json",
-      "reports/phase3/batch8-10-e2e-results.json",
+      "batch2-pricing-results.json",
+      "batch3-fields-results.json",
+      "batch4-templates-results.json",
+      "batch5-regional-results.json",
+      "batch6-entitlements-results.json",
+      "batch7-security-results.json",
+      "batch8-10-e2e-results.json",
     ];
     let priorFails = 0;
     let priorBlocked = 0;
     let priorDeferred = 0;
     let priorDefects = 0;
+    let missingBatches = 0;
     for (const rel of otherBatches) {
-      const d = readJsonIfExists(rel);
-      if (!d) continue;
+      const d = readJsonIfExists(phase3Artifact(rel));
+      if (d?.commit !== COMMIT || !d.cases?.length) {
+        missingBatches += 1;
+        continue;
+      }
       for (const c of d.cases ?? []) {
         if (c.status === "Fail") priorFails += 1;
         else if (c.status === "Blocked") priorBlocked += 1;
@@ -384,9 +385,6 @@ async function run() {
       }
       priorDefects += (d.defects ?? []).length;
     }
-    const unitFails = unitRes?.summary?.failed ?? 0;
-    const intFails = intRes?.summary?.failed ?? 0;
-    const pwFails = pwRes?.stats?.unexpected ?? 0;
     const selfFails =
       [...results.values()].filter((r) => r.status === "Fail").length +
       supplemental.filter((s) => s.status === "Fail").length;
@@ -394,18 +392,18 @@ async function run() {
       Object.keys(MANUAL_BLOCKED).length +
       [...results.values()].filter((r) => r.status === "Blocked").length;
 
-    const totalOpenFailures = priorFails + priorDefects + unitFails + intFails + pwFails + selfFails;
+    const totalOpenFailures = priorFails + selfFails;
     const totalOpenBlocked = priorBlocked + selfBlocked;
 
-    if (totalOpenFailures > 0) {
+    if (totalOpenFailures > 0 || priorDefects > 0) {
       results.set("IQ-REL-0021", {
         status: "Fail",
-        note: `Release gate FAILED: openFailures=${totalOpenFailures} (batchFails=${priorFails}, defects=${priorDefects}, runnerFails=${unitFails + intFails + pwFails}, selfFails=${selfFails}).`,
+        note: `Release gate FAILED: openFailures=${totalOpenFailures} (batchFails=${priorFails}, selfFails=${selfFails}); open defect records=${priorDefects}.`,
       });
-    } else if (totalOpenBlocked > 0 || priorDeferred > 0) {
+    } else if (totalOpenBlocked > 0 || priorDeferred > 0 || missingBatches > 0) {
       results.set("IQ-REL-0021", {
         status: "Blocked",
-        note: `Release gate BLOCKED: 0 automated failures/defects, but ${totalOpenBlocked} manual/host/policy items remain Blocked and ${priorDeferred} billing items remain Deferred.`,
+        note: `Release gate BLOCKED: 0 automated failures/defects, but ${totalOpenBlocked} manual/host/policy items remain Blocked and ${priorDeferred} billing items remain Deferred. Missing batch reports: ${missingBatches}.`,
       });
     } else {
       results.set("IQ-REL-0021", {
@@ -453,7 +451,7 @@ async function run() {
     executionDetails,
     defects,
   };
-  writeFileSync(resolve(REPO_ROOT, "reports/phase3/batch11-release-results.json"), JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch11-release-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 11 Release complete: total=${cases.length}, pass=${pass}, fail=${fail}, blocked=${blocked}, defects=${defects.length}`);
   if (fail > 0 || defects.length > 0) process.exitCode = 1;
 }

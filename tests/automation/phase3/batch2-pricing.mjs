@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { publicationError } from "../../../src/domain/quote-publication.ts";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
@@ -76,7 +76,7 @@ async function run() {
       status,
       actual,
       defectId,
-      evidence: `reports/phase3/batch2-pricing-results.json @ ${COMMIT}`,
+      evidence: `${phase3Artifact("batch2-pricing-results.json")} @ ${COMMIT}`,
     });
   }
 
@@ -197,15 +197,20 @@ async function run() {
             await harness.saveDraft(owner, form, n.config ?? spec.pos.config);
             const pRes = await harness.publishForm(owner, form);
             let subStatus = null;
+            let persisted = null;
             if (pRes.status === 200) {
-              const sub = await harness.submitPublicEnquiry(form.slug, form.publishedVersion, n.answers);
+              const submissionKey = randomUUID();
+              const sub = await harness.submitPublicEnquiry(form.slug, form.publishedVersion, n.answers, { submissionKey });
               subStatus = sub.status;
+              if (n.inapplicableAnswer) {
+                persisted = Number(harness.runSql(`select count(*) from public.workspace_quote_enquiries where submission_key = '${submissionKey}'`));
+              }
             }
-            const rejected = n.expectIgnored
-              ? est?.totalCents === n.oracleCents && subStatus === 201
+            const rejected = n.inapplicableAnswer
+              ? est?.totalCents === n.oracleCents && subStatus === 422 && persisted === 0
               : est === null && (subStatus === 400 || subStatus === 422);
             if (!rejected) allOk = false;
-            notes.push(`${n.label}:est=${est?.totalCents ?? "null"},srv=${subStatus}`);
+            notes.push(`${n.label}:est=${est?.totalCents ?? "null"},srv=${subStatus}${persisted === null ? "" : `,stored=${persisted}`}`);
           }
         }
         if (allOk) {
@@ -444,7 +449,7 @@ async function run() {
         { label: "sedan ignores hidden", config: pc12Cfg, answers: { veh: "sedan" }, oracleCents: 10000, testServer: true },
       ],
       negatives: [
-        { type: "input", label: "forge hidden suvFee on sedan (ignored)", config: pc12Cfg, answers: { veh: "sedan", suvFee: true }, expectIgnored: true, oracleCents: 10000 },
+        { type: "input", label: "inapplicable SUV option supplied for sedan", config: pc12Cfg, answers: { veh: "sedan", suvFee: true }, inapplicableAnswer: true, oracleCents: 10000 },
         { type: "config", label: "circular ref", config: blankConfig({ fields: [chkField("a", 100, { when: { field: "b", equals: true } }), chkField("b", 100, { when: { field: "a", equals: true } })] }) },
       ],
     });
@@ -971,7 +976,7 @@ async function run() {
   const passCount = cases.filter((c) => c.status === "Pass").length;
   const failCount = cases.filter((c) => c.status === "Fail").length;
   const out = { batch: "Batch 2: Pricing cases", commit: COMMIT, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch2-pricing-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch2-pricing-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 2 Pricing complete: total=${cases.length}, pass=${passCount}, fail=${failCount}, defects=${defects.length}`);
   if (failCount > 0) {
     console.log("Defects:", JSON.stringify(defects, null, 2));

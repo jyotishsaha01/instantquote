@@ -305,7 +305,7 @@ test.describe("Batch D — Phase 4.8 Lead Management Dashboard & CSV Export (LM0
         const customer = new PublicQuotePage(anon.page);
         await anon.page.goto(`/quote/${form.slug}?via=shared`);
         await anon.page.getByLabel("Rooms").fill("3");
-        await customer.continueButton.click();
+        await expect(customer.nameInput).toBeVisible();
         await anon.page.getByLabel("Phone number").fill(phone);
         await anon.page.getByLabel(/Anything else we should know/u).fill(customerMessage);
         const requestReady = anon.page.waitForResponse((response) =>

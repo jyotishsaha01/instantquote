@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, relative, resolve } from "node:path";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 
@@ -43,14 +43,18 @@ function main() {
   if (process.env.QA_DISCOVERY_ONLY === "1" || process.env.INSTANTQUOTE_ENV === "production") {
     throw new Error("Phase 3 execution requires an isolated application environment.");
   }
-  mkdirSync(resolve(repoRoot, "reports/phase3"), { recursive: true });
-  rmSync(resolve(repoRoot, "reports/phase3-results.json"), { force: true });
+  const runsDir = resolve(repoRoot, "reports/runs");
+  mkdirSync(runsDir, { recursive: true });
+  const artifacts = mkdtempSync(resolve(runsDir, "phase3-"));
+  mkdirSync(resolve(artifacts, "evidence"));
+  console.log(`Phase 3 evidence directory: ${artifacts}`);
   let total = 0, pass = 0, fail = 0, blocked = 0, deferred = 0;
   const defects = [];
   const batchSummaries = [];
   let executionError = false;
   const childEnv = {
     ...process.env,
+    QA_PHASE3_ARTIFACTS: artifacts,
     ...(headed ? { QA_HEADED: "1" } : {}),
     ...(slowMo ? { QA_SLOW_MO: slowMo } : {}),
     ...(browser ? { QA_BROWSER: browser } : {}),
@@ -58,24 +62,39 @@ function main() {
 
   for (const item of selected) {
     console.log(`\n=== Phase 3 Batch: ${item.key} (${item.script}) ===`);
-    const resultPath = resolve(repoRoot, item.result);
-    rmSync(resultPath, { force: true });
-    const res = spawnSync(
-      process.execPath,
-      ["--disable-warning=ExperimentalWarning", "--experimental-strip-types", "--conditions=react-server", item.script],
-      { cwd: repoRoot, env: childEnv, stdio: "inherit" },
-    );
-    if (res.status !== 0) {
-      executionError = true;
-      batchSummaries.push({ batch: item.key, status: "error", exitCode: res.status ?? 1 });
-      continue;
+    const resultPath = resolve(artifacts, basename(item.result));
+    const logPath = resolve(artifacts, `${item.key}.log`);
+    const log = openSync(logPath, "wx", 0o600);
+    let res;
+    try {
+      res = spawnSync(
+        process.execPath,
+        ["--disable-warning=ExperimentalWarning", "--experimental-strip-types", "--conditions=react-server", item.script],
+        { cwd: repoRoot, env: childEnv, stdio: ["ignore", log, log] },
+      );
+    } finally {
+      closeSync(log);
     }
+    const batchEvidence = { batch: item.key, log: relative(repoRoot, logPath) };
     if (!existsSync(resultPath)) {
       executionError = true;
-      batchSummaries.push({ batch: item.key, status: "missing-result" });
+      batchSummaries.push({ ...batchEvidence, status: res.status === 0 ? "missing-result" : "error", exitCode: res.status ?? 1 });
+      console.error(`Batch did not produce a case report. See ${batchEvidence.log}.`);
       continue;
     }
-    const data = JSON.parse(readFileSync(resultPath, "utf8"));
+    let data;
+    try {
+      data = JSON.parse(readFileSync(resultPath, "utf8"));
+      if (!Array.isArray(data.cases) || !data.cases.length ||
+          (childEnv.QA_APP_COMMIT && data.commit !== childEnv.QA_APP_COMMIT)) {
+        throw new Error("Empty or mismatched case report.");
+      }
+    } catch (error) {
+      executionError = true;
+      batchSummaries.push({ ...batchEvidence, status: "invalid-result", reason: error.message });
+      continue;
+    }
+    if (res.status !== 0) executionError = true;
     const s = data.summary || {
       total: data.cases?.length ?? 0,
       pass: (data.cases || []).filter((c) => c.status === "Pass").length,
@@ -90,10 +109,11 @@ function main() {
     deferred += s.deferred || 0;
     const batchDefects = Array.isArray(data.defects) ? data.defects.length : 0;
     if (Array.isArray(data.defects)) defects.push(...data.defects);
-    batchSummaries.push({ batch: item.key, status: ((s.fail || 0) > 0 || (s.searchFailCount || 0) > 0 || batchDefects > 0) ? "failed" : "passed", ...s });
+    batchSummaries.push({ ...batchEvidence, ...s, status: res.status !== 0 || s.fail || s.searchFailCount || batchDefects ? "failed" : "passed" });
   }
 
   const summary = {
+    artifacts: relative(repoRoot, artifacts),
     generatedAt: new Date().toISOString(),
     runId: process.env.QA_RUN_ID ?? null,
     appCommit: process.env.QA_APP_COMMIT ?? null,
@@ -102,7 +122,9 @@ function main() {
     defects,
     batches: batchSummaries,
   };
-  writeFileSync(resolve(repoRoot, "reports/phase3-results.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
+  const json = JSON.stringify(summary, null, 2) + "\n";
+  writeFileSync(resolve(artifacts, "phase3-results.json"), json);
+  writeFileSync(resolve(repoRoot, "reports/phase3-results.json"), json);
 
   console.log(`\nPhase 3 Consolidated Summary: total=${total}, pass=${pass}, fail=${fail}, blocked=${blocked}, deferred=${deferred}, defects=${defects.length}`);
   if (executionError || pass === 0 || fail > 0 || defects.length > 0) {

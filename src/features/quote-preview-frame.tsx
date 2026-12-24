@@ -11,7 +11,18 @@ export const previewViewports = {
 } as const;
 export type PreviewDevice = keyof typeof previewViewports;
 
-const frameDocument = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Customer quotation preview</title></head><body><div id="quote-preview"></div></body></html>';
+// WebKit suppresses native control events in a script-sandboxed document, including
+// listeners installed by the parent React portal. Keep scripts disallowed by the
+// frame's own CSP while permitting those trusted parent-side listeners to run.
+const frameDocument = `<!doctype html><html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer quotation preview</title>
+</head>
+<body><div id="quote-preview"></div></body>
+</html>`;
 
 export function QuotePreviewFrame({ device, children, unavailable }: { device: PreviewDevice; children: ReactNode; unavailable?: boolean }) {
   const viewport = previewViewports[device];
@@ -53,7 +64,7 @@ export function QuotePreviewFrame({ device, children, unavailable }: { device: P
     <div className="quote-preview-window" style={{ width: available ? actualWidth * scale : "100%", height: available ? viewport.height * scale : 180 }}
       aria-busy={!target || unavailable} inert={unavailable}>
       <iframe title={`${viewport.label} customer preview`} ref={frame} srcDoc={frameDocument} onLoad={connect}
-        sandbox="allow-same-origin allow-forms" className="quote-preview-iframe"
+        sandbox="allow-same-origin allow-forms allow-scripts" className="quote-preview-iframe"
         style={{ width: actualWidth, height: viewport.height, transform: `scale(${scale})`, visibility: available && !unavailable ? undefined : "hidden" }} />
     </div>
     {target && createPortal(<main className={device === "embed" ? "public-embed quote-preview-canvas" : "public-page quote-preview-canvas"}>

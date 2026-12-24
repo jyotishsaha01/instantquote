@@ -61,6 +61,7 @@ import { calculateItemizedQuotation } from "../../helpers/financial-oracle.ts";
 import { inspectPdfBuffer } from "../../helpers/pdf-inspector.ts";
 import { createIssuedPrivateQuotation, openAnonymousSession } from "../../helpers/phase4-form-helpers.ts";
 import {
+  tabToPageControl,
   assertInteractiveGeometryAndNoOverlap,
   assertNoHorizontalOverflow,
   injectTransientNetworkFailure,
@@ -717,7 +718,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
 
         const discussBtn = anon.page.getByRole("button", { name: "Discuss with us" });
         await customerPage.acceptButton.focus();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(discussBtn).toBeFocused();
         await assertVisibleFocus(discussBtn, "Discuss with us button");
         await anon.page.keyboard.press("Enter");
@@ -728,9 +729,9 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         await expect(anon.page.locator('a[href^="tel:"]')).toHaveCount(0);
         await expect(anon.page.locator('a[href*="wa.me/"]')).toHaveCount(0);
         const messageField = anon.page.getByLabel("Your message");
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(mailtoLink).toBeFocused();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(messageField).toBeFocused();
         await messageField.fill("Question on kitchen scope");
         const parsedMailHref = await mailtoLink.getAttribute("href");
@@ -759,11 +760,11 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           });
         }
         const copyBtn = anon.page.getByRole("button", { name: "Copy message" });
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(copyBtn).toBeFocused();
-        await anon.page.keyboard.press("Shift+Tab");
+        await tabToPageControl(anon.page, true);
         await expect(messageField).toBeFocused();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(copyBtn).toBeFocused();
         await assertVisibleFocus(copyBtn, "Copy message button");
         await anon.page.keyboard.press("Enter");
@@ -859,7 +860,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
         const viewPdfBtn = anon.page.getByRole("button", { name: "View PDF" });
         const downloadPdfBtn = anon.page.getByRole("button", { name: "Download PDF" });
         await discussBtn.focus();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(viewPdfBtn).toBeFocused();
         await assertVisibleFocus(viewPdfBtn, "View PDF button");
         await anon.page.keyboard.press("Enter");
@@ -878,14 +879,14 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           requiredLabels: ["Open PDF in a new tab", "Close PDF"],
           label: "PDF preview controls must fit cleanly at 320px",
         });
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(pdfSection.getByRole("link", { name: "Open PDF in a new tab" })).toBeFocused();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(pdfSection.getByRole("button", { name: "Close PDF" })).toBeFocused();
         await anon.page.keyboard.press("Enter");
         await expect(pdfSection).toHaveCount(0);
         await expect(viewPdfBtn).toBeFocused();
-        await anon.page.keyboard.press("Tab");
+        await tabToPageControl(anon.page);
         await expect(downloadPdfBtn).toBeFocused();
         await assertVisibleFocus(downloadPdfBtn, "Download PDF button");
         const [pdfDownload] = await Promise.all([
@@ -934,7 +935,7 @@ test.describe("Batch F — Phase 4.11 Quotation Acceptance & Customer Communicat
           status: 503,
         });
         await anon.page.getByRole("button", { name: "Confirm acceptance", exact: true }).click();
-        await expect(anon.page.getByRole("alert")).toBeVisible();
+        await expect(anon.page.getByRole("alert").filter({ hasText: "Injected QA HTTP 503 fault" })).toBeVisible();
         expect(acceptFault.interceptedCount()).toBe(1);
         expect(
           harness.queryScalar(`select count(*)::int from public.workspace_quotation_acceptances where quotation_id = '${qId}'`),

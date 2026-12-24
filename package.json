@@ -39,7 +39,9 @@
     "qa:dashboard:open": "node tests/automation/scripts/open-dashboard.mjs",
     "qa:pipeline": "node tests/automation/scripts/run-qa-pipeline.mjs",
     "qa:all": "node tests/automation/scripts/run-qa-pipeline.mjs --scope=all",
-    "qa:all:headed": "node tests/automation/scripts/run-qa-pipeline.mjs --scope=all --headed"
+    "qa:all:headed": "node tests/automation/scripts/run-qa-pipeline.mjs --scope=all --headed",
+    "qa:all:isolated": "npm run backend:start && npm run qa:all; status=$?; npm run backend:stop; exit $status",
+    "qa:all:headed:isolated": "npm run backend:start && npm run qa:all:headed; status=$?; npm run backend:stop; exit $status"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1189.0",

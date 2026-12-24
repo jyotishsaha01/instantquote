@@ -66,6 +66,12 @@ export async function runSynchronizedRace<T>(
 /**
  * Checks zero horizontal overflow on desktop/tablet/320px viewports.
  */
+export function tabToPageControl(page: Page, reverse = false) {
+  // macOS WebKit exposes Safari's full page-control traversal through Option+Tab.
+  const fullTraversal = process.platform === "darwin" && page.context().browser()?.browserType().name() === "webkit";
+  return page.keyboard.press(`${fullTraversal ? "Alt+" : ""}${reverse ? "Shift+" : ""}Tab`);
+}
+
 export async function assertNoHorizontalOverflow(page: Page, tolerancePx = 2): Promise<void> {
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

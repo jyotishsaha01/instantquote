@@ -110,9 +110,15 @@ test.describe("Quotation Data Persistence and Guest Flow @phase2 @smoke @regress
         const guestPage = await guestContext.newPage();
         const publicQuote = new PublicQuotePage(guestPage);
         await publicQuote.gotoHosted(slug);
+        const submitted = guestPage.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/public-quotes/${slug}/enquiries` && response.request().method() === "POST");
         await publicQuote.submitEnquiry("Taylor Guest", syntheticEmail("guest"));
+        const response = await submitted;
+        expect(response.status()).toBe(201);
+        const { receipt: { reference } } = await response.json() as { receipt: { reference: string } };
         await expect(publicQuote.receiptHeading).toBeVisible();
-        await expect(publicQuote.referenceText).toHaveText(/^[0-9a-f-]{36}$/iu);
+        expect(reference).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/iu);
+        await expect(publicQuote.referenceText).toHaveText(reference);
       } finally {
         await guestContext.close();
       }

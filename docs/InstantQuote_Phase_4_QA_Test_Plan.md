@@ -538,6 +538,17 @@ The following changes are required for a working Phase 4 framework extension. Im
 | Failure diagnostics | Reuse existing failure reporter and HTML/JSON/JUnit/CSV outputs. Enable narrowly scoped failure screenshots/traces where safe (e.g. retain-on-failure) with sanitized synthetic fixtures and no credentials/private tokens exposed; use masking/redaction and avoid recording sensitive routes if evidence cannot be safely sanitized. Record exact repro/seed, actual/expected, case and requirement IDs, candidate, layer and error; group reproducible application defects separately from QA/framework defects and environment blockers. |
 | Workbook / evidence | Maintain original workbook as manual source. Link executed automated evidence in existing reports/traceability map; do not overwrite manual status or create duplicate workbooks per run. If automated export of workbook status is later approved, preserve human entries and only populate a separate automation evidence field/sheet. Report source vs actual executed coverage; require human evidence for manual-only checks. |
 
+#### Verified manual execution commands
+
+- Full local Phase 1–4 regression, including isolated backend startup and cleanup:
+  - `npm run qa:all:isolated`
+- Headed local browser regression, including isolated backend startup and cleanup:
+  - `npm run qa:all:headed:isolated`
+- The runner owns port `127.0.0.1:3014`, requires the tracked migrations and local Supabase/Mailpit services, and preserves sanitized evidence under `reports/` and namespaced run evidence under `reports/runs/`.
+- The current runner verifies 637 runnable browser variations and separates six static manual placeholders.
+- Before the Full workflow exists on the default branch, trigger hosted Full CI by pushing a unique `phase4-rc-*` tag whose commit is the approved candidate SHA. Never move or reuse an existing tag.
+- After the workflow is present on the default branch, open the repository’s **Actions** page, select **InstantQuote Full Regression**, choose **Run workflow**, and verify the displayed branch/tag/SHA before starting it.
+
 Pipeline self-tests must demonstrate: Phase 4 selection discovers/runs actual intended tests; phase2/phase3 still select old suites; all includes Phase 4 exactly as intended without redundant repeated executions; @all resolves to scope default; invalid/empty selection fails; intentional controlled assertion failure produces nonzero exit and artifact; blocked prerequisite fails required run; stale result is not aggregated; manual-only cases remain visible and not counted as executed. Do not trigger the full pipeline merely to prove documentation changes.
 
 ### 14.9 Manual/external gates that automation cannot close

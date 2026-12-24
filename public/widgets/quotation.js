@@ -31,7 +31,7 @@
   function launcher(link, options) {
     const children = [];
     if (options.style !== "text") {
-      const symbol = element("span", "iq-launch-symbol", "↗");
+      const symbol = element("span", "iq-launch-symbol", "\u2197");
       symbol.setAttribute("aria-hidden", "true");
       children.push(symbol);
     }
@@ -72,7 +72,7 @@
     const description = element("p", "", title);
     const headingGroup = element("div");
     headingGroup.append(heading, description);
-    const close = element("button", "iq-dialog-close", "×");
+    const close = element("button", "iq-dialog-close", "\u00d7");
     close.type = "button";
     close.setAttribute("aria-label", "Close quotation");
     const header = element("header", "iq-dialog-heading");
@@ -103,7 +103,7 @@
         path.searchParams.set("parent", window.origin);
         path.searchParams.set("display", "popup");
         if (preview) path.searchParams.set("placement", "popup-preview");
-        status.textContent = "Loading quotation…";
+        status.textContent = "Loading quotation\u2026";
         body.replaceChildren(status);
         frame = element("iframe", "iq-popup-frame");
         frame.title = title;
@@ -124,7 +124,7 @@
       failure = true;
       frame.hidden = true;
       status.hidden = false;
-      status.textContent = "The quotation couldn’t open here. You can open the hosted quotation below.";
+      status.textContent = "The quotation couldn\u2019t open here. You can open the hosted quotation below.";
     }
 
     close.addEventListener("click", () => dialog.close());

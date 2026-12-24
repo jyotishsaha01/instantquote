@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { enquiryEstimate } from "../../../src/domain/quote-enquiry.ts";
 import { resolveQuoteConditions } from "../../../src/domain/quote-conditions.ts";
@@ -114,7 +114,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B4-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch4-templates-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch4-templates-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, stage, severity, repro, expected, actual, caseIds) => {
     const id = `P3-TDEF-${String(defectCounter++).padStart(3, "0")}`;
@@ -135,10 +135,10 @@ async function run() {
       const cards = document.querySelectorAll("a[href*='/templates/'], article, [data-template-id]").length;
       return { totalImgs: imgs.length, broken, cards, textLen: document.body.innerText.trim().length };
     });
-    await page.screenshot({ path: "reports/phase3/evidence/batch4-templates-desktop.png", fullPage: false });
+    await page.screenshot({ path: phase3Artifact("evidence/batch4-templates-desktop.png"), fullPage: false });
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
-    await page.screenshot({ path: "reports/phase3/evidence/batch4-templates-mobile.png", fullPage: false });
+    await page.screenshot({ path: phase3Artifact("evidence/batch4-templates-mobile.png"), fullPage: false });
     galleryOk = stats.broken.length === 0 && stats.textLen > 200 && !overflow;
     galleryNote = `imgs=${stats.totalImgs}, broken=${stats.broken.length}, cards=${stats.cards}, mobileOverflow=${overflow}`;
   } finally {
@@ -299,7 +299,7 @@ async function run() {
   const pass = cases.filter((c) => c.status === "Pass").length;
   const fail = cases.filter((c) => c.status === "Fail").length;
   const out = { batch: "Batch 4: Template cases (350)", commit: COMMIT, summary: { total: cases.length, pass, fail, defects: defects.length }, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch4-templates-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch4-templates-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 4 Templates complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 15), null, 2));
 }

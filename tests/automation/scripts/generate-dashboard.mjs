@@ -410,7 +410,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
     externalAcceptanceGates: {},
   };
   const phase3SuiteRecord = pipelineSummary?.suites?.phase3 ?? null;
-  const phase3ExplicitlyNotRun = phase3SuiteRecord?.status === "not-run";
+  const phase3ExplicitlyNotRun = ["not-run", "blocked"].includes(phase3SuiteRecord?.status);
 
   // Determine which batches actually executed in this run to avoid mixing stale batch JSON files.
   let activeBatchKeys = null;
@@ -427,6 +427,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
     activeBatchKeys = new Set();
   }
 
+  const evidenceDirectory = phase3Results?.artifacts ?? "reports/phase3";
   const batches = [];
   const executedCaseMap = new Map();
   const supplementalCases = [];
@@ -436,7 +437,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
   const manifestCaseIds = new Set((manifest?.cases ?? []).map((c) => c.caseId));
 
   for (const def of PHASE3_BATCH_DEFS) {
-    const filePath = resolve(phase3Dir, def.file);
+    const filePath = resolve(repoRoot, evidenceDirectory, def.file);
     const shouldLoad = activeBatchKeys.has(def.key) && existsSync(filePath);
     const batchData = shouldLoad ? readJsonIfExists(filePath) : null;
     const batchCases = Array.isArray(batchData?.cases) ? batchData.cases : [];
@@ -464,7 +465,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
           ...c,
           normalizedStatus: st,
           batchKey: def.key,
-          batchFile: `reports/phase3/${def.file}`,
+          batchFile: `${evidenceDirectory}/${def.file}`,
         });
 
         if (!manifestCaseIds.has(c.caseId)) {
@@ -472,7 +473,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
             ...c,
             normalizedStatus: st,
             batchKey: def.key,
-            batchFile: `reports/phase3/${def.file}`,
+            batchFile: `${evidenceDirectory}/${def.file}`,
             sheet: def.sheet,
           });
         }
@@ -516,7 +517,7 @@ function summarizePhase3Results({ repoRoot, reportsDir, pipelineSummary, phase3R
       searchFailCount,
       defectsCount: Array.isArray(batchData?.defects) ? batchData.defects.length : 0,
       commit: batchData?.commit ?? null,
-      href: `./phase3/${def.file}`,
+      href: `./${evidenceDirectory.replace(/^reports\//, "")}/${def.file}`,
       exists: existsSync(filePath),
     });
   }
@@ -1448,7 +1449,7 @@ export function generateDashboard(options = {}) {
   const reportLinks = [
     { label: "Phase 3 Workbook (.xlsx)", href: "./phase3/InstantQuote_Phase_3_Comprehensive_QA_Test_Cases.xlsx", exists: existsSync(resolve(reportsDir, "phase3/InstantQuote_Phase_3_Comprehensive_QA_Test_Cases.xlsx")) },
     { label: "Phase 3 Consolidated JSON", href: "./phase3-results.json", exists: existsSync(resolve(reportsDir, "phase3-results.json")) },
-    { label: "Phase 3 Requirement Reconciliation", href: "./phase3/reconciliation-summary.json", exists: existsSync(resolve(reportsDir, "phase3/reconciliation-summary.json")) },
+    { label: "Phase 3 Requirement Reconciliation", href: `./${(phase3Results?.artifacts ?? "reports/phase3").replace(/^reports\//, "")}/reconciliation-summary.json`, exists: existsSync(resolve(repoRoot, phase3Results?.artifacts ?? "reports/phase3", "reconciliation-summary.json")) },
     { label: "Phase 3 Manifest JSON", href: "./phase3/manifest.json", exists: existsSync(resolve(reportsDir, "phase3/manifest.json")) },
     { label: "Phase 3 Checkpoint JSON", href: "./phase3/checkpoint.json", exists: existsSync(resolve(reportsDir, "phase3/checkpoint.json")) },
     { label: "Playwright HTML Report", href: "./html/index.html", exists: existsSync(resolve(reportsDir, "html/index.html")) },

@@ -802,7 +802,7 @@ test("business workspace management", async (t) => {
     assert.match(await (await owner.tab.request("/app/builder")).text(), /Private North draft/);
     assert.equal((await activate(owner, secondId)).status, 200);
     const builder = await owner.tab.request("/app/builder");
-    assert.match(builder.headers.get("cache-control"), /no-store/);
+    assert.equal(builder.headers.get("cache-control"), "private, no-store");
     assert.doesNotMatch(await builder.text(), /Private North draft/);
     const profile = await owner.tab.request(endpoint(secondId)).then((response) => response.json());
     assert.deepEqual([profile.industry, profile.countryCode, profile.website, profile.currency, profile.timeZone],
@@ -1005,7 +1005,7 @@ test("business workspace management", async (t) => {
     const draftPath = endpoint(secondId, "/draft") + "?form=" + form;
     const guide = "/app/onboarding?form=" + form;
     const dashboard = await owner.tab.request("/app");
-    assert.match(dashboard.headers.get("cache-control"), /no-store/);
+    assert.equal(dashboard.headers.get("cache-control"), "private, no-store");
     assert.match(await dashboard.text(), /Draft forms.*<strong>1<\/strong>.*No publications yet/);
     assert.match(await (await owner.tab.request(guide)).text(), /2 of .*6.* steps complete/);
 
@@ -4146,6 +4146,13 @@ test("Phase 3.1 trusted, versioned pricing on published forms", async (t) => {
     assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, distance: "1.1" }))).status, 422);
     assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, __tip: "custom:20001" }))).status, 422);
     assert.equal((await publicTab.save(path, "POST", payload(2, { ...answers, madeUp: "free" }))).status, 422);
+
+    const hiddenAnswerRequest = payload(2, { ...answers, hidden: true });
+    assert.equal((await publicTab.save(path, "POST", hiddenAnswerRequest)).status, 422);
+    const rejected = await service.from("workspace_quote_enquiries").select("id")
+      .eq("workspace_id", a.id).eq("form_id", form).eq("submission_key", hiddenAnswerRequest.submissionKey);
+    assert.equal(rejected.error, null);
+    assert.deepEqual(rejected.data, []);
 
     const submit = await publicTab.save(path, "POST", currentRequest);
     assert.equal(submit.status, 201);

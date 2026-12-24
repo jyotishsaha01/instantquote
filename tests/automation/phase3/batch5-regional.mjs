@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { Phase3LiveHarness, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
 import { launchCountry, marketTimeZone, regionalSettings } from "../../../src/domain/markets.ts";
 import { searchOfficialTemplates } from "../../../src/domain/template-search.ts";
@@ -58,7 +58,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B5-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch5-regional-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch5-regional-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, severity, repro, expected, actual, caseIds) => {
     const id = `P3-RDEF-${String(defectCounter++).padStart(3, "0")}`;
@@ -117,7 +117,7 @@ async function run() {
       await searchInput.fill("cleening");
       await page.waitForTimeout(300);
       const typoHasCleaning = await page.evaluate(() => /cleaning/i.test(document.body.innerText));
-      await page.screenshot({ path: "reports/phase3/evidence/batch5-template-search.png" });
+      await page.screenshot({ path: phase3Artifact("evidence/batch5-template-search.png") });
       await searchInput.fill("zzzznonexistent999");
       await page.waitForTimeout(300);
       const emptyStateOk = await page.evaluate(() => !/Standard home cleaning/i.test(document.body.innerText));
@@ -232,7 +232,7 @@ async function run() {
     executionDetails,
     defects,
   };
-  writeFileSync("reports/phase3/batch5-regional-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch5-regional-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 5 Regional complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}, searchFailCount=${searchFailCount}, uiSearchOk=${uiSearchOk}`);
   console.log("Search checks:", JSON.stringify(searchChecks));
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 10), null, 2));

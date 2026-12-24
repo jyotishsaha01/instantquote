@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID, createHmac } from "node:crypto";
-import { Phase3LiveHarness, CookieSession, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
+import { Phase3LiveHarness, phase3Artifact, CookieSession, launchPhase3Browser, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
 import { builtInCatalogue } from "../../../src/domain/product-catalogue.ts";
@@ -50,7 +50,7 @@ async function run() {
   const recordDetail = (caseId, variant, actor, status, actual, defectId = "") =>
     executionDetails.push({
       runId: `B10-${executionDetails.length + 1}`, caseId, variant, commit: COMMIT, env: ENV_LABEL,
-      actor, status, actual, defectId, evidence: `reports/phase3/batch8-10-e2e-results.json @ ${COMMIT}`,
+      actor, status, actual, defectId, evidence: `${phase3Artifact("batch8-10-e2e-results.json")} @ ${COMMIT}`,
     });
   const addDefect = (title, severity, repro, expected, actual, caseIds) => {
     const id = `P3-E2E-${String(defectCounter++).padStart(3, "0")}`;
@@ -72,7 +72,7 @@ async function run() {
       const p1 = await ctx1.newPage();
       await p1.goto(`${baseURL}/sample`, { waitUntil: "networkidle" });
       const sampleText = await p1.evaluate(() => document.body.innerText.trim().length);
-      await p1.screenshot({ path: "reports/phase3/evidence/e2e-sample.png" });
+      await p1.screenshot({ path: phase3Artifact("evidence/e2e-sample.png") });
       const ctx2 = await browser.newContext();
       const p2 = await ctx2.newPage();
       await p2.goto(`${baseURL}/sample`, { waitUntil: "networkidle" });
@@ -304,7 +304,7 @@ async function run() {
       // FND-005: Landing entry points
       await page.goto(`${baseURL}/`, { waitUntil: "networkidle" });
       const landingLinks = await page.locator("a[href*='/templates'], a[href*='/signup'], a[href*='/sample'], a[href*='/login']").count();
-      await page.screenshot({ path: "reports/phase3/evidence/e2e-landing.png" });
+      await page.screenshot({ path: phase3Artifact("evidence/e2e-landing.png") });
       results.set("IQ-E2E-0041", { ok: landingLinks >= 2, note: `Landing page entry points found=${landingLinks}` });
 
       // FND-004: Sign-in failure retest
@@ -315,7 +315,7 @@ async function run() {
       await page.waitForTimeout(1500);
       const loginErrUrl = page.url();
       const loginErrText = await page.evaluate(() => document.body.innerText);
-      await page.screenshot({ path: "reports/phase3/evidence/e2e-login-fail.png" });
+      await page.screenshot({ path: phase3Artifact("evidence/e2e-login-fail.png") });
       results.set("IQ-E2E-0040", { ok: loginErrUrl.includes("/login") && loginErrText.length > 20, note: `Sign-in failure cleanly displayed at ${loginErrUrl}` });
 
       // Sign in validly for FND-002 navigation retest
@@ -368,7 +368,7 @@ async function run() {
   const fail = cases.filter((c) => c.status === "Fail").length;
   const blocked = cases.filter((c) => c.status === "Blocked").length;
   const out = { batch: "Batch 8-10: E2E and manual (43)", commit: COMMIT, summary: { total: cases.length, pass, fail, blocked, defects: defects.length }, cases, executionDetails, defects };
-  writeFileSync("reports/phase3/batch8-10-e2e-results.json", JSON.stringify(out, null, 2));
+  writeFileSync(phase3Artifact("batch8-10-e2e-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 8-10 E2E complete: total=${cases.length}, pass=${pass}, fail=${fail}, blocked=${blocked}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects, null, 2));
 }

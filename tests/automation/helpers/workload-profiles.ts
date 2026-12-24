@@ -69,7 +69,7 @@ const HARD_LIMITS = {
 } as const;
 
 export function resolveWorkloadProfile(raw = process.env.QA_WORKLOAD_PROFILE): BoundedWorkloadProfile {
-  const normalized = (raw ?? "light").trim().toLowerCase();
+  const normalized = raw?.trim().toLowerCase() || "light";
   if (normalized !== "light" && normalized !== "moderate" && normalized !== "heavy") {
     throw new Error(`Unsupported QA_WORKLOAD_PROFILE="${raw}". Expected light | moderate | heavy.`);
   }
