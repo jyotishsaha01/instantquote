@@ -155,9 +155,8 @@ export function buildPlaywrightSelection(scope, opts, phase4Batches) {
     args.push(scope === "all" ? `specs/(?!phase4/)|specs/${phase4}` : `specs/${phase4}`);
   }
   if (grep) args.push("--grep", grep);
-  if (opts.rawGrep !== "@stress" && opts.rawGrep !== "@endurance") {
-    args.push("--grep-invert", "@stress|@endurance");
-  }
+  const excludedTags = ["@stress", "@endurance", ...(opts.ciLevel === "functional" ? ["@security"] : [])];
+  if (opts.rawGrep !== "@stress" && opts.rawGrep !== "@endurance") args.push("--grep-invert", excludedTags.join("|"));
   if (opts.browser) args.push("--project", opts.browser);
   if (opts.headed) args.push("--headed");
   return args;
@@ -169,9 +168,11 @@ function parsePipelineOptions() {
   const ciLevel = env.QA_CI_LEVEL;
   const validateOnly = args.includes("--validate-selection");
   if (ciLevel) {
-    if (!["quick", "full"].includes(ciLevel)) throw new Error("Unknown CI regression level.");
+    if (!["quick", "full", "functional"].includes(ciLevel)) throw new Error("Unknown CI regression level.");
+    const functional = ciLevel === "functional";
     return {
-      validateOnly, ciLevel, scope: "all", rawGrep: ciLevel === "quick" ? quickGrep : "", phase3Batch: "all",
+      validateOnly, ciLevel, scope: "all", rawGrep: ciLevel === "quick" ? quickGrep : "",
+      phase3Batch: functional ? "pricing,fields,templates,regional,entitlements,e2e,release" : "all",
       phase4Batch: "all", headed: false, slowMo: "", browser: ciLevel === "quick" ? "chromium" : "",
       workload: "", qaSource: "native",
     };
@@ -280,6 +281,30 @@ async function main() {
   if (opts.ciLevel) pwArgs.push("--retries=0");
   const discovered = runPlaywright ? listPlaywrightSelection(pwArgs, browserEnv) : null;
   if (opts.ciLevel) assertCiBrowserSelection(opts.ciLevel, discovered.report);
+  if (opts.ciLevel === "functional") {
+    const fullSelection = buildPlaywrightSelection(scope, { ...opts, ciLevel: "full", rawGrep: "" }, phase4Batches);
+    const complete = listPlaywrightSelection(fullSelection, browserEnv);
+    const selectedIds = new Set(discovered.inventory.map(({id, projectName}) => JSON.stringify([id, projectName])));
+    const omitted = complete.inventory.filter(({id, projectName}) =>
+      !selectedIds.has(JSON.stringify([id, projectName])));
+    const unexpectedOmissions = omitted.filter(({title}) => !/@security\b/u.test(title));
+    if (unexpectedOmissions.length) {
+      throw new Error(`Functional selection omitted ${unexpectedOmissions.length} scenarios not tagged @security.`);
+    }
+    const phase3Manifest = JSON.parse(readFileSync(resolve(repoRoot, "reports/phase3/manifest.json"), "utf8"));
+    discovered.excludedCoverage = {
+      playwrightSecurityVariations: Object.fromEntries(
+        Object.entries(Object.groupBy(omitted, ({projectName}) => projectName))
+          .map(([browser, rows]) => [browser, rows.length]),
+      ),
+      totalPlaywrightSecurityVariations: omitted.length,
+      phase3SecurityBatch: "Unverified",
+      phase3SecurityCases: phase3Manifest.cases.filter(({sheet}) => sheet === "Security cases").length,
+      phase4StressAndEndurance: "Unverified; retained as separately opt-in workload suites.",
+      productionAndManualGates: "Unverified; local-only tests do not activate external providers or physical devices.",
+      fullRegressionGate: "Unverified",
+    };
+  }
   if (discovered) {
     if (!discovered.variations || (scope === "phase4" && !discovered.phase4Variations)) {
       throw new Error("Playwright selected zero runnable tests for the requested scope, batch, browser and suite.");
@@ -292,6 +317,7 @@ async function main() {
       mkdirSync(reportsDir, { recursive: true });
       writeFileSync(resolve(reportsDir, "ci-discovery-private.json"), JSON.stringify({
         runId, commit: process.env.QA_APP_COMMIT, playwrightSelection: discovered.inventory,
+        ...(discovered.excludedCoverage && { excludedCoverage: discovered.excludedCoverage }),
       }), { mode: 0o600 });
     }
     console.log(
@@ -508,6 +534,7 @@ async function main() {
       },
       overallStatus,
       ...(discovered && { playwrightSelection: discovered.inventory }),
+      ...(discovered?.excludedCoverage && { excludedCoverage: discovered.excludedCoverage }),
       suites,
     };
 

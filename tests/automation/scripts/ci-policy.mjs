@@ -34,18 +34,20 @@ export function assertCiBrowserSelection(level, report) {
   const needs = (name, predicate) => {
     if (!predicate) throw new Error(`Missing required Playwright selection: ${name}.`);
   };
-  if (level === "full") {
+  if (level === "full" || level === "functional") {
     const all = readdirSync(resolve(import.meta.dirname, "../specs"), { recursive: true })
       .filter((file) => file.endsWith(".spec.ts") && file !== "phase4/batch-i-stress-endurance.spec.ts");
     const chromiumFiles = new Set((groups.chromium ?? []).map(({selection}) => selection.file));
-    for (const file of all) needs(`Chromium spec ${file}`, chromiumFiles.has(file));
+    if (level === "full") {
+      for (const file of all) needs(`Chromium spec ${file}`, chromiumFiles.has(file));
+    }
   }
   for (const browser of browsers) {
     const items = groups[browser] ?? [];
     const has = (file, title = "") => items.some(({selection}) =>
       selection.file.startsWith(file) && selection.title.startsWith(title));
     needs(`${browser}: Phase 2 UI`, has("ui/"));
-    if (browser === "chromium") {
+    if (browser === "chromium" && level !== "functional") {
       needs("Phase 2 authorization", has("api/auth-and-roles.spec.ts"));
       needs("Phase 2 tenant isolation", has("api/tenant-isolation.spec.ts"));
     }
@@ -57,6 +59,25 @@ export function assertCiBrowserSelection(level, report) {
     }
     needs(`${browser}: Phase 3 compatibility`, has("phase3/"));
     for (const batch of "abcdefghij") needs(`${browser}: Phase 4 batch ${batch}`, has(`phase4/batch-${batch}-`));
+    if (level === "functional") {
+      if (items.some(({selection}) => /@security\b/u.test(selection.title))) {
+        throw new Error(`${browser}: Functional Regression must not select @security-tagged scenarios.`);
+      }
+      for (const [file, title] of [
+        ["phase4/batch-b-customer-experience.spec.ts", "IQ-P4-02-CE18-PARITY:"],
+        ["phase4/batch-c-integrations-popup.spec.ts", "IQ-P4-03-TC006 IQ-P4-03-TC008"],
+        ["phase4/batch-c-integrations-popup.spec.ts", "IE25:"],
+        ["phase4/batch-c-integrations-popup.spec.ts", "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX:"],
+        ["phase4/batch-j-prior-regression-release.spec.ts", "IQ-P4-E2E-TC025:"],
+      ]) needs(`${browser}: previous functional regression ${title}`, has(file, title));
+      if (browser === "firefox") {
+        needs("firefox: previous notification regression", has(
+          "phase4/batch-g-email-notifications.spec.ts",
+          "IQ-P4-13-TC001:",
+        ));
+      }
+      continue;
+    }
     for (const [file, title] of browserExclusions) needs(`${browser}: ${title}`, has(`phase4/${file}.spec.ts`, title));
   }
 }

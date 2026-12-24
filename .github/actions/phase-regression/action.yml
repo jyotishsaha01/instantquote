@@ -2,12 +2,12 @@ name: InstantQuote isolated regression
 description: Run the existing regression pipeline against an isolated local application.
 inputs:
   level:
-    description: Quick or full regression
+    description: Quick, functional or full regression
     required: true
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: '24.23.0'
         cache: npm
@@ -22,7 +22,7 @@ runs:
         set -euo pipefail
         case "$QA_LEVEL" in
           quick) browsers=(chromium) ;;
-          full) browsers=(chromium firefox webkit) ;;
+          full|functional) browsers=(chromium firefox webkit) ;;
           *) exit 2 ;;
         esac
         pg_bin="$(pg_config --bindir 2>/dev/null || true)"
@@ -90,7 +90,7 @@ runs:
         fi
     - name: Upload sanitized CI evidence
       if: always()
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         path: reports/ci/

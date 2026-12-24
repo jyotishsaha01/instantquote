@@ -1,232 +1,55 @@
-name: InstantQuote Scoped Manual Regression
+name: InstantQuote Functional Regression
 
 on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Reviewed candidate commit SHA (40 lowercase hexadecimal characters)
-        required: true
+        description: Optional reviewed candidate commit SHA (40 lowercase hexadecimal characters)
+        required: false
         type: string
 
 permissions:
   contents: read
 
 jobs:
-  scoped:
-    name: Scoped regression (coverage outside selection is Unverified)
+  functional:
+    name: Functional regression (excluded coverage is Unverified)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      CI: 'true'
-      NEXT_TELEMETRY_DISABLED: '1'
-      AWS_EC2_METADATA_DISABLED: 'true'
-      INSTANTQUOTE_ENV: local
-      INSTANTQUOTE_SES_SEND_ENABLED: '0'
-      INSTANTQUOTE_APP_ORIGIN: http://127.0.0.1:3014
-      PW_BASE_URL: http://127.0.0.1:3014
-      PW_REUSE_SERVER: '0'
-      QA_TRACE_MODE: 'off'
-      QA_CI_LEVEL: scoped
-      QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-scoped
-      QA_APP_COMMIT: ${{ github.sha }}
-      QA_FRAMEWORK_COMMIT: ${{ github.sha }}
+    timeout-minutes: 100
     steps:
-      - name: Verify reviewed candidate
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify selected commit and regression runner
         shell: bash
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           set -euo pipefail
-          case "$GITHUB_REF" in
-            refs/heads/phase4-qa-integration|refs/heads/main) ;;
-            *) echo "::error::Select phase4-qa-integration or main."; exit 1 ;;
-          esac
-          if [[ ! "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ || "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
-            echo "::error::Dispatch commit differs from the reviewed candidate. No tests ran."
+          actual="$(git rev-parse HEAD)"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "::error::Checkout does not match the selected commit. No tests ran."
             exit 1
           fi
-          printf 'Reviewed candidate: %s at %s\n' "$GITHUB_REF" "$GITHUB_SHA"
-
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        id: checkout
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Verify checkout and scoped runner dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          for file in package-lock.json tests/pricing.test.ts tests/universal-pricing.test.ts \
-            tests/automation/playwright.config.ts tests/automation/reporters/ci-progress.ts \
-            tests/automation/specs/phase4/batch-b-hosted-pages.spec.ts; do
+          if [[ -n "$EXPECTED_SHA" ]]; then
+            if [[ ! "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ || "$EXPECTED_SHA" != "$actual" ]]; then
+              echo "::error::Selected commit differs from expected_sha. No tests ran."
+              exit 1
+            fi
+            echo "Expected SHA verified: $EXPECTED_SHA"
+          fi
+          for file in .github/actions/phase-regression/action.yml \
+            tests/automation/scripts/ci-regression.mjs \
+            tests/automation/scripts/run-qa-pipeline.mjs \
+            tests/automation/phase3/run-phase3.mjs; do
             if [[ ! -f "$file" ]]; then
-              echo "::error::Selected branch lacks scoped regression dependencies. No tests ran."
+              echo "::error::Selected ref lacks a required functional runner file: $file. No tests ran."
               exit 1
             fi
           done
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+          printf 'Selected ref: %s\nExecuted commit SHA: %s\n' "$GITHUB_REF" "$actual"
+      - uses: ./.github/actions/phase-regression
         with:
-          node-version: '24.23.0'
-          cache: npm
-
-      - name: Prepare isolated local runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          test ! -e .env.local
-          npm ci > "$RUNNER_TEMP/scoped-install.log" 2>&1
-          pg_bin="$(pg_config --bindir 2>/dev/null || true)"
-          if [[ ! -x "$pg_bin/initdb" || ! -x "$pg_bin/pg_ctl" || ! -x "$pg_bin/psql" ]]; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends postgresql libpq-dev
-            pg_bin="$(pg_config --bindir)"
-          fi
-          test -x "$pg_bin/initdb" && test -x "$pg_bin/pg_ctl" && test -x "$pg_bin/psql"
-          export PATH="$pg_bin:$PATH"
-          echo "$pg_bin" >> "$GITHUB_PATH"
-          ./node_modules/.bin/playwright install --with-deps chromium
-          npm run backend:start > "$RUNNER_TEMP/scoped-backend.log" 2>&1
-          npm run build -- --webpack > "$RUNNER_TEMP/scoped-build.log" 2>&1
-
-      - name: Run pricing and hosted publication checks
-        id: execute
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          (
-            while sleep 30; do echo "Scoped regression heartbeat: tests still running."; done
-          ) &
-          heartbeat=$!
-          trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
-          echo "Running pricing unit tests."
-          pricing_exit=0
-          node --conditions=react-server --test \
-            --test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs \
-            --test-reporter-destination="$RUNNER_TEMP/scoped-pricing.json" \
-            tests/pricing.test.ts tests/universal-pricing.test.ts \
-            > "$RUNNER_TEMP/scoped-pricing.log" 2>&1 || pricing_exit=$?
-          echo "Pricing unit test process exited: $pricing_exit"
-
-          echo "Running hosted publication in Chromium."
-          export PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/scoped-playwright.json"
-          browser_exit=0
-          ./node_modules/.bin/playwright test --config=tests/automation/playwright.config.ts \
-            --project=chromium --workers=1 --retries=0 \
-            --reporter=./tests/automation/reporters/ci-progress.ts,json \
-            'phase4/batch-b-hosted-pages\.spec\.ts$' --grep 'IQ-P4-01-TC001:' 2>&1 \
-            | tee "$RUNNER_TEMP/scoped-browser.log" \
-            | sed -nE '/^QA progress browser=chromium passed=[0-9]+ failed=[0-9]+ skipped=[0-9]+ remaining=[0-9]+$/p' \
-            || browser_exit=$?
-          echo "Hosted publication process exited: $browser_exit"
-          test "$pricing_exit" -eq 0 && test "$browser_exit" -eq 0
-
-      - name: Reconcile and publish sanitized scoped results
-        if: ${{ always() && steps.checkout.outcome == 'success' }}
-        shell: bash
-        env:
-          EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          temp = Path(os.environ["RUNNER_TEMP"])
-          artifact = temp / "scoped-evidence"
-          artifact.mkdir()
-
-          def report(name):
-              try:
-                  return json.loads((temp / name).read_text())
-              except (OSError, ValueError):
-                  return {}
-
-          def count(stats, key):
-              value = stats.get(key)
-              return value if type(value) is int and value >= 0 else 0
-
-          def specs(suites):
-              for suite in suites:
-                  yield from suite.get("specs", [])
-                  yield from specs(suite.get("suites", []))
-
-          pricing = report("scoped-pricing.json")
-          browser = report("scoped-playwright.json")
-          expected_files = {"tests/pricing.test.ts", "tests/universal-pricing.test.ts"}
-          pricing_rows = pricing.get("tests", [])
-          pricing_ok = {row.get("file") for row in pricing_rows} == expected_files and all(
-              row.get("status") == "passed" for row in pricing_rows
-          )
-          pricing_stats = pricing.get("summary", {})
-          pricing_ok = pricing_ok and count(pricing_stats, "total") == len(pricing_rows) == count(pricing_stats, "passed")
-          browser_specs = list(specs(browser.get("suites", [])))
-          browser_rows = [(spec, row) for spec in browser_specs for row in spec.get("tests", [])]
-          browser_ok = len(browser_rows) == 1 and all(
-              spec.get("title", "").startswith("IQ-P4-01-TC001:")
-              and row.get("projectName") == "chromium"
-              and row.get("expectedStatus") == "passed"
-              and row.get("status") == "expected"
-              and [result.get("status") for result in row.get("results", [])] == ["passed"]
-              for spec, row in browser_rows
-          )
-          executed = os.environ["EXECUTION_OUTCOME"] == "success"
-          verified = pricing_ok and browser_ok and executed
-          browser_stats = browser.get("stats", {})
-          result = {
-              "scope": "scoped regression",
-              "commit": os.environ["GITHUB_SHA"],
-              "ref": os.environ["GITHUB_REF"],
-              "run_id": os.environ["GITHUB_RUN_ID"],
-              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
-              "gate": "Passed" if verified else "Failed",
-              "outside_selection": "Unverified",
-              "pricing_unit": {
-                  "files": sorted(expected_files),
-                  "status": "Passed" if pricing_ok else ("Failed" if pricing else "Unverified"),
-                  **{key: count(pricing_stats, key) for key in ("total", "passed", "failed", "skipped")},
-              },
-              "hosted_publication": {
-                  "scenario": "IQ-P4-01-TC001",
-                  "browser": "chromium",
-                  "status": "Passed" if browser_ok else ("Failed" if browser else "Unverified"),
-                  **{key: count(browser_stats, key) for key in ("expected", "unexpected", "flaky", "skipped")},
-              },
-              "full_regression_gate": "Unverified",
-          }
-          (artifact / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
-          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-              summary.write(
-                  "## Scoped regression\n\n"
-                  f"Candidate: `{result['commit']}`\n\n"
-                  f"- Pricing unit tests: **{result['pricing_unit']['status']}**\n"
-                  f"- Chromium hosted publication: **{result['hosted_publication']['status']}**\n"
-                  "- All other scenarios and release gates: **Unverified by this run**\n"
-              )
-          if not verified:
-              raise SystemExit("Scoped run failed or did not reconcile with the expected selection.")
-          PY
-
-      - name: Stop disposable services
-        if: ${{ always() && steps.checkout.outcome == 'success' }}
-        shell: bash
-        run: |
-          if [[ -f .supabase-local/runtime-home ]]; then
-            npm run backend:stop > "$RUNNER_TEMP/scoped-stop.log" 2>&1 || {
-              echo "::warning::Cleanup did not complete before runner disposal."
-            }
-          fi
-
-      - name: Upload sanitized scoped evidence
-        if: ${{ always() && steps.checkout.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: scoped-regression-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/scoped-evidence/summary.json
-          if-no-files-found: error
-          retention-days: 7
+          level: functional

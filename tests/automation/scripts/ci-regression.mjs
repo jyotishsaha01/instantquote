@@ -66,13 +66,15 @@ async function ready() {
 }
 
 async function run() {
-  if (!["quick", "full"].includes(level) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+  if (!["quick", "full", "functional"].includes(level) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
     throw new Error("The worktree does not match the selected commit.");
   }
-  const records = { runId, commit, stages: Object.fromEntries(phases.map((name) => [name, "not-run"])) };
+  const records = {
+    runId, commit, stages: Object.fromEntries(phases.map((name) => [name, "not-run"])), stageDurationsMs: {},
+  };
   const save = () => writeFileSync(summaryFile, JSON.stringify(records), { mode: 0o600 });
   save();
   async function stage(name, command, args, env = {}, acceptable = () => true) {
@@ -104,6 +106,7 @@ async function run() {
     }
     const passed = status === 0 && acceptable();
     records.stages[name] = passed ? "passed" : "failed";
+    records.stageDurationsMs[name] = Date.now() - started;
     save();
     console.log(`${name}: ${records.stages[name]} in ${elapsed()}s.`);
     return passed;
@@ -170,7 +173,7 @@ function stepTrace(steps, depth = 0) {
   }));
 }
 
-function readBrowserReport(pipeline, found) {
+function readBrowserReport(pipeline, found, secrets) {
   const results = readJson(resolve(root, "reports/results.json"));
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
   const proof = reconcilePlaywrightEvidence(results, inventory, { runId, appCommit: commit, qaCommit: commit }, approvedBrowserExclusion);
@@ -180,18 +183,25 @@ function readBrowserReport(pipeline, found) {
     const test = actual.get(JSON.stringify([selection.id, selection.projectName]));
     const outcome = attemptOutcome(test, matching);
     const external = matching && test ? approvedBrowserExclusion(selection, test) : undefined;
+    const durationMs = (test?.results ?? []).reduce((total, result) =>
+      total + (Number.isFinite(result.duration) ? result.duration : 0), 0);
     return {
-      ...selection, outcome, ...(external && { obligation: external }),
+      ...selection, outcome, durationMs, ...(external && { obligation: external }),
       ...(matching && outcome !== "passed" && !external && {
         trace: (test?.results ?? []).map(({status, steps, error}) => ({
           status, steps: stepTrace(steps),
+          ...(error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
           ...(error?.location && { failureAt: { file: safeFile(error.location.file), line: error.location.line } }),
         })),
       }),
     };
   }), ({projectName}) => projectName);
   return {
-    projects: Object.fromEntries(Object.entries(browser).map(([project, rows]) => [project, { counts: countOutcomes(rows), rows }])),
+    projects: Object.fromEntries(Object.entries(browser).map(([project, rows]) => [project, {
+      counts: countOutcomes(rows),
+      durationMs: rows.reduce((total, row) => total + row.durationMs, 0),
+      rows,
+    }])),
     gate: proof.completePass,
     missing: proof.missing.length,
     unexpected: proof.unexpected.length,
@@ -201,26 +211,45 @@ function readBrowserReport(pipeline, found) {
   };
 }
 
-function readPhase3(current) {
+function readPhase3(current, secrets) {
   const summary = current && readJson(resolve(root, "reports/phase3-results.json"));
   const sameCommit = summary && summary.runId === runId && summary.appCommit === commit &&
     /^reports\/runs\/phase3-[A-Za-z0-9]+$/.test(summary.artifacts ?? "");
+  const selectedBatches = new Set(sameCommit ? summary.selectedBatches ?? [] : []);
   const manifest = readJson(resolve(root, "reports/phase3/manifest.json"));
   const results = Object.fromEntries(Object.entries(phase3Reports).map(([batch, [name]]) => {
+    const expected = new Set(expectedPhase3Cases(batch, manifest));
+    if (level === "functional" && batch === "security" && !selectedBatches.has(batch)) {
+      const rows = [...expected].map((caseId) => ({
+        caseId, outcome: "not-run", obligation: "Security-specific Phase 3 batch excluded; Unverified",
+      }));
+      return [batch, {
+        status: "unverified",
+        durationMs: 0,
+        counts: countOutcomes(rows),
+        missing: [...expected],
+        rows,
+      }];
+    }
     const report = sameCommit && readJson(resolve(root, summary.artifacts, `${name}-results.json`));
-    const reported = sameCommit && summary.batches?.some((row) => row.batch === batch && row.status === "passed");
+    const batchSummary = sameCommit && summary.batches?.find((row) => row.batch === batch);
+    const reported = batchSummary?.status === "passed";
     const rows = report?.commit === commit && Array.isArray(report.cases) ? report.cases.map((row) => ({
       caseId: row.caseId,
       ...phase3Disposition(row),
+      ...(row.status === "Fail" && {
+        ...(row.defectId && { defectId: row.defectId }),
+        ...(row.actualResult && { details: redactSensitive(String(row.actualResult), secrets).slice(0, 1000) }),
+      }),
     })) : [];
-    const expected = new Set(expectedPhase3Cases(batch, manifest));
     const actual = new Set(rows.map(({caseId}) => caseId));
     const missing = [...expected].filter((id) => !actual.has(id));
     const valid = expected.size > 0 && actual.size === rows.length && expected.size === actual.size
       && !missing.length && rows.every(({outcome, unexpected}) => outcome !== "failed" && !unexpected)
-      && !report.defects?.length;
+      && !report?.defects?.length;
     return [batch, {
       status: valid && reported ? "passed" : rows.length ? "failed" : "not-run",
+      durationMs: batchSummary?.durationMs ?? 0,
       counts: countOutcomes([...rows, ...missing.map(() => ({outcome: "not-run"}))]), missing, rows,
     }];
   }));
@@ -231,14 +260,16 @@ function publish() {
   mkdirSync(output, { recursive: true, mode: 0o700 });
   const stagesFile = readJson(summaryFile);
   const stages = stagesFile?.runId === runId && stagesFile.commit === commit ? stagesFile.stages : {};
+  const stageDurationsMs = stagesFile?.runId === runId && stagesFile.commit === commit
+    ? stagesFile.stageDurationsMs ?? {} : {};
   const candidate = readJson(resolve(root, "reports/pipeline-summary.json"));
   const pipeline = candidate?.runId === runId && candidate.commit === commit && candidate.qaCommit === commit ? candidate : undefined;
   const discovery = readJson(resolve(root, "reports/ci-discovery-private.json"));
   const found = discovery?.runId === runId && discovery.commit === commit ? discovery : undefined;
-  const browser = readBrowserReport(pipeline, found);
-  const phase3 = level === "full" ? readPhase3(pipeline) : undefined;
   if (existsSync(resolve(root, ".env.local"))) process.loadEnvFile(resolve(root, ".env.local"));
   const secrets = collectSensitiveSecrets();
+  const browser = readBrowserReport(pipeline, found, secrets);
+  const phase3 = level === "quick" ? undefined : readPhase3(pipeline, secrets);
   const tests = {};
   for (const [name, file, executed] of [
     ["framework", "ci-framework-private.json", Boolean(stages.framework)],
@@ -246,30 +277,51 @@ function publish() {
     ["integration", "integration-results.json", Boolean(pipeline?.suites.integration.exitCode != null && pipeline.suites.integration.status !== "blocked")],
   ]) {
     const report = executed ? readJson(resolve(root, "reports", file)) : undefined;
-    const rows = (report?.tests ?? []).map(({name: label, file: path, line, status}) => ({
+    const rows = (report?.tests ?? []).map(({name: label, file: path, line, status, durationMs, error, stack}) => ({
       name: redactSensitive(label, secrets), file: safeFile(path), line,
       outcome: ["passed", "failed", "skipped"].includes(status) ? status : "not-run",
+      durationMs: Number.isFinite(durationMs) ? durationMs : 0,
+      ...(status === "failed" && error && { error: redactSensitive(error, secrets).slice(0, 1000) }),
+      ...(status === "failed" && stack && { stack: redactSensitive(stack, secrets).slice(0, 2000) }),
     }));
     const expected = name === "framework" ? [] : readdirSync(resolve(root, "tests"))
       .filter((file) => file.endsWith(name === "unit" ? ".test.ts" : ".integration.mjs")).map((file) => `tests/${file}`);
     const missingFiles = expected.filter((file) => !rows.some((row) => row.file === file));
     tests[name] = {
       status: cleanNodeReport(report, expected) ? "passed" : rows.length ? "failed" : "not-run",
+      durationMs: report?.summary?.durationMs ?? 0,
       counts: countOutcomes(rows), missingFiles, rows,
     };
     json(`${name}.json`, tests[name]);
   }
   const manifest = readJson(resolve(root, "tests/automation/traceability/phase4-traceability.json"));
+  const excludedCoverage = level === "functional"
+    ? found?.excludedCoverage ?? pipeline?.excludedCoverage ?? {
+      phase3SecurityBatch: "Unverified",
+      phase4StressAndEndurance: "Unverified; retained as separately opt-in workload suites.",
+      productionAndManualGates: "Unverified; local-only tests do not activate external providers or physical devices.",
+      fullRegressionGate: "Unverified",
+    }
+    : undefined;
+  const phase3Passed = !phase3 || Object.entries(phase3).every(([batch, result]) =>
+    level === "functional" && batch === "security"
+      ? result.status === "unverified"
+      : result.status === "passed");
   const successful = process.env.QA_EXECUTION_OUTCOME === "success"
     && phases.every((name) => stages[name] === "passed")
     && (!packageScripts.lint || stages.lint === "passed") && pipeline?.overallStatus === "passed"
     && browser.gate && Object.values(tests).every(({status}) => status === "passed")
-    && (!phase3 || Object.values(phase3).every(({status}) => status === "passed"));
+    && phase3Passed;
+  const durationMs = pipeline?.durationMs
+    ?? Object.values(stageDurationsMs).reduce((total, duration) => total + duration, 0);
   json("execution.json", {
-    runId, commit, level, result: successful ? "passed" : "failed", stages,
+    runId, commit, level, result: successful ? "passed" : "failed",
+    durationMs,
+    stages, stageDurationsMs,
     approvedExternal: browser.approvedExternal, missingBrowserVariations: browser.missing,
     unexpectedBrowserVariations: browser.unexpected, identityMismatches: browser.identityMismatches,
     openReleaseGates: manifest?.releaseGates,
+    ...(excludedCoverage && { excludedCoverage }),
   });
   for (const [project, result] of Object.entries(browser.projects)) {
     if (["chromium", "firefox", "webkit"].includes(project)) json(`playwright-${project}.json`, result);
@@ -285,14 +337,34 @@ function publish() {
     "## InstantQuote automated regression",
     "",
     `Candidate \`${commit}\` · run \`${runId}\` · ${level} · **${successful ? "passed" : "failed"}**`,
+    `Total pipeline duration: **${durationMs}ms**`,
     "",
     "| Suite | Passed | Failed | Skipped | Blocked | Not run | Deferred |",
     "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, {counts}]) =>
       `| ${name} | ${Object.values(counts).join(" | ")} |`),
     "",
-    ...phases.map((name) => `- ${name}: ${stages[name] ?? "not-run"}`),
+    ...phases.map((name) => `- ${name}: ${stages[name] ?? "not-run"} (${stageDurationsMs[name] ?? 0}ms)`),
     `- Lint: ${stages.lint ?? (packageScripts.lint ? "not-run" : "no package script")}`,
+    ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, result]) =>
+      `- ${name} suite duration: ${result.durationMs ?? 0}ms`),
+    ...(excludedCoverage ? [
+      "",
+      "### Excluded / unverified coverage",
+      "",
+      `- Phase 3 security cases: **${phase3?.security?.counts?.["not-run"] ?? 0} Unverified**.`,
+      `- Playwright security-tagged variations withheld: **${excludedCoverage.totalPlaywrightSecurityVariations ?? 0} Unverified** `
+        + `(${JSON.stringify(excludedCoverage.playwrightSecurityVariations ?? {})}).`,
+      "- Phase 4 stress/endurance: **Unverified**; remains in separate opt-in workload suites.",
+      "- Production, manual, physical-device and founder release gates: **Unverified**.",
+      "- Full Regression release gate: **Unverified**.",
+    ] : []),
+    "",
+    ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).flatMap(([name, result]) =>
+      result.rows.filter(({outcome}) => outcome === "failed").map((row) =>
+        `- Failure (${name}): ${row.file ?? row.caseId ?? "unknown"}${row.line ? `:${row.line}` : ""} `
+        + `${redactSensitive(row.name ?? row.title ?? row.details ?? row.caseId ?? "", secrets).replace(/[\r\n|]/gu, " ")}`
+        + `${row.durationMs ? ` (${row.durationMs}ms)` : ""}`)),
     `- Approved browser exclusions recorded: ${browser.approvedExternal.length}. They do not count as passes.`,
     `- Browser result identity mismatches: ${browser.identityMismatches.length}. Missing: ${browser.missing}. Unexpected: ${browser.unexpected}.`,
     "- Suites without discovery or execution evidence have unknown test totals.",

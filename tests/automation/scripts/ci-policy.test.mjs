@@ -54,6 +54,42 @@ test("CI rejects missing browsers or suites and unknown Phase 3 blocks", () => {
   assert.deepEqual(phase3Disposition({caseId:"IQ-REL-0004", status:"Fail"}), { outcome:"failed" });
 });
 
+function functionalReport({security = false, missing = ""} = {}) {
+  const specs = [];
+  let id = 0;
+  const add = (projectName, file, title) => specs.push({
+    id: `functional-${id++}`, file, title,
+    tests: [{projectId: projectName, projectName, expectedStatus: "passed"}],
+  });
+  for (const browser of ["chromium", "firefox", "webkit"]) {
+    add(browser, "ui/dashboard-onboarding.spec.ts", "Phase 2 functional onboarding");
+    add(browser, "phase3/phase3-suite.spec.ts", "Phase 3 functional coverage");
+    for (const batch of "abcdefghij") {
+      add(browser, `phase4/batch-${batch}-functional.spec.ts`, `Phase 4 batch ${batch}`);
+    }
+    add(browser, "phase4/batch-b-customer-experience.spec.ts", "IQ-P4-02-CE18-PARITY:");
+    add(browser, "phase4/batch-c-integrations-popup.spec.ts", "IQ-P4-03-TC006 IQ-P4-03-TC008");
+    add(browser, "phase4/batch-c-integrations-popup.spec.ts", "IE25:");
+    add(browser, "phase4/batch-c-integrations-popup.spec.ts", "IQ-P4-03-P07-COEXISTENCE-DETECTION-UX:");
+    add(browser, "phase4/batch-j-prior-regression-release.spec.ts", "IQ-P4-E2E-TC025:");
+    if (browser === "firefox") {
+      add(browser, "phase4/batch-g-email-notifications.spec.ts", "IQ-P4-13-TC001:");
+    }
+    if (security) add(browser, "phase4/batch-i-security-authz.spec.ts", "P4-AUTO-SEC-01 @security");
+  }
+  if (missing) {
+    const index = specs.findIndex((spec) => spec.title.startsWith(missing));
+    if (index >= 0) specs.splice(index, 1);
+  }
+  return {suites: [{specs}]};
+}
+
+test("Functional Regression selects all browser suites, retains prior functional failures, and excludes security tags", () => {
+  assert.doesNotThrow(() => assertCiBrowserSelection("functional", functionalReport()));
+  assert.throws(() => assertCiBrowserSelection("functional", functionalReport({security: true})), /@security-tagged/u);
+  assert.throws(() => assertCiBrowserSelection("functional", functionalReport({missing: "IQ-P4-03-TC006"})), /previous functional regression/u);
+});
+
 
 test("CI console progress accepts only fixed labels and numeric counters", () => {
   for (const line of [

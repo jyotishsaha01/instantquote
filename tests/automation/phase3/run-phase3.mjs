@@ -77,7 +77,8 @@ function main() {
     } finally {
       closeSync(log);
     }
-    const batchEvidence = { batch: item.key, log: relative(repoRoot, logPath) };
+    const durationMs = Date.now() - started;
+    const batchEvidence = { batch: item.key, log: relative(repoRoot, logPath), durationMs };
     if (!existsSync(resultPath)) {
       executionError = true;
       batchSummaries.push({ ...batchEvidence, status: res.status === 0 ? "missing-result" : "error", exitCode: res.status ?? 1 });
