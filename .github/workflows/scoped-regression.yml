@@ -8,6 +8,16 @@ on:
         required: false
         type: string
 
+      mode:
+        description: Select phase4-qa-integration for the defensive security or WebKit diagnostic modes
+        type: choice
+        default: functional
+        options:
+          - functional
+          - security
+          - widget-only
+          - widget-with-wizard
+
 permissions:
   contents: read
 
@@ -26,8 +36,13 @@ jobs:
         shell: bash
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          QA_MODE: ${{ inputs.mode || 'functional' }}
         run: |
           set -euo pipefail
+          if [[ "$QA_MODE" != functional ]]; then
+            echo "::error::Select phase4-qa-integration for this mode. No tests ran."
+            exit 1
+          fi
           actual="$(git rev-parse HEAD)"
           if [[ "$actual" != "$GITHUB_SHA" ]]; then
             echo "::error::Checkout does not match the selected commit. No tests ran."
