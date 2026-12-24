@@ -820,15 +820,21 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           { source: "popup", frame: popup, form: formA, shown: "$155.00", cents: 15_500, version: 2 },
           { source: "inline", frame: inlineFrame.contentFrame(), form: formB, shown: "$90.00", cents: 9000, version: 1 },
         ]) {
-          await expect(frame.locator(".estimate strong").first()).toHaveText(shown);
-          await expect(frame.getByLabel("Your name")).toBeVisible();
-          await frame.getByLabel("Your name").fill("Widget Channel Customer");
-          await frame.getByLabel("Email address").fill(syntheticEmail(source));
-          await expect(frame.getByLabel("Your name")).toHaveValue("Widget Channel Customer");
-          await frame.getByLabel("I agree to share my details for this enquiry").check();
+          await test.step(`widget-${source} form readiness`, async () => {
+            await expect(frame.locator(".estimate strong").first()).toHaveText(shown);
+            await expect(frame.getByLabel("Your name")).toBeVisible();
+            await frame.getByLabel("Your name").fill("Widget Channel Customer");
+            await frame.getByLabel("Email address").fill(syntheticEmail(source));
+            await expect(frame.getByLabel("Your name")).toHaveValue("Widget Channel Customer");
+            await frame.getByLabel("I agree to share my details for this enquiry").check();
+          });
           const response = await observeSubmission(anon.page,
             frame.locator("form.customer-form button[type='submit']"),
-            `/api/public-quotes/${form.slug}/enquiries`, source === "popup" ? "widget-popup" : "widget-inline", testInfo);
+            `/api/public-quotes/${form.slug}/enquiries`, source === "popup" ? "widget-popup" : "widget-inline", testInfo,
+            process.env.QA_WIDGET_DIAGNOSTIC === "1" ? () => Number(harness.queryScalar(`
+              select count(*) from public.workspace_quote_enquiries
+              where workspace_id = '${workspace.id}' and form_id = '${form.id}'
+            `)) : undefined);
           expect(response.status()).toBe(201);
           const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number; currency: string } };
           expect(receipt).toMatchObject({ totalCents: cents, currency: "USD" });

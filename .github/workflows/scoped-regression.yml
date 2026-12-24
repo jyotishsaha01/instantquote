@@ -8,12 +8,25 @@ on:
         required: false
         type: string
 
+      mode:
+        description: Temporary R07-B4.3 WebKit diagnostic or standard Functional Regression
+        type: choice
+        default: functional
+        options:
+          - functional
+          - widget-only
+          - widget-with-wizard
+
 permissions:
   contents: read
 
 jobs:
   functional:
-    name: Functional regression (excluded coverage is Unverified)
+    name: ${{ matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: ${{ fromJSON((inputs.mode == 'widget-only' || inputs.mode == 'widget-with-wizard') && '[1,2,3,4,5]' || '[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -26,11 +39,16 @@ jobs:
         shell: bash
         env:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
+          QA_MODE: ${{ inputs.mode || 'functional' }}
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           if [[ "$actual" != "$GITHUB_SHA" ]]; then
             echo "::error::Checkout does not match the selected commit. No tests ran."
+            exit 1
+          fi
+          if [[ "$QA_MODE" != functional && ( "$GITHUB_REF" != refs/heads/phase4-qa-integration || -z "$EXPECTED_SHA" ) ]]; then
+            echo "::error::For a diagnostic run, select phase4-qa-integration and supply expected_sha. No tests ran."
             exit 1
           fi
           if [[ -n "$EXPECTED_SHA" ]]; then
@@ -52,4 +70,5 @@ jobs:
           printf 'Selected ref: %s\nExecuted commit SHA: %s\n' "$GITHUB_REF" "$actual"
       - uses: ./.github/actions/phase-regression
         with:
-          level: functional
+          level: ${{ inputs.mode || 'functional' }}
+          diagnostic-attempt: ${{ matrix.attempt }}

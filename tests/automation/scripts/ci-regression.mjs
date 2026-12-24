@@ -4,13 +4,16 @@ import { basename, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
 import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
-import { playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const output = resolve(root, "reports/ci");
 const scratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-private");
 const { QA_CI_LEVEL: level, QA_RUN_ID: runId, QA_APP_COMMIT: commit } = process.env;
+const widgetDiagnostic = ["widget-only", "widget-with-wizard"].includes(level);
+const diagnosticAttempt = process.env.QA_DIAGNOSTIC_ATTEMPT;
+const widgetTarget = "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004:";
 const phases = ["select", "build", "types", "framework", "pipeline"];
 const packageScripts = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).scripts;
 const summaryFile = resolve(scratch, "instantquote-execution.json");
@@ -66,7 +69,7 @@ async function ready() {
 }
 
 async function run() {
-  if (!["quick", "full", "functional"].includes(level) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+  if ((!widgetDiagnostic && !["quick", "full", "functional"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
@@ -111,6 +114,11 @@ async function run() {
     console.log(`${name}: ${records.stages[name]} in ${elapsed()}s.`);
     return passed;
   }
+  if (widgetDiagnostic) {
+    if (!/^[1-5]$/u.test(diagnosticAttempt ?? "")) throw new Error("Invalid widget diagnostic attempt.");
+    if (!await runWidgetDiagnostic(stage)) process.exitCode = 1;
+    return;
+  }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
   const validation = await stage("select", process.execPath, [runner, "--validate-selection"]);
   const framework = await stage("framework", process.execPath, [
@@ -130,6 +138,81 @@ async function run() {
   if (!await stage("pipeline", process.execPath, [runner], { QA_TYPECHECK_PASSED: "1", QA_BUILD_PASSED: "1" })) {
     process.exitCode = 1;
   }
+}
+
+async function runWidgetDiagnostic(stage) {
+  const file = "phase4/batch-c-integrations-popup.spec.ts";
+  const wizard = "IQ-P4-03-TC001 IQ-P4-03-TC007:";
+  const titles = level === "widget-with-wizard" ? [wizard, widgetTarget] : [widgetTarget];
+  const args = [
+    "node_modules/.bin/playwright", "test", "--config=tests/automation/playwright.config.ts",
+    "batch-c-integrations-popup.spec.ts", "--project=webkit", "--workers=1", "--retries=0",
+    "--grep", level === "widget-with-wizard" ? "IQ-P4-03-TC001 IQ-P4-03-TC007:|IQ-P4-03-TC006 IQ-P4-03-TC008" : "IQ-P4-03-TC006 IQ-P4-03-TC008",
+    "--grep-invert", "@security|@stress|@endurance",
+  ];
+  const discovered = resolve(scratch, "widget-discovery.json");
+  const env = { QA_HEADED: "0", QA_TRACE_MODE: "off", QA_WIDGET_DIAGNOSTIC: "1" };
+  if (!await stage("select", process.execPath, [...args, "--list", "--reporter=json"], {
+    ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: discovered,
+  }, () => {
+    const report = readJson(discovered);
+    const rows = playwrightVariations(report);
+    const selection = discoverPlaywrightInventory(report);
+    if (rows.length !== titles.length || rows.some((row, index) =>
+      row.selection.file !== file || row.selection.projectName !== "webkit" ||
+      !row.selection.title.startsWith(titles[index]) || row.test.expectedStatus !== "passed" ||
+      isSecurityTaggedVariation(row) || /@(?:stress|endurance)\b/u.test(row.titlePath.join(" "))
+    )) return false;
+    writeFileSync(resolve(scratch, "widget-selection.json"), JSON.stringify({ runId, commit, playwrightSelection: selection }), { mode: 0o600 });
+    return true;
+  })) return false;
+  if (!await stage("build", "npm", ["run", "build", "--", "--webpack"])) return false;
+  return stage("pipeline", process.execPath, [
+    ...args, "--reporter=./tests/automation/reporters/ci-progress.ts,json",
+  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "reports/results.json") });
+}
+
+function publishWidgetDiagnostic() {
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const execution = readJson(summaryFile);
+  const selection = readJson(resolve(scratch, "widget-selection.json"));
+  const current = (record) => record?.runId === runId && record?.commit === commit;
+  const expected = current(selection) ? selection : undefined;
+  const stages = current(execution) ? execution.stages : {};
+  const stageDurationsMs = current(execution) ? execution.stageDurationsMs : {};
+  const browser = readBrowserReport(undefined, expected, [], true);
+  const observed = browser.projects.webkit?.rows.find(({title}) => title.startsWith(widgetTarget))
+    ?.trace?.flatMap(({submissionObservations}) => submissionObservations) ?? [];
+  const hasBothSubmissions = ["widget-popup", "widget-inline"].every((label) =>
+    observed.some((entry) => entry.label === label));
+  const success = process.env.QA_EXECUTION_OUTCOME === "success" &&
+    ["select", "build", "pipeline"].every((stage) => stages[stage] === "passed") && browser.gate && hasBothSubmissions;
+  const result = {
+    runId, commit, mode: level, attempt: diagnosticAttempt, stages, stageDurationsMs,
+    result: success ? "passed" : "failed",
+    scopeOutsideSelection: "Unverified",
+    releaseGates: "Unverified by this diagnostic",
+    missing: browser.missing, unexpected: browser.unexpected, identityMismatches: browser.identityMismatches,
+    evidenceStatus: browser.evidenceStatus, runnerErrors: browser.runnerErrors, hasBothSubmissions,
+    webkit: browser.projects.webkit,
+  };
+  json("widget-diagnostic.json", result);
+  const summary = [
+    "## R07-B4.3 WebKit widget diagnostic",
+    "",
+    `Candidate \`${commit}\` · ${level} · attempt ${diagnosticAttempt}/5 · **${result.result}**`,
+    "",
+    ...Object.entries(stages).filter(([, status]) => status !== "not-run").map(([stage, status]) =>
+      `- ${stage}: ${status} (${stageDurationsMs[stage] ?? 0}ms)`),
+    ...(result.webkit?.rows ?? []).map(({title, outcome, durationMs}) => `- ${title}: ${outcome} (${durationMs}ms)`),
+    "",
+    `Both widget submission observations captured: **${hasBothSubmissions ? "yes" : "no"}**.`,
+    "All other coverage and release gates remain **Unverified** by this diagnostic.",
+    "",
+  ].join("\n");
+  writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  if (!success) process.exitCode = 1;
 }
 
 function cleanNodeReport(report, expectedFiles = []) {
@@ -165,6 +248,7 @@ function stepTrace(steps, depth = 0) {
   if (depth >= 5) return [];
   return (steps ?? []).slice(0, 100).map((step) => ({
     kind: ["expect", "hook", "fixture", "pw:api", "test.step"].includes(step.category) ? step.category : "step",
+    label: ["widget-inline form readiness", "widget-popup form readiness"].includes(step.title) ? step.title : undefined,
     durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
     failed: Boolean(step.error),
     file: safeFile(step.location?.file),
@@ -175,21 +259,38 @@ function stepTrace(steps, depth = 0) {
 
 function submissionObservations(attachments) {
   const fields = ["requests", "responses", "finished", "failed"];
-  return (attachments ?? []).filter(({name}) => name === "submission-observation").slice(0, 3).flatMap(({body}) => {
-    if (typeof body !== "string" || body.length > 512) return [];
+  const formFlags = ["disabled", "busy", "inert", "centerHitsButton"];
+  const formCounts = ["invalidFields", "clicks", "submits", "invalidEvents"];
+  const isCount = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
+  function safeForm(form) {
+    if (!form || !formFlags.every((key) => typeof form[key] === "boolean") ||
+      !formCounts.every((key) => isCount(form[key]))) return null;
+    return Object.fromEntries([...formFlags, ...formCounts].map((key) => [key, form[key]]));
+  }
+  return (attachments ?? []).filter((item) => item?.name === "submission-observation").slice(0, 3).flatMap(({body}) => {
+    if (typeof body !== "string" || body.length > 2048) return [];
     try {
-      const {label, clickCompleted, ...counts} = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+      const values = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+      const {label, clickCompleted, failureStage, actionability, responseStatus, networkFailure, persistedRows} = values;
       if (!["widget-popup", "widget-inline", "password-reset"].includes(label) ||
-        typeof clickCompleted !== "boolean" ||
-        !fields.every((key) => Number.isInteger(counts[key]) && counts[key] >= 0 && counts[key] <= 100)) return [];
-      return [{label, clickCompleted, ...Object.fromEntries(fields.map((key) => [key, counts[key]]))}];
+        typeof clickCompleted !== "boolean" || !fields.every((key) => isCount(values[key]))) return [];
+      return [{
+        label, clickCompleted, ...Object.fromEntries(fields.map((key) => [key, values[key]])),
+        ...(Object.hasOwn(values, "before") && { before: safeForm(values.before) }),
+        ...(Object.hasOwn(values, "after") && { after: safeForm(values.after) }),
+        ...(["click", "response"].includes(failureStage) && { failureStage }),
+        ...(["pointer-intercepted", "unstable", "outside-viewport", "disabled", "not-visible", "detached", "unknown"].includes(actionability) && { actionability }),
+        ...(Number.isInteger(responseStatus) && responseStatus >= 100 && responseStatus <= 599 && { responseStatus }),
+        ...(["aborted", "timeout", "other"].includes(networkFailure) && { networkFailure }),
+        ...(isCount(persistedRows) && { persistedRows }),
+      }];
     } catch {
       return [];
     }
   });
 }
 
-function readBrowserReport(pipeline, found, secrets) {
+function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
   const results = readJson(resolve(root, "reports/results.json"));
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
   const expectedInventory = Array.isArray(inventory) ? inventory : [];
@@ -211,22 +312,22 @@ function readBrowserReport(pipeline, found, secrets) {
       evidenceStatus: "not-run",
     };
   }
-  const proof = reconcilePlaywrightEvidence(results, expectedInventory, { runId, appCommit: commit, qaCommit: commit }, approvedBrowserExclusion);
+  const proof = reconcilePlaywrightEvidence(results, expectedInventory, { runId, appCommit: commit, qaCommit: commit }, diagnostic ? undefined : approvedBrowserExclusion);
   const actual = new Map(playwrightVariations(results).map(({selection, test}) => [JSON.stringify([selection.id, selection.projectName]), test]));
   const matching = results != null && proof.identityMismatches.length === 0;
   const browser = Object.groupBy(expectedInventory.map((selection) => {
     const test = actual.get(JSON.stringify([selection.id, selection.projectName]));
     const outcome = attemptOutcome(test, matching);
-    const external = matching && test ? approvedBrowserExclusion(selection, test) : undefined;
+    const external = !diagnostic && matching && test ? approvedBrowserExclusion(selection, test) : undefined;
     const durationMs = (test?.results ?? []).reduce((total, result) =>
       total + (Number.isFinite(result.duration) ? result.duration : 0), 0);
     return {
       ...selection, outcome, durationMs, ...(external && { obligation: external }),
-      ...(matching && outcome !== "passed" && !external && {
+      ...(matching && !external && (diagnostic || outcome !== "passed") && {
         trace: (test?.results ?? []).map(({status, steps, error, attachments}) => ({
           status, steps: stepTrace(steps),
           submissionObservations: submissionObservations(attachments),
-          ...(error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
+          ...(!diagnostic && error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
           ...(error?.location && { failureAt: { file: safeFile(error.location.file), line: error.location.line } }),
         })),
       }),
@@ -427,6 +528,6 @@ function publish() {
 switch (process.argv[2]) {
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
-  case "--publish": publish(); break;
+  case "--publish": widgetDiagnostic ? publishWidgetDiagnostic() : publish(); break;
   default: throw new Error("Use --ready, --run or --publish.");
 }

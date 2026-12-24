@@ -2,8 +2,12 @@ name: InstantQuote isolated regression
 description: Run the existing regression pipeline against an isolated local application.
 inputs:
   level:
-    description: Quick, functional or full regression
+    description: Quick, functional, full or the temporary WebKit widget diagnostics
     required: true
+  diagnostic-attempt:
+    description: Independent hosted attempt number for the WebKit widget diagnostics
+    required: false
+    default: '0'
 runs:
   using: composite
   steps:
@@ -22,6 +26,7 @@ runs:
         set -euo pipefail
         case "$QA_LEVEL" in
           quick) browsers=(chromium) ;;
+          widget-only|widget-with-wizard) browsers=(webkit) ;;
           full|functional) browsers=(chromium firefox webkit) ;;
           *) exit 2 ;;
         esac
@@ -62,7 +67,8 @@ runs:
         PW_REUSE_SERVER: '0'
         QA_PINNED_APP_CHECKOUT: ${{ github.workspace }}
         QA_CI_LEVEL: ${{ inputs.level }}
-        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}
+        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}${{ inputs.diagnostic-attempt != '0' && format('-{0}', inputs.diagnostic-attempt) || '' }}
+        QA_DIAGNOSTIC_ATTEMPT: ${{ inputs.diagnostic-attempt }}
         QA_APP_COMMIT: ${{ github.sha }}
         QA_FRAMEWORK_COMMIT: ${{ github.sha }}
       run: |
@@ -75,7 +81,8 @@ runs:
       shell: bash
       env:
         QA_CI_LEVEL: ${{ inputs.level }}
-        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}
+        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.level }}${{ inputs.diagnostic-attempt != '0' && format('-{0}', inputs.diagnostic-attempt) || '' }}
+        QA_DIAGNOSTIC_ATTEMPT: ${{ inputs.diagnostic-attempt }}
         QA_APP_COMMIT: ${{ github.sha }}
         QA_EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
       run: node tests/automation/scripts/ci-regression.mjs --publish
@@ -92,7 +99,7 @@ runs:
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}${{ inputs.diagnostic-attempt != '0' && format('-{0}', inputs.diagnostic-attempt) || '' }}
         path: reports/ci/
         if-no-files-found: error
         retention-days: 7
