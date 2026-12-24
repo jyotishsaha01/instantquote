@@ -44,6 +44,49 @@ function actionability(error: unknown) {
   return "unknown";
 }
 
+function pointerInterceptor(error: unknown) {
+  const lines = (error instanceof Error ? error.message : "").split(/\r?\n/u)
+    .filter((line) => line.includes("intercepts pointer events"));
+  const line = lines.at(-1);
+  if (!line) return undefined;
+  if (/\biq-floating-launch\b/u.test(line)) return "floating-launcher";
+  if (/\biq-popup-frame\b/u.test(line)) return "popup-iframe";
+  if (/\biq-quotation-dialog\b/u.test(line)) return "popup-dialog";
+  if (/\biq-inline-quotation\b/u.test(line)) return "inline-iframe";
+  if (/<iframe\b/iu.test(line)) return "other-iframe";
+  if (/<(?:html|body)\b/iu.test(line)) return "document";
+  return "other";
+}
+
+async function hostPointerFacts(page: Page, submit: Locator) {
+  try {
+    const box = await submit.boundingBox({ timeout: 1_500 });
+    if (!box) return null;
+    return await page.evaluate(({x, y, width, height}) => {
+      const left = Math.max(x, 0);
+      const top = Math.max(y, 0);
+      const right = Math.min(x + width, innerWidth);
+      const bottom = Math.min(y + height, innerHeight);
+      if (left >= right || top >= bottom) return { centerHit: "outside-viewport", floatingOverlap: false };
+      const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+      const floatingOverlap = [...document.querySelectorAll(".iq-floating-launch:not([hidden])")].some((launcher) => {
+        const rect = launcher.getBoundingClientRect();
+        return rect.right > left && rect.left < right && rect.bottom > top && rect.top < bottom;
+      });
+      const centerHit = !hit ? "none"
+        : hit.closest(".iq-floating-launch") ? "floating-launcher"
+        : hit.matches(".iq-popup-frame") ? "popup-iframe"
+        : hit.closest(".iq-quotation-dialog") ? "popup-dialog"
+        : hit.matches(".iq-inline-quotation") ? "inline-iframe"
+        : hit.matches("iframe") ? "other-iframe"
+        : hit.matches("html, body") ? "document" : "other";
+      return { centerHit, floatingOverlap };
+    }, box);
+  } catch {
+    return null;
+  }
+}
+
 /** Observe a synthetic submission without recording its URL, form values, or response body. */
 export async function observeSubmission(
   page: Page,
@@ -93,10 +136,12 @@ export async function observeSubmission(
     const [result, clicked] = await Promise.allSettled([responseWait, click]);
     let persistedRows: number | undefined;
     try { persistedRows = readPersistedCount(); } catch { /* A missing snapshot is distinct from zero rows. */ }
+    const blockedClick = clicked.status === "rejected" ? pointerInterceptor(clicked.reason) : undefined;
     await testInfo.attach("submission-observation", {
       contentType: "application/json",
       body: JSON.stringify({
         label, clickCompleted, ...counts, responseStatus, networkFailure, persistedRows, before,
+        ...(blockedClick && { pointerInterceptor: blockedClick, hostPointer: await hostPointerFacts(page, submit) }),
         ...(clicked.status === "rejected" || result.status === "rejected" ? { after: await widgetFormFacts(submit, false) } : {}),
         ...(clicked.status === "rejected" ? { failureStage: "click", actionability: actionability(clicked.reason) }
           : result.status === "rejected" ? { failureStage: "response" } : {}),

@@ -261,6 +261,7 @@ function submissionObservations(attachments) {
   const fields = ["requests", "responses", "finished", "failed"];
   const formFlags = ["disabled", "busy", "inert", "centerHitsButton"];
   const formCounts = ["invalidFields", "clicks", "submits", "invalidEvents"];
+  const hitTargets = ["floating-launcher", "popup-dialog", "popup-iframe", "inline-iframe", "other-iframe", "document", "other"];
   const isCount = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
   function safeForm(form) {
     if (!form || !formFlags.every((key) => typeof form[key] === "boolean") ||
@@ -271,7 +272,7 @@ function submissionObservations(attachments) {
     if (typeof body !== "string" || body.length > 2048) return [];
     try {
       const values = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
-      const {label, clickCompleted, failureStage, actionability, responseStatus, networkFailure, persistedRows} = values;
+      const {label, clickCompleted, failureStage, actionability, responseStatus, networkFailure, persistedRows, pointerInterceptor, hostPointer} = values;
       if (!["widget-popup", "widget-inline", "password-reset"].includes(label) ||
         typeof clickCompleted !== "boolean" || !fields.every((key) => isCount(values[key]))) return [];
       return [{
@@ -280,6 +281,11 @@ function submissionObservations(attachments) {
         ...(Object.hasOwn(values, "after") && { after: safeForm(values.after) }),
         ...(["click", "response"].includes(failureStage) && { failureStage }),
         ...(["pointer-intercepted", "unstable", "outside-viewport", "disabled", "not-visible", "detached", "unknown"].includes(actionability) && { actionability }),
+        ...(hitTargets.includes(pointerInterceptor) && { pointerInterceptor }),
+        ...(hostPointer && [...hitTargets, "outside-viewport", "none"].includes(hostPointer.centerHit) &&
+          typeof hostPointer.floatingOverlap === "boolean" && {
+            hostPointer: { centerHit: hostPointer.centerHit, floatingOverlap: hostPointer.floatingOverlap },
+          }),
         ...(Number.isInteger(responseStatus) && responseStatus >= 100 && responseStatus <= 599 && { responseStatus }),
         ...(["aborted", "timeout", "other"].includes(networkFailure) && { networkFailure }),
         ...(isCount(persistedRows) && { persistedRows }),
