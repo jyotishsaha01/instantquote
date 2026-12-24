@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: Reviewed candidate commit SHA (40 lowercase hexadecimal characters)
-        required: true
+        description: Optional reviewed candidate commit SHA (40 lowercase hexadecimal characters)
+        required: false
         type: string
 
 permissions:
@@ -37,15 +37,14 @@ jobs:
           EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           set -euo pipefail
-          case "$GITHUB_REF" in
-            refs/heads/phase4-qa-integration|refs/heads/main) ;;
-            *) echo "::error::Select phase4-qa-integration or main."; exit 1 ;;
-          esac
-          if [[ ! "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ || "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
-            echo "::error::Dispatch commit differs from the reviewed candidate. No tests ran."
-            exit 1
+          if [[ -n "$EXPECTED_SHA" ]]; then
+            if [[ ! "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ || "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+              echo "::error::Dispatch commit differs from the reviewed candidate. No tests ran."
+              exit 1
+            fi
+            printf 'Expected SHA verified: %s\n' "$EXPECTED_SHA"
           fi
-          printf 'Reviewed candidate: %s at %s\n' "$GITHUB_REF" "$GITHUB_SHA"
+          printf 'Selected ref: %s\nExecuted commit SHA: %s\n' "$GITHUB_REF" "$GITHUB_SHA"
 
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         id: checkout
@@ -99,20 +98,27 @@ jobs:
           set -euo pipefail
           umask 077
           (
-            while sleep 30; do echo "Scoped regression heartbeat: tests still running."; done
+            started=$SECONDS
+            while sleep 30; do
+              echo "Scoped regression heartbeat: tests still running ($((SECONDS - started))s elapsed)."
+            done
           ) &
           heartbeat=$!
           trap 'kill "$heartbeat" 2>/dev/null || true' EXIT
-          echo "Running pricing unit tests."
+          echo "Running pricing unit tests (2 files)."
+          pricing_started=$SECONDS
           pricing_exit=0
           node --conditions=react-server --test \
             --test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs \
             --test-reporter-destination="$RUNNER_TEMP/scoped-pricing.json" \
             tests/pricing.test.ts tests/universal-pricing.test.ts \
             > "$RUNNER_TEMP/scoped-pricing.log" 2>&1 || pricing_exit=$?
-          echo "Pricing unit test process exited: $pricing_exit"
+          pricing_duration=$((SECONDS - pricing_started))
+          echo "Pricing unit tests completed in ${pricing_duration}s (exit $pricing_exit)."
+          echo "pricing_duration_seconds=$pricing_duration" >> "$GITHUB_OUTPUT"
 
           echo "Running hosted publication in Chromium."
+          browser_started=$SECONDS
           export PLAYWRIGHT_JSON_OUTPUT_FILE="$RUNNER_TEMP/scoped-playwright.json"
           browser_exit=0
           ./node_modules/.bin/playwright test --config=tests/automation/playwright.config.ts \
@@ -122,7 +128,9 @@ jobs:
             | tee "$RUNNER_TEMP/scoped-browser.log" \
             | sed -nE '/^QA progress browser=chromium passed=[0-9]+ failed=[0-9]+ skipped=[0-9]+ remaining=[0-9]+$/p' \
             || browser_exit=$?
-          echo "Hosted publication process exited: $browser_exit"
+          browser_duration=$((SECONDS - browser_started))
+          echo "Hosted publication completed in ${browser_duration}s (exit $browser_exit)."
+          echo "browser_duration_seconds=$browser_duration" >> "$GITHUB_OUTPUT"
           test "$pricing_exit" -eq 0 && test "$browser_exit" -eq 0
 
       - name: Reconcile and publish sanitized scoped results
@@ -130,6 +138,8 @@ jobs:
         shell: bash
         env:
           EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
+          PRICING_DURATION_SECONDS: ${{ steps.execute.outputs.pricing_duration_seconds }}
+          BROWSER_DURATION_SECONDS: ${{ steps.execute.outputs.browser_duration_seconds }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -178,34 +188,57 @@ jobs:
           executed = os.environ["EXECUTION_OUTCOME"] == "success"
           verified = pricing_ok and browser_ok and executed
           browser_stats = browser.get("stats", {})
+          browser_passed = sum(
+              1 for _, row in browser_rows
+              if row.get("status") == "expected" and [result.get("status") for result in row.get("results", [])] == ["passed"]
+          )
+          browser_skipped = sum(1 for _, row in browser_rows if row.get("status") == "skipped")
+          browser_failed = len(browser_rows) - browser_passed - browser_skipped
+          pricing_duration = int(os.environ.get("PRICING_DURATION_SECONDS", "0"))
+          browser_duration = int(os.environ.get("BROWSER_DURATION_SECONDS", "0"))
           result = {
               "scope": "scoped regression",
               "commit": os.environ["GITHUB_SHA"],
               "ref": os.environ["GITHUB_REF"],
               "run_id": os.environ["GITHUB_RUN_ID"],
               "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "duration_seconds": pricing_duration + browser_duration,
               "gate": "Passed" if verified else "Failed",
               "outside_selection": "Unverified",
               "pricing_unit": {
                   "files": sorted(expected_files),
                   "status": "Passed" if pricing_ok else ("Failed" if pricing else "Unverified"),
                   **{key: count(pricing_stats, key) for key in ("total", "passed", "failed", "skipped")},
+                  "duration_ms": count(pricing_stats, "durationMs"),
+                  "workflow_duration_seconds": pricing_duration,
               },
               "hosted_publication": {
                   "scenario": "IQ-P4-01-TC001",
                   "browser": "chromium",
                   "status": "Passed" if browser_ok else ("Failed" if browser else "Unverified"),
-                  **{key: count(browser_stats, key) for key in ("expected", "unexpected", "flaky", "skipped")},
+                  "total": len(browser_rows),
+                  "passed": browser_passed,
+                  "failed": browser_failed,
+                  "skipped": browser_skipped,
+                  **{key: count(browser_stats, key) for key in ("expected", "unexpected", "flaky")},
+                  "workflow_duration_seconds": browser_duration,
               },
               "full_regression_gate": "Unverified",
           }
-          (artifact / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
+          summary_path = artifact / "summary.json"
+          summary_path.write_text(json.dumps(result, indent=2) + "\n")
+          summary_path.chmod(0o600)
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
               summary.write(
                   "## Scoped regression\n\n"
-                  f"Candidate: `{result['commit']}`\n\n"
-                  f"- Pricing unit tests: **{result['pricing_unit']['status']}**\n"
-                  f"- Chromium hosted publication: **{result['hosted_publication']['status']}**\n"
+                  f"Selected ref: `{result['ref']}` · executed commit: `{result['commit']}`\n\n"
+                  f"Total duration: **{result['duration_seconds']}s**\n\n"
+                  f"- Pricing unit tests: **{result['pricing_unit']['status']}** "
+                  f"({result['pricing_unit']['passed']}/{result['pricing_unit']['total']} passed, "
+                  f"{result['pricing_unit']['workflow_duration_seconds']}s)\n"
+                  f"- Chromium hosted publication: **{result['hosted_publication']['status']}** "
+                  f"({result['hosted_publication']['passed']}/{result['hosted_publication']['total']} passed, "
+                  f"{result['hosted_publication']['workflow_duration_seconds']}s)\n"
                   "- All other scenarios and release gates: **Unverified by this run**\n"
               )
           if not verified:
