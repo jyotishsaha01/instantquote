@@ -12,6 +12,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { observeSubmission } from "../../helpers/submission-observation.ts";
+import { observeUnknownWebsiteFallback } from "../../helpers/wizard-observation.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -165,8 +166,17 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
       await startWebsiteSetup();
       await address.fill(unknownSite);
-      await stage.getByRole("button", { name: "Continue", exact: true }).click();
-      await expect(integrationPage.heading).toHaveText("We couldn't identify your website platform");
+      const continueUnknown = () => stage.getByRole("button", { name: "Continue", exact: true }).click();
+      const expectUnknownFallback = () => expect(integrationPage.heading).toHaveText("We couldn't identify your website platform");
+      if (process.env.QA_WIDGET_DIAGNOSTIC === "1") {
+        await test.step("wizard unknown platform detection", () => observeUnknownWebsiteFallback(
+          owner.page, `/api/workspaces/${workspace.id}/website-integrations`, unknownSite, testInfo,
+          continueUnknown, expectUnknownFallback,
+        ));
+      } else {
+        await continueUnknown();
+        await expectUnknownFallback();
+      }
       const platform = stage.getByLabel("Website platform");
       await expect(platform).toHaveValue("unknown");
       await expect(platform.getByRole("option", { name: "I'm not sure", exact: true })).toHaveAttribute("value", "unknown");

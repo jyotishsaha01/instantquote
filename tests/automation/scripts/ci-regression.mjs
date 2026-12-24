@@ -248,7 +248,7 @@ function stepTrace(steps, depth = 0) {
   if (depth >= 5) return [];
   return (steps ?? []).slice(0, 100).map((step) => ({
     kind: ["expect", "hook", "fixture", "pw:api", "test.step"].includes(step.category) ? step.category : "step",
-    label: ["widget-inline form readiness", "widget-popup form readiness"].includes(step.title) ? step.title : undefined,
+    label: ["widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection"].includes(step.title) ? step.title : undefined,
     durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
     failed: Boolean(step.error),
     file: safeFile(step.location?.file),
@@ -296,6 +296,38 @@ function submissionObservations(attachments) {
   });
 }
 
+function wizardUnknownPlatformObservation(attachments) {
+  const { body } = (attachments ?? []).find((item) => item?.name === "wizard-unknown-platform-observation") ?? {};
+  if (typeof body !== "string" || body.length > 4096) return undefined;
+  const isCount = (value) => Number.isInteger(value) && value >= 0 && value <= 100;
+  function snapshot(value) {
+    if (!value || !["address", "unknown-platform", "identified-platform", "other"].includes(value.screen) ||
+      !["none", "invalid-address", "other"].includes(value.alert) ||
+      typeof value.addressMatches !== "boolean" || typeof value.busy !== "boolean" ||
+      !isCount(value.submits) || !isCount(value.invalidEvents)) return null;
+    const { screen, addressMatches, busy, submits, invalidEvents, alert } = value;
+    return { screen, addressMatches, busy, submits, invalidEvents, alert };
+  }
+  try {
+    const { outcome, before, after, events } = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+    if (!["passed", "click-failed", "heading-failed"].includes(outcome) || !Array.isArray(events)) return undefined;
+    return {
+      outcome, before: snapshot(before), after: snapshot(after),
+      events: events.slice(0, 12).flatMap((event) => {
+        if (!event || !["detect", "save", "other"].includes(event.action) ||
+          !["request", "response", "request-failed"].includes(event.kind) || typeof event.addressMatches !== "boolean") return [];
+        const { action, kind, addressMatches, status } = event;
+        return [{
+          action, kind, addressMatches,
+          ...(kind === "response" && Number.isInteger(status) && status >= 100 && status <= 599 && { status }),
+        }];
+      }),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
   const results = readJson(resolve(root, "reports/results.json"));
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
@@ -333,6 +365,7 @@ function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
         trace: (test?.results ?? []).map(({status, steps, error, attachments}) => ({
           status, steps: stepTrace(steps),
           submissionObservations: submissionObservations(attachments),
+          wizardUnknownPlatformObservation: diagnostic ? wizardUnknownPlatformObservation(attachments) : undefined,
           ...(!diagnostic && error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
           ...(error?.location && { failureAt: { file: safeFile(error.location.file), line: error.location.line } }),
         })),
