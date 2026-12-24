@@ -325,7 +325,19 @@ async function main() {
   const qaCommit = process.env.QA_FRAMEWORK_COMMIT || gitInfo(["rev-parse", "HEAD"]);
   let managedServer = null;
   let serverFailure;
-  const block = (suite, reason) => Object.assign(suites[suite], { status: "blocked", exitCode: 1, reason });
+  const showProgress = (suite, status, durationMs) => {
+    console.log(`QA progress suite=${suite} ${status}${durationMs === undefined ? "" : ` seconds=${Math.floor(durationMs / 1000)}`}`);
+  };
+  const block = (suite, reason) => {
+    Object.assign(suites[suite], { status: "blocked", exitCode: 1, reason });
+    if (suite !== "phase4") showProgress(suite, "blocked");
+  };
+  const execute = (suite, command, args, env) => {
+    showProgress(suite, "started");
+    const result = runCommand(command, args, env);
+    if (suite !== "playwright") showProgress(suite, result.status, result.durationMs);
+    return result;
+  };
   const checkServer = async () => {
     if (serverFailure) return serverFailure;
     try {
@@ -347,8 +359,7 @@ async function main() {
   process.on("SIGTERM", onSignal);
 
   try {
-    console.log("\n=== [1/3] Running Unit Tests ===");
-    suites.unit = runCommand(process.execPath, [
+    suites.unit = execute("unit", process.execPath, [
       "--conditions=react-server",
       "--disable-warning=ExperimentalWarning",
       "--test",
@@ -359,7 +370,6 @@ async function main() {
       "tests/*.test.ts",
     ]);
 
-    console.log("\n=== [2/3] Running Integration & Database Tests ===");
     const owned = await startPipelineApplication();
     managedServer = owned.server;
     serverFailure = owned.reason;
@@ -367,7 +377,7 @@ async function main() {
       console.warn(`Application-dependent suites blocked: ${serverFailure}`);
       block("integration", serverFailure);
     } else {
-      suites.integration = runCommand(process.execPath, [
+      suites.integration = execute("integration", process.execPath, [
         "--conditions=react-server",
         "--env-file=.env.local",
         "--test",
@@ -384,8 +394,7 @@ async function main() {
       block("playwright", browserBlock);
       if (runPhase4) block("phase4", browserBlock);
     } else if (runPlaywright) {
-      console.log("\n=== [3/4] Running Playwright UI & API Suite ===");
-      suites.playwright = runCommand(resolve(repoRoot, "node_modules/.bin/playwright"), pwArgs, {
+      suites.playwright = execute("playwright", resolve(repoRoot, "node_modules/.bin/playwright"), pwArgs, {
         ...browserEnv,
         QA_RUN_ID: runId,
         QA_APP_COMMIT: appCommit,
@@ -416,6 +425,7 @@ async function main() {
       if (!evidence.completePass) {
         suites.playwright.reason = `Playwright evidence: ${evidence.missing.length} missing, ${evidence.unexpected.length} unexpected, ${evidence.duplicateActual.length} duplicate, ${evidence.mismatched.length} descriptor mismatches, ${evidence.malformedActual} malformed, ${evidence.identityMismatches.length} run or commit mismatches, ${evidence.reportErrors} runner errors, ${evidence.uncleanResults.length} unclean results.`;
       }
+      showProgress("playwright", suites.playwright.status, suites.playwright.durationMs);
       if (discovered.phase4Variations) {
         const ciPassed = opts.ciLevel && runnerStatus === "passed" && evidence.completePass;
         let status = ciPassed ? "passed" : canAttribute ? counts.phase4Status : "blocked";
@@ -436,8 +446,7 @@ async function main() {
     if (phase3Block) {
       block("phase3", phase3Block);
     } else if (runPhase3) {
-      console.log("\n=== [4/4] Running Phase 3 Comprehensive Suite ===");
-      suites.phase3 = runCommand(
+      suites.phase3 = execute("phase3",
         process.execPath,
         [resolve(repoRoot, "tests/automation/phase3/run-phase3.mjs"), `--batch=${opts.phase3Batch}`],
         {

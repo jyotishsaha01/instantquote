@@ -99,3 +99,13 @@ export function phase3Disposition({caseId, status}) {
   if (status === "Fail") return {outcome: "failed"};
   return {outcome: "blocked", unexpected: true};
 }
+
+const publicProgressPatterns = [
+  /^QA progress suite=(?:unit|integration|playwright|phase3) (?:started|passed|failed|blocked|interrupted)(?: seconds=[0-9]+)?$/u,
+  /^QA progress phase3=(?:pricing|fields|templates|regional|entitlements|security|e2e|release) (?:started|passed|failed) seconds=[0-9]+$/u,
+  /^QA progress browser=(?:chromium|firefox|webkit) passed=[0-9]+ failed=[0-9]+ skipped=[0-9]+ remaining=[0-9]+$/u,
+];
+
+export function isPublicProgress(line) {
+  return publicProgressPatterns.some((pattern) => pattern.test(line));
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { approvedBrowserExclusion, assertCiBrowserSelection, phase3Disposition } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition } from "./ci-policy.mjs";
 import { reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const identity = { runId: "run", appCommit: "candidate", qaCommit: "candidate" };
@@ -52,4 +52,20 @@ test("CI rejects missing browsers or suites and unknown Phase 3 blocks", () => {
     { outcome:"blocked", obligation:"Native host, accessibility or participant verification" });
   assert.deepEqual(phase3Disposition({caseId:"IQ-REL-0019", status:"Blocked"}), { outcome:"blocked", unexpected: true });
   assert.deepEqual(phase3Disposition({caseId:"IQ-REL-0004", status:"Fail"}), { outcome:"failed" });
+});
+
+
+test("CI console progress accepts only fixed labels and numeric counters", () => {
+  for (const line of [
+    "QA progress suite=integration started",
+    "QA progress suite=playwright blocked seconds=30",
+    "QA progress phase3=fields passed seconds=8",
+    "QA progress browser=webkit passed=15 failed=2 skipped=1 remaining=7",
+  ]) assert.equal(isPublicProgress(line), true);
+  for (const line of [
+    "QA progress browser=webkit passed=1 failed=0 skipped=0 remaining=2 extra=synthetic-private-data",
+    "QA progress suite=user@example.test failed",
+    "::error::synthetic-private-data",
+    "QA progress browser=firefox passed=-1 failed=2 skipped=1 remaining=7",
+  ]) assert.equal(isPublicProgress(line), false);
 });

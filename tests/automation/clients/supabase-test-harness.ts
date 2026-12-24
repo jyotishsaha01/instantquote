@@ -56,18 +56,18 @@ export class MailpitClient {
     const expectedSubject = subjectByType[type];
     const normalizedEmail = email.toLowerCase();
 
+    const search = new URL("/api/v1/search", this.mailpitUrl);
+    search.searchParams.set("query", `to:${JSON.stringify(normalizedEmail)} subject:${JSON.stringify(expectedSubject)}`);
+    search.searchParams.set("limit", "20");
+
     for (let attempt = 0; attempt < 40; attempt += 1) {
-      const response = await fetch(`${this.mailpitUrl}/api/v1/messages`);
+      const response = await fetch(search, { signal: AbortSignal.timeout(3000) });
       if (response.ok) {
-        const list = (await response.json()) as { messages?: MailpitMessageSummary[] };
-        const hit = list.messages?.find(
-          (message) =>
-            message.Subject === expectedSubject &&
-            message.To.some((recipient) => recipient.Address.toLowerCase() === normalizedEmail),
-        );
+        const { messages } = (await response.json()) as { messages?: MailpitMessageSummary[] };
+        const hit = messages?.find((message) => message.Subject === expectedSubject &&
+          message.To.some((recipient) => recipient.Address.toLowerCase() === normalizedEmail));
         if (hit) {
-          const detailResponse = await fetch(`${this.mailpitUrl}/api/v1/message/${hit.ID}`);
-          const detail = (await detailResponse.json()) as MailpitMessageDetail;
+          const detail = await this.getMessageDetail(hit.ID);
           const rawHref = detail.HTML.match(/href="([^"]+)"/u)?.[1]?.replaceAll("&amp;", "&");
           if (!rawHref) {
             throw new Error(`Mailpit message for ${type} did not contain an anchor href.`);
@@ -75,11 +75,14 @@ export class MailpitClient {
           const parsed = new URL(rawHref);
           return new URL(`${parsed.pathname}${parsed.search}`, this.appBaseUrl);
         }
+      } else {
+        await response.body?.cancel();
+        throw new Error(`Mailpit auth email search failed: HTTP ${response.status}.`);
       }
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
 
-    throw new Error(`Timed out waiting for Mailpit ${type} email for ${email}.`);
+    throw new Error(`Timed out waiting for the Mailpit ${type} email.`);
   }
 
   async listMessages(limit = 50): Promise<MailpitMessageSummary[]> {

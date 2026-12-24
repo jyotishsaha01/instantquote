@@ -61,7 +61,9 @@ function main() {
   };
 
   for (const item of selected) {
-    console.log(`\n=== Phase 3 Batch: ${item.key} (${item.script}) ===`);
+    const started = Date.now();
+    const progress = (status) => console.log(`QA progress phase3=${item.key} ${status} seconds=${Math.floor((Date.now() - started) / 1000)}`);
+    progress("started");
     const resultPath = resolve(artifacts, basename(item.result));
     const logPath = resolve(artifacts, `${item.key}.log`);
     const log = openSync(logPath, "wx", 0o600);
@@ -79,6 +81,7 @@ function main() {
     if (!existsSync(resultPath)) {
       executionError = true;
       batchSummaries.push({ ...batchEvidence, status: res.status === 0 ? "missing-result" : "error", exitCode: res.status ?? 1 });
+      progress("failed");
       console.error(`Batch did not produce a case report. See ${batchEvidence.log}.`);
       continue;
     }
@@ -92,6 +95,7 @@ function main() {
     } catch (error) {
       executionError = true;
       batchSummaries.push({ ...batchEvidence, status: "invalid-result", reason: error.message });
+      progress("failed");
       continue;
     }
     if (res.status !== 0) executionError = true;
@@ -109,7 +113,9 @@ function main() {
     deferred += s.deferred || 0;
     const batchDefects = Array.isArray(data.defects) ? data.defects.length : 0;
     if (Array.isArray(data.defects)) defects.push(...data.defects);
-    batchSummaries.push({ ...batchEvidence, ...s, status: res.status !== 0 || s.fail || s.searchFailCount || batchDefects ? "failed" : "passed" });
+    const status = res.status !== 0 || s.fail || s.searchFailCount || batchDefects ? "failed" : "passed";
+    batchSummaries.push({ ...batchEvidence, ...s, status });
+    progress(status);
   }
 
   const summary = {

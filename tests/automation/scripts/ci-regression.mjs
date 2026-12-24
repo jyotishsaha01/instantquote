@@ -1,8 +1,9 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, writeFileSync, writeSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
+import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
-import { approvedBrowserExclusion, expectedPhase3Cases, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
 import { playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
@@ -64,7 +65,7 @@ async function ready() {
   console.log(`Ready: ${migrations.length} migrations, local Supabase Auth and Mailpit. SES disabled.`);
 }
 
-function run() {
+async function run() {
   if (!["quick", "full"].includes(level) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
@@ -74,23 +75,42 @@ function run() {
   const records = { runId, commit, stages: Object.fromEntries(phases.map((name) => [name, "not-run"])) };
   const save = () => writeFileSync(summaryFile, JSON.stringify(records), { mode: 0o600 });
   save();
-  function stage(name, command, args, env = {}, acceptable = () => true) {
+  async function stage(name, command, args, env = {}, acceptable = () => true) {
     records.stages[name] = "started";
     save();
     const log = openSync(resolve(scratch, `instantquote-${name}.log`), "w", 0o600);
-    let child;
+    const started = Date.now();
+    const elapsed = () => Math.floor((Date.now() - started) / 1000);
+    console.log(`${name}: started.`);
+    const heartbeat = setInterval(() => console.log(`${name}: running (${elapsed()}s elapsed).`), 30_000);
+    let status;
     try {
-      child = spawnSync(command, args, { cwd: root, env: { ...process.env, ...env }, stdio: ["ignore", log, log] });
-    } finally { closeSync(log); }
-    const passed = child.status === 0 && acceptable();
+      const child = spawn(command, args, { cwd: root, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", log] });
+      child.stdout.on("data", (chunk) => writeSync(log, chunk));
+      const lines = createInterface({ input: child.stdout });
+      lines.on("line", (line) => {
+        // Only relay the fixed progress protocol. Raw output stays on the disposable runner.
+        if (isPublicProgress(line)) {
+          console.log(line);
+        }
+      });
+      status = await new Promise((resolveStatus) => {
+        child.once("error", () => resolveStatus(null));
+        child.once("close", resolveStatus);
+      });
+    } finally {
+      clearInterval(heartbeat);
+      closeSync(log);
+    }
+    const passed = status === 0 && acceptable();
     records.stages[name] = passed ? "passed" : "failed";
     save();
-    console.log(`${name}: ${records.stages[name]}.`);
+    console.log(`${name}: ${records.stages[name]} in ${elapsed()}s.`);
     return passed;
   }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
-  const validation = stage("select", process.execPath, [runner, "--validate-selection"]);
-  const framework = stage("framework", process.execPath, [
+  const validation = await stage("select", process.execPath, [runner, "--validate-selection"]);
+  const framework = await stage("framework", process.execPath, [
     "--test", "--test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs",
     "--test-reporter-destination=./reports/ci-framework-private.json",
     "tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
@@ -98,13 +118,13 @@ function run() {
     "tests/automation/scripts/dashboard-aggregation.test.mjs",
     "tests/automation/scripts/ci-policy.test.mjs",
   ], {}, () => cleanNodeReport(readJson(resolve(root, "reports/ci-framework-private.json"))));
-  const lint = !packageScripts.lint || stage("lint", "npm", ["run", "lint"]);
-  if (!validation || !framework || !lint || !stage("build", "npm", ["run", "build", "--", "--webpack"])
-    || !stage("types", "npm", ["run", "typecheck"])) {
+  const lint = !packageScripts.lint || await stage("lint", "npm", ["run", "lint"]);
+  if (!validation || !framework || !lint || !await stage("build", "npm", ["run", "build", "--", "--webpack"])
+    || !await stage("types", "npm", ["run", "typecheck"])) {
     process.exitCode = 1;
     return;
   }
-  if (!stage("pipeline", process.execPath, [runner], { QA_TYPECHECK_PASSED: "1", QA_BUILD_PASSED: "1" })) {
+  if (!await stage("pipeline", process.execPath, [runner], { QA_TYPECHECK_PASSED: "1", QA_BUILD_PASSED: "1" })) {
     process.exitCode = 1;
   }
 }
@@ -287,7 +307,7 @@ function publish() {
 
 switch (process.argv[2]) {
   case "--ready": await ready(); break;
-  case "--run": await ready(); run(); break;
+  case "--run": await ready(); await run(); break;
   case "--publish": publish(); break;
   default: throw new Error("Use --ready, --run or --publish.");
 }

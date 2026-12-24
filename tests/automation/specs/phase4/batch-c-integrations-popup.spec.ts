@@ -693,7 +693,18 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         });
         await anon.page.goto(`${hostOrigin}/control`, { waitUntil: "load" });
         const control = await parentNavigation();
-        await anon.page.goto(`${hostOrigin}/`, { waitUntil: "load" });
+        // Keep the real manifest pending through the host load event to exercise single mounting.
+        let releaseManifests!: () => void;
+        const hostLoaded = new Promise<void>((resolve) => { releaseManifests = resolve; });
+        await anon.page.route(`${widgetOrigin}/api/website-integrations/widget/*`, async (route) => {
+          await hostLoaded;
+          await route.fallback();
+        });
+        try {
+          await anon.page.goto(`${hostOrigin}/`, { waitUntil: "load" });
+        } finally {
+          releaseManifests();
+        }
         const integrated = await parentNavigation();
         expect(integrated.headingTop).toBe(control.headingTop);
         await testInfo.attach("parent-navigation-timing", {
@@ -715,6 +726,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(popupPageRequests).toBe(0);
         expect(startupAssets.sort()).toEqual(expectedStartupAssets);
         const inlineFrame = anon.page.locator("#host-slot-1 iframe.iq-inline-quotation");
+        await expect(inlineFrame).toHaveCount(1);
         await expect(inlineFrame).toHaveAttribute("loading", "lazy");
         await expect(inlineFrame).toHaveAttribute("height", "760");
         await expect(inlineFrame).toHaveCSS("width", await anon.page.locator("#host-slot-1 > div").evaluate((element) => getComputedStyle(element).width));
@@ -811,6 +823,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await expect(frame.getByLabel("Your name")).toBeVisible();
           await frame.getByLabel("Your name").fill("Widget Channel Customer");
           await frame.getByLabel("Email address").fill(syntheticEmail(source));
+          await expect(frame.getByLabel("Your name")).toHaveValue("Widget Channel Customer");
           await frame.getByLabel("I agree to share my details for this enquiry").check();
           const responseReady = anon.page.waitForResponse((response) =>
             new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && response.request().method() === "POST");
@@ -834,7 +847,11 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           expect(await report.json()).toMatchObject({
             enquiries: 1, sources: expect.arrayContaining([{ source, views: recordedViews(), enquiries: 1 }]),
           });
-          if (source === "popup") await dialog.getByRole("button", { name: "Close quotation" }).click();
+          if (source === "popup") {
+            await dialog.getByRole("button", { name: "Close quotation" }).click();
+            await expect(dialog).toBeHidden();
+            await expect(launcher).toBeFocused();
+          }
         }
 
         // Switch popup widget cleanly back inline -> same connector preserved
@@ -1039,28 +1056,24 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       });
 
       const cookieRequestsObserved: string[] = [];
-      const setCookieObserved: string[] = [];
+      const cookieResponses: Array<Promise<string | null>> = [];
+      const appOrigins = new Set([qaEnv.baseURL, widgetOrigin, resizeProxyOrigin]);
+      anon.context.on("response", (response) => {
+        const url = new URL(response.url());
+        if (appOrigins.has(url.origin) && /^\/(?:quote|embed|api\/website-integrations\/widget|api\/public-quotes)\//u.test(url.pathname)) {
+          cookieResponses.push(response.headerValue("set-cookie").then((value) => value ? url.pathname : null));
+        }
+      });
       await anon.context.route("**/*", async (route) => {
         const reqUrl = new URL(route.request().url());
-        if (reqUrl.origin === qaEnv.baseURL) {
-          const hdrs = { ...route.request().headers() };
-          if (hdrs.cookie) cookieRequestsObserved.push(`${reqUrl.pathname}:${hdrs.cookie}`);
-          delete hdrs.cookie;
-          if (
-            reqUrl.pathname.startsWith("/quote/") ||
-            reqUrl.pathname.startsWith("/embed/") ||
-            reqUrl.pathname.startsWith("/api/website-integrations/widget/") ||
-            reqUrl.pathname.startsWith("/api/public-quotes/")
-          ) {
-            const resp = await route.fetch({ headers: hdrs });
-            if (resp.headers()["set-cookie"]) setCookieObserved.push(reqUrl.pathname);
-            await route.fulfill({ response: resp });
-            return;
-          }
-          await route.continue({ headers: hdrs });
+        if (!appOrigins.has(reqUrl.origin)) {
+          await route.fallback();
           return;
         }
-        await route.continue();
+        const headers = await route.request().allHeaders();
+        if (headers.cookie) cookieRequestsObserved.push(reqUrl.pathname);
+        delete headers.cookie;
+        await route.fallback({ headers });
       });
 
       const connectChannel = async (formId: string, mode: "inline" | "popup", label = "Get a Quote") => {
@@ -1403,6 +1416,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // IE14 + IE15: Loading state ("Loading quotation…") -> real paused publication causes real ManagedPopupFrame popup-unavailable:v1 fallback -> resume recovers cleanly
         await anon.page.goto(`${hostOrigin}/`, { waitUntil: "commit" });
+        await expect(launcherAlpha).toHaveAttribute("aria-haspopup", "dialog");
         let pausedForm2 = await runPublicationLifecycleAction(owner.api, workspace.id, pub2V2.updatedForm, "pause");
         expect(pausedForm2.status).toBe(200);
 
@@ -1413,7 +1427,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         const embedPattern = `${widgetOrigin}/embed/${form2.slug}*`;
         await anon.page.route(embedPattern, async (route) => {
           await gate;
-          await route.continue();
+          await route.fallback();
         });
 
         await launcherAlpha.click();
@@ -1465,7 +1479,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // Confirm IE16: zero Cookie headers sent & zero Set-Cookie emitted on public/embed/widget/enquiry requests
         expect(cookieRequestsObserved).toEqual([]);
-        expect(setCookieObserved).toEqual([]);
+        expect((await Promise.all(cookieResponses)).filter(Boolean)).toEqual([]);
 
         // Reload IE07 + IE08 hosted branding parity for Form 1 cleanly against oracle
         await anon.page.goto(`/quote/${form1.slug}`);
@@ -1613,9 +1627,24 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
       const freshVerifier = randomBytes(32).toString("hex");
       const freshChallenge = createHash("sha256").update(freshVerifier).digest("hex");
-      await owner.page.goto(approvalPathFor(freshChallenge));
-      await stage.getByRole("button", { name: "Authorize connection", exact: true }).click();
-      await expect(stage.getByRole("status")).toContainText("Approved.");
+      const listUrl = `**/api/workspaces/${workspace.id}/website-integrations?form=${form.id}`;
+      let delayedLookup = false;
+      let releaseInitialList!: () => void;
+      const initialListGate = new Promise<void>((resolve) => { releaseInitialList = resolve; });
+      const holdInitialList = async (route: import("@playwright/test").Route) => {
+        delayedLookup = true;
+        await initialListGate;
+        await route.fallback();
+      };
+      await owner.page.route(listUrl, holdInitialList, { times: 1 });
+      try {
+        await owner.page.goto(approvalPathFor(freshChallenge));
+        await stage.getByRole("button", { name: "Authorize connection", exact: true }).click();
+        await expect(stage.getByRole("status")).toContainText("Approved.");
+        expect(delayedLookup).toBe(true);
+      } finally {
+        releaseInitialList();
+      }
       const response = await client.api.verifyWordPressConnection({ website: site, verifier: freshVerifier });
       expect(response.status()).toBe(200);
       expect(await response.json()).toEqual({ installation: expected.id, slug: form.slug, title: "WordPress approval quotation" });
@@ -3138,6 +3167,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         expect(hostedTab.url()).toBe(new URL(`/quote/${form.slug}`, widgetOrigin).href);
         await hostedTab.getByLabel("Cleaning package").selectOption("deep");
         await hostedTab.getByLabel("Extra windows").fill("1");
+        await expect(hostedTab.locator('.estimate [role="status"] strong')).toHaveText("$175.00");
         await hostedTab.getByRole("button", { name: "Continue", exact: true }).click();
         const handoffEmail = syntheticEmail("pw19-handoff");
         await hostedTab.getByLabel("Your name").fill("Popup Fallback Visitor");

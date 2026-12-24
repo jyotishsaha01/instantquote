@@ -49,6 +49,9 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const testing = customerTest?.mode === "test";
   const inspecting = customerTest?.mode === "inspect";
   const previewForm = preview || Boolean(customerTest);
+  const [interactive, setInteractive] = useState(false);
+  // A server-rendered form can become visible before React can retain edits.
+  useEffect(() => { setInteractive(true); }, []);
   const [changed, setChanged] = useState<Answers>({});
   const [completedTest, setCompletedTest] = useState<Quote>();
   const [tip, setTip] = useState("none");
@@ -103,7 +106,8 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
   const previousQuote = useRef(quote);
   const editing = customerTest && previousQuote.current !== quote ? retainPreviewAnswers(previousQuote.current, quote, changed) : changed;
   const testComplete = testing && completedTest === quote && !customerTest?.issue;
-  const inputLocked = inspecting || sending || Boolean(retrySubmission);
+  const waitingForClient = Boolean(publication) && !interactive;
+  const inputLocked = waitingForClient || inspecting || sending || Boolean(retrySubmission);
   const defaults = defaultAnswers(quote.fields);
   const rawAnswers = Object.fromEntries(quote.fields.flatMap((field) => {
     const answer = editing[field.id];
@@ -469,7 +473,7 @@ export function QuoteForm({ quote: initialQuote, onEnquiry, publication: livePub
       }}>Start another quote</button>
     </div> : <>
       {!photoLed && !popup && !editorialEnquiry && introduction}
-      <form onSubmit={submit} ref={form} noValidate={customerEnquiry} className="customer-form" id={estimateAction ? optionsId : undefined} tabIndex={estimateAction ? -1 : undefined}>
+      <form onSubmit={submit} ref={form} noValidate={customerEnquiry} aria-busy={waitingForClient || undefined} className="customer-form" id={estimateAction ? optionsId : undefined} tabIndex={estimateAction ? -1 : undefined}>
         {(!stepFlow || !contactStep) && (photoLed || customerEnquiry || popup) && <div className="customer-portfolio-quick-estimate">
           <span>{popup && <small>{estimateHeading ?? "Estimated total"}</small>}{estimateValue}</span><a href={"#" + estimateId} onClick={(event) => followPreviewAnchor(event, estimateId)}>Estimate details</a>
         </div>}

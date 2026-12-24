@@ -5,6 +5,7 @@
   if (!script) return;
   const app = new URL(script.src).origin;
   const roots = new Map();
+  const mounting = new WeakSet();
   const lookups = new Map();
   const marker = "[data-instantquote-widget]";
   const connectionKey = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -175,7 +176,6 @@
   }
 
   async function mount(root) {
-    if (roots.has(root)) return;
     const key = root.dataset.instantquoteWidget;
     const preview = key === "preview" && window.origin === app && window.parent !== window;
     const link = root.querySelector("a[href]");
@@ -194,12 +194,16 @@
       }).then((response) => response.ok ? response.json() : null).catch(() => null));
       data = await lookups.get(key);
     }
-    if (!root.isConnected || !data || typeof data.title !== "string") return;
+    if (!root.isConnected || !root.contains(link) || root.dataset.instantquoteWidget !== key
+      || !data || typeof data.title !== "string") return;
     const expected = viewUrl(data.hosted);
     const embed = viewUrl(data.embed);
     if (expected?.href !== hosted.href || embed?.pathname !== "/embed/" + slug
       || (!preview && embed.searchParams.get("installation") !== key)) return;
-    if (data.mode === "inline") inline(root, embed, data.title);
+    if (data.mode === "inline") {
+      inline(root, embed, data.title);
+      roots.set(root, null);
+    }
     if (data.mode === "popup") {
       const settings = optionsOf(data.popup);
       if (!settings) return;
@@ -229,15 +233,14 @@
     for (const controller of roots.values()) controller?.message(event);
   });
   function start(root) {
-    void mount(root).catch(() => { /* The original hosted link remains available. */ });
+    if (roots.has(root) || mounting.has(root)) return;
+    mounting.add(root);
+    void mount(root).catch(() => { /* The original hosted link remains available. */ })
+      .finally(() => mounting.delete(root));
   }
   document.querySelectorAll(marker).forEach(start);
-  for (const delay of [100, 500, 1500]) {
-    window.setTimeout(() => document.querySelectorAll(marker).forEach(start), delay);
-  }
-  window.addEventListener("load", () => document.querySelectorAll(marker).forEach(start));
   new MutationObserver((changes) => {
-    for (const { addedNodes, removedNodes } of changes) {
+    for (const { addedNodes, removedNodes, target } of changes) {
       for (const node of removedNodes) {
         if (!(node instanceof Element)) continue;
         const removed = [node, ...node.querySelectorAll(marker)];
@@ -248,6 +251,9 @@
         if (node.matches(marker)) start(node);
         node.querySelectorAll(marker).forEach(start);
       }
+      // The integration can insert the widget markup before inserting its launch link.
+      const containingWidget = addedNodes.length && target instanceof Element ? target.closest(marker) : null;
+      if (containingWidget) start(containingWidget);
     }
   }).observe(document.body, { childList: true, subtree: true });
 })();

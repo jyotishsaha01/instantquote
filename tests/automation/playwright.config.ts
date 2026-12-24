@@ -30,6 +30,7 @@ export default defineConfig({
   outputDir: resolve(qaEnv.repoRoot, "test-results"),
   reporter: [
     ["list"],
+    ...(process.env.QA_CI_LEVEL ? [[resolve(automationDir, "reporters/ci-progress.ts")] as [string]] : []),
     ["html", { outputFolder: resolve(reportsDir, "html"), open: "never" }],
     ["json", { outputFile: resolve(reportsDir, "results.json") }],
     ["junit", { outputFile: resolve(reportsDir, "junit.xml") }],

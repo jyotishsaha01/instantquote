@@ -16,6 +16,12 @@ import { saveSetupCheck } from "./guided-setup";
 
 type Screen = "entry" | "share" | "method" | "address" | "platform" | "install" | "authorize" | "placement" | "verify" | "saved" | "health";
 
+async function readInstallations(endpoint: string, form: string, signal?: AbortSignal): Promise<WebsiteInstallation[]> {
+  const response = await fetch(`${endpoint}?form=${form}`, { signal, cache: "no-store" });
+  if (!response.ok) throw new Error("Saved installations couldn’t be loaded. Your published link is still available.");
+  return response.json();
+}
+
 export function IntegrationStudio({ workspace, business, website: businessWebsite, form, forms, canManage, preview, share }: {
   workspace: string; business: string; website?: string; form: QuoteFormSummary; forms: QuoteFormSummary[]; canManage: boolean; preview?: QuotationPopupPreview; share?: GeneratorSharing;
 }) {
@@ -62,8 +68,7 @@ export function IntegrationStudio({ workspace, business, website: businessWebsit
       setScreen("authorize");
     }
     const controller = new AbortController();
-    fetch(`${endpoint}?form=${form.id}`, { signal: controller.signal })
-      .then((response) => { if (!response.ok) throw new Error(); return response.json(); })
+    void readInstallations(endpoint, form.id, controller.signal)
       .then(setInstallations)
       .catch(() => { if (!controller.signal.aborted) setError("Saved installations couldn’t be loaded. Your published link is still available."); });
     return () => controller.abort();
@@ -340,7 +345,9 @@ export function IntegrationStudio({ workspace, business, website: businessWebsit
       <p className="integration-address">{form.title}</p>
       {approved ? <p role="status">Approved. Return to InstantQuote settings in WordPress and choose Finish connection.</p> :
         <div className="integration-actions">{primary("Authorize connection", () => void run(async () => {
-          const existing = installations.find((item) => !item.connected_at && item.website === site?.href && item.method === "inline" && wordpressPlatform(item.platform));
+          // The initial list may still be loading. Resolve the existing installation before authorizing.
+          const current = await readInstallations(endpoint, form.id);
+          const existing = current.find((item) => !item.connected_at && item.website === site?.href && item.method === "inline" && wordpressPlatform(item.platform));
           const next = existing ?? await save("install");
           await action({ action: "authorize", id: next.id, website: site?.href, challenge });
           update(next);

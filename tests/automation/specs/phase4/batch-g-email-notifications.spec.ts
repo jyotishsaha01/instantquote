@@ -201,7 +201,11 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
 
         await anon.page.goto("/forgot-password");
         await anon.page.getByLabel("Email address").fill(freeOwner.user.email);
+        const resetResponse = anon.page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/auth/session" && response.request().method() === "POST");
         await anon.page.getByRole("button", { name: "Send reset link", exact: true }).click();
+        expect((await resetResponse).status()).toBe(303);
+        await expect(anon.page).toHaveURL(/\/forgot-password\?notice=check-reset$/u);
         const recovery = await harness.mailpit.waitForLink(freeOwner.user.email, "recovery");
         expect(recovery.origin).toBe(new URL(qaEnv.baseURL).origin);
         expect(recovery.pathname).toBe("/auth/confirm");
