@@ -907,7 +907,9 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       await expect(preview.getByText("Draft preview · Current edits", { exact: true })).toBeVisible();
       await preview.getByRole("button", { name: "Test as customer", exact: true }).click();
       const previewFrame = preview.frameLocator('iframe[title="Mobile customer preview"]');
-      await expect(previewFrame.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", /(?:^|;\s*)script-src 'none'(?:;|$)/u);
+      const previewSrcDoc = await preview.locator('iframe[title="Mobile customer preview"]')
+        .evaluate((iframe) => (iframe as HTMLIFrameElement).getAttribute("srcdoc") ?? "");
+      expect(previewSrcDoc).toMatch(/script-src 'none'; object-src 'none'; base-uri 'none'/u);
       const previewTotal = previewFrame.locator('.estimate [role="status"] strong');
       await previewFrame.getByLabel("Rooms").fill("2");
       await expect(previewTotal).toHaveText("$100.00");

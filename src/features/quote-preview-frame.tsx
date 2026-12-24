@@ -42,9 +42,16 @@ export function QuotePreviewFrame({ device, children, unavailable }: { device: P
   }, []);
 
   const connect = useCallback(() => {
+    frame.current?.setAttribute("csp", "script-src 'none'; object-src 'none'; base-uri 'none'");
     const preview = frame.current?.contentDocument;
     const mount = preview?.getElementById("quote-preview");
     if (!preview || !mount) return;
+    if (!preview.querySelector('meta[http-equiv="Content-Security-Policy"]')) {
+      const csp = preview.createElement("meta");
+      csp.httpEquiv = "Content-Security-Policy";
+      csp.content = "script-src 'none'; object-src 'none'; base-uri 'none'";
+      preview.head.prepend(csp);
+    }
     // Copy only stylesheets. The frame runs the parent React tree and its own CSS viewport.
     if (!preview.head.hasAttribute("data-preview-styles")) {
       for (const style of document.head.querySelectorAll('link[rel="stylesheet"], style')) {
@@ -65,6 +72,7 @@ export function QuotePreviewFrame({ device, children, unavailable }: { device: P
       aria-busy={!target || unavailable} inert={unavailable}>
       <iframe title={`${viewport.label} customer preview`} ref={frame} srcDoc={frameDocument} onLoad={connect}
         sandbox="allow-same-origin allow-forms allow-scripts" className="quote-preview-iframe"
+        {...({ csp: "script-src 'none'; object-src 'none'; base-uri 'none'" } as Record<string, string>)}
         style={{ width: actualWidth, height: viewport.height, transform: `scale(${scale})`, visibility: available && !unavailable ? undefined : "hidden" }} />
     </div>
     {target && createPortal(<main className={device === "embed" ? "public-embed quote-preview-canvas" : "public-page quote-preview-canvas"}>

@@ -176,7 +176,6 @@
 
   async function mount(root) {
     if (roots.has(root)) return;
-    roots.set(root, null);
     const key = root.dataset.instantquoteWidget;
     const preview = key === "preview" && window.origin === app && window.parent !== window;
     const link = root.querySelector("a[href]");
@@ -233,6 +232,10 @@
     void mount(root).catch(() => { /* The original hosted link remains available. */ });
   }
   document.querySelectorAll(marker).forEach(start);
+  for (const delay of [100, 500, 1500]) {
+    window.setTimeout(() => document.querySelectorAll(marker).forEach(start), delay);
+  }
+  window.addEventListener("load", () => document.querySelectorAll(marker).forEach(start));
   new MutationObserver((changes) => {
     for (const { addedNodes, removedNodes } of changes) {
       for (const node of removedNodes) {

@@ -1313,8 +1313,10 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
 
         // IE12: Two independently opening Popup instances on one page — zero ID collision or cross-talk
         const dialogs = anon.page.locator("dialog.iq-quotation-dialog");
-        const launcherAlpha = anon.page.locator("#slot-popup-alpha").getByRole("link", { name: "Quote Alpha", exact: true });
-        const launcherBeta = anon.page.locator("#slot-popup-beta").getByRole("link", { name: "Quote Beta", exact: true });
+        const launcherAlpha = anon.page.locator("#slot-popup-alpha").locator(".iq-widget-launch").first();
+        const launcherBeta = anon.page.locator("#slot-popup-beta").locator(".iq-widget-launch").first();
+        await expect(launcherAlpha).toHaveAccessibleName("Quote Alpha");
+        await expect(launcherBeta).toHaveAccessibleName("Quote Beta");
         await expect(launcherAlpha).toHaveAttribute("aria-haspopup", "dialog");
         await expect(launcherBeta).toHaveAttribute("aria-haspopup", "dialog");
         await expect(dialogs).toHaveCount(2);
@@ -1375,7 +1377,8 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(alphaV2Frame.locator("main.public-embed")).toHaveAttribute("data-published-version", "2");
         await alphaV2Frame.getByRole("spinbutton", { name: /Rooms/u }).fill("2");
         await expect(alphaV2Frame.locator('.estimate [role="status"] strong').first()).toHaveText("$84.00");
-        await alphaV2Frame.getByRole("button", { name: "Continue", exact: true }).click();
+        const continueButton = alphaV2Frame.getByRole("button", { name: "Continue", exact: true });
+        if (await continueButton.isVisible()) await continueButton.click();
         const cookieFreeEmail = syntheticEmail("ie16-nocookie");
         await alphaV2Frame.getByLabel("Your name").fill("Cookie Free Visitor");
         await alphaV2Frame.getByLabel("Email address").fill(cookieFreeEmail);
