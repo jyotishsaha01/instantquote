@@ -5,6 +5,7 @@
   if (!script) return;
   const app = new URL(script.src).origin;
   const roots = new Map();
+  const inlineFrames = new Map();
   const mounting = new WeakSet();
   const lookups = new Map();
   const marker = "[data-instantquote-widget]";
@@ -52,6 +53,28 @@
     return input;
   }
 
+  let placementRequest;
+  const placementObserver = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleFloatingPlacement) : null;
+
+  function scheduleFloatingPlacement() {
+    if (placementRequest !== undefined || ![...roots.values()].some((controller) => controller?.floatingLauncher &&
+      (inlineFrames.size || controller.floatingLauncher.hasAttribute("data-iq-inline-overlap")))) return;
+    placementRequest = requestAnimationFrame(() => {
+      placementRequest = undefined;
+      const frames = [...inlineFrames.values()].map((frame) => frame.getBoundingClientRect());
+      const launchers = [...roots.values()].flatMap((controller) => controller?.floatingLauncher
+        ? [{ controller, button: controller.floatingLauncher, bounds: controller.floatingLauncher.getBoundingClientRect() }] : []);
+      for (const { controller, button, bounds } of launchers) {
+        // Give the inline form priority when the fixed launcher would cover part of its iframe.
+        const overlaps = frames.some((frame) => frame.width > 0 && frame.height > 0 &&
+          frame.left < bounds.right && frame.right > bounds.left && frame.top < bounds.bottom && frame.bottom > bounds.top);
+        const moveFocus = overlaps && document.activeElement === button;
+        button.toggleAttribute("data-iq-inline-overlap", overlaps);
+        if (moveFocus) controller.launchLink.focus({ preventScroll: true });
+      }
+    });
+  }
+
   function inline(root, url, title) {
     const frame = element("iframe", "iq-inline-quotation");
     frame.src = url.href;
@@ -61,6 +84,10 @@
     frame.setAttribute("data-instantquote-frame", "");
     frame.height = "760";
     root.prepend(frame);
+    if (inlineFrames.size === 0) placementObserver?.observe(document.body);
+    inlineFrames.set(root, frame);
+    placementObserver?.observe(frame);
+    scheduleFloatingPlacement();
   }
 
   function popup(root, link, url, title, settings, preview) {
@@ -129,7 +156,9 @@
     }
 
     close.addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => invoker?.focus({ preventScroll: true }));
+    dialog.addEventListener("close", () => {
+      (invoker?.hasAttribute("data-iq-inline-overlap") ? link : invoker)?.focus({ preventScroll: true });
+    });
     dialog.addEventListener("keydown", (event) => {
       if (event.key !== "Tab") return;
       if (event.shiftKey && document.activeElement === close) {
@@ -142,7 +171,8 @@
     });
 
     const controller = {
-      hosted: link.href, open, root, dialog,
+      hosted: link.href, open, root, dialog, launchLink: link,
+      get floatingLauncher() { return floating; },
       message({ source, origin, data }) {
         if (!frame || source !== frame.contentWindow || origin !== app || !data || data.instance !== instance) return;
         if (data.type === "instantquote:popup-close:v1" && dialog.open) dialog.close();
@@ -168,6 +198,7 @@
           launcher(floating, options);
           floating.dataset.position = options.position;
         }
+        scheduleFloatingPlacement();
       },
     };
     link.classList.add("iq-widget-launch");
@@ -210,6 +241,7 @@
       const controller = popup(root, link, embed, data.title, settings, preview);
       if (!controller) return;
       roots.set(root, controller);
+      scheduleFloatingPlacement();
       if (preview) new MutationObserver(() => {
         try {
           const next = optionsOf(JSON.parse(root.dataset.instantquoteOptions));
@@ -238,13 +270,24 @@
     void mount(root).catch(() => { /* The original hosted link remains available. */ })
       .finally(() => mounting.delete(root));
   }
+  window.addEventListener("resize", scheduleFloatingPlacement, { passive: true });
+  window.addEventListener("scroll", scheduleFloatingPlacement, { capture: true, passive: true });
   document.querySelectorAll(marker).forEach(start);
   new MutationObserver((changes) => {
     for (const { addedNodes, removedNodes, target } of changes) {
       for (const node of removedNodes) {
         if (!(node instanceof Element)) continue;
         const removed = [node, ...node.querySelectorAll(marker)];
-        for (const candidate of removed) if (!candidate.isConnected) roots.delete(candidate);
+        for (const candidate of removed) {
+          if (candidate.isConnected) continue;
+          roots.delete(candidate);
+          const frame = inlineFrames.get(candidate);
+          if (frame) {
+            placementObserver?.unobserve(frame);
+            inlineFrames.delete(candidate);
+            if (inlineFrames.size === 0) placementObserver?.unobserve(document.body);
+          }
+        }
       }
       for (const node of addedNodes) {
         if (!(node instanceof Element)) continue;
@@ -255,5 +298,6 @@
       const containingWidget = addedNodes.length && target instanceof Element ? target.closest(marker) : null;
       if (containingWidget) start(containingWidget);
     }
+    scheduleFloatingPlacement();
   }).observe(document.body, { childList: true, subtree: true });
 })();

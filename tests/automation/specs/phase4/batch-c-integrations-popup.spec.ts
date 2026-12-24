@@ -733,6 +733,16 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         await expect(inlineFrame).toHaveCSS("width", await anon.page.locator("#host-slot-1 > div").evaluate((element) => getComputedStyle(element).width));
         await expect(inlineFrame).toHaveAttribute("src", new RegExp(`/embed/${formB.slug}\\?`, "u"));
 
+        // A floating sibling must yield at a viewport height where it would cover the inline form.
+        const floatingLauncher = anon.page.locator(".iq-floating-launch");
+        await anon.page.setViewportSize({ width: 390, height: 600 });
+        await expect(floatingLauncher).toHaveAttribute("data-iq-inline-overlap", "");
+        await expect(floatingLauncher).toBeHidden();
+        await anon.page.setViewportSize({ width: 390, height: 1200 });
+        await expect(floatingLauncher).not.toHaveAttribute("data-iq-inline-overlap");
+        await expect(floatingLauncher).toBeVisible();
+        await anon.page.setViewportSize({ width: 390, height: 844 });
+
         // Trigger popup via launcher button, inspect iframe content, close via Escape, verify focus restoration
         const launcher = anon.page.locator("#host-slot-0 .instantquote-embed > a").first();
         await expect(launcher).toHaveAccessibleName("Check availability");
