@@ -173,6 +173,22 @@ function stepTrace(steps, depth = 0) {
   }));
 }
 
+function submissionObservations(attachments) {
+  const fields = ["requests", "responses", "finished", "failed"];
+  return (attachments ?? []).filter(({name}) => name === "submission-observation").slice(0, 3).flatMap(({body}) => {
+    if (typeof body !== "string" || body.length > 512) return [];
+    try {
+      const {label, clickCompleted, ...counts} = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+      if (!["widget-popup", "widget-inline", "password-reset"].includes(label) ||
+        typeof clickCompleted !== "boolean" ||
+        !fields.every((key) => Number.isInteger(counts[key]) && counts[key] >= 0 && counts[key] <= 100)) return [];
+      return [{label, clickCompleted, ...Object.fromEntries(fields.map((key) => [key, counts[key]]))}];
+    } catch {
+      return [];
+    }
+  });
+}
+
 function readBrowserReport(pipeline, found, secrets) {
   const results = readJson(resolve(root, "reports/results.json"));
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
@@ -207,8 +223,9 @@ function readBrowserReport(pipeline, found, secrets) {
     return {
       ...selection, outcome, durationMs, ...(external && { obligation: external }),
       ...(matching && outcome !== "passed" && !external && {
-        trace: (test?.results ?? []).map(({status, steps, error}) => ({
+        trace: (test?.results ?? []).map(({status, steps, error, attachments}) => ({
           status, steps: stepTrace(steps),
+          submissionObservations: submissionObservations(attachments),
           ...(error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
           ...(error?.location && { failureAt: { file: safeFile(error.location.file), line: error.location.line } }),
         })),

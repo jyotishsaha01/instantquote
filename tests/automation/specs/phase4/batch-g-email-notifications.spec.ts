@@ -10,6 +10,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { buildBookingRequestInput, buildBusinessProfile, buildManualQuotationPayload, syntheticEmail } from "../../factories/test-data.ts";
 import { assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { observeSubmission } from "../../helpers/submission-observation.ts";
 import { NotificationsAnalyticsPage } from "../../pages/notifications-analytics.page.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
@@ -201,10 +202,10 @@ test.describe("Batch G — Phase 4.13 Transactional Email Notifications & Templa
 
         await anon.page.goto("/forgot-password");
         await anon.page.getByLabel("Email address").fill(freeOwner.user.email);
-        const resetResponse = anon.page.waitForResponse((response) =>
-          new URL(response.url()).pathname === "/auth/session" && response.request().method() === "POST");
-        await anon.page.getByRole("button", { name: "Send reset link", exact: true }).click();
-        expect((await resetResponse).status()).toBe(303);
+        const resetResponse = await observeSubmission(anon.page,
+          anon.page.getByRole("button", { name: "Send reset link", exact: true }),
+          "/auth/session", "password-reset", testInfo);
+        expect(resetResponse.status()).toBe(303);
         await expect(anon.page).toHaveURL(/\/forgot-password\?notice=check-reset$/u);
         const recovery = await harness.mailpit.waitForLink(freeOwner.user.email, "recovery");
         expect(recovery.origin).toBe(new URL(qaEnv.baseURL).origin);

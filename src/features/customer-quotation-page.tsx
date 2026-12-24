@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Check, CircleCheck, Clock, Download, FileText, Mail, MessageCircle, Phone } from "lucide-react";
 import { quotationMailto, quotationShareToken, type CustomerQuotation, type SharedQuotationDocument } from "../domain/quotation-share";
 import { brandPresentation, resolveBrandTheme } from "../domain/branding";
@@ -175,6 +175,7 @@ function CustomerDocument({ issued, token, assets, onUnavailable }: {
   const contact = useRef<HTMLHeadingElement>(null);
   const pdfHeading = useRef<HTMLHeadingElement>(null);
   const pdfButton = useRef<HTMLButtonElement>(null);
+  const restorePdfFocus = useRef(false);
   const focusAccept = useRef(false);
 
   useEffect(() => () => action.current?.abort(), []);
@@ -187,7 +188,13 @@ function CustomerDocument({ issued, token, assets, onUnavailable }: {
     }
   }, [step]);
   useEffect(() => { if (showContact) contact.current?.focus(); }, [showContact]);
-  useEffect(() => { if (pdf) pdfHeading.current?.focus(); }, [pdf]);
+  useLayoutEffect(() => {
+    if (pdf) pdfHeading.current?.focus();
+    else if (restorePdfFocus.current) {
+      restorePdfFocus.current = false;
+      pdfButton.current?.focus();
+    }
+  }, [pdf]);
 
   async function act(next: NonNullable<typeof busy>) {
     if (action.current || (next === "accept" && !checked)) return;
@@ -346,7 +353,7 @@ function CustomerDocument({ issued, token, assets, onUnavailable }: {
           <h2 tabIndex={-1} ref={pdfHeading}>Issued quotation PDF</h2>
           <div className="private-quote-actions">
             <a className="button private-quote-outline" href={pdf} target="_blank" rel="noreferrer">Open PDF in a new tab</a>
-            <button type="button" className="private-quote-link" onClick={() => { setPdf(""); pdfButton.current?.focus(); }}>Close PDF</button>
+            <button type="button" className="private-quote-link" onClick={() => { restorePdfFocus.current = true; setPdf(""); }}>Close PDF</button>
           </div>
           <iframe title="Issued quotation PDF" src={pdf} />
         </section>}

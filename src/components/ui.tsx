@@ -5,8 +5,8 @@ import { IndustryMark } from "./industry-mark";
 import type { CatalogueCard } from "../domain/product-catalogue";
 import { templateFor, templates } from "../domain/templates";
 
-export function Wordmark({ dark = false }: { dark?: boolean }) {
-  return <Link href="/" className={`wordmark ${dark ? "wordmark-light" : ""}`} aria-label="InstantQuote home">
+export function Wordmark({ dark = false, prefetch }: { dark?: boolean; prefetch?: boolean }) {
+  return <Link href="/" prefetch={prefetch} className={`wordmark ${dark ? "wordmark-light" : ""}`} aria-label="InstantQuote home">
     <span className="mark"><Zap size={17} strokeWidth={2.7} fill="currentColor" /></span><span>Instant<span className="wordmark-accent">Quote</span></span>
   </Link>;
 }

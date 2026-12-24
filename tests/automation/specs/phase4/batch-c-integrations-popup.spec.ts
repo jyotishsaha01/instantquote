@@ -11,6 +11,7 @@ import {
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
+import { observeSubmission } from "../../helpers/submission-observation.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -825,10 +826,9 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
           await frame.getByLabel("Email address").fill(syntheticEmail(source));
           await expect(frame.getByLabel("Your name")).toHaveValue("Widget Channel Customer");
           await frame.getByLabel("I agree to share my details for this enquiry").check();
-          const responseReady = anon.page.waitForResponse((response) =>
-            new URL(response.url()).pathname === `/api/public-quotes/${form.slug}/enquiries` && response.request().method() === "POST");
-          await frame.locator("form.customer-form button[type='submit']").click();
-          const response = await responseReady;
+          const response = await observeSubmission(anon.page,
+            frame.locator("form.customer-form button[type='submit']"),
+            `/api/public-quotes/${form.slug}/enquiries`, source === "popup" ? "widget-popup" : "widget-inline", testInfo);
           expect(response.status()).toBe(201);
           const { receipt } = await response.json() as { receipt: { reference: string; totalCents: number; currency: string } };
           expect(receipt).toMatchObject({ totalCents: cents, currency: "USD" });

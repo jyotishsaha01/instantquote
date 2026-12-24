@@ -316,6 +316,13 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
       expect(oracleGolden.totalCents).toBe(234_900);
 
       const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const navigationPrefetches: string[] = [];
+      anon.page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (url.origin === qaEnv.baseURL && ["/", "/app", "/templates"].includes(url.pathname) && url.searchParams.has("_rsc")) {
+          navigationPrefetches.push(url.pathname);
+        }
+      });
       try {
         await anon.page.goto(`/quote/${form.slug}`);
 
@@ -363,6 +370,7 @@ test.describe("Batch B â€” Phase 4.2 Public Customer Quotation Experience (CE01â
           await assertNoHorizontalOverflow(anon.page);
         }
         expect(consoleErrors).toEqual([]);
+        expect(navigationPrefetches, "Public quotation navigation does not prefetch unrelated pages").toEqual([]);
       } finally {
         await anon.context.close();
       }
