@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { approvedBrowserExclusion, assertCiBrowserSelection, quickGrep } from "./ci-policy.mjs";
 import { generateDashboard } from "./generate-dashboard.mjs";
-import { discoverPlaywrightInventory, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const repoRoot = resolve(import.meta.dirname, "../../..");
 const reportsDir = resolve(repoRoot, "reports");
@@ -287,7 +287,11 @@ async function main() {
     const selectedIds = new Set(discovered.inventory.map(({id, projectName}) => JSON.stringify([id, projectName])));
     const omitted = complete.inventory.filter(({id, projectName}) =>
       !selectedIds.has(JSON.stringify([id, projectName])));
-    const unexpectedOmissions = omitted.filter(({title}) => !/@security\b/u.test(title));
+    const securityIds = new Set(playwrightVariations(complete.report)
+      .filter(isSecurityTaggedVariation)
+      .map(({selection}) => JSON.stringify([selection.id, selection.projectName])));
+    const unexpectedOmissions = omitted.filter(({id, projectName}) =>
+      !securityIds.has(JSON.stringify([id, projectName])));
     if (unexpectedOmissions.length) {
       throw new Error(`Functional selection omitted ${unexpectedOmissions.length} scenarios not tagged @security.`);
     }

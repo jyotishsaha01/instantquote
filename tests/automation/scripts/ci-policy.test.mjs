@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition } from "./ci-policy.mjs";
-import { reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const identity = { runId: "run", appCommit: "candidate", qaCommit: "candidate" };
 const metadata = { qaRunId: "run", qaAppCommit: "candidate", qaCommit: "candidate" };
@@ -64,7 +64,7 @@ function functionalReport({security = false, missing = ""} = {}) {
   for (const browser of ["chromium", "firefox", "webkit"]) {
     add(browser, "ui/dashboard-onboarding.spec.ts", "Phase 2 functional onboarding");
     add(browser, "phase3/phase3-suite.spec.ts", "Phase 3 functional coverage");
-    for (const batch of "abcdefghij") {
+    for (const batch of "abcdefghj") {
       add(browser, `phase4/batch-${batch}-functional.spec.ts`, `Phase 4 batch ${batch}`);
     }
     add(browser, "phase4/batch-b-customer-experience.spec.ts", "IQ-P4-02-CE18-PARITY:");
@@ -88,6 +88,17 @@ test("Functional Regression selects all browser suites, retains prior functional
   assert.doesNotThrow(() => assertCiBrowserSelection("functional", functionalReport()));
   assert.throws(() => assertCiBrowserSelection("functional", functionalReport({security: true})), /@security-tagged/u);
   assert.throws(() => assertCiBrowserSelection("functional", functionalReport({missing: "IQ-P4-03-TC006"})), /previous functional regression/u);
+});
+
+test("Functional security tags inherited from parent suites are classified as security", () => {
+  const [variation] = playwrightVariations({ suites: [{
+    title: "Security cases @security",
+    specs: [{
+      id: "security-case", file: "phase4/batch-i-security.spec.ts", title: "Authorization boundary",
+      tests: [{projectId: "chromium", projectName: "chromium", annotations: []}],
+    }],
+  }] });
+  assert.equal(isSecurityTaggedVariation(variation), true);
 });
 
 

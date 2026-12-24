@@ -176,10 +176,29 @@ function stepTrace(steps, depth = 0) {
 function readBrowserReport(pipeline, found, secrets) {
   const results = readJson(resolve(root, "reports/results.json"));
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
-  const proof = reconcilePlaywrightEvidence(results, inventory, { runId, appCommit: commit, qaCommit: commit }, approvedBrowserExclusion);
+  const expectedInventory = Array.isArray(inventory) ? inventory : [];
+  if (results == null) {
+    const rows = expectedInventory.map((selection) => ({
+      ...selection, outcome: "not-run", durationMs: 0,
+    }));
+    const browser = Object.groupBy(rows, ({projectName}) => projectName);
+    return {
+      projects: Object.fromEntries(Object.entries(browser).map(([project, items]) => [project, {
+        counts: countOutcomes(items), durationMs: 0, rows: items,
+      }])),
+      gate: false,
+      missing: rows.length,
+      unexpected: 0,
+      identityMismatches: [],
+      approvedExternal: [],
+      runnerErrors: 0,
+      evidenceStatus: "not-run",
+    };
+  }
+  const proof = reconcilePlaywrightEvidence(results, expectedInventory, { runId, appCommit: commit, qaCommit: commit }, approvedBrowserExclusion);
   const actual = new Map(playwrightVariations(results).map(({selection, test}) => [JSON.stringify([selection.id, selection.projectName]), test]));
   const matching = results != null && proof.identityMismatches.length === 0;
-  const browser = Object.groupBy(inventory.map((selection) => {
+  const browser = Object.groupBy(expectedInventory.map((selection) => {
     const test = actual.get(JSON.stringify([selection.id, selection.projectName]));
     const outcome = attemptOutcome(test, matching);
     const external = matching && test ? approvedBrowserExclusion(selection, test) : undefined;
@@ -208,6 +227,9 @@ function readBrowserReport(pipeline, found, secrets) {
     identityMismatches: proof.identityMismatches,
     approvedExternal: proof.approvedExternal,
     runnerErrors: proof.reportErrors,
+    evidenceStatus: expectedInventory.length === 0
+      ? "not-run"
+      : proof.identityMismatches.length ? "identity-mismatch" : "reconciled",
   };
 }
 
@@ -298,11 +320,18 @@ function publish() {
   const excludedCoverage = level === "functional"
     ? found?.excludedCoverage ?? pipeline?.excludedCoverage ?? {
       phase3SecurityBatch: "Unverified",
+      browserDiscovery: "Not calculated; selection did not produce discovery evidence.",
+      playwrightSecurityVariations: null,
+      totalPlaywrightSecurityVariations: null,
       phase4StressAndEndurance: "Unverified; retained as separately opt-in workload suites.",
       productionAndManualGates: "Unverified; local-only tests do not activate external providers or physical devices.",
       fullRegressionGate: "Unverified",
     }
     : undefined;
+  const playwrightSecuritySummary = Number.isSafeInteger(excludedCoverage?.totalPlaywrightSecurityVariations)
+    ? `**${excludedCoverage.totalPlaywrightSecurityVariations} Unverified** `
+      + `(${JSON.stringify(excludedCoverage.playwrightSecurityVariations ?? {})})`
+    : "**Not calculated**; Functional Regression discovery did not complete.";
   const phase3Passed = !phase3 || Object.entries(phase3).every(([batch, result]) =>
     level === "functional" && batch === "security"
       ? result.status === "unverified"
@@ -318,6 +347,7 @@ function publish() {
     runId, commit, level, result: successful ? "passed" : "failed",
     durationMs,
     stages, stageDurationsMs,
+    browserEvidenceStatus: browser.evidenceStatus,
     approvedExternal: browser.approvedExternal, missingBrowserVariations: browser.missing,
     unexpectedBrowserVariations: browser.unexpected, identityMismatches: browser.identityMismatches,
     openReleaseGates: manifest?.releaseGates,
@@ -346,6 +376,7 @@ function publish() {
     "",
     ...phases.map((name) => `- ${name}: ${stages[name] ?? "not-run"} (${stageDurationsMs[name] ?? 0}ms)`),
     `- Lint: ${stages.lint ?? (packageScripts.lint ? "not-run" : "no package script")}`,
+    `- Browser evidence: ${browser.evidenceStatus}.`,
     ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, result]) =>
       `- ${name} suite duration: ${result.durationMs ?? 0}ms`),
     ...(excludedCoverage ? [
@@ -353,8 +384,7 @@ function publish() {
       "### Excluded / unverified coverage",
       "",
       `- Phase 3 security cases: **${phase3?.security?.counts?.["not-run"] ?? 0} Unverified**.`,
-      `- Playwright security-tagged variations withheld: **${excludedCoverage.totalPlaywrightSecurityVariations ?? 0} Unverified** `
-        + `(${JSON.stringify(excludedCoverage.playwrightSecurityVariations ?? {})}).`,
+      `- Playwright security-tagged variations withheld: ${playwrightSecuritySummary}.`,
       "- Phase 4 stress/endurance: **Unverified**; remains in separate opt-in workload suites.",
       "- Production, manual, physical-device and founder release gates: **Unverified**.",
       "- Full Regression release gate: **Unverified**.",

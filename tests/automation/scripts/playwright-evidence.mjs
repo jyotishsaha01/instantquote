@@ -1,18 +1,30 @@
 export function playwrightVariations(report) {
   const variations = [];
-  function visit(suite) {
+  function visit(suite, parentTitles = []) {
+    const suitePath = suite?.title ? [...parentTitles, suite.title] : parentTitles;
     for (const spec of Array.isArray(suite?.specs) ? suite.specs : []) {
+      const titlePath = spec?.title ? [...suitePath, spec.title] : suitePath;
       for (const test of Array.isArray(spec?.tests) ? spec.tests : []) {
         variations.push({
           selection: { id: spec.id, file: spec.file, title: spec.title, projectId: test?.projectId, projectName: test?.projectName },
           test: test ?? {},
+          titlePath,
         });
       }
     }
-    for (const child of Array.isArray(suite?.suites) ? suite.suites : []) visit(child);
+    for (const child of Array.isArray(suite?.suites) ? suite.suites : []) visit(child, suitePath);
   }
   for (const suite of Array.isArray(report?.suites) ? report.suites : []) visit(suite);
   return variations;
+}
+
+export function isSecurityTaggedVariation({titlePath, test}) {
+  const title = Array.isArray(titlePath) ? titlePath.join(" ") : "";
+  const annotations = Array.isArray(test?.annotations) ? test.annotations : [];
+  const tags = Array.isArray(test?.tags) ? test.tags : [];
+  return /@security\b/u.test(title)
+    || tags.some((tag) => /@security\b/u.test(String(tag)))
+    || annotations.some((annotation) => /@security\b/u.test(annotation?.description ?? ""));
 }
 
 function inventory(entries) {

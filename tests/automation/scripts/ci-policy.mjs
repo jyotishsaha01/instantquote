@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { playwrightVariations } from "./playwright-evidence.mjs";
+import { isSecurityTaggedVariation, playwrightVariations } from "./playwright-evidence.mjs";
 
 export const quickGrep = "@smoke|IQ-P4-01-TC005 P4-B-EXP-02:|IQ-P4-07-TC003 IQ-P4-07-TC005:|RT05 IQ-P4-REG-TC008:";
 
@@ -58,9 +58,13 @@ export function assertCiBrowserSelection(level, report) {
       continue;
     }
     needs(`${browser}: Phase 3 compatibility`, has("phase3/"));
-    for (const batch of "abcdefghij") needs(`${browser}: Phase 4 batch ${batch}`, has(`phase4/batch-${batch}-`));
+    for (const batch of "abcdefghij") {
+      // Security/workload filters can empty batch I; full-inventory reconciliation guards omissions.
+      if (level === "functional" && batch === "i") continue;
+      needs(`${browser}: Phase 4 batch ${batch}`, has(`phase4/batch-${batch}-`));
+    }
     if (level === "functional") {
-      if (items.some(({selection}) => /@security\b/u.test(selection.title))) {
+      if (items.some(isSecurityTaggedVariation)) {
         throw new Error(`${browser}: Functional Regression must not select @security-tagged scenarios.`);
       }
       for (const [file, title] of [
