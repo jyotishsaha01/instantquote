@@ -9,7 +9,7 @@ on:
         type: string
 
       mode:
-        description: Functional Regression, defensive security checks, or WebKit diagnostics
+        description: Functional Regression, defensive security checks, or browser diagnostics
         type: choice
         default: functional
         options:
@@ -17,19 +17,20 @@ on:
           - security
           - widget-only
           - widget-with-wizard
+          - firefox-diagnostic
 
 permissions:
   contents: read
 
 jobs:
   functional:
-    name: ${{ inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
+    name: ${{ inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || inputs.mode == 'firefox-diagnostic' && 'Firefox infrastructure diagnostic' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
     strategy:
       fail-fast: false
       matrix:
         attempt: ${{ fromJSON((inputs.mode == 'widget-only' || inputs.mode == 'widget-with-wizard') && '[1,2,3,4,5]' || '[0]') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: ${{ inputs.mode == 'firefox-diagnostic' && 15 || 100 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +51,10 @@ jobs:
           fi
           if [[ "$QA_MODE" == security && "$GITHUB_REF" != refs/heads/phase4-qa-integration ]]; then
             echo "::error::Select phase4-qa-integration for defensive security. No tests ran."
+            exit 1
+          fi
+          if [[ "$QA_MODE" == firefox-diagnostic && "$GITHUB_REF" != refs/heads/phase4-qa-integration ]]; then
+            echo "::error::Select phase4-qa-integration for the Firefox diagnostic. No tests ran."
             exit 1
           fi
           if [[ "$QA_MODE" == widget-* && ( "$GITHUB_REF" != refs/heads/phase4-qa-integration || -z "$EXPECTED_SHA" ) ]]; then

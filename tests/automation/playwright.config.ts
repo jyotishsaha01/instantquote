@@ -6,6 +6,7 @@ import { loadQaEnvironment } from "./config/env.ts";
 const qaEnv = loadQaEnvironment();
 const automationDir = import.meta.dirname;
 const reportsDir = resolve(qaEnv.repoRoot, "reports");
+const firefoxDiagnostic = process.env.QA_CI_LEVEL === "firefox-diagnostic";
 
 const hasFirefox = (Boolean(process.env.CI) || process.env.QA_BROWSER === "firefox") || existsSync(firefox.executablePath());
 const hasWebKit = (Boolean(process.env.CI) || process.env.QA_BROWSER === "webkit") || existsSync(webkit.executablePath());
@@ -19,6 +20,7 @@ export default defineConfig({
     qaCommit: process.env.QA_FRAMEWORK_COMMIT ?? "",
   },
   testDir: resolve(automationDir, "specs"),
+  testIgnore: firefoxDiagnostic ? [] : "**/diagnostics/**",
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -55,7 +57,9 @@ export default defineConfig({
       ? [
           {
             name: "firefox",
-            testMatch: /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
+            testMatch: firefoxDiagnostic
+              ? /(?:diagnostics\/firefox-lifecycle|phase4\/batch-b-hosted-pages|ui\/dashboard-onboarding)\.spec\.ts$/u
+              : /(ui\/(dashboard-onboarding|phase2-coverage-gaps)|phase3\/phase3-suite|phase4\/(batch-a-foundation|batch-[bcdefghj]-.*|batch-i-(security-authz|compatibility-a11y|exploratory-monkey|performance)|ui\/.*|e2e\/.*))\.spec\.ts/,
             use: { ...devices["Desktop Firefox"] },
           },
         ]

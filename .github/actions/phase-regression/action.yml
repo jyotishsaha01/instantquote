@@ -2,7 +2,7 @@ name: InstantQuote isolated regression
 description: Run the existing regression pipeline against an isolated local application.
 inputs:
   level:
-    description: Quick, functional, full, defensive security, or the temporary WebKit widget diagnostics
+    description: Quick, functional, full, defensive security, or scoped browser diagnostics
     required: true
   diagnostic-attempt:
     description: Independent hosted attempt number for the WebKit widget diagnostics
@@ -19,6 +19,7 @@ runs:
       shell: bash
       run: npm ci
     - name: Provision local test tools
+      id: provision
       shell: bash
       env:
         QA_LEVEL: ${{ inputs.level }}
@@ -27,6 +28,7 @@ runs:
         case "$QA_LEVEL" in
           quick) browsers=(chromium) ;;
           widget-only|widget-with-wizard) browsers=(webkit) ;;
+          firefox-diagnostic) browsers=(firefox) ;;
           full|functional|security) browsers=(chromium firefox webkit) ;;
           *) exit 2 ;;
         esac
@@ -40,6 +42,7 @@ runs:
         echo "$pg_bin" >> "$GITHUB_PATH"
         ./node_modules/.bin/playwright install --with-deps "${browsers[@]}"
     - name: Start disposable Supabase and Mailpit
+      id: backend
       shell: bash
       env:
         INSTANTQUOTE_ENV: local
@@ -85,6 +88,8 @@ runs:
         QA_DIAGNOSTIC_ATTEMPT: ${{ inputs.diagnostic-attempt }}
         QA_APP_COMMIT: ${{ github.sha }}
         QA_EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
+        QA_TOOLS_OUTCOME: ${{ steps.provision.outcome }}
+        QA_BACKEND_OUTCOME: ${{ steps.backend.outcome }}
       run: node tests/automation/scripts/ci-regression.mjs --publish
     - name: Verify current security artifact
       id: verify-security-artifact
@@ -109,6 +114,6 @@ runs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}${{ inputs.diagnostic-attempt != '0' && format('-{0}', inputs.diagnostic-attempt) || '' }}
-        path: ${{ inputs.level == 'security' && format('{0}/gha-{1}-{2}-security/artifact', runner.temp, github.run_id, github.run_attempt) || 'reports/ci/' }}
+        path: ${{ (inputs.level == 'security' || inputs.level == 'firefox-diagnostic') && format('{0}/gha-{1}-{2}-{3}/artifact', runner.temp, github.run_id, github.run_attempt, inputs.level) || 'reports/ci/' }}
         if-no-files-found: error
         retention-days: 7

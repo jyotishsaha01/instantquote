@@ -14,13 +14,15 @@ const root = resolve(import.meta.dirname, "../../..");
 const runnerScratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-private");
 const { QA_CI_LEVEL: level, QA_RUN_ID: runId, QA_APP_COMMIT: commit } = process.env;
 const isolatedSecurity = level === "security";
-if (isolatedSecurity && (!/^gha-\d+-\d+-security$/u.test(runId ?? "") || !/^[a-f0-9]{40}$/u.test(commit ?? ""))) {
-  throw new Error("Defensive security requires an exact run identity and candidate SHA.");
+const firefoxDiagnostic = level === "firefox-diagnostic";
+const isolatedMode = isolatedSecurity || firefoxDiagnostic;
+if (isolatedMode && (!new RegExp(`^gha-[0-9]+-[0-9]+-${level}$`, "u").test(runId ?? "") || !/^[a-f0-9]{40}$/u.test(commit ?? ""))) {
+  throw new Error("The selected mode requires an exact run identity and candidate SHA.");
 }
-const securityRoot = isolatedSecurity ? resolve(runnerScratch, runId) : undefined;
-const output = securityRoot ? resolve(securityRoot, "artifact") : resolve(root, "reports/ci");
-const scratch = securityRoot ? resolve(securityRoot, "private") : runnerScratch;
-const browserResults = securityRoot ? resolve(scratch, "playwright-results.json") : resolve(root, "reports/results.json");
+const isolatedRoot = isolatedMode ? resolve(runnerScratch, runId) : undefined;
+const output = isolatedRoot ? resolve(isolatedRoot, "artifact") : resolve(root, "reports/ci");
+const scratch = isolatedRoot ? resolve(isolatedRoot, "private") : runnerScratch;
+const browserResults = isolatedRoot ? resolve(scratch, "playwright-results.json") : resolve(root, "reports/results.json");
 const widgetDiagnostic = ["widget-only", "widget-with-wizard"].includes(level);
 const diagnosticAttempt = process.env.QA_DIAGNOSTIC_ATTEMPT;
 const widgetTarget = "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004:";
@@ -79,15 +81,15 @@ async function ready() {
 }
 
 async function run() {
-  if ((!widgetDiagnostic && !["quick", "full", "functional", "security"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+  if ((!widgetDiagnostic && !["quick", "full", "functional", "security", "firefox-diagnostic"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
     throw new Error("The worktree does not match the selected commit.");
   }
-  if (securityRoot) {
+  if (isolatedRoot) {
     mkdirSync(runnerScratch, { recursive: true, mode: 0o700 });
-    mkdirSync(securityRoot, { mode: 0o700 });
+    mkdirSync(isolatedRoot, { mode: 0o700 });
     mkdirSync(scratch, { mode: 0o700 });
   }
   const records = {
@@ -138,6 +140,10 @@ async function run() {
     if (!await runDefensiveSecurity(stage, records, save)) process.exitCode = 1;
     return;
   }
+  if (firefoxDiagnostic) {
+    if (!await runFirefoxDiagnostic(stage)) process.exitCode = 1;
+    return;
+  }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
   const validation = await stage("select", process.execPath, [runner, "--validate-selection"]);
   const framework = await stage("framework", process.execPath, [
@@ -157,6 +163,81 @@ async function run() {
   if (!await stage("pipeline", process.execPath, [runner], { QA_TYPECHECK_PASSED: "1", QA_BUILD_PASSED: "1" })) {
     process.exitCode = 1;
   }
+}
+
+async function runFirefoxDiagnostic(stage) {
+  const allowed = new Map([
+    ["diagnostics/firefox-lifecycle.spec.ts", "Firefox lifecycle with an active owner session"],
+    ["phase4/batch-b-hosted-pages.spec.ts", "IQ-P4-01-TC004:"],
+    ["ui/dashboard-onboarding.spec.ts", "TC-F28-01-01 "],
+  ]);
+  const args = [
+    "node_modules/.bin/playwright", "test", "--config=tests/automation/playwright.config.ts",
+    ...allowed.keys(), "--project=firefox", "--workers=1", "--retries=0",
+    "--grep", [...allowed.values()].join("|"), "--grep-invert", "@security|@stress|@endurance",
+  ];
+  const discovery = resolve(scratch, "firefox-discovery.json");
+  const env = { QA_HEADED: "0", QA_TRACE_MODE: "off", PW_REUSE_SERVER: "0" };
+  if (!await stage("select", process.execPath, [...args, "--list", "--reporter=json"], {
+    ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: discovery,
+  }, () => {
+    const report = readJson(discovery);
+    const rows = playwrightVariations(report);
+    if (rows.length !== allowed.size || new Set(rows.map(({selection}) => selection.file)).size !== allowed.size ||
+      rows.some(({selection, test, titlePath}) => !allowed.has(selection.file) ||
+        !selection.title.startsWith(allowed.get(selection.file)) || selection.projectName !== "firefox" ||
+        test.expectedStatus !== "passed" || isSecurityTaggedVariation({titlePath, test}) ||
+        /@(?:stress|endurance)\b/u.test(titlePath.join(" ")))) return false;
+    const selection = discoverPlaywrightInventory(report);
+    writeFileSync(resolve(scratch, "firefox-selection.json"), JSON.stringify({ runId, commit, playwrightSelection: selection }), { mode: 0o600 });
+    return true;
+  })) return false;
+  if (!await stage("build", "npm", ["run", "build", "--", "--webpack"])) return false;
+  return stage("pipeline", process.execPath, [
+    ...args, "--reporter=./tests/automation/reporters/ci-progress.ts,json",
+  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: browserResults });
+}
+
+function publishFirefoxDiagnostic() {
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const current = (record) => record?.runId === runId && record?.commit === commit;
+  const execution = readJson(summaryFile);
+  const selection = readJson(resolve(scratch, "firefox-selection.json"));
+  const stages = current(execution) ? execution.stages : {};
+  const stageDurationsMs = current(execution) ? execution.stageDurationsMs : {};
+  const status = (value) => ["success", "failure", "cancelled", "skipped"].includes(value) ? value : "not-run";
+  const setup = { tools: status(process.env.QA_TOOLS_OUTCOME), backend: status(process.env.QA_BACKEND_OUTCOME) };
+  const browser = readBrowserReport(undefined, current(selection) ? selection : undefined, [], true);
+  const firefox = readJson(resolve(root, "node_modules/playwright-core/browsers.json"))?.browsers.find(({name}) => name === "firefox");
+  const safeVersion = (value) => typeof value === "string" && /^[a-zA-Z0-9.-]{1,32}$/u.test(value) ? value : undefined;
+  const environment = {
+    platform: process.platform, architecture: process.arch, node: process.version,
+    runnerImage: safeVersion(process.env.ImageOS), imageVersion: safeVersion(process.env.ImageVersion),
+    playwright: safeVersion(readJson(resolve(root, "node_modules/playwright/package.json"))?.version),
+    firefoxRevision: safeVersion(firefox?.revision), firefoxVersion: safeVersion(firefox?.browserVersion),
+  };
+  const passed = setup.tools === "success" && setup.backend === "success" && process.env.QA_EXECUTION_OUTCOME === "success" &&
+    ["select", "build", "pipeline"].every((stage) => stages[stage] === "passed") && browser.gate;
+  const obligation = "IQ-P4-15-TC003 / P4-AUTO-SEC-01 was not run. Scenario-specific Firefox security validation and Full Regression gates remain outstanding.";
+  json("firefox-diagnostic.json", {
+    runId, commit, result: passed ? "passed" : "failed", environment, setup, stages, stageDurationsMs,
+    firefox: browser.projects.firefox, evidenceStatus: browser.evidenceStatus, runnerErrors: browser.runnerErrors,
+    missing: browser.missing, unexpected: browser.unexpected, identityMismatches: browser.identityMismatches,
+    obligation,
+  });
+  const summary = [
+    "## InstantQuote Firefox infrastructure diagnostic", "",
+    `Candidate \`${commit}\` · run \`${runId}\` · **${passed ? "passed" : "failed"}**`, "",
+    `- Tools: ${setup.tools}. Disposable Supabase and Mailpit: ${setup.backend}.`,
+    ...Object.entries(stages).filter(([, outcome]) => outcome !== "not-run").map(([stage, outcome]) =>
+      `- ${stage}: ${outcome} (${stageDurationsMs[stage] ?? "unknown"} ms)`),
+    ...(browser.projects.firefox?.rows ?? []).map(({title, outcome, durationMs}) => `- ${title}: ${outcome} (${durationMs} ms)`),
+    `- Evidence: ${browser.evidenceStatus}. Missing: ${browser.missing}. Unexpected: ${browser.unexpected}. Identity mismatches: ${browser.identityMismatches.length}.`,
+    "", obligation, "",
+  ].join("\n");
+  writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+  if (!passed) process.exitCode = 1;
 }
 
 async function runWidgetDiagnostic(stage) {
@@ -284,7 +365,7 @@ async function runDefensiveSecurity(stage, records, save) {
 }
 
 function publishDefensiveSecurity() {
-  mkdirSync(securityRoot, { recursive: true, mode: 0o700 });
+  mkdirSync(isolatedRoot, { recursive: true, mode: 0o700 });
   mkdirSync(output, { mode: 0o700 });
   const execution = readJson(summaryFile);
   const inventory = readJson(resolve(scratch, "security-selection.json"));
@@ -383,6 +464,8 @@ function stepTrace(steps, depth = 0) {
     label: [
       "widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection",
       "wizard Squarespace platform detection", "workspace return switch", "logout completion", "logout protected navigation",
+      "Firefox owner provisioning", "Firefox application readiness", "Firefox context initialization",
+      "Firefox login page and assets", "Firefox templates page and assets", "Firefox context cleanup",
       "security fixture provisioning", "security owner navigation", "security anonymous context startup", "security anonymous context teardown",
     ].includes(step.title) ? step.title : undefined,
     durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
@@ -753,7 +836,7 @@ function publish() {
 }
 
 function verifySecurityUpload() {
-  if (!securityRoot || runId !== `gha-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}-security` ||
+  if (!isolatedSecurity || runId !== `gha-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}-security` ||
     commit !== process.env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
     throw new Error("Security artifact does not match the GitHub run and checkout.");
   }
@@ -773,6 +856,11 @@ switch (process.argv[2]) {
   case "--verify-security-upload": verifySecurityUpload(); break;
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
-  case "--publish": widgetDiagnostic ? publishWidgetDiagnostic() : level === "security" ? publishDefensiveSecurity() : publish(); break;
+  case "--publish":
+    if (firefoxDiagnostic) publishFirefoxDiagnostic();
+    else if (widgetDiagnostic) publishWidgetDiagnostic();
+    else if (isolatedSecurity) publishDefensiveSecurity();
+    else publish();
+    break;
   default: throw new Error("Use --ready, --run, --publish or --verify-security-upload.");
 }
