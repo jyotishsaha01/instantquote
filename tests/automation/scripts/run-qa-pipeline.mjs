@@ -61,7 +61,7 @@ async function waitForServer(url, child, timeoutMs = 90_000) {
   throw new Error(`Timed out waiting for test application at ${url}.`);
 }
 
-export async function startPipelineApplication() {
+export async function startPipelineApplication({ stdio = "inherit" } = {}) {
   if (!existsSync(resolve(repoRoot, ".env.local"))) {
     return { reason: "Missing .env.local. Start the isolated local Supabase stack with `npm run backend:start`." };
   }
@@ -73,7 +73,7 @@ export async function startPipelineApplication() {
   const server = spawn(process.execPath, [resolve(repoRoot, "tests/automation/scripts/start-test-app.mjs")], {
     cwd: repoRoot,
     env: { ...process.env, ...appEnv, INSTANTQUOTE_ENV: "local" },
-    stdio: "inherit",
+    stdio,
   });
   try {
     await waitForServer(appOrigin, server);

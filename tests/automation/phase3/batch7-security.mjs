@@ -3,13 +3,19 @@ import { randomUUID } from "node:crypto";
 import { Phase3LiveHarness, phase3Artifact, CookieSession, resolveAppCommit, resolveEnvLabel } from "./lib/live-harness.mjs";
 import { quoteDraft } from "../../../src/domain/quote-draft.ts";
 import { standardPricing } from "../../../src/domain/pricing-model.ts";
+import { selectPhase3DefensiveCases } from "../scripts/security-ci-policy.mjs";
 
 const COMMIT = resolveAppCommit();
 const ENV_LABEL = resolveEnvLabel(process.env.PW_BASE_URL || process.env.INSTANTQUOTE_APP_ORIGIN || "http://127.0.0.1:3014");
 
 async function run() {
   const manifest = JSON.parse(readFileSync("reports/phase3/manifest.json", "utf8"));
-  const secCases = manifest.cases.filter((c) => c.sheet === "Security cases");
+  const defensive = process.env.QA_CI_LEVEL === "security";
+  if (defensive && (process.env.INSTANTQUOTE_ENV !== "local" || process.env.INSTANTQUOTE_SES_SEND_ENABLED !== "0" ||
+    !process.env.QA_RUN_ID || !process.env.QA_PHASE3_ARTIFACTS)) {
+    throw new Error("Defensive Phase 3 execution requires an identified isolated CI run.");
+  }
+  const secCases = defensive ? selectPhase3DefensiveCases(manifest) : manifest.cases.filter((c) => c.sheet === "Security cases");
 
   const harness = new Phase3LiveHarness();
   const cases = [];
@@ -286,7 +292,8 @@ async function run() {
 
   const pass = cases.filter((c) => c.status === "Pass").length;
   const fail = cases.filter((c) => c.status === "Fail").length;
-  const out = { batch: "Batch 7: Security cases (87)", commit: COMMIT, summary: { total: cases.length, pass, fail, defects: defects.length }, cases, executionDetails, defects };
+  const out = { batch: defensive ? "Batch 7: Defensive security selection" : "Batch 7: Security cases (87)",
+    ...(defensive && { runId: process.env.QA_RUN_ID }), commit: COMMIT, summary: { total: cases.length, pass, fail, defects: defects.length }, cases, executionDetails, defects };
   writeFileSync(phase3Artifact("batch7-security-results.json"), JSON.stringify(out, null, 2));
   console.log(`Batch 7 Security complete: total=${cases.length}, pass=${pass}, fail=${fail}, defects=${defects.length}`);
   if (defects.length > 0) console.log("Defects:", JSON.stringify(defects.slice(0, 15), null, 2));

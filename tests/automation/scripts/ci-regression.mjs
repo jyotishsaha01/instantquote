@@ -1,12 +1,13 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, writeFileSync, writeSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
+import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
 import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
-import { buildPlaywrightSelection } from "./run-qa-pipeline.mjs";
-import { accountForSecuritySelection, defensiveGrep } from "./security-ci-policy.mjs";
+import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
+import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults } from "./security-ci-policy.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -122,7 +123,7 @@ async function run() {
     return;
   }
   if (level === "security") {
-    if (!await runDefensiveSecurity(stage)) process.exitCode = 1;
+    if (!await runDefensiveSecurity(stage, records, save)) process.exitCode = 1;
     return;
   }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
@@ -221,7 +222,7 @@ function publishWidgetDiagnostic() {
   if (!success) process.exitCode = 1;
 }
 
-async function runDefensiveSecurity(stage) {
+async function runDefensiveSecurity(stage, records, save) {
   const executable = "node_modules/.bin/playwright";
   const fullArgs = buildPlaywrightSelection("all", { ciLevel: "full", rawGrep: "" }, ["all"]);
   const scopedArgs = buildPlaywrightSelection("all", { rawGrep: defensiveGrep }, ["all"]);
@@ -237,9 +238,37 @@ async function runDefensiveSecurity(stage) {
     return true;
   })) return false;
   if (!await stage("build", "npm", ["run", "build", "--", "--webpack"])) return false;
-  return stage("pipeline", process.execPath, [
+  const selection = readJson(resolve(scratch, "security-selection.json"));
+  let phase3Passed = false;
+  const serverLog = openSync(resolve(scratch, "security-app.log"), "w", 0o600);
+  try {
+    const { server, reason } = await startPipelineApplication({ stdio: ["ignore", serverLog, serverLog] });
+    try {
+      if (reason) {
+        records.stages.phase3 = "blocked";
+        save();
+        console.log("Phase 3 defensive checks blocked: isolated application readiness did not pass.");
+      } else {
+        phase3Passed = await stage("phase3", process.execPath, [
+          "--conditions=react-server", "tests/automation/phase3/batch7-security.mjs",
+        ], { QA_PHASE3_ARTIFACTS: scratch }, () => reconcilePhase3DefensiveResults(
+          selection.phase3Selection, readJson(resolve(scratch, "batch7-security-results.json")), runId, commit,
+        ).gate);
+      }
+    } finally {
+      if (server && server.exitCode === null && server.signalCode === null) {
+        const stopped = once(server, "exit");
+        server.kill("SIGTERM");
+        await stopped;
+      }
+    }
+  } finally {
+    closeSync(serverLog);
+  }
+  const browserPassed = await stage("pipeline", process.execPath, [
     executable, ...scopedArgs, "--workers=1", "--retries=0", "--reporter=./tests/automation/reporters/ci-progress.ts,json",
   ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "reports/results.json") });
+  return phase3Passed && browserPassed;
 }
 
 function publishDefensiveSecurity() {
@@ -250,13 +279,35 @@ function publishDefensiveSecurity() {
   const selection = current(inventory) ? inventory : undefined;
   const stages = current(execution) ? execution.stages : {};
   const browser = readBrowserReport(undefined, selection, [], true);
+  const phase3 = reconcilePhase3DefensiveResults(
+    selection?.phase3Selection ?? [], readJson(resolve(scratch, "batch7-security-results.json")), runId, commit,
+  );
+  if (stages.phase3 === "blocked" && !phase3.exactRun) {
+    for (const row of phase3.rows) row.outcome = "Blocked";
+  }
   const success = process.env.QA_EXECUTION_OUTCOME === "success" &&
-    ["inventory", "select", "build", "pipeline"].every((step) => stages[step] === "passed") && browser.gate;
+    ["inventory", "select", "build", "phase3", "pipeline"].every((step) => stages[step] === "passed") &&
+    browser.gate && phase3.gate;
+  const tally = (outcomes, omitted) => ({
+    Passed: outcomes.filter((value) => value === "Passed").length,
+    Failed: outcomes.filter((value) => value === "Failed").length,
+    Blocked: outcomes.filter((value) => value === "Blocked").length,
+    Skipped: outcomes.filter((value) => value === "Skipped").length,
+    Unverified: omitted + outcomes.filter((value) => value === "Unverified").length,
+  });
+  const baseline = { phase3: 87, chromium: 47, firefox: 42, webkit: 42 };
+  const counts = { phase3: tally(phase3.rows.map(({outcome}) => outcome), selection?.unverifiedPhase3.length ?? baseline.phase3) };
+  const labels = { passed: "Passed", failed: "Failed", blocked: "Blocked", skipped: "Skipped" };
+  for (const project of ["chromium", "firefox", "webkit"]) {
+    counts[project] = tally((browser.projects[project]?.rows ?? []).map(({outcome}) =>
+      Object.hasOwn(labels, outcome) ? labels[outcome] : stages.build === "failed" ? "Blocked" : "Unverified"),
+    selection ? selection.unverifiedBrowser.filter(({projectName}) => projectName === project).length : baseline[project]);
+  }
   json("security-coverage.json", {
     runId, commit, stages, result: success ? "passed" : "failed",
     releaseGates: "Unverified by this execution",
     inventoryStatus: selection ? "reconciled" : "Unverified",
-    baseline: { phase3: 87, chromium: 47, firefox: 42, webkit: 42 },
+    baseline, counts, phase3,
     missing: browser.missing, unexpected: browser.unexpected, identityMismatches: browser.identityMismatches,
     runnerErrors: browser.runnerErrors, projects: browser.projects,
     unverifiedBrowser: selection?.unverifiedBrowser,
@@ -267,11 +318,12 @@ function publishDefensiveSecurity() {
     "",
     `Candidate \`${commit}\` · ${runId} · selected checks **${success ? "passed" : "failed"}**`,
     "",
-    ...Object.entries(browser.projects).map(([project, {counts}]) =>
-      `- ${project}: ${counts.passed} passed, ${counts.failed} failed, ${counts.skipped} skipped, ${counts.blocked} blocked, ${counts["not-run"]} not run.`),
+    "| Suite | Passed | Failed | Blocked | Skipped | Unverified |",
+    "| --- | ---: | ---: | ---: | ---: | ---: |",
+    ...Object.entries(counts).map(([suite, results]) => `| ${suite} | ${Object.values(results).join(" | ")} |`),
+    "",
     ...(selection ? [
-      `- Browser variations outside the approved execution scope: **${selection.unverifiedBrowser.length} Unverified**.`,
-      `- Phase 3 security cases: **${selection.unverifiedPhase3.length} Unverified**. The mixed batch was outside this execution scope.`,
+      `- Outside the reviewed scope: ${selection.unverifiedBrowser.length} browser variations and ${selection.unverifiedPhase3.length} Phase 3 cases. See the artifact for identities.`,
     ] : ["- Inventory did not reconcile. All 218 baseline instances remain **Unverified** by this run."]),
     "- Dependency provenance checks cover direct pinned dependencies and the tracker denylist. Advisory and transitive licence review remain Unverified.",
     "- Full Regression and release gates remain **Unverified** by this execution.",
