@@ -12,7 +12,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { assertInteractiveGeometryAndNoOverlap, assertNoHorizontalOverflow } from "../../helpers/resilience.ts";
 import { observeSubmission } from "../../helpers/submission-observation.ts";
-import { observeUnknownWebsiteFallback } from "../../helpers/wizard-observation.ts";
+import { observeWebsitePlatformDetection } from "../../helpers/wizard-observation.ts";
 import { buildBusinessProfile, buildWebsiteIntegrationPayload, syntheticEmail, uniqueNonce } from "../../factories/test-data.ts";
 import { WebsiteIntegrationPage } from "../../pages/website-integration.page.ts";
 import { attachTraceability } from "../../traceability/test-metadata.ts";
@@ -169,7 +169,7 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
       const continueUnknown = () => stage.getByRole("button", { name: "Continue", exact: true }).click();
       const expectUnknownFallback = () => expect(integrationPage.heading).toHaveText("We couldn't identify your website platform");
       if (process.env.QA_WIDGET_DIAGNOSTIC === "1") {
-        await test.step("wizard unknown platform detection", () => observeUnknownWebsiteFallback(
+        await test.step("wizard unknown platform detection", () => observeWebsitePlatformDetection(
           owner.page, `/api/workspaces/${workspace.id}/website-integrations`, unknownSite, testInfo,
           continueUnknown, expectUnknownFallback,
         ));
@@ -2303,8 +2303,12 @@ test.describe("Batch C — Phase 4.3 Website Integration & Phase 4.4 Popup Widge
         }
         await route.fallback();
       });
-      await stage.getByRole("button", { name: "Continue", exact: true }).click();
-      await expect(integrationPage.heading).toHaveText("Squarespace identified");
+      await test.step("wizard Squarespace platform detection", () => observeWebsitePlatformDetection(
+        ownerA.page, `/api/workspaces/${workspaceA.id}/website-integrations`, "https://p06-btn.example.com/", testInfo,
+        () => stage.getByRole("button", { name: "Continue", exact: true }).click(),
+        () => expect(integrationPage.heading).toHaveText("Squarespace identified"),
+        "squarespace",
+      ));
       await stage.getByRole("button", { name: "Continue with Squarespace", exact: true }).click();
       await expect(integrationPage.heading).toHaveText("Add your quotation button");
       await assertNoApiKeyInputs();

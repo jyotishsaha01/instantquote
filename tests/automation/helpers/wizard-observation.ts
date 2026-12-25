@@ -1,13 +1,14 @@
 import type { Page, Request, Response, TestInfo } from "@playwright/test";
 
-/** Observe the synthetic unknown-site step without recording URLs, request bodies or alert text. */
-export async function observeUnknownWebsiteFallback(
+/** Observe a synthetic platform detection step without recording URLs, request bodies or alert text. */
+export async function observeWebsitePlatformDetection(
   page: Page,
   endpoint: string,
   expectedAddress: string,
   testInfo: TestInfo,
   click: () => Promise<void>,
-  expectFallback: () => Promise<void>,
+  expectHeading: () => Promise<void>,
+  fixture: "unknown-platform" | "squarespace" = "unknown-platform",
 ) {
   async function snapshot(install: boolean) {
     try {
@@ -23,11 +24,14 @@ export async function observeUnknownWebsiteFallback(
         }
         const heading = headingNode?.textContent?.trim();
         const alert = root?.querySelector('[role="alert"]')?.textContent?.trim();
+        let addressMatches = false;
+        try { addressMatches = new URL(input?.value ?? "").href === expectedAddress; } catch { /* Invalid input remains distinguishable. */ }
         return {
           screen: heading === "What's your website address?" ? "address"
             : heading === "We couldn't identify your website platform" ? "unknown-platform"
+            : heading === "Squarespace identified" ? "squarespace"
             : heading?.endsWith(" identified") ? "identified-platform" : "other",
-          addressMatches: input?.value === expectedAddress,
+          addressMatches,
           busy: Boolean(input?.disabled),
           submits: Number(html.qaWizardSubmits ?? 0),
           invalidEvents: Number(html.qaWizardInvalid ?? 0),
@@ -58,14 +62,14 @@ export async function observeUnknownWebsiteFallback(
   try {
     await click();
     outcome = "heading-failed";
-    await expectFallback();
+    await expectHeading();
     outcome = "passed";
   } finally {
     const after = await snapshot(false);
     page.off("request", requested);
     page.off("response", responded);
     page.off("requestfailed", failed);
-    const attachment = testInfo.attach("wizard-unknown-platform-observation", {
+    const attachment = testInfo.attach(`wizard-${fixture}-observation`, {
       contentType: "application/json", body: JSON.stringify({ outcome, before, after, events }),
     });
     if (outcome === "passed") await attachment;
