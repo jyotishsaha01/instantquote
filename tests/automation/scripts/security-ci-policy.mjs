@@ -16,6 +16,17 @@ const approvedChecks = [
   ["phase4/batch-i-security-authz.spec.ts", "IQ-P4-15-TC001 P4-AUTO-SEC-02:"],
   ["phase4/batch-j-catalogue-pricing-entitlements.spec.ts", "RT05 IQ-P4-REG-TC008: Free/Starter/"],
   ["phase4/batch-j-e2e-journeys.spec.ts", "IQ-P4-E2E-TC015 TC019 RT06:"],
+  ["phase4/batch-b-customer-experience.spec.ts", "IQ-P4-02-CE07-VALIDATION:"],
+  ["phase4/batch-d-concurrency-exploratory.spec.ts", "IQ-P4-08-TC004 P4-D-EXP-02:"],
+  ["phase4/batch-d-lead-management.spec.ts", "IQ-P4-08-P14-SOURCES-ENTITLEMENTS-MOBILE-RECOVERY:"],
+  ["phase4/batch-e-pdf-generation.spec.ts", "IQ-P4-10-TC002 P4-E-EXP-02:"],
+  ["phase4/batch-e-pdf-generation.spec.ts", "IQ-P4-10-P16:"],
+  ["phase4/batch-e-quotations-revisions.spec.ts", "IQ-P4-09-P15-POPULATE-CURRENCIES-PREVIEW-APPROVAL-STATUS-MOBILE:"],
+  ["phase4/batch-f-booking-requests.spec.ts", "IQ-P4-12-P18:"],
+  ["phase4/batch-h-analytics-exploratory.spec.ts", "P4-H-EXP-01:"],
+  ["phase4/batch-h-analytics.spec.ts", "IQ-P4-14-P20:"],
+  ["phase4/batch-j-prior-regression-release.spec.ts", "IQ-P4-REG-TC001..004:"],
+  ["phase4/batch-j-prior-regression-release.spec.ts", "IQ-P4-REG-TC012:"],
 ];
 const browsers = ["chromium", "firefox", "webkit"];
 export const defensiveGrep = approvedChecks.map(([, prefix]) => RegExp.escape(prefix)).join("|");
@@ -31,7 +42,7 @@ const defensiveSurfaces = new Set([
 ]);
 const defensiveStandalone = new Map([
   ["IQ-SEC-0073", "Public selling payload"], ["IQ-SEC-0078", "Idempotency replay"], ["IQ-SEC-0083", "Founder MFA downgrade"],
-  ["IQ-SEC-0084", "Regular plan authoring"], ["IQ-SEC-0085", "Tenant cache switch"], ["IQ-SEC-0087", "No customer Reject workflow"],
+  ["IQ-SEC-0079", "Oversized payload"], ["IQ-SEC-0080", "Rate/resource abuse"], ["IQ-SEC-0084", "Regular plan authoring"], ["IQ-SEC-0085", "Tenant cache switch"], ["IQ-SEC-0087", "No customer Reject workflow"],
 ]);
 
 export function selectPhase3DefensiveCases(manifest) {
@@ -39,7 +50,10 @@ export function selectPhase3DefensiveCases(manifest) {
     (defensiveStandalone.get(caseId) === feature || (defensiveSurfaces.has(feature) && defensiveAccess.has(scenario))));
   const access = new Set(scope.filter(({caseId}) => !defensiveStandalone.has(caseId))
     .map(({feature, scenario}) => JSON.stringify([feature, scenario])));
-  if (scope.length !== 61 || access.size !== 55 || new Set(scope.map(({caseId}) => caseId)).size !== 61 ||
+  const expectedAccess = defensiveSurfaces.size * defensiveAccess.size;
+  const expectedTotal = expectedAccess + defensiveStandalone.size;
+  if (scope.length !== expectedTotal || access.size !== expectedAccess ||
+    new Set(scope.map(({caseId}) => caseId)).size !== expectedTotal ||
     [...defensiveStandalone].some(([id, feature]) => !scope.some((row) => row.caseId === id && row.feature === feature))) {
     throw new Error("Phase 3 defensive case selection does not match the reviewed manifest.");
   }
@@ -68,6 +82,19 @@ export function reconcilePhase3DefensiveResults(expected, report, runId, commit)
     rows, unexpected, duplicates: [...duplicates], exactRun,
     gate: exactRun && expected.length > 0 && !unexpected && !duplicates.size && rows.every(({outcome}) => outcome === "Passed"),
   };
+}
+
+function unverifiedBrowserReason({file, title}) {
+  if (title.startsWith("IQ-P4-13-TC007 & TC008:")) return "Live SES verification still requires production access and approved sender infrastructure (DEF-03)";
+  if (file === "phase4/batch-g-queue-ses-exploratory.spec.ts") return "Mixed provider-webhook scenario outside this defensive scope; live SES/SNS obligations remain open";
+  if (file === "phase4/batch-c-security-exploratory.spec.ts" || /SSRF|CSRF|spoof|forged|metadata escalation|XSS\/SQLi/u.test(title) ||
+    /^IQ-P4-03-P04-|^IQ-P4-08-TC003:|^IQ-P4-15-P21-RBAC/u.test(title)) {
+    return "Contains active exploit-reproduction checks; mixed scenario is not executed as a whole";
+  }
+  if (/^IQ-P4-06-P(?:10|11)-/u.test(title)) {
+    return "Mixed website and plugin verification; live installation and external evidence remain separate";
+  }
+  return "Whole scenario outside the reviewed defensive allowlist; no partial result is claimed";
 }
 
 export function accountForSecuritySelection(full, scoped, manifest) {
@@ -111,7 +138,7 @@ export function accountForSecuritySelection(full, scoped, manifest) {
     playwrightSelection: selected,
     phase3Selection,
     unverifiedBrowser: security.filter(({selection}) => !expected.has(key(selection)))
-      .map(({selection}) => ({ ...selection, outcome: "Unverified", reason: "Outside the reviewed whole-scenario defensive allowlist" })),
+      .map(({selection}) => ({ ...selection, outcome: "Unverified", reason: unverifiedBrowserReason(selection) })),
     unverifiedPhase3: phase3.filter((caseId) => !selectedPhase3.has(caseId)).map((caseId) => {
       const { feature, scenario } = phase3Manifest.get(caseId);
       const reason = caseId === "IQ-SEC-0086" ? "Historical log check does not verify current-run redaction"
