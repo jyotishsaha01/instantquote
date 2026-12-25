@@ -14,6 +14,7 @@ import {
 } from "../../helpers/phase4-form-helpers.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { executeSeededActions } from "../../helpers/resilience.ts";
+import { observeWorkspaceReturnSwitch } from "../../helpers/workspace-switch-observation.ts";
 import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../../factories/test-data.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
 
@@ -138,10 +139,19 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
       await multiActor.page.goto("/app");
       const switcher = multiActor.page.getByLabel("Active workspace");
       await expect(switcher).toBeVisible();
-      await switcher.selectOption(wsSecondary.id);
+      // The switch reloads /app at the same URL. Wait for that document before using the picker again.
+      await Promise.all([
+        multiActor.page.waitForEvent("load"),
+        switcher.selectOption(wsSecondary.id),
+      ]);
       await expect(multiActor.page.getByText(`Manage ${wsSecondary.name}.`)).toBeVisible();
-      await switcher.selectOption(wsPrimary.id);
-      await expect(multiActor.page.getByText(`Manage ${wsPrimary.name}.`)).toBeVisible();
+      await test.step("workspace return switch", () => observeWorkspaceReturnSwitch(
+        multiActor.page, wsPrimary, wsSecondary,
+        () => harness.queryScalar(`select workspace_id from public.workspace_preferences where user_id = '${ownerUser.id}'`),
+        testInfo,
+        () => switcher.selectOption(wsPrimary.id),
+        () => expect(multiActor.page.getByText(`Manage ${wsPrimary.name}.`)).toBeVisible(),
+      ));
 
       const invitee = await harness.createConfirmedUser({ email: syntheticEmail("reg-invitee") });
       const wrongUser = await harness.createConfirmedUser({ email: syntheticEmail("reg-wrong") });

@@ -380,7 +380,7 @@ function stepTrace(steps, depth = 0) {
   if (depth >= 5) return [];
   return (steps ?? []).slice(0, 100).map((step) => ({
     kind: ["expect", "hook", "fixture", "pw:api", "test.step"].includes(step.category) ? step.category : "step",
-    label: ["widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection", "wizard Squarespace platform detection"].includes(step.title) ? step.title : undefined,
+    label: ["widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection", "wizard Squarespace platform detection", "workspace return switch"].includes(step.title) ? step.title : undefined,
     durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
     failed: Boolean(step.error),
     file: safeFile(step.location?.file),
@@ -460,6 +460,41 @@ function wizardPlatformObservation(attachments, fixture) {
   }
 }
 
+function workspaceReturnObservation(attachments) {
+  const { body } = (attachments ?? []).find((item) => item?.name === "workspace-return-observation") ?? {};
+  if (typeof body !== "string" || body.length > 4096) return undefined;
+  const workspaces = ["target", "source", "other", "missing"];
+  function snapshot(value) {
+    const flags = ["targetOption", "pickerEnabled", "pickerAlert"];
+    if (!value || !workspaces.includes(value.rendered) || !workspaces.includes(value.picker) ||
+      !["loading", "interactive", "complete"].includes(value.ready) ||
+      !flags.every((flag) => typeof value[flag] === "boolean")) return null;
+    const { rendered, picker, ready, targetOption, pickerEnabled, pickerAlert } = value;
+    return { rendered, picker, ready, targetOption, pickerEnabled, pickerAlert };
+  }
+  try {
+    const { outcome, persistedPreference, before, after, documentReplaced, events } = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+    if (!["passed", "selection-failed", "render-failed"].includes(outcome) ||
+      ![...workspaces, "unavailable"].includes(persistedPreference) || !Array.isArray(events)) return undefined;
+    return {
+      outcome, persistedPreference, before: snapshot(before), after: snapshot(after),
+      documentReplaced: typeof documentReplaced === "boolean" ? documentReplaced : null,
+      events: events.slice(0, 16).flatMap((entry) => {
+        if (!entry || !["activation", "navigation"].includes(entry.operation) ||
+          !["request", "response", "request-failed", "committed"].includes(entry.event)) return [];
+        const targets = entry.operation === "activation" ? workspaces : ["dashboard", "login", "other"];
+        if (!targets.includes(entry.target)) return [];
+        const { operation, target, event, status } = entry;
+        return [{ operation, target, event,
+          ...(event === "response" && Number.isInteger(status) && status >= 100 && status <= 599 && { status }),
+        }];
+      }),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
   const results = readJson(browserResults);
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
@@ -497,6 +532,7 @@ function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
         trace: (test?.results ?? []).map(({status, steps, error, attachments}) => ({
           status, steps: stepTrace(steps),
           submissionObservations: submissionObservations(attachments),
+          workspaceReturnObservation: workspaceReturnObservation(attachments),
           wizardUnknownPlatformObservation: diagnostic ? wizardPlatformObservation(attachments, "unknown-platform") : undefined,
           wizardSquarespaceObservation: wizardPlatformObservation(attachments, "squarespace"),
           ...(!diagnostic && error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
