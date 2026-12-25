@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition } from "./ci-policy.mjs";
+import { validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 const identity = { runId: "run", appCommit: "candidate", qaCommit: "candidate" };
@@ -115,4 +116,27 @@ test("CI console progress accepts only fixed labels and numeric counters", () =>
     "::error::synthetic-private-data",
     "QA progress browser=firefox passed=-1 failed=2 skipped=1 remaining=7",
   ]) assert.equal(isPublicProgress(line), false);
+});
+
+test("Security upload rejects stale identity and missing or duplicate selected results", () => {
+  const identity = { runId: "gha-123-2-security", commit: "a".repeat(40) };
+  const variation = { id: "scope-1", projectName: "webkit", outcome: "passed" };
+  const chosen = { ...identity, phase3Selection: ["IQ-SEC-0073"], playwrightSelection: [variation] };
+  const report = {
+    ...identity, inventoryStatus: "reconciled", result: "passed",
+    phase3: { rows: [{ caseId: "IQ-SEC-0073", outcome: "Passed" }] },
+    projects: { webkit: { rows: [variation] } },
+  };
+  const summary = "Candidate `" + identity.commit + "` · " + identity.runId + " · selected checks **passed**";
+  validateSecurityArtifact(report, summary, chosen, identity);
+  assert.throws(() => validateSecurityArtifact({ ...report, runId: "gha-123-1-security" }, summary, chosen, identity), /match/);
+  assert.throws(() => validateSecurityArtifact({ ...report, commit: "b".repeat(40) }, summary, chosen, identity), /match/);
+  assert.throws(() => validateSecurityArtifact(report, summary.replace("-2-", "-1-"), chosen, identity), /match/);
+  assert.throws(() => validateSecurityArtifact({ ...report, phase3: { rows: [] } }, summary, chosen, identity), /missing/);
+  assert.throws(() => validateSecurityArtifact(report, summary, { ...chosen, runId: "gha-123-1-security" }, identity), /missing/);
+  assert.throws(() => validateSecurityArtifact(
+    { ...report, projects: { webkit: { rows: [variation, variation] } } }, summary,
+    { ...chosen, playwrightSelection: [variation, { ...variation, id: "scope-2" }] }, identity,
+  ), /missing/);
+  validateSecurityArtifact({ ...identity, result: "failed" }, summary.replace("**passed**", "**failed**"), undefined, identity);
 });

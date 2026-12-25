@@ -7,13 +7,20 @@ import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
 import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
-import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults } from "./security-ci-policy.mjs";
+import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults, validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
-const output = resolve(root, "reports/ci");
-const scratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-private");
+const runnerScratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-private");
 const { QA_CI_LEVEL: level, QA_RUN_ID: runId, QA_APP_COMMIT: commit } = process.env;
+const isolatedSecurity = level === "security";
+if (isolatedSecurity && (!/^gha-\d+-\d+-security$/u.test(runId ?? "") || !/^[a-f0-9]{40}$/u.test(commit ?? ""))) {
+  throw new Error("Defensive security requires an exact run identity and candidate SHA.");
+}
+const securityRoot = isolatedSecurity ? resolve(runnerScratch, runId) : undefined;
+const output = securityRoot ? resolve(securityRoot, "artifact") : resolve(root, "reports/ci");
+const scratch = securityRoot ? resolve(securityRoot, "private") : runnerScratch;
+const browserResults = securityRoot ? resolve(scratch, "playwright-results.json") : resolve(root, "reports/results.json");
 const widgetDiagnostic = ["widget-only", "widget-with-wizard"].includes(level);
 const diagnosticAttempt = process.env.QA_DIAGNOSTIC_ATTEMPT;
 const widgetTarget = "IQ-P4-03-TC006 IQ-P4-03-TC008 IQ-P4-04-TC001..004:";
@@ -77,6 +84,11 @@ async function run() {
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
     throw new Error("The worktree does not match the selected commit.");
+  }
+  if (securityRoot) {
+    mkdirSync(runnerScratch, { recursive: true, mode: 0o700 });
+    mkdirSync(securityRoot, { mode: 0o700 });
+    mkdirSync(scratch, { mode: 0o700 });
   }
   const records = {
     runId, commit, stages: Object.fromEntries(phases.map((name) => [name, "not-run"])), stageDurationsMs: {},
@@ -267,12 +279,13 @@ async function runDefensiveSecurity(stage, records, save) {
   }
   const browserPassed = await stage("pipeline", process.execPath, [
     executable, ...scopedArgs, "--workers=1", "--retries=0", "--reporter=./tests/automation/reporters/ci-progress.ts,json",
-  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "reports/results.json") });
+  ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: browserResults });
   return phase3Passed && browserPassed;
 }
 
 function publishDefensiveSecurity() {
-  mkdirSync(output, { recursive: true, mode: 0o700 });
+  mkdirSync(securityRoot, { recursive: true, mode: 0o700 });
+  mkdirSync(output, { mode: 0o700 });
   const execution = readJson(summaryFile);
   const inventory = readJson(resolve(scratch, "security-selection.json"));
   const current = (record) => record?.runId === runId && record?.commit === commit;
@@ -448,7 +461,7 @@ function wizardUnknownPlatformObservation(attachments) {
 }
 
 function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
-  const results = readJson(resolve(root, "reports/results.json"));
+  const results = readJson(browserResults);
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
   const expectedInventory = Array.isArray(inventory) ? inventory : [];
   if (results == null) {
@@ -683,9 +696,27 @@ function publish() {
   if (!successful) process.exitCode = 1;
 }
 
+function verifySecurityUpload() {
+  if (!securityRoot || runId !== `gha-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}-security` ||
+    commit !== process.env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
+    throw new Error("Security artifact does not match the GitHub run and checkout.");
+  }
+  const entries = readdirSync(output, { withFileTypes: true });
+  if (entries.length !== 2 || entries.some((entry) => !entry.isFile() ||
+    !["security-coverage.json", "summary.md"].includes(entry.name))) {
+    throw new Error("Security upload must contain only the current sanitized report and summary.");
+  }
+  validateSecurityArtifact(
+    readJson(resolve(output, "security-coverage.json")), readFileSync(resolve(output, "summary.md"), "utf8"),
+    readJson(resolve(scratch, "security-selection.json")), { runId, commit },
+  );
+  console.log(`Verified security artifact for ${runId} at ${commit}.`);
+}
+
 switch (process.argv[2]) {
+  case "--verify-security-upload": verifySecurityUpload(); break;
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
   case "--publish": widgetDiagnostic ? publishWidgetDiagnostic() : level === "security" ? publishDefensiveSecurity() : publish(); break;
-  default: throw new Error("Use --ready, --run or --publish.");
+  default: throw new Error("Use --ready, --run, --publish or --verify-security-upload.");
 }

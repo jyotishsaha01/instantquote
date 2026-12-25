@@ -86,6 +86,15 @@ runs:
         QA_APP_COMMIT: ${{ github.sha }}
         QA_EXECUTION_OUTCOME: ${{ steps.execute.outcome }}
       run: node tests/automation/scripts/ci-regression.mjs --publish
+    - name: Verify current security artifact
+      id: verify-security-artifact
+      if: always() && inputs.level == 'security'
+      shell: bash
+      env:
+        QA_CI_LEVEL: security
+        QA_RUN_ID: gha-${{ github.run_id }}-${{ github.run_attempt }}-security
+        QA_APP_COMMIT: ${{ github.sha }}
+      run: node tests/automation/scripts/ci-regression.mjs --verify-security-upload
     - name: Stop disposable Supabase services
       if: always()
       shell: bash
@@ -96,10 +105,10 @@ runs:
           }
         fi
     - name: Upload sanitized CI evidence
-      if: always()
+      if: always() && (inputs.level != 'security' || steps.verify-security-artifact.outcome == 'success')
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: instantquote-${{ inputs.level }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}${{ inputs.diagnostic-attempt != '0' && format('-{0}', inputs.diagnostic-attempt) || '' }}
-        path: reports/ci/
+        path: ${{ inputs.level == 'security' && format('{0}/gha-{1}-{2}-security/artifact', runner.temp, github.run_id, github.run_attempt) || 'reports/ci/' }}
         if-no-files-found: error
         retention-days: 7

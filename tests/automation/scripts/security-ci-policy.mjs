@@ -121,3 +121,28 @@ export function accountForSecuritySelection(full, scoped, manifest) {
     }),
   };
 }
+
+// A failed current-run artifact is useful evidence, but a passing artifact must prove
+// every selected identity before it can leave the disposable runner.
+export function validateSecurityArtifact(report, summary, selection, { runId, commit }) {
+  if (report?.runId !== runId || report.commit !== commit || !["passed", "failed"].includes(report.result) ||
+    !summary.split("\n").includes(`Candidate \`${commit}\` · ${runId} · selected checks **${report.result}**`)) {
+    throw new Error("The security report or summary does not match the current run, candidate and outcome.");
+  }
+  if (report.result === "failed") return;
+
+  function exactPasses(expected, actual, keyFor, passed) {
+    if (!Array.isArray(expected) || !expected.length || expected.length !== actual.length) return false;
+    const keys = new Set(expected.map(keyFor));
+    return keys.size === expected.length && actual.every((row) => passed(row) && keys.delete(keyFor(row)));
+  }
+
+  const phase3 = report.phase3?.rows ?? [];
+  const browser = Object.values(report.projects ?? {}).flatMap(({rows}) => rows ?? []);
+  if (selection?.runId !== runId || selection.commit !== commit || report.inventoryStatus !== "reconciled" ||
+    !exactPasses(selection.phase3Selection?.map((caseId) => ({caseId})), phase3, ({caseId}) => caseId,
+      ({outcome}) => outcome === "Passed") ||
+    !exactPasses(selection.playwrightSelection, browser, key, ({outcome}) => outcome === "passed")) {
+    throw new Error("A passing security artifact is missing exact selected results.");
+  }
+}
