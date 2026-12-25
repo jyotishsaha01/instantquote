@@ -425,12 +425,13 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
           "Foreign Origin headers fail 403; /app/* denies framing via CSP frame-ancestors 'none'; /embed/* isolates origin; SSRF probes to loopback/link-local/IPv6 are denied; rotating X-Forwarded-For cannot bypass scanner/token rate limits.",
       });
 
-      const { workspace, owner } = await provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" });
+      const { workspace, owner } = await test.step("security fixture provisioning", () =>
+        provisionWorkspaceWithPlan({ plan: "growth", currency: "USD" }));
       const form = await createFormFromTemplate(owner.api, workspace.id, "cleaning");
       const draft = await readDraft(owner.api, workspace.id, form.id);
       await publishForm(owner.api, workspace.id, form, draft.revision);
 
-      await owner.page.goto(qaEnv.baseURL);
+      await test.step("security owner navigation", () => owner.page.goto(qaEnv.baseURL));
       await owner.page.setContent(`
         <iframe id="public-embed" src="${qaEnv.baseURL}/embed/${form.slug}"></iframe>
         <iframe id="private-app" src="${qaEnv.baseURL}/app"></iframe>
@@ -475,7 +476,7 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
       }
 
       // 4. Spoofed X-Forwarded-For cannot bypass public token rate limit (SP09)
-      const anon = await openAnonymousSession(browser, qaEnv.baseURL);
+      const anon = await test.step("security anonymous context startup", () => openAnonymousSession(browser, qaEnv.baseURL));
       try {
         const statuses: number[] = [];
         for (let i = 0; i < 35; i += 1) {
@@ -497,7 +498,7 @@ test.describe("Batch I — Phase 4.15 Cross-Cutting Security, RLS, Injection & S
         // Regardless of hitting 429 or clean 404s within bucket, no 500s may occur
         expect(statuses.every((s) => s !== 500 && s !== 503)).toBe(true);
       } finally {
-        await anon.context.close();
+        await test.step("security anonymous context teardown", () => anon.context.close());
       }
     },
   );

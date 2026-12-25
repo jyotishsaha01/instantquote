@@ -12,8 +12,10 @@ import {
   runPublicationLifecycleAction,
   saveDraftPatch,
 } from "../../helpers/phase4-form-helpers.ts";
+import { OwnerShellComponent } from "../../pages/owner-shell.component.ts";
 import { PublicQuotePage } from "../../pages/public-quote.page.ts";
 import { executeSeededActions } from "../../helpers/resilience.ts";
+import { observeLogout } from "../../helpers/logout-observation.ts";
 import { observeWorkspaceReturnSwitch } from "../../helpers/workspace-switch-observation.ts";
 import { buildBusinessProfile, syntheticEmail, syntheticPassword } from "../../factories/test-data.ts";
 import { attachTraceability, markBlocked } from "../../traceability/test-metadata.ts";
@@ -99,9 +101,17 @@ test.describe("Batch J — Phase 4.16 Prior-Phase Regression Checkpoints & Relea
         await authCtx.page.getByRole("button", { name: /Sign in/iu }).click();
         await expect(authCtx.page).toHaveURL(/\/app$/u);
 
-        await authCtx.page.getByRole("button", { name: /Sign out/iu }).click();
-        await authCtx.page.goto("/app/settings");
-        await expect(authCtx.page).toHaveURL(/\/login/u);
+        await observeLogout(authCtx.page, testInfo, async () => {
+          await test.step("logout completion", async () => {
+            await new OwnerShellComponent(authCtx.page).signOut();
+            await expect(authCtx.page).toHaveURL((url) =>
+              url.pathname === "/login" && url.searchParams.get("notice") === "logged-out");
+          });
+          await test.step("logout protected navigation", async () => {
+            await authCtx.page.goto("/app/settings");
+            await expect(authCtx.page).toHaveURL(/\/login/u);
+          });
+        });
 
         await test.step("Complete Mailpit password recovery and verify credential replacement", async () => {
           await authCtx.page.goto("/forgot-password");

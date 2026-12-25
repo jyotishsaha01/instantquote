@@ -380,7 +380,11 @@ function stepTrace(steps, depth = 0) {
   if (depth >= 5) return [];
   return (steps ?? []).slice(0, 100).map((step) => ({
     kind: ["expect", "hook", "fixture", "pw:api", "test.step"].includes(step.category) ? step.category : "step",
-    label: ["widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection", "wizard Squarespace platform detection", "workspace return switch"].includes(step.title) ? step.title : undefined,
+    label: [
+      "widget-inline form readiness", "widget-popup form readiness", "wizard unknown platform detection",
+      "wizard Squarespace platform detection", "workspace return switch", "logout completion", "logout protected navigation",
+      "security fixture provisioning", "security owner navigation", "security anonymous context startup", "security anonymous context teardown",
+    ].includes(step.title) ? step.title : undefined,
     durationMs: Number.isFinite(step.duration) ? step.duration : undefined,
     failed: Boolean(step.error),
     file: safeFile(step.location?.file),
@@ -495,6 +499,20 @@ function workspaceReturnObservation(attachments) {
   }
 }
 
+function logoutObservation(attachments) {
+  const { body } = (attachments ?? []).find((item) => item?.name === "logout-observation") ?? {};
+  if (typeof body !== "string" || body.length > 1024) return undefined;
+  try {
+    const { requested, requestFailed, responseStatus, finalPage } = JSON.parse(Buffer.from(body, "base64").toString("utf8"));
+    if (typeof requested !== "boolean" || typeof requestFailed !== "boolean" ||
+      (responseStatus !== null && !(Number.isInteger(responseStatus) && responseStatus >= 100 && responseStatus <= 599)) ||
+      !["settings", "logged-out", "logout-failed", "login", "other"].includes(finalPage)) return undefined;
+    return { requested, requestFailed, responseStatus, finalPage };
+  } catch {
+    return undefined;
+  }
+}
+
 function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
   const results = readJson(browserResults);
   const inventory = pipeline?.playwrightSelection ?? found?.playwrightSelection ?? [];
@@ -533,6 +551,7 @@ function readBrowserReport(pipeline, found, secrets, diagnostic = false) {
           status, steps: stepTrace(steps),
           submissionObservations: submissionObservations(attachments),
           workspaceReturnObservation: workspaceReturnObservation(attachments),
+          logoutObservation: logoutObservation(attachments),
           wizardUnknownPlatformObservation: diagnostic ? wizardPlatformObservation(attachments, "unknown-platform") : undefined,
           wizardSquarespaceObservation: wizardPlatformObservation(attachments, "squarespace"),
           ...(!diagnostic && error?.message && { message: redactSensitive(error.message, secrets).slice(0, 1000) }),
