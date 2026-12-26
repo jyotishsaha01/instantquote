@@ -33599,5 +33599,34 @@
       }
     },
     "verification": "Reconciled retained sanitized artifacts, requirement register and runtime ledgers. No tests or workflows were executed for R07-B5."
+  },
+  "r07B43DevelopmentValidation": {
+    "scope": "Temporary founder-approved development verdict on phase4-qa-integration. The strict Full Regression result and job exit remain authoritative for release.",
+    "exception": {
+      "caseId": "IQ-P4-15-TC003",
+      "scenario": "P4-AUTO-SEC-01",
+      "browser": "firefox",
+      "timeoutMs": 300000,
+      "status": "Failed",
+      "developmentDisposition": "Completed with known failure only when the existing timeout signature and both dependent gate failures reconcile against complete current evidence.",
+      "outstandingRequirements": [
+        "SP06",
+        "SP07",
+        "SP08",
+        "SP09"
+      ]
+    },
+    "blockingConditions": "Any other failed assertion, new security failure, missing or mismatched result, or runner or evidence error blocks development validation.",
+    "releaseGates": {
+      "IQ-REL-0019": "open",
+      "IQ-REL-0021": "open",
+      "DEF-01–DEF-10": "preserved"
+    },
+    "targetedRegression": {
+      "scope": "Existing benign evidence-integrity scenario across Chromium, Firefox and WebKit.",
+      "artifactCorrection": "Dispatch the existing targeted publisher and retain the matching two-file artifact on failure as well as success.",
+      "statusEvidenceCorrection": "Restore the existing Founder approval statement in STATUS.md. The latest Full run 51898583094 failed its documentation assertion in all three browsers. Those historical failures remain recorded."
+    },
+    "removalCondition": "Remove the temporary development exception after specialist Firefox validation resolves the original timeout and accounts for SP06–SP09."
   }
 }

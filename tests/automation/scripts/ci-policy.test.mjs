@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assessDevelopmentValidation, assertCiBrowserSelection, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
 import { validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import {
@@ -211,6 +211,80 @@ test("Selection evidence reports safe inventory errors without raw discovery tex
     "Playwright discovery failed before producing a usable inventory.");
   assert.equal(publicSelectionFailure("Error: synthetic-private-data"),
     "Selection validation failed. Raw discovery output is private.");
+});
+
+test("Development verdict keeps the exact Firefox timeout failed and accepts only its evidenced release cascade", () => {
+  const timeoutSelection = {
+    id: "fb20866be1074032c9d3-021ed0c87674917c0b65", projectId: "firefox", projectName: "firefox",
+    file: "phase4/batch-i-security-authz.spec.ts", title: "IQ-P4-15-TC003 P4-AUTO-SEC-01: Synthetic timeout evidence",
+  };
+  const other = { ...selection, file: "ui/dashboard-onboarding.spec.ts", title: "Existing validation" };
+  const timeout = {
+    projectId: "firefox", projectName: "firefox", expectedStatus: "passed", status: "unexpected",
+    results: [{
+      status: "timedOut", error: {message: "Test timeout of 300000ms exceeded."},
+      steps: [{title: "security fixture provisioning", duration: 931}, {title: "security owner navigation", duration: 158}],
+    }],
+  };
+  const otherTest = { projectId: "chromium", projectName: "chromium", expectedStatus: "passed", status: "expected", results: [{status: "passed"}] };
+  const input = {
+    releasePassed: false, prerequisitesPassed: true, identity, selected: [timeoutSelection, other],
+    report: {
+      ...report(timeout, timeoutSelection), stats: {expected: 1, unexpected: 1},
+      suites: [{specs: [{...timeoutSelection, tests: [timeout]}, {...other, tests: [otherTest]}]}],
+    },
+    phase3: Object.fromEntries(["pricing", "fields", "templates", "regional", "entitlements", "security", "e2e", "release"].map((batch) =>
+      [batch, {status: batch === "release" ? "failed" : "passed"}])),
+    releaseEvidence: {
+      inventoryMatches: true, batchStatus: "failed",
+      defects: [{caseIds: "IQ-REL-0019", defectId: "DEF-IQ-REL-0019"}, {caseIds: "IQ-REL-0021", defectId: "DEF-IQ-REL-0021"}],
+    },
+    nodeCounts: {unit: 248, integration: 153},
+  };
+  input.phase3.release.rows = [
+    {caseId: "IQ-REL-0019", outcome: "failed",
+      details: "pre-verified; unit=248 failed=0; integration=153 failed=0; playwright=1 unexpected=1; complete current regression=false"},
+    {caseId: "IQ-REL-0021", outcome: "failed",
+      details: "Release gate FAILED: openFailures=1 (batchFails=0, selfFails=1); open defect records=0."},
+  ];
+  const snapshot = structuredClone(input);
+  const verdict = assessDevelopmentValidation(input);
+  assert.equal(verdict.status, "completed-with-known-failure");
+  assert.match(verdict.warning, /remains Failed.*SP06–SP09/u);
+  assert.deepEqual(input, snapshot);
+  assert.equal(reconcilePlaywrightEvidence(input.report, input.selected, identity).completePass, false);
+  const cases = {
+    "ordinary assertion in the same scenario": (fixture, attempt) => { attempt.error.message = "Assertion failed"; },
+    "different timeout": (fixture, attempt) => { attempt.error.message = "Test timeout of 290000ms exceeded."; },
+    "different stall signature": (fixture, attempt) => { attempt.steps.pop(); },
+    "additional error within the attempt": (fixture, attempt) => { attempt.errors = [{message: "Browser crashed"}]; },
+    "second attempt": (fixture, attempt, test) => { test.results.push({status: "passed"}); },
+    "Chromium or WebKit": (fixture, attempt, test) => {
+      Object.assign(test, {projectId: "webkit", projectName: "webkit"});
+      Object.assign(fixture.selected[0], {projectId: "webkit", projectName: "webkit"});
+    },
+    "second browser failure": (fixture) => {
+      fixture.report.suites[0].specs[1].tests[0].results[0].status = "failed";
+    },
+    "missing browser result": (fixture) => { fixture.report.suites[0].specs.pop(); },
+    "duplicate result": (fixture) => { fixture.report.suites[0].specs.push(fixture.report.suites[0].specs[1]); },
+    "wrong run": (fixture) => { fixture.report.config.metadata.qaRunId = "stale"; },
+    "wrong candidate": (fixture) => { fixture.report.config.metadata.qaAppCommit = "stale"; },
+    "runner error": (fixture) => { fixture.report.errors = [{message: "Runner failure"}]; },
+    "missing Phase 3 batch": (fixture) => { delete fixture.phase3.security; },
+    "new Phase 3 security failure": (fixture) => { fixture.phase3.security.status = "failed"; },
+    "unrelated release failure": (fixture) => { fixture.phase3.release.rows.push({caseId: "IQ-REL-0020", outcome: "failed"}); },
+    "unrelated release defect": (fixture) => { fixture.releaseEvidence.defects.push({caseIds: "IQ-REL-0020"}); },
+    "missing release evidence": (fixture) => { fixture.releaseEvidence.inventoryMatches = false; },
+    "different dependent failure": (fixture) => { fixture.phase3.release.rows[1].details = "Different cause"; },
+    "build or unit suite did not pass": (fixture) => { fixture.prerequisitesPassed = false; },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const fixture = structuredClone(input);
+    const [test] = fixture.report.suites[0].specs[0].tests;
+    change(fixture, test.results[0], test);
+    assert.equal(assessDevelopmentValidation(fixture).status, "blocked", name);
+  }
 });
 
 function functionalReport({security = false, missing = ""} = {}) {

@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4 local integrated regression evidence is retained. R07-B5 evidence reconciliation is complete. Hosted Full Regression and independent, manual and external gates remain open, and Phase 4 is unapproved for release. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4 local integrated regression evidence is retained. R07-B5 evidence reconciliation is complete. Hosted Full Regression and independent, manual and external gates remain open. Founder approval for Phase 4 release remains outstanding. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 

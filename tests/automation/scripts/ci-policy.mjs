@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { isSecurityTaggedVariation, playwrightVariations } from "./playwright-evidence.mjs";
+import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 
 export const quickGrep = "@smoke|IQ-P4-01-TC005 P4-B-EXP-02:|IQ-P4-07-TC003 IQ-P4-07-TC005:|RT05 IQ-P4-REG-TC008:";
 
@@ -149,6 +149,61 @@ export function phase3Disposition({caseId, status}) {
   if (status === "Pass") return {outcome: "passed"};
   if (status === "Fail") return {outcome: "failed"};
   return {outcome: "blocked", unexpected: true};
+}
+
+const knownFirefoxTimeout = {
+  caseId: "IQ-P4-15-TC003",
+  scenario: "P4-AUTO-SEC-01",
+  file: "phase4/batch-i-security-authz.spec.ts",
+  selectionId: "fb20866be1074032c9d3-021ed0c87674917c0b65",
+  timeoutMs: 300_000,
+  steps: ["security fixture provisioning", "security owner navigation"],
+};
+const timeoutReleaseGates = ["IQ-REL-0019", "IQ-REL-0021"];
+
+export function assessDevelopmentValidation({
+  releasePassed, prerequisitesPassed, report, selected, identity, phase3, releaseEvidence, nodeCounts,
+}) {
+  if (releasePassed) return { status: "completed" };
+  const blocked = { status: "blocked" };
+  if (!prerequisitesPassed || report?.stats?.unexpected !== 1 || releaseEvidence?.inventoryMatches !== true ||
+    releaseEvidence.batchStatus !== "failed" ||
+    !Object.keys(phase3Reports).every((batch) => phase3?.[batch]?.status === (batch === "release" ? "failed" : "passed"))) return blocked;
+
+  const proof = reconcilePlaywrightEvidence(report, selected, identity, approvedBrowserExclusion);
+  if (!proof.inventoryMatches || proof.identityMismatches.length || proof.reportErrors || proof.uncleanResults.length !== 1) return blocked;
+  const [failure] = proof.uncleanResults;
+  const known = knownFirefoxTimeout;
+  if (failure.id !== known.selectionId || failure.file !== known.file ||
+    !failure.title.startsWith(`${known.caseId} ${known.scenario}:`) ||
+    failure.projectName !== "firefox" || failure.projectId !== "firefox" || failure.blocked ||
+    failure.expectedStatus !== "passed" || failure.outcome !== "unexpected" ||
+    failure.attempts.length !== 1 || failure.attempts[0] !== "timedOut") return blocked;
+
+  const { test } = playwrightVariations(report).find(({selection}) => selection.id === failure.id && selection.projectName === "firefox");
+  const [attempt] = test.results;
+  const message = `Test timeout of ${known.timeoutMs}ms exceeded.`;
+  if (attempt.error?.message !== message || (attempt.errors ?? []).some((error) => error.message !== message) ||
+    !Array.isArray(attempt.steps) || attempt.steps.length !== known.steps.length ||
+    attempt.steps.some((step, index) => step.title !== known.steps[index] || step.error ||
+      !Number.isFinite(step.duration) || step.duration < 0)) return blocked;
+
+  const releaseRows = phase3?.release?.rows ?? [];
+  const failedGates = releaseRows.filter(({outcome}) => outcome === "failed");
+  if (releaseRows.some(({unexpected}) => unexpected) || failedGates.length !== timeoutReleaseGates.length ||
+    releaseEvidence.defects?.length !== timeoutReleaseGates.length ||
+    !timeoutReleaseGates.every((id) => failedGates.some(({caseId}) => caseId === id) &&
+      releaseEvidence.defects.some(({caseIds, defectId}) => caseIds === id && defectId === `DEF-${id}`))) return blocked;
+
+  const records = Object.fromEntries(failedGates.map(({caseId, details}) => [caseId, details]));
+  const expectedRegression = `pre-verified; unit=${nodeCounts.unit} failed=0; integration=${nodeCounts.integration} failed=0; playwright=${report.stats.expected} unexpected=1; complete current regression=false`;
+  if (records["IQ-REL-0019"] !== expectedRegression || records["IQ-REL-0021"] !==
+    "Release gate FAILED: openFailures=1 (batchFails=0, selfFails=1); open defect records=0.") return blocked;
+
+  return {
+    status: "completed-with-known-failure",
+    warning: `${known.caseId} / ${known.scenario} remains Failed after the ${known.timeoutMs} ms Firefox timeout. SP06–SP09 and both dependent release gates remain open.`,
+  };
 }
 
 const publicProgressPatterns = [

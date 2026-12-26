@@ -4,7 +4,7 @@ import { basename, relative, resolve } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
-import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports, publicSelectionFailure } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assessDevelopmentValidation, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports, publicSelectionFailure } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
 import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults, validateSecurityArtifact } from "./security-ci-policy.mjs";
@@ -360,9 +360,9 @@ function publishTargetedRegression() {
     ["Passed", "Failed", "Blocked", "Unverified", "Not Run"].map((status) =>
       [status, tests.filter((row) => row.status === status).length]),
   );
-  const completePass = selectionStatus === "Passed" &&
+  const completePass = process.env.QA_EXECUTION_OUTCOME === "success" && selectionStatus === "Passed" &&
     setup.tools === "Passed" && setup.backend === "Passed" &&
-    ["select", "build", "types", "application", "pipeline"].every((name) => stages[name] === "passed") &&
+    ["select", "framework", "build", "types", "application", "pipeline"].every((name) => stages[name] === "passed") &&
     targetedRegressionEvidencePasses(browser);
   const result = completePass ? "passed" : "failed";
   const durationMs = Object.values(stageDurationsMs).reduce((total, value) =>
@@ -418,7 +418,7 @@ function publishTargetedRegression() {
       `- ${name}: ${status} (${stageDurationsMs[name] ?? "unknown"} ms)`),
     `- Test counts: ${Object.entries(counts).map(([status, count]) => `${status} ${count}`).join(", ")}.`,
     ...tests.map(({ projectName, status, durationMs: testDurationMs, failureLocation }) =>
-      `- ${projectName}: ${status} (${testDurationMs} ms)${failureLocation ? `; failure: ${failureLocation}` : ""}.`),
+      `- ${projectName}: ${status} (${testDurationMs} ms)${failureLocation?.file ? `; failure: ${failureLocation.file}:${failureLocation.line ?? "unknown"}` : ""}.`),
     `- Browser evidence: ${browser.evidenceStatus}; missing ${browser.missing}; unexpected ${browser.unexpected}; identity mismatches ${browser.identityMismatches.length}; runner errors ${browser.runnerErrors}.`,
     `- IQ-REL-0019: ${releaseGateDependencies["IQ-REL-0019"].status}; ${releaseGateDependencies["IQ-REL-0019"].dependency}`,
     `- IQ-REL-0021: ${releaseGateDependencies["IQ-REL-0021"].status}; ${releaseGateDependencies["IQ-REL-0021"].dependency}`,
@@ -865,6 +865,7 @@ function readPhase3(current, secrets) {
     /^reports\/runs\/phase3-[A-Za-z0-9]+$/.test(summary.artifacts ?? "");
   const selectedBatches = new Set(sameCommit ? summary.selectedBatches ?? [] : []);
   const manifest = readJson(resolve(root, "reports/phase3/manifest.json"));
+  let releaseEvidence;
   const results = Object.fromEntries(Object.entries(phase3Reports).map(([batch, [name]]) => {
     const expected = new Set(expectedPhase3Cases(batch, manifest));
     if (level === "functional" && batch === "security" && !selectedBatches.has(batch)) {
@@ -892,16 +893,16 @@ function readPhase3(current, secrets) {
     })) : [];
     const actual = new Set(rows.map(({caseId}) => caseId));
     const missing = [...expected].filter((id) => !actual.has(id));
-    const valid = expected.size > 0 && actual.size === rows.length && expected.size === actual.size
-      && !missing.length && rows.every(({outcome, unexpected}) => outcome !== "failed" && !unexpected)
-      && !report?.defects?.length;
+    const inventoryMatches = expected.size > 0 && actual.size === rows.length && expected.size === actual.size && !missing.length;
+    const valid = inventoryMatches && rows.every(({outcome, unexpected}) => outcome !== "failed" && !unexpected) && !report?.defects?.length;
+    if (batch === "release") releaseEvidence = { inventoryMatches, batchStatus: batchSummary?.status, defects: report?.defects };
     return [batch, {
       status: valid && reported ? "passed" : rows.length ? "failed" : "not-run",
       durationMs: batchSummary?.durationMs ?? 0,
       counts: countOutcomes([...rows, ...missing.map(() => ({outcome: "not-run"}))]), missing, rows,
     }];
   }));
-  return results;
+  return { results, releaseEvidence };
 }
 
 function publish() {
@@ -921,7 +922,7 @@ function publish() {
   if (existsSync(resolve(root, ".env.local"))) process.loadEnvFile(resolve(root, ".env.local"));
   const secrets = collectSensitiveSecrets();
   const browser = readBrowserReport(pipeline, found, secrets);
-  const phase3 = level === "quick" ? undefined : readPhase3(pipeline, secrets);
+  const { results: phase3, releaseEvidence } = level === "quick" ? {} : readPhase3(pipeline, secrets);
   const tests = {};
   for (const [name, file, executed] of [
     ["framework", "ci-framework-private.json", Boolean(stages.framework)],
@@ -971,12 +972,32 @@ function publish() {
     && (!packageScripts.lint || stages.lint === "passed") && pipeline?.overallStatus === "passed"
     && browser.gate && Object.values(tests).every(({status}) => status === "passed")
     && phase3Passed;
+  const developmentValidation = level === "full" && (process.env.GITHUB_REF_NAME ?? pipeline?.workflowBranch) === "phase4-qa-integration"
+    ? assessDevelopmentValidation({
+      releasePassed: successful,
+      prerequisitesPassed: process.env.QA_EXECUTION_OUTCOME === "failure" && stages.pipeline === "failed" &&
+        phases.filter((name) => name !== "pipeline").every((name) => stages[name] === "passed") &&
+        (!packageScripts.lint || stages.lint === "passed") &&
+        pipeline?.workflowBranch === "phase4-qa-integration" && pipeline.ciLevel === "full" && pipeline.scope === "all" &&
+        pipeline.overallStatus === "failed" && browser.evidenceStatus === "reconciled" &&
+        pipeline.suites?.playwright?.evidence?.inventoryMatches === true &&
+        !browser.missing && !browser.unexpected && !browser.runnerErrors && !browser.identityMismatches.length &&
+        ["unit", "integration"].every((name) => pipeline.suites?.[name]?.status === "passed") &&
+        ["playwright", "phase4", "phase3"].every((name) => pipeline.suites?.[name]?.status === "failed") &&
+        Object.values(tests).every(({status}) => status === "passed"),
+      report: readJson(browserResults),
+      selected: found?.playwrightSelection,
+      identity: { runId, appCommit: commit, qaCommit: commit },
+      phase3, releaseEvidence,
+      nodeCounts: { unit: tests.unit.counts.passed, integration: tests.integration.counts.passed },
+    })
+    : undefined;
   const durationMs = pipeline?.durationMs
     ?? Object.values(stageDurationsMs).reduce((total, duration) => total + duration, 0);
   json("execution.json", {
     runId, commit, level, result: successful ? "passed" : "failed",
     durationMs,
-    stages, stageDurationsMs, selectionFailure,
+    stages, stageDurationsMs, selectionFailure, developmentValidation,
     browserEvidenceStatus: browser.evidenceStatus,
     approvedExternal: browser.approvedExternal, missingBrowserVariations: browser.missing,
     unexpectedBrowserVariations: browser.unexpected, identityMismatches: browser.identityMismatches,
@@ -1008,6 +1029,8 @@ function publish() {
     ...(selectionFailure ? [`- Selection error: ${selectionFailure}`] : []),
     `- Lint: ${stages.lint ?? (packageScripts.lint ? "not-run" : "no package script")}`,
     `- Browser evidence: ${browser.evidenceStatus}.`,
+    ...(developmentValidation ? [`- Development validation: **${developmentValidation.status.replaceAll("-", " ")}**.`,
+      ...(developmentValidation.warning ? [`- Development warning: ${developmentValidation.warning}`] : [])] : []),
     ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, result]) =>
       `- ${name} suite duration: ${result.durationMs ?? 0}ms`),
     ...(excludedCoverage ? [
@@ -1083,6 +1106,7 @@ switch (process.argv[2]) {
     if (firefoxDiagnostic) publishFirefoxDiagnostic();
     else if (widgetDiagnostic) publishWidgetDiagnostic();
     else if (isolatedSecurity) publishDefensiveSecurity();
+    else if (targetedRegression) publishTargetedRegression();
     else publish();
     break;
   default: throw new Error("Use --ready, --run, --publish, --verify-security-upload or --verify-targeted-upload.");
