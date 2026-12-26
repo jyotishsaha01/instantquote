@@ -4,7 +4,7 @@ import { basename, relative, resolve } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
-import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports, publicSelectionFailure } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
 import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults, validateSecurityArtifact } from "./security-ci-policy.mjs";
@@ -714,6 +714,10 @@ function publish() {
     ? stagesFile.stageDurationsMs ?? {} : {};
   const candidate = readJson(resolve(root, "reports/pipeline-summary.json"));
   const pipeline = candidate?.runId === runId && candidate.commit === commit && candidate.qaCommit === commit ? candidate : undefined;
+  const selectionLog = resolve(scratch, "instantquote-select.log");
+  const selectionFailure = stages.select === "failed"
+    ? publicSelectionFailure(existsSync(selectionLog) ? readFileSync(selectionLog, "utf8") : "")
+    : undefined;
   const discovery = readJson(resolve(root, "reports/ci-discovery-private.json"));
   const found = discovery?.runId === runId && discovery.commit === commit ? discovery : undefined;
   if (existsSync(resolve(root, ".env.local"))) process.loadEnvFile(resolve(root, ".env.local"));
@@ -774,7 +778,7 @@ function publish() {
   json("execution.json", {
     runId, commit, level, result: successful ? "passed" : "failed",
     durationMs,
-    stages, stageDurationsMs,
+    stages, stageDurationsMs, selectionFailure,
     browserEvidenceStatus: browser.evidenceStatus,
     approvedExternal: browser.approvedExternal, missingBrowserVariations: browser.missing,
     unexpectedBrowserVariations: browser.unexpected, identityMismatches: browser.identityMismatches,
@@ -803,6 +807,7 @@ function publish() {
       `| ${name} | ${Object.values(counts).join(" | ")} |`),
     "",
     ...phases.map((name) => `- ${name}: ${stages[name] ?? "not-run"} (${stageDurationsMs[name] ?? 0}ms)`),
+    ...(selectionFailure ? [`- Selection error: ${selectionFailure}`] : []),
     `- Lint: ${stages.lint ?? (packageScripts.lint ? "not-run" : "no package script")}`,
     `- Browser evidence: ${browser.evidenceStatus}.`,
     ...Object.entries({ ...tests, ...browser.projects, ...phase3 }).map(([name, result]) =>

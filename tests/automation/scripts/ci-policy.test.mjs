@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { test } from "node:test";
-import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
 import { validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+
+import { buildPlaywrightSelection } from "./run-qa-pipeline.mjs";
 
 const identity = { runId: "run", appCommit: "candidate", qaCommit: "candidate" };
 const metadata = { qaRunId: "run", qaAppCommit: "candidate", qaCommit: "candidate" };
@@ -53,6 +57,39 @@ test("CI rejects missing browsers or suites and unknown Phase 3 blocks", () => {
     { outcome:"blocked", obligation:"Native host, accessibility or participant verification" });
   assert.deepEqual(phase3Disposition({caseId:"IQ-REL-0019", status:"Blocked"}), { outcome:"blocked", unexpected: true });
   assert.deepEqual(phase3Disposition({caseId:"IQ-REL-0004", status:"Fail"}), { outcome:"failed" });
+});
+
+test("Full discovery requires ordinary specs and keeps diagnostic-only checks out of regression", () => {
+  const args = buildPlaywrightSelection("all", { ciLevel: "full", rawGrep: "" }, ["all"]);
+  const report = JSON.parse(execFileSync(process.execPath, [
+    "node_modules/.bin/playwright", ...args, "--list", "--reporter=json",
+  ], {
+    cwd: resolve(import.meta.dirname, "../../.."), encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
+    env: { ...process.env, CI: "1", QA_CI_LEVEL: "full", QA_DISCOVERY_ONLY: "1", PLAYWRIGHT_JSON_OUTPUT_FILE: "" },
+  }));
+  assert.doesNotThrow(() => assertCiBrowserSelection("full", report));
+
+  report.suites.push({ specs: [{
+    file: "diagnostics/firefox-lifecycle.spec.ts", title: "Unexpected diagnostic", tests: [{projectName: "chromium"}],
+  }] });
+  assert.throws(() => assertCiBrowserSelection("full", report), /diagnostic-only/u);
+  report.suites.pop();
+
+  function removeRequiredSpec(suite) {
+    suite.specs = (suite.specs ?? []).filter(({file}) => file !== "api/auth-and-roles.spec.ts");
+    for (const child of suite.suites ?? []) removeRequiredSpec(child);
+  }
+  for (const suite of report.suites) removeRequiredSpec(suite);
+  assert.throws(() => assertCiBrowserSelection("full", report), /Chromium spec api\/auth-and-roles\.spec\.ts/u);
+});
+
+test("Selection evidence reports safe inventory errors without raw discovery text", () => {
+  const error = "Missing required Playwright selection: Chromium spec diagnostics/firefox-lifecycle.spec.ts.";
+  assert.equal(publicSelectionFailure(`Error: ${error}\n    at /private/runner/path`), error);
+  assert.equal(publicSelectionFailure("Error: Playwright discovery failed: synthetic-private-data"),
+    "Playwright discovery failed before producing a usable inventory.");
+  assert.equal(publicSelectionFailure("Error: synthetic-private-data"),
+    "Selection validation failed. Raw discovery output is private.");
 });
 
 function functionalReport({security = false, missing = ""} = {}) {

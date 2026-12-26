@@ -26,21 +26,24 @@ export function approvedBrowserExclusion(selection, test) {
   return undefined;
 }
 
+const isDiagnosticSpec = (file) => file.startsWith("diagnostics/");
+
 export function assertCiBrowserSelection(level, report) {
   const rows = playwrightVariations(report);
+  if (rows.some(({selection}) => isDiagnosticSpec(selection.file))) {
+    throw new Error("Regression selected a diagnostic-only Playwright spec.");
+  }
   const browsers = level === "quick" ? ["chromium"] : ["chromium", "firefox", "webkit"];
   const groups = Object.groupBy(rows, ({selection}) => selection.projectName);
   if (Object.keys(groups).length !== browsers.length) throw new Error("Unexpected browser project inventory.");
   const needs = (name, predicate) => {
     if (!predicate) throw new Error(`Missing required Playwright selection: ${name}.`);
   };
-  if (level === "full" || level === "functional") {
-    const all = readdirSync(resolve(import.meta.dirname, "../specs"), { recursive: true })
-      .filter((file) => file.endsWith(".spec.ts") && file !== "phase4/batch-i-stress-endurance.spec.ts");
+  if (level === "full") {
+    const regressionSpecs = readdirSync(resolve(import.meta.dirname, "../specs"), { recursive: true })
+      .filter((file) => file.endsWith(".spec.ts") && !isDiagnosticSpec(file) && file !== "phase4/batch-i-stress-endurance.spec.ts");
     const chromiumFiles = new Set((groups.chromium ?? []).map(({selection}) => selection.file));
-    if (level === "full") {
-      for (const file of all) needs(`Chromium spec ${file}`, chromiumFiles.has(file));
-    }
+    for (const file of regressionSpecs) needs(`Chromium spec ${file}`, chromiumFiles.has(file));
   }
   for (const browser of browsers) {
     const items = groups[browser] ?? [];
@@ -84,6 +87,29 @@ export function assertCiBrowserSelection(level, report) {
     }
     for (const [file, title] of browserExclusions) needs(`${browser}: ${title}`, has(`phase4/${file}.spec.ts`, title));
   }
+}
+
+const selectionErrors = [
+  /^Missing required Playwright selection: Chromium spec [a-z0-9/_-]{1,150}\.spec\.ts\.$/u,
+  /^Missing required Playwright selection: (?:chromium|firefox|webkit): Phase (?:2 UI|3 compatibility|4 batch [a-j])\.$/u,
+  /^Functional selection omitted [0-9]+ scenarios not tagged @security\.$/u,
+];
+const fixedSelectionErrors = new Set([
+  "Unexpected browser project inventory.",
+  "Regression selected a diagnostic-only Playwright spec.",
+  "Playwright selected zero runnable tests for the requested scope, batch, browser and suite.",
+]);
+
+export function publicSelectionFailure(log) {
+  for (const line of log.split(/\r?\n/u)) {
+    if (!line.startsWith("Error: ")) continue;
+    const message = line.slice("Error: ".length);
+    if (fixedSelectionErrors.has(message) || selectionErrors.some((pattern) => pattern.test(message))) return message;
+    if (message.startsWith("Playwright discovery failed:")) {
+      return "Playwright discovery failed before producing a usable inventory.";
+    }
+  }
+  return "Selection validation failed. Raw discovery output is private.";
 }
 
 export const phase3Reports = {
