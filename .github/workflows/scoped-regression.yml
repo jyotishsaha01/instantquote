@@ -9,12 +9,13 @@ on:
         type: string
 
       mode:
-        description: Functional Regression, defensive security checks, or browser diagnostics
+        description: Functional Regression, targeted evidence checks, defensive security, or browser diagnostics
         type: choice
         default: functional
         options:
           - functional
           - security
+          - targeted-regression
           - widget-only
           - widget-with-wizard
           - firefox-diagnostic
@@ -24,7 +25,7 @@ permissions:
 
 jobs:
   functional:
-    name: ${{ inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || inputs.mode == 'firefox-diagnostic' && 'Firefox infrastructure diagnostic' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
+    name: ${{ inputs.mode == 'targeted-regression' && 'Targeted evidence-integrity regression' || inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || inputs.mode == 'firefox-diagnostic' && 'Firefox infrastructure diagnostic' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +58,10 @@ jobs:
             echo "::error::Select phase4-qa-integration for the Firefox diagnostic. No tests ran."
             exit 1
           fi
+          if [[ "$QA_MODE" == targeted-regression && "$GITHUB_REF" != refs/heads/phase4-qa-integration ]]; then
+            echo "::error::Select phase4-qa-integration for targeted evidence-integrity validation. No tests ran."
+            exit 1
+          fi
           if [[ "$QA_MODE" == widget-* && ( "$GITHUB_REF" != refs/heads/phase4-qa-integration || -z "$EXPECTED_SHA" ) ]]; then
             echo "::error::For a diagnostic run, select phase4-qa-integration and supply expected_sha. No tests ran."
             exit 1
@@ -70,6 +75,7 @@ jobs:
           fi
           for file in .github/actions/phase-regression/action.yml \
             tests/automation/scripts/ci-regression.mjs \
+            tests/automation/scripts/targeted-regression.mjs \
             tests/automation/scripts/run-qa-pipeline.mjs \
             tests/automation/phase3/run-phase3.mjs; do
             if [[ ! -f "$file" ]]; then
@@ -77,7 +83,7 @@ jobs:
               exit 1
             fi
           done
-          printf 'Selected ref: %s\nExecuted commit SHA: %s\n' "$GITHUB_REF" "$actual"
+          printf 'Selected ref: %s\nExecuted commit SHA: %s\nRun identity: gha-%s-%s-%s\n' "$GITHUB_REF" "$actual" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$QA_MODE"
       - uses: ./.github/actions/phase-regression
         with:
           level: ${{ inputs.mode || 'functional' }}

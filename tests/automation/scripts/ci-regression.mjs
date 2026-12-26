@@ -8,6 +8,17 @@ import { approvedBrowserExclusion, expectedPhase3Cases, isPublicProgress, phase3
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
 import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults, validateSecurityArtifact } from "./security-ci-policy.mjs";
+import {
+  TARGETED_REGRESSION_BROWSERS,
+  TARGETED_REGRESSION_CASE_IDS,
+  TARGETED_REGRESSION_FILE,
+  TARGETED_REGRESSION_TITLE,
+  targetedRegressionEvidencePasses,
+  targetedRegressionPlaywrightArgs,
+  targetedRegressionRows,
+  validateTargetedRegressionArtifact,
+  validateTargetedRegressionSelection,
+} from "./targeted-regression.mjs";
 import { collectSensitiveSecrets, redactSensitive } from "../reporters/redact.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
@@ -15,7 +26,8 @@ const runnerScratch = process.env.RUNNER_TEMP ?? resolve(root, "reports/ci-priva
 const { QA_CI_LEVEL: level, QA_RUN_ID: runId, QA_APP_COMMIT: commit } = process.env;
 const isolatedSecurity = level === "security";
 const firefoxDiagnostic = level === "firefox-diagnostic";
-const isolatedMode = isolatedSecurity || firefoxDiagnostic;
+const targetedRegression = level === "targeted-regression";
+const isolatedMode = isolatedSecurity || firefoxDiagnostic || targetedRegression;
 if (isolatedMode && (!new RegExp(`^gha-[0-9]+-[0-9]+-${level}$`, "u").test(runId ?? "") || !/^[a-f0-9]{40}$/u.test(commit ?? ""))) {
   throw new Error("The selected mode requires an exact run identity and candidate SHA.");
 }
@@ -81,7 +93,7 @@ async function ready() {
 }
 
 async function run() {
-  if ((!widgetDiagnostic && !["quick", "full", "functional", "security", "firefox-diagnostic"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
+  if ((!widgetDiagnostic && !["quick", "full", "functional", "security", "firefox-diagnostic", "targeted-regression"].includes(level)) || !runId || !/^[a-f0-9]{40}$/u.test(commit ?? "")) {
     throw new Error("Missing CI level, run identity or exact candidate commit.");
   }
   if (execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
@@ -144,6 +156,10 @@ async function run() {
     if (!await runFirefoxDiagnostic(stage)) process.exitCode = 1;
     return;
   }
+  if (targetedRegression) {
+    if (!await runTargetedRegression(stage, records, save)) process.exitCode = 1;
+    return;
+  }
   const runner = "tests/automation/scripts/run-qa-pipeline.mjs";
   const validation = await stage("select", process.execPath, [runner, "--validate-selection"]);
   const framework = await stage("framework", process.execPath, [
@@ -198,6 +214,87 @@ async function runFirefoxDiagnostic(stage) {
   ], { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: browserResults });
 }
 
+async function runTargetedRegression(stage, records, save) {
+  const args = targetedRegressionPlaywrightArgs();
+  const discovery = resolve(scratch, "targeted-discovery.json");
+  const selectionFile = resolve(scratch, "targeted-selection.json");
+  const env = { QA_HEADED: "0", QA_TRACE_MODE: "on", PW_REUSE_SERVER: "0" };
+  const selected = await stage("select", process.execPath, [
+    "node_modules/.bin/playwright", ...args, "--list", "--reporter=json",
+  ], {
+    ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: discovery,
+  }, () => {
+    const report = readJson(discovery);
+    const checked = validateTargetedRegressionSelection(report);
+    writeFileSync(selectionFile, JSON.stringify({
+      runId, commit, ...checked,
+    }), { mode: 0o600 });
+    return checked.valid;
+  });
+  if (!selected) return false;
+
+  if (!await stage("framework", process.execPath, [
+    "--test", "--test-reporter=./tests/automation/reporters/node-test-json-reporter.mjs",
+    `--test-reporter-destination=${resolve(scratch, "targeted-framework-private.json")}`,
+    "tests/automation/scripts/phase4-framework-selfcheck.test.mjs",
+    "tests/automation/scripts/workspace-plan-fixture-contract.test.mjs",
+    "tests/automation/scripts/dashboard-aggregation.test.mjs",
+    "tests/automation/scripts/ci-policy.test.mjs",
+  ], {}, () => cleanNodeReport(readJson(resolve(scratch, "targeted-framework-private.json"))))) return false;
+  if (!await stage("build", "npm", ["run", "build", "--", "--webpack"])) return false;
+  if (!await stage("types", "npm", ["run", "typecheck"])) return false;
+
+  const secrets = collectSensitiveSecrets();
+  const selection = readJson(selectionFile);
+  const appLog = openSync(resolve(scratch, "instantquote-application.log"), "w", 0o600);
+  const started = Date.now();
+  records.stages.application = "started";
+  save();
+  console.log("application: started.");
+  let owned;
+  try {
+    owned = await startPipelineApplication({ stdio: ["ignore", appLog, appLog] });
+    if (owned.reason) {
+      records.stages.application = "blocked";
+      records.stageDurationsMs.application = Date.now() - started;
+      save();
+      console.log("application: blocked; isolated application readiness did not pass.");
+      return false;
+    }
+    records.stages.application = "passed";
+    records.stageDurationsMs.application = Date.now() - started;
+    save();
+    console.log(`application: passed in ${records.stageDurationsMs.application}ms.`);
+
+    return await stage("pipeline", resolve(root, "node_modules/.bin/playwright"), [
+      ...args, "--reporter=./tests/automation/reporters/ci-progress.ts,json",
+    ], {
+      ...env,
+      QA_RUN_ID: runId,
+      QA_APP_COMMIT: commit,
+      QA_FRAMEWORK_COMMIT: commit,
+      PW_REUSE_SERVER: "1",
+      PLAYWRIGHT_JSON_OUTPUT_FILE: browserResults,
+    }, () => {
+      const browser = readBrowserReport(undefined, selection, secrets);
+      return targetedRegressionEvidencePasses(browser);
+    });
+  } catch {
+    records.stages.application = records.stages.application === "started" ? "failed" : records.stages.application;
+    records.stageDurationsMs.application = Date.now() - started;
+    save();
+    console.log("application: failed; isolated application readiness did not pass.");
+    return false;
+  } finally {
+    if (owned?.server && owned.server.exitCode === null && owned.server.signalCode === null) {
+      const stopped = once(owned.server, "exit");
+      owned.server.kill("SIGTERM");
+      await stopped;
+    }
+    closeSync(appLog);
+  }
+}
+
 function publishFirefoxDiagnostic() {
   mkdirSync(output, { recursive: true, mode: 0o700 });
   const current = (record) => record?.runId === runId && record?.commit === commit;
@@ -238,6 +335,107 @@ function publishFirefoxDiagnostic() {
   writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   if (!passed) process.exitCode = 1;
+}
+
+function publishTargetedRegression() {
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const current = (record) => record?.runId === runId && record?.commit === commit;
+  const execution = readJson(summaryFile);
+  const selected = readJson(resolve(scratch, "targeted-selection.json"));
+  const selection = current(selected) ? selected : undefined;
+  const stages = current(execution) ? execution.stages : {};
+  const stageDurationsMs = current(execution) ? execution.stageDurationsMs : {};
+  const selectionStatus = stages.select === "passed" && selection?.valid === true
+    ? "Passed" : stages.select === "failed" ? "Failed" : "Not Run";
+  const setupStatus = (value) => ({
+    success: "Passed", failure: "Failed", cancelled: "Blocked", skipped: "Not Run",
+  })[value] ?? "Not Run";
+  const setup = {
+    tools: setupStatus(process.env.QA_TOOLS_OUTCOME),
+    backend: setupStatus(process.env.QA_BACKEND_OUTCOME),
+  };
+  const browser = readBrowserReport(undefined, selection, collectSensitiveSecrets());
+  const tests = targetedRegressionRows(browser.projects);
+  const counts = Object.fromEntries(
+    ["Passed", "Failed", "Blocked", "Unverified", "Not Run"].map((status) =>
+      [status, tests.filter((row) => row.status === status).length]),
+  );
+  const completePass = selectionStatus === "Passed" &&
+    setup.tools === "Passed" && setup.backend === "Passed" &&
+    ["select", "build", "types", "application", "pipeline"].every((name) => stages[name] === "passed") &&
+    targetedRegressionEvidencePasses(browser);
+  const result = completePass ? "passed" : "failed";
+  const durationMs = Object.values(stageDurationsMs).reduce((total, value) =>
+    Number.isFinite(value) ? total + value : total, 0);
+  const specialistSecurity = {
+    caseId: "IQ-P4-15-TC003",
+    status: "Unverified",
+    reason: "Scenario-specific Firefox security validation requires authorized specialist execution.",
+  };
+  const releaseGateDependencies = {
+    "IQ-REL-0019": {
+      status: "Not Run",
+      dependency: "Requires complete current unit, integration, and Playwright regression evidence.",
+    },
+    "IQ-REL-0021": {
+      status: "Not Run",
+      dependency: "Depends on prior batch failures and IQ-REL-0019; targeted evidence is insufficient.",
+    },
+  };
+  const report = {
+    runId, commit, mode: "targeted-regression", result, durationMs,
+    expected: {
+      caseIds: TARGETED_REGRESSION_CASE_IDS,
+      browsers: TARGETED_REGRESSION_BROWSERS,
+      file: TARGETED_REGRESSION_FILE,
+      title: TARGETED_REGRESSION_TITLE,
+    },
+    setup, selection: { status: selectionStatus, error: selection?.error ?? null },
+    stages, stageDurationsMs,
+    tests,
+    counts,
+    browserEvidence: {
+      status: browser.evidenceStatus,
+      completePass: completePass && browser.gate,
+      missing: browser.missing,
+      unexpected: browser.unexpected,
+      identityMismatches: browser.identityMismatches,
+      runnerErrors: browser.runnerErrors,
+    },
+    releaseGateDependencies,
+    specialistSecurity,
+    securityBaseline: { selectedChecks: 127, unverifiedInstances: 91 },
+    fullRegression: { status: "Not Run", releaseApproval: "Unverified" },
+  };
+  const summaryLine = `Candidate \`${commit}\` · ${runId} · targeted-regression · **${result}**`;
+  const summary = [
+    "## InstantQuote targeted evidence-integrity regression", "",
+    summaryLine, "",
+    `- Overall targeted execution: **${result}** (${durationMs} ms).`,
+    `- Selected cases: ${TARGETED_REGRESSION_CASE_IDS.join(", ")}.`,
+    `- Selection: **${selectionStatus}**. Tools: ${setup.tools}; disposable backend: ${setup.backend}.`,
+    ...Object.entries(stages).map(([name, status]) =>
+      `- ${name}: ${status} (${stageDurationsMs[name] ?? "unknown"} ms)`),
+    `- Test counts: ${Object.entries(counts).map(([status, count]) => `${status} ${count}`).join(", ")}.`,
+    ...tests.map(({ projectName, status, durationMs: testDurationMs, failureLocation }) =>
+      `- ${projectName}: ${status} (${testDurationMs} ms)${failureLocation ? `; failure: ${failureLocation}` : ""}.`),
+    `- Browser evidence: ${browser.evidenceStatus}; missing ${browser.missing}; unexpected ${browser.unexpected}; identity mismatches ${browser.identityMismatches.length}; runner errors ${browser.runnerErrors}.`,
+    `- IQ-REL-0019: ${releaseGateDependencies["IQ-REL-0019"].status}; ${releaseGateDependencies["IQ-REL-0019"].dependency}`,
+    `- IQ-REL-0021: ${releaseGateDependencies["IQ-REL-0021"].status}; ${releaseGateDependencies["IQ-REL-0021"].dependency}`,
+    `- ${specialistSecurity.caseId}: ${specialistSecurity.status}; ${specialistSecurity.reason}`,
+    `- Full Regression: ${report.fullRegression.status}; release approval: ${report.fullRegression.releaseApproval}.`,
+    `- Security baseline: ${report.securityBaseline.selectedChecks} checks; ${report.securityBaseline.unverifiedInstances} remain Unverified.`,
+    "",
+  ].join("\n");
+  json("targeted-regression.json", report);
+  writeFileSync(resolve(output, "summary.md"), summary, { mode: 0o600 });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+
+  if (process.env.QA_EXECUTION_OUTCOME === "success") {
+    const artifact = readJson(resolve(output, "targeted-regression.json"));
+    validateTargetedRegressionArtifact(artifact, summary, selection, { runId, commit });
+  }
+  if (!completePass || process.env.QA_EXECUTION_OUTCOME !== "success") process.exitCode = 1;
 }
 
 async function runWidgetDiagnostic(stage) {
@@ -857,8 +1055,28 @@ function verifySecurityUpload() {
   console.log(`Verified security artifact for ${runId} at ${commit}.`);
 }
 
+function verifyTargetedUpload() {
+  if (!targetedRegression || runId !== `gha-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}-targeted-regression` ||
+    commit !== process.env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim() !== commit) {
+    throw new Error("Targeted regression artifact does not match the GitHub run and checkout.");
+  }
+  const entries = readdirSync(output, { withFileTypes: true });
+  if (entries.length !== 2 || entries.some((entry) => !entry.isFile() ||
+    !["targeted-regression.json", "summary.md"].includes(entry.name))) {
+    throw new Error("Targeted upload must contain only the current sanitized report and summary.");
+  }
+  validateTargetedRegressionArtifact(
+    readJson(resolve(output, "targeted-regression.json")),
+    readFileSync(resolve(output, "summary.md"), "utf8"),
+    readJson(resolve(scratch, "targeted-selection.json")),
+    { runId, commit },
+  );
+  console.log(`Verified targeted regression artifact for ${runId} at ${commit}.`);
+}
+
 switch (process.argv[2]) {
   case "--verify-security-upload": verifySecurityUpload(); break;
+  case "--verify-targeted-upload": verifyTargetedUpload(); break;
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
   case "--publish":
@@ -867,5 +1085,5 @@ switch (process.argv[2]) {
     else if (isolatedSecurity) publishDefensiveSecurity();
     else publish();
     break;
-  default: throw new Error("Use --ready, --run, --publish or --verify-security-upload.");
+  default: throw new Error("Use --ready, --run, --publish, --verify-security-upload or --verify-targeted-upload.");
 }

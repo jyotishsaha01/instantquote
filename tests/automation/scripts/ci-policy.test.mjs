@@ -5,6 +5,17 @@ import { test } from "node:test";
 import { approvedBrowserExclusion, assertCiBrowserSelection, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
 import { validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
+import {
+  TARGETED_REGRESSION_BROWSERS,
+  TARGETED_REGRESSION_CASE_IDS,
+  TARGETED_REGRESSION_FILE,
+  TARGETED_REGRESSION_TITLE,
+  targetedRegressionEvidencePasses,
+  targetedRegressionPlaywrightArgs,
+  targetedRegressionRows,
+  validateTargetedRegressionArtifact,
+  validateTargetedRegressionSelection,
+} from "./targeted-regression.mjs";
 
 import { buildPlaywrightSelection } from "./run-qa-pipeline.mjs";
 
@@ -68,6 +79,10 @@ test("Full discovery requires ordinary specs and keeps diagnostic-only checks ou
     env: { ...process.env, CI: "1", QA_CI_LEVEL: "full", QA_DISCOVERY_ONLY: "1", PLAYWRIGHT_JSON_OUTPUT_FILE: "" },
   }));
   assert.doesNotThrow(() => assertCiBrowserSelection("full", report));
+  const fullInventory = playwrightVariations(report);
+  assert.equal(fullInventory.length, 643);
+  assert.equal(fullInventory.filter(({test}) => test.expectedStatus === "passed").length, 637);
+  assert.equal(fullInventory.filter(({test}) => test.expectedStatus === "skipped").length, 6);
 
   report.suites.push({ specs: [{
     file: "diagnostics/firefox-lifecycle.spec.ts", title: "Unexpected diagnostic", tests: [{projectName: "chromium"}],
@@ -81,6 +96,112 @@ test("Full discovery requires ordinary specs and keeps diagnostic-only checks ou
   }
   for (const suite of report.suites) removeRequiredSpec(suite);
   assert.throws(() => assertCiBrowserSelection("full", report), /Chromium spec api\/auth-and-roles\.spec\.ts/u);
+});
+
+test("Targeted regression discovers exactly the existing evidence-integrity test in three browsers", () => {
+  const discovery = JSON.parse(execFileSync(process.execPath, [
+    "node_modules/.bin/playwright", ...targetedRegressionPlaywrightArgs(), "--list", "--reporter=json",
+  ], {
+    cwd: resolve(import.meta.dirname, "../../.."), encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
+    env: {
+      ...process.env, CI: "1", QA_CI_LEVEL: "targeted-regression", QA_DISCOVERY_ONLY: "1",
+      PLAYWRIGHT_JSON_OUTPUT_FILE: "",
+    },
+  }));
+  const selected = validateTargetedRegressionSelection(discovery);
+  assert.equal(selected.valid, true, selected.error);
+  assert.deepEqual(selected.playwrightSelection.map(({projectName}) => projectName), TARGETED_REGRESSION_BROWSERS);
+  assert.ok(selected.playwrightSelection.every(({file, title}) =>
+    file === TARGETED_REGRESSION_FILE && title === TARGETED_REGRESSION_TITLE));
+
+  const missingBrowser = structuredClone(discovery);
+  const firstSpec = playwrightVariations(missingBrowser)[0].selection;
+  assert.ok(firstSpec);
+  let browserTest;
+  function findSpec(suites) {
+    for (const suite of suites ?? []) {
+      browserTest ??= (suite.specs ?? []).find((spec) => spec.id === firstSpec.id);
+      if (!browserTest) findSpec(suite.suites);
+    }
+  }
+  findSpec(missingBrowser.suites);
+  assert.ok(browserTest);
+  browserTest.tests = browserTest.tests.filter(({projectName}) => projectName !== firstSpec.projectName);
+  assert.equal(validateTargetedRegressionSelection(missingBrowser).valid, false);
+
+  const extraCase = structuredClone(discovery);
+  extraCase.suites[0].specs ??= [];
+  extraCase.suites[0].specs.push({
+    id: "injected-extra-target", file: TARGETED_REGRESSION_FILE, title: TARGETED_REGRESSION_TITLE,
+    tests: [{
+      id: "injected-extra-target", projectId: "chromium", projectName: "chromium",
+      expectedStatus: "passed", annotations: [{type: "tag", description: "@security"}],
+    }],
+  });
+  assert.equal(validateTargetedRegressionSelection(extraCase).valid, false);
+});
+
+test("Targeted evidence requires three reconciled passes and never evaluates release approval", () => {
+  const projects = Object.fromEntries(TARGETED_REGRESSION_BROWSERS.map((projectName) => [projectName, {
+    rows: [{
+      file: TARGETED_REGRESSION_FILE, title: TARGETED_REGRESSION_TITLE, outcome: "passed",
+      durationMs: 125, trace: [],
+    }],
+  }]));
+  const browser = {
+    evidenceStatus: "reconciled", gate: true, missing: 0, unexpected: 0,
+    identityMismatches: [], runnerErrors: 0, projects,
+  };
+  assert.equal(targetedRegressionEvidencePasses(browser), true);
+  assert.equal(targetedRegressionEvidencePasses({...browser, missing: 1}), false);
+  assert.deepEqual(targetedRegressionRows({...projects, webkit: {rows: []}})
+    .find(({projectName}) => projectName === "webkit").status, "Not Run");
+
+  const runId = "gha-123-1-targeted-regression";
+  const commit = "a".repeat(40);
+  const summaryLine = `Candidate \`${commit}\` · ${runId} · targeted-regression · **passed**`;
+  const report = {
+    runId, commit, mode: "targeted-regression", result: "passed",
+    expected: {
+      caseIds: TARGETED_REGRESSION_CASE_IDS, browsers: TARGETED_REGRESSION_BROWSERS,
+      file: TARGETED_REGRESSION_FILE, title: TARGETED_REGRESSION_TITLE,
+    },
+    tests: targetedRegressionRows(projects),
+    selection: {status: "Passed"},
+    releaseGateDependencies: {
+      "IQ-REL-0019": {status: "Not Run"},
+      "IQ-REL-0021": {status: "Not Run"},
+    },
+    specialistSecurity: {caseId: "IQ-P4-15-TC003", status: "Unverified"},
+    securityBaseline: {selectedChecks: 127, unverifiedInstances: 91},
+    fullRegression: {status: "Not Run", releaseApproval: "Unverified"},
+    stages: {select: "passed", framework: "passed", build: "passed", types: "passed", application: "passed", pipeline: "passed"},
+    setup: {tools: "Passed", backend: "Passed"},
+    browserEvidence: {completePass: true},
+  };
+  const selected = {
+    runId, commit,
+    playwrightSelection: TARGETED_REGRESSION_BROWSERS.map((projectName) => ({
+      id: projectName, projectId: projectName, projectName,
+      file: TARGETED_REGRESSION_FILE, title: TARGETED_REGRESSION_TITLE,
+    })),
+  };
+  assert.doesNotThrow(() => validateTargetedRegressionArtifact(report, summaryLine, selected, {runId, commit}));
+  assert.throws(() => validateTargetedRegressionArtifact({
+    ...report, fullRegression: {status: "Not Run", releaseApproval: "Passed"},
+  }, summaryLine, undefined, {runId, commit}), /release gates Not Run/u);
+
+  const failed = {
+    ...report, result: "failed",
+    tests: report.tests.map((row, index) => index === 0 ? {
+      ...row, status: "Failed", failureLocation: {file: TARGETED_REGRESSION_FILE, line: 1041},
+      diagnostics: [{message: "Sanitized assertion mismatch"}],
+    } : row),
+    browserEvidence: {completePass: false},
+  };
+  assert.doesNotThrow(() => validateTargetedRegressionArtifact(
+    failed, summaryLine.replace("**passed**", "**failed**"), selected, {runId, commit},
+  ));
 });
 
 test("Selection evidence reports safe inventory errors without raw discovery text", () => {
