@@ -1,10 +1,11 @@
+import { createHash } from "node:crypto";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, openSync, closeSync, readdirSync, readFileSync, writeFileSync, writeSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { assertSafeLocalTarget, loadQaEnvironment } from "../config/env.ts";
-import { approvedBrowserExclusion, assessDevelopmentValidation, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports, publicSelectionFailure } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assessDevelopmentValidation, developmentEvidenceFiles, expectedPhase3Cases, isPublicProgress, phase3Disposition, phase3Reports, publicSelectionFailure, verifyDevelopmentEvidence } from "./ci-policy.mjs";
 import { discoverPlaywrightInventory, isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import { buildPlaywrightSelection, startPipelineApplication } from "./run-qa-pipeline.mjs";
 import { accountForSecuritySelection, defensiveGrep, reconcilePhase3DefensiveResults, validateSecurityArtifact } from "./security-ci-policy.mjs";
@@ -905,6 +906,31 @@ function readPhase3(current, secrets) {
   return { results, releaseEvidence };
 }
 
+function developmentEvidenceDigests(directory) {
+  return Object.fromEntries(developmentEvidenceFiles.map((file) => {
+    const evidence = resolve(directory, file);
+    return [file, existsSync(evidence) ? createHash("sha256").update(readFileSync(evidence)).digest("hex") : undefined];
+  }));
+}
+
+function verifyRetainedDevelopmentEvidence(directory, runId, commit, conclusion) {
+  const verdict = verifyDevelopmentEvidence(
+    readJson(resolve(directory, "execution.json")), developmentEvidenceDigests(directory), { runId, commit, conclusion },
+  );
+  const lines = [
+    "## InstantQuote development validation",
+    "",
+    `Evidence run \`${runId}\` · candidate \`${commit}\``,
+    `- Development validation: **${verdict.status}**.`,
+    `- Strict Full Regression: **${verdict.releaseResult}**.`,
+    ...(verdict.warning ? [`- Warning: ${verdict.warning}`] : []),
+    "",
+  ];
+  console.log(lines.join("\n"));
+  if (verdict.warning) console.log(`::warning::${verdict.warning}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+}
+
 function publish() {
   mkdirSync(output, { recursive: true, mode: 0o700 });
   const stagesFile = readJson(summaryFile);
@@ -994,6 +1020,13 @@ function publish() {
     : undefined;
   const durationMs = pipeline?.durationMs
     ?? Object.values(stageDurationsMs).reduce((total, duration) => total + duration, 0);
+  for (const [project, result] of Object.entries(browser.projects)) {
+    if (["chromium", "firefox", "webkit"].includes(project)) json(`playwright-${project}.json`, result);
+  }
+  if (phase3) json("phase3.json", phase3);
+  if (developmentValidation && developmentValidation.status !== "blocked") {
+    developmentValidation.evidenceHashes = developmentEvidenceDigests(output);
+  }
   json("execution.json", {
     runId, commit, level, result: successful ? "passed" : "failed",
     durationMs,
@@ -1004,10 +1037,6 @@ function publish() {
     openReleaseGates: manifest?.releaseGates,
     ...(excludedCoverage && { excludedCoverage }),
   });
-  for (const [project, result] of Object.entries(browser.projects)) {
-    if (["chromium", "firefox", "webkit"].includes(project)) json(`playwright-${project}.json`, result);
-  }
-  if (phase3) json("phase3.json", phase3);
   const captures = resolve(root, "test-results/ci-public");
   if (existsSync(captures)) for (const item of readdirSync(captures, {withFileTypes: true})) {
     if (item.isFile() && /^catalogue-(chromium|firefox|webkit)\.png$/u.test(item.name)) {
@@ -1100,6 +1129,7 @@ function verifyTargetedUpload() {
 switch (process.argv[2]) {
   case "--verify-security-upload": verifySecurityUpload(); break;
   case "--verify-targeted-upload": verifyTargetedUpload(); break;
+  case "--verify-development-evidence": verifyRetainedDevelopmentEvidence(...process.argv.slice(3)); break;
   case "--ready": await ready(); break;
   case "--run": await ready(); await run(); break;
   case "--publish":
@@ -1109,5 +1139,5 @@ switch (process.argv[2]) {
     else if (targetedRegression) publishTargetedRegression();
     else publish();
     break;
-  default: throw new Error("Use --ready, --run, --publish, --verify-security-upload or --verify-targeted-upload.");
+  default: throw new Error("Use --ready, --run, --publish, --verify-security-upload, --verify-targeted-upload or --verify-development-evidence.");
 }

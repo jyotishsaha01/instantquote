@@ -8,6 +8,11 @@ on:
         required: false
         type: string
 
+      evidence_run_id:
+        description: Completed Full Regression run ID for development-validation on the selected commit
+        required: false
+        type: string
+
       mode:
         description: Functional Regression, targeted evidence checks, defensive security, or browser diagnostics
         type: choice
@@ -16,6 +21,7 @@ on:
           - functional
           - security
           - targeted-regression
+          - development-validation
           - widget-only
           - widget-with-wizard
           - firefox-diagnostic
@@ -25,7 +31,8 @@ permissions:
 
 jobs:
   functional:
-    name: ${{ inputs.mode == 'targeted-regression' && 'Targeted evidence-integrity regression' || inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || inputs.mode == 'firefox-diagnostic' && 'Firefox infrastructure diagnostic' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
+    if: inputs.mode != 'development-validation'
+    name: ${{ inputs.mode == 'development-validation' && 'Scoped execution not requested' || inputs.mode == 'targeted-regression' && 'Targeted evidence-integrity regression' || inputs.mode == 'security' && 'Defensive security (other checks are Unverified)' || inputs.mode == 'firefox-diagnostic' && 'Firefox infrastructure diagnostic' || matrix.attempt == 0 && 'Functional regression (excluded coverage is Unverified)' || format('WebKit widget diagnostic {0}/5', matrix.attempt) }}
     strategy:
       fail-fast: false
       matrix:
@@ -88,3 +95,54 @@ jobs:
         with:
           level: ${{ inputs.mode || 'functional' }}
           diagnostic-attempt: ${{ matrix.attempt }}
+
+  development-validation:
+    if: inputs.mode == 'development-validation'
+    name: InstantQuote Development Validation (evidence only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.23.0'
+      - name: Validate retained Full Regression evidence for development
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EVIDENCE_RUN_ID: ${{ inputs.evidence_run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != refs/heads/phase4-qa-integration || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "::error::Select phase4-qa-integration to validate development evidence."
+            exit 1
+          fi
+          if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::Selected commit differs from expected_sha."
+            exit 1
+          fi
+          if [[ ! "$EVIDENCE_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Supply the completed Full Regression run ID in evidence_run_id."
+            exit 1
+          fi
+          run_fields=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE_RUN_ID" \
+            --jq '[.path, .head_repository.full_name, .head_branch, .head_sha, .status, .conclusion, .run_attempt] | @tsv')
+          IFS=$'\t' read -r workflow repository branch sha status conclusion attempt <<< "$run_fields"
+          if [[ "$workflow" != .github/workflows/regression.yml || "$repository" != "$GITHUB_REPOSITORY" ||
+            "$branch" != phase4-qa-integration || "$sha" != "$GITHUB_SHA" || "$status" != completed ||
+            ( "$conclusion" != success && "$conclusion" != failure ) || ! "$attempt" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Evidence must come from a completed Full Regression run on this branch and commit."
+            exit 1
+          fi
+          evidence_dir=$(mktemp -d "$RUNNER_TEMP/instantquote-development.XXXXXX")
+          gh run download "$EVIDENCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "instantquote-full-$GITHUB_SHA-$EVIDENCE_RUN_ID-$attempt" --dir "$evidence_dir"
+          node tests/automation/scripts/ci-regression.mjs --verify-development-evidence \
+            "$evidence_dir" "gha-$EVIDENCE_RUN_ID-$attempt-full" "$GITHUB_SHA" "$conclusion"

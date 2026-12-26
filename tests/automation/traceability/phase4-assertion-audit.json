@@ -33608,6 +33608,7 @@
       "browser": "firefox",
       "timeoutMs": 300000,
       "status": "Failed",
+      "remainingValidationDisposition": "Manual Validation Required",
       "developmentDisposition": "Completed with known failure only when the existing timeout signature and both dependent gate failures reconcile against complete current evidence.",
       "outstandingRequirements": [
         "SP06",
@@ -33626,6 +33627,23 @@
       "scope": "Existing benign evidence-integrity scenario across Chromium, Firefox and WebKit.",
       "artifactCorrection": "Dispatch the existing targeted publisher and retain the matching two-file artifact on failure as well as success.",
       "statusEvidenceCorrection": "Restore the existing Founder approval statement in STATUS.md. The latest Full run 51898583094 failed its documentation assertion in all three browsers. Those historical failures remain recorded."
+    },
+    "manualValidationBacklog": {
+      "gate": "DEF-02",
+      "caseId": "IQ-P4-15-TC003",
+      "scenario": "P4-AUTO-SEC-01",
+      "browser": "firefox",
+      "status": "Manual Validation Required",
+      "requirements": ["SP06", "SP07", "SP08", "SP09"],
+      "obligation": "An authorized application security tester must record the outcome of each outstanding Firefox assertion. Existing automated results and timeout evidence are retained.",
+      "evidence": "Full Regression 51816381181 and 51898583094. The targeted regression did not execute this case."
+    },
+    "developmentJob": {
+      "workflow": ".github/workflows/scoped-regression.yml",
+      "mode": "development-validation",
+      "input": "evidence_run_id",
+      "evidence": "Completed Full Regression artifact for the exact selected phase4-qa-integration SHA, with matching verdict and suite digests.",
+      "effect": "Development can succeed with the approved known failure. The source Full Regression result and required job remain strict."
     },
     "removalCondition": "Remove the temporary development exception after specialist Firefox validation resolves the original timeout and accounts for SP06–SP09."
   }

@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { approvedBrowserExclusion, assessDevelopmentValidation, assertCiBrowserSelection, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
+import { approvedBrowserExclusion, assessDevelopmentValidation, assertCiBrowserSelection, developmentEvidenceFiles, isPublicProgress, phase3Disposition, publicSelectionFailure } from "./ci-policy.mjs";
 import { validateSecurityArtifact } from "./security-ci-policy.mjs";
 import { isSecurityTaggedVariation, playwrightVariations, reconcilePlaywrightEvidence } from "./playwright-evidence.mjs";
 import {
@@ -284,6 +287,47 @@ test("Development verdict keeps the exact Firefox timeout failed and accepts onl
     const [test] = fixture.report.suites[0].specs[0].tests;
     change(fixture, test.results[0], test);
     assert.equal(assessDevelopmentValidation(fixture).status, "blocked", name);
+  }
+});
+
+test("Development evidence command succeeds only for a complete, matching and accepted Full artifact", () => {
+  const directory = mkdtempSync(resolve(tmpdir(), "instantquote-development-evidence-"));
+  const runId = "gha-123-1-full";
+  const sha = "a".repeat(40);
+  const contents = JSON.stringify({ fixture: "sanitized suite evidence" });
+  const digest = createHash("sha256").update(contents).digest("hex");
+  const evidenceHashes = Object.fromEntries(developmentEvidenceFiles.map((file) => [file, digest]));
+  try {
+    for (const file of developmentEvidenceFiles) writeFileSync(resolve(directory, file), contents);
+    const verdict = (result, status, { conclusion = "success", commit = sha, ...changes } = {}) => {
+      writeFileSync(resolve(directory, "execution.json"), JSON.stringify({
+        runId, commit: sha, level: "full", result, browserEvidenceStatus: "reconciled",
+        missingBrowserVariations: 0, unexpectedBrowserVariations: 0, identityMismatches: [],
+        stages: {select:"passed", framework:"passed", build:"passed", types:"passed", pipeline:result},
+        developmentValidation: {status, evidenceHashes},
+        ...changes,
+      }));
+      return spawnSync(process.execPath, [
+        resolve(import.meta.dirname, "ci-regression.mjs"), "--verify-development-evidence", directory, runId, commit, conclusion,
+      ], { encoding: "utf8", env: {...process.env, QA_CI_LEVEL:"", GITHUB_STEP_SUMMARY:""} });
+    };
+    const passing = verdict("passed", "completed");
+    assert.equal(passing.status, 0);
+    assert.match(passing.stdout, /Full Regression: \*\*passed/u);
+    const known = verdict("failed", "completed-with-known-failure", {conclusion:"failure"});
+    assert.equal(known.status, 0);
+    assert.match(known.stdout, /completed-with-known-failure.*Full Regression: \*\*failed/su);
+    assert.match(known.stdout, /::warning::.*remains Failed/u);
+    assert.equal(verdict("failed", "blocked", {conclusion:"failure"}).status, 1);
+    assert.equal(verdict("failed", "completed-with-known-failure", {conclusion:"cancelled"}).status, 1);
+    assert.equal(verdict("passed", "completed", {commit:"b".repeat(40)}).status, 1);
+    assert.equal(verdict("passed", "completed", {missingBrowserVariations:1}).status, 1);
+    rmSync(resolve(directory, "playwright-firefox.json"));
+    assert.equal(verdict("failed", "completed-with-known-failure", {conclusion:"failure"}).status, 1);
+    writeFileSync(resolve(directory, "playwright-firefox.json"), "{}");
+    assert.equal(verdict("passed", "completed").status, 1);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 

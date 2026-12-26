@@ -146,6 +146,8 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 | DEF-09 | Unresolved workflow | Review a structured alternative-date flow in Phase 4.16. Customers currently discuss alternatives directly with the business. |
 | DEF-10 | Scheduled future development | Live payment provider integration and commercial billing in Phase 6. |
 
+**Manual Validation Required · DEF-02.** An authorized application security tester must record SP06–SP09 outcomes for `IQ-P4-15-TC003 / P4-AUTO-SEC-01` in Firefox. The automated result remains Failed with its 300-second timeout evidence. Chromium and WebKit results are retained. `IQ-REL-0019` and `IQ-REL-0021` remain open for release.
+
 The Phase 2.3 production account email and security gates still apply. Other native website connectors retain their approved delivery priorities. Live market expansion remains subject to approval.
 
 ## Phase 4 independent QA — R07-B5

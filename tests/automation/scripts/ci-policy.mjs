@@ -161,6 +161,38 @@ const knownFirefoxTimeout = {
 };
 const timeoutReleaseGates = ["IQ-REL-0019", "IQ-REL-0021"];
 
+const developmentTimeoutWarning = `${knownFirefoxTimeout.caseId} / ${knownFirefoxTimeout.scenario} remains Failed after the ${knownFirefoxTimeout.timeoutMs} ms Firefox timeout. SP06–SP09 and both dependent release gates remain open.`;
+
+export const developmentEvidenceFiles = [
+  "framework.json", "unit.json", "integration.json", "phase3.json",
+  "playwright-chromium.json", "playwright-firefox.json", "playwright-webkit.json",
+];
+
+export function verifyDevelopmentEvidence(execution, digests, { runId, commit, conclusion }) {
+  const releaseResult = { success: "passed", failure: "failed" }[conclusion];
+  if (!/^gha-[1-9][0-9]*-[1-9][0-9]*-full$/u.test(runId) || !/^[a-f0-9]{40}$/u.test(commit) ||
+    !releaseResult || execution?.runId !== runId || execution.commit !== commit ||
+    execution.level !== "full" || execution.result !== releaseResult) {
+    throw new Error("Development evidence does not match the Full Regression run, candidate and conclusion.");
+  }
+
+  const expectedStatus = releaseResult === "passed" ? "completed" : "completed-with-known-failure";
+  const { developmentValidation } = execution;
+  if (developmentValidation?.status !== expectedStatus || execution.browserEvidenceStatus !== "reconciled" ||
+    execution.missingBrowserVariations !== 0 || execution.unexpectedBrowserVariations !== 0 ||
+    !Array.isArray(execution.identityMismatches) || execution.identityMismatches.length ||
+    !["select", "framework", "build", "types"].every((stage) => execution.stages?.[stage] === "passed") ||
+    execution.stages.pipeline !== releaseResult) {
+    throw new Error("Development validation is blocked by the Full Regression evidence.");
+  }
+  if (developmentEvidenceFiles.some((file) => !/^[a-f0-9]{64}$/u.test(developmentValidation.evidenceHashes?.[file] ?? "") ||
+    developmentValidation.evidenceHashes[file] !== digests[file])) {
+    throw new Error("Development validation is blocked by missing or invalid suite evidence.");
+  }
+
+  return { status: expectedStatus, releaseResult, ...(releaseResult === "failed" && { warning: developmentTimeoutWarning }) };
+}
+
 export function assessDevelopmentValidation({
   releasePassed, prerequisitesPassed, report, selected, identity, phase3, releaseEvidence, nodeCounts,
 }) {
@@ -202,7 +234,7 @@ export function assessDevelopmentValidation({
 
   return {
     status: "completed-with-known-failure",
-    warning: `${known.caseId} / ${known.scenario} remains Failed after the ${known.timeoutMs} ms Firefox timeout. SP06–SP09 and both dependent release gates remain open.`,
+    warning: developmentTimeoutWarning,
   };
 }
 
