@@ -2,7 +2,7 @@
 
 ## Active phase
 
-Phase 4.16 integrated regression is complete for the local candidate. Founder approval and the independent, manual and external verification gates remain open. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
+Phase 4 local integrated regression evidence is retained. R07-B5 evidence reconciliation is complete. Hosted Full Regression and independent, manual and external gates remain open, and Phase 4 is unapproved for release. The [Phase 4 addendum, Revision 1.0](../resources/product/InstantQuote_Phase_4_Implementation_Addendum.md) is active. The [Phase 3 evidence register](phase-3-test-evidence.md) retains the local baseline and open manual checks. Later-phase work remains paused at [Phase 5.10, `aff144a`](https://github.com/jyotishsaha01/instantquote/blob/aff144a23f65fcaf6dafe6aa7c354c275b069514/docs/STATUS.md).
 
 ## Current and next stage
 
@@ -148,10 +148,17 @@ F38-45–50 add ranked catalogue search across 35 industries and 70 official tem
 
 The Phase 2.3 production account email and security gates still apply. Other native website connectors retain their approved delivery priorities. Live market expansion remains subject to approval.
 
+## Phase 4 independent QA — R07-B5
+
+- Reconciled the 381 requirements, 122 workbook cases, 61 priorities, 25 mandatory journeys, 12 prior regressions, 218 security instances and ten DEF gates against the [assertion audit register](../tests/automation/traceability/phase4-assertion-audit.json). Requirement coverage is unchanged at 315 Complete, 52 Partial, 8 External, 5 Manual-only, 1 Deferred and 0 Missing. These inventories overlap.
+- [Functional](https://github.com/jyotishsaha01/instantquote/actions/runs/51638999188) had 1,939 passed and zero failed on `933c154`. [Standalone Security](https://github.com/jyotishsaha01/instantquote/actions/runs/51813135619) had 127 passed, zero failed, blocked or skipped, and 91 Unverified on `61d20b9`. [Full Regression](https://github.com/jyotishsaha01/instantquote/actions/runs/51816381181) on `38379fb` had 2,153 passed, 3 failed, 28 blocked and 1 deferred. The summary and suite rows correct the earlier 2,173 pass tally. The blocked results cover 15 browser exclusions, 12 unmet release prerequisites and one downgrade policy. Live billing is deferred under DEF-10.
+- The 91 standalone exclusions matched 87 passes, 3 live-SES blocks and the Firefox failure in the historical Full run. This cross-reference leaves their standalone status unchanged. The [Firefox diagnostic](https://github.com/jyotishsaha01/instantquote/actions/runs/51834503514) passed 3 infrastructure checks on `9ebc736`. It excluded `IQ-P4-15-TC003 / P4-AUTO-SEC-01`, which still requires authorized Firefox validation of SP06–SP09. `IQ-REL-0019` and `IQ-REL-0021` remain failed. Independent IE56, IE57 and IE65 evidence was retained with the DEF-10 billing limitation.
+- Historical R06 workbook runtime was 117 passed, 4 partially executed and 1 external. The latest evidence records the Firefox case as failed, giving 116 passed, 4 partially executed, 1 external and 1 failed across retained evidence, with no new workbook run. DEF-01–DEF-10 and all founder approval gates remain open.
+
 ## Local Phase 4 QA integration
 
 - Application baseline `d53fc4d`, QA baseline `7d794b4`. The imported assertion register and historical runs are preserved at their original revisions.
-- Recoverable checkpoint is R02-C. The historical roll-up is 32 Complete, 61 Partial and 2 Awaiting. ID reconciliation leaves HC13, HC24 and HC25 awaiting. The provisional roll-up is 32 Complete, 60 Partial and 3 Awaiting. The reported R02-D5 changes and execution evidence were unavailable.
+- At the historical R02-C integration checkpoint, the roll-up is 32 Complete, 61 Partial and 2 Awaiting. ID reconciliation leaves HC13, HC24 and HC25 awaiting. The provisional roll-up is 32 Complete, 60 Partial and 3 Awaiting. The reported R02-D5 changes and execution evidence were unavailable.
 
 ## Phase 4.16 regression and requirement disposition
 

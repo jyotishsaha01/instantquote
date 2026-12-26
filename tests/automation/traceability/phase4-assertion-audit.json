@@ -33127,5 +33127,477 @@
     },
     "remoteExecution": "Not run. No remote configuration, Actions dispatch, merge or push.",
     "next": "After founder approval, pin and publish the consolidated candidate on phase4-qa-integration. Verify Quick CI on that SHA, then invoke Full from the exact approved phase4-rc-* tag or an approved reusable caller. Reconcile actual outputs and open gates in R07-B."
+  },
+  "r07B5": {
+    "status": "Reconciliation complete. R07-B3/B4.3 and Phase 4 release approval remain open.",
+    "branch": "phase4-qa-integration",
+    "reconciledCandidate": "9ebc736e7ec9fd72a8bc1ea1c5eb09fee0eb73cc",
+    "inventory": {
+      "note": "Inventories overlap. Automation coverage and runtime results measure different things.",
+      "requirements": {
+        "total": 381,
+        "automationCoverage": {
+          "complete": 315,
+          "partial": 52,
+          "external": 8,
+          "manualOnly": 5,
+          "deferred": 1,
+          "missing": 0
+        },
+        "classificationChanges": 0,
+        "runtime": "Historical requirement execution fields retained; scoped evidence and obligations are recorded below."
+      },
+      "workbook": {
+        "total": 122,
+        "automationCoverage": {
+          "complete": 59,
+          "partial": 47,
+          "external": 11,
+          "manualOnly": 5,
+          "deferred": 0,
+          "missing": 0
+        },
+        "historicalR06Runtime": {
+          "passed": 117,
+          "partially-executed": 4,
+          "external": 1,
+          "failed": 0
+        },
+        "latestEvidenceOverlay": {
+          "passed": 116,
+          "partially-executed": 4,
+          "external": 1,
+          "failed": 1
+        },
+        "runtimeChange": {
+          "case": "IQ-P4-15-TC003",
+          "before": "passed locally",
+          "after": "failed in hosted Firefox",
+          "source": "Full Regression 51816381181"
+        },
+        "note": "Only the direct Firefox failure replaces a historical case disposition here. Other entries retain their evidence scopes and candidates. This is not a new run of the workbook."
+      },
+      "priority": {
+        "total": 61,
+        "automationCoverage": {
+          "complete": 11,
+          "partial": 39,
+          "external": 8,
+          "manualOnly": 2,
+          "deferred": 1,
+          "missing": 0
+        },
+        "historicalR06Runtime": {
+          "partial": 40,
+          "passed": 10,
+          "external": 8,
+          "manual-only": 2,
+          "deferred": 1
+        }
+      },
+      "mandatoryE2E": {
+        "total": 25,
+        "automationCoverage": {
+          "complete": 7,
+          "partial": 12,
+          "external": 6,
+          "manualOnly": 0,
+          "deferred": 0,
+          "missing": 0
+        },
+        "historicalR06Runtime": {
+          "passed": 18,
+          "external": 3,
+          "manual-only": 3,
+          "partial": 1
+        }
+      },
+      "previousPhaseRegression": {
+        "total": 12,
+        "automationCoverage": {
+          "complete": 10,
+          "partial": 2,
+          "external": 0,
+          "manualOnly": 0,
+          "deferred": 0,
+          "missing": 0
+        },
+        "historicalR06Runtime": {
+          "passed": 12
+        }
+      },
+      "standaloneSecurity": {
+        "total": 218,
+        "passed": 127,
+        "failed": 0,
+        "blocked": 0,
+        "skipped": 0,
+        "unverified": 91
+      },
+      "releaseGates": {
+        "total": 10,
+        "openOrDeferred": 10,
+        "closed": 0,
+        "ids": [
+          "DEF-01",
+          "DEF-02",
+          "DEF-03",
+          "DEF-04",
+          "DEF-05",
+          "DEF-06",
+          "DEF-07",
+          "DEF-08",
+          "DEF-09",
+          "DEF-10"
+        ]
+      }
+    },
+    "hostedEvidence": {
+      "functional": {
+        "candidate": "933c154253e8533bad2f7772d2e90a1e40b7685e",
+        "runIdentity": "gha-51638999188-1-functional",
+        "runUrl": "https://github.com/jyotishsaha01/instantquote/actions/runs/51638999188",
+        "result": "passed",
+        "scope": "Historical Functional Regression",
+        "artifactMembers": [
+          "summary.md",
+          "execution.json",
+          "per-suite JSON"
+        ],
+        "counts": {
+          "passed": 1939,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 26,
+          "not-run": 87,
+          "deferred": 1
+        }
+      },
+      "standaloneSecurity": {
+        "candidate": "61d20b9e57f56621517d714b8435f68b484688ad",
+        "runIdentity": "gha-51813135619-1-security",
+        "runUrl": "https://github.com/jyotishsaha01/instantquote/actions/runs/51813135619",
+        "result": "passed",
+        "scope": "Historical standalone Security Regression",
+        "artifactMembers": [
+          "summary.md",
+          "security-coverage.json"
+        ],
+        "counts": {
+          "Passed": 127,
+          "Failed": 0,
+          "Blocked": 0,
+          "Skipped": 0,
+          "Unverified": 91
+        },
+        "bySuite": {
+          "phase3": {
+            "Passed": 63,
+            "Failed": 0,
+            "Blocked": 0,
+            "Skipped": 0,
+            "Unverified": 24
+          },
+          "chromium": {
+            "Passed": 24,
+            "Failed": 0,
+            "Blocked": 0,
+            "Skipped": 0,
+            "Unverified": 23
+          },
+          "firefox": {
+            "Passed": 20,
+            "Failed": 0,
+            "Blocked": 0,
+            "Skipped": 0,
+            "Unverified": 22
+          },
+          "webkit": {
+            "Passed": 20,
+            "Failed": 0,
+            "Blocked": 0,
+            "Skipped": 0,
+            "Unverified": 22
+          }
+        }
+      },
+      "full": {
+        "candidate": "38379fbf627fea88b5683c34c3bb70e8680587a0",
+        "runIdentity": "gha-51816381181-1-full",
+        "runUrl": "https://github.com/jyotishsaha01/instantquote/actions/runs/51816381181",
+        "result": "failed",
+        "scope": "Latest Full Regression on the preceding candidate",
+        "artifactMembers": [
+          "framework.json",
+          "integration.json",
+          "execution.json",
+          "phase3.json",
+          "playwright-chromium.json",
+          "playwright-firefox.json",
+          "playwright-webkit.json",
+          "summary.md",
+          "unit.json"
+        ],
+        "counts": {
+          "passed": 2153,
+          "failed": 3,
+          "skipped": 0,
+          "blocked": 28,
+          "not-run": 0,
+          "deferred": 1
+        },
+        "browserCounts": {
+          "chromium": {
+            "passed": 222,
+            "failed": 0,
+            "skipped": 0,
+            "blocked": 5,
+            "not-run": 0,
+            "deferred": 0
+          },
+          "firefox": {
+            "passed": 202,
+            "failed": 1,
+            "skipped": 0,
+            "blocked": 5,
+            "not-run": 0,
+            "deferred": 0
+          },
+          "webkit": {
+            "passed": 203,
+            "failed": 0,
+            "skipped": 0,
+            "blocked": 5,
+            "not-run": 0,
+            "deferred": 0
+          }
+        },
+        "correction": {
+          "reportedPassed": 2173,
+          "verifiedPassed": 2153,
+          "basis": "Summary table, suite JSON counts and individual outcome rows agree."
+        }
+      },
+      "firefoxDiagnostic": {
+        "candidate": "9ebc736e7ec9fd72a8bc1ea1c5eb09fee0eb73cc",
+        "runIdentity": "gha-51834503514-1-firefox-diagnostic",
+        "runUrl": "https://github.com/jyotishsaha01/instantquote/actions/runs/51834503514",
+        "result": "passed",
+        "scope": "Current candidate's hosted Firefox infrastructure diagnostic",
+        "artifactMembers": [
+          "summary.md",
+          "firefox-diagnostic.json"
+        ],
+        "counts": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "blocked": 0,
+          "not-run": 0,
+          "deferred": 0
+        },
+        "stageDurationsMs": {
+          "select": 1126,
+          "build": 46129,
+          "pipeline": 12160
+        },
+        "limitation": "IQ-P4-15-TC003 / P4-AUTO-SEC-01 was not run. Scenario-specific Firefox security validation and Full Regression gates remain outstanding."
+      }
+    },
+    "fullNonpassAccounting": {
+      "approvedBrowserExclusions": {
+        "total": 15,
+        "cases": [
+          {
+            "case": "IQ-P4-03-TC009 / IQ-P4-03-MANUAL-GATES",
+            "count": 3,
+            "obligation": "DEF-04 / IE39; external CMS and WordPress directory or installation evidence"
+          },
+          {
+            "case": "IQ-P4-05-MANUAL-GATES",
+            "count": 3,
+            "obligation": "DEF-06 / SQ24; physical QR and native share handoffs"
+          },
+          {
+            "case": "IQ-P4-11-TC004",
+            "count": 3,
+            "obligation": "DEF-06 / QA15; real email, phone and WhatsApp handoffs"
+          },
+          {
+            "case": "IQ-P4-13-TC007 & TC008",
+            "count": 3,
+            "obligation": "DEF-03 / EN16; live SES"
+          },
+          {
+            "case": "IQ-P4-E2E-TC028",
+            "count": 3,
+            "obligation": "RT09 / RT18; external evidence and founder approval"
+          }
+        ]
+      },
+      "phase3ReleasePrerequisites": {
+        "total": 12,
+        "cases": [
+          {
+            "cases": [
+              "IQ-REL-0001",
+              "IQ-REL-0002",
+              "IQ-REL-0003"
+            ],
+            "obligation": "DEF-02; Windows Chrome, Edge and Firefox hosts"
+          },
+          {
+            "cases": [
+              "IQ-REL-0004",
+              "IQ-REL-0005",
+              "IQ-REL-0006"
+            ],
+            "obligation": "DEF-02; native macOS Safari, Chrome and Firefox hosts"
+          },
+          {
+            "cases": [
+              "IQ-REL-0007",
+              "IQ-REL-0008",
+              "IQ-REL-0009"
+            ],
+            "obligation": "DEF-02; physical Android, iPhone and iPad"
+          },
+          {
+            "cases": [
+              "IQ-REL-0011"
+            ],
+            "obligation": "DEF-02; human screen-reader verification"
+          },
+          {
+            "cases": [
+              "IQ-REL-0016",
+              "IQ-REL-0017"
+            ],
+            "obligation": "DEF-02; novice sample and publication tasks"
+          }
+        ]
+      },
+      "phase3PolicyPrerequisite": {
+        "total": 1,
+        "case": "IQ-E2E-0034",
+        "obligation": "DEF-01; approved downgrade and grace policy"
+      },
+      "deferred": {
+        "total": 1,
+        "case": "IQ-ENT-0118",
+        "obligation": "DEF-10; live billing"
+      },
+      "blockedTotal": 28
+    },
+    "standaloneUnverifiedCrossReference": {
+      "sourceRun": "gha-51813135619-1-security",
+      "comparisonRun": "gha-51816381181-1-full",
+      "identityBasis": "Exact browser spec ID, project, file and title, and exact Phase 3 case ID.",
+      "matched": 91,
+      "unmatched": 0,
+      "fullOutcomesBySuite": {
+        "chromium": {
+          "passed": 22,
+          "failed": 0,
+          "blocked": 1
+        },
+        "firefox": {
+          "passed": 20,
+          "failed": 1,
+          "blocked": 1
+        },
+        "webkit": {
+          "passed": 21,
+          "failed": 0,
+          "blocked": 1
+        },
+        "phase3": {
+          "passed": 24,
+          "failed": 0,
+          "blocked": 0
+        }
+      },
+      "totalFullOutcomes": {
+        "passed": 87,
+        "failed": 1,
+        "blocked": 3
+      },
+      "nonpass": [
+        {
+          "browser": "chromium",
+          "case": "IQ-P4-13-TC007 & TC008",
+          "outcome": "blocked"
+        },
+        {
+          "browser": "firefox",
+          "case": "IQ-P4-13-TC007 & TC008",
+          "outcome": "blocked"
+        },
+        {
+          "browser": "firefox",
+          "case": "IQ-P4-15-TC003 P4-AUTO-SEC-01",
+          "outcome": "failed"
+        },
+        {
+          "browser": "webkit",
+          "case": "IQ-P4-13-TC007 & TC008",
+          "outcome": "blocked"
+        }
+      ],
+      "note": "These historical Full Regression results leave all 91 Unverified entries intact in the standalone run. They do not establish security coverage on the current candidate."
+    },
+    "outstandingReleaseBlockers": {
+      "IQ-P4-15-TC003": {
+        "scenario": "P4-AUTO-SEC-01",
+        "browser": "firefox",
+        "status": "failed",
+        "elapsedMs": 305743,
+        "timeoutMs": 300000,
+        "lastCompletedStepsMs": {
+          "fixtureProvisioning": 931,
+          "ownerNavigation": 158
+        },
+        "remaining": "Authorized Firefox security validation must identify where the scenario stalls and reconcile the original SP06–SP09 assertions. The infrastructure diagnostic excluded this case."
+      },
+      "IQ-REL-0019": {
+        "status": "failed",
+        "dependency": "IQ-P4-15-TC003"
+      },
+      "IQ-REL-0021": {
+        "status": "failed",
+        "dependency": "IQ-REL-0019"
+      }
+    },
+    "requirementEvidence": {
+      "SP06": {
+        "existing": "Origin/source/instance and resize-bound unit coverage and separate P21 browser integration passed.",
+        "remaining": "Original Firefox cross-origin rejection and widget-message isolation assertions."
+      },
+      "SP07": {
+        "existing": "P21 route CSP and framing matrix passed, including private-page framing restrictions and embed response policy.",
+        "remaining": "Original Firefox iframe enforcement in the bundled scenario."
+      },
+      "SP08": {
+        "existing": "URL policy, destination/redirect and transport-boundary unit evidence, and independent P21 scanner checks passed.",
+        "remaining": "Original Firefox scanner destination-denial assertions and any scanner-stage stall."
+      },
+      "SP09": {
+        "existing": "P21 enquiry rate-limit checks and IQ-P4-15-TC007 bounded public workload passed.",
+        "remaining": "Original Firefox scanner and token rate-limit trust-boundary assertions."
+      },
+      "IE56": {
+        "existing": "IQ-P4-03-P07 reconciled shared-link, button, inline and popup into one inbox with source attribution across the three browsers.",
+        "remaining": "No extra gap identified in the exercised workflow."
+      },
+      "IE57": {
+        "existing": "IQ-P4-03-P07 and IE21 / IE57 Free setup passed with plan and role restrictions enforced.",
+        "remaining": "DEF-10 live billing remains deferred."
+      },
+      "IE65": {
+        "existing": "IQ-P4-03-TC001 / TC007 changed the detected platform and verified the saved override across the three browsers.",
+        "remaining": "Live Wix verification remains DEF-05."
+      }
+    },
+    "verification": "Reconciled retained sanitized artifacts, requirement register and runtime ledgers. No tests or workflows were executed for R07-B5."
   }
 }
